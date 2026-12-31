@@ -18,6 +18,7 @@ export interface Core {
   floorEvents(i: ToolInput<'floor_events'>): Promise<ToolOutput<'floor_events'>>;
   sayStep(c: Caller, i: ToolInput<'say_step'>): Promise<ToolOutput<'say_step'>>;
   getReceipt(c: Caller, i: ToolInput<'get_receipt'>): Promise<ToolOutput<'get_receipt'>>;
+  stampCopy(c: Caller, i: ToolInput<'stamp_copy'>): Promise<ToolOutput<'stamp_copy'>>;
   /** The person's stop button. Cancels every job and refuses new ones until resume(). */
   stopEverything(): Promise<void>;
   resume(): Promise<void>;

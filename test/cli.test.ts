@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { command } from '../src/command.ts';
 import { confirmSource } from '../src/core/confirm.ts';
 import { startFakeModel } from '../src/fake-model/server.ts';
 
@@ -37,7 +38,7 @@ test('resume and confirm refuse to run without a person at a terminal', async ()
 
 test('help works, and an unknown command says so', async () => {
   const { home } = folder('help');
-  assert.match((await cli(home, 'help')).out, /local-workers doctor/);
+  assert.match((await cli(home, 'help')).out, /cli\.ts"[^]*\n  doctor /);
   const r = await cli(home, 'nonsense');
   assert.equal(r.code, 1); assert.match(r.err, /no command called "nonsense"/);
 });
@@ -58,7 +59,7 @@ test('doctor says what to fix: folder not confirmed, model app closed', async ()
   const { home } = folder('bad', d => ({ model: { base_url: 'http://127.0.0.1:9/v1', name: 'x' }, sources: [source(d)] }));
   const r = await cli(home, 'doctor');
   assert.equal(r.code, 1);
-  assert.match(r.out, /local-workers confirm docs/); assert.match(r.out, /Open your model app/);
+  assert.match(r.out, /cli\.ts" confirm docs/); assert.match(r.out, /Open your model app/);
 });
 
 test('doctor warns when Claude Code can open a private folder itself', async () => {
@@ -67,4 +68,10 @@ test('doctor warns when Claude Code can open a private folder itself', async () 
   assert.match(before, /can still open the private folder "docs"/); assert.match(before, /sandbox/);
   writeFileSync(join(home, 'user/.claude/settings.json'), JSON.stringify({ permissions: { deny: [`Read(/${docs}/**)`] }, sandbox: { enabled: true } }));
   assert.doesNotMatch((await cli(home, 'doctor')).out, /can still open|\/sandbox/);
+});
+
+test('commands are shown the way this copy was installed', () => {
+  assert.equal(command('review', '/usr/bin/local-workers'), 'local-workers review');
+  assert.equal(command('review', '/p/start.mjs', '/usr/bin/node'), 'node "/p/start.mjs" review');
+  assert.equal(command('review', '/x/dist/cli.js', '/x/runtime/node'), '"/x/runtime/node" "/x/dist/cli.js" review');
 });

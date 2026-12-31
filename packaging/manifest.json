@@ -1,0 +1,49 @@
+{
+  "manifest_version": "0.3",
+  "name": "local-workers",
+  "display_name": "Local Workers",
+  "version": "0.0.0",
+  "description": "Let Claude hand work on your files to an AI model running on your own computer. Private folders stay there, and you approve what Claude sees.",
+  "long_description": "You need Ollama or LM Studio with a downloaded model, open on this computer. Folders you choose here are private: you approve every piece of text before Claude sees it. Local Workers controls only what goes through it, so read the private folder guide before you use one. This is an early version. Use invented or public files only.\n\nAn independent open source project, not made or endorsed by Anthropic.",
+  "author": { "name": "JacksonAndrews17", "url": "https://github.com/JacksonAndrews17" },
+  "repository": { "type": "git", "url": "https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector" },
+  "homepage": "https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector",
+  "documentation": "https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector/blob/main/README.md",
+  "support": "https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector/issues",
+  "privacy_policies": ["https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector/blob/main/PRIVACY.md"],
+  "icon": "icon.png",
+  "license": "Apache-2.0",
+  "keywords": ["local model", "privacy", "ollama", "lm studio", "documents"],
+  "server": {
+    "type": "binary",
+    "entry_point": "runtime/node",
+    "mcp_config": {
+      "command": "${__dirname}/runtime/node",
+      "args": ["${__dirname}/dist/cli.js", "mcp", "--form", "desktop", "--folder", "${user_config.folders}", "--model", "${user_config.model}", "--output", "${user_config.output}"]
+    }
+  },
+  "user_config": {
+    "folders": {
+      "type": "directory",
+      "title": "Private folders",
+      "description": "Folders the model on your computer may read. You approve every piece of text before Claude sees it.",
+      "multiple": true,
+      "required": false,
+      "default": []
+    },
+    "model": {
+      "type": "string",
+      "title": "Local model",
+      "description": "Its name in Ollama or LM Studio. Leave empty to use the first one found.",
+      "required": false,
+      "default": ""
+    },
+    "output": {
+      "type": "directory",
+      "title": "Output folder (optional)",
+      "description": "Finished documents placed here can be marked as made with AI help.",
+      "required": false,
+      "default": ""
+    }
+  }
+}

@@ -1,0 +1,23 @@
+name: AI assistance note
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+permissions: {}
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Look for the AI assistance section
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          body=$(printf '%s' "$BODY" | tr -d '\r')
+          if printf '%s\n' "$body" | grep -qiE '^AI assistance: none[[:space:]]*$'; then exit 0; fi
+          missing=0
+          for line in '## AI assistance' 'Claude: .+' 'Checked: .+' 'Not checked: .+'; do
+            if ! printf '%s\n' "$body" | grep -qE "^${line}"; then
+              echo "::error::The description has no line starting with: ${line%% .+}"
+              missing=1
+            fi
+          done
+          exit $missing

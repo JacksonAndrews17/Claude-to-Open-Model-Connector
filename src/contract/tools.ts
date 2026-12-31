@@ -1,4 +1,4 @@
-/** The nine MCP tools: names, inputs, outputs and annotations. */
+/** The MCP tools: names, inputs, outputs and annotations. */
 import { z } from 'zod';
 import { Count, ItemId, JobId, JobStatus, Mode, ApprovalLevel, ErrorCode, Origin, RoleId, SourceId, UnitId } from './common.ts';
 import { Event } from './events.ts';
@@ -132,10 +132,17 @@ export const TOOLS = {
   },
   stamp_copy: {
     title: 'Stamp a copy',
-    description: 'Make a new copy of a file already in the output folder, with a note that AI helped. Never changes the original.',
+    description: 'Make a new copy of a file already in the output folder, with a note that AI helped. Never changes the original. Tell the person where the note is.',
     annotations: write,
     input: z.strictObject({ file: z.string().min(1).max(500).describe('Path inside the output folder.'), receipt_id: z.string() }),
     output: z.strictObject({ file: z.string(), setting: z.enum(['visible', 'properties', 'log_only']), where: z.string() }),
+  },
+  open_page: {
+    title: 'Open a local page',
+    description: 'Open the dashboard or the approval page in the browser on the person\'s own computer. Use it when they ask to see the workers, or to review, approve or change what is checked. You get no address and cannot see or press anything on it.',
+    annotations: read,
+    input: z.strictObject({ page: z.enum(['dashboard', 'approval']) }),
+    output: z.strictObject({ page: z.enum(['dashboard', 'approval']), note: z.string() }),
   },
 } as const;
 export type ToolName = keyof typeof TOOLS;
@@ -145,5 +152,4 @@ export type ToolOutput<T extends ToolName> = z.infer<(typeof TOOLS)[T]['output']
 /** Body of a failed tool call, sent with isError. For a private folder, `message` is generic. */
 export const ToolError = z.strictObject({ error: z.strictObject({ code: ErrorCode, message: z.string() }) });
 
-/** Served now. stamp_copy arrives with the document stamps in stage 5. */
-export const SERVED_TOOLS = Object.keys(TOOLS).filter(t => t !== 'stamp_copy') as Exclude<ToolName, 'stamp_copy'>[];
+export const SERVED_TOOLS = Object.keys(TOOLS) as ToolName[];

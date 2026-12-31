@@ -211,7 +211,7 @@ test('a busy helper of another version is kept', async () => {
 
 test('the reason a helper could not start reaches the client', async () => {
   const home = newHome(false);
-  await assert.rejects(connect({ home, version: VERSION }), (e: LwError) => e.code === 'config_invalid' && /config\.json/.test(e.message));
+  await assert.rejects(connect({ home, version: VERSION }), (e: LwError) => e.code === 'config_invalid' && /not set up yet/.test(e.message));
   assert.equal(existsSync(join(home, 'daemon.lock')), false);
 });
 

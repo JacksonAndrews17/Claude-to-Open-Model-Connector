@@ -1,0 +1,2 @@
+{ "id": "checker", "title": "Checker", "does": "Compares a claim with its source and flags problems",
+  "prompt": "You compare the claims in the task with one file. For each claim, say whether the file supports it, contradicts it or does not mention it, and quote the words you relied on." }

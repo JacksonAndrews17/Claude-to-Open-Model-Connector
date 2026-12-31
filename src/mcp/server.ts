@@ -3,7 +3,8 @@ import { CLIENT_INFO_META_KEY, McpServer } from '@modelcontextprotocol/server';
 import type { ServerContext } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { LwError, SERVED_TOOLS, TOOLS } from '../contract/index.ts';
-import type { Caller, Core } from '../core/api.ts';
+import type { Caller } from '../core/api.ts';
+import type { Client } from '../daemon/client.ts';
 import { VERSION } from '../daemon/paths.ts';
 
 const INSTRUCTIONS = 'Local Workers runs jobs over folders on a model on this computer: call list_sources first, then start_job, then check_job until the job finishes. ' +
@@ -11,7 +12,7 @@ const INSTRUCTIONS = 'Local Workers runs jobs over folders on a model on this co
 
 type Tool = (typeof SERVED_TOOLS)[number];
 
-const run: Record<Tool, (core: Core, c: Caller, i: any, signal: AbortSignal) => Promise<object>> = {
+const run: Record<Tool, (core: Client, c: Caller, i: any, signal: AbortSignal) => Promise<object>> = {
   list_sources: (core, c) => core.listSources(c),
   start_job: (core, c, i) => core.startJob(c, i),
   check_job: (core, c, i, signal) => core.checkJob(c, i, signal),
@@ -20,6 +21,11 @@ const run: Record<Tool, (core: Core, c: Caller, i: any, signal: AbortSignal) => 
   floor_events: (core, _c, i) => core.floorEvents(i),
   say_step: (core, c, i) => core.sayStep(c, i),
   get_receipt: (core, c, i) => core.getReceipt(c, i),
+  stamp_copy: (core, c, i) => core.stampCopy(c, i),
+  open_page: async (core, _c, { page }) => {
+    await (page === 'dashboard' ? core.openFloor() : core.showApproval());
+    return { page, note: page === 'dashboard' ? 'The dashboard should now be open in the browser.' : 'The approval page should be open in the browser. If one was already open, it was left as it is.' };
+  },
 };
 
 /** The app's name from the handshake: sent with every request now, and once at the start by older apps. */
@@ -29,7 +35,7 @@ function appName(server: McpServer, ctx: ServerContext): string {
   return typeof info?.name === 'string' && info.name ? info.name.slice(0, 64) : 'unknown';
 }
 
-function build(core: Core): McpServer {
+function build(core: Client): McpServer {
   const server = new McpServer({ name: 'local-workers', version: VERSION }, { instructions: INSTRUCTIONS });
   for (const name of SERVED_TOOLS) {
     const { title, description, annotations, input, output } = TOOLS[name];
@@ -48,7 +54,7 @@ function build(core: Core): McpServer {
   return server;
 }
 
-export function serveMcp(core: Core) {
+export function serveMcp(core: Client) {
   // stdout carries protocol messages only, so anything logged by mistake goes to stderr.
   console.log = console.info = console.debug = console.error;
   return serveStdio(() => build(core), { onerror: e => console.error(e.message) });

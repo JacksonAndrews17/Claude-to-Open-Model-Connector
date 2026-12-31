@@ -7,7 +7,7 @@ What the MCP server, dashboard, approval page and tests agree on. The code in
 |---|---|
 | [`common.ts`](../src/contract/common.ts) | Modes, approval levels, origin tags, IDs, error codes |
 | [`events.ts`](../src/contract/events.ts) | Every event and its exact fields |
-| [`tools.ts`](../src/contract/tools.ts) | The nine tools: inputs, outputs, hints and limits |
+| [`tools.ts`](../src/contract/tools.ts) | The tools: inputs, outputs, hints and limits |
 | [`receipt.ts`](../src/contract/receipt.ts) | The receipt |
 | [`config.ts`](../src/contract/config.ts) | The settings file |
 
@@ -64,7 +64,8 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 - **Errors** are `{"error": {"code", "message"}}` with `isError`. For a private folder the
   message is generic and names no file.
 - **There is no approve tool and no tool that loosens a setting.**
-- `stamp_copy` is defined but not served until stage 5.
+- `open_page` opens the dashboard or the approval page on the person's screen. Claude gets no address.
+- `stamp_copy` takes only a file already in the output folder and writes a new copy beside it.
 
 ## Status of a private job
 

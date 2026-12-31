@@ -13,6 +13,7 @@ import { LwError, SERVED_TOOLS, UNTRUSTED_NOTE } from '../src/contract/index.ts'
 import type { Core } from '../src/core/api.ts';
 import { socketPathFor, VERSION } from '../src/daemon/paths.ts';
 import { startDaemon } from '../src/daemon/server.ts';
+import type { Page } from '../src/private/page.ts';
 import type { Daemon } from '../src/daemon/server.ts';
 
 const CLI = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
@@ -51,14 +52,18 @@ const core: Core = {
   floorEvents: async () => ({ events: [{ v: 1, seq: 1, ts: '2026-01-01T00:00:00.000Z', type: 'floor.stopped', actor: { kind: 'person' } }], last_seq: 1, more: false }),
   sayStep: async () => { throw new Error('private detail') },
   getReceipt: async () => ({ receipt: receipt as any, pr_text: 'text' }),
+  stampCopy: async (_c, i) => ({ file: `${i.file} copy`, setting: 'properties', where: 'At the top.' }),
   stopEverything: async () => {}, resume: async () => {}, busy: () => false, close: async () => {},
 };
 
 let daemon: Daemon;
 const realError = console.error;
+const opened: string[] = [];
+const page = { openFloor: () => opened.push('floor'), nudge: () => opened.push('nudge'), open: () => opened.push('open'), close: async () => {} } as unknown as Page;
+
 before(async () => {
   console.error = () => {};
-  daemon = await startDaemon({ core, socketPath: socketPathFor(home), version: VERSION });
+  daemon = await startDaemon({ core, socketPath: socketPathFor(home), version: VERSION, page });
 });
 after(async () => {
   await daemon.close();
@@ -87,6 +92,9 @@ for (const [era, mode] of [['modern', { pin: '2026-07-28' }], ['legacy', 'legacy
         ['floor_status', {}],
         ['floor_events', {}],
         ['get_receipt', { job_id: 'job_1', did: ['read'], checked: [], not_checked: ['nothing known'] }],
+        ['stamp_copy', { file: 'a.md', receipt_id: 'rcpt_1' }],
+        ['open_page', { page: 'dashboard' }],
+        ['open_page', { page: 'approval' }],
       ];
       for (const [name, args] of good) {
         const r = await call(name, args);
@@ -95,6 +103,7 @@ for (const [era, mode] of [['modern', { pin: '2026-07-28' }], ['legacy', 'legacy
         assert.equal(r.content.length, 1);
       }
       assert.equal(callers.at(-1), `app-${era}`);
+      assert.deepEqual(opened.splice(0), ['floor', 'nudge']);
 
       const failure = async (name: string, args: Record<string, unknown>) => {
         const r = await call(name, args);

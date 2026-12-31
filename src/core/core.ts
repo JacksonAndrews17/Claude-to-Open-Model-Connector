@@ -1,5 +1,5 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { extname, join } from 'node:path';
 import {
   LwError, MAX_PAGE_CHARS, MAX_UNITS, UNTRUSTED_NOTE,
 } from '../contract/index.ts';
@@ -14,6 +14,7 @@ import { openEventLog } from './log.ts';
 import { createModelClient } from './model.ts';
 import { safeLine } from './patterns.ts';
 import { buildReceipt, prText } from './receipts.ts';
+import { stampCopy } from '../stamp/stamp.ts';
 import { loadRoles, prompts } from './roles.ts';
 import type { Role } from './roles.ts';
 import { listShape } from './schema.ts';
@@ -317,7 +318,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         if (s.mode === 'private' && !['127.0.0.1', 'localhost', '[::1]'].includes(checkModelUrl(cfg.model).hostname)) {
           throw new LwError('private_mode_unavailable', 'Private folders only use a model on this computer, and the settings point to another one. Nothing was read.');
         }
-        if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', `The person needs to confirm this folder first. They can run: local-workers confirm ${s.id}`);
+        if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', 'The person needs to confirm this folder first. They do that on the approval page, which open_page can open for them.');
         const role = loadRoles(home).get(i.role);
         if (!role) throw new LwError('unknown_role', `There is no role called ${i.role}. Roles: ${[...loadRoles(home).keys()].join(', ')}.`);
         const shape = i.output_schema && listShape(i.output_schema);
@@ -434,6 +435,15 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       writeFileSync(join(receiptsDir, `${receipt.receipt_id}.json`), JSON.stringify(receipt, null, 2) + '\n', { mode: 0o600, flag: 'wx' });
       log.append({ type: 'receipt.created', actor: server, job_id: j.id, receipt_id: receipt.receipt_id });
       return { receipt, pr_text: prText(receipt) };
+    },
+
+    async stampCopy(c, i) {
+      if (stopped) throw new LwError('floor_stopped', 'Everything is stopped. Only the person can allow work again.');
+      reload();
+      called(c, 'stamp_copy');
+      const made = await stampCopy({ config: cfg, receiptExists: id => existsSync(join(receiptsDir, `${id}.json`)), ...i });
+      log.append({ type: 'file.stamped', actor: server, receipt_id: i.receipt_id, setting: made.setting, format: extname(made.file).slice(1).toLowerCase() });
+      return made;
     },
 
     async stopEverything() {
