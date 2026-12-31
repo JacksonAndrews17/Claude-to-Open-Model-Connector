@@ -252,3 +252,14 @@ test('a folder made open or private changes on the floor at once', () => {
   assert.match(last(), /^You made .* private.*wait for your approval/);
   assert.match(describe(Event.parse(at(3, 'gate.mode_changed', { actor: server, source_id: 'contracts', mode: 'private' })), state)!, /^An edit to the settings file made/);
 });
+
+test('a folder made private again still counts as one Claude has names from, if Claude asked while it was open', () => {
+  const claude = { kind: 'claude', app: 'claude-code' }, ts = (n: number) => `2026-12-31T10:00:0${n}.000Z`;
+  const mode = (n: number, to: string) => ({ v: 1, seq: n, ts: ts(n), type: 'gate.mode_changed', actor: { kind: 'person' }, source_id: 'contracts', mode: to });
+  const list = (n: number) => ({ v: 1, seq: n, ts: ts(n), type: 'claude.called', actor: claude, tool: 'list_sources' });
+  const names = (...events: object[]) => { const state = createFloor(); events.forEach(e => reduce(state, e)); return namesGiven(state).find((s: any) => s.id === 'contracts')?.names; };
+  assert.equal(names(mode(1, 'open'), list(2), mode(3, 'private')), 'had');
+  assert.equal(names(list(1), mode(2, 'open'), mode(3, 'private')), 'unknown');
+  assert.equal(names(list(1), mode(2, 'private')), 'had');
+  assert.equal(names(mode(1, 'open'), list(2)), 'given');
+});

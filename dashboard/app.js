@@ -220,7 +220,7 @@ function folderView(id) {
 function deskText() {
   const f = floor, got = [...f.files.values()].filter(x => x.got && x.at === 'desk').length, has = [];
   if (got) has.push(plural(got, 'result')); else if (f.charsToClaude) has.push(`${count(f.charsToClaude)} characters`);
-  if (kind === 'play' ? [...f.sources.keys()].some(id => feed.names(id).length) : namesGiven(f).some(s => s.names === 'given')) has.push('file names');
+  if (kind === 'play' ? [...f.sources.keys()].some(id => feed.names(id).length) : namesGiven(f).some(s => s.names === 'given' || s.names === 'had')) has.push('file names');
   return has.length ? `has ${has.join(' and ')}` : whole && !f.desk.asked ? 'has nothing yet' : 'has no results yet';
 }
 function namesCard() {
@@ -232,16 +232,16 @@ function namesCard() {
   }
   const list = namesGiven(floor);
   if (!list.length) return whole && !floor.desk.asked ? '' : '<p class="soft">This page has not seen Claude ask for the list of folders.</p>';
-  const say = { given: 'Claude has the names of files in it.', hidden: 'File names are hidden. Claude knows only how many files there are and their types.', unknown: 'Whether Claude has file names depends on this folder’s setting at the time.' };
+  const say = { given: 'Claude has the names of files in it.', had: 'File names are hidden now, but Claude got them while the folder was open.', hidden: 'File names are hidden. Claude knows only how many files there are and their types.', unknown: 'Whether Claude has file names depends on this folder’s setting at the time.' };
   return `<h3>File names it has</h3><ul class="got">${list.map(s => `<li>${link(s)}<p>${say[s.names]}${s.folder ? ' It also has the folder’s real name.' : ''}</p></li>`).join('')}</ul>
-    <p class="soft">This goes by your settings now. If a folder was open or showed its names earlier, Claude may still have them. The names are not listed here, because other programs on this computer can read this page.${list.some(s => s.names === 'given' && floor.sources.get(s.id).mode === 'private') ? ' For private folders, the approval page lists them under “What Claude received”.' : ''}</p>`;
+    <p class="soft">This goes by your settings now. If a private folder showed its names earlier, Claude may still have them. The names are not listed here, because other programs on this computer can read this page.${list.some(s => s.names === 'given' && floor.sources.get(s.id).mode === 'private') ? ' For private folders, the approval page lists them under “What Claude received”.' : ''}</p>`;
 }
 function deskView() {
   const f = floor, got = [...f.files.values()].filter(x => x.got).sort((a, b) => b.got - a.got), { asked, says } = f.desk;
   const each = kind === 'play' ? got.slice(0, 40).map(x => { const u = feed.file(x.key); return `<li>${go(`file:${x.key}`, esc(u.alias), 'text')}<p>${esc(u.sent)}</p></li>`; }).join('') : '';
   const last = [...f.jobs.values()].at(-1);
   return ['What Claude received', `<p><b class="num">${count(f.charsToClaude)}</b> characters of results${got.length ? `, from ${plural(got.length, 'file')}` : ''}. ${f.charsToClaude ? 'It did not get the files themselves.' : whole && !asked ? 'Nothing has reached Claude yet.' : 'No results have reached Claude yet.'}</p>
-    ${last ? answerCard(last) : ''}${each ? `<h3>Every word, newest first</h3><ul class="got">${each}</ul>` : tiles(got)}${namesCard()}${kind === 'live' && (got.length || namesGiven(f).some(s => s.names === 'given' && f.sources.get(s.id).mode === 'private')) ? `<p class="soft">The exact text is on the approval page, under “What Claude received”.</p>${openButton('See the exact text', 'tab:received')}` : ''}
+    ${last ? answerCard(last) : ''}${each ? `<h3>Every word, newest first</h3><ul class="got">${each}</ul>` : tiles(got)}${namesCard()}${kind === 'live' && (got.length || namesGiven(f).some(s => s.names === 'given' && f.sources.get(s.id).mode === 'private')) ? `<p class="soft">The exact text of the results is on the approval page, under “What Claude received”.</p>${openButton('See the exact text', 'tab:received')}` : ''}
     ${asked ? `<p class="soft">Last request: ${esc(asked.text)} ${time(asked.at)}</p>` : ''}${says && kind !== 'play' ? `<p class="soft">Claude says: “${esc(says.text)}”</p>` : ''}<p class="soft">This shows only what passed through Halfdoor. Anything typed into the chat reaches Claude too.</p>`];
 }
 function binView() {
