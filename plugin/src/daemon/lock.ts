@@ -38,7 +38,7 @@ function holder(path: string): number | undefined {
 function reused(path: string, pid: number): boolean {
   if (process.platform !== 'win32' || pid === process.pid) return false;
   try {
-    const script = `try { ([DateTimeOffset](Get-Process -Id ${pid} -ErrorAction Stop).StartTime).ToUnixTimeMilliseconds() } catch { 'other' }`;
+    const script = `try { ([DateTimeOffset][Diagnostics.Process]::GetProcessById(${pid}).StartTime).ToUnixTimeMilliseconds() } catch { if ($_.Exception.InnerException.NativeErrorCode -eq 5) { 'other' } }`;
     const said = execFileSync(join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
       ['-NoProfile', '-NonInteractive', '-Command', script], { encoding: 'utf8', windowsHide: true, timeout: 10_000, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
     return said === 'other' || Number(said) > statSync(path).mtimeMs + 1000;

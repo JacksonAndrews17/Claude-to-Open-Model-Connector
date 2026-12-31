@@ -46,5 +46,6 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/check-other-account.ts
       - run: npm run build:mcpb -- windows
       - run: node scripts/check-bundle.ts build/windows --browser

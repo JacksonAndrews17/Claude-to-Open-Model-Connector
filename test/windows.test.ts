@@ -1,7 +1,7 @@
 /** Only what differs on Windows. Everything else in this folder runs there too. */
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -29,7 +29,7 @@ test('the data folder and what is in it are closed to other accounts', { skip },
   writeFileSync(join(home, 'later.json'), '{}');
   for (const p of [home, join(home, 'config.json'), join(home, 'later.json'), join(home, 'receipts')]) {
     const sids = execFileSync('powershell', ['-NoProfile', '-Command',
-      `(Get-Acl -LiteralPath '${p}').GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object { $_.IdentityReference.Value }`], { encoding: 'utf8' }).trim().split(/\s+/);
+      `${p === home || p.endsWith('receipts') ? '[IO.Directory]' : '[IO.File]'}::GetAccessControl('${p}').GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object { $_.IdentityReference.Value }`], { encoding: 'utf8' }).trim().split(/\s+/);
     const mine = /S-1-[\d-]+/.exec(execFileSync('whoami', ['/user', '/fo', 'csv', '/nh'], { encoding: 'utf8' }))![0];
     assert.deepEqual([...new Set(sids)].sort(), ['S-1-5-18', 'S-1-5-32-544', mine].sort(), p);
   }
@@ -49,8 +49,12 @@ test('a lock whose number now belongs to a newer process does not block', { skip
   const home = ensureHome(join(temp(t), 'home')), lock = join(home, 'daemon.lock');
   writeFileSync(lock, String(process.ppid));
   assert.equal(acquireLock(home), null, 'its writer is still running');
-  // The system process: alive, but not one this account may ask about, or not started after us.
-  writeFileSync(lock, '4');
+  // As if its writer died a minute ago, and a new program then got the same number.
+  const other = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' });
+  t.after(() => other.kill());
+  writeFileSync(lock, String(other.pid));
+  assert.equal(acquireLock(home), null);
+  utimesSync(lock, new Date(Date.now() - 60_000), new Date(Date.now() - 60_000));
   const release = acquireLock(home);
   assert.ok(release);
   release();
