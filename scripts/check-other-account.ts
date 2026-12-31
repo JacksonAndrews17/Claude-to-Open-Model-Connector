@@ -9,6 +9,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { createClient } from '../src/daemon/client.ts';
 import { socketPathFor, VERSION } from '../src/daemon/paths.ts';
 
@@ -46,7 +47,8 @@ try {
   delete env.PSModulePath; // Set by the newer PowerShell that starts this step, and it breaks the built-in one.
   execFileSync('powershell', ['-NoProfile', '-Command', `$ErrorActionPreference = 'Stop'
 $c = New-Object System.Management.Automation.PSCredential('${user}', (ConvertTo-SecureString $env:HD_PASSWORD -AsPlainText -Force))
-Start-Process -FilePath '${process.execPath}' -ArgumentList '${attack}' -WorkingDirectory '${base}' -Credential $c -Wait -WindowStyle Hidden`], { env, stdio: 'inherit', timeout: 45_000 });
+Start-Process -FilePath '${process.execPath}' -ArgumentList '${attack}' -WorkingDirectory '${base}' -Credential $c -WindowStyle Hidden`], { env, stdio: 'inherit', timeout: 45_000 });
+  for (let i = 0; i < 60 && !readFileSync(said, 'utf8').endsWith('}'); i++) await sleep(250);
   const r = JSON.parse(readFileSync(said, 'utf8'));
   console.log(r);
   assert.equal(r.who, user); assert.equal(r.control, 'allowed', 'the check itself works');
@@ -56,5 +58,5 @@ Start-Process -FilePath '${process.execPath}' -ArgumentList '${attack}' -Working
   execFileSync('net', ['user', user, '/delete'], { stdio: 'ignore' });
   process.kill(mine.pid);
 }
-await new Promise(ok => setTimeout(ok, 500));
+await sleep(500);
 rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
