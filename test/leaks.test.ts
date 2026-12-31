@@ -181,7 +181,8 @@ test('the real background process: page opens by itself, approval there is what 
   assert.equal((await call(port, 'POST', '/api/approve', { items }, { 'x-lw-token': token })).status, 200);
   const done = await see(c.checkJob(me, { job_id: id, after: 0, wait_seconds: 5 }));
   assert.deepEqual([done.status, done.results.length], ['done', 2]);
-  await see(c.floorEvents({ after: 0, limit: 500 })); await see(c.floorStatus());
+  const log = await see(c.floorEvents({ after: 0, limit: 500 })); await see(c.floorStatus());
+  assert.equal(log.events.flatMap(e => e.type === 'server.started' ? [e.version] : []).at(-1), VERSION);
   await c.openApproval();
   assert.equal(urls.length, 2);
   await c.openFloor();

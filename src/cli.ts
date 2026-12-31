@@ -48,7 +48,7 @@ async function daemon() {
 async function status() {
   const s = await client().floorStatus();
   say(s.stopped ? 'Stopped. No new jobs will start until you run: ' + how('resume') : 'Ready for jobs.');
-  say(`Model: ${s.model.name} (${s.model.online ? 'answering' : 'not contacted yet, or not answering'})`);
+  say(`Model: ${s.model.name} (${s.model.online ? 'answering' : 'not answering'})`);
   say(`Pieces of work: ${s.running} running, ${s.queued} waiting.`);
   say(s.sources.length ? `Folders: ${s.sources.map(f => `${f.source} (${f.mode})`).join(', ')}` : 'Folders: none set up yet.');
   for (const j of s.jobs.slice(-10)) {

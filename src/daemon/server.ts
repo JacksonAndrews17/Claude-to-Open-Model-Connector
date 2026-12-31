@@ -169,7 +169,7 @@ async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions[
  * to end. Returns at once when another process already holds the lock.
  */
 export async function runDaemon(o: {
-  home: string; makeCore: (o: { home: string }) => Promise<Core | LocalCore>; idleMs?: number; version?: string;
+  home: string; makeCore: (o: { home: string; version: string }) => Promise<Core | LocalCore>; idleMs?: number; version?: string;
   openBrowser?: PageOptions['openBrowser'];
 }): Promise<void> {
   const { home, makeCore, idleMs, version = VERSION } = o;
@@ -179,7 +179,7 @@ export async function runDaemon(o: {
   const report = join(home, START_ERROR_FILE);
   let core: Core | LocalCore | undefined, page: Page | undefined;
   try {
-    core = await makeCore({ home });
+    core = await makeCore({ home, version });
     if ('desk' in core) page = await serveWeb(core, home, o.openBrowser);
     const daemon = await startDaemon({ core, ...(page && { page }), socketPath: socketPathFor(home), version, ...(idleMs !== undefined && { idleMs }) });
     rmSync(report, { force: true });
