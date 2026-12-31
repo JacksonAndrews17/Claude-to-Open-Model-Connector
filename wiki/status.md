@@ -5,7 +5,7 @@
 | 0. Prove the unknowns | Mostly done. See [findings](stage-0.md) |
 | 1. Contract | Done. The sample run replays and tests pass with no real model |
 | 2. Open mode | In progress. Settings, folders and the job engine work against a fake model |
-| 3. Dashboard | Can start, from [`fixtures/sample-run.jsonl`](../fixtures/sample-run.jsonl) |
+| 3. Dashboard | Built. The demo, saved logs and the local page work. Not yet tried: the live connection inside the Claude app, and a non-technical reader. See [dashboard](../dashboard/README.md) |
 | 4. Private mode | Can start on the leak tests. Private folders are refused until it is built |
 | 5. Share it | Not started |
 

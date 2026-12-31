@@ -14,6 +14,14 @@ Projects that shaped this one, and the rule for reusing code from them.
 | [offload](https://github.com/ToxinNozaki/offload) by ToxinNozaki | MIT | How small the basic version of this idea can be |
 | [Pixel Agents](https://github.com/pixel-agents-hq/pixel-agents) by Pablo De Lucca | MIT | An event contract shared by server and page, and an office view driven by real agent events |
 
+## Fonts included
+
+| Font | License | Where |
+|---|---|---|
+| [Barlow](https://github.com/jpt/barlow) and Barlow Semi Condensed by The Barlow Project Authors, from the Fontsource packages | SIL Open Font License 1.1 | `dashboard/fonts/`, with its [license](dashboard/fonts/OFL.txt), and embedded in `dashboard/local-workers-floor.html` |
+
+The dashboard's drawings are original.
+
 ## When code is reused
 
 1. Check the license of the exact version being copied.
