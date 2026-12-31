@@ -6,7 +6,7 @@
 | 1. Contract | Done. The sample run replays and tests pass with no real model |
 | 2. Open mode | Done. A 40-file job, cancelling and losing the model all work on a real local model. See [speed and accuracy](stage-0.md#speed) |
 | 3. Dashboard | Built. The demo, saved logs and the local page work. Not yet tried: the live connection inside the Claude app, and a non-technical reader. See [dashboard](../dashboard/README.md) |
-| 4. Private mode | Built. Every leak test in the brief passes on a fake model. Being measured on a real model |
+| 4. Private mode | Built. Every leak test in the brief passes on a fake model. Being measured on a real model. Also built: per-folder [choices of what Claude can see](../docs/PRIVATE-FOLDERS.md#choose-what-claude-can-see) |
 | 5. Share it | Built: plugin, desktop file, document notes, README, privacy policy and [submission answers](../packaging/SUBMIT.md). The desktop file works in the Claude app on one Mac, including approve and reject. The plugin installs cleanly in Claude Code on Linux with a stand-in model. See [what has been tested](../README.md#what-has-been-tested) |
 
 Run the tests with `npm install` and `npm test`. Node 22.18 or newer.

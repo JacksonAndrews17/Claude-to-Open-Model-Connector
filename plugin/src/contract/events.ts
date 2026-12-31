@@ -62,6 +62,11 @@ export const Event = z.discriminatedUnion('type', [
     from: ApprovalLevel, to: ApprovalLevel, ends_at: z.iso.datetime().optional(),
   }),
 
+  /** Which setting, and nothing more. A change to the person's own words is logged as `hide`, so nobody learns there is a list. */
+  ev('gate.privacy_changed', {
+    actor: Person, source_id: SourceId, setting: z.enum(['folder_name', 'file_names', 'hide']),
+  }),
+
   // Claude. Only what this server saw. `floor_status` and `floor_events` are never logged,
   // because a dashboard polling them would fill the log with its own reads.
   ev('claude.called', { actor: Claude, tool: z.string().max(64), job_id: JobId.optional() }),
