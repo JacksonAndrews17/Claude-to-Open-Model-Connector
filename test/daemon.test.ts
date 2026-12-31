@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { mkdirSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -247,4 +247,21 @@ test('removing Halfdoor stops the helper, even with text waiting, and keeps the 
   rmSync(file);
   assert.deepEqual(await exited, [0, null]);
   assert.ok(existsSync(join(home, 'events.jsonl')) && !existsSync(join(home, 'daemon.lock')));
+});
+
+test('uninstalling the Claude Code plugin stops the helper, though its files stay', async () => {
+  const home = newHome(), app = join(home, 'app'), file = join(app, 'src', 'daemon', 'server.ts');
+  mkdirSync(dirname(file), { recursive: true }); mkdirSync(join(app, '.in_use')); writeFileSync(file, '');
+  const helper = node(`
+    const { runDaemon } = await import(${JSON.stringify(src('daemon/server.ts'))});
+    const { createCore } = await import(${JSON.stringify(src('core/core.ts'))});
+    await runDaemon({ home: process.env.HALFDOOR_HOME, installed: ${JSON.stringify(file)}, installedCheckMs: 100,
+      makeCore: async o => ({ ...await createCore(o), busy: () => true }) });`, home);
+  while (!await health(home)) await sleep(20);
+  writeFileSync(join(app, '.in_use', '1'), ''); writeFileSync(join(app, '.orphaned_at'), '1');
+  await sleep(400);
+  assert.ok(await health(home), 'stays while a session uses this copy');
+  const exited = once(helper, 'exit');
+  rmSync(join(app, '.in_use', '1'));
+  assert.deepEqual(await exited, [0, null]);
 });

@@ -195,6 +195,16 @@ test('no tool approves or changes a level', () => {
   assert.ok(!Object.keys(TOOLS).some(n => /approve|release|level|mode|confirm|setting/i.test(n)));
 });
 
+test('the floor may choose what is seen first, and nothing else', async t => {
+  const o = await make(t), after = (show?: string) => { o.page.open(show); return o.urls.at(-1)!.split('#')[1]! };
+  for (const show of ['tab:folders', 'folder:docs', 'job:job_1', 'item:job_1/item_2']) assert.ok(after(show).endsWith(`&show=${show}`), show);
+  for (const show of [undefined, '', 'tab:other', 'level:auto', 'folder:../x', 'item:job_1', 'folder:docs&code=x', 'item:job_1/item_1\n', 'tab:<b>', `folder:${'a'.repeat(99)}`])
+    assert.match(after(show), /^[\w-]{43}$/, String(show));
+  const code = after('item:job_1/item_2').split('&')[0]!;
+  assert.equal((await call(o.page.port, 'POST', '/api/session', { code })).status, 200);
+  assert.equal(TOOLS.open_page.input.safeParse({ page: 'approval', show: 'job:job_1' }).success, false, 'Claude cannot choose it');
+});
+
 test('the page works only from its own address, with a link that works once', async t => {
   const o = await make(t), port = o.page.port;
   await o.submit(facts);

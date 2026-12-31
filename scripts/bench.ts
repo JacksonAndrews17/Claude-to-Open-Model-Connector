@@ -15,7 +15,12 @@ import { finish, SCHEMA } from '../test/helpers.ts';
 const { values: v } = parseArgs({ options: {
   model: { type: 'string' }, parallel: { type: 'string', default: '1' }, files: { type: 'string', default: '40' },
   url: { type: 'string', default: 'http://127.0.0.1:11434/v1' }, context: { type: 'string' }, misses: { type: 'boolean', default: false },
+  quote: { type: 'boolean', default: false }, short: { type: 'boolean', default: false },
 } });
+const QUOTED = { ...SCHEMA, required: ['clause', 'notice_days', 'quote'], properties: {
+  clause: { type: 'string', description: 'The clause number only, such as 7' }, notice_days: { type: 'integer', description: 'The notice period in days' },
+  quote: { type: 'string', description: 'The exact full sentence that sets the notice period, copied word for word' },
+} };
 const contracts = makeContracts(40).slice(0, Number(v.files)).map(c => ({ ...c, name: `${c.name}.md` }));
 const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'lw-bench-'))), home = join(base, 'home'), docs = join(base, 'docs');
 mkdirSync(home); mkdirSync(docs);
@@ -29,10 +34,18 @@ const core = await createCore({ home }), app = { app: 'bench' };
 try {
   const t = performance.now();
   const { job_id } = await core.startJob(app, {
-    source: 'docs', label: 'Clause check', role: 'reader', split: 'per_file', output_schema: SCHEMA,
-    instruction: 'List every clause that lets a party terminate or cancel the agreement with LESS THAN 30 days notice. Give the clause number and the notice period in days. Leave out clauses with 30 days or more, and periods that are not termination notice, such as payment or inspection.',
+    source: 'docs', label: 'Clause check', role: 'reader', split: 'per_file', output_schema: v.quote ? QUOTED : SCHEMA,
+    instruction: v.short ? 'Find every clause that lets a party end the agreement with less than 30 days notice.' : 'List every clause that lets a party terminate or cancel the agreement with LESS THAN 30 days notice. Give the clause number and the notice period in days. Leave out clauses with 30 days or more, and periods that are not termination notice, such as payment or inspection.',
   });
   const r = await finish(core, job_id), seconds = (performance.now() - t) / 1000;
+  let plain = 0, exact = 0, sentence = 0, rows = 0;
+  const flat = (s: string) => s.replace(/\s+/g, ' ').trim();
+  for (const c of contracts) for (const i of r.results.find(x => x.file === c.name)?.items ?? []) {
+    const q = flat(String(i.quote ?? '')), all = flat(c.text), at = all.indexOf(q);
+    rows++; if (/^\d+$/.test(String(i.clause))) plain++;
+    if (q && at >= 0) { exact++; if (/[.]$/.test(q) && (at === 0 || /[.\d#*] $/.test(all.slice(0, at)) || /^[A-Z]/.test(q))) sentence++ }
+    if (v.misses && v.quote && at < 0) console.error('not in file:', c.name, q.slice(0, 120));
+  }
   let hit = 0, extra = 0, missed = 0, perfect = 0;
   for (const c of contracts) {
     const got = r.results.find(x => x.file === c.name)?.items;
@@ -47,7 +60,7 @@ try {
   console.log(JSON.stringify({
     model: v.model, parallel: Number(v.parallel), files: contracts.length, status: r.status, failed: r.progress.failed,
     seconds: Math.round(seconds), files_per_minute: +(60 * r.progress.done / seconds).toFixed(1), median_unit_s: +((ms[ms.length >> 1] ?? 0) / 1000).toFixed(1),
-    perfect_files: perfect, found: hit, missed, extra,
+    perfect_files: perfect, ...(v.quote && { rows, clause_number_only: plain, quote_in_file: exact, whole_sentence: sentence }), found: hit, missed, extra,
     chars_in_files: contracts.reduce((n, c) => n + c.text.length, 0), chars_to_claude: (await core.floorStatus()).chars_to_claude,
   }));
 } finally { await core.close(); rmSync(base, { recursive: true, force: true }) }

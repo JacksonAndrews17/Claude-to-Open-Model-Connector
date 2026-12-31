@@ -41,7 +41,9 @@ Measured on a laptop with Ollama 0.40, invented contracts of about 2,900 charact
 | qwen3.5:4b | 1 | 12 | 30 |
 | qwen3.5:4b | 2 | 12 | 40 |
 | qwen3.5:4b | 4 | 12 | 59 |
-| qwen3.5:4b | 4 | 40 | 78 |
+| qwen3.5:4b | 4 | 40 | 29 to 78 |
+| qwen3.5:9b | 1 | 12 | 14 |
+| qwen3.5:9b | 4 | 40 | 15 |
 
 The same 40 files took 69 seconds when run through the built program and an MCP client, which is about 35 files per minute.
 
@@ -49,13 +51,17 @@ The same 40 files took 69 seconds when run through the built program and an MCP 
 
 | Model | Files fully right | Clauses found | Missed | Wrongly added |
 |---|---|---|---|---|
-| qwen3.5:4b | 31 of 40 | 35 of 39 | 4 | 5 |
+| qwen3.5:4b | 33 of 40 | 37 of 39 | 2 | 7 |
+| qwen3.5:9b | 38 of 40 | 39 of 39 | 0 | 2 |
 
-- All four misses were in contracts with two such clauses. The model found the first and left out the second.
-- All five wrong additions were clauses with 30 days or more.
+- The numbers are from single runs, and repeat runs of the 4B varied by about two files.
+- Every wrong addition from the 9B was a clause with 45 or 90 days. Each finding includes the number of days, so Claude can drop those itself.
+- The 9B is about half as fast or slower, and running several at once did not speed it up.
 - So a small model is good for a first pass that Claude or a person then checks. It is not good enough to rely on alone.
 
-The larger model, qwen3.5:9b, has not been measured yet.
+**Field descriptions.** Model apps use `output_schema` to limit an answer's form, but may not show it to the model. Before we also put it in the prompt, the 4B given a short instruction filled the clause field with only a number in 8 of 41 findings, and quoted the whole sentence in 27 of 41. Afterwards both were right in 47 of 47.
+
+`scripts/cloud-test.sh` runs the same test on larger models on a rented machine.
 
 Measure your own with `node scripts/bench.ts --model <name> --parallel 4`.
 
