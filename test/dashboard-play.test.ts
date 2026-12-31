@@ -123,3 +123,19 @@ test('demo: marked text splits into plain, hidden and missed parts', () => {
   assert.deepEqual(playParts('a [[x 1|b]]').map((p: any) => p.kind), ['plain', 'hidden']);
   for (const j of Object.values(PLAY_JOBS) as any[]) for (const d of j.docs) assert.ok(d.fails || d.answer, d.name);
 });
+
+test('the demo keeps the file names Claude was given, also after they are hidden again', () => {
+  const play = playSource({ batch() {} }, { startedAt: 0 });
+  play.start();
+  assert.deepEqual(play.names('public-guides'), []);
+  play.ask('contracts');
+  assert.equal(play.names('public-guides').length, 8);
+  assert.deepEqual(play.names('contracts'), []);
+  play.setPrivacy('contracts', 'file_names', true);
+  assert.deepEqual(play.names('contracts'), []);
+  play.ask('notes');
+  assert.equal(play.names('contracts').length, 6);
+  play.setPrivacy('contracts', 'file_names', false);
+  assert.equal(play.names('contracts').length, 6);
+  play.stop();
+});

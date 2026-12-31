@@ -71,6 +71,8 @@ export function playSource(on, { clock, startedAt = Date.now() } = {}) {
   const t = lwTimers(clock);
   const privacy = Object.fromEntries(PLAY_FOLDERS.filter(f => f.mode === 'private').map(f => [f.id, { file_names: 'hidden', hide: ['people', 'contact', 'numbers', 'health'] }]));
   const levels = Object.fromEntries(PLAY_FOLDERS.map(f => [f.id, f.level]));
+  const given = Object.fromEntries(PLAY_FOLDERS.map(f => [f.id, new Set()]));
+  const namesIn = id => Object.values(PLAY_JOBS).filter(k => k.folder === id).flatMap(k => k.docs.map(d => d.name));
   const jobs = new Map(), items = new Map(), tasks = [];
   const workers = [1, 2, 3].map(n => ({ id: `worker-${n}`, busy: null }));
   let seq = 0, playing = false, base = 0, anchor = 0, timer = null, jobCount = 0, itemCount = 0, stopped = false, out = [];
@@ -178,6 +180,9 @@ export function playSource(on, { clock, startedAt = Date.now() } = {}) {
       const j = { id, name, kind, folder: f.id, mode: f.mode, units, queue: [...units], done: 0, failed: 0, coming: 0, got: [], ended: false, answer: null };
       jobs.set(id, j);
       for (const u of units) items.set(u.key, u);
+      // As in the real tool, the list comes first and holds the names of files in every folder that shows them.
+      say('claude.called', { actor: claude, tool: 'list_sources' });
+      for (const x of PLAY_FOLDERS) if (x.mode === 'open' || privacy[x.id].file_names === 'shown') for (const n of namesIn(x.id)) given[x.id].add(n);
       say('claude.called', { actor: claude, tool: 'start_job', job_id: id });
       say('job.queued', { job_id: id, mode: f.mode, actor: claude, source_id: f.id, role: kind.role, label: kind.label, units: units.length, skipped: 0, ...(f.mode === 'private' && { approval_level: levels[f.id] }) });
       for (const u of units) say('unit.queued', { ...info(j, u), actor: server });
@@ -207,8 +212,11 @@ export function playSource(on, { clock, startedAt = Date.now() } = {}) {
       const p = privacy[id];
       if (what === 'file_names') p.file_names = shown ? 'shown' : 'hidden';
       else p.hide = shown ? p.hide.filter(k => k !== what) : [...new Set([...p.hide, what])];
+      say('gate.privacy_changed', { actor: person, source_id: id, setting: what === 'file_names' ? what : 'hide' });
     }),
     privacy: id => privacy[id],
+    /** The file names Claude has from a folder, also after they are hidden again. */
+    names: id => [...new Set([...given[id], ...[...jobs.values()].filter(j => j.folder === id).flatMap(j => j.got.filter(g => g.alias === g.name).map(g => g.name))])],
     /** The file behind a key, which only the demo can show. */
     file: key => items.get(key),
     job: id => jobs.get(id),

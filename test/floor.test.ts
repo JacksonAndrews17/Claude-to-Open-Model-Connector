@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { applyStatus, createFloor, describe, duration, levelName, plainError, reduce, roleName } from '../dashboard/floor.js';
+import { applyStatus, createFloor, describe, duration, levelName, plainError, reduce, roleName, namesGiven } from '../dashboard/floor.js';
 import { makeDemo } from '../scripts/make-demo.ts';
 import { APPROVAL_LEVELS, ErrorCode, Event, parseEvent } from '../src/contract/index.ts';
 
@@ -224,4 +224,19 @@ test('bypass sets an end time and any other level clears it', () => {
   assert.equal(state.log.at(-1)!.kind, 'problem');
   replay(demo.slice(i + 1), state);
   assert.equal(state.sources.get('test-files')!.bypassEndsAt, null);
+});
+
+test('says which folders Claude can have file names from, and never that it has nothing once it asked', () => {
+  const state = createFloor(), ts = '2026-12-31T10:00:00.000Z', claude = { kind: 'claude', app: 'claude-code' };
+  const source = (source: string, extra: object) => ({ source, ...extra });
+  const status = (names: string) => ({
+    server_time: ts, last_seq: 1, stopped: false, model: { name: 'm', online: true, max_parallel: 1 }, running: 0, queued: 0, chars_to_claude: 0, workers: [], jobs: [],
+    sources: [source('guides', { mode: 'open' }), source('contracts', { mode: 'private', privacy: { folder_name: 'hidden', file_names: names, hide: [] } }), source('old', { mode: 'private' })],
+  });
+  applyStatus(state, status('hidden'));
+  assert.deepEqual(namesGiven(state), []);
+  reduce(state, { v: 1, seq: 1, ts, type: 'claude.called', actor: claude, tool: 'list_sources' });
+  assert.deepEqual(namesGiven(state).map((s: any) => [s.id, s.names]), [['guides', 'given'], ['contracts', 'hidden'], ['old', 'unknown']]);
+  applyStatus(state, status('shown'));
+  assert.equal(namesGiven(state)[1]!.names, 'given');
 });
