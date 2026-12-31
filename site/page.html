@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local Workers: Claude with a model on your own computer</title>
+<meta name="description" content="A free, open source tool that lets Claude hand file reading to an AI model running on your own computer. Still being tested.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Local Workers: Claude with a model on your own computer">
+<meta property="og:description" content="A free, open source tool that lets Claude hand file reading to an AI model running on your own computer. Still being tested.">
+<link rel="icon" href="data:,">
+<style>/*FONTS*/
+/*STYLE*/
+/*SITE*/</style>
+</head>
+<body>
+<a class="s-skip" href="#main">Skip to the main content</a>
+<nav class="band s-nav" aria-label="Main">
+  <span class="s-name">Local Workers</span>
+  <div class="s-links"><a href="#summary">Summary</a><a href="#limits">Limits</a><a href="https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector">GitHub</a><a class="btn main" href="https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector#install">Install</a></div>
+</nav>
+
+<main id="main" tabindex="-1">
+<div class="band yellow s-hero"><div class="s-pitch">
+  <h1>Get Claude's help while your computer reads the files</h1>
+  <p class="s-lead">Local Workers is a free, open source tool that lets Claude hand file reading to an AI model running on your own computer.</p>
+  <div class="row"><a class="btn main" href="https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector#install">Install</a><a class="btn" href="#floor">Watch the demo</a></div>
+  <p class="s-status"><strong>It is still being tested.</strong> Use invented or public files only for now. Nobody outside the project has reviewed it, and it has only been tested on macOS.</p>
+</div>
+  <img src="hero.webp" width="1400" height="1050" alt="Three painted wooden figures working at benches. One raises a yellow flag. An approved sheet of paper floats above them.">
+</div>
+
+<section id="floor" aria-labelledby="floor-title">
+<div class="band s-stage-head">
+  <h2 id="floor-title">Watch a job run</h2>
+</div>
+<!--STAGE-->
+</section>
+
+<section class="band" id="summary">
+  <h2>Executive summary</h2>
+  <p class="sub">Local Workers is for people and small firms, such as a parent with family paperwork or a five-person law firm, who want AI help with their files and do not know how to set it up with care.</p>
+
+  <h3 class="s-h">How it works</h3>
+  <ol class="steps">
+    <li>You ask Claude for help, and Claude writes the instructions for the job.</li>
+    <li>The model on your computer reads the files and writes a result for each one.</li>
+    <li>For private folders, redaction blanks out details such as email addresses and account numbers, and your approval level decides what waits for you.</li>
+    <li>Claude finishes the task with what it receives, and a log records what that was.</li>
+  </ol>
+
+  <h3 class="s-h">What Claude gets from a folder</h3>
+  <div class="s-two">
+    <div class="s-open"><h4>From an open folder</h4><ul><li>Results, directly</li><li>Real file names</li><li>Full error messages</li></ul><p>Good for public documents and other files that are not sensitive.</p></div>
+    <div class="s-private"><h4>From a private folder</h4><ul><li>Only the text released under the approval level</li><li>Stand-in names such as file_012</li><li>A general error with no details</li></ul><p>Everything you type to Claude still reaches Claude, whatever the folder.</p></div>
+  </div>
+
+  <h3 class="s-h">The five approval levels</h3>
+  <p class="sub">Each private folder has one. Only you can loosen it, on a page on your own computer.</p>
+  <p class="s-ends" aria-hidden="true"><span>Strictest</span><span>Loosest</span></p>
+  <ol class="s-levels" aria-label="Approval levels, strictest first">
+    <li><h4>Ask every time</h4><p>Each result waits for you, and this is where a new folder starts.</p></li>
+    <li><h4>Ask once per job</h4><p>You look over a whole job in one review, so a long list is easy to skim too fast.</p></li>
+    <li><h4>Ask if flagged</h4><p>Only results that a check flags wait for you, and the checks can miss things.</p></li>
+    <li><h4>Automatic</h4><p>Redacted results go without asking, so many small jobs could together release much of a file.</p></li>
+    <li class="s-bypass"><h4>Bypass</h4><p>For a limited time nothing is redacted or held, so use it only for testing with invented files.</p></li>
+  </ol>
+</section>
+
+<section class="band blue s-why" aria-labelledby="why-title">
+  <h2 id="why-title">Why it exists</h2>
+  <p>A lot of people and small firms are stuck. Some avoid AI because they are worried about where their files go. Others paste in sensitive things without realizing the risk. Both usually come down to not having the right setup.</p>
+  <p>The aim is a setup where private files stay on your own machine, a local model does the work that needs to stay there, and Claude handles the hard thinking with only what you have chosen to share. You can watch the job while it happens.</p>
+</section>
+
+<section class="band yellow" id="limits">
+  <h2>What it cannot protect</h2>
+  <ul class="s-limits">
+    <li><strong>Other routes to a folder.</strong> If Claude can open a folder another way, such as through its own shell or another tool, it can read the files there.</li>
+    <li><strong>Other programs on your computer.</strong> Anything running under your account can read its data, change its settings or imitate your approval.</li>
+    <li><strong>Details that get past redaction.</strong> Redaction misses things, and an instruction can be written to get around it. It helps you review and does not make text anonymous.</li>
+    <li><strong>Control of your screen.</strong> If Claude can control your browser or screen, it could press the approval buttons itself.</li>
+    <li><strong>Mistakes by small models.</strong> They miss things and get details wrong, so check results that matter.</li>
+    <li><strong>What Claude already has.</strong> Making a folder private later takes nothing back.</li>
+  </ul>
+  <p><a class="s-tap" href="https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector/blob/main/LIMITATIONS.md">Read the full list of limits</a></p>
+</section>
+
+<section class="band" id="setup" aria-labelledby="setup-title">
+  <h2 id="setup-title">Set it up on your computer</h2>
+  <ol class="steps">
+    <li><strong>Get a model app.</strong> Install LM Studio or Ollama, then download a model that fits your computer.</li>
+    <li><strong>Install Local Workers.</strong> Download the file for your Mac and open it. The <a href="https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector#install">install steps</a> are on GitHub.</li>
+    <li><strong>Choose folders.</strong> List the folders it may read. It reads no others.</li>
+    <li><strong>Ask Claude.</strong> For example: “Use my local workers to sort the guides in my public folder by topic.”</li>
+  </ol>
+</section>
+</main>
+
+<footer class="band s-foot">
+  <div class="s-links"><a href="https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector">GitHub</a><a href="#limits">Limits</a><a href="https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector/blob/main/CREDITS.md">Credits</a></div>
+  <p>Released under the Apache 2.0 license. Independent project. Not made or endorsed by Anthropic.</p>
+</footer>
+<!--DATA-->
+<!--SCRIPT-->
+</body>
+</html>

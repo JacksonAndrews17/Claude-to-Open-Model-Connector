@@ -1,0 +1,23 @@
+<div class="band status">
+  <p id="what"></p>
+  <dl class="facts"><div><dt>Local model</dt><dd class="num" id="f-model"></dd></div><div><dt>Running</dt><dd class="num" id="f-run"></dd></div><div><dt>Queued</dt><dd class="num" id="f-queue"></dd></div><div><dt>Characters sent to Claude</dt><dd class="num" id="f-chars"></dd></div></dl>
+</div>
+<div id="alerts" role="status"></div>
+<div class="floor" id="plan">
+  <section class="stage" id="stage" aria-label="Workshop floor">
+    <canvas id="scene" aria-hidden="true" hidden></canvas>
+    <div id="labels"></div>
+    <div id="benches" class="benches"></div>
+  </section>
+  <aside class="side" aria-label="Details">
+    <section><div class="top"><h2>Right now</h2><div class="row" id="view" hidden><button id="b-face" hidden>Face front</button><button id="b-view"></button></div></div><p id="now"></p></section>
+    <section id="pick" class="pick" hidden></section>
+    <section id="door"><h3>Approval door</h3><p class="num" id="door-n"></p><ul class="tally" id="tally"></ul>
+      <button id="b-approve">Open approval page</button><p id="door-note" role="status" hidden></p></section>
+    <section><h3>Jobs</h3><div id="jobs"></div></section>
+    <section><h3>Claude's desk</h3><dl class="desk"><div><dt>Asked</dt><dd id="d-asked"></dd></div><div><dt>Received</dt><dd id="d-got"></dd></div><div><dt>Claude says</dt><dd id="d-says"></dd></div></dl></section>
+  </aside>
+</div>
+<div class="band player" id="player" hidden>
+  <button id="b-play">Pause</button><input type="range" id="seek" min="0" step="100" aria-label="Position in the run"><span id="clock"></span><button id="b-speed" aria-label="Playback speed">1×</button>
+</div>

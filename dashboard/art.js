@@ -29,19 +29,9 @@ export function workerArt(role, state) {
     working: SHEET + LINES + hands(76, 124, 104),
     retrying: SHEET + '<path d="M108 103a9 8 0 1 0 2 7" fill="none" stroke="#d63a14" stroke-width="3.5"/><path d="M112 98v9h-9z" fill="#d63a14"/>' + hands(76, 124, 104),
     failed: SHEET + '<path d="M92 101l16 13M108 101l-16 13" stroke="#d63a14" stroke-width="4.5"/>',
-    waiting: '<path d="M66 100V66" stroke="#9c713c" stroke-width="4"/><path d="M66 66h-26l7 8-7 8h26z" fill="#ffd23f" stroke="#12222c" stroke-width="2"/>',
+    waiting: '<path d="M66 100V66" stroke="#9c713c" stroke-width="4"/><path d="M66 66h-26l7 8-7 8h26z" fill="#d63a14" stroke="#12222c" stroke-width="2"/>',
   }[state] ?? '';
   return `<svg viewBox="0 0 200 150" aria-hidden="true"><ellipse cx="100" cy="145" rx="96" ry="5" fill="#0a2230" opacity=".35"/>${peg(100, paint, off ? 'shut' : on && state !== 'waiting' ? 'down' : 'open', 'peg' + ++artId)}${bench(4, 196)}${off ? '' : role ? TOOLS[role] ?? PENCIL : ''}${on}</svg>`;
-}
-export function claudeArt(got) {
-  return `<svg viewBox="0 0 300 150" role="img" aria-label="Claude at its desk">${peg(142, '#fff', 'open', 'peg' + ++artId)}<path d="M121 58q21 12 42 0l1 9q-22 11-44 0z" fill="#d63a14"/><path d="M155 64l14 22-11 1-10-19z" fill="#d63a14"/><path d="M24 92h252l14 30H10z" fill="#1d6d92"/><path d="M10 122h280v28H10z" fill="#134e6a"/>
-<path d="M44 104h54l4 13H39z" fill="#134e6a"/>${got ? '<path d="M50 95h42l4 14H46z" fill="#fff" stroke="#12222c" stroke-width="2"/><path d="M56 100h30M55 104h24" stroke="#7b8d98" stroke-width="2"/>' : ''}<path d="M204 114l36-16 4 6-36 15-8 1z" fill="#f3b61f" stroke="#12222c" stroke-width="2"/>${hands(118, 166, 102)}</svg>`;
-}
-export function doorArt(waiting) {
-  return `<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M4 70V4h56v66z" fill="#9c713c"/><path d="M10 70V10h44v60z" fill="${waiting ? '#d63a14' : '#4fb0d8'}"/><path d="M16 16h32v20H16zM16 42h32v22H16z" fill="#12222c" opacity=".16"/><circle cx="47" cy="40" r="3.5" fill="#fff"/>${waiting ? '<path d="M18 20h22v28H18z" fill="#fff" stroke="#12222c" stroke-width="2"/><path d="M22 27h14M22 32h14M22 37h9" stroke="#7b8d98" stroke-width="2"/>' : ''}</svg>`;
-}
-export function hatchArt() {
-  return '<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M2 14h60v44H2z" fill="#9c713c"/><path d="M8 20h48v28H8z" fill="#12222c"/><path d="M2 48h60l-6 12H8z" fill="#e2bd85"/><path d="M8 20h48v7H8z" fill="#4fb0d8"/><path d="M22 34h20l3 17H19z" fill="#fff" stroke="#12222c" stroke-width="2"/></svg>';
 }
 /** Small signs. Each has its own shape, so none depends on color. */
 export function sign(name) {
@@ -64,8 +54,4 @@ export function sign(name) {
     system: '<circle cx="10" cy="10" r="4" fill="currentColor"/>',
   }[name] ?? '';
   return `<svg viewBox="0 0 20 20" aria-hidden="true">${s}</svg>`;
-}
-export function paperArt(kind) {
-  const mark = { approved: 'approved', edited: 'edited', auto: 'auto', rejected: 'rejected', expired: 'rejected', failed: 'rejected' }[kind];
-  return `<svg viewBox="0 0 34 40"><path d="M3 2h20l8 8v28H3z" fill="#fff" stroke="#12222c" stroke-width="2"/><path d="M8 14h16M8 20h16M8 26h10" stroke="#7b8d98" stroke-width="2"/>${mark ? `<g transform="translate(14 20)">${sign(mark).replace(/<\/?svg[^>]*>/g, '')}</g>` : ''}</svg>`;
 }

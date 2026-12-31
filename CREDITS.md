@@ -20,7 +20,17 @@ Projects that shaped this one, and the rule for reusing code from them.
 |---|---|---|
 | [Barlow](https://github.com/jpt/barlow) and Barlow Semi Condensed by The Barlow Project Authors, from the Fontsource packages | SIL Open Font License 1.1 | `dashboard/fonts/`, with its [license](dashboard/fonts/OFL.txt), and embedded in `dashboard/local-workers-floor.html` |
 
-The dashboard's drawings are original.
+## Code included
+
+| Project | License | Where |
+|---|---|---|
+| [three.js](https://github.com/mrdoob/three.js) 0.187.0 by the three.js authors | MIT | Built unchanged into `dashboard/local-workers-floor-3d.html` and `site/index.html`, with its license text |
+
+## Looked at for the 3D floor
+
+No code or art was taken from these: [Hermes Virtual Office](https://github.com/JuniorXcoder/hermes-virtual-office), [Claw3D](https://github.com/iamlukethedev/claw3d), [Rizal Agent HQ](https://github.com/rzlco666/rizal-agent-hq), [AI Office](https://github.com/Gaurav2693/ai-office), [Office Garden](https://github.com/gnas-design/office-garden) and [Viewer3D](https://discourse.threejs.org/t/viewer3d-real-time-3d-warehouse-scada-30k-pallets-in-vanilla-three-js-no-framework/92418). From the last one we took the idea of drawing a frame only when something changes.
+
+The dashboard's figures, furniture and drawings are original. Every 3D shape is modelled in `dashboard/scene.js`.
 
 ## When code is reused
 

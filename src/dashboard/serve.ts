@@ -4,7 +4,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { TOOLS } from '../contract/tools.ts';
 import type { Core } from '../core/api.ts';
 
-const PAGE = new URL('../../dashboard/local-workers-floor.html', import.meta.url);
+/** The 3D page when it was shipped, otherwise the light one. */
+const PAGES = ['local-workers-floor-3d.html', 'local-workers-floor.html'].map(f => new URL(`../../dashboard/${f}`, import.meta.url));
 const ROUTES: Record<string, 'GET' | 'POST'> = {
   '/floor': 'GET', '/floor/status': 'GET', '/floor/events': 'GET', '/floor/open-approval': 'POST',
 };
@@ -41,7 +42,7 @@ export function floorRoutes(o: {
 
     if (path === '/floor') {
       const meta = `<meta name="lw-source" content="local"${o.openApproval ? ' data-approval="1"' : ''}>`;
-      const html = await readFile(o.page ?? PAGE, 'utf8');
+      const html = await (o.page ? readFile(o.page, 'utf8') : readFile(PAGES[0]!, 'utf8').catch(() => readFile(PAGES[1]!, 'utf8')));
       return send(res, 200, html.replace(/<head(\s[^>]*)?>/i, head => head + meta), 'text/html', { 'Content-Security-Policy': CSP });
     }
     if (path === '/floor/status') return send(res, 200, JSON.stringify(await o.core.floorStatus()));
