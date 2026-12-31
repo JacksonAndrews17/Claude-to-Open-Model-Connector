@@ -178,6 +178,8 @@ function save(path: string, bytes: Buffer, mode: number): string {
     let fd: number;
     try {
       if (realpathSync.native(folder) !== folder) throw blocked('The folder changed while the file was being stamped.');
+      // Windows would follow a shortcut that leads nowhere, and create the file it names.
+      if (lstatSync(target, { throwIfNoEntry: false })) continue;
       fd = openSync(target, 'wx', mode | 0o200);
     } catch (e) {
       if (e instanceof LwError) throw e;

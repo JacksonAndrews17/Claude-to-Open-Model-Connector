@@ -7,15 +7,16 @@ import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { command } from '../src/command.ts';
 import { confirmSource } from '../src/core/confirm.ts';
+import { denyRules } from '../src/private/routes.ts';
 import { startFakeModel } from '../src/fake-model/server.ts';
 
 const CLI = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
-const base = realpathSync(mkdtempSync(join(tmpdir(), 'lw-cli-')));
+const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'lw-cli-')));
 after(() => rmSync(base, { recursive: true, force: true }));
 
 /** Runs a command with its own empty user folder, so the tester's own Claude settings play no part. */
 const cli = (home: string, ...args: string[]) => new Promise<{ code: number; out: string; err: string }>(done => {
-  const env = { PATH: process.env.PATH!, HOME: join(home, 'user'), HALFDOOR_HOME: join(home, 'data') };
+  const env = { PATH: process.env.PATH!, HOME: join(home, 'user'), USERPROFILE: join(home, 'user'), HALFDOOR_HOME: join(home, 'data') };
   execFile(process.execPath, [CLI, ...args], { env }, (e, out, err) => done({ code: e ? Number(e.code) : 0, out, err }))
     .stdin!.end();
 });
@@ -66,12 +67,13 @@ test('doctor warns when Claude Code can open a private folder itself', async () 
   const { home, docs } = folder('private', d => ({ model: { base_url: 'http://127.0.0.1:9/v1', name: 'x' }, sources: [source(d, 'private')] }));
   const before = (await cli(home, 'doctor')).out;
   assert.match(before, /can still open the private folder "docs"/); assert.match(before, /sandbox/);
-  writeFileSync(join(home, 'user/.claude/settings.json'), JSON.stringify({ permissions: { deny: [`Read(/${docs}/**)`] }, sandbox: { enabled: true } }));
-  assert.doesNotMatch((await cli(home, 'doctor')).out, /can still open|\/sandbox/);
+  writeFileSync(join(home, 'user/.claude/settings.json'), JSON.stringify({ permissions: { deny: denyRules(docs, join(home, 'user')) }, sandbox: { enabled: true } }));
+  assert.doesNotMatch((await cli(home, 'doctor')).out, /can still open|type \/sandbox/);
 });
 
 test('commands are shown the way this copy was installed', () => {
   assert.equal(command('review', '/usr/bin/halfdoor'), 'halfdoor review');
   assert.equal(command('review', '/p/start.mjs', '/usr/bin/node'), 'node "/p/start.mjs" review');
   assert.equal(command('review', '/x/dist/cli.js', '/x/runtime/node'), '"/x/runtime/node" "/x/dist/cli.js" review');
+  assert.equal(command('review', 'C:\\x\\dist\\cli.js', 'C:\\x\\runtime\\node.exe'), '& "C:\\x\\runtime\\node.exe" "C:\\x\\dist\\cli.js" review');
 });

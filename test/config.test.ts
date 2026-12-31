@@ -8,7 +8,7 @@ import { loadConfig } from '../src/core/config.ts';
 import { confirmSource, needsConfirmation } from '../src/core/confirm.ts';
 import * as h from '../src/core/home.ts';
 
-const tmp = realpathSync(mkdtempSync(join(tmpdir(), 'lw-config-')));
+const tmp = realpathSync.native(mkdtempSync(join(tmpdir(), 'lw-config-')));
 after(() => rmSync(tmp, { recursive: true, force: true }));
 const dir = (...p: string[]) => { const d = join(tmp, ...p); mkdirSync(d, { recursive: true }); return d; };
 const data = dir('data');
@@ -31,11 +31,14 @@ test('home folder: env override, mode 0700, helpers', () => {
   if (old === undefined) delete process.env.HALFDOOR_HOME; else process.env.HALFDOOR_HOME = old;
   const home = dir('loose');
   h.ensureHome(home);
-  assert.equal(statSync(home).mode & 0o777, 0o700);
-  assert.equal(statSync(h.receiptsDir(home)).mode & 0o777, 0o700);
+  // Windows has no such modes. Who may open the folder is checked in windows.test.ts.
+  if (process.platform !== 'win32') {
+    assert.equal(statSync(home).mode & 0o777, 0o700);
+    assert.equal(statSync(h.receiptsDir(home)).mode & 0o777, 0o700);
+  }
   assert.deepEqual(
     [h.configPath, h.confirmedPath, h.eventsPath, h.receivedPath, h.socketPath, h.lockPath].map(f => f('/x')),
-    ['config.json', 'confirmed.json', 'events.jsonl', 'received.jsonl', 'run.sock', 'daemon.lock'].map(n => `/x/${n}`),
+    ['config.json', 'confirmed.json', 'events.jsonl', 'received.jsonl', 'run.sock', 'daemon.lock'].map(n => join('/x', n)),
   );
 });
 
@@ -115,7 +118,7 @@ test('confirmation rules', () => {
   assert.equal(needs(src('open', 'auto')), false, 'an open folder has no level');
   assert.equal(needs(src('open'), '/real/other'), true);
   assert.equal(needs(src('open', 'ask_every', 'renamed')), true);
-  assert.equal(statSync(h.confirmedPath(home)).mode & 0o777, 0o600);
+  if (process.platform !== 'win32') assert.equal(statSync(h.confirmedPath(home)).mode & 0o777, 0o600);
   assert.equal(JSON.parse(readFileSync(h.confirmedPath(home), 'utf8')).length, 1);
   assert.deepEqual(readdirSync(home).filter(f => f.endsWith('.tmp')), []);
 

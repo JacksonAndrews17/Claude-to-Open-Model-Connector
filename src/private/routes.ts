@@ -41,7 +41,8 @@ export function denies(rule: string, root: string, home: string, platform: NodeJ
   if (base.startsWith('~')) base = expand(base, home);
   else {
     base = base.slice(1) || '/';
-    if (platform === 'win32') base = base.replace(/^\/([a-z])(?=\/|$)/i, '$1:');
+    if (base === '/') return true; // Everything, on every disk.
+    if (platform === 'win32' || process.platform === 'win32') base = base.replace(/^\/([a-z])(?=\/|$)/i, '$1:');
   }
   return safely(() => within(base, root), false);
 }
@@ -53,7 +54,8 @@ export function denyRules(root: string, userHome: string = homedir()): string[] 
     throw new Error('A deny rule cannot be written for a network folder. Move the folder to this computer.');
   }
   let path = root;
-  if (!windows) {
+  // A Windows path can only be looked up on Windows.
+  if (!windows || process.platform === 'win32') {
     try { path = realish(root); } catch { path = resolve(root); }
     try {
       const rel = relative(realish(userHome), path);

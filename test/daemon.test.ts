@@ -12,7 +12,7 @@ import { LwError, UNTRUSTED_NOTE } from '../src/contract/index.ts';
 import type { Core } from '../src/core/api.ts';
 import { connect, createClient } from '../src/daemon/client.ts';
 import { acquireLock } from '../src/daemon/lock.ts';
-import { socketPathFor, VERSION } from '../src/daemon/paths.ts';
+import { newSocketPath, socketPathFor, VERSION } from '../src/daemon/paths.ts';
 import { startDaemon } from '../src/daemon/server.ts';
 
 const src = (path: string) => new URL(`../src/${path}`, import.meta.url).href;
@@ -65,7 +65,7 @@ const checkOutput = {
 
 async function inProcess(core: Partial<Core>, idleMs?: number) {
   const home = newHome(false);
-  const daemon = await startDaemon({ core: { ...idle, ...core } as Core, socketPath: socketPathFor(home), version: VERSION, ...(idleMs && { idleMs }) });
+  const daemon = await startDaemon({ core: { ...idle, ...core } as Core, socketPath: newSocketPath(home), version: VERSION, ...(idleMs && { idleMs }) });
   const client = createClient({ home, version: VERSION, spawn: () => {} });
   return { home, daemon, client };
 }
@@ -73,8 +73,10 @@ async function inProcess(core: Partial<Core>, idleMs?: number) {
 test('socket and folder are private, and health reports version and pid', async () => {
   const { home, daemon } = await inProcess({});
   try {
-    assert.equal(statSync(socketPathFor(home)).mode & 0o777, 0o600);
-    assert.equal(statSync(dirname(socketPathFor(home))).mode & 0o777, 0o700);
+    if (process.platform !== 'win32') { // See windows.test.ts.
+      assert.equal(statSync(socketPathFor(home)).mode & 0o777, 0o600);
+      assert.equal(statSync(dirname(socketPathFor(home))).mode & 0o777, 0o700);
+    }
     assert.deepEqual(await health(home), { version: VERSION, pid: process.pid });
   } finally { await daemon.close() }
 });
@@ -156,7 +158,9 @@ test('the helper outlives the client that started it, even when its process grou
     setInterval(() => {}, 1000);`, home, true);
   await once(app.stdout!, 'data');
   const before = await health(home);
-  process.kill(-app.pid!, 'SIGKILL');
+  // Windows has no process groups.
+  if (process.platform === 'win32') app.kill('SIGKILL');
+  else process.kill(-app.pid!, 'SIGKILL');
   await once(app, 'exit');
   await sleep(100);
   assert.deepEqual(await health(home), before);
@@ -168,7 +172,8 @@ test('a client reconnects after the helper has gone', async () => {
   const first = (await health(home))!.pid;
   process.kill(first, 'SIGTERM');
   // The socket closes first; the lock goes once the Core has closed.
-  while (await health(home) || existsSync(join(home, 'daemon.lock'))) await sleep(20);
+  // On Windows the process ends at once and leaves its lock, which the next one takes over.
+  while (await health(home) || (process.platform !== 'win32' && existsSync(join(home, 'daemon.lock')))) await sleep(20);
   await client.floorStatus();
   assert.notEqual((await health(home))!.pid, first);
 });
@@ -202,7 +207,7 @@ test('an idle helper of another version is replaced', async () => {
 
 test('a busy helper of another version is kept', async () => {
   const home = newHome(false);
-  const daemon = await startDaemon({ core: { ...idle, busy: () => true } as Core, socketPath: socketPathFor(home), version: 'old' });
+  const daemon = await startDaemon({ core: { ...idle, busy: () => true } as Core, socketPath: newSocketPath(home), version: 'old' });
   try {
     await connect({ home, version: VERSION, spawn: () => assert.fail('should not start another') });
     assert.equal((await health(home))!.version, 'old');

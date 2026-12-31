@@ -25,7 +25,7 @@ export const redactorModel = (found: string[], o: { down?: () => boolean; suppor
 });
 
 export async function office(o: { level?: ApprovalLevel; confirm?: boolean } = {}) {
-  const base = realpathSync(mkdtempSync(join(tmpdir(), 'lw-private-')));
+  const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'lw-private-')));
   const home = join(base, 'home'), docs = join(base, 'docs'), other = join(base, 'other');
   for (const d of [home, docs, other]) mkdirSync(d);
   const clock = { t: Date.parse('2027-01-10T14:00:00Z') }, now = () => new Date(clock.t);

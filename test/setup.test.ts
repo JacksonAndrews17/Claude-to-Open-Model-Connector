@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, parse } from 'node:path';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import { loadConfig } from '../src/core/config.ts';
@@ -9,7 +9,7 @@ import { startFakeModel } from '../src/fake-model/server.ts';
 import { applyForm, findModels } from '../src/setup.ts';
 
 function place(t: TestContext) {
-  const base = realpathSync(mkdtempSync(join(tmpdir(), 'lw-setup-')));
+  const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'lw-setup-')));
   t.after(() => rmSync(base, { recursive: true, force: true }));
   const home = join(base, 'home');
   const dir = (n: string) => { mkdirSync(join(base, n), { recursive: true }); return join(base, n) };
@@ -66,7 +66,7 @@ test('a folder taken out of one form goes, and one from another app or added by 
 test('a folder that may not be used is left out, and the others still count', async t => {
   const p = place(t), a = p.dir('a'), said: string[] = [], real = console.error;
   console.error = (m: string) => { said.push(m) };
-  try { await applyForm(p.home, form('desktop', ['/', a, join(a, 'missing')]), lm) } finally { console.error = real }
+  try { await applyForm(p.home, form('desktop', [parse(a).root, a, join(a, 'missing')]), lm) } finally { console.error = real }
   assert.deepEqual(loadConfig(p.home).sources.map(s => s.path), [a]);
   assert.equal(said.length, 2);
 });

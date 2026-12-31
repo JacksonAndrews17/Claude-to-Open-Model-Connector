@@ -16,7 +16,7 @@ export interface SetupOptions { files?: Record<string, string>; model?: FakeMode
 
 /** A temporary data folder with one source called "docs", a fake model and a running core. */
 export async function setup(o: SetupOptions = {}) {
-  const base = realpathSync(mkdtempSync(join(tmpdir(), 'lw-')));
+  const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'lw-')));
   const home = join(base, 'home'), docs = join(base, 'docs');
   mkdirSync(home); mkdirSync(docs);
   for (const [n, t] of Object.entries(o.files ?? { 'a.md': 'alpha', 'b.md': 'beta', 'c.md': 'gamma' })) writeFileSync(join(docs, n), t);

@@ -25,7 +25,7 @@ const { values: v } = parseArgs({ options: {
   port: { type: 'string', default: '11434' }, context: { type: 'string', default: '8192' },
 } });
 const CLI = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
-const base = realpathSync(mkdtempSync(join(tmpdir(), 'lw-real-'))), home = join(base, 'home'), docs = join(base, 'docs');
+const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'lw-real-'))), home = join(base, 'home'), docs = join(base, 'docs');
 mkdirSync(home); mkdirSync(docs);
 const contracts = makeContracts(40).slice(0, Number(v.files)).map(c => ({ ...c, name: `${c.name}.md` }));
 for (const c of contracts) writeFileSync(join(docs, c.name), c.text);

@@ -1,2 +1,2 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Every checkout gets LF, also on Windows, where tests compare files with what the build writes.
+* text=auto eol=lf

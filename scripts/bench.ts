@@ -17,7 +17,7 @@ const { values: v } = parseArgs({ options: {
   url: { type: 'string', default: 'http://127.0.0.1:11434/v1' }, context: { type: 'string' }, misses: { type: 'boolean', default: false },
 } });
 const contracts = makeContracts(40).slice(0, Number(v.files)).map(c => ({ ...c, name: `${c.name}.md` }));
-const base = realpathSync(mkdtempSync(join(tmpdir(), 'lw-bench-'))), home = join(base, 'home'), docs = join(base, 'docs');
+const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'lw-bench-'))), home = join(base, 'home'), docs = join(base, 'docs');
 mkdirSync(home); mkdirSync(docs);
 for (const c of contracts) writeFileSync(join(docs, c.name), c.text);
 const src = { id: 'docs', path: docs, mode: 'open', approval_level: 'ask_every' } as const;

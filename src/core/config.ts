@@ -48,7 +48,9 @@ export const overlaps = (a: string, b: string) => within(a, b) || within(b, a);
 
 /** Why a folder may not be a source, or undefined. */
 export function folderProblem(path: string, home: string, output?: string): string | undefined {
-  if ([homedir(), userInfo().homedir].some(h => within(path, h))) {
+  // On Windows there can be a whole disk that the home folder isn't on.
+  const whole = realish(path);
+  if (dirname(whole) === whole || [homedir(), userInfo().homedir].some(h => within(path, h))) {
     return 'is your whole home folder or your whole disk. Choose one folder inside it';
   }
   if (overlaps(path, home)) return 'overlaps the Halfdoor data folder. Choose a different folder';
