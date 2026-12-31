@@ -11,7 +11,7 @@ const types = (ev: { type: string }[]) => ev.map(e => e.type);
 test('40 contracts: right answers, events in order, receipt matches the log', async () => {
   const dir = 'fixtures/contracts', files = Object.fromEntries(readdirSync(dir).map(f => [f, readFileSync(join(dir, f), 'utf8')]));
   const expected = JSON.parse(readFileSync('fixtures/contracts-expected.json', 'utf8'));
-  const s = await setup({ files, parallel: 4, model: { delayMs: 5 } });
+  const s = await setup({ files, parallel: 4, model: { delayMs: 25 } });
   try {
     const started = await s.core.startJob(me, { ...job, instruction: 'List any termination clause with under 30 days notice.', output_schema: SCHEMA });
     assert.equal(started.units, 40);

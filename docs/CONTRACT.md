@@ -95,3 +95,6 @@ another program could edit the settings file. Until then it reports `needs_confi
 | `roles/` | The person's own worker roles. Optional |
 | `received.jsonl` | The exact text Claude received, with time, job and size |
 | `receipts/` | One file per receipt |
+| `run.sock` | How each Claude window reaches the background process |
+| `daemon.lock` | Keeps a second background process from starting |
+| `daemon.log` | Start-up and crash messages from the background process |

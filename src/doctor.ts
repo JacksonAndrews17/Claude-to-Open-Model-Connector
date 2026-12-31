@@ -1,0 +1,155 @@
+/** `local-workers doctor`: checks the setup and says what to do. Reads other apps' settings, changes nothing. */
+import { readdirSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import { LwError } from './contract/index.ts';
+import type { Config } from './contract/index.ts';
+import type { ModelClient, ReadySource } from './core/api.ts';
+import { loadConfig, within } from './core/config.ts';
+import { configPath } from './core/home.ts';
+import { createModelClient } from './core/model.ts';
+import { createSources } from './core/sources.ts';
+
+type Level = 'OK' | 'PROBLEM' | 'WARNING' | 'NOTE';
+type Say = (level: Level, text: string) => void;
+
+const why = (e: unknown) => e instanceof LwError ? e.message : 'Something unexpected went wrong.';
+const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} seconds`;
+
+export async function runDoctor(home: string): Promise<number> {
+  let failed = false;
+  const say: Say = (level, text) => {
+    failed ||= level === 'PROBLEM';
+    process.stdout.write(`${level.padEnd(8)} ${text}\n`);
+  };
+
+  let config: Config | undefined;
+  try {
+    config = loadConfig(home);
+    say('OK', `Settings file: ${configPath(home)}`);
+  } catch (e) {
+    say('PROBLEM', `Settings file (${configPath(home)}): ${why(e)} The folder and model checks were skipped.`);
+  }
+  const folders = config ? await checkFolders(config, home, say) : [];
+  if (config) await checkModel(config, say);
+  say('NOTE', 'Approval page: not built yet. Jobs on private folders are refused.');
+  checkClaude(folders, say);
+  return failed ? 1 : 0;
+}
+
+async function checkFolders(config: Config, home: string, say: Say): Promise<ReadySource[]> {
+  const sources = createSources(config, home);
+  const all = sources.all();
+  if (!all.length) say('WARNING', 'No folders are set up. Add one under "sources" in the settings file.');
+  for (const s of all) {
+    const name = `Folder "${s.id}" (${s.root})`;
+    let files: number;
+    try { files = (await sources.list(s.id)).files.length }
+    catch {
+      say('PROBLEM', `${name}: cannot be used. Check that it exists, that your account can open it, and that it is not your whole home folder or the Local Workers data folder.`);
+      continue;
+    }
+    if (s.not_ready_reason === 'needs_confirmation') say('PROBLEM', `${name}: needs your confirmation. Run: local-workers confirm ${s.id}`);
+    else if (!s.ready) say('PROBLEM', `${name}: is in a place Local Workers will not read. Choose a different folder.`);
+    else if (s.mode === 'private') say('WARNING', `${name}: private folders are not built yet, so jobs on it are refused.`);
+    else say('OK', `${name}: ready, ${files} readable files.`);
+  }
+  return all;
+}
+
+async function checkModel(config: Config, say: Say): Promise<void> {
+  const { name, base_url, max_parallel, timeout_seconds } = config.model;
+  let listed: string[];
+  try {
+    const res = await fetch(`${base_url.replace(/\/+$/, '')}/models`, { redirect: 'error', signal: AbortSignal.timeout(5000) });
+    if (!res.ok) throw new Error();
+    listed = ((await res.json()) as { data?: { id: string }[] }).data?.map(m => m.id) ?? [];
+    say('OK', `Model app: answering at ${base_url}`);
+  } catch {
+    say('PROBLEM', `Model app: nothing usable is answering at ${base_url}. Open your model app (such as Ollama), or correct "model.base_url" in the settings.`);
+    return;
+  }
+  if (!listed.includes(name) && !listed.includes(`${name}:latest`)) {
+    say('PROBLEM', `Model: "${name}" is not installed. Install it in your model app, or change "model.name". Installed: ${listed.join(', ') || 'none'}.`);
+    return;
+  }
+  say('OK', `Model: "${name}" is installed.`);
+
+  const model = createModelClient(config);
+  try {
+    await model.probe();
+    say('OK', 'Not a cloud model: it runs on your own equipment.');
+  } catch (e) {
+    say('PROBLEM', `Cloud check: ${why(e)}`);
+    return;
+  }
+
+  try {
+    const started = performance.now();
+    const reply = await ask(model, 'Reply with the single word: ready', timeout_seconds);
+    if (!reply.trim()) throw new LwError('model_error', 'The reply was empty.');
+    say('OK', `Test reply: "${reply.trim().slice(0, 40)}" after ${seconds(performance.now() - started)}.`);
+  } catch (e) {
+    say('PROBLEM', `Test reply: ${why(e)} Try the model in your model app.`);
+    return;
+  }
+
+  // Asked after the test reply, because some apps only know the size once the model is loaded.
+  const { context_tokens } = await model.probe();
+  const assumed = config.model.context_tokens === undefined && context_tokens === 4096;
+  say(context_tokens < 4096 ? 'WARNING' : 'OK', `Context size: ${context_tokens} tokens per request${config.model.context_tokens ? ' (from your settings)' : ''}.` +
+    (assumed ? ' This may be a fallback guess. If your model app is set differently, set "model.context_tokens".' : ''));
+
+  if (max_parallel === 1) {
+    say('NOTE', 'Requests at once: your settings allow 1, so there was nothing to measure.');
+    return;
+  }
+  try {
+    const timed = async (n: number) => {
+      const started = performance.now();
+      await Promise.all(Array.from({ length: n }, () => ask(model, 'Count from 1 to 30.', timeout_seconds)));
+      return performance.now() - started;
+    };
+    const one = await timed(1), many = await timed(max_parallel);
+    const atOnce = Math.min(max_parallel, Math.max(1, max_parallel * one / many));
+    const measured = `Requests at once: 1 request took ${seconds(one)}, ${max_parallel} together took ${seconds(many)}, ${atOnce.toFixed(1)} times the work in the same time.`;
+    if (atOnce >= 1.15) say('OK', measured);
+    else say('WARNING', `${measured} Running ${max_parallel} at once does not help here. Raise the parallel request setting in your model app, or set "model.max_parallel" to 1.`);
+  } catch (e) {
+    say('PROBLEM', `Requests at once: ${why(e)} Lower "model.max_parallel" in the settings.`);
+  }
+}
+
+const ask = async (model: ModelClient, user: string, timeout: number) =>
+  (await model.chat({ system: 'Follow the instruction. Be brief.', user, max_tokens: 100, signal: AbortSignal.timeout(timeout * 1000) })).text;
+
+const readJson = (path: string): any => {
+  try { return JSON.parse(readFileSync(path, 'utf8')) } catch { return undefined }
+};
+
+/** True when a Claude Code deny rule stops it reading everything in `folder`. */
+function denies(rule: unknown, folder: string): boolean {
+  if (rule === 'Read') return true;
+  const inside = typeof rule === 'string' ? /^Read\((.*)\/\*\*\)$/.exec(rule)?.[1] : undefined;
+  if (inside === undefined || inside.includes('*')) return false;
+  const path = inside.startsWith('//') ? inside.slice(1) : inside === '~' || inside.startsWith('~/') ? join(homedir(), inside.slice(1)) : undefined;
+  try { return path !== undefined && within(path, folder) } catch { return false }
+}
+
+function checkClaude(folders: ReadySource[], say: Say): void {
+  const rules: unknown = readJson(join(homedir(), '.claude', 'settings.json'))?.permissions?.deny;
+  for (const s of folders.filter(f => f.mode === 'private')) {
+    if (Array.isArray(rules) && rules.some(r => denies(r, s.root))) continue;
+    say('WARNING', `Claude Code can still open the private folder "${s.id}" by itself. In ~/.claude/settings.json, add "Read(/${s.root}/**)" to the "deny" list under "permissions".`);
+  }
+
+  const extensions = join(homedir(), 'Library', 'Application Support', 'Claude', 'Claude Extensions');
+  let installed: string[] = [];
+  try { installed = readdirSync(extensions) } catch { /* Claude Desktop has none */ }
+  for (const dir of installed) {
+    const m = readJson(join(extensions, dir, 'manifest.json'));
+    const names = `${m?.name} ${m?.display_name}`.toLowerCase();
+    if (!/filesystem|desktop.commander/.test(names)) continue;
+    say('WARNING', `The Claude Desktop extension "${m.display_name ?? m.name}" can read your files directly, without Local Workers. Turn it off in Claude Desktop under Settings, Extensions, if that is not what you want.`);
+  }
+}
