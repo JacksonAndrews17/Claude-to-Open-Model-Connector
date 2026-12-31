@@ -27,7 +27,7 @@ I want this to be the right setup, made simple. Private files stay on your own m
 | | Private folder (the default) | Open folder |
 |---|---|---|
 | File contents | Only the text you release | The local model's results, directly |
-| File names | Stand-ins such as `file_012`, unless you show the real ones | Real names |
+| Folder and file names | Stand-ins such as `private-1` and `file_012`. If you choose to show real names, Claude gets them without asking you each time | Real file names, and the folder's id from your settings |
 | Good for | Client files, contracts, personal records | Public documents, bulk sorting |
 
 **Claude always sees what you type to it.** It also sees that a job is running, how many files it has, and when files finish.
@@ -96,7 +96,7 @@ A page opens in your browser with the exact text waiting to go to Claude. Approv
 - **Approval page.** It opens when something is waiting. You can also ask Claude to open it. Claude can't press anything on it for you.
 - **Stop everything.** The red button on the approval page stops every job and holds all text you haven't released.
 - **Approval levels.** Each private folder starts at "ask every time". Only you can loosen it, on that page. [What each level does](docs/PRIVATE-FOLDERS.md#the-five-approval-levels).
-- **What Claude can see.** For each private folder you choose whether names are shown, which kinds of detail are hidden, and your own words to hide. [Choose what Claude can see](docs/PRIVATE-FOLDERS.md#choose-what-claude-can-see).
+- **What Claude can see.** For each private folder you choose whether names are shown, which kinds of detail are hidden, and your own words to hide. Names, contact details, account numbers and health details start hidden, and dates and amounts start shown. Hiding helps you review. It misses things. [Choose what Claude can see](docs/PRIVATE-FOLDERS.md#choose-what-claude-can-see).
 - **See what Claude received.** The approval page lists it, word for word.
 - **Dashboard.** A picture of who is doing what. It holds counts and times, never file names or contents.
 
@@ -120,6 +120,7 @@ That makes it useful for a first pass that you or Claude then check, not for a f
 | A private job on five invented contracts. Four answers were approved and one rejected, and Claude received only the four | Real files, and large private folders |
 | An ordinary chat in the Claude app finding the folder, with no names shown | A whole job run from an ordinary chat |
 | Installing the plugin in Claude Code on Linux, with a stand-in model | The plugin on a Mac, or in Cowork |
+| Choosing what Claude can see, in automated tests with a stand-in model | The same choices in the Claude app on a Mac |
 | | Someone who isn't technical installing it from this page |
 
 ## Saying AI helped
@@ -162,7 +163,7 @@ Your own documents are never touched.
 
 - **Runs:** a small server for each Claude app, and one shared background helper. The helper stops after 15 minutes with nothing running or waiting for you, or a few seconds after its files are removed. Word and PDF files are read in a separate locked-down process.
 - **Sends:** requests to the model app at the address in your settings, which is on this computer unless you change it. Released results go to Claude. There is no other network traffic, no account, no analytics and no automatic updates.
-- **Stores:** settings, an activity log, the text Claude received, and receipts, in `.halfdoor`.
+- **Stores:** settings (including any words you asked to hide, in plain text), an activity log, the text Claude received, and receipts, in `.halfdoor`.
 - **Downloads once:** the Claude Code plugin fetches the packages listed in its lock file from npm when you install it.
 
 Full details are in the [privacy policy](PRIVACY.md).
