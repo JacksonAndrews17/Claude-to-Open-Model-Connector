@@ -48,7 +48,7 @@ You need about 20 minutes, most of it downloading. So far it has been tested on 
 ### 1. Get a local model
 
 1. Install [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) and open it.
-2. Download a model in it. With 16 GB of memory, `qwen3.5:4b` is the one we tested.
+2. Download a model in it. With 16 GB of memory, `qwen3.5:4b` is the safe choice. `qwen3.5:9b` made fewer mistakes in our test, but is slower and used about 10 GB of memory on its own.
 3. Leave the app open.
 
 ### 2. Install Halfdoor
@@ -108,7 +108,8 @@ Small local models make mistakes. Our test asked for every short-notice clause i
 
 | Model | Time | Contracts fully right | Clauses missed | Wrongly added |
 |---|---|---|---|---|
-| `qwen3.5:4b` | 69 seconds, 4 at once | 31 of 40 | 4 of 39 | 5 |
+| `qwen3.5:4b` | 84 seconds, 4 at once | 33 of 40 | 2 of 39 | 7 |
+| `qwen3.5:9b` | 161 seconds, 4 at once | 38 of 40 | 0 of 39 | 2 |
 
 That makes it useful for a first pass that you or Claude then check, not for a final answer. [How we measured](https://github.com/JacksonAndrews17/Halfdoor/blob/main/wiki/stage-0.md#speed).
 
