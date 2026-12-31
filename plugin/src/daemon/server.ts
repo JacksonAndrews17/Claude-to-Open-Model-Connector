@@ -1,8 +1,9 @@
 /** The background helper's front door: the Core over HTTP on a socket only this account can open. */
-import { chmodSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer, request } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { LwError, TOOLS } from '../contract/index.ts';
 import type { ToolName } from '../contract/index.ts';
@@ -165,14 +166,30 @@ async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions[
 }
 
 /**
+ * Calls `gone` once this copy of Halfdoor has been removed from the computer. Two misses in a row,
+ * so an update that swaps the folder does not count.
+ */
+function whenRemoved(file: string, everyMs: number, gone: () => void): () => void {
+  let misses = 0;
+  const timer = setInterval(() => {
+    try { statSync(file); misses = 0 } catch (e) {
+      if (['ENOENT', 'ENOTDIR'].includes((e as NodeJS.ErrnoException).code ?? '') && ++misses === 2) gone();
+    }
+  }, everyMs);
+  return () => clearInterval(timer);
+}
+
+/**
  * The whole life of the helper process: take the lock, build the Core, serve until idle or told
  * to end. Returns at once when another process already holds the lock.
  */
 export async function runDaemon(o: {
   home: string; makeCore: (o: { home: string; version: string }) => Promise<Core | LocalCore>; idleMs?: number; version?: string;
   openBrowser?: PageOptions['openBrowser'];
+  /** A file of this install, and how often to check that it is still there. */
+  installed?: string; installedCheckMs?: number;
 }): Promise<void> {
-  const { home, makeCore, idleMs, version = VERSION } = o;
+  const { home, makeCore, idleMs, version = VERSION, installed = fileURLToPath(import.meta.url), installedCheckMs = 5_000 } = o;
   ensureHome(home);
   const release = acquireLock(home);
   if (!release) return;
@@ -185,7 +202,9 @@ export async function runDaemon(o: {
     rmSync(report, { force: true });
     const end = () => void daemon.close();
     process.once('SIGTERM', end).once('SIGINT', end);
+    const unwatch = whenRemoved(installed, installedCheckMs, end);
     await daemon.closed;
+    unwatch();
     process.off('SIGTERM', end).off('SIGINT', end);
   } catch (e) {
     // The waiting client reads this, so the person learns why.

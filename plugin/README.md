@@ -43,7 +43,7 @@ I want this to be the right setup, made simple. Private files stay on your own m
 
 ## Install
 
-You need about 20 minutes, most of it downloading. So far it has been tested on Macs only.
+You need about 20 minutes, most of it downloading. So far it has been tested on one Mac with an M-series chip. [What we have and haven't tested](#what-has-been-tested).
 
 ### 1. Get a local model
 
@@ -111,6 +111,16 @@ Small local models make mistakes. Our test asked for every short-notice clause i
 
 That makes it useful for a first pass that you or Claude then check, not for a final answer. [How we measured](https://github.com/JacksonAndrews17/Halfdoor/blob/main/wiki/stage-0.md#speed).
 
+## What has been tested
+
+| Tested | Not tested yet |
+|---|---|
+| The desktop file in the Claude app, on one Mac with an M-series chip and `qwen3.5:4b` | Macs with an Intel chip, and Windows |
+| A private job on five invented contracts. Four answers were approved and one rejected, and Claude received only the four | Real files, and large private folders |
+| An ordinary chat in the Claude app finding the folder, with no names shown | A whole job run from an ordinary chat |
+| Installing the plugin in Claude Code on Linux, with a stand-in model | The plugin on a Mac, or in Cowork |
+| | Someone who isn't technical installing it from this page |
+
 ## Saying AI helped
 
 Each finished job can have a **receipt**: what Claude says it did, and what the server counted.
@@ -137,9 +147,19 @@ In Claude Code, you can also ask for the setup checker's command and run it in y
 
 Still stuck? [Open an issue](https://github.com/JacksonAndrews17/Halfdoor/issues). Leave out client names, file names and anything private, because issues are public.
 
+## Remove it
+
+1. On the approval page, press the red button to stop every job.
+2. Remove it. In the Claude app, open Settings, then Extensions, and uninstall Halfdoor. In Claude Code, type `/plugin uninstall halfdoor@halfdoor`. If you installed both, remove both.
+3. The background helper stops by itself: within seconds for the desktop file, and within about 15 minutes for the plugin.
+4. **Your settings, log and receipts stay**, because you may want to keep them. To erase them, delete the `.halfdoor` folder. On a Mac: in Finder choose Go, then Go to Folder, type `~/.halfdoor`, press Return, then go up one level and move `.halfdoor` to the Trash. Press Command, Shift and period if you can't see it.
+5. On a Mac, you can also turn off "node" in System Settings, Privacy & Security, Files & Folders.
+
+Your own documents are never touched.
+
 ## What it runs, sends and stores
 
-- **Runs:** a small server for each Claude app, and one shared background helper that stops after 15 minutes without work. Word and PDF files are read in a separate locked-down process.
+- **Runs:** a small server for each Claude app, and one shared background helper. The helper stops after 15 minutes with nothing running or waiting for you, or a few seconds after its files are removed. Word and PDF files are read in a separate locked-down process.
 - **Sends:** requests to the model app at the address in your settings, which is on this computer unless you change it. Released results go to Claude. There is no other network traffic, no account, no analytics and no automatic updates.
 - **Stores:** settings, an activity log, the text Claude received, and receipts, in `.halfdoor`.
 - **Downloads once:** the Claude Code plugin fetches the packages listed in its lock file from npm when you install it.
