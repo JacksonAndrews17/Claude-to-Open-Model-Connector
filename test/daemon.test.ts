@@ -226,3 +226,20 @@ test('a lock from before the last restart of the computer does not block, even i
     assert.ok(release); release();
   } finally { rmSync(home, { recursive: true, force: true }) }
 });
+
+test('removing Halfdoor stops the helper, even with text waiting, and keeps the data folder', async () => {
+  const home = newHome(), file = join(home, 'installed.js');
+  writeFileSync(file, '');
+  const helper = node(`
+    const { runDaemon } = await import(${JSON.stringify(src('daemon/server.ts'))});
+    const { createCore } = await import(${JSON.stringify(src('core/core.ts'))});
+    await runDaemon({ home: process.env.HALFDOOR_HOME, installed: ${JSON.stringify(file)}, installedCheckMs: 100,
+      makeCore: async o => ({ ...await createCore(o), busy: () => true }) });`, home);
+  while (!await health(home)) await sleep(20);
+  await sleep(300);
+  assert.ok(await health(home), 'stays while it is installed');
+  const exited = once(helper, 'exit');
+  rmSync(file);
+  assert.deepEqual(await exited, [0, null]);
+  assert.ok(existsSync(join(home, 'events.jsonl')) && !existsSync(join(home, 'daemon.lock')));
+});

@@ -5,7 +5,9 @@ Prepared answers for the form. Rules were checked on 31 December 2026. A reviewe
 ## Before you start
 
 - [ ] The pull requests are merged, so `main` has `plugin/`
-- [ ] The desktop file has been tried in the Claude app on a Mac, and a release with both files exists
+- [x] The desktop file has been tried in the Claude app: one Mac with an M-series chip, `qwen3.5:4b`, five invented contracts. Four answers approved and one rejected, and Claude received only the four
+- [ ] A release exists with both desktop files
+- [ ] The plugin has been tried in Claude Code on a Mac. This is what the directory lists, and so far it has only run on Linux with a stand-in model
 - [ ] The README install steps have been followed by someone who isn't technical
 - [ ] In the repository's Settings, under Security, **Private vulnerability reporting** is on. `SECURITY.md` depends on it
 - [ ] You have a paid Claude plan, and GitHub is connected to Claude with access to this repository

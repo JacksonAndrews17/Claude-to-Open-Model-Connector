@@ -1,7 +1,7 @@
 {
   "name": "halfdoor",
   "displayName": "Halfdoor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Let Claude hand work on your files to an AI model running on your own computer. Private folders stay there, and you approve what Claude sees.",
   "author": {
     "name": "JacksonAndrews17",
