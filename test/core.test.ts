@@ -237,3 +237,16 @@ test('check_job stops waiting when its caller goes away', async () => {
     assert.ok(Date.now() - t < 300);
   } finally { await s.close() }
 });
+
+test('status before any job says whether the model app is there', async () => {
+  const s = await setup();
+  try { assert.equal((await s.core.floorStatus()).model.online, true) } finally { await s.close() }
+  const gone = await setup();
+  try {
+    await gone.fake.setOffline(true);
+    const status = await gone.core.floorStatus();
+    assert.equal(status.model.online, false);
+    await gone.fake.setOffline(false);
+    assert.equal((await finish(gone.core, (await gone.core.startJob(me, job)).job_id)).status, 'done', 'an offline answer does not block the next job');
+  } finally { await gone.close() }
+});

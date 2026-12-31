@@ -151,6 +151,17 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     }
   }
 
+  let asked = -Infinity;
+  /** Asks the model app whether it is there while nothing runs, so a status read before the first job is right. */
+  async function askModel(): Promise<void> {
+    if (closed || Date.now() - asked < 10_000 || [...jobs.values()].some(j => !ENDED.has(j.status) && j.status !== 'waiting_approval')) return;
+    asked = Date.now();
+    const name = cfg.model.name;
+    const answer = model.probe().then(() => undefined, (e: unknown) => e instanceof LwError ? e.code : 'internal' as const);
+    const code = await Promise.race([answer, new Promise<'slow'>(done => { setTimeout(done, 1500, 'slow').unref() })]);
+    if (!closed && name === cfg.model.name && (!code || code === 'model_offline')) setOnline(name, code);
+  }
+
   function watchModel() {
     if (probeTimer || closed) return;
     probeTimer = setTimeout(async () => {
@@ -396,6 +407,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
 
     async floorStatus() {
       reload();
+      await askModel();
       const active = [...jobs.values()].filter(j => !ENDED.has(j.status)), max = cfg.model.max_parallel;
       return {
         server_time: now().toISOString(), last_seq: log.lastSeq, stopped,
