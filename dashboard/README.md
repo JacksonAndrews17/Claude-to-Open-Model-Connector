@@ -2,7 +2,7 @@
 
 One page where you follow each file, see what waits for approval and what Claude received, and stop work. Everything in the scene can be clicked: folders, workers, numbered files, the approval door and Claude. The side panel explains what you clicked and offers what you can do there.
 
-It reads `floor_status` and `floor_events` only, which hold counts, times and IDs.
+It reads `floor_status` and `floor_events` only, which hold counts, times and IDs. So Claude's desk can say which folders Claude has file names from, but not list them. The demo lists them, because its files are invented.
 
 | File | Holds |
 |---|---|

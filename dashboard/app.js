@@ -15,6 +15,8 @@ const STATES = { idle: 'Idle', working: 'Working', waiting: 'Waiting for approva
 
 let floor = createFloor(), feed = null, kind = '', every = 0, contact = null, serverTime = 0, trouble = null, filter = 'all', started = 0, scene = null;
 /** What the person clicked, such as 'door', 'worker-2', 'folder:contracts', 'job:job_1' or 'file:job_1/u3'. */
+/** True when this page has seen the log from its first line, so it can say what never happened. */
+let whole = false;
 let chosen = null, link = null, sure = null, editing = null, lesson = null, note = '', waitingBefore = 0, tried = new Set();
 
 /** The floor's own time: the recording's clock, or the server's. Stops when contact is lost. */
@@ -24,7 +26,7 @@ const now = () => kind !== 'live' ? started + (feed?.position ?? 0) : serverTime
 const handlers = mine => ({
   batch({ events, status, reset }) {
     if (mine !== feed) return;
-    if (reset) floor = createFloor();
+    if (reset) { floor = createFloor(); whole = !events.length ? !status?.last_seq : events[0].seq === 1; }
     let laid = !status;
     if (status) serverTime = Date.parse(status.server_time);
     for (const e of events) {
@@ -214,12 +216,32 @@ function folderView(id) {
     : `<h3>What Claude can see</h3><ul class="hides">${[['This folder’s name', p.folder_name !== 'shown'], ['File names', p.file_names !== 'shown'], ...Object.entries(HIDE).map(([k, t]) => [t, p.hide.includes(k)])].map(([t, on]) => `<li>${sign(on ? 'door' : 'idle')}<span>${t}: <b>${on ? 'hidden' : 'shown'}</b></span></li>`).join('')}</ul><p class="soft">Hiding misses things.</p>`;
   return [esc(id), `<p class="state">${sign('door')}Private folder</p>${kind === 'play' ? `<p>Change a setting, then run a job to see what difference it makes. In the real app you change these on the approval page.</p>${askFor}` : `<p>${pageNote}</p>`}${levels}${list}${kind === 'play' ? '' : openButton('Change these settings', `folder:${id}`)}${mine}`];
 }
+/** What Claude has, in a few words. Says "nothing" only when that is certain. */
+function deskText() {
+  const f = floor, got = [...f.files.values()].filter(x => x.got && x.at === 'desk').length, has = [];
+  if (got) has.push(plural(got, 'result')); else if (f.charsToClaude) has.push(`${count(f.charsToClaude)} characters`);
+  if (kind === 'play' ? [...f.sources.keys()].some(id => feed.names(id).length) : namesGiven(f).some(s => s.names === 'given')) has.push('file names');
+  return has.length ? `has ${has.join(' and ')}` : whole && !f.desk.asked ? 'has nothing yet' : 'has no results yet';
+}
+function namesCard() {
+  const link = s => go(`folder:${s.id}`, esc(s.id), 'text');
+  if (kind === 'play') {
+    const list = [...floor.sources.values()].map(s => [s, feed.names(s.id)]);
+    if (!floor.desk.listed) return '';
+    return `<h3>File names it has</h3><ul class="got">${list.map(([s, n]) => `<li>${link(s)}<p>${n.length ? n.map(esc).join(', ') : 'None. It knows only how many files there are and their type.'}</p></li>`).join('')}</ul>`;
+  }
+  const list = namesGiven(floor);
+  if (!list.length) return whole && !floor.desk.asked ? '' : '<p class="soft">This page has not seen Claude ask for the list of folders.</p>';
+  const say = { given: 'Claude has the names of files in it.', hidden: 'File names are hidden. Claude knows only how many files there are and their types.', unknown: 'Whether Claude has file names depends on this folder’s setting at the time.' };
+  return `<h3>File names it has</h3><ul class="got">${list.map(s => `<li>${link(s)}<p>${say[s.names]}${s.folder ? ' It also has the folder’s real name.' : ''}</p></li>`).join('')}</ul>
+    <p class="soft">This goes by your settings now. If a folder was open or showed its names earlier, Claude may still have them. The names are not listed here, because other programs on this computer can read this page.${list.some(s => s.names === 'given' && floor.sources.get(s.id).mode === 'private') ? ' For private folders, the approval page lists them under “What Claude received”.' : ''}</p>`;
+}
 function deskView() {
   const f = floor, got = [...f.files.values()].filter(x => x.got).sort((a, b) => b.got - a.got), { asked, says } = f.desk;
   const each = kind === 'play' ? got.slice(0, 40).map(x => { const u = feed.file(x.key); return `<li>${go(`file:${x.key}`, esc(u.alias), 'text')}<p>${esc(u.sent)}</p></li>`; }).join('') : '';
   const last = [...f.jobs.values()].at(-1);
-  return ['What Claude received', `<p><b class="num">${count(f.charsToClaude)}</b> characters${got.length ? ` from ${plural(got.length, 'result')}` : ''}. ${f.charsToClaude ? 'It did not get the files themselves.' : 'Nothing has reached Claude yet.'}</p>
-    ${last ? answerCard(last) : ''}${each ? `<h3>Every word, newest first</h3><ul class="got">${each}</ul>` : tiles(got)}${kind === 'live' && got.length ? `<p class="soft">The exact text is on the approval page, under “What Claude received”.</p>${openButton('See the exact text', 'tab:received')}` : ''}
+  return ['What Claude received', `<p><b class="num">${count(f.charsToClaude)}</b> characters of results${got.length ? `, from ${plural(got.length, 'file')}` : ''}. ${f.charsToClaude ? 'It did not get the files themselves.' : whole && !asked ? 'Nothing has reached Claude yet.' : 'No results have reached Claude yet.'}</p>
+    ${last ? answerCard(last) : ''}${each ? `<h3>Every word, newest first</h3><ul class="got">${each}</ul>` : tiles(got)}${namesCard()}${kind === 'live' && (got.length || namesGiven(f).some(s => s.names === 'given' && f.sources.get(s.id).mode === 'private')) ? `<p class="soft">The exact text is on the approval page, under “What Claude received”.</p>${openButton('See the exact text', 'tab:received')}` : ''}
     ${asked ? `<p class="soft">Last request: ${esc(asked.text)} ${time(asked.at)}</p>` : ''}${says && kind !== 'play' ? `<p class="soft">Claude says: “${esc(says.text)}”</p>` : ''}<p class="soft">This shows only what passed through Halfdoor. Anything typed into the chat reaches Claude too.</p>`];
 }
 function binView() {
@@ -272,13 +294,13 @@ function drawPanel() {
 
 const PLACES = ['desk', 'door', 'hatch', 'bin'];
 function drawLabels() {
-  const f = floor, n = f.door.waiting, bin = [...f.files.values()].filter(x => x.at === 'bin').length, got = [...f.files.values()].filter(x => x.got && x.at === 'desk').length;
+  const f = floor, n = f.door.waiting, bin = [...f.files.values()].filter(x => x.at === 'bin').length;
   const list = [
     ...[...f.sources.values()].slice(0, 6).map(s => { const q = [...f.files.values()].filter(x => x.at === 'folder' && jobOf(x)?.source === s.id).length; return [`folder:${s.id}`, s.id, s.level === 'bypass' ? 'Checks are off' : q ? `${plural(q, 'file')} in line` : s.mode === 'private' ? 'Private' : 'Open', `${s.mode}${s.level === 'bypass' ? ' call' : ''}`, s.mode === 'private' ? 'door' : 'auto']; }),
     ...f.workers.map(w => [w.id, w.role ? workerName(w) : `Worker ${w.num}`, w.unit ? `File ${w.unit.index}` : { failed: !active().length ? 'Free' : w.last ? `File ${w.last.index} failed` : 'Failed', waiting: 'Free', idle: 'Free' }[w.state] ?? STATES[w.state] ?? '', w.state, w.unit || w.state === 'failed' || w.state === 'offline' ? w.state : '']),
     ['door', n ? `${count(n)} for you` : 'Approval door', n ? 'Review' : 'Nothing waits', n ? 'call' : '', n ? 'waiting' : ''],
     ['bin', 'Not sent', bin ? count(bin) : 'Empty'], ['hatch', 'Open hatch', 'No approval'],
-    ['desk', 'Claude', got ? `received ${plural(got, 'result')}` : f.charsToClaude ? `received ${count(f.charsToClaude)} characters` : 'has nothing yet'],
+    ['desk', 'Claude', deskText()],
   ];
   const box = $('labels'), key = list.map(l => l[0]).join();
   if (box.dataset.key !== key) {
@@ -324,7 +346,7 @@ function drawBoard(list) {
   put('board', col('Folders', [...f.sources.values()].map(s => `<div class="slot">${go(`folder:${s.id}`, `${sign(s.mode === 'private' ? 'door' : 'auto')}${esc(s.id)}`)}${tiles(at('folder').filter(x => jobOf(x)?.source === s.id), 12)}</div>`).join(''))
     + col('Workers', f.workers.map(w => `<div class="slot who">${workerArt(w.role, w.state).replace(/peg\d+/g, 'p' + esc(w.id))}<div>${go(w.id, `${esc(w.role ? workerName(w) : `Worker ${w.num}`)}`)}${tiles(at('worker').filter(x => x.workerId === w.id))}</div></div>`).join(''))
     + col('Door', `<div class="slot">${go('door', `${sign('waiting')}${f.door.waiting ? `${count(f.door.waiting)} for you` : 'Nothing waits'}`, f.door.waiting ? 'hot main' : '')}${tiles(at('door'), 12)}</div><div class="slot">${go('hatch', `${sign('auto')}Open hatch`)}${tiles(at('hatch'), 12)}</div><div class="slot">${go('bin', `${sign('rejected')}Not sent${at('bin').length ? `: ${at('bin').length}` : ''}`)}${tiles(at('bin'), 12)}</div>`)
-    + col('Claude', `<div class="slot">${go('desk', `${sign('claude')}Got ${count(f.charsToClaude)} characters`)}${tiles(at('desk'), 24)}</div>`));
+    + col('Claude', `<div class="slot">${go('desk', `${sign('claude')}Claude ${deskText()}`)}${tiles(at('desk'), 24)}</div>`));
 }
 
 function draw(jump = false) {

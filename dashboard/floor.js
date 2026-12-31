@@ -44,7 +44,7 @@ export function createFloor() {
   return {
     seq: 0, lastEventAt: null, stopped: false, model: { name: null, online: null, maxParallel: 0 },
     running: 0, queued: 0, charsToClaude: 0, workers: [], jobs: new Map(), sources: new Map(),
-    desk: { app: null, asked: null, received: null, says: null },
+    desk: { app: null, asked: null, received: null, says: null, listed: null, checked: new Set(), from: new Set() },
     door: { items: new Map(), waiting: 0, approved: 0, edited: 0, rejected: 0, expired: 0, auto: 0 },
     log: [],
     /** "job/unit" -> one file: {key, jobId, index, of, state, at, workerId, startedAt, got, order, steps}. `at` is where it lies: folder, worker, door, hatch, desk, bin or null. */
@@ -227,7 +227,10 @@ export function reduce(state, event) {
     }
   } else if (type === 'claude.called') {
     state.desk.asked = { tool: event.tool, text: ASKED[event.tool] ?? 'Claude made a request.', at };
+    if (event.tool === 'list_sources') state.desk.listed = at;
+    if (event.tool === 'check_job' && jobId) state.desk.checked.add(jobId);
   } else if (type === 'claude.received') {
+    if (state.jobs.has(jobId)) state.desk.from.add(state.jobs.get(jobId).source);
     state.charsToClaude += event.chars;
     state.desk.received = { chars: event.chars, items: event.items, at };
     // Claude collects in the order results were released.
@@ -277,6 +280,17 @@ function kindOf({ type, to, totals }) {
  * Overlays a floor_status snapshot, which wins for workers, jobs, sources, model and counts.
  * What only events know (last result, desk, log, door tallies) is kept.
  */
+/**
+ * Which folders Claude can have file names from. The log never holds names, so this goes by what Claude asked for
+ * and by each folder's setting now: 'given', 'hidden', or 'unknown' when the setting is not known.
+ */
+export function namesGiven(state) {
+  const { listed, from, checked } = state.desk, jobs = [...state.jobs.values()];
+  return [...state.sources.values()]
+    .filter(s => listed || from.has(s.id) || jobs.some(j => j.source === s.id && j.failed && checked.has(j.id)))
+    .map(s => ({ id: s.id, names: s.mode === 'open' || s.privacy?.file_names === 'shown' ? 'given' : s.privacy ? 'hidden' : 'unknown', folder: s.privacy?.folder_name === 'shown' }));
+}
+
 /** Results in the order of their files, whichever was read first. */
 export const byFile = (a, b) => Number(a.jobId.slice(4)) - Number(b.jobId.slice(4)) || a.index - b.index;
 
