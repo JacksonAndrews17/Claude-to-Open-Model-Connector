@@ -12,6 +12,10 @@ test('a detail is hidden however the answer writes it', () => {
   const jane = name('Zoë Okafor-Lindqvist');
   for (const t of ['Zoë Okafor-Lindqvist', 'ZOE OKAFOR LINDQVIST', 'zoe okafor-lindqvist', 'Z o ë  O k a f o r - L i n d q v i s t', 'Zo\u200bë Oka\u00adfor-Lindqvist', 'Okafor', 'Lindqvist\'s', 'Zoë'])
     assert.doesNotMatch(hide(`Signed by ${t} today`, jane), /ok|lind|zo/i, t);
+  assert.equal(hide('H. A. and H.A. saw UK staff', name('Hana Abara')), '[name 1] and [name 1] saw UK staff');
+  assert.equal(hide('sent to Marrow & Finch Ltd today'), 'sent to [organisation 1] today');
+  assert.doesNotMatch(hide('See est/blk/019, and/or call.'), /019/);
+  assert.match(hide('and/or 24/7'), /and\/or 24\/7/);
   assert.equal(hide('Okafor met Okafor and Rossi', jane, name('Rossi')), '[name 1] met [name 1] and [name 2]');
   const acct: Secret = { kind: 'account', value: '12-3456-78' };
   for (const t of ['12345678', '12 3456 78', '1234.5678']) assert.doesNotMatch(hide(`Account ${t}.`, acct), /\d{2}/, t);

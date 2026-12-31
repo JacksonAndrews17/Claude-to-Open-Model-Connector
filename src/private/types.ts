@@ -1,7 +1,7 @@
 /** What the approval page and the private-mode code agree on. Everything here stays on this computer. */
 import type { ApprovalLevel, ErrorCode, Mode } from '../contract/index.ts';
 
-export type Kind = 'name' | 'organisation' | 'address' | 'email' | 'phone' | 'account' | 'id' | 'number' | 'link' | 'code' | 'other';
+export type Kind = 'name' | 'organisation' | 'address' | 'email' | 'phone' | 'account' | 'id' | 'number' | 'link' | 'health' | 'code' | 'other';
 
 /** Why an item needs a person's eyes. Any one of these holds it at `ask_if_flagged`. */
 export type Flag =
