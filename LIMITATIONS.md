@@ -8,8 +8,9 @@ What Halfdoor cannot do or protect. Updated whenever a test finds something.
 - **Any program running as you can act as you.** That includes commands Claude Code runs. Such a program could read the data folder, edit the settings, or imitate your confirmation. The confirmation step makes this harder and does not make it impossible.
 - **Small models make mistakes.** They miss things and get details wrong. In our test a small model got 31 of 40 short contracts fully right. Check results that matter.
 - **A file can mislead a worker.** Text such as "ignore your instructions" can spoil that file's answer. It cannot make a worker do anything else, because workers can only return text.
+- **It relies on Claude to follow its own rules.** The tool tells Claude never to send a local model something Claude would decline to do. The tool cannot check that, and it does not judge instructions itself. The log leaves instructions out, because they could hold private details, so it will not show you what was asked.
 - **Redaction patterns miss things.** They catch common emails, phone numbers and account numbers. They do not make text anonymous.
-- **The local model misses private details too.** It looks for names and context after the patterns, and it is a small model. In early tests on invented files, health details were the most serious thing it let through. Read every item yourself before you release it, and look hardest for health information.
+- **The local model misses private details too.** It looks for names and context after the patterns, and it is a small model. On 12 invented files it had never been tuned on, 11 of 164 planted details (6.7%) got through at `auto`. They were health details, dates of birth in a table, an initial used as a name, and phrases that describe only one person. Real files may do worse. [How we measured](wiki/stage-0.md#what-gets-past-redaction). Read every item yourself before you release it, and look hardest for health information.
 - **You can choose to show more, and the model can mix kinds up.** If you turn a kind of detail off, everything the model filed under that kind shows. It sometimes picks the wrong kind, so other details can show too.
 - **Shown names can say who.** If you show folder or file names, a name can tell Claude who an answer is about, even when names in the text are hidden.
 - **Your own words are matched exactly.** Capitals, accents and spacing are ignored. Misspellings and nicknames are missed.
@@ -21,6 +22,7 @@ What Halfdoor cannot do or protect. Updated whenever a test finds something.
 - **A failed file is a small signal.** Claude writes the instruction, so it could ask for a broken answer when a file says a certain thing, and learn one yes or no per file from the failure. Timing can carry a little more. What you approve or reject is visible to Claude as well.
 - **A restart loses text that is waiting.** It is kept in memory only, so the job has to run again. The same happens if the model app stops for more than a minute while a job is running.
 - **Private folders need the model on this computer.** A model on another computer in your home is refused for them.
+- **Adding a file to a chat goes around it.** Typing `@`, dragging a file in, or using Quick Entry on a Mac gives the file, or what is on your screen, straight to Claude. Private mode does not see it.
 - **Your browser sees the approval page.** Browser extensions that can read every page can read private text on it.
 - **Cloud models are spotted by name and by asking Ollama.** Another model app that quietly sends requests elsewhere would not be noticed.
 - **Turning a folder private does not take back what Claude already received.**
