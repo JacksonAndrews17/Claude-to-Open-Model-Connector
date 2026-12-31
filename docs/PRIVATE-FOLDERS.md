@@ -15,7 +15,7 @@ It does **not** cover:
 - **Other ways into the folder.** If Claude can open the folder itself, private mode is bypassed.
 - **What you type or paste into Claude.** Claude sees all of it, including your instructions for a job.
 - **What Claude already received.** Making a folder private later does not take anything back.
-- **Everything sensitive in released text.** Automatic hiding of names and numbers misses things.
+- **Everything sensitive in released text.** Automatic hiding of names and numbers misses things. Health details are easy for it to miss, so check for those yourself.
 - **Other programs running under your account,** including commands Claude runs. They could read files, change settings or imitate your approval.
 
 Words used here: **Claude Code** is Claude's coding tool. **Claude Desktop** is the Claude app on your computer. **Cowork** is a mode in that app that works on your files. A **local server** is a small add-on program that gives Claude extra abilities.
