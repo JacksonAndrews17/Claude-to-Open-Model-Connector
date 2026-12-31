@@ -1,0 +1,184 @@
+/** Serves the approval page on this computer only. See types.ts for the calls it answers. */
+import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { fileURLToPath } from 'node:url';
+import { z } from 'zod';
+import { ApprovalLevel, LwError, Mode } from '../contract/index.ts';
+import { receivedPath } from '../core/home.ts';
+import type { Desk } from './desk.ts';
+import type { Levels } from './levels.ts';
+import { otherRoutes } from './routes.ts';
+import type { PageState, Received } from './types.ts';
+
+const PAGE = fileURLToPath(new URL('../../pages/approval.html', import.meta.url));
+const CODE_MS = 60_000, SEEN_MS = 10_000, REOPEN_MS = 3_000, MAX_BODY = 1_000_000;
+
+export interface PageOptions {
+  home: string; desk: Desk; levels: Levels;
+  settings: () => { model: string; bypass_minutes: number; max_release_chars: number };
+  /** The person's stop and start buttons. */
+  stop: () => Promise<void>; resume: () => Promise<void>;
+  openBrowser?: (url: string) => void; now?: () => number;
+  routes?: (path: string) => string[];
+}
+export interface Page { port: number; /** Opens the page in the browser. The address is never returned. */ open(): void; /** Opens it unless one is already up. */ nudge(): void; close(): Promise<void> }
+
+/** Fixed program paths and no shell, so nothing in the settings or environment picks what runs. */
+export function openInBrowser(url: string): void {
+  const [cmd, args] = process.platform === 'darwin' ? ['/usr/bin/open', [url]] as const
+    : process.platform === 'win32' ? [`${process.env.SystemRoot ?? 'C:\\Windows'}\\System32\\rundll32.exe`, ['url.dll,FileProtocolHandler', url]] as const
+    : ['/usr/bin/xdg-open', [url]] as const;
+  execFile(cmd, args, () => { /* no message: it would hold the address */ });
+}
+
+const secret = () => randomBytes(32).toString('base64url');
+const same = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y) };
+
+const Pick = z.strictObject({ key: z.string().max(80), hash: z.string().max(80) });
+const Items = z.array(Pick).max(2000);
+const source = z.string().max(80);
+const Body = {
+  approve: z.strictObject({ items: Items.min(1) }),
+  'approve-rest': z.strictObject({ job_id: z.string().max(40), items: Items }),
+  edit: Pick.extend({ text: z.string() }),
+  reject: z.strictObject({ key: z.string().max(80) }),
+  level: z.strictObject({ source, level: ApprovalLevel, confirm: z.boolean().default(false), minutes: z.number().optional() }),
+  mode: z.strictObject({ source, mode: Mode, confirm: z.boolean().default(false) }),
+};
+
+export async function startPage(o: PageOptions): Promise<Page> {
+  const { desk, levels, now = Date.now, openBrowser = openInBrowser, routes = otherRoutes } = o;
+  const html = readFileSync(PAGE, 'utf8');
+  let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, opened = 0, port = 0;
+  const warned = new Map<string, { at: number; list: string[] }>();
+
+  const open = () => {
+    code = { value: secret(), until: now() + CODE_MS };
+    opened = now();
+    // After the #, so the browser never sends it in a request. It works once and not for long.
+    openBrowser(`http://127.0.0.1:${port}/#${code.value}`);
+  };
+  const warnings = (path: string) => {
+    const w = warned.get(path);
+    if (w && now() - w.at < 30_000) return w.list;
+    const list = routes(path);
+    warned.set(path, { at: now(), list });
+    return list;
+  };
+
+  const state = (): PageState => {
+    const s = o.settings();
+    return {
+      server_time: new Date(now()).toISOString(), stopped: desk.stopped, model: s.model,
+      approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
+      jobs: desk.jobs(), folders: levels.folders().map(f => ({ ...f, warnings: f.mode === 'private' ? warnings(f.path) : [] })),
+    };
+  };
+  const received = (): Received[] => {
+    let text = '';
+    try { text = readFileSync(receivedPath(o.home), 'utf8') } catch { return [] }
+    return text.split('\n').filter(Boolean).slice(-200).reverse().flatMap(l => {
+      try { const { ts, job_id, mode, chars, results } = JSON.parse(l) as Received; return [{ ts, job_id, mode, chars, results }] } catch { return [] }
+    });
+  };
+
+  const send = (res: ServerResponse, status: number, body: object) => {
+    res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify(body));
+  };
+  const refuse = (res: ServerResponse, status: number, message: string) => send(res, status, { error: { code: 'bad_input', message } });
+
+  async function body(req: IncomingMessage): Promise<unknown> {
+    const parts: Buffer[] = [];
+    let size = 0;
+    for await (const c of req as AsyncIterable<Buffer>) { size += c.length; if (size > MAX_BODY) throw new LwError('too_large', 'That is too much text.'); parts.push(c) }
+    try { return JSON.parse(Buffer.concat(parts).toString('utf8')) } catch { throw new LwError('bad_input', 'The request could not be read.') }
+  }
+
+  async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const self = `127.0.0.1:${port}`, url = new URL(req.url ?? '/', `http://${self}`), post = req.method === 'POST';
+    const nonce = randomBytes(16).toString('base64');
+    for (const [k, v] of Object.entries({
+      'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+      'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY',
+      'cross-origin-resource-policy': 'same-origin', 'cross-origin-opener-policy': 'same-origin',
+    })) res.setHeader(k, v);
+
+    // The exact address only: a website can point its own name at this computer.
+    if (req.headers.host !== self) return refuse(res, 403, 'This address is not allowed.');
+    if (req.headers.origin !== undefined ? req.headers.origin !== `http://${self}` : post) return refuse(res, 403, 'Another website cannot use this page.');
+    if (req.method === 'GET' && url.pathname === '/') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end(html.replaceAll('__NONCE__', nonce));
+      return;
+    }
+    if (!url.pathname.startsWith('/api/') || (!post && req.method !== 'GET')) return refuse(res, 404, 'There is nothing here.');
+    if (post && !/^application\/json\b/.test(req.headers['content-type'] ?? '')) return refuse(res, 415, 'The request could not be read.');
+    const name = url.pathname.slice(5);
+
+    if (post && name === 'session') {
+      const given = z.strictObject({ code: z.string().max(200) }).safeParse(await body(req));
+      const c = code;
+      if (!given.success || !c || now() > c.until || !same(given.data.code, c.value)) return refuse(res, 403, 'This link was already used or is too old.');
+      code = undefined;
+      token = secret(); // Any page opened earlier stops working.
+      seen = now();
+      return send(res, 200, { token });
+    }
+    if (post && name === 'reopen') {
+      if (now() - opened < REOPEN_MS) return refuse(res, 429, 'A page was just opened. Look for it in your browser.');
+      open();
+      return send(res, 200, { ok: true });
+    }
+
+    const given = req.headers['x-lw-token'];
+    if (!token || typeof given !== 'string' || !same(given, token)) return refuse(res, 401, 'This page is not signed in.');
+    seen = now();
+    if (!post) {
+      if (name === 'state') return send(res, 200, state());
+      if (name === 'source') return send(res, 200, desk.source(url.searchParams.get('item') ?? ''));
+      if (name === 'received') return send(res, 200, { entries: received() });
+      return refuse(res, 404, 'There is nothing here.');
+    }
+    const raw = await body(req);
+    const read = <T>(s: z.ZodType<T>): T => {
+      const p = s.safeParse(raw);
+      if (!p.success) throw new LwError('bad_input', 'The request could not be read.');
+      return p.data;
+    };
+    switch (name) {
+      case 'approve': desk.approve(read(Body.approve).items); break;
+      case 'approve-rest': { const b = read(Body['approve-rest']); desk.approveRest(b.job_id, b.items); break }
+      case 'edit': { const b = read(Body.edit); desk.edit(b.key, b.hash, b.text); break }
+      case 'reject': desk.reject(read(Body.reject).key); break;
+      case 'level': { const b = read(Body.level); levels.change(b.source, b.level, { confirm: b.confirm, ...(b.minutes !== undefined && { minutes: b.minutes }) }); break }
+      case 'mode': { const b = read(Body.mode); levels.setMode(b.source, b.mode, { confirm: b.confirm }); break }
+      case 'stop': await o.stop(); break;
+      case 'resume': await o.resume(); break;
+      default: return refuse(res, 404, 'There is nothing here.');
+    }
+    send(res, 200, { ok: true });
+  }
+
+  const server = createServer((req, res) => {
+    handle(req, res).catch((e: unknown) => {
+      if (res.headersSent) return void res.destroy();
+      if (e instanceof LwError) return send(res, 400, { error: { code: e.code, message: e.message } });
+      console.error('approval page failed:', (e as Error).name);
+      send(res, 500, { error: { code: 'internal', message: 'Something went wrong. Nothing was released.' } });
+    });
+  });
+  server.requestTimeout = 15_000;
+  await new Promise<void>((ok, fail) => { server.once('error', fail); server.listen(0, '127.0.0.1', ok) });
+  port = (server.address() as AddressInfo).port;
+
+  return {
+    port, open,
+    nudge() { if (now() - seen > SEEN_MS && now() - opened > CODE_MS) open() },
+    close: () => new Promise(ok => { token = code = undefined; server.close(() => ok()); server.closeAllConnections() }),
+  };
+}
