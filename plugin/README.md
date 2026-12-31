@@ -112,6 +112,18 @@ Small local models make mistakes. Our test asked for every short-notice clause i
 
 That makes it useful for a first pass that you or Claude then check, not for a final answer. [How we measured](https://github.com/JacksonAndrews17/Halfdoor/blob/main/wiki/stage-0.md#speed).
 
+### How much does hiding miss?
+
+We planted 164 private details in 12 invented files, had the model copy each file out in full, and counted what got through. This was one run with `qwen3.5:4b`. Your files may do worse.
+
+| Approval level | Details that reached Claude without anyone looking |
+|---|---|
+| Release without asking (`auto`) | 11 of 164, including health details and dates of birth |
+| Ask only if something is flagged (`ask_if_flagged`) | 0 of 164. The rest waited for a person or were hidden |
+| Ask about every item, where every folder starts (`ask_every`) | None. You read everything first, so what you miss gets through |
+
+We have since fixed one cause, dates of birth in tables, and have not measured again. [How we measured](https://github.com/JacksonAndrews17/Halfdoor/blob/main/wiki/stage-0.md#what-gets-past-redaction).
+
 ## What has been tested
 
 | Tested | Not tested yet |
