@@ -53,6 +53,10 @@ export function folderProblem(path: string, home: string, output?: string): stri
   if (dirname(whole) === whole || [homedir(), userInfo().homedir].some(h => within(path, h))) {
     return 'is your whole home folder or your whole disk. Choose one folder inside it';
   }
+  // A Mac shows other disks, and shared network folders, directly inside /Volumes.
+  if (process.platform === 'darwin' && [whole, dirname(whole)].some(p => fold(p) === '/volumes')) {
+    return 'is a whole drive, or the list of drives. Choose one folder inside a drive';
+  }
   if (overlaps(path, home)) return 'overlaps the Halfdoor data folder. Choose a different folder';
   if (output !== undefined && overlaps(path, output)) return 'overlaps the output folder. Keep the two apart';
   return undefined;
