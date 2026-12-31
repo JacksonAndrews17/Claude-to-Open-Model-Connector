@@ -7,14 +7,17 @@ import { homeDir } from './core/home.ts';
 import { createSources } from './core/sources.ts';
 import { createClient } from './daemon/client.ts';
 import { VERSION } from './daemon/paths.ts';
+import { applyForm, runSetup } from './setup.ts';
 
 const HELP = `Local Workers lets Claude hand work to a model running on this computer.
 
+  local-workers setup             Choose your model and a private folder
   local-workers status            Show what is running
   local-workers stop              Stop every job and allow no new ones
   local-workers resume            Allow jobs again after a stop
   local-workers confirm <folder>  Give your permission for a folder in your settings
   local-workers review            Open the page where you approve text and choose what is checked
+  local-workers dashboard         Open the page that shows what the workers are doing
   local-workers doctor            Check that everything is set up, and say what to fix
   local-workers help              Show this list
 
@@ -25,6 +28,8 @@ const client = () => createClient({ home, version: VERSION });
 const say = (text: string) => process.stdout.write(`${text}\n`);
 
 async function mcp() {
+  try { await applyForm(home, process.argv.slice(3)) }
+  catch (e) { console.error(e instanceof LwError ? e.message : 'The folder and model chosen in the Claude app could not be saved.') }
   const { serveMcp } = await import('./mcp/server.ts');
   const core = client();
   const handle = serveMcp(core);
@@ -84,6 +89,7 @@ const [command = process.stdin.isTTY ? 'help' : 'mcp', argument] = process.argv.
 try {
   if (command === 'mcp') await mcp();
   else if (command === 'daemon') await daemon();
+  else if (command === 'setup') await runSetup(home, say);
   else if (command === 'status') await status();
   else if (command === 'stop') {
     await client().stopEverything();
@@ -95,6 +101,9 @@ try {
   } else if (command === 'review') {
     await client().openApproval();
     say('The approval page should now be open in your browser.');
+  } else if (command === 'dashboard') {
+    await client().openFloor();
+    say('The dashboard should now be open in your browser.');
   } else if (command === 'confirm') await confirm(argument);
   else if (command === 'doctor') {
     const { runDoctor } = await import('./doctor.ts');

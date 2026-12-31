@@ -6,7 +6,7 @@ What Local Workers cannot do or protect. Updated whenever a test finds something
 
 - **It only controls what goes through it.** If Claude can open a folder another way, such as Claude Code's own shell or another local server, it can read the files there. A deny rule in Claude Code blocks its Read tool and simple commands. In our test it did not stop a short script or another local server.
 - **Any program running as you can act as you.** That includes commands Claude Code runs. Such a program could read the data folder, edit the settings, or imitate your confirmation. The confirmation step makes this harder and does not make it impossible.
-- **Small models make mistakes.** They miss things and get details wrong. Check results that matter.
+- **Small models make mistakes.** They miss things and get details wrong. In our test a small model got 31 of 40 short contracts fully right. Check results that matter.
 - **A file can mislead a worker.** Text such as "ignore your instructions" can spoil that file's answer. It cannot make a worker do anything else, because workers can only return text.
 - **Redaction patterns miss things.** They catch common emails, phone numbers and account numbers. They do not make text anonymous.
 - **An instruction can be written to get around redaction.** Asking for names spelled backwards, in code or described ("the only dentist in the village") can carry a detail past both passes. Levels `ask_every` and `ask_per_job` put a person in front of it. The other levels do not.

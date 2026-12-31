@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { LwError, TOOLS } from '../contract/index.ts';
 import type { ToolName } from '../contract/index.ts';
 import type { Caller, Core, LocalCore } from '../core/api.ts';
+import { floorRoutes } from '../dashboard/serve.ts';
 import { startPage } from '../private/page.ts';
 import type { Page, PageOptions } from '../private/page.ts';
 import { ensureHome } from '../core/home.ts';
@@ -27,6 +28,7 @@ const METHODS: Record<string, { tool?: ToolName; run: Run }> = {
   floorEvents: { tool: 'floor_events', run: (core, _c, p) => core.floorEvents(p) },
   sayStep: { tool: 'say_step', run: (core, c, p) => core.sayStep(c, p) },
   getReceipt: { tool: 'get_receipt', run: (core, c, p) => core.getReceipt(c, p) },
+  stampCopy: { tool: 'stamp_copy', run: (core, c, p) => core.stampCopy(c, p) },
   stopEverything: { run: async core => { await core.stopEverything(); return null } },
   resume: { run: async core => { await core.resume(); return null } },
 };
@@ -84,9 +86,12 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
     res.on('close', () => { if (!res.writableFinished) abort.abort() });
     try {
       const asked = Rpc.safeParse(await body(req));
-      if (asked.success && asked.data.method === 'openApproval') {
-        if (!page) throw new LwError('internal', 'The approval page is not running.');
-        page.open(); // On the person's screen. The address is not in the answer.
+      if (asked.success && ['openApproval', 'showApproval', 'openFloor'].includes(asked.data.method)) {
+        if (!page) throw new LwError('internal', 'The local pages are not running.');
+        // On the person's screen. The address is not in the answer.
+        if (asked.data.method === 'openFloor') page.openFloor();
+        else if (asked.data.method === 'showApproval') page.nudge();
+        else page.open();
         return send(res, 200, { ok: true, result: null });
       }
       if (!asked.success || !Object.hasOwn(METHODS, asked.data.method)) throw new LwError('bad_input', 'Unknown request.');
@@ -153,7 +158,7 @@ async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions[
   const page = await startPage({
     home, desk: core.desk, levels: core.levels, settings: core.settings, stop: core.stopEverything, resume: core.resume,
     ...(openBrowser && { openBrowser }),
-    // Mount the dashboard here: also: floorRoutes({ core, openApproval: () => page.open() }),
+    also: floorRoutes({ core, openApproval: () => page.open() }),
   });
   core.onWaiting = () => page.nudge();
   return page;

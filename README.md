@@ -1,0 +1,150 @@
+# Local Workers
+
+Let Claude hand work on your files to an AI model running on your own computer. Your private files stay there, and you approve what Claude sees.
+
+Free and open source. An independent project, not made or endorsed by Anthropic.
+
+> **Early version. Use invented or public files only for now.** Nobody outside the project has reviewed its security yet. See [what it can't protect](LIMITATIONS.md).
+
+## Why I'm building this
+
+I think AI is one of the best innovations of my lifetime, and I want more people to get real use out of it safely. Right now, a lot of people and small firms are stuck. Some avoid AI because they're worried about where their files go. Others paste in sensitive things without realizing the risk. Both usually come down to not having the right setup, and nobody should have a bad experience with this technology because of that.
+
+I want this to be the right setup, made simple. Private files stay on your own machine, a local model does the work that needs to stay there, and Claude handles the hard thinking with only what you've chosen to share. You can see what's happening the whole time.
+
+**What matters most to me**
+
+- **It works with Claude and doesn't try to replace it.** The goal is to let people use Claude for work they'd otherwise keep away from AI altogether.
+- **It's for people who aren't technical.** If a five-person law firm couldn't set it up and understand it, it isn't finished.
+- **It's honest.** I'd rather clearly say what it can't protect than oversell it. Trust is the whole point.
+- **It's free and open source.** I'm not building this to make money. I want people to be able to check it, use it and improve it.
+- **It's well aligned.** Safety and user control come before extra features or speed.
+
+## What Claude will and won't see
+
+| | Private folder (the default) | Open folder |
+|---|---|---|
+| File contents | Only the text you release | The local model's results, directly |
+| File names | Stand-ins such as `file_012` | Real names |
+| Good for | Client files, contracts, personal records | Public documents, bulk sorting |
+
+**Claude always sees what you type to it.** It also sees that a job is running, how many files it has, and when files finish.
+
+**Local Workers controls only what goes through it.** If Claude can open the folder another way, it can read the files there. [Block the other ways](docs/PRIVATE-FOLDERS.md) before you use a private folder.
+
+## Things to ask
+
+- "Use my local workers to list every clause in my private folder that allows less than 30 days' notice."
+- "Sort the guides in my open folder by topic, and tell me which ones look out of date."
+- "Summarize each letter in my private folder in two sentences, without names."
+- "Show me the workers." This opens the dashboard.
+
+## Install
+
+You need about 20 minutes, most of it downloading. So far it has been tested on Macs only.
+
+### 1. Get a local model
+
+1. Install [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) and open it.
+2. Download a model in it. With 16 GB of memory, `qwen3.5:4b` is the one we tested.
+3. Leave the app open.
+
+### 2. Install Local Workers
+
+**For chats in the Claude app on a Mac**
+
+1. Download the `.mcpb` file for your Mac from [Releases](https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector/releases). Choose `mac-apple-silicon` for a Mac with an M-series chip, or `mac-intel` for an older one. (Apple menu, About This Mac, shows which you have.)
+2. Double-click it and choose **Install**.
+3. Choose your folder in the form. Leave the model empty to use the first one found.
+
+Everything it needs is inside the file.
+
+**For Claude Code**
+
+1. Install [Node.js](https://nodejs.org) 22.18 or newer.
+2. In Claude Code, type these two lines:
+
+   ```
+   /plugin marketplace add JacksonAndrews17/Claude-to-Open-Model-Connector
+   /plugin install local-workers@local-workers
+   ```
+
+3. Choose your folder when it asks, then restart Claude Code.
+
+You can install both. They share the same folders, jobs and dashboard.
+
+### 3. Block the other ways into a private folder
+
+Follow [Setting up a private folder](docs/PRIVATE-FOLDERS.md). It takes about ten minutes and ends with a test you can do yourself. **Don't skip it.**
+
+### 4. Try it
+
+Put two or three invented documents in the folder and ask Claude: "What folders can my local workers use? Summarize each file in the private one."
+
+A page opens in your browser with the exact text waiting to go to Claude. Approve, edit or reject each piece.
+
+## Stay in control
+
+- **Approval page.** It opens when something is waiting. You can also ask Claude to open it. Claude can't press anything on it for you.
+- **Stop everything.** The red button on the approval page stops every job and holds all text you haven't released.
+- **Approval levels.** Each private folder starts at "ask every time". Only you can loosen it, on that page. [What each level does](docs/PRIVATE-FOLDERS.md#the-five-approval-levels).
+- **See what Claude received.** The approval page lists it, word for word.
+- **Dashboard.** A picture of who is doing what. It holds counts and times, never file names or contents.
+
+Everything Local Workers saves is in a folder called `.local-workers` in your home folder. Delete that folder to erase it all.
+
+## How good is it?
+
+Small local models make mistakes. Our test asked for every short-notice clause in 40 invented contracts:
+
+| Model | Time | Contracts fully right | Clauses missed | Wrongly added |
+|---|---|---|---|---|
+| `qwen3.5:4b` | 69 seconds, 4 at once | 31 of 40 | 4 of 39 | 5 |
+
+That makes it useful for a first pass that you or Claude then check, not for a final answer. [How we measured](wiki/stage-0.md#speed).
+
+## Saying AI helped
+
+Each finished job can have a **receipt**: what Claude says it did, and what the server counted.
+
+- **Pull requests** get a short "AI assistance" section, including what was *not* checked. There is an [optional check](docs/pr-check/README.md) that flags a pull request without one.
+- **Documents** you put in your output folder can get a note in a new copy: in the file's properties (the default), as a visible line, or not at all. The original is never changed. Works with Word, PDF and Markdown. Plain text can only have a visible line.
+
+## Other tools that might help
+
+When it would help with your next step, Claude may mention another plugin or connector, such as one for contract review. It only suggests. You decide, and it warns you first if using the tool could send text from a private folder to an online service.
+
+## If something doesn't work
+
+| What you see | What to do |
+|---|---|
+| Claude says it has no local workers | Restart the Claude app. In chat you need the `.mcpb` file, because chat ignores the local part of plugins |
+| "Local Workers is not set up yet" | Choose a folder in its settings, then restart the Claude app |
+| The model isn't answering | Open Ollama or LM Studio, and check that a model is downloaded. Then restart the Claude app |
+| A PDF fails | It may be a scan. Local Workers reads PDFs that contain real text |
+| A job seems stuck | Look at the approval page. It may be waiting for you |
+
+In Claude Code, you can also ask for the setup checker's command and run it in your own terminal window. Its output shows real folder paths, so don't paste it into Claude.
+
+Still stuck? [Open an issue](https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector/issues). Leave out client names, file names and anything private, because issues are public.
+
+## What it runs, sends and stores
+
+- **Runs:** a small server for each Claude app, and one shared background helper that stops after 15 minutes without work. Word and PDF files are read in a separate locked-down process.
+- **Sends:** requests to the model app at the address in your settings, which is on this computer unless you change it. Released results go to Claude. There is no other network traffic, no account, no analytics and no automatic updates.
+- **Stores:** settings, an activity log, the text Claude received, and receipts, in `.local-workers`.
+- **Downloads once:** the Claude Code plugin fetches the packages listed in its lock file from npm when you install it.
+
+Full details are in the [privacy policy](PRIVACY.md).
+
+## Upkeep and security
+
+One person maintains this in their spare time, with help from Claude, so answers can take a while. A weekly check looks for security problems in the packages it uses and for changes in Claude, Ollama and LM Studio.
+
+Found a security problem? Please [report it privately](SECURITY.md).
+
+## For developers
+
+`npm install`, then `npm test`. No real model is needed. Start with [the contract](docs/CONTRACT.md) and [the decisions](wiki/decisions.md). Building the plugin and the desktop file is covered in [packaging](packaging/README.md), and the projects we learned from are in [CREDITS](CREDITS.md).
+
+[Apache License 2.0](LICENSE). It comes with no warranty.

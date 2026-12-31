@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "local-workers": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/start.mjs", "mcp", "--form", "plugin",
+        "--folder", "${user_config.folder}", "--model", "${user_config.model}", "--output", "${user_config.output}"
+      ]
+    }
+  }
+}

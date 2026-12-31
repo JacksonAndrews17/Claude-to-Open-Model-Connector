@@ -74,7 +74,7 @@ export function checkModelUrl(model: Pick<Config['model'], 'base_url' | 'allow_l
 export function loadConfig(home: string): Config {
   let text: string;
   try { text = readFileSync(configPath(home), 'utf8'); } catch {
-    throw invalid('The settings file config.json is missing or cannot be opened. Create it in the Local Workers data folder.');
+    throw invalid('Local Workers is not set up yet. Choose a folder in its settings in the Claude app, or run its setup command, then start the Claude app again.');
   }
   let json: unknown;
   try { json = JSON.parse(text.replace(/^\uFEFF/, '')); } catch {

@@ -1,0 +1,464 @@
+import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import {
+  LwError, MAX_PAGE_CHARS, MAX_UNITS, UNTRUSTED_NOTE,
+} from '../contract/index.ts';
+import type { Actor, Config, ErrorCode, Event, JobStatus, Mode, Origin, Progress, ResultItem, ToolName } from '../contract/index.ts';
+import type { Caller, LocalCore, ModelClient, Sources } from './api.ts';
+import { createDesk } from '../private/desk.ts';
+import { createLevels } from '../private/levels.ts';
+import type { Levels } from '../private/levels.ts';
+import { checkModelUrl, loadConfig } from './config.ts';
+import { ensureHome } from './home.ts';
+import { openEventLog } from './log.ts';
+import { createModelClient } from './model.ts';
+import { safeLine } from './patterns.ts';
+import { buildReceipt, prText } from './receipts.ts';
+import { stampCopy } from '../stamp/stamp.ts';
+import { loadRoles, prompts } from './roles.ts';
+import type { Role } from './roles.ts';
+import { listShape } from './schema.ts';
+import type { Shape } from './schema.ts';
+import { createSources } from './sources.ts';
+import { budget, split, tokens } from './split.ts';
+
+type Local = Extract<Actor, { kind: 'local' }>;
+interface Unit { id: string; index: number; rel: string; part?: { n: number; of: number; range: [number, number] }; tries: number; hint?: string }
+interface Failure { unit_id: string; file: string; error_code: ErrorCode }
+interface Job {
+  id: string; source: string; mode: Mode; label: string; status: JobStatus; error?: ErrorCode;
+  total: number; queue: Unit[]; running: Map<number, AbortController>; cancelled: number;
+  /** Open folders only. The desk keeps what a private job released. */
+  results: ResultItem[]; failures: Failure[]; failed: number; done: number; withheld: number;
+  /** Missing for a job read back from the log after a restart. */
+  run?: { role: Role; instruction: string; shape?: Shape; sources: Sources; model: ModelClient; modelName: string; context: number };
+  wake: Set<() => void>;
+}
+interface Slot { n: number; state: 'idle' | 'working' | 'retrying'; since: string; role?: string; job?: string; unit?: { id: string; index: number; of: number } }
+
+const ENDED: ReadonlySet<JobStatus> = new Set(['done', 'failed', 'cancelled']);
+const server = { kind: 'server' } as const;
+const claude = (c: Caller) => ({ kind: 'claude', id: safeLine(c.app || 'unknown', 64) }) as const;
+const num = (id: string) => Number(id.slice(id.lastIndexOf('_') + 1));
+
+export interface CoreOptions {
+  home: string; version?: string; now?: () => Date;
+  /** How long to wait for a model app that went away before failing its jobs. */
+  offlineGraceMs?: number; offlineProbeMs?: number;
+}
+
+export async function createCore(o: CoreOptions): Promise<LocalCore> {
+  const { home, now = () => new Date(), offlineGraceMs = 60_000, offlineProbeMs = 2_000 } = o;
+  ensureHome(home);
+  const jobsDir = join(home, 'jobs'), receiptsDir = join(home, 'receipts');
+  for (const d of [jobsDir, receiptsDir]) mkdirSync(d, { recursive: true, mode: 0o700 });
+
+  let cfg!: Config, sources!: Sources, model!: ModelClient, levels: Levels | undefined, stamp = '';
+  /** Reads settings again when they changed, so a stricter setting takes effect at once. */
+  const reload = () => {
+    const s = ['config.json', 'confirmed.json'].map(f => { try { const x = statSync(join(home, f)); return `${x.mtimeMs}:${x.size}:${x.ino}` } catch { return '-' } }).join();
+    if (s === stamp) return;
+    const next = loadConfig(home);
+    cfg = next; sources = createSources(next, home); model = createModelClient(next); stamp = s;
+    levels?.folders(); // Notes any setting that became stricter.
+  };
+  reload();
+
+  const log = openEventLog(join(home, 'events.jsonl'), now);
+  const jobs = new Map<string, Job>();
+  let stopped = false, lastReceipt = 0, charsToClaude = 0;
+  const gate = levels = createLevels({ home, emit: e => { log.append(e) }, now, onChange: id => desk.levelChanged(id) });
+  const desk = createDesk({
+    levels: gate, emit: e => { log.append(e) }, now, expiresMinutes: () => cfg.approval.expires_minutes, maxChars: () => cfg.approval.max_release_chars,
+    onWaiting: () => core.onWaiting?.(), onChange: id => { const j = jobs.get(id); if (j) { settle(j); j.wake.forEach(f => f()) } },
+  });
+  recover();
+  if (stopped) desk.stop();
+  gate.folders();
+  log.append({ type: 'server.started', actor: server, version: o.version ?? '0.0.1' });
+
+  let online: boolean | undefined, offlineSince = 0, probeTimer: NodeJS.Timeout | undefined, closed = false, turn = 0;
+  const slots: Slot[] = [];
+
+  /** Rebuilds what the log knows. A job cut short by a restart is failed, never quietly dropped. */
+  function recover() {
+    for (const e of log.read(0, Infinity).events) {
+      if (e.type === 'job.queued') jobs.set(e.job_id, {
+        id: e.job_id, source: e.source_id, mode: e.mode, label: e.label, status: 'queued', total: e.units,
+        queue: [], running: new Map(), cancelled: 0, results: [], failures: [], failed: 0, done: 0, withheld: 0, wake: new Set(),
+      });
+      else if (e.type === 'unit.done') jobs.get(e.job_id)!.done++;
+      else if (e.type === 'unit.failed') jobs.get(e.job_id)!.failed++;
+      else if (e.type === 'gate.rejected' || e.type === 'gate.expired') jobs.get(e.job_id)!.withheld++;
+      else if (e.type === 'job.done' || e.type === 'job.failed' || e.type === 'job.cancelled') {
+        const j = jobs.get(e.job_id)!;
+        j.status = e.type === 'job.done' ? 'done' : e.type === 'job.failed' ? 'failed' : 'cancelled';
+        j.cancelled = e.totals.cancelled;
+        if (e.type === 'job.failed') j.error = e.error_code;
+      } else if (e.type === 'receipt.created') lastReceipt = Math.max(lastReceipt, num(e.receipt_id));
+      else if (e.type === 'claude.received') charsToClaude += e.chars;
+      else if (e.type === 'floor.stopped') stopped = true;
+      else if (e.type === 'floor.resumed') stopped = false;
+    }
+    for (const j of jobs.values()) if (!ENDED.has(j.status)) end(j, 'failed', server, 'server_restarted');
+  }
+
+  function progress(j: Job): Progress {
+    const running = j.running.size;
+    return {
+      units: j.total, running, done: j.done, failed: j.failed, cancelled: j.cancelled, waiting_approval: desk.counts(j.id).waiting, withheld: j.withheld,
+      queued: j.total - running - j.done - j.failed - j.cancelled,
+    };
+  }
+
+  function end(j: Job, status: 'done' | 'failed' | 'cancelled', actor: Exclude<Actor, Local>, error?: ErrorCode) {
+    if (ENDED.has(j.status)) return;
+    j.status = status; j.queue = [];
+    if (j.mode === 'private' && j.run) { desk.drop(j.id); j.withheld = desk.counts(j.id).withheld }
+    const live = [...j.running.values()];
+    j.running.clear();
+    j.cancelled = j.total - j.done - j.failed;
+    const base = { job_id: j.id, mode: j.mode, totals: { done: j.done, failed: j.failed, cancelled: j.cancelled } };
+    if (status === 'done') log.append({ type: 'job.done', ...base, actor: server });
+    else if (status === 'cancelled') log.append({ type: 'job.cancelled', ...base, actor });
+    else { j.error = error ?? 'internal'; log.append({ type: 'job.failed', ...base, actor: server, error_code: j.error }) }
+    live.forEach(a => a.abort());
+    delete j.run;
+    j.wake.forEach(f => f());
+  }
+
+  /** Files real names only in open folders. */
+  const shown = (j: Job, u: Unit) => j.mode === 'open' ? u.rel : `file_${String(u.index).padStart(3, '0')}`;
+
+  /** Ends a job once every unit is finished and, in a private folder, every answer is released, rejected or expired. */
+  function settle(j: Job) {
+    if (j.mode === 'private' && j.run) j.withheld = desk.counts(j.id).withheld;
+    if (closed || ENDED.has(j.status) || j.done + j.failed !== j.total) return;
+    if (j.mode === 'private') {
+      desk.unitsDone(j.id);
+      if (desk.counts(j.id).waiting) { j.status = 'waiting_approval'; return }
+    }
+    if (j.done) end(j, 'done', server); else end(j, 'failed', server, j.failures.at(-1)?.error_code ?? 'internal');
+  }
+
+  function setOnline(name: string, code?: ErrorCode) {
+    if (!code) {
+      if (online !== true) log.append({ type: 'model.online', actor: server, model: name, max_parallel: cfg.model.max_parallel });
+      online = true; offlineSince = 0;
+    } else {
+      if (online !== false) log.append({ type: 'model.offline', actor: server, model: name, error_code: code });
+      online = false; offlineSince ||= Date.now();
+    }
+  }
+
+  function watchModel() {
+    if (probeTimer || closed) return;
+    probeTimer = setTimeout(async () => {
+      probeTimer = undefined;
+      const waiting = [...jobs.values()].filter(j => j.run && !ENDED.has(j.status) && j.status !== 'waiting_approval');
+      if (!waiting.length || closed) return;
+      try { await waiting[0]!.run!.model.probe(); setOnline(waiting[0]!.run!.modelName); pump() }
+      catch {
+        if (Date.now() - offlineSince >= offlineGraceMs) waiting.forEach(j => end(j, 'failed', server, 'model_offline'));
+        else watchModel();
+      }
+    }, offlineProbeMs);
+  }
+
+  /** Hands queued units to free workers, taking jobs in turn so a long job does not block a short one. */
+  function pump() {
+    if (closed || stopped || online === false) return;
+    while (slots.length < cfg.model.max_parallel) slots.push({ n: slots.length + 1, state: 'idle', since: now().toISOString() });
+    for (const slot of slots.slice(0, cfg.model.max_parallel)) {
+      if (slot.state !== 'idle') continue;
+      const ready = [...jobs.values()].filter(j => j.queue.length && !ENDED.has(j.status));
+      if (!ready.length) return;
+      const j = ready[turn++ % ready.length]!;
+      void work(slot, j, j.queue.shift()!);
+    }
+  }
+
+  async function work(slot: Slot, j: Job, u: Unit) {
+    const run = j.run!, abort = new AbortController(), unit = { id: u.id, index: u.index, of: j.total };
+    const actor: Local = { kind: 'local', id: `worker-${slot.n}`, role: run.role.id, model: run.modelName };
+    const base = { job_id: j.id, mode: j.mode, actor, unit };
+    j.running.set(slot.n, abort);
+    Object.assign(slot, { state: u.tries ? 'retrying' : 'working', since: now().toISOString(), role: run.role.id, job: j.id, unit });
+    const live = () => !abort.signal.aborted && !ENDED.has(j.status) && !closed;
+    const started = performance.now(), ms = () => Math.round(performance.now() - started);
+    try {
+      if (j.status === 'queued') { j.status = 'running'; log.append({ type: 'job.started', job_id: j.id, mode: j.mode, actor: server }) }
+      const whole = await run.sources.read(j.source, u.rel);
+      const text = u.part ? whole.slice(...u.part.range) : whole;
+      if (!live()) return;
+      log.append({ type: 'unit.started', ...base, metrics: { chars_in: text.length } });
+      const p = prompts(run.role, run.instruction, text, !!run.shape);
+      const room = budget(run.context, prompts(run.role, run.instruction, '', !!run.shape).system + run.instruction);
+      if (tokens(text) > room.text) throw new LwError('too_large', 'The file is too long for this model.');
+      const reply = await run.model.chat({
+        system: p.system, user: u.hint ? `${p.user}\n\n${u.hint}` : p.user,
+        ...(run.shape && { schema: run.shape.schema }), max_tokens: room.answer, signal: abort.signal,
+      });
+      if (!live()) return;
+      setOnline(run.modelName);
+      if (reply.cut_off) throw new LwError('too_large', 'The answer was too long.');
+      const items = run.shape?.parse(reply.text);
+      if (run.shape ? !items : !reply.text.trim()) throw new LwError('bad_format', 'The answer did not match the format.');
+      const result: ResultItem = {
+        item_id: `item_${u.index}`, unit_id: u.id, file: shown(j, u), origin: 'local' satisfies Origin,
+        ...(u.part && { part: `${u.part.n} of ${u.part.of}` }), ...(items ? { items } : { text: reply.text.trim() }),
+      };
+      if (j.mode === 'open') appendFileSync(join(jobsDir, `${j.id}.jsonl`), JSON.stringify(result) + '\n', { mode: 0o600 });
+      let decide: (() => void) | undefined;
+      if (j.mode === 'private') {
+        decide = await desk.review({
+          job_id: j.id, unit_id: u.id, item_id: result.item_id, file: u.rel, alias: result.file, ...(result.part && { part: result.part }),
+          source_text: text, answer: items ? { items } : { text: reply.text.trim() }, model: run.model, context: run.context, signal: abort.signal,
+        });
+        if (!live()) return;
+      }
+      log.append({ type: 'unit.done', ...base, metrics: { chars_in: text.length, ...(j.mode === 'open' && { chars_out: reply.text.length, ms: ms() }) } });
+      if (j.mode === 'open') j.results.push(result);
+      j.running.delete(slot.n);
+      // Before the count, so a failure to decide counts the unit as failed and not as done.
+      decide?.();
+      j.done++;
+    } catch (e) {
+      if (!live()) return;
+      const code: ErrorCode = e instanceof LwError ? e.code : 'internal';
+      if (!(e instanceof LwError)) console.error('unit failed:', (e as Error).name);
+      j.running.delete(slot.n);
+      // Why a private file failed could itself be made to carry a private fact, so only the person sees it.
+      const told: ErrorCode = j.mode === 'private' && code !== 'model_offline' ? 'withheld' : code;
+      if (code === 'model_offline') {
+        log.append({ type: 'unit.retried', ...base, error_code: code });
+        j.queue.unshift(u); setOnline(run.modelName, code); watchModel();
+      } else if (u.tries === 0 && (code === 'bad_format' || code === 'model_error' || code === 'model_timeout')) {
+        u.tries++;
+        if (code === 'bad_format') u.hint = 'Your last answer did not match the required format. Follow the format exactly.';
+        log.append({ type: 'unit.retried', ...base, error_code: told });
+        j.queue.unshift(u);
+      } else {
+        log.append({ type: 'unit.failed', ...base, error_code: told, metrics: j.mode === 'open' ? { ms: ms() } : {} });
+        j.failed++; j.failures.push({ unit_id: u.id, file: shown(j, u), error_code: told });
+        if (j.mode === 'private') desk.failed(j.id, u.rel, code);
+      }
+    } finally {
+      slot.state = 'idle'; slot.since = now().toISOString();
+      delete slot.role; delete slot.job; delete slot.unit;
+      if (!closed) {
+        settle(j);
+        j.wake.forEach(f => f());
+        pump();
+      }
+    }
+  }
+
+  const getJob = (id: string): Job => {
+    const j = jobs.get(id);
+    if (!j) throw new LwError('unknown_job', `There is no job called ${id}.`);
+    return j;
+  };
+  const called = (c: Caller, tool: ToolName, job_id?: string) =>
+    log.append({ type: 'claude.called', actor: claude(c), tool, ...(job_id && jobs.has(job_id) && { job_id }) });
+
+  /** Open results survive a restart. A folder that is no longer open and confirmed stops handing them out. */
+  function resultsOf(j: Job): ResultItem[] {
+    const s = sources.all().find(x => x.id === j.source);
+    if (j.mode === 'private') {
+      if (!s?.ready) throw new LwError(s?.not_ready_reason ?? 'unknown_source', 'This folder is not available any more, so its results are held.');
+      if (!desk.has(j.id)) throw new LwError('server_restarted', 'Results from private folders are kept in memory only, and Local Workers has restarted since. Run the job again if you still need them.');
+      return desk.results(j.id);
+    }
+    if (!s || s.mode === 'private') throw new LwError('private_mode_unavailable', 'This folder is private now, so its results are held.');
+    if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', 'This folder needs the person\'s confirmation before results can be sent.');
+    const f = join(jobsDir, `${j.id}.jsonl`);
+    if (!j.results.length && j.done && existsSync(f)) j.results = readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l) as ResultItem);
+    return j.results;
+  }
+
+  function page(all: ResultItem[], after: number) {
+    const out: ResultItem[] = [];
+    let chars = 2;
+    for (const r of all.slice(after)) {
+      const n = JSON.stringify(r).length + 1;
+      if (out.length && chars + n > MAX_PAGE_CHARS) break;
+      out.push(r); chars += n;
+    }
+    return { out, chars, more: after + out.length < all.length };
+  }
+
+  /** What could be sent now, without the checks in resultsOf. */
+  const ready = (j: Job) => j.mode === 'open' ? j.results : desk.stopped ? [] : desk.results(j.id);
+
+  const core: LocalCore = {
+    desk, levels: gate,
+    settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: cfg.approval.max_release_chars }),
+
+    async listSources(c) {
+      reload(); called(c, 'list_sources');
+      return {
+        sources: await Promise.all(sources.all().map(async s => {
+          const l = await sources.list(s.id).catch(() => undefined);
+          const ready = s.ready && !!l, why = s.not_ready_reason ?? 'unreadable_file' as const;
+          return {
+            source: s.id, mode: s.mode, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }),
+            ready, ...(!ready && { not_ready_reason: why }), files: l?.files.length ?? 0, file_types: l?.types ?? {},
+          };
+        })),
+      };
+    },
+
+    async startJob(c, i) {
+      let logged = false;
+      try {
+        reload();
+        if (stopped) throw new LwError('floor_stopped', 'The person pressed Stop everything. Only they can start work again.');
+        const s = sources.get(i.source);
+        if (s.mode === 'private' && !['127.0.0.1', 'localhost', '[::1]'].includes(checkModelUrl(cfg.model).hostname)) {
+          throw new LwError('private_mode_unavailable', 'Private folders only use a model on this computer, and the settings point to another one. Nothing was read.');
+        }
+        if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', `The person needs to confirm this folder first. They can run: local-workers confirm ${s.id}`);
+        const role = loadRoles(home).get(i.role);
+        if (!role) throw new LwError('unknown_role', `There is no role called ${i.role}. Roles: ${[...loadRoles(home).keys()].join(', ')}.`);
+        const shape = i.output_schema && listShape(i.output_schema);
+        const use = { sources, model, name: cfg.model.name };
+        const { files, skipped } = await use.sources.list(s.id);
+        if (!files.length) throw new LwError('nothing_to_do', 'This folder has no files the workers can read.');
+        let context: number;
+        try { context = (await use.model.probe()).context_tokens; setOnline(use.name) }
+        catch (e) { if (e instanceof LwError && e.code === 'model_offline') setOnline(use.name, e.code); throw e }
+        const empty = prompts(role, i.instruction, '', !!shape), room = budget(context, empty.system + i.instruction);
+        if (room.text < 256) throw new LwError('too_large', 'The instruction is too long for this model.');
+
+        const units: Unit[] = [];
+        const add = (rel: string, part?: Unit['part']) => {
+          if (units.length >= MAX_UNITS) throw new LwError('too_large', `This job needs more than ${MAX_UNITS} pieces. Use a smaller folder.`);
+          units.push({ id: `u${units.length + 1}`, index: units.length + 1, rel, tries: 0, ...(part && { part }) });
+        };
+        for (const f of files) {
+          if (i.split === 'per_file') { add(f.rel); continue }
+          // An unreadable file still becomes a unit, so its failure is counted and shown.
+          const text = await use.sources.read(s.id, f.rel).catch(() => '');
+          const parts = split(text, room.text);
+          if (parts.length < 2) add(f.rel); else parts.forEach((range, k) => add(f.rel, { n: k + 1, of: parts.length, range }));
+        }
+        if (stopped) throw new LwError('floor_stopped', 'The person pressed Stop everything. Only they can start work again.');
+
+        const id = `job_${Math.max(0, ...[...jobs.keys()].map(num)) + 1}`, label = safeLine(i.label, 120);
+        const j: Job = {
+          id, source: s.id, mode: s.mode, label, status: 'queued', total: units.length, queue: [...units], running: new Map(),
+          cancelled: 0, results: [], failures: [], failed: 0, done: 0, withheld: 0, wake: new Set(),
+          run: { role, instruction: i.instruction, ...(shape && { shape }), sources: use.sources, model: use.model, modelName: use.name, context },
+        };
+        jobs.set(id, j);
+        if (s.mode === 'private') desk.open({ job_id: id, label, instruction: i.instruction, source: s.id });
+        called(c, 'start_job', id); logged = true;
+        log.append({ type: 'job.queued', job_id: id, mode: s.mode, actor: claude(c), source_id: s.id, role: role.id, label, units: units.length, skipped, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }) });
+        for (const u of units) log.append({ type: 'unit.queued', job_id: id, mode: s.mode, actor: server, unit: { id: u.id, index: u.index, of: units.length } });
+        pump();
+        return { job_id: id, units: units.length, skipped, mode: s.mode };
+      } catch (e) { if (!logged) called(c, 'start_job'); throw e }
+    },
+
+    async checkJob(c, i, signal) {
+      reload(); called(c, 'check_job', i.job_id);
+      const j = getJob(i.job_id), until = Date.now() + i.wait_seconds * 1000;
+      while (!ENDED.has(j.status) && !signal?.aborted && !page(ready(j), i.after).more) {
+        const left = until - Date.now();
+        if (left <= 0) break;
+        await new Promise<void>(done => {
+          const f = () => { clearTimeout(t); j.wake.delete(f); signal?.removeEventListener('abort', f); done() };
+          const t = setTimeout(f, left);
+          j.wake.add(f); signal?.addEventListener('abort', f);
+        });
+      }
+      reload();
+      const { out, chars, more } = j.done && (j.mode === 'open' || j.done > j.withheld + desk.counts(j.id).waiting) ? page(resultsOf(j), i.after) : { out: [], chars: 0, more: false };
+      if (out.length && !signal?.aborted) {
+        // Written before sending: if this fails, nothing goes to Claude.
+        appendFileSync(join(home, 'received.jsonl'), JSON.stringify({ ts: now().toISOString(), job_id: j.id, tool: 'check_job', mode: j.mode, chars, results: out }) + '\n', { mode: 0o600 });
+        log.append({ type: 'claude.received', actor: claude(c), tool: 'check_job', job_id: j.id, mode: j.mode, items: out.length, chars });
+        charsToClaude += chars;
+      }
+      return {
+        job_id: j.id, status: j.status, mode: j.mode, progress: progress(j), ...(j.error && { error_code: j.error }),
+        note: UNTRUSTED_NOTE, results: out, next_after: i.after + out.length, more, failed_units: j.failures.slice(0, 100),
+      };
+    },
+
+    async cancelJob(c, i) {
+      called(c, 'cancel_job', i.job_id);
+      const j = getJob(i.job_id);
+      end(j, 'cancelled', claude(c));
+      return { job_id: j.id, status: j.status, progress: progress(j) };
+    },
+
+    async floorStatus() {
+      reload();
+      const active = [...jobs.values()].filter(j => !ENDED.has(j.status)), max = cfg.model.max_parallel;
+      return {
+        server_time: now().toISOString(), last_seq: log.lastSeq, stopped,
+        model: { name: cfg.model.name, online: online === true, max_parallel: max },
+        running: active.reduce((n, j) => n + j.running.size, 0), queued: active.reduce((n, j) => n + progress(j).queued, 0),
+        chars_to_claude: charsToClaude,
+        workers: Array.from({ length: Math.max(max, slots.filter(s => s.state !== 'idle').length) }, (_, k) => {
+          const s = slots[k];
+          return {
+            id: `worker-${k + 1}`, state: s && s.state !== 'idle' ? s.state : online === false ? 'offline' as const : 'idle' as const,
+            since: s?.since ?? now().toISOString(), ...(s?.role && { role: s.role }), ...(s?.job && { job_id: s.job }), ...(s?.unit && { unit: s.unit }),
+          };
+        }),
+        jobs: [...jobs.values()].slice(-50).map(j => ({ job_id: j.id, source: j.source, mode: j.mode, label: j.label, status: j.status, progress: progress(j) })),
+        sources: gate.folders().map((f, k) => {
+          const s = sources.all()[k]!;
+          return { source: s.id, mode: s.mode, ...(s.mode === 'private' && { approval_level: f.level, ...(f.bypass_ends_at && { bypass_ends_at: f.bypass_ends_at }) }) };
+        }),
+      };
+    },
+
+    async floorEvents(i) { return log.read(i.after, i.limit) },
+
+    async sayStep(c, i) {
+      log.append({ type: 'claude.step', actor: claude(c), text: safeLine(i.text, 240), ...(i.job_id && jobs.has(i.job_id) && { job_id: i.job_id }) });
+      return { ok: true };
+    },
+
+    async getReceipt(c, i) {
+      const j = getJob(i.job_id);
+      if (!ENDED.has(j.status)) throw new LwError('bad_input', 'This job is still running. Ask for the receipt when it has finished.');
+      called(c, 'get_receipt', i.job_id);
+      const events: Event[] = log.read(0, Infinity).events;
+      const ran = events.find(e => e.type === 'unit.started' && e.job_id === j.id);
+      const name = ran?.type === 'unit.started' && ran.actor.kind === 'local' ? ran.actor.model : 'none used';
+      const receipt = buildReceipt(events, `rcpt_${++lastReceipt}`, i, name);
+      writeFileSync(join(receiptsDir, `${receipt.receipt_id}.json`), JSON.stringify(receipt, null, 2) + '\n', { mode: 0o600, flag: 'wx' });
+      log.append({ type: 'receipt.created', actor: server, job_id: j.id, receipt_id: receipt.receipt_id });
+      return { receipt, pr_text: prText(receipt) };
+    },
+
+    async stampCopy(c, i) {
+      if (stopped) throw new LwError('floor_stopped', 'Everything is stopped. Only the person can allow work again.');
+      reload();
+      called(c, 'stamp_copy');
+      const made = await stampCopy({ config: cfg, receiptExists: id => existsSync(join(receiptsDir, `${id}.json`)), ...i });
+      log.append({ type: 'file.stamped', actor: server, receipt_id: i.receipt_id, setting: made.setting, format: extname(made.file).slice(1).toLowerCase() });
+      return made;
+    },
+
+    async stopEverything() {
+      if (!stopped) { stopped = true; desk.stop(); log.append({ type: 'floor.stopped', actor: { kind: 'person' } }) }
+      for (const j of jobs.values()) end(j, 'cancelled', { kind: 'person' });
+    },
+    async resume() {
+      if (stopped) { stopped = false; desk.resume(); log.append({ type: 'floor.resumed', actor: { kind: 'person' } }) }
+    },
+    busy: () => [...jobs.values()].some(j => !ENDED.has(j.status)),
+    async close() {
+      if (closed) return;
+      for (const j of jobs.values()) end(j, 'failed', server, 'server_restarted');
+      closed = true; clearTimeout(probeTimer); desk.close(); gate.close(); log.close();
+    },
+  };
+  return core;
+}

@@ -45,8 +45,17 @@ function spawnDaemon(home: string): ChildProcess {
 
 interface Answer { ok?: boolean; result?: any; error?: { code: ErrorCode; message: string }; version?: string }
 
+export interface Client extends Core {
+  ensure(): Promise<void>;
+  /** Opens the approval page in the person's browser. */
+  openApproval(): Promise<void>;
+  /** The same, unless one is already up. Opening a second one signs the first one out. */
+  showApproval(): Promise<void>;
+  openFloor(): Promise<void>;
+}
+
 /** A client that does not touch the helper until it is first used. */
-export function createClient(o: ConnectOptions): Core & { ensure(): Promise<void>; /** Opens the approval page in the person's browser. */ openApproval(): Promise<void> } {
+export function createClient(o: ConnectOptions): Client {
   const home = resolve(o.home);
   const socketPath = socketPathFor(home);
   const spawn = o.spawn ?? spawnDaemon;
@@ -140,9 +149,12 @@ export function createClient(o: ConnectOptions): Core & { ensure(): Promise<void
     floorEvents: i => call('floorEvents', i),
     sayStep: (c, i) => call('sayStep', i, c),
     getReceipt: (c, i) => call('getReceipt', i, c),
+    stampCopy: (c, i) => call('stampCopy', i, c),
     stopEverything: async () => { await call('stopEverything', {}) },
     resume: async () => { await call('resume', {}) },
     openApproval: async () => { await call('openApproval', {}) },
+    showApproval: async () => { await call('showApproval', {}) },
+    openFloor: async () => { await call('openFloor', {}) },
     /** Only the helper knows this, and only the helper asks. */
     busy: () => false,
     /** Drops this connection. The helper and its jobs carry on. */
