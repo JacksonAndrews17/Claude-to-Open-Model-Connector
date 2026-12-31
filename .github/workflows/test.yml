@@ -20,8 +20,9 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
+        part: [1/2, 2/2]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v7
         with:
@@ -31,12 +32,12 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run typecheck
-      - run: npm test
+      - run: node --test --test-timeout=60000 --test-shard=${{ matrix.part }} "test/**/*.test.ts"
 
   # The desktop file for Windows, started the way the Claude app starts it.
   windows-file:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v7
         with:
