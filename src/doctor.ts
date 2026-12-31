@@ -137,8 +137,13 @@ function denies(rule: unknown, folder: string): boolean {
 }
 
 function checkClaude(folders: ReadySource[], say: Say): void {
-  const rules: unknown = readJson(join(homedir(), '.claude', 'settings.json'))?.permissions?.deny;
-  for (const s of folders.filter(f => f.mode === 'private')) {
+  const settings = readJson(join(homedir(), '.claude', 'settings.json'));
+  const rules: unknown = settings?.permissions?.deny;
+  const secret = folders.filter(f => f.mode === 'private');
+  if (secret.length && settings?.sandbox?.enabled !== true) {
+    say('WARNING', 'Claude Code can run commands, and a command can open files that a "deny" rule only hides from its Read tool. Turn on its sandbox too: type /sandbox in Claude Code.');
+  }
+  for (const s of secret) {
     if (Array.isArray(rules) && rules.some(r => denies(r, s.root))) continue;
     say('WARNING', `Claude Code can still open the private folder "${s.id}" by itself. In ~/.claude/settings.json, add "Read(/${s.root}/**)" to the "deny" list under "permissions".`);
   }
