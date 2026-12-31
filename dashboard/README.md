@@ -6,9 +6,17 @@ One page that shows what each local worker is doing, what waits for approval, an
 |---|---|
 | `floor.js` | Turns events into the floor's state and plain-English history |
 | `sources.js` | Replay, the local server, and Claude's connection |
-| `art.js`, `app.js`, `style.css`, `page.html` | Drawings, page and controls |
+| `scene.js`, `three-parts.js` | The 3D workshop, and the parts of three.js it needs |
+| `art.js`, `app.js`, `style.css`, `page.html`, `stage.html` | Flat drawings, controls and page. `stage.html` is shared with the landing page |
 | `about.html` | The guide and setup sections. The local page leaves out everything inside `data-public` |
-| `local-workers-floor.html` | **The built page.** Don't edit it. Run `npm run build:dashboard` |
+| `local-workers-floor-3d.html` | **Built.** The 3D page, for the artifact and the local page |
+| `local-workers-floor.html` | **Built.** The light page without three.js, for the plugin. The local page uses it when the 3D file is missing |
+
+Don't edit the built files. Run `npm run build:dashboard`, which also builds the landing page in [`site`](../site).
+
+## The two views
+
+The 3D view draws a frame only when an event, a click or a resize changes something, so a quiet floor uses almost no power. Movement is off when the person's device asks for reduced motion. The simple view shows the same facts as flat drawings. The page switches to it by itself when a browser cannot draw 3D, and anyone can choose it.
 
 ## Where the data comes from
 
@@ -23,7 +31,7 @@ Any program running on the same computer can read the local page. It shows job n
 
 ## Publish it as a Claude artifact
 
-1. Ask Claude: "Publish `dashboard/local-workers-floor.html` as an artifact, unchanged."
+1. Ask Claude: "Publish `dashboard/local-workers-floor-3d.html` as an artifact, unchanged."
 2. For live data, also ask it to declare the `mcp` capability for `host:local-workers` and `host:Local_Workers`, with only `floor_status` and `floor_events`.
 3. Open the artifact and use Share to choose who can see it.
 

@@ -33,6 +33,8 @@
 | 2026-12-31 | Stop everything drops unreleased text and holds back released text Claude has not collected | The person pressing it expects nothing more to leave |
 | 2026-12-31 | The approval page's link works once, for a minute, and a new page ends the old one | A copied link is useless, and a stolen one shows up as a refused link |
 | 2026-12-31 | An edited answer is tagged `mixed` | It holds both the local model's words and the person's |
+| 2026-12-31 | The dashboard has a 3D view and a simple view with the same facts | 3D makes the flow from bench to door to Claude easy to see. The simple view works in any browser and passes the plugin size limit |
+| 2026-12-31 | The landing page is built from the same parts as the dashboard, and its deploy runs only by hand | One floor to maintain. It goes live only when the owner says so |
 | 2026-12-31 | The plugin is a built folder, `plugin/`, and not the whole repository | The repository holds fake secrets and trick prompts for tests, which would fail the directory's safety scan |
 | 2026-12-31 | The desktop file carries its own Node.js | Reports from other projects say the Claude app's built-in one can't start helper processes, and we need two |
 | 2026-12-31 | The form in a Claude app only adds folders as private, at `ask_every` | A form field should never loosen a setting |
