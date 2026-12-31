@@ -39,11 +39,11 @@ export function createLevels(o: { home: string; emit: (e: NewEvent) => void; now
   function look(src: SourceConfig) {
     let root: string | undefined;
     try { root = realpathSync.native(src.path) } catch { /* not there now: nothing is confirmed for it */ }
-    const c = root === undefined ? undefined : readConfirmed(home).find(x => x.source_id === src.id && x.real_path === root);
+    const known = readConfirmed(home).filter(x => x.source_id === src.id), c = root === undefined ? undefined : known.find(x => x.real_path === root);
     const asked = src.approval_level, agreed: ApprovalLevel = c?.mode === 'private' ? lasting(c.approval_level) : 'ask_every';
     const base = stricter(lasting(asked), agreed);
-    // Turning private an open folder starts again from the standard choices, but keeps the person's own words.
-    const agreedTo = c?.mode === 'private' ? c.privacy ?? STANDARD : strictest(STANDARD, c?.privacy ?? STANDARD);
+    // An open folder made private, or one that moved or is missing, starts from the standard choices but keeps the person's own words.
+    const agreedTo = c?.mode === 'private' ? c.privacy ?? STANDARD : strictest(STANDARD, known[0]?.privacy ?? STANDARD);
     const wanted = src.privacy ?? STANDARD, privacy = strictest(wanted, agreedTo);
     lastPrivacy.set(src.id, privacy);
     // A stricter setting in the file is taken at once and for good, so a later edit cannot quietly undo it.

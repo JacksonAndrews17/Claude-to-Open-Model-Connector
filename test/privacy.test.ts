@@ -56,6 +56,8 @@ test('editing the settings file can hide more and never show more', async t => {
   o.writeConfig({ privacy: { ...file, file_names: 'hidden' } }); o.levels.privacy('docs');
   o.writeConfig({ privacy: file });
   assert.equal(o.levels.privacy('docs').file_names, 'hidden', 'stricter once means confirming again');
+  o.writeConfig({ path: join(o.docs, 'gone') });
+  assert.deepEqual(o.levels.privacy('docs').words, ['Bluefinch'], 'a missing folder keeps the words');
   writeFileSync(join(o.home, 'config.json'), 'not json');
   assert.deepEqual(o.levels.privacy('docs'), { ...STANDARD, words: ['Bluefinch'] }, 'broken settings keep the words');
 });
@@ -156,6 +158,9 @@ test('through the engine: names go only to Claude, are recorded as received, and
   assert.deepEqual(floor.sources[0]!.privacy, { folder_name: 'shown', file_names: 'shown', hide: STANDARD.hide });
   for (const [what, all] of [['log', await s.events()], ['floor', floor]] as const) assert.doesNotMatch(JSON.stringify(all), /Fennimore|Vask|Bluefinch|Letter/, what);
   assert.doesNotMatch(JSON.stringify([next, done, received()]), /Fennimore|Bluefinch/);
+  await s.core.stopEverything();
+  assert.doesNotMatch(JSON.stringify(await list()), /Letter|Vask|"folder_name"/, 'nothing leaves after Stop everything');
+  await s.core.resume();
   s.core.levels.changePrivacy('docs', { file_names: 'hidden' });
   const again = await s.core.checkJob(me, { job_id, after: 0, wait_seconds: 0 });
   assert.doesNotMatch(JSON.stringify(again), /Letter|Vask/);

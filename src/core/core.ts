@@ -8,7 +8,7 @@ import type { Caller, LocalCore, ModelClient, Sources } from './api.ts';
 import { createDesk } from '../private/desk.ts';
 import { createLevels } from '../private/levels.ts';
 import type { Levels } from '../private/levels.ts';
-import { safeName } from '../private/rules.ts';
+import { safeName, STANDARD, strictest } from '../private/rules.ts';
 import { checkModelUrl, loadConfig } from './config.ts';
 import { ensureHome } from './home.ts';
 import { openEventLog } from './log.ts';
@@ -289,8 +289,11 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     return j.results;
   }
 
+  /** What Claude may see of a private folder. After Stop everything, no real name leaves either. */
+  const visible = (id: string) => stopped ? strictest(STANDARD, gate.privacy(id)) : gate.privacy(id);
+
   function failedUnits(j: Job) {
-    const p = j.mode === 'private' && j.failures.length ? gate.privacy(j.source) : undefined;
+    const p = j.mode === 'private' && j.failures.length ? visible(j.source) : undefined;
     return j.failures.slice(0, 100).map(({ unit_id, file, rel, error_code }) => ({ unit_id, file: p?.file_names === 'shown' ? safeName(p, rel) : file, error_code }));
   }
 
@@ -330,7 +333,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       const out = {
         sources: listed.map(({ s, l }) => {
           const ready = s.ready && !!l, why = s.not_ready_reason ?? 'unreadable_file' as const;
-          const p = s.mode === 'private' ? gate.privacy(s.id) : undefined;
+          const p = s.mode === 'private' ? visible(s.id) : undefined;
           const names = ready && (!p || p.file_names === 'shown') ? [] as string[] : undefined;
           for (const f of names ? l!.files.slice(0, MOST_NAMES) : []) {
             const n = p ? safeName(p, f.rel) : f.rel;
