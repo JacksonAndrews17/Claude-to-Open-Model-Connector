@@ -1,0 +1,61 @@
+/**
+ * What the core offers, and the only thing the daemon, MCP layer and tests depend on.
+ * Every method throws LwError for an expected failure.
+ */
+import type { Config, Event, NewEvent, ToolInput, ToolOutput } from '../contract/index.ts';
+
+/** Which Claude app is calling, from the MCP handshake. Such as "claude-code". */
+export interface Caller { app: string }
+
+export interface Core {
+  listSources(c: Caller): Promise<ToolOutput<'list_sources'>>;
+  startJob(c: Caller, i: ToolInput<'start_job'>): Promise<ToolOutput<'start_job'>>;
+  checkJob(c: Caller, i: ToolInput<'check_job'>, signal?: AbortSignal): Promise<ToolOutput<'check_job'>>;
+  cancelJob(c: Caller, i: ToolInput<'cancel_job'>): Promise<ToolOutput<'cancel_job'>>;
+  floorStatus(): Promise<ToolOutput<'floor_status'>>;
+  floorEvents(i: ToolInput<'floor_events'>): Promise<ToolOutput<'floor_events'>>;
+  sayStep(c: Caller, i: ToolInput<'say_step'>): Promise<ToolOutput<'say_step'>>;
+  getReceipt(c: Caller, i: ToolInput<'get_receipt'>): Promise<ToolOutput<'get_receipt'>>;
+  /** The person's stop button. Cancels every job and refuses new ones until resume(). */
+  stopEverything(): Promise<void>;
+  resume(): Promise<void>;
+  /** True while any job is queued or running. The daemon uses it to decide when to exit. */
+  busy(): boolean;
+  close(): Promise<void>;
+}
+
+export interface EventLog {
+  append(e: NewEvent): Event;
+  read(after: number, limit: number): { events: Event[]; last_seq: number; more: boolean };
+  readonly lastSeq: number;
+  close(): void;
+}
+
+/** A folder after its path was resolved and the person's confirmation was checked. */
+export interface ReadySource {
+  id: string;
+  /** Real path, symlinks resolved. */
+  root: string;
+  mode: 'open' | 'private';
+  approval_level: Config['sources'][number]['approval_level'];
+  ready: boolean;
+  not_ready_reason?: 'needs_confirmation' | 'path_blocked';
+}
+
+export interface SourceFile { /** Relative to root, with "/" separators. */ rel: string; bytes: number }
+
+export interface Sources {
+  all(): ReadySource[];
+  get(id: string): ReadySource;
+  /** Readable text files, sorted by name, plus how many were skipped and why. Never follows a link out of root. */
+  list(id: string): Promise<{ files: SourceFile[]; skipped: number; types: Record<string, number> }>;
+  /** Re-checks the real path at read time. Throws path_blocked, unreadable_file or too_large. */
+  read(id: string, rel: string): Promise<string>;
+}
+
+export interface ModelReply { text: string; /** The answer hit the token limit. */ cut_off: boolean }
+export interface ModelClient {
+  chat(r: { system: string; user: string; schema?: object; max_tokens: number; signal: AbortSignal }): Promise<ModelReply>;
+  /** Throws model_offline, or cloud_model_refused when the name would run on someone else's computer. */
+  probe(): Promise<{ context_tokens: number }>;
+}

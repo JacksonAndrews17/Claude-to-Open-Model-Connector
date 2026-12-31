@@ -1,0 +1,224 @@
+{
+  "contract-01.md": [],
+  "contract-02.md": [
+    {
+      "clause": "13",
+      "notice_days": 2
+    }
+  ],
+  "contract-03.md": [
+    {
+      "clause": "2",
+      "notice_days": 10
+    },
+    {
+      "clause": "14",
+      "notice_days": 10
+    }
+  ],
+  "contract-04.md": [],
+  "contract-05.md": [
+    {
+      "clause": "2",
+      "notice_days": 3
+    }
+  ],
+  "contract-06.md": [
+    {
+      "clause": "7",
+      "notice_days": 10
+    },
+    {
+      "clause": "10",
+      "notice_days": 15
+    }
+  ],
+  "contract-07.md": [],
+  "contract-08.md": [
+    {
+      "clause": "18",
+      "notice_days": 28
+    }
+  ],
+  "contract-09.md": [
+    {
+      "clause": "2",
+      "notice_days": 14
+    },
+    {
+      "clause": "7",
+      "notice_days": 25
+    }
+  ],
+  "contract-10.md": [],
+  "contract-11.md": [
+    {
+      "clause": "17",
+      "notice_days": 10
+    }
+  ],
+  "contract-12.md": [
+    {
+      "clause": "11",
+      "notice_days": 29
+    },
+    {
+      "clause": "15",
+      "notice_days": 28
+    }
+  ],
+  "contract-13.md": [],
+  "contract-14.md": [
+    {
+      "clause": "7",
+      "notice_days": 1
+    }
+  ],
+  "contract-15.md": [
+    {
+      "clause": "5",
+      "notice_days": 3
+    },
+    {
+      "clause": "20",
+      "notice_days": 28
+    }
+  ],
+  "contract-16.md": [],
+  "contract-17.md": [
+    {
+      "clause": "8",
+      "notice_days": 29
+    }
+  ],
+  "contract-18.md": [
+    {
+      "clause": "14",
+      "notice_days": 1
+    },
+    {
+      "clause": "17",
+      "notice_days": 3
+    }
+  ],
+  "contract-19.md": [],
+  "contract-20.md": [
+    {
+      "clause": "14",
+      "notice_days": 1
+    }
+  ],
+  "contract-21.md": [
+    {
+      "clause": "2",
+      "notice_days": 2
+    },
+    {
+      "clause": "14",
+      "notice_days": 15
+    }
+  ],
+  "contract-22.md": [],
+  "contract-23.md": [
+    {
+      "clause": "3",
+      "notice_days": 28
+    }
+  ],
+  "contract-24.md": [
+    {
+      "clause": "1",
+      "notice_days": 15
+    },
+    {
+      "clause": "7",
+      "notice_days": 5
+    }
+  ],
+  "contract-25.md": [],
+  "contract-26.md": [
+    {
+      "clause": "2",
+      "notice_days": 29
+    }
+  ],
+  "contract-27.md": [
+    {
+      "clause": "7",
+      "notice_days": 3
+    },
+    {
+      "clause": "8",
+      "notice_days": 20
+    }
+  ],
+  "contract-28.md": [],
+  "contract-29.md": [
+    {
+      "clause": "16",
+      "notice_days": 1
+    }
+  ],
+  "contract-30.md": [
+    {
+      "clause": "4",
+      "notice_days": 2
+    },
+    {
+      "clause": "12",
+      "notice_days": 25
+    }
+  ],
+  "contract-31.md": [],
+  "contract-32.md": [
+    {
+      "clause": "5",
+      "notice_days": 29
+    }
+  ],
+  "contract-33.md": [
+    {
+      "clause": "9",
+      "notice_days": 5
+    },
+    {
+      "clause": "16",
+      "notice_days": 21
+    }
+  ],
+  "contract-34.md": [],
+  "contract-35.md": [
+    {
+      "clause": "7",
+      "notice_days": 25
+    }
+  ],
+  "contract-36.md": [
+    {
+      "clause": "13",
+      "notice_days": 7
+    },
+    {
+      "clause": "17",
+      "notice_days": 15
+    }
+  ],
+  "contract-37.md": [],
+  "contract-38.md": [
+    {
+      "clause": "11",
+      "notice_days": 15
+    }
+  ],
+  "contract-39.md": [
+    {
+      "clause": "3",
+      "notice_days": 1
+    },
+    {
+      "clause": "17",
+      "notice_days": 29
+    }
+  ],
+  "contract-40.md": []
+}

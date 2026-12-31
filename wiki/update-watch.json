@@ -1,0 +1,95 @@
+{
+  "last_checked": "2026-12-31",
+  "note": "Compared by scripts/update-check.ts. `find` is a pattern whose first match is the version or date. Without it, the whole page is fingerprinted.",
+  "pages": [
+    {
+      "id": "mcp-sdk",
+      "url": "https://registry.npmjs.org/@modelcontextprotocol/server/latest",
+      "find": "\"version\":\"([^\"]+)\"",
+      "why": "Can break the server",
+      "affects": "package.json",
+      "seen": "2.6.0"
+    },
+    {
+      "id": "mcp-spec",
+      "url": "https://modelcontextprotocol.io/specification/versioning.md",
+      "why": "Can break the server",
+      "affects": "brief section 13",
+      "seen": "01bedf1ed78b0b81"
+    },
+    {
+      "id": "claude-code",
+      "url": "https://code.claude.com/docs/en/changelog.md",
+      "find": "\\*\\*(\\d+\\.\\d+\\.\\d+)\\*\\*",
+      "why": "MCP, permissions and credit lines",
+      "affects": "brief sections 6 and 9",
+      "seen": "2.1.358"
+    },
+    {
+      "id": "claude-apps",
+      "url": "https://claude.com/docs/third-party/claude-desktop/configuration-changelog.md",
+      "why": "Claude Desktop changes",
+      "affects": "brief section 2",
+      "read": "https://support.claude.com/en/articles/12138966-release-notes",
+      "seen": "682d68109e37670c"
+    },
+    {
+      "id": "connector-limits",
+      "url": "https://claude.com/docs/connectors/building.md",
+      "why": "Size and time limits",
+      "affects": "src/contract/tools.ts",
+      "seen": "ee87a31da99c2a15"
+    },
+    {
+      "id": "plugin-submission",
+      "url": "https://claude.com/docs/plugins/submit.md",
+      "why": "Packaging rules",
+      "affects": "brief section 13",
+      "seen": "afa38e9e44d82a69"
+    },
+    {
+      "id": "directory-policy",
+      "url": "https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy.md",
+      "why": "What we are allowed to do",
+      "affects": "brief section 13",
+      "seen": "afdf9df92e75d572"
+    },
+    {
+      "id": "usage-policy",
+      "url": "https://www.anthropic.com/legal/aup",
+      "find": "effectiveDate\\\\?\":\\\\?\"([^\"\\\\]+)",
+      "why": "What we are allowed to do",
+      "affects": "brief section 13",
+      "seen": "2026-12-08T17:02:35.211Z"
+    },
+    {
+      "id": "training-on-outputs",
+      "url": "https://support.claude.com/en/articles/12326764-can-i-use-my-outputs-to-train-an-ai-model.md",
+      "why": "Fine-tuning rules",
+      "affects": "brief section 9",
+      "seen": "6db7fd0500419afa"
+    },
+    {
+      "id": "lm-studio",
+      "url": "https://formulae.brew.sh/api/cask/lm-studio.json",
+      "find": "\"version\":\"([^\"]+)\"",
+      "why": "Local API and parallel defaults",
+      "affects": "src/core/model.ts",
+      "read": "https://lmstudio.ai/changelog",
+      "seen": "0.4.32,3"
+    },
+    {
+      "id": "ollama",
+      "url": "https://api.github.com/repos/ollama/ollama/releases/latest",
+      "find": "\"tag_name\": ?\"([^\"]+)\"",
+      "why": "Local API, parallel defaults and cloud routing",
+      "affects": "src/core/model.ts",
+      "seen": "v0.40.26"
+    }
+  ],
+  "artifact_runtime": {
+    "seen": "0.2.114",
+    "why": "Can break the dashboard",
+    "how": "Ask describe_capabilities, with no arguments. Not a web page."
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "local-workers",
+  "version": "0.0.1",
+  "description": "An MCP server that lets Claude run jobs on open models on your own machine.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "ajv": "^8.21.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test 'test/**/*.test.ts'"
+  },
+  "bin": {
+    "local-workers": "dist/cli.js"
+  }
+}

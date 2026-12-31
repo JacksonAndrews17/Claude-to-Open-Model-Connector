@@ -1,0 +1,47 @@
+import { z } from 'zod';
+
+/** Contract version. Bump only for a change that breaks readers. */
+export const CONTRACT_VERSION = 1;
+
+export const Mode = z.enum(['open', 'private']);
+export type Mode = z.infer<typeof Mode>;
+
+/** Strictest first. "Looser" means a later position in this list. */
+export const APPROVAL_LEVELS = ['ask_every', 'ask_per_job', 'ask_if_flagged', 'auto', 'bypass'] as const;
+export const ApprovalLevel = z.enum(APPROVAL_LEVELS);
+export type ApprovalLevel = z.infer<typeof ApprovalLevel>;
+
+/** Where a stored piece of text came from. Kept when text is edited or combined. */
+export const Origin = z.enum(['source_file', 'local', 'person', 'claude', 'mixed']);
+export type Origin = z.infer<typeof Origin>;
+
+/** Two origins combined: unchanged when equal, otherwise `mixed`. */
+export const combineOrigins = (...o: Origin[]): Origin =>
+  o.length > 0 && o.every(x => x === o[0]) ? o[0]! : 'mixed';
+
+export const RoleId = z.string().regex(/^[a-z][a-z0-9-]{0,31}$/);
+export const SourceId = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,63}$/);
+export const JobId = z.string().regex(/^job_\d+$/);
+export const UnitId = z.string().regex(/^u\d+$/);
+export const ItemId = z.string().regex(/^item_\d+$/);
+export const ReceiptId = z.string().regex(/^rcpt_\d+$/);
+
+/** The only reasons a job, unit or tool call can fail. Safe to show for private folders. */
+export const ErrorCode = z.enum([
+  'model_offline', 'model_timeout', 'model_error', 'cloud_model_refused',
+  'bad_format', 'unreadable_file', 'unsupported_type', 'too_large', 'path_blocked',
+  'unknown_source', 'unknown_job', 'unknown_role', 'bad_schema', 'bad_input', 'nothing_to_do',
+  'needs_confirmation', 'private_mode_unavailable', 'floor_stopped',
+  'cancelled', 'server_restarted', 'config_invalid', 'internal',
+]);
+export type ErrorCode = z.infer<typeof ErrorCode>;
+
+export const JobStatus = z.enum(['queued', 'running', 'waiting_approval', 'done', 'failed', 'cancelled']);
+export type JobStatus = z.infer<typeof JobStatus>;
+
+export const Count = z.number().int().nonnegative();
+
+export class LwError extends Error {
+  readonly code: ErrorCode;
+  constructor(code: ErrorCode, message: string) { super(message); this.name = 'LwError'; this.code = code; }
+}

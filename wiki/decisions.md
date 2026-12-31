@@ -1,0 +1,17 @@
+# Decisions
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-31 | The wiki is this folder, not GitHub's wiki tab | It is versioned with the code, and the weekly check reads a file here |
+| 2026-12-31 | The repo stays public from the start | Owner's choice. The brief's default was private until stage 4 |
+| 2026-12-31 | MCP SDK 2.x (`@modelcontextprotocol/server`) | It serves the current protocol and the older handshake |
+| 2026-12-31 | `output_schema` describes one finding, and each file returns a list | The brief's example forced a model to invent a clause for a file that had none |
+| 2026-12-31 | `check_job` waits for the job to end or a page to fill, not for each result | Every call costs Claude tokens |
+| 2026-12-31 | `floor_status` and `floor_events` are not logged | A dashboard polling them would fill the log with its own reads |
+| 2026-12-31 | No file names in events, for open folders too | One rule is easier to test than two |
+| 2026-12-31 | Three event types added: `server.started`, `floor.stopped`, `floor.resumed` | Readers could not otherwise tell why work vanished or paused |
+| 2026-12-31 | Cloud models are refused for every folder | The brief lists "local models only" among the things that stay on at every level |
+| 2026-12-31 | An open folder needs the person's confirmation before first use | Claude Code can edit the settings file, so a new open entry is a loosened setting |
+| 2026-12-31 | A job cut off by a restart is reported failed, not resumed | Simple and honest. Finished open-folder results are kept |
+| 2026-12-31 | Unreleased private text will be held in memory only, and the approval page's token never written to disk | Claude Code can run commands as the same user, so a file is not a safe place |
+| 2026-12-31 | File types: text and Markdown now, then Word and PDF with real text. Scanned PDFs are marked failed | Matches how a small firm works, and reports what it cannot read |

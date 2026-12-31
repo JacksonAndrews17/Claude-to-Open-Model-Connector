@@ -1,0 +1,118 @@
+import { LwError } from '../contract/common.ts';
+import type { Config } from '../contract/config.ts';
+import type { ModelClient, ModelReply } from './api.ts';
+import { checkModelUrl } from './config.ts';
+
+type Json = Record<string, unknown>;
+const asObject = (v: unknown): Json | undefined =>
+  typeof v === 'object' && v !== null && !Array.isArray(v) ? v as Json : undefined;
+const asList = (v: unknown): Json[] => Array.isArray(v) ? v.map(x => asObject(x) ?? {}) : [];
+
+const offline = () => new LwError('model_offline', 'The model app is not answering. Check that it is open.');
+const slow = () => new LwError('model_timeout', 'The model took too long to answer.');
+const broken = () => new LwError('model_error', 'The model app returned an error or a reply that could not be read.');
+const cloud = (why: string) => new LwError('cloud_model_refused', why);
+
+// Messages never include a reply body, which can echo file text.
+export function createModelClient(config: Config): ModelClient {
+  const { name, timeout_seconds } = config.model;
+  const url = checkModelUrl(config.model);
+  const base = url.href.replace(/\/+$/, '');
+  const origin = url.origin;
+
+  async function request(target: string, body?: object, caller?: AbortSignal): Promise<{ status: number; json: unknown }> {
+    const env = process.env;
+    if ((env.NODE_USE_ENV_PROXY === '1' || process.execArgv.includes('--use-env-proxy'))
+      && (env.HTTP_PROXY || env.http_proxy || env.HTTPS_PROXY || env.https_proxy)) {
+      throw new LwError('model_error', 'A network proxy is switched on for this program, so nothing was sent. Turn off NODE_USE_ENV_PROXY.');
+    }
+    const timeout = AbortSignal.timeout(timeout_seconds * 1000);
+    const failure = (e: unknown) => {
+      if (caller?.aborted) return new LwError('cancelled', 'The request was cancelled.');
+      const cause = (e as { cause?: { code?: string; message?: string } }).cause;
+      if (timeout.aborted || cause?.code === 'UND_ERR_HEADERS_TIMEOUT' || cause?.code === 'UND_ERR_BODY_TIMEOUT') return slow();
+      return cause?.message?.includes('redirect') ? broken() : offline();
+    };
+    let status: number;
+    let text: string;
+    try {
+      const res = await fetch(target, {
+        method: body ? 'POST' : 'GET',
+        ...(body && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+        redirect: 'error',
+        signal: caller ? AbortSignal.any([caller, timeout]) : timeout,
+      });
+      status = res.status;
+      text = await res.text();
+    } catch (e) {
+      throw failure(e);
+    }
+    let json: unknown;
+    try { json = JSON.parse(text); } catch { json = undefined; }
+    return { status, json };
+  }
+
+  /** Throws unless the model is known not to run elsewhere. */
+  async function checkLocal(signal?: AbortSignal): Promise<{ ollama: boolean; installed: boolean }> {
+    if (/[:-]cloud$/i.test(name.trim())) throw cloud('This model runs on another company\'s computers. Choose a model that runs on this computer.');
+    const version = await request(`${origin}/api/version`, undefined, signal);
+    if ([401, 403, 408, 429].includes(version.status) || version.status >= 500) throw broken();
+    const ollama = version.status === 200 && typeof asObject(version.json)?.version === 'string';
+    if (!ollama) return { ollama, installed: true };
+
+    const unsure = () => cloud('Could not confirm that this model runs on this computer, so it was not used.');
+    const show = await request(`${origin}/api/show`, { model: name }, signal);
+    const info = asObject(show.json);
+    if (show.status === 404 && /model .*not found/i.test(String(info?.error))) return { ollama, installed: false };
+    if (show.status !== 200 || !info || info.error) throw unsure();
+    if (info.remote_host || info.remote_model) throw cloud('This model runs on another computer. Choose a model that runs on this computer.');
+    return { ollama, installed: true };
+  }
+
+  async function contextTokens(ollama: boolean): Promise<number> {
+    const size = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v > 0 ? v : undefined;
+    const get = async (path: string) => {
+      try {
+        const r = await request(`${origin}${path}`);
+        return r.status === 200 ? asObject(r.json) : undefined;
+      } catch {
+        return undefined;
+      }
+    };
+    if (ollama) {
+      const names = [name, `${name}:latest`];
+      const loaded = asList((await get('/api/ps'))?.models).find(m => names.includes(String(m.name)) || names.includes(String(m.model)));
+      const n = size(loaded?.context_length);
+      if (n) return n;
+    }
+    const lm = asList((await get('/api/v0/models'))?.data).find(m => m.id === name);
+    return size(lm?.loaded_context_length) ?? 4096;
+  }
+
+  return {
+    async chat({ system, user, schema, max_tokens, signal }): Promise<ModelReply> {
+      // Checked before every send: a model name can be pointed somewhere else at any time.
+      if (!(await checkLocal(signal)).installed) throw broken();
+      const res = await request(`${base}/chat/completions`, {
+        model: name,
+        messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
+        temperature: 0,
+        stream: false,
+        max_tokens,
+        ...(schema && { response_format: { type: 'json_schema', json_schema: { name: 'result', strict: true, schema } } }),
+        reasoning_effort: 'none',
+      }, signal);
+      const choice = asList(asObject(res.json)?.choices)[0];
+      const content = asObject(choice?.message)?.content;
+      if (res.status !== 200 || typeof content !== 'string') throw broken();
+      return { text: content.replace(/^\s*<think>[\s\S]*?<\/think>\s*/, ''), cut_off: choice!.finish_reason === 'length' };
+    },
+
+    async probe() {
+      const res = await request(`${base}/models`);
+      if (res.status !== 200 || !asObject(res.json)) throw broken();
+      const { ollama } = await checkLocal();
+      return { context_tokens: config.model.context_tokens ?? await contextTokens(ollama) };
+    },
+  };
+}
