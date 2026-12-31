@@ -116,7 +116,7 @@ Each private folder has its own choices. Change them on the approval page: open 
 |---|---|---|
 | Folder name | Hidden. Claude sees an id such as `private-1` | Claude sees the folder's real name |
 | File names | Hidden. Claude sees `file_001` and so on | Claude sees the real file names, with subfolder names, in the list of folders, in results and for files that failed |
-| People | Hidden | Names of people |
+| People | Hidden | Names of people. Showing these can also show some company names, because the model sometimes takes a company for a person |
 | Companies and organisations | Hidden | Their names |
 | Addresses, emails, phones and links | Hidden | Those contact details and links |
 | Account, ID and reference numbers | Hidden | Those numbers, including dates of birth |

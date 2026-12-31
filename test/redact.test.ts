@@ -26,6 +26,12 @@ test('one birth date heading hides every date in the list, and other files keep 
   assert.equal(hide('Renewal is due 05/06/2027.'), 'Renewal is due 05/06/2027.');
 });
 
+test('a phone number goes whole, and a company the model called a name is labelled as one', () => {
+  assert.equal(hide('Call +44 7700 900123 or (555) 010-0118 (or +1 (555) 010-0119).'), 'Call [phone 1] or [phone 2] (or [phone 3]).');
+  assert.equal(hide('Call us (07700 900123).'), 'Call us ([phone 1]).');
+  assert.equal(hide('Fox Trading Ltd paid Ana Fox. Fox signed.', name('Fox Trading Ltd'), name('Ana Fox')), '[organisation 1] paid [name 1]. [organisation 1] signed.');
+});
+
 test('names that are ordinary words are hidden without hiding the words', () => {
   assert.equal(hide('Will will mark the rose for Rose', name('Will'), name('Rose')), '[name 1] will mark the rose for [name 2]');
 });

@@ -179,9 +179,14 @@ export function localReader(base = '') {
     } catch { /* same message as a bad answer */ }
     throw lwError(lwAway);
   };
+  /** True when the server did it. */
+  const post = path => fetch(base + path, { method: 'POST', signal: AbortSignal.timeout(10000) }).then(r => r.ok, () => false);
   return {
     status: () => get('/floor/status'),
     events: (after, limit) => get(`/floor/events?after=${after}&limit=${limit}`),
+    openApproval: show => post(`/floor/open-approval${show ? `?show=${encodeURIComponent(show)}` : ''}`),
+    cancel: job => post(`/floor/cancel?job=${encodeURIComponent(job)}`),
+    stopAll: () => post('/floor/stop'),
   };
 }
 
@@ -214,5 +219,6 @@ export function claudeReader(mcp, server) {
   return {
     status: () => call('floor_status', {}),
     events: (after, limit) => call('floor_events', { after, limit }),
+    openApproval: () => call('open_page', { page: 'approval' }).then(() => true, () => false),
   };
 }

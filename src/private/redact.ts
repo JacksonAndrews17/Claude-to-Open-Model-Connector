@@ -107,6 +107,17 @@ export function locate(text: string, secret: Secret): Span[] {
   return out;
 }
 
+// The model often files a company under names. It is labelled as a company, searched for as closely as a name, and shown only if the person shows both.
+const COMPANY = /(?<!\p{L})(?:Ltd|Limited|LLP|LLC|Inc|PLC|GmbH|S\.L\.|& Sons|& Co|Associates|Partners|Solicitors)\.?$/iu;
+export const shownKind = (s: Secret): Kind => s.kind === 'name' && COMPANY.test(s.value.trim()) ? 'organisation' : s.kind;
+/** Takes in the "+" or "(" in front of a phone number, which would otherwise be left behind. */
+function withPrefix(text: string, p: Span): Span {
+  let { start } = p;
+  if (text[start - 1] === '(' && /^[^(]*\)/.test(text.slice(start, p.end))) start--;
+  if (text[start - 1] === '+') start--;
+  return { start, end: p.end };
+}
+
 export interface HiderOptions { /** Kinds to hide. Left out, all of them. */ hides?: (k: Kind) => boolean; /** What else to hide, such as the person's own words. */ extras?: (text: string) => Extra[] }
 
 /** Hides secrets across one item, using the same label each time the same detail appears. */
@@ -114,7 +125,7 @@ export function createHider(secrets: Secret[], { hides = () => true, extras = ()
   const seen = new Set<string>(), known: Secret[] = [];
   const learn = (list: Secret[]) => {
     for (const s of [...list].sort((a, b) => b.value.length - a.value.length)) {
-      if (!hides(s.kind)) continue;
+      if (!hides(s.kind) && !hides(shownKind(s))) continue;
       const k = words(s.value).join(' ');
       if (k && !COMMON.has(k) && !seen.has(k)) { seen.add(k); known.push(s) }
     }
@@ -130,7 +141,7 @@ export function createHider(secrets: Secret[], { hides = () => true, extras = ()
   const labels = new Map<Secret, string>(), count = new Map<Kind, number>(), hidden = new Map<string, Hidden>();
   const label = (s: Secret, value: string) => {
     let l = labels.get(s);
-    if (!l) { const n = (count.get(s.kind) ?? 0) + 1; count.set(s.kind, n); l = `[${s.kind} ${n}]`; labels.set(s, l) }
+    if (!l) { const k = shownKind(s), n = (count.get(k) ?? 0) + 1; count.set(k, n); l = `[${k} ${n}]`; labels.set(s, l) }
     hidden.set(`${l}\0${value}`, { label: l, value });
     return l;
   };
@@ -138,7 +149,7 @@ export function createHider(secrets: Secret[], { hides = () => true, extras = ()
     hide(text: string): string {
       learn(patternSecrets(text));
       const spans = [
-        ...known.flatMap(s => locate(text, s).map(p => ({ ...p, s }))),
+        ...known.flatMap(s => locate(text, s).map(p => ({ ...(s.kind === 'phone' ? withPrefix(text, p) : p), s }))),
         ...extras(text).map(e => ({ start: e.start, end: e.end, s: same(e, text.slice(e.start, e.end)) })),
       ].sort((a, b) => a.start - b.start || b.end - a.end);
       const merged: typeof spans = [];

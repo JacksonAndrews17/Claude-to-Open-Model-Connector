@@ -9,7 +9,7 @@ import type { DetailGroup, ErrorCode, NewEvent, Origin, Privacy, ResultItem } fr
 import type { ModelClient } from '../core/api.ts';
 import { budget, tokens } from '../core/split.ts';
 import type { Levels } from './levels.ts';
-import { clean, createHider, hideIn, locate, modelSecrets, patternSecrets } from './redact.ts';
+import { clean, createHider, hideIn, locate, modelSecrets, patternSecrets, shownKind } from './redact.ts';
 import type { Secret } from './redact.ts';
 import { groupOf, hiding, hides, safeName, samePrivacy } from './rules.ts';
 import type { Flag, Hidden, PageItem, PageJob, PageSource } from './types.ts';
@@ -89,7 +89,7 @@ export function createDesk(o: {
     const safe = 'items' in a.answer ? { items: hideIn(a.answer.items, h) as Record<string, unknown>[] } : { text: h.hide(clean(a.answer.text)) };
     const text = show(safe), hidden = h.hidden(), key = `${a.job_id}/${a.item_id}`;
     const name = privacy.file_names === 'shown' ? safeName(privacy, a.file) : a.alias;
-    const left = [...new Set(secrets.flatMap(s => !hides(privacy, s.kind) && locate(text, s).length ? [groupOf(s.kind)!] : []))];
+    const left = [...new Set(secrets.flatMap(s => !hides(privacy, s.kind) && !hides(privacy, shownKind(s)) && locate(text, s).length ? [groupOf(s.kind)!] : []))];
     const flags: Flag[] = [
       ...(left.length ? ['left_visible' as const] : []),
       ...(hidden.length ? ['private_detail' as const] : []),

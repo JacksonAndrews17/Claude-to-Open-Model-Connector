@@ -47,16 +47,33 @@ export function createFloor() {
     desk: { app: null, asked: null, received: null, says: null },
     door: { items: new Map(), waiting: 0, approved: 0, edited: 0, rejected: 0, expired: 0, auto: 0 },
     log: [],
-    units: new Map(), // "job/unit" -> {index, of, workerId, startedAt}, to name and time files
+    /** "job/unit" -> one file: {key, jobId, index, of, state, at, workerId, startedAt, got, order, steps}. `at` is where it lies: folder, worker, door, hatch, desk, bin or null. */
+    files: new Map(),
   };
 }
 
 /** Time a unit took: as logged, or from start to finish in the log where private events leave it out. */
 function took(event, state) {
   if (event.metrics.ms !== undefined) return event.metrics.ms;
-  const from = state.units.get(`${event.job_id}/${event.unit.id}`)?.startedAt;
+  const from = state.files.get(`${event.job_id}/${event.unit.id}`)?.startedAt;
   const ms = Date.parse(event.ts) - from;
   return ms >= 0 ? ms : null;
+}
+
+const FILE_AT = { queued: 'folder', reading: 'worker', retrying: 'worker', checking: 'door', passing: 'hatch', waiting: 'door',
+  approved: 'desk', edited: 'desk', auto: 'desk', sent: 'desk', rejected: 'bin', expired: 'bin', failed: 'bin', cancelled: null };
+let fileOrder = 0;
+/** Puts a file in its next state, and so in its next place. */
+function putFile(state, jobId, unitId, next, more) {
+  const key = `${jobId}/${unitId}`, at = state.lastEventAt;
+  let f = state.files.get(key);
+  if (!f) state.files.set(key, f = { key, jobId, index: num(unitId), of: 0, state: null, at: null, workerId: null, startedAt: null, got: false, order: 0, steps: [] });
+  if (f.state !== next) { f.steps.push({ state: next, at, who: more?.workerId ?? f.workerId }); f.order = ++fileOrder; }
+  return Object.assign(f, { state: next, at: FILE_AT[next] }, more);
+}
+/** Every file of a job still on its way when the job stops. */
+function dropFiles(state, jobId, waitingToo) {
+  for (const f of state.files.values()) if (f.jobId === jobId && (['folder', 'worker'].includes(f.at) || (waitingToo && f.at === 'door'))) putFile(state, jobId, f.key.slice(jobId.length + 1), 'cancelled');
 }
 
 const num = id => Number(/\d+$/.exec(id)?.[0] ?? 0);
@@ -86,7 +103,7 @@ function job(state, id, mode = null) {
 
 function source(state, id) {
   let s = state.sources.get(id);
-  if (!s) state.sources.set(id, s = { id, mode: 'private', level: null, bypassEndsAt: null });
+  if (!s) state.sources.set(id, s = { id, mode: 'private', level: null, bypassEndsAt: null, privacy: null });
   return s;
 }
 
@@ -110,11 +127,12 @@ function release(state, jobId, unitId, at, keep) {
   return held;
 }
 
-/** Frees a job's workers, forgets its queue and, if `drop`, its waiting items. */
-function halt(state, j, at, drop) {
+/** Frees a job's workers, forgets its queue and, if `all`, its waiting items. */
+function halt(state, j, at, all) {
   for (const w of state.workers) if (w.jobId === j.id) free(state, w, at);
   j.queued = j.running = 0;
-  if (!drop) return;
+  dropFiles(state, j.id, all);
+  if (!all) return;
   for (const [id, item] of state.door.items) if (item.jobId === j.id) { state.door.items.delete(id); state.door.waiting = down(state.door.waiting); }
   j.waiting = 0;
 }
@@ -136,17 +154,13 @@ function settle(state) {
   }
 }
 
-/**
- * Applies one event. Old or repeated `seq` is ignored.
- * @returns moves for the page to animate: {kind, worker?, job?, from, to, label?}
- */
+/** Applies one event. Old or repeated `seq` is ignored. */
 export function reduce(state, event) {
-  if (event.seq <= state.seq) return [];
+  if (event.seq <= state.seq) return;
   state.seq = event.seq;
   const at = state.lastEventAt = Date.parse(event.ts);
   const { type, job_id: jobId, actor, unit, item } = event;
-  const moves = [], door = state.door;
-  const move = (kind, from, to, more) => moves.push({ kind, ...(jobId && { job: jobId }), from, to, ...more });
+  const door = state.door;
   if (actor?.kind === 'claude') state.desk.app = actor.id;
 
   if (type === 'job.queued') {
@@ -167,18 +181,19 @@ export function reduce(state, event) {
   } else if (type.startsWith('unit.') && unit) {
     const j = job(state, jobId, event.mode);
     j.units = Math.max(j.units, unit.of);
+    const at1 = { index: unit.index, of: unit.of };
+    if (type === 'unit.queued') putFile(state, jobId, unit.id, 'queued', at1);
     if (actor.kind === 'local') {
-      const w = worker(state, actor.id), key = `${jobId}/${unit.id}`;
+      const w = worker(state, actor.id);
       w.role = actor.role;
-      const startedAt = type === 'unit.started' ? at : state.units.get(key)?.startedAt;
-      state.units.set(key, { index: unit.index, of: unit.of, workerId: w.id, startedAt });
+      const known = state.files.get(`${jobId}/${unit.id}`);
       if (type === 'unit.started' || type === 'unit.retried') {
         // A retried unit can come back on another worker, and that worker may still show another one.
         if (w.unit && (w.jobId !== jobId || w.unit.id !== unit.id)) job(state, w.jobId).queued++;
         if (!release(state, jobId, unit.id, at, w) && type === 'unit.started') j.queued = down(j.queued);
         Object.assign(w, { jobId, unit: { ...unit }, since: at, state: type === 'unit.started' ? 'working' : 'retrying' });
-        if (type === 'unit.started') { j.status = 'running'; move('start', 'shelf', w.id, { worker: w.id }); }
-        else { j.retried++; move('retry', w.id, w.id, { worker: w.id }); }
+        if (type === 'unit.started') j.status = 'running'; else j.retried++;
+        putFile(state, jobId, unit.id, type === 'unit.started' ? 'reading' : 'retrying', { ...at1, workerId: w.id, startedAt: type === 'unit.started' ? at : known?.startedAt ?? null });
       } else if (type === 'unit.done' || type === 'unit.failed') {
         const ok = type === 'unit.done';
         release(state, jobId, unit.id, at, w);
@@ -186,38 +201,38 @@ export function reduce(state, event) {
         if (!ok && !w.unit) setState(w, 'failed', at);
         ok ? j.done++ : j.failed++;
         w.last = { outcome: ok ? 'done' : 'failed', index: unit.index, of: unit.of, ms: ok ? took(event, state) : event.metrics.ms ?? null, code: event.error_code ?? null };
-        move(ok ? 'done' : 'failed', w.id, !ok ? 'bin' : event.mode === 'private' ? 'door' : 'hatch', { worker: w.id });
+        putFile(state, jobId, unit.id, !ok ? 'failed' : event.mode === 'private' ? 'checking' : 'passing', { ...at1, workerId: w.id, code: event.error_code ?? null });
       }
     }
   } else if (type === 'gate.waiting') {
-    const j = job(state, jobId, event.mode), u = state.units.get(`${jobId}/${item.unit_id}`);
+    const j = job(state, jobId, event.mode), u = putFile(state, jobId, item.unit_id, 'waiting', { itemId: item.id });
     if (!door.items.has(item.id)) { door.waiting++; j.waiting++; }
-    door.items.set(item.id, { id: item.id, jobId, unitId: item.unit_id, index: u?.index ?? num(item.unit_id), of: u?.of ?? j.units, at, workerId: u?.workerId ?? null });
+    door.items.set(item.id, { id: item.id, jobId, unitId: item.unit_id, index: u.index, of: u.of || j.units, at, workerId: u.workerId });
   } else if (type === 'gate.level_changed') {
     const s = source(state, event.source_id);
     s.level = event.to;
     s.bypassEndsAt = event.to === 'bypass' && event.ends_at ? Date.parse(event.ends_at) : null;
   } else if (type.startsWith('gate.')) {
     const outcome = type === 'gate.auto_released' ? 'auto' : type.slice(5);
-    if (!(outcome in door)) return finish(state, event, moves);
+    if (!(outcome in door)) return finish(state, event);
     door[outcome]++;
     if (outcome === 'rejected' || outcome === 'expired') job(state, jobId, event.mode).withheld++;
-    const known = door.items.delete(item.id), u = state.units.get(`${jobId}/${item.unit_id}`);
+    const known = door.items.delete(item.id);
+    putFile(state, jobId, item.unit_id, outcome, { itemId: item.id });
     // An item not seen waiting still counts down when a snapshot said more were waiting.
     if (known || (outcome !== 'auto' && door.waiting > door.items.size)) {
       door.waiting = down(door.waiting);
       const j = job(state, jobId, event.mode);
       j.waiting = down(j.waiting);
     }
-    const out = outcome === 'rejected' || outcome === 'expired';
-    move(outcome, 'door', out ? 'bin' : 'desk', { label: `file ${u?.index ?? num(item.unit_id)}` });
   } else if (type === 'claude.called') {
     state.desk.asked = { tool: event.tool, text: ASKED[event.tool] ?? 'Claude made a request.', at };
-    if (event.tool === 'start_job') move('ask', 'desk', 'shelf');
   } else if (type === 'claude.received') {
     state.charsToClaude += event.chars;
     state.desk.received = { chars: event.chars, items: event.items, at };
-    if (event.mode === 'open') move('received', 'hatch', 'desk');
+    // Claude collects in the order results were released.
+    const ready = [...state.files.values()].filter(f => f.jobId === jobId && !f.got && (f.at === 'desk' || f.at === 'hatch')).sort((a, b) => a.order - b.order);
+    for (const f of ready.slice(0, event.items)) { if (f.at === 'hatch') putFile(state, jobId, f.key.slice(jobId.length + 1), 'sent'); f.got = at; }
   } else if (type === 'claude.step') {
     state.desk.says = { text: event.text, at };
   } else if (type === 'model.online') {
@@ -238,17 +253,16 @@ export function reduce(state, event) {
   } else if (type === 'floor.resumed') {
     state.stopped = false;
   }
-  return finish(state, event, moves);
+  finish(state, event);
 }
 
-function finish(state, event, moves) {
+function finish(state, event) {
   settle(state);
   const text = describe(event, state);
   if (text) {
     state.log.push({ seq: event.seq, at: state.lastEventAt, kind: kindOf(event), text });
     if (state.log.length > 500) state.log.shift();
   }
-  return moves;
 }
 
 function kindOf({ type, to, totals }) {
@@ -263,6 +277,9 @@ function kindOf({ type, to, totals }) {
  * Overlays a floor_status snapshot, which wins for workers, jobs, sources, model and counts.
  * What only events know (last result, desk, log, door tallies) is kept.
  */
+/** Results in the order of their files, whichever was read first. */
+export const byFile = (a, b) => Number(a.jobId.slice(4)) - Number(b.jobId.slice(4)) || a.index - b.index;
+
 export function applyStatus(state, status) {
   state.stopped = status.stopped;
   state.model = { name: status.model.name, online: status.model.online, maxParallel: status.model.max_parallel };
@@ -280,11 +297,16 @@ export function applyStatus(state, status) {
       running: p.running, done: p.done, failed: p.failed, cancelled: p.cancelled, waiting: p.waiting_approval, withheld: p.withheld, retried: old?.retried ?? 0 }];
   }));
   state.sources = new Map(status.sources.map(s => [s.source, { id: s.source, mode: s.mode, level: s.approval_level ?? null,
-    bypassEndsAt: s.bypass_ends_at ? Date.parse(s.bypass_ends_at) : null }]));
+    bypassEndsAt: s.bypass_ends_at ? Date.parse(s.bypass_ends_at) : null, privacy: s.privacy ?? null }]));
   state.door.waiting = status.jobs.reduce((n, j) => n + j.progress.waiting_approval, 0);
   if (!state.door.waiting) state.door.items.clear();
   const from = new Set([...state.door.items.values()].map(i => i.workerId));
   for (const w of state.workers) if (w.state === 'idle' && from.has(w.id)) w.state = 'waiting';
+  for (const [key, f] of state.files) if (!state.jobs.has(f.jobId)) state.files.delete(key);
+  for (const w of state.workers) if (w.unit) {
+    const f = state.files.get(`${w.jobId}/${w.unit.id}`);
+    if (f?.at !== 'worker' || f.workerId !== w.id) putFile(state, w.jobId, w.unit.id, w.state === 'retrying' ? 'retrying' : 'reading', { index: w.unit.index, of: w.unit.of, workerId: w.id });
+  }
   state.running = status.running;
   state.queued = status.queued;
 }
@@ -294,7 +316,7 @@ export function describe(event, state) {
   const { type, actor, unit, item, job_id: jobId } = event;
   const label = state.jobs.get(jobId)?.label ?? jobId;
   const who = actor?.kind === 'local' ? `${roleName(actor.role)} ${num(actor.id)}` : null;
-  const file = item && `file ${state.units.get(`${jobId}/${item.unit_id}`)?.index ?? num(item.unit_id)}`;
+  const file = item && `file ${state.files.get(`${jobId}/${item.unit_id}`)?.index ?? num(item.unit_id)}`;
   const t = event.totals, withheld = state.jobs.get(jobId)?.withheld;
   const tally = t && [`${files(t.done)} done`, t.failed && `${t.failed} failed`, withheld && `${withheld} not sent to Claude`,
     t.cancelled && `${t.cancelled} not done`].filter(Boolean).join(', ');
