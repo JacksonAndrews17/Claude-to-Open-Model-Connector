@@ -107,9 +107,9 @@ export function locate(text: string, secret: Secret): Span[] {
   return out;
 }
 
-// The model often files a company under names. Only the label changes, so it is still searched for as closely as a name.
+// The model often files a company under names. It is labelled as a company, searched for as closely as a name, and shown only if the person shows both.
 const COMPANY = /(?<!\p{L})(?:Ltd|Limited|LLP|LLC|Inc|PLC|GmbH|S\.L\.|& Sons|& Co|Associates|Partners|Solicitors)\.?$/iu;
-const shownKind = (s: Secret): Kind => s.kind === 'name' && COMPANY.test(s.value.trim()) ? 'organisation' : s.kind;
+export const shownKind = (s: Secret): Kind => s.kind === 'name' && COMPANY.test(s.value.trim()) ? 'organisation' : s.kind;
 /** Takes in the "+" or "(" in front of a phone number, which would otherwise be left behind. */
 function withPrefix(text: string, p: Span): Span {
   let { start } = p;
@@ -125,7 +125,7 @@ export function createHider(secrets: Secret[], { hides = () => true, extras = ()
   const seen = new Set<string>(), known: Secret[] = [];
   const learn = (list: Secret[]) => {
     for (const s of [...list].sort((a, b) => b.value.length - a.value.length)) {
-      if (!hides(s.kind)) continue;
+      if (!hides(s.kind) && !hides(shownKind(s))) continue;
       const k = words(s.value).join(' ');
       if (k && !COMMON.has(k) && !seen.has(k)) { seen.add(k); known.push(s) }
     }
