@@ -394,12 +394,12 @@ export function createScene(canvas, { dark = false, reduced = () => false, onfra
   }
   /** A small picture of one worker, for the guide. */
   function portrait(role, state, w = 300, h = 240) {
-    const s = station('x'), stage = new T.Scene(), cam = new T.PerspectiveCamera(24, w / h, .1, 50), old = size;
+    const s = station('x'), stage = new T.Scene(), cam = new T.PerspectiveCamera(16.5, w / h, .1, 50), old = size;
     pose(s, { role, state });
     stage.environment = scene.environment; stage.environmentIntensity = .4;
     stage.add(s.group, new T.HemisphereLight('#fff', '#7fa6b8', .55), new T.DirectionalLight('#fff3dd', 1.75));
     stage.children[2].position.set(-4, 8, 6);
-    cam.position.set(-1.6, 4.4, 8.2); cam.lookAt(0, 1, 0);
+    cam.position.set(-1.6, 4.4, 8.2); cam.lookAt(.05, 1.12, 0);
     renderer.setPixelRatio(1); renderer.setSize(w, h, false);
     renderer.render(stage, cam);
     const url = canvas.toDataURL('image/png');
