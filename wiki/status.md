@@ -6,7 +6,7 @@
 | 1. Contract | Done. The sample run replays and tests pass with no real model |
 | 2. Open mode | In progress. The background process, the Claude tools, the setup checker and Word and PDF reading are built and pass tests against a fake model. The real-model run is next |
 | 3. Dashboard | Can start, from [`fixtures/sample-run.jsonl`](../fixtures/sample-run.jsonl) |
-| 4. Private mode | Can start on the leak tests. Private folders are refused until it is built |
+| 4. Private mode | Built. Every leak test in the brief passes on a fake model, except the stamping ones, which belong to stage 5. Being measured on a real model |
 | 5. Share it | Not started |
 
 Run the tests with `npm install` and `npm test`. Node 22.18 or newer.

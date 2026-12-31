@@ -47,14 +47,7 @@ test('received.jsonl holds exactly what Claude got', async () => {
   } finally { await s.close() }
 });
 
-test('a private folder, an unconfirmed folder and a folder made private mid-job all give nothing', async () => {
-  const p = await setup({ mode: 'private' });
-  try {
-    await assert.rejects(p.core.startJob(me, job), code('private_mode_unavailable'));
-    assert.equal(p.fake.requests.length, 0);
-    const l = (await p.core.listSources(me)).sources[0]!;
-    assert.deepEqual([l.ready, l.mode, l.files], [false, 'private', 3]);
-  } finally { await p.close() }
+test('an unconfirmed folder and a folder made private mid-job all give nothing', async () => {
   const u = await setup({ confirm: false });
   try {
     await assert.rejects(u.core.startJob(me, job), code('needs_confirmation'));

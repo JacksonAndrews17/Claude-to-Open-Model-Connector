@@ -32,7 +32,7 @@ export async function runDoctor(home: string): Promise<number> {
   }
   const folders = config ? await checkFolders(config, home, say) : [];
   if (config) await checkModel(config, say);
-  say('NOTE', 'Approval page: not built yet. Jobs on private folders are refused.');
+  if (folders.some(f => f.mode === 'private')) say('NOTE', 'Approval page: opens by itself when private text is waiting. To open it now, run: local-workers review');
   checkClaude(folders, say);
   return failed ? 1 : 0;
 }
@@ -51,7 +51,7 @@ async function checkFolders(config: Config, home: string, say: Say): Promise<Rea
     }
     if (s.not_ready_reason === 'needs_confirmation') say('PROBLEM', `${name}: needs your confirmation. Run: local-workers confirm ${s.id}`);
     else if (!s.ready) say('PROBLEM', `${name}: is in a place Local Workers will not read. Choose a different folder.`);
-    else if (s.mode === 'private') say('WARNING', `${name}: private folders are not built yet, so jobs on it are refused.`);
+    else if (s.mode === 'private') say('OK', `${name}: ready and private, ${files} readable files. Claude gets only what its approval level releases.`);
     else say('OK', `${name}: ready, ${files} readable files.`);
   }
   return all;

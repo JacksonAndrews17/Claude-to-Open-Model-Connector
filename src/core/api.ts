@@ -3,6 +3,8 @@
  * Every method throws LwError for an expected failure.
  */
 import type { Config, Event, NewEvent, ToolInput, ToolOutput } from '../contract/index.ts';
+import type { Desk } from '../private/desk.ts';
+import type { Levels } from '../private/levels.ts';
 
 /** Which Claude app is calling, from the MCP handshake. Such as "claude-code". */
 export interface Caller { app: string }
@@ -19,9 +21,17 @@ export interface Core {
   /** The person's stop button. Cancels every job and refuses new ones until resume(). */
   stopEverything(): Promise<void>;
   resume(): Promise<void>;
-  /** True while any job is queued or running. The daemon uses it to decide when to exit. */
+  /** True while any job is queued, running or waiting for approval. The daemon uses it to decide when to exit. */
   busy(): boolean;
   close(): Promise<void>;
+}
+
+/** The core itself, in the background process. The page and the web server need more than Claude's tools do. */
+export interface LocalCore extends Core {
+  desk: Desk; levels: Levels;
+  settings(): { model: string; bypass_minutes: number; max_release_chars: number };
+  /** Called when something needs the person. Set by whoever can show it. */
+  onWaiting?: () => void;
 }
 
 export interface EventLog {
