@@ -30,6 +30,8 @@ function common(dir: string): void {
   mkdirSync(dir, { recursive: true });
   // The plugin folder has the exact package versions and none of the test tools.
   for (const f of ['package.json', 'package-lock.json', 'icon.png', 'roles', 'pages', 'dashboard', 'README.md', 'LICENSE', 'PRIVACY.md', 'SECURITY.md', 'LIMITATIONS.md', 'CREDITS.md']) cpSync(join(ROOT, 'plugin', f), join(dir, f), { recursive: true });
+  // The 3D floor is too big for the plugin folder, but fits here. The server prefers it when it is there.
+  cpSync(join(ROOT, 'dashboard', 'halfdoor-floor-3d.html'), join(dir, 'dashboard', 'halfdoor-floor-3d.html'));
   cpSync(join(ROOT, 'dist'), join(dir, 'dist'), { recursive: true, filter: f => !f.endsWith('.d.ts') && !f.includes(join('dist', 'fake-model')) });
   run('npm', ['ci', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund'], dir);
   // Only one file of this package is used, and the rest is 30 MB.
