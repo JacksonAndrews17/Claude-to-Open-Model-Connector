@@ -9,8 +9,8 @@ One page that shows what each local worker is doing, what waits for approval, an
 | `scene.js`, `three-parts.js` | The 3D workshop, and the parts of three.js it needs |
 | `art.js`, `app.js`, `style.css`, `page.html`, `stage.html` | Flat drawings, controls and page. `stage.html` is shared with the landing page |
 | `about.html` | The guide and setup sections. The local page leaves out everything inside `data-public` |
-| `local-workers-floor-3d.html` | **Built.** The 3D page, for the artifact and the local page |
-| `local-workers-floor.html` | **Built.** The light page without three.js, for the plugin. The local page uses it when the 3D file is missing |
+| `halfdoor-floor-3d.html` | **Built.** The 3D page, for the artifact and the local page |
+| `halfdoor-floor.html` | **Built.** The light page without three.js, for the plugin. The local page uses it when the 3D file is missing |
 
 Don't edit the built files. Run `npm run build:dashboard`, which also builds the landing page in [`site`](../site).
 
@@ -31,8 +31,8 @@ Any program running on the same computer can read the local page. It shows job n
 
 ## Publish it as a Claude artifact
 
-1. Ask Claude: "Publish `dashboard/local-workers-floor-3d.html` as an artifact, unchanged."
-2. For live data, also ask it to declare the `mcp` capability for `host:local-workers` and `host:Local_Workers`, with only `floor_status` and `floor_events`.
+1. Ask Claude: "Publish `dashboard/halfdoor-floor-3d.html` as an artifact, unchanged."
+2. For live data, also ask it to declare the `mcp` capability for `host:halfdoor` and `host:Halfdoor`, with only `floor_status` and `floor_events`.
 3. Open the artifact and use Share to choose who can see it.
 
 Other people always see the demo. The live connection works only for the owner.

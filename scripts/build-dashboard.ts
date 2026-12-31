@@ -8,9 +8,9 @@ const text = (p: string) => readFileSync(at(p), 'utf8');
 const dash = (p: string) => text(`dashboard/${p}`);
 export const PAGES = {
   /** Readable and small, for the plugin and any browser. Has the simple view only. */
-  light: at('dashboard/local-workers-floor.html'),
+  light: at('dashboard/halfdoor-floor.html'),
   /** The same page with the 3D workshop. */
-  full: at('dashboard/local-workers-floor-3d.html'),
+  full: at('dashboard/halfdoor-floor-3d.html'),
   /** The landing page. */
   site: at('site/index.html'),
 };

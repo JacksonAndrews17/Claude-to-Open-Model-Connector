@@ -1,6 +1,6 @@
 ---
 name: ai-credit
-description: Say honestly who did what when local workers helped. Use when opening a pull request or finishing a document that used results from a Local Workers job, or when the user asks to stamp, label or record AI help.
+description: Say honestly who did what when local workers helped. Use when opening a pull request or finishing a document that used results from a Halfdoor job, or when the user asks to stamp, label or record AI help.
 ---
 
 # Crediting the work

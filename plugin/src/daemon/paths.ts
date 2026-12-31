@@ -8,9 +8,9 @@ export const VERSION: string = JSON.parse(readFileSync(new URL('../../package.js
 /** Where the helper listens. A very long data folder path does not fit in a socket address, so it gets a short one. */
 export function socketPathFor(home: string): string {
   const tag = createHash('sha256').update(resolve(home)).digest('hex').slice(0, 16);
-  if (process.platform === 'win32') return `\\\\.\\pipe\\local-workers-${tag}`;
+  if (process.platform === 'win32') return `\\\\.\\pipe\\halfdoor-${tag}`;
   const path = socketPath(resolve(home));
-  return Buffer.byteLength(path) < 100 ? path : `/tmp/local-workers-${process.getuid!()}-${tag}/run.sock`;
+  return Buffer.byteLength(path) < 100 ? path : `/tmp/halfdoor-${process.getuid!()}-${tag}/run.sock`;
 }
 
 /** Refuses a socket folder that another account owns, which could be someone posing as the helper. */

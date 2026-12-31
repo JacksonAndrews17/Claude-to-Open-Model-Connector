@@ -2,7 +2,7 @@
 
 ## Report a problem
 
-Please report it privately with GitHub's form: [Report a vulnerability](https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector/security/advisories/new). Don't open a public issue.
+Please report it privately with GitHub's form: [Report a vulnerability](https://github.com/JacksonAndrews17/Halfdoor/security/advisories/new). Don't open a public issue.
 
 Include what you did, what happened, and the version. Use invented files. Never send real client or personal data.
 
@@ -18,6 +18,6 @@ Anything that breaks a promise the project makes, such as:
 - another website using the approval page
 - a stamp changing an original file
 
-Known gaps are in [LIMITATIONS.md](https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector/blob/main/LIMITATIONS.md). A new way to use one is still worth reporting.
+Known gaps are in [LIMITATIONS.md](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md). A new way to use one is still worth reporting.
 
 Only the newest release gets fixes.

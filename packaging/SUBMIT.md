@@ -16,10 +16,10 @@ Open [claude.ai/directory/manage](https://claude.ai/directory/manage), choose **
 
 | Field | Answer |
 |---|---|
-| Repository | `JacksonAndrews17/Claude-to-Open-Model-Connector` |
+| Repository | `JacksonAndrews17/Halfdoor` |
 | Plugin path | `plugin` |
 | Branch | `main` |
-| Name | Local Workers |
+| Name | Halfdoor |
 | Short description | Let Claude hand work on your files to an AI model running on your own computer. Private folders stay there, and you approve what Claude sees. |
 | Documentation, support, privacy policy | Filled in from `plugin.json` |
 | Contact email | Yours. It is not in this repository |
@@ -32,7 +32,7 @@ The check may say some scripts need a reviewer. That is expected: the plugin run
 |---|---|
 | Does it read or store personal data? | Yes. It reads files in folders the user chooses, which may hold personal data. Everything it stores is on the user's computer |
 | Does it send data to services beyond its connectors? | No. It sends file text to the model app at the address in the user's settings, by default on the same computer. Released results go to Claude |
-| How long is data kept? | Until the user deletes the `.local-workers` folder. The developer receives and keeps nothing |
+| How long is data kept? | Until the user deletes the `.halfdoor` folder. The developer receives and keeps nothing |
 | Is it for people under 18? | No |
 
 Read the acknowledgements yourself before you accept them.
@@ -41,20 +41,20 @@ Read the acknowledgements yourself before you accept them.
 
 Paste this into the testing notes.
 
-> No account is needed. Local Workers uses a model on your own computer.
+> No account is needed. Halfdoor uses a model on your own computer.
 >
 > 1. Install Node.js 22.18 or newer, and Ollama. Run `ollama pull qwen3.5:4b` and leave Ollama open.
 > 2. Copy ten files from `fixtures/contracts` in the repository into a new folder. They are invented.
 > 3. Install the plugin in Claude Code and choose that folder as the private folder. Leave the other fields empty. Restart Claude Code.
-> 4. Ask: "What folders can my local workers use?" Claude should see `private-1`, with no folder path or file names.
-> 5. Ask: "Use my local workers to find every clause that allows less than 30 days' notice." The approval page opens in your browser. Claude can't see any answer yet.
+> 4. Ask: "What folders can Halfdoor use?" Claude should see `private-1`, with no folder path or file names.
+> 5. Ask: "Use Halfdoor to find every clause that allows less than 30 days' notice." The approval page opens in your browser. Claude can't see any answer yet.
 > 6. Approve one answer, edit one and reject one. Ask Claude to continue. It receives the first two only.
 > 7. Ask: "Show me the workers." The dashboard opens.
 > 8. Ask: "Give me the receipt for that job."
 >
 > `npm install` and `npm test` in the repository run every automated test without a model.
 
-Claude mentions other plugins and connectors only when the user's next step needs one. It names them in words, never installs or calls them, and warns before anything that could receive text from a private folder. The rules are in `plugin/skills/local-workers/references/suggestions.md`.
+Claude mentions other plugins and connectors only when the user's next step needs one. It names them in words, never installs or calls them, and warns before anything that could receive text from a private folder. The rules are in `plugin/skills/halfdoor/references/suggestions.md`.
 
 ## Afterwards
 

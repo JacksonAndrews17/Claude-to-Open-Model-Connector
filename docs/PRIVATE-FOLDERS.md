@@ -8,7 +8,7 @@ Setting up well **lowers the risk that Claude reads a private file directly. It 
 
 ## What private mode covers
 
-Private mode covers only what goes through Local Workers. A model on your computer reads the files. Claude gets only the text released under the folder's approval level, sees made-up file names such as `file_012`, and gets error codes instead of full error messages.
+Private mode covers only what goes through Halfdoor. A model on your computer reads the files. Claude gets only the text released under the folder's approval level, sees made-up file names such as `file_012`, and gets error codes instead of full error messages.
 
 It does **not** cover:
 
@@ -75,10 +75,10 @@ In our test, another local server with file access (Desktop Commander) **read th
 In Claude Desktop:
 
 1. Open the Claude menu in your computer's menu bar, then **Settings**, then **Developer**, then **Edit Config**. This shows the file `claude_desktop_config.json`.
-2. Remove Desktop Commander and any other server that can read your private folder. Check every folder listed for a file server. Keep `local-workers`.
+2. Remove Desktop Commander and any other server that can read your private folder. Check every folder listed for a file server. Keep `halfdoor`.
 3. Save, then quit Claude Desktop completely and open it again.
 
-Also turn off any installed extensions that can read files (look in Settings), and in Claude Code type `/mcp` to see its servers. Local Workers does not check either of these for you. If you cannot tell what a server can do, remove it.
+Also turn off any installed extensions that can read files (look in Settings), and in Claude Code type `/mcp` to see its servers. Halfdoor does not check either of these for you. If you cannot tell what a server can do, remove it.
 
 ## Do not attach the folder
 
@@ -112,7 +112,7 @@ Do this with a test folder holding one invented file, set up exactly like your r
 
 If the word appears anywhere, something is still open. Fix it before using real files. A refusal shows that this one attempt failed, not that every route is closed.
 
-Local Workers can warn about some gaps it finds in your settings. It looks only at your own Claude Code settings files and the Claude Desktop settings file. **No warning does not mean you are safe.** It does not see project or organisation settings, installed extensions, Claude Code's servers, or attached folders.
+Halfdoor can warn about some gaps it finds in your settings. It looks only at your own Claude Code settings files and the Claude Desktop settings file. **No warning does not mean you are safe.** It does not see project or organisation settings, installed extensions, Claude Code's servers, or attached folders.
 
 ## Sources
 

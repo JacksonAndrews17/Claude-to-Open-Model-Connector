@@ -10,7 +10,7 @@ import { createClient } from './daemon/client.ts';
 import { VERSION } from './daemon/paths.ts';
 import { applyForm, runSetup } from './setup.ts';
 
-const HELP = `Local Workers lets Claude hand work to a model running on this computer.
+const HELP = `Halfdoor lets Claude hand work to a model running on this computer.
 
 Type one of these words at the end of: ${how('').trim()}
 
@@ -66,7 +66,7 @@ async function confirm(id: string | undefined) {
   const found = createSources(config, home).get(id);
   const source = config.sources.find(s => s.id === id)!;
   if (found.not_ready_reason === 'path_blocked') {
-    throw new LwError('path_blocked', 'This folder cannot be used: it is missing, or it is a place Local Workers will not read. Run: ' + how('doctor'));
+    throw new LwError('path_blocked', 'This folder cannot be used: it is missing, or it is a place Halfdoor will not read. Run: ' + how('doctor'));
   }
   if (source.mode === 'private') {
     say(`"${id}" is private, so there is nothing to confirm here. To change what is checked, run: ${how('review')}`);

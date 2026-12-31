@@ -18,13 +18,13 @@ Projects that shaped this one, and the rule for reusing code from them.
 
 | Font | License | Where |
 |---|---|---|
-| [Barlow](https://github.com/jpt/barlow) and Barlow Semi Condensed by The Barlow Project Authors, from the Fontsource packages | SIL Open Font License 1.1 | `dashboard/fonts/`, with its [license](dashboard/fonts/OFL.txt), and embedded in `dashboard/local-workers-floor.html` |
+| [Barlow](https://github.com/jpt/barlow) and Barlow Semi Condensed by The Barlow Project Authors, from the Fontsource packages | SIL Open Font License 1.1 | `dashboard/fonts/`, with its [license](dashboard/fonts/OFL.txt), and embedded in `dashboard/halfdoor-floor.html` |
 
 ## Code included
 
 | Project | License | Where |
 |---|---|---|
-| [three.js](https://github.com/mrdoob/three.js) 0.187.0 by the three.js authors | MIT | Built unchanged into `dashboard/local-workers-floor-3d.html` and `site/index.html`, with its license text |
+| [three.js](https://github.com/mrdoob/three.js) 0.187.0 by the three.js authors | MIT | Built unchanged into `dashboard/halfdoor-floor-3d.html` and `site/index.html`, with its license text |
 
 ## Looked at for the 3D floor
 

@@ -30,7 +30,7 @@ mkdirSync(home); mkdirSync(docs);
 const contracts = makeContracts(40).slice(0, Number(v.files)).map(c => ({ ...c, name: `${c.name}.md` }));
 for (const c of contracts) writeFileSync(join(docs, c.name), c.text);
 
-// Sits between Local Workers and the model app, so the model can "go offline" without stopping the app.
+// Sits between Halfdoor and the model app, so the model can "go offline" without stopping the app.
 const open = new Set<Socket>();
 const link = createServer(a => {
   const b = connect(Number(v.port), '127.0.0.1');
@@ -47,7 +47,7 @@ writeFileSync(join(home, 'config.json'), JSON.stringify({
 }));
 confirmSource(home, src, docs);
 
-const env = { ...process.env, LOCAL_WORKERS_HOME: home } as Record<string, string>;
+const env = { ...process.env, HALFDOOR_HOME: home } as Record<string, string>;
 const client = new Client({ name: 'real-run', version: '1' });
 await client.connect(new StdioClientTransport({ command: process.execPath, args: [CLI, 'mcp'], env }));
 const call = async (name: string, args: object = {}): Promise<any> => {

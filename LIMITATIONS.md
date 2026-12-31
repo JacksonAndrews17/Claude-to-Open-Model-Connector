@@ -1,6 +1,6 @@
 # Limitations
 
-What Local Workers cannot do or protect. Updated whenever a test finds something.
+What Halfdoor cannot do or protect. Updated whenever a test finds something.
 
 **It is not ready for real files.** Private folders work and pass our tests with invented files. Nobody outside the project has reviewed them. Use invented or public files only.
 

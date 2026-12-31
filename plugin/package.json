@@ -1,5 +1,5 @@
 {
-  "name": "local-workers",
+  "name": "halfdoor",
   "version": "0.1.0",
   "description": "An MCP server that lets Claude run jobs on open models on your own machine.",
   "license": "Apache-2.0",

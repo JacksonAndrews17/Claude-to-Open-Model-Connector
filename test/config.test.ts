@@ -23,12 +23,12 @@ const refused = (config: unknown, match: RegExp) =>
 const withSources = (...paths: string[]) => ({ model, sources: paths.map((path, i) => ({ id: `s${i}`, path })) });
 
 test('home folder: env override, mode 0700, helpers', () => {
-  const old = process.env.LOCAL_WORKERS_HOME;
-  delete process.env.LOCAL_WORKERS_HOME;
-  assert.equal(h.homeDir(), join(homedir(), '.local-workers'));
-  process.env.LOCAL_WORKERS_HOME = join(tmp, 'made');
+  const old = process.env.HALFDOOR_HOME;
+  delete process.env.HALFDOOR_HOME;
+  assert.equal(h.homeDir(), join(homedir(), '.halfdoor'));
+  process.env.HALFDOOR_HOME = join(tmp, 'made');
   assert.equal(h.homeDir(), join(tmp, 'made'));
-  if (old === undefined) delete process.env.LOCAL_WORKERS_HOME; else process.env.LOCAL_WORKERS_HOME = old;
+  if (old === undefined) delete process.env.HALFDOOR_HOME; else process.env.HALFDOOR_HOME = old;
   const home = dir('loose');
   h.ensureHome(home);
   assert.equal(statSync(home).mode & 0o777, 0o700);
