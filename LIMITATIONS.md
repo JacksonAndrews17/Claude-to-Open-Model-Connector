@@ -11,3 +11,7 @@ What Local Workers cannot do or protect. Updated whenever a test finds something
 - **Redaction patterns miss things.** They catch common emails, phone numbers and account numbers. They do not make text anonymous.
 - **Cloud models are spotted by name and by asking Ollama.** Another model app that quietly sends requests elsewhere would not be noticed.
 - **Turning a folder private does not take back what Claude already received.**
+- **Word files lose some things.** Headers, footers, comments and pictures are not read. The worker sees the body text.
+- **PDFs lose their layout.** Columns and tables come through as plain lines and can be jumbled. Scanned PDFs hold pictures, not text, so they are reported as failed. Password-protected PDFs and unusual files have not been tested.
+- **Private jobs still show Claude some activity.** Claude can see that a job is running, how many files it has, and when files finish or fail. It is not told names, sizes or durations, but it could work out roughly how long each file took from when the events appear.
+- **Only macOS has been tested.** Windows and Linux have not.

@@ -1,0 +1,137 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createInterface } from 'node:readline';
+import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { Client } from '@modelcontextprotocol/client';
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
+import { LwError, SERVED_TOOLS, UNTRUSTED_NOTE } from '../src/contract/index.ts';
+import type { Core } from '../src/core/api.ts';
+import { socketPathFor, VERSION } from '../src/daemon/paths.ts';
+import { startDaemon } from '../src/daemon/server.ts';
+import type { Daemon } from '../src/daemon/server.ts';
+
+const CLI = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
+const home = mkdtempSync(join(tmpdir(), 'lw-'));
+process.env.LOCAL_WORKERS_HOME = home;
+const env = { PATH: process.env.PATH!, LOCAL_WORKERS_HOME: home };
+
+const callers: string[] = [];
+let aborted: () => void = () => {};
+const progress = { units: 1, queued: 0, running: 0, done: 1, failed: 0, cancelled: 0, waiting_approval: 0, withheld: 0 };
+const receipt = {
+  receipt_id: 'rcpt_1', job_id: 'job_1', finished: '2026-01-01T00:00:00.000Z',
+  from_log: {
+    local: { model: 'stub', units_done: 1, units_failed: 0, units_cancelled: 0, files_skipped: 0 },
+    person: { approved: 0, edited: 0, rejected: 0, expired: 0 },
+    claude: { calls: 1, chars_received: 0, model: 'unknown' }, approval_level: 'open',
+  },
+  claude_says: { did: ['read'], checked: [], not_checked: ['nothing known'] },
+};
+const core: Core = {
+  listSources: async c => { callers.push(c.app); return { sources: [{ source: 'docs', mode: 'open', ready: true, files: 1, file_types: { txt: 1 } }] } },
+  startJob: async () => ({ job_id: 'job_1', units: 1, skipped: 0, mode: 'open' }),
+  checkJob: (_c, i, signal) => new Promise(done => {
+    const value = {
+      job_id: i.job_id, status: 'done' as const, mode: 'open' as const, progress, note: UNTRUSTED_NOTE, next_after: 1, more: false, failed_units: [],
+      results: [{ item_id: 'item_1', unit_id: 'u1', file: 'a.txt', origin: 'local' as const, items: [{ clause: 'x' }] }],
+    };
+    if (i.job_id !== 'job_9') return done(value);
+    signal!.addEventListener('abort', () => { aborted(); done(value) });
+  }),
+  cancelJob: async () => { throw new LwError('unknown_job', 'There is no job called job_7.') },
+  floorStatus: async () => ({
+    server_time: '2026-01-01T00:00:00.000Z', last_seq: 1, stopped: false, model: { name: 'stub', online: true, max_parallel: 2 },
+    running: 0, queued: 0, chars_to_claude: 0, workers: [], jobs: [], sources: [],
+  }),
+  floorEvents: async () => ({ events: [{ v: 1, seq: 1, ts: '2026-01-01T00:00:00.000Z', type: 'floor.stopped', actor: { kind: 'person' } }], last_seq: 1, more: false }),
+  sayStep: async () => { throw new Error('private detail') },
+  getReceipt: async () => ({ receipt: receipt as any, pr_text: 'text' }),
+  stopEverything: async () => {}, resume: async () => {}, busy: () => false, close: async () => {},
+};
+
+let daemon: Daemon;
+const realError = console.error;
+before(async () => {
+  console.error = () => {};
+  daemon = await startDaemon({ core, socketPath: socketPathFor(home), version: VERSION });
+});
+after(async () => {
+  await daemon.close();
+  console.error = realError;
+  rmSync(home, { recursive: true, force: true });
+});
+
+for (const [era, mode] of [['modern', { pin: '2026-07-28' }], ['legacy', 'legacy']] as const) {
+  test(`all tools over stdio, ${era} protocol`, async () => {
+    const client = new Client({ name: `app-${era}`, version: '1' }, { versionNegotiation: { mode } });
+    const errors: Error[] = [];
+    client.onerror = e => errors.push(e);
+    await client.connect(new StdioClientTransport({ command: process.execPath, args: [CLI, 'mcp'], env, stderr: 'inherit' }));
+    try {
+      assert.equal(client.getProtocolEra(), era);
+      assert.match(client.getInstructions()!, /list_sources.*start_job.*check_job/);
+      const { tools } = await client.listTools();
+      assert.deepEqual(tools.map(t => t.name).sort(), [...SERVED_TOOLS].sort());
+      for (const t of tools) assert.ok(t.title && t.description && t.annotations && t.inputSchema && t.outputSchema, t.name);
+
+      const call = async (name: string, args: Record<string, unknown> = {}) => client.callTool({ name, arguments: args });
+      const good: [string, Record<string, unknown>][] = [
+        ['list_sources', {}],
+        ['start_job', { source: 'docs', label: 'l', instruction: 'i' }],
+        ['check_job', { job_id: 'job_1' }],
+        ['floor_status', {}],
+        ['floor_events', {}],
+        ['get_receipt', { job_id: 'job_1', did: ['read'], checked: [], not_checked: ['nothing known'] }],
+      ];
+      for (const [name, args] of good) {
+        const r = await call(name, args);
+        assert.ok(!r.isError, `${name}: ${JSON.stringify(r.content)}`);
+        assert.deepEqual(JSON.parse((r.content[0] as { text: string }).text), r.structuredContent, name);
+        assert.equal(r.content.length, 1);
+      }
+      assert.equal(callers.at(-1), `app-${era}`);
+
+      const failure = async (name: string, args: Record<string, unknown>) => {
+        const r = await call(name, args);
+        assert.equal(r.isError, true);
+        return JSON.parse((r.content[0] as { text: string }).text);
+      };
+      assert.deepEqual(await failure('cancel_job', { job_id: 'job_7' }), { error: { code: 'unknown_job', message: 'There is no job called job_7.' } });
+      const hidden = await failure('say_step', { text: 'hi' });
+      assert.equal(hidden.error.code, 'internal');
+      assert.doesNotMatch(hidden.error.message, /private detail/);
+
+      const stopped = new Promise<void>(r => { aborted = r });
+      const stop = new AbortController();
+      const waiting = assert.rejects(client.callTool({ name: 'check_job', arguments: { job_id: 'job_9' } }, { signal: stop.signal }));
+      setTimeout(() => stop.abort(), 300);
+      await Promise.all([waiting, stopped]);
+      assert.deepEqual(errors, []);
+    } finally { await client.close() }
+  });
+}
+
+test('stdout carries only protocol messages, and the server ends when its input closes', async () => {
+  const child = spawn(process.execPath, [CLI, 'mcp'], { env, stdio: ['pipe', 'pipe', 'inherit'] });
+  try {
+    const lines: string[] = [];
+    const out = createInterface({ input: child.stdout! });
+    out.on('line', l => lines.push(l));
+    const send = (m: object) => child.stdin!.write(JSON.stringify({ jsonrpc: '2.0', ...m }) + '\n');
+    send({ id: 1, method: 'initialize', params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'raw', version: '1' } } });
+    await once(out, 'line');
+    send({ method: 'notifications/initialized' });
+    send({ id: 2, method: 'tools/call', params: { name: 'list_sources', arguments: {} } });
+    await once(out, 'line');
+    const exited = once(child, 'exit');
+    child.stdin!.end();
+    assert.equal((await exited)[0], 0);
+    for (const l of lines) assert.equal(JSON.parse(l).jsonrpc, '2.0');
+    assert.equal(callers.at(-1), 'raw');
+  } finally { if (child.exitCode === null) child.kill('SIGKILL') }
+});
