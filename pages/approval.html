@@ -39,6 +39,9 @@ button:hover:not(:disabled){text-decoration:underline;text-underline-offset:3px}
 button:disabled{opacity:.45;cursor:not-allowed}
 button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
 button.stop{background:var(--danger);border-color:var(--danger);color:var(--on-danger);font-weight:700}
+/* Says yes to showing Claude more. Never looks like Approve: it has a warning sign and its own colors. */
+button.loosen{background:var(--warn-ink);border-color:var(--warn-ink);color:var(--warn-bg);font-weight:700}
+button.loosen::before{content:"\26a0\a0";content:"\26a0\a0" / ""}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 /* The last button of an item is Reject. Its word and outline set it apart from the filled Approve, not only its color. */
 .item>.row>button:last-child:not(:first-child):not(.primary){border-color:var(--danger);color:var(--danger)}
@@ -1025,7 +1028,7 @@ summary{cursor:pointer;padding:.3rem 0}
           pending.delete(f.source);
           redraw(p.fid);
           savePrivacy(f, change, true, what === 'words' ? 'Word removed.' : 'Setting changed.');
-        }, { class: 'primary', fid: 'yes' }),
+        }, { class: 'loosen', fid: 'yes' }),
         button(what === 'words' ? 'Keep it' : 'Keep it hidden', () => { pending.delete(f.source); redraw(p.fid); }, { needs: '', fid: 'back' })));
   }
 
@@ -1057,7 +1060,7 @@ summary{cursor:pointer;padding:.3rem 0}
           pending.delete(f.source);
           act('set' + f.source, toOpen ? '/api/mode' : '/api/level', body, 'Setting changed.');
           redraw();
-        }, { class: 'primary', fid: 'yes' }),
+        }, { class: 'loosen', fid: 'yes' }),
         button('Keep it as it is', () => { pending.delete(f.source); redraw(toOpen ? 'mode' : 'lv-' + p.level); }, { needs: '', fid: 'back' })));
   }
 
