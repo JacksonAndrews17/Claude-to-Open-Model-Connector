@@ -263,3 +263,15 @@ test('status before any job says whether the model app is there', async () => {
     assert.equal((await finish(gone.core, (await gone.core.startJob(me, job)).job_id)).status, 'done', 'an offline answer does not block the next job');
   } finally { await gone.close() }
 });
+
+test('the model is told the fields and what each one means', async () => {
+  const x = await setup({ files: { 'a.md': 'alpha' } });
+  try {
+    const schema = { type: 'object', required: ['quote'], properties: { quote: { type: 'string', description: 'The exact full sentence' } } };
+    await finish(x.core, (await x.core.startJob(me, { ...job, output_schema: schema })).job_id);
+    const system = JSON.stringify(x.fake.requests.at(-1)!.messages![0]);
+    assert.match(system, /The exact full sentence/);
+    await finish(x.core, (await x.core.startJob(me, job)).job_id);
+    assert.doesNotMatch(JSON.stringify(x.fake.requests.at(-1)!.messages![0]), /JSON Schema/);
+  } finally { await x.close() }
+});

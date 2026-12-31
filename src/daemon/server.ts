@@ -159,7 +159,7 @@ async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions[
   const page = await startPage({
     home, desk: core.desk, levels: core.levels, settings: core.settings, stop: core.stopEverything, resume: core.resume,
     ...(openBrowser && { openBrowser }),
-    also: floorRoutes({ core, openApproval: () => page.open() }),
+    also: floorRoutes({ core, openApproval: show => page.open(show) }),
   });
   core.onWaiting = () => page.nudge();
   return page;

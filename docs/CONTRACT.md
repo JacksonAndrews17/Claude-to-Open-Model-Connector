@@ -63,6 +63,7 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 - **Page size** is 60,000 characters, to stay under Claude Code's default limit.
 - **Errors** are `{"error": {"code", "message"}}` with `isError`. For a private folder the
   message is generic and names no file.
+- **`list_sources`** gives a private folder's `file_names` and `hidden_details`, plus `folder_name` and `names` only when the person chose to show them. It never says whether there is a word list.
 - **There is no approve tool and no tool that loosens a setting.**
 - `open_page` opens the dashboard or the approval page on the person's screen. Claude gets no address.
 - `stamp_copy` takes only a file already in the output folder and writes a new copy beside it.
@@ -85,6 +86,22 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 - **The approval page** is on `127.0.0.1` at a port chosen at start. `halfdoor review` opens it. Its address is never written down or returned to a caller.
 - **The model** must be on this computer.
 
+### What Claude can see
+
+Each private source has `privacy`: `folder_name` and `file_names` (`hidden` or `shown`), `hide` (kinds of detail) and `words` (the person's own words).
+
+- **In force** is the strictest combination of `privacy` in the settings file and what the person confirmed on the approval page: a name is shown only if both say so, and the hidden kinds and words of both are added together. The file can only make things stricter. A source with no `privacy` in the file counts as the defaults.
+- **Defaults:** both names hidden. `people`, `organisations`, `contact`, `numbers` (which covers dates of birth) and `health` hidden. `dates` and `amounts` shown. Codes such as passwords, and finds with no clear kind, are always hidden.
+- **Changing it:** only on the approval page. Hiding more applies at once. Showing more needs confirmation. Claude has no tool for it, and the install form has none of these settings.
+- **Takes effect** on new answers and on waiting ones, not on text already released. Hiding names again also covers released answers Claude has not collected. An answer that changes on screen must be read again before approval, because its hash changes.
+- **Own words** are hidden wherever they appear, ignoring capitals, accents and spacing, and labelled `[hidden n]`. They are stored in `config.json` and `confirmed.json` in plain text, never sent to Claude and never put in an event.
+- **Shown names** appear in `list_sources` (`names`, the first 200 or so per folder), in results and for failed units. They are hidden like answers, but by the person's own words and the fixed patterns only: the model does not check names. They never appear in events or `floor_status`. When `list_sources` shows names, a line goes in `received.jsonl` with no `job_id`. An identical repeat is not logged again.
+- **A detail found and left visible** is flagged, so at `ask_if_flagged` the answer waits.
+- **`floor_status`** gives each private folder's choices in `privacy`: `folder_name`, `file_names` and `hide`. No real names, and no sign of a word list.
+- **`bypass`** hides nothing in the text, own words included. Names still follow the setting.
+- **Open, then private again** resets names to hidden and adds back the standard five kinds. Words are kept.
+- **Event:** `gate.privacy_changed` holds `source_id` and `setting` (`folder_name`, `file_names` or `hide`). A change to the own words counts as `hide`.
+
 An `open` folder needs the person's confirmation before it can be used, because another program could edit the settings file. Until then it reports `needs_confirmation`.
 
 ## Data folder
@@ -93,12 +110,12 @@ An `open` folder needs the person's confirmation before it can be used, because 
 
 | File | Holds |
 |---|---|
-| `config.json` | Settings |
-| `confirmed.json` | Folders and modes the person confirmed |
+| `config.json` | Settings, including each private folder's own words to hide |
+| `confirmed.json` | Folders, modes and privacy choices the person confirmed, own words included |
 | `events.jsonl` | The event log |
 | `jobs/` | Results of open-folder jobs, with origin tags. Private results are never written here |
 | `roles/` | The person's own worker roles. Optional |
-| `received.jsonl` | The exact text Claude received, with time, job and size |
+| `received.jsonl` | The exact text Claude received, with time, job and size. Names shown by `list_sources` have no job |
 | `receipts/` | One file per receipt |
 | `run.sock` | How each Claude window reaches the background process |
 | `daemon.lock` | Keeps a second background process from starting |

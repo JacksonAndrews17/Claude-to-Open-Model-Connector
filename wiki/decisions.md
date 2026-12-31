@@ -27,7 +27,7 @@
 | 2026-12-31 | Private details are looked for in the source file first, then matched in the answer | An answer can reword or respace a name. Knowing the name from the file catches more forms |
 | 2026-12-31 | The Redactor's instructions live in the code, not in a role file | A role file can be edited, and weaker instructions would loosen protection |
 | 2026-12-31 | At `auto`, an item still waits if a check could not run or it is over 4,000 characters | Fails closed. A settings file edit cannot raise that limit |
-| 2026-12-31 | `bypass` lives in memory only, is tied to the folder on disk, and keeps file names hidden | It must end on restart. Names add nothing when testing with invented files |
+| 2026-12-31 | `bypass` lives in memory only, is tied to the folder on disk, and leaves names as the folder's setting has them | It must end on restart. Names add nothing when testing with invented files |
 | 2026-12-31 | A stricter level found in the settings file is remembered, so loosening again needs a new confirmation | Otherwise a later edit could quietly undo it |
 | 2026-12-31 | Moving from `bypass` to `auto` needs confirmation | It is stricter now but looser once the bypass would have ended |
 | 2026-12-31 | Stop everything drops unreleased text and holds back released text Claude has not collected | The person pressing it expects nothing more to leave |
@@ -45,3 +45,8 @@
 | 2026-12-31 | Document notes use `@cantoo/pdf-lib` for PDFs | It is maintained, has a free license and needs no native code |
 | 2026-12-31 | The product is called Halfdoor. "Local Workers" was the working name, and the brief keeps it | Owner's choice. You talk over a half door while the room stays closed. "Local workers" still describes the models doing the work |
 | 2026-12-31 | The background helper stops when its own files are gone, even with text waiting. The data folder stays | A Mac test found it still running after an uninstall. Receipts and the log are the person's to delete |
+| 2026-12-31 | What Claude can see is the strictest combination of the settings file and what the person confirmed | Claude Code can edit the file, so an edit must never show more |
+| 2026-12-31 | The person's own words are replaced with `[hidden n]`, and Claude is not told a list exists | The words are private themselves |
+| 2026-12-31 | Names shown in `list_sources` are logged as received | "What Claude received" has to stay complete |
+| 2026-12-31 | The install form has none of the privacy settings | Form values are passed on a command line and kept in the Claude app's own settings, where Claude may read them |
+| 2026-12-31 | Dates and amounts are shown by default | Many jobs are about them |

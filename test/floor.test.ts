@@ -93,6 +93,7 @@ test('every event type has a sentence or is deliberately silent', () => {
     at(1, 'job.failed', { ...job, actor: server, totals, error_code: 'model_error' }),
     at(1, 'gate.expired', { ...job, actor: server, item: { id: 'item_1', unit_id: 'u3' } }),
     at(1, 'floor.stopped', { actor: person }), at(1, 'floor.resumed', { actor: person }),
+    ...['folder_name', 'file_names', 'hide'].map(setting => at(1, 'gate.privacy_changed', { actor: person, source_id: 'contracts', setting })),
     at(1, 'file.stamped', { actor: server, receipt_id: 'rcpt_1', setting: 'visible', format: 'pdf' }),
   ].map(e => Event.parse(e));
   const silent = (e: any) => e.type === 'unit.queued' || e.type === 'job.started'

@@ -28,7 +28,8 @@ const serve = async (o: Parameters<typeof floorRoutes>[0]) => {
   return (server.address() as AddressInfo).port;
 };
 after(() => rmSync(tmp, { recursive: true, force: true }));
-const port = await serve({ core, page, openApproval: () => { opened++; } });
+let shown: string | undefined;
+const port = await serve({ core, page, openApproval: show => { opened++; shown = show; } });
 const plain = await serve({ core, page });
 
 type Res = { status: number; headers: Record<string, string | string[] | undefined>; body: string };
@@ -78,7 +79,9 @@ test('open-approval needs a matching Origin', async () => {
   assert.equal((await post({ origin: 'http://evil.example' })).status, 403);
   assert.equal(opened, 0);
   assert.equal((await post({ origin: `http://127.0.0.1:${port}` })).status, 204);
-  assert.equal(opened, 1);
+  assert.deepEqual([opened, shown], [1, undefined]);
+  assert.equal((await call('/floor/open-approval?show=job:job_1', { method: 'POST', headers: { origin: `http://127.0.0.1:${port}` } })).status, 204);
+  assert.equal(shown, 'job:job_1');
   assert.equal((await post({ origin: `http://127.0.0.1:${plain}` }, plain)).status, 404);
 });
 

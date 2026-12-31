@@ -49,6 +49,8 @@ export interface ReadySource {
   id: string;
   /** Real path, symlinks resolved. */
   root: string;
+  /** As the person wrote it, for its name. */
+  path: string;
   mode: 'open' | 'private';
   approval_level: Config['sources'][number]['approval_level'];
   ready: boolean;

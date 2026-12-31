@@ -1,5 +1,5 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { basename, extname, join } from 'node:path';
 import {
   LwError, MAX_PAGE_CHARS, MAX_UNITS, UNTRUSTED_NOTE,
 } from '../contract/index.ts';
@@ -8,6 +8,7 @@ import type { Caller, LocalCore, ModelClient, Sources } from './api.ts';
 import { createDesk } from '../private/desk.ts';
 import { createLevels } from '../private/levels.ts';
 import type { Levels } from '../private/levels.ts';
+import { safeName, STANDARD, strictest } from '../private/rules.ts';
 import { checkModelUrl, loadConfig } from './config.ts';
 import { ensureHome } from './home.ts';
 import { openEventLog } from './log.ts';
@@ -24,7 +25,7 @@ import { budget, split, tokens } from './split.ts';
 
 type Local = Extract<Actor, { kind: 'local' }>;
 interface Unit { id: string; index: number; rel: string; part?: { n: number; of: number; range: [number, number] }; tries: number; hint?: string }
-interface Failure { unit_id: string; file: string; error_code: ErrorCode }
+interface Failure { unit_id: string; /** What Claude may always see. */ file: string; /** The real name. Goes through safeName before it leaves. */ rel: string; error_code: ErrorCode }
 interface Job {
   id: string; source: string; mode: Mode; label: string; status: JobStatus; error?: ErrorCode;
   total: number; queue: Unit[]; running: Map<number, AbortController>; cancelled: number;
@@ -203,8 +204,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       const text = u.part ? whole.slice(...u.part.range) : whole;
       if (!live()) return;
       log.append({ type: 'unit.started', ...base, metrics: { chars_in: text.length } });
-      const p = prompts(run.role, run.instruction, text, !!run.shape);
-      const room = budget(run.context, prompts(run.role, run.instruction, '', !!run.shape).system + run.instruction);
+      const p = prompts(run.role, run.instruction, text, run.shape?.one);
+      const room = budget(run.context, prompts(run.role, run.instruction, '', run.shape?.one).system + run.instruction);
       if (tokens(text) > room.text) throw new LwError('too_large', 'The file is too long for this model.');
       const reply = await run.model.chat({
         system: p.system, user: u.hint ? `${p.user}\n\n${u.hint}` : p.user,
@@ -251,7 +252,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         j.queue.unshift(u);
       } else {
         log.append({ type: 'unit.failed', ...base, error_code: told, metrics: j.mode === 'open' ? { ms: ms() } : {} });
-        j.failed++; j.failures.push({ unit_id: u.id, file: shown(j, u), error_code: told });
+        j.failed++; j.failures.push({ unit_id: u.id, file: shown(j, u), rel: u.rel, error_code: told });
         if (j.mode === 'private') desk.failed(j.id, u.rel, code);
       }
     } finally {
@@ -288,6 +289,14 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     return j.results;
   }
 
+  /** What Claude may see of a private folder. After Stop everything, no real name leaves either. */
+  const visible = (id: string) => stopped ? strictest(STANDARD, gate.privacy(id)) : gate.privacy(id);
+
+  function failedUnits(j: Job) {
+    const p = j.mode === 'private' && j.failures.length ? visible(j.source) : undefined;
+    return j.failures.slice(0, 100).map(({ unit_id, file, rel, error_code }) => ({ unit_id, file: p?.file_names === 'shown' ? safeName(p, rel) : file, error_code }));
+  }
+
   function page(all: ResultItem[], after: number) {
     const out: ResultItem[] = [];
     let chars = 2;
@@ -299,6 +308,17 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     return { out, chars, more: after + out.length < all.length };
   }
 
+  /** Names in one list_sources answer. A long list costs Claude a lot to read. */
+  const MOST_NAMES = 200, MOST_NAME_CHARS = 20_000;
+  let lastNames = '';
+  /** Names from private folders are text Claude received, so they go in the same record. Asking again for the same list adds nothing. */
+  function recordNames(list: { source: string; folder_name?: string; names?: string[] }[]) {
+    const results = list.filter(x => x.folder_name !== undefined || x.names?.length), text = JSON.stringify(results);
+    if (!results.length || text === lastNames) return;
+    appendFileSync(join(home, 'received.jsonl'), JSON.stringify({ ts: now().toISOString(), tool: 'list_sources', mode: 'private', chars: text.length, results }) + '\n', { mode: 0o600 });
+    lastNames = text;
+  }
+
   /** What could be sent now, without the checks in resultsOf. */
   const ready = (j: Job) => j.mode === 'open' ? j.results : desk.stopped ? [] : desk.results(j.id);
 
@@ -308,16 +328,29 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
 
     async listSources(c) {
       reload(); called(c, 'list_sources');
-      return {
-        sources: await Promise.all(sources.all().map(async s => {
-          const l = await sources.list(s.id).catch(() => undefined);
+      let room = MOST_NAME_CHARS;
+      const listed = await Promise.all(sources.all().map(async s => ({ s, l: await sources.list(s.id).catch(() => undefined) })));
+      const out = {
+        sources: listed.map(({ s, l }) => {
           const ready = s.ready && !!l, why = s.not_ready_reason ?? 'unreadable_file' as const;
+          const p = s.mode === 'private' ? visible(s.id) : undefined;
+          const names = ready && (!p || p.file_names === 'shown') ? [] as string[] : undefined;
+          for (const f of names ? l!.files.slice(0, MOST_NAMES) : []) {
+            const n = p ? safeName(p, f.rel) : f.rel;
+            if ((room -= n.length) < 0) break;
+            names!.push(n);
+          }
           return {
             source: s.id, mode: s.mode, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }),
             ready, ...(!ready && { not_ready_reason: why }), files: l?.files.length ?? 0, file_types: l?.types ?? {},
+            ...(p && { file_names: p.file_names, hidden_details: p.hide }),
+            ...(p?.folder_name === 'shown' && { folder_name: safeName(p, basename(s.path)) }), ...(names && { names }),
           };
-        })),
+        }),
       };
+      // Written before sending: if this fails, nothing goes to Claude.
+      recordNames(out.sources.filter(s => s.mode === 'private').map(s => ({ source: s.source, ...(s.folder_name !== undefined && { folder_name: s.folder_name }), ...(s.names && { names: s.names }) })));
+      return out;
     },
 
     async startJob(c, i) {
@@ -339,7 +372,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         let context: number;
         try { context = (await use.model.probe()).context_tokens; setOnline(use.name) }
         catch (e) { if (e instanceof LwError && e.code === 'model_offline') setOnline(use.name, e.code); throw e }
-        const empty = prompts(role, i.instruction, '', !!shape), room = budget(context, empty.system + i.instruction);
+        const empty = prompts(role, i.instruction, '', shape?.one), room = budget(context, empty.system + i.instruction);
         if (room.text < 256) throw new LwError('too_large', 'The instruction is too long for this model.');
 
         const units: Unit[] = [];
@@ -394,7 +427,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       }
       return {
         job_id: j.id, status: j.status, mode: j.mode, progress: progress(j), ...(j.error && { error_code: j.error }),
-        note: UNTRUSTED_NOTE, results: out, next_after: i.after + out.length, more, failed_units: j.failures.slice(0, 100),
+        note: UNTRUSTED_NOTE, results: out, next_after: i.after + out.length, more, failed_units: failedUnits(j),
       };
     },
 
@@ -424,7 +457,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         jobs: [...jobs.values()].slice(-50).map(j => ({ job_id: j.id, source: j.source, mode: j.mode, label: j.label, status: j.status, progress: progress(j) })),
         sources: gate.folders().map((f, k) => {
           const s = sources.all()[k]!;
-          return { source: s.id, mode: s.mode, ...(s.mode === 'private' && { approval_level: f.level, ...(f.bypass_ends_at && { bypass_ends_at: f.bypass_ends_at }) }) };
+          return { source: s.id, mode: s.mode, ...(s.mode === 'private' && { approval_level: f.level, privacy: { folder_name: f.privacy.folder_name, file_names: f.privacy.file_names, hide: f.privacy.hide }, ...(f.bypass_ends_at && { bypass_ends_at: f.bypass_ends_at }) }) };
         }),
       };
     },
@@ -457,6 +490,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       log.append({ type: 'file.stamped', actor: server, receipt_id: i.receipt_id, setting: made.setting, format: extname(made.file).slice(1).toLowerCase() });
       return made;
     },
+
+    cancelForPerson(id) { end(getJob(id), 'cancelled', { kind: 'person' }) },
 
     async stopEverything() {
       if (!stopped) { stopped = true; desk.stop(); log.append({ type: 'floor.stopped', actor: { kind: 'person' } }) }

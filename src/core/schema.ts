@@ -21,7 +21,7 @@ function check(s: unknown, depth = 0): void {
   }
 }
 
-export interface Shape { schema: object; parse(text: string): Obj[] | undefined }
+export interface Shape { /** For one finding, as Claude wrote it. */ one: object; schema: object; parse(text: string): Obj[] | undefined }
 
 /** Turns the schema for one finding into a checked list of findings. */
 export function listShape(one: Obj): Shape {
@@ -36,7 +36,7 @@ export function listShape(one: Obj): Shape {
   try { valid = new Ajv({ strict: true, strictRequired: false, logger: false }).compile(schema) }
   catch (e) { throw bad(`output_schema is not valid JSON Schema: ${(e as Error).message}`) }
   return {
-    schema,
+    one, schema,
     parse(text) {
       let v: unknown;
       try { v = JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, '')) } catch { return undefined }

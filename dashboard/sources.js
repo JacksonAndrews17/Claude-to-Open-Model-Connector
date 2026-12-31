@@ -184,7 +184,7 @@ export function localReader(base = '') {
   return {
     status: () => get('/floor/status'),
     events: (after, limit) => get(`/floor/events?after=${after}&limit=${limit}`),
-    openApproval: () => post('/floor/open-approval'),
+    openApproval: show => post(`/floor/open-approval${show ? `?show=${encodeURIComponent(show)}` : ''}`),
     cancel: job => post(`/floor/cancel?job=${encodeURIComponent(job)}`),
     stopAll: () => post('/floor/stop'),
   };

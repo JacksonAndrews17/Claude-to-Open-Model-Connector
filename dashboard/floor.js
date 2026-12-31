@@ -277,6 +277,9 @@ function kindOf({ type, to, totals }) {
  * Overlays a floor_status snapshot, which wins for workers, jobs, sources, model and counts.
  * What only events know (last result, desk, log, door tallies) is kept.
  */
+/** Results in the order of their files, whichever was read first. */
+export const byFile = (a, b) => Number(a.jobId.slice(4)) - Number(b.jobId.slice(4)) || a.index - b.index;
+
 export function applyStatus(state, status) {
   state.stopped = status.stopped;
   state.model = { name: status.model.name, online: status.model.online, maxParallel: status.model.max_parallel };
@@ -341,6 +344,7 @@ export function describe(event, state) {
       const left = event.ends_at ? ` for ${duration(Date.parse(event.ends_at) - Date.parse(event.ts))}` : '';
       return `Checks are OFF for ${name}${left}. Results go to Claude without your approval.`;
     }
+    case 'gate.privacy_changed': return `You changed ${{ folder_name: 'whether Claude sees the real folder name', file_names: 'whether Claude sees the real file names' }[event.setting] ?? 'what is hidden in answers'} for folder "${event.source_id}".`;
     case 'claude.called': return event.tool === 'start_job' || event.tool === 'check_job' ? null : ASKED[event.tool] ?? 'Claude made a request.';
     case 'claude.received': return `Claude received ${chars(event.chars)} from job "${label}".`;
     case 'claude.step': return `Claude says: "${event.text}"`;

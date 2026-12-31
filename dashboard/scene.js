@@ -351,7 +351,7 @@ export function createScene(canvas, { dark = false, reduced = () => false, onfra
     }
     if (rank > 23) return null;
     if (f.at === 'desk') { const at = grid(rank, 7, 1, .6, 1); return { v: desk.localToWorld(v.set(at[0] - .1, 1.16 + at[1], .72)), r: ((f.index * 7) % 5 - 2) * .03, s: .95 }; }
-    if (f.at === 'bin') return { v: bin.localToWorld(v.set(((f.index * 5) % 5 - 2) * .06, .12 + Math.min(rank, 9) * .06, ((f.index * 3) % 5 - 2) * .04)), r: ((f.index * 11) % 7 - 3) * .16, s: .95 };
+    if (f.at === 'bin') return { v: bin.localToWorld(v.set(((f.index * 5) % 5 - 2) * .06, .44 + Math.min(rank, 9) * .05, ((f.index * 3) % 5 - 2) * .04)), r: ((f.index * 11) % 7 - 3) * .16, s: .95 };
     const at = f.at === 'door' ? grid(rank, 4, 1, .61, 1) : grid(rank, 2, 1, .62, 1), base = spots[f.at];
     return base ? { v: wall.localToWorld(v.set(base[0] + at[0], base[1] + at[1], base[2])), r: 0, s: 1 } : null;
   }
@@ -359,7 +359,7 @@ export function createScene(canvas, { dark = false, reduced = () => false, onfra
   function lay(floor, shown, jump) {
     const ranks = {}, seen = new Set(), queueJobs = {};
     for (const f of shown) if (f.at === 'folder') (queueJobs[floor.jobs.get(f.jobId)?.source] ??= new Set()).add(f.jobId);
-    const sorted = [...shown].sort((a, b) => a.at === 'folder' && b.at === 'folder' ? a.jobId.localeCompare(b.jobId) || a.index - b.index : a.order - b.order);
+    const sorted = [...shown].sort((a, b) => a.at === 'folder' && b.at === 'folder' ? a.jobId.localeCompare(b.jobId) || a.index - b.index : a.at === 'door' && b.at === 'door' ? byFile(a, b) : a.order - b.order);
     for (const f of sorted) {
       if (!f.at) continue;
       const src = floor.jobs.get(f.jobId)?.source, group = f.at === 'folder' ? `folder:${src}` : f.at, rank = ranks[group] = (ranks[group] ?? -1) + 1;

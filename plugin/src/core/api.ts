@@ -31,6 +31,8 @@ export interface Core {
 export interface LocalCore extends Core {
   desk: Desk; levels: Levels;
   settings(): { model: string; bypass_minutes: number; max_release_chars: number };
+  /** The person cancels one job from the local dashboard. Logged as theirs, not Claude's. */
+  cancelForPerson(jobId: string): void;
   /** Called when something needs the person. Set by whoever can show it. */
   onWaiting?: () => void;
 }
@@ -47,6 +49,8 @@ export interface ReadySource {
   id: string;
   /** Real path, symlinks resolved. */
   root: string;
+  /** As the person wrote it, for its name. */
+  path: string;
   mode: 'open' | 'private';
   approval_level: Config['sources'][number]['approval_level'];
   ready: boolean;

@@ -2,11 +2,14 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 import { ApprovalLevel, Mode, SourceId } from '../contract/common.ts';
+import { Privacy } from '../contract/config.ts';
 import type { SourceConfig } from '../contract/config.ts';
+import { STANDARD, strictest, tidy } from '../private/rules.ts';
 import { confirmedPath, ensureHome, homeDir } from './home.ts';
 
 const Confirmation = z.strictObject({
   source_id: SourceId, real_path: z.string().min(1), mode: Mode, approval_level: ApprovalLevel, confirmed_at: z.iso.datetime(),
+  privacy: Privacy.optional(),
 });
 export type Confirmation = z.infer<typeof Confirmation>;
 
@@ -24,11 +27,19 @@ export function needsConfirmation(src: SourceConfig, realPath: string, home: str
   return src.mode === 'open' && !readConfirmed(home).some(c => c.source_id === src.id && c.real_path === realPath && c.mode === 'open');
 }
 
-export function confirmSource(home: string, src: SourceConfig, realPath: string, now: Date = new Date()): void {
+/**
+ * Records what is in `src`, so pass only what the person agreed to, never the settings file's own wishes.
+ * Words they asked to hide are kept even if `src` lacks them, unless `dropWords` says they removed some.
+ */
+export function confirmSource(home: string, src: SourceConfig, realPath: string, now: Date = new Date(), { dropWords = false } = {}): void {
   ensureHome(home);
+  const words = dropWords ? [] : readConfirmed(home).find(x => x.source_id === src.id)?.privacy?.words ?? [];
+  const given = src.privacy || words.length ? tidy({ ...(src.privacy ?? STANDARD), words: [...words, ...(src.privacy?.words ?? [])] }) : undefined;
+  // Agreeing to an open folder says nothing about what a private one may show.
+  const privacy = given && (src.mode === 'open' ? strictest(STANDARD, given) : given);
   const all: Confirmation[] = [
     ...readConfirmed(home).filter(x => x.source_id !== src.id),
-    { source_id: src.id, real_path: realPath, mode: src.mode, approval_level: src.approval_level, confirmed_at: now.toISOString() },
+    { source_id: src.id, real_path: realPath, mode: src.mode, approval_level: src.approval_level, confirmed_at: now.toISOString(), ...(privacy && { privacy }) },
   ];
   const tmp = `${confirmedPath(home)}.${randomUUID()}.tmp`;
   try {

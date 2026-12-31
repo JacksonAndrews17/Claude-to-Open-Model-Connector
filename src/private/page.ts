@@ -7,7 +7,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
-import { ApprovalLevel, LwError, Mode } from '../contract/index.ts';
+import { ApprovalLevel, DetailGroup, LwError, Mode, Naming, PrivateWord } from '../contract/index.ts';
 import { receivedPath } from '../core/home.ts';
 import type { Desk } from './desk.ts';
 import type { Levels } from './levels.ts';
@@ -27,7 +27,9 @@ export interface PageOptions {
   /** Other pages on the same local server, such as the dashboard. Returns true if it answered. It gets no access to this page's token. */
   also?: (req: IncomingMessage, res: ServerResponse) => boolean;
 }
-export interface Page { port: number; /** Opens the page in the browser. The address is never returned. */ open(): void; /** Opens the dashboard, which needs no code because it only shows counts. */ openFloor(): void; /** Opens it unless one is already up. */ nudge(): void; close(): Promise<void> }
+/** What the page shows first: `tab:folders`, `folder:<source>`, `job:<job_id>` or `item:<job_id>/<item_id>`. Only the person's own floor sets it, never Claude. */
+export const SHOW = /^(?:tab:(?:waiting|folders|received)|folder:[a-z0-9][a-z0-9_-]{0,63}|job:job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
+export interface Page { port: number; /** Opens the page in the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Opens the dashboard, which needs no code because it only shows counts. */ openFloor(): void; /** Opens it unless one is already up. */ nudge(): void; close(): Promise<void> }
 
 /** Fixed program paths and no shell, so nothing in the settings or environment picks what runs. */
 export function openInBrowser(url: string): void {
@@ -49,6 +51,10 @@ const Body = {
   edit: Pick.extend({ text: z.string() }),
   reject: z.strictObject({ key: z.string().max(80) }),
   level: z.strictObject({ source, level: ApprovalLevel, confirm: z.boolean().default(false), minutes: z.number().optional() }),
+  privacy: z.strictObject({
+    source, confirm: z.boolean().default(false),
+    change: z.strictObject({ folder_name: Naming, file_names: Naming, hide: z.array(DetailGroup).max(20), words: z.array(PrivateWord).max(1000) }).partial(),
+  }),
   mode: z.strictObject({ source, mode: Mode, confirm: z.boolean().default(false) }),
 };
 
@@ -58,11 +64,11 @@ export async function startPage(o: PageOptions): Promise<Page> {
   let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, opened = 0, port = 0;
   const warned = new Map<string, { at: number; list: string[] }>();
 
-  const open = () => {
+  const open = (show?: string) => {
     code = { value: secret(), until: now() + CODE_MS };
     opened = now();
     // After the #, so the browser never sends it in a request. It works once and not for long.
-    openBrowser(`http://127.0.0.1:${port}/#${code.value}`);
+    openBrowser(`http://127.0.0.1:${port}/#${code.value}${show && SHOW.test(show) ? `&show=${show}` : ''}`);
   };
   const warnings = (path: string) => {
     const w = warned.get(path);
@@ -159,6 +165,11 @@ export async function startPage(o: PageOptions): Promise<Page> {
       case 'reject': desk.reject(read(Body.reject).key); break;
       case 'level': { const b = read(Body.level); levels.change(b.source, b.level, { confirm: b.confirm, ...(b.minutes !== undefined && { minutes: b.minutes }) }); break }
       case 'mode': { const b = read(Body.mode); levels.setMode(b.source, b.mode, { confirm: b.confirm }); break }
+      case 'privacy': {
+        const b = read(Body.privacy);
+        levels.changePrivacy(b.source, Object.fromEntries(Object.entries(b.change).filter(([, v]) => v !== undefined)), { confirm: b.confirm });
+        break;
+      }
       case 'stop': await o.stop(); break;
       case 'resume': await o.resume(); break;
       default: return refuse(res, 404, 'There is nothing here.');

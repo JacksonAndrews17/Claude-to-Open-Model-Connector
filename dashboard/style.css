@@ -31,7 +31,7 @@ button[aria-pressed=true],.btn.main{background:var(--ink);color:var(--bg)}
 #labels .failed span,#labels .retrying span{color:#b52c0a;font-weight:600}#labels .call{background:#d63a14;color:#fff}#labels .call b{font-size:21px}#labels button:hover{background:#fff3c4;color:var(--dark)}#labels .call:hover{background:#b52c0a;color:#fff}
 #labels button[aria-pressed=true]{outline:3px solid #ffd23f;outline-offset:2px}
 #tip{position:absolute;left:0;top:0;z-index:3;pointer-events:none;background:#12222c;color:#fff;padding:5px 10px;border-radius:4px;font-size:15px;white-space:nowrap}
-#b-face{position:absolute;left:12px;bottom:12px;background:#fff;border-color:#fff;color:var(--dark)}
+#b-face{position:absolute;left:12px;top:12px;background:#fff;border-color:#fff;color:var(--dark)}
 .stale .stage canvas,.stale #board{opacity:.45}
 
 .side{background:var(--bg);padding:18px 22px 24px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;align-items:stretch}.side:focus{outline:0}
@@ -79,4 +79,4 @@ ol.steps{list-style:none;padding:0;counter-reset:s;display:grid;grid-template-co
 @media(min-width:901px){.app{height:clamp(620px,calc(100svh - 72px),1000px)}}
 @media(max-width:1000px){.key{grid-template-columns:repeat(3,minmax(0,1fr))}#board{grid-template-columns:1fr 1fr}}
 @media(max-width:900px){.floor{grid-template-columns:minmax(0,1fr)}.stage{height:clamp(330px,58svh,620px)}.flat .stage{height:auto}.side{overflow:visible;padding:16px 16px 28px}.fresh .side{order:-1}}
-@media(max-width:620px){#labels button{padding:3px 6px;font-size:13px}#labels b{font-size:14px}#labels .call b{font-size:18px}.key{grid-template-columns:1fr 1fr}#board{grid-template-columns:minmax(0,1fr);padding:16px}#list li{grid-template-columns:88px 18px minmax(0,1fr)}.head h1{font-size:26px}.hud p{font-size:14px}}
+@media(max-width:620px){#labels .idle span,#labels .waiting span{display:none}#labels button{padding:3px 6px;font-size:13px}#labels b{font-size:14px}#labels .call b{font-size:18px}.key{grid-template-columns:1fr 1fr}#board{grid-template-columns:minmax(0,1fr);padding:16px}#list li{grid-template-columns:88px 18px minmax(0,1fr)}.head h1{font-size:26px}.hud p{font-size:14px}}

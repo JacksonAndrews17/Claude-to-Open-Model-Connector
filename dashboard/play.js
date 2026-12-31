@@ -95,7 +95,7 @@ export function playSource(on, { clock, startedAt = Date.now() } = {}) {
   const settle = () => { flush(); on.clock?.(position()); plan(); };
 
   const info = (j, u) => ({ job_id: j.id, mode: j.mode, unit: { id: u.id, index: u.index, of: j.units.length } });
-  const actor = (j, w) => ({ kind: 'local', id: w.id, role: j.kind.role, model: 'example-model' });
+  const actor = (j, w) => ({ kind: 'local', id: w.id, role: j.kind.role, model: 'pretend-model' });
   function hand() {
     for (const w of workers) {
       if (w.busy) continue;
@@ -163,7 +163,7 @@ export function playSource(on, { clock, startedAt = Date.now() } = {}) {
     start: act(() => {
       anchor = t.now(); playing = true;
       on.batch({ events: [], reset: true, status: {
-        server_time: new Date(startedAt).toISOString(), last_seq: 0, stopped: false, model: { name: 'example-model', online: true, max_parallel: 3 },
+        server_time: new Date(startedAt).toISOString(), last_seq: 0, stopped: false, model: { name: 'pretend-model', online: true, max_parallel: 3 },
         running: 0, queued: 0, chars_to_claude: 0, workers: workers.map(w => ({ id: w.id, state: 'idle', since: new Date(startedAt).toISOString() })), jobs: [],
         sources: PLAY_FOLDERS.map(f => ({ source: f.id, mode: f.mode, ...(f.level && { approval_level: f.level }) })),
       } });

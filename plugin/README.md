@@ -27,7 +27,7 @@ I want this to be the right setup, made simple. Private files stay on your own m
 | | Private folder (the default) | Open folder |
 |---|---|---|
 | File contents | Only the text you release | The local model's results, directly |
-| File names | Stand-ins such as `file_012` | Real names |
+| Folder and file names | Stand-ins such as `private-1` and `file_012`. If you choose to show real names, Claude gets them without asking you each time | Real file names, and the folder's id from your settings |
 | Good for | Client files, contracts, personal records | Public documents, bulk sorting |
 
 **Claude always sees what you type to it.** It also sees that a job is running, how many files it has, and when files finish.
@@ -48,7 +48,7 @@ You need about 20 minutes, most of it downloading. So far it has been tested on 
 ### 1. Get a local model
 
 1. Install [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) and open it.
-2. Download a model in it. With 16 GB of memory, `qwen3.5:4b` is the one we tested.
+2. Download a model in it. With 16 GB of memory, `qwen3.5:4b` is the safe choice. `qwen3.5:9b` made fewer mistakes in our test, but is slower and used about 10 GB of memory on its own.
 3. Leave the app open.
 
 ### 2. Install Halfdoor
@@ -96,6 +96,7 @@ A page opens in your browser with the exact text waiting to go to Claude. Approv
 - **Approval page.** It opens when something is waiting. You can also ask Claude to open it. Claude can't press anything on it for you.
 - **Stop everything.** The red button on the approval page stops every job and holds all text you haven't released.
 - **Approval levels.** Each private folder starts at "ask every time". Only you can loosen it, on that page. [What each level does](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#the-five-approval-levels).
+- **What Claude can see.** For each private folder you choose whether names are shown, which kinds of detail are hidden, and your own words to hide. Names, contact details, account numbers and health details start hidden, and dates and amounts start shown. Hiding helps you review. It misses things. [Choose what Claude can see](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#choose-what-claude-can-see).
 - **See what Claude received.** The approval page lists it, word for word.
 - **Dashboard.** A picture of who is doing what. It holds counts and times, never file names or contents.
 
@@ -107,9 +108,22 @@ Small local models make mistakes. Our test asked for every short-notice clause i
 
 | Model | Time | Contracts fully right | Clauses missed | Wrongly added |
 |---|---|---|---|---|
-| `qwen3.5:4b` | 69 seconds, 4 at once | 31 of 40 | 4 of 39 | 5 |
+| `qwen3.5:4b` | 84 seconds, 4 at once | 33 of 40 | 2 of 39 | 7 |
+| `qwen3.5:9b` | 161 seconds, 4 at once | 38 of 40 | 0 of 39 | 2 |
 
 That makes it useful for a first pass that you or Claude then check, not for a final answer. [How we measured](https://github.com/JacksonAndrews17/Halfdoor/blob/main/wiki/stage-0.md#speed).
+
+### How much does hiding miss?
+
+We planted 164 private details in 12 invented files, had the model copy each file out in full, and counted what got through. This was one run with `qwen3.5:4b`. Your files may do worse.
+
+| Approval level | Details that reached Claude without anyone looking |
+|---|---|
+| Release without asking (`auto`) | 11 of 164, including health details and dates of birth |
+| Ask only if something is flagged (`ask_if_flagged`) | 0 of 164. The rest waited for a person or were hidden |
+| Ask about every item, where every folder starts (`ask_every`) | None. You read everything first, so what you miss gets through |
+
+We have since fixed one cause, dates of birth in tables, and have not measured again. [How we measured](https://github.com/JacksonAndrews17/Halfdoor/blob/main/wiki/stage-0.md#what-gets-past-redaction).
 
 ## What has been tested
 
@@ -119,6 +133,7 @@ That makes it useful for a first pass that you or Claude then check, not for a f
 | A private job on five invented contracts. Four answers were approved and one rejected, and Claude received only the four | Real files, and large private folders |
 | An ordinary chat in the Claude app finding the folder, with no names shown | A whole job run from an ordinary chat |
 | Installing the plugin in Claude Code on Linux, with a stand-in model | The plugin on a Mac, or in Cowork |
+| Choosing what Claude can see, in automated tests with a stand-in model | The same choices in the Claude app on a Mac |
 | | Someone who isn't technical installing it from this page |
 
 ## Saying AI helped
@@ -161,7 +176,7 @@ Your own documents are never touched.
 
 - **Runs:** a small server for each Claude app, and one shared background helper. The helper stops after 15 minutes with nothing running or waiting for you, or a few seconds after its files are removed. Word and PDF files are read in a separate locked-down process.
 - **Sends:** requests to the model app at the address in your settings, which is on this computer unless you change it. Released results go to Claude. There is no other network traffic, no account, no analytics and no automatic updates.
-- **Stores:** settings, an activity log, the text Claude received, and receipts, in `.halfdoor`.
+- **Stores:** settings (including any words you asked to hide, in plain text), an activity log, the text Claude received, and receipts, in `.halfdoor`.
 - **Downloads once:** the Claude Code plugin fetches the packages listed in its lock file from npm when you install it.
 
 Full details are in the [privacy policy](https://github.com/JacksonAndrews17/Halfdoor/blob/main/PRIVACY.md).
