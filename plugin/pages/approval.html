@@ -150,6 +150,7 @@ summary{cursor:pointer;padding:.3rem 0}
   let offset = 0;
   let tab = 'waiting';
   let shiftedAt = 0;
+  let first = '';
   let pollTimer = 0;
   let pollSeq = 0;
   let generation = 0;
@@ -428,7 +429,22 @@ summary{cursor:pointer;padding:.3rem 0}
       document.title = (count ? '(' + count + ') ' : '') + 'Halfdoor: review';
       say(count === 0 ? 'Nothing is waiting.' : count === 1 ? '1 item is waiting.' : count + ' items are waiting.');
     }
+    if (first) { const wish = first; first = ''; showFirst(wish); }
     applyEnabled();
+  }
+
+  /** Where the dashboard asked to land. It only scrolls and focuses a heading, never a button, and ignores anything not on the page. */
+  function showFirst(wish) {
+    const at = wish.indexOf(':'), kind = wish.slice(0, at), id = wish.slice(at + 1);
+    if (kind === 'tab' && Object.hasOwn(ui.tabs, id)) { showTab(id); return; }
+    const node = kind === 'item' ? cards.get(id)?.node : kind === 'job' ? jobViews.get(id)?.node : kind === 'folder' ? folderViews.get(id)?.node : null;
+    if (!node) return;
+    showTab(kind === 'folder' ? 'folders' : 'waiting');
+    const title = node.querySelector(kind === 'job' ? 'h2' : 'h3');
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+    node.scrollIntoView({ block: 'start' });
+    shiftedAt = Date.now();
   }
 
   function clock(iso) {
@@ -1105,7 +1121,7 @@ summary{cursor:pointer;padding:.3rem 0}
   async function start() {
     const raw = location.hash.slice(1);
     if (raw) history.replaceState(null, '', location.pathname + location.search);
-    const once = raw.replace(/^code=/, '');
+    const [once, wish] = raw.replace(/^code=/, '').split('&show=');
     if (!once) { gate('nocode'); return; }
     const gen = ++generation;
     try {
@@ -1116,6 +1132,7 @@ summary{cursor:pointer;padding:.3rem 0}
       lastCount = -1; bypassSig = '';
       cards.clear(); jobViews.clear(); folderViews.clear(); pending.clear();
       frame();
+      first = wish || '';
       applyEnabled();
       poll();
     } catch (e) {
