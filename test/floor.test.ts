@@ -1,0 +1,216 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { applyStatus, createFloor, describe, duration, levelName, plainError, reduce, roleName } from '../dashboard/floor.js';
+import { makeDemo } from '../scripts/make-demo.ts';
+import { APPROVAL_LEVELS, ErrorCode, Event, parseEvent } from '../src/contract/index.ts';
+
+const text = (name: string) => readFileSync(new URL(`../fixtures/${name}-run.jsonl`, import.meta.url), 'utf8');
+const load = (name: string) => text(name).trim().split('\n').map(parseEvent);
+const sample = load('sample'), demo = load('demo');
+const replay = (events: any[], state = createFloor()) => { for (const e of events) reduce(state, e); return state };
+
+function check(state: ReturnType<typeof createFloor>, seq: number) {
+  const busy = state.workers.filter(w => w.state === 'working' || w.state === 'retrying');
+  assert.equal(state.running, busy.length, `${seq}: running`);
+  assert.ok(state.workers.length <= state.model.maxParallel || !state.model.maxParallel, `${seq}: workers`);
+  for (const n of [state.running, state.queued, state.door.waiting, state.charsToClaude]) assert.ok(n >= 0, `${seq}`);
+  for (const j of state.jobs.values()) for (const k of ['queued', 'running', 'done', 'failed', 'cancelled', 'waiting'] as const) assert.ok(j[k] >= 0, `${seq}: ${j.id} ${k}`);
+}
+
+test('both runs replay with counts that match the job totals at the end', () => {
+  for (const events of [sample, demo]) {
+    const state = createFloor();
+    for (const e of events) {
+      reduce(state, e);
+      check(state, e.seq);
+      if (e.type === 'job.done' || e.type === 'job.cancelled') {
+        const j = state.jobs.get(e.job_id)!;
+        assert.deepEqual({ done: j.done, failed: j.failed, cancelled: j.cancelled }, e.totals);
+      }
+    }
+    // Counted from the unit events alone, before the server's totals overwrite them.
+    for (const e of events) {
+      if (e.type !== 'job.done') continue;
+      const before = replay(events.filter(x => x.seq < e.seq)).jobs.get(e.job_id)!;
+      assert.deepEqual([before.done, before.failed, before.queued, before.running], [e.totals.done, e.totals.failed, 0, 0]);
+    }
+    assert.equal(state.running + state.queued + state.door.waiting + state.door.items.size, 0);
+    assert.equal(state.charsToClaude, events.reduce((n, e) => n + (e.type === 'claude.received' ? e.chars : 0), 0));
+    assert.ok(state.log.length <= 500 && state.log.every(l => l.text));
+  }
+});
+
+test('the demo is what make-demo writes, and tells the whole story', () => {
+  assert.equal(text('demo'), makeDemo());
+  demo.forEach((e, i) => assert.equal(e.seq, i + 1));
+  const seconds = (Date.parse(demo.at(-1)!.ts) - Date.parse(demo[0]!.ts)) / 1000;
+  assert.ok(seconds > 85 && seconds < 105, `${seconds}`);
+
+  const started = new Map<string, number>(), holding = new Set<string>(), waiting = new Set<string>();
+  for (const e of demo) {
+    if (e.type === 'unit.started') { assert.ok(!holding.has(e.actor.id), `${e.seq}`); holding.add(e.actor.id); started.set(e.job_id + e.unit.id, Date.parse(e.ts)) }
+    if (e.type === 'unit.done' || e.type === 'unit.failed') {
+      const ms = Date.parse(e.ts) - started.get(e.job_id + e.unit.id)!;
+      assert.equal(e.metrics.ms, e.mode === 'private' ? undefined : ms);
+      assert.ok(ms >= 2000 && ms <= 7000, `${e.seq}: ${ms}`);
+    }
+    if (e.type === 'unit.done' || e.type === 'unit.failed' || e.type === 'unit.retried') holding.delete(e.actor.id);
+    if (e.type === 'gate.waiting') waiting.add(e.item.id);
+    if (e.type.startsWith('gate.') && 'item' in e && e.type !== 'gate.waiting') waiting.delete(e.item.id);
+    if (e.type === 'job.done') assert.ok(e.job_id !== 'job_2' || !waiting.size);
+  }
+  const state = replay(demo);
+  assert.deepEqual([state.door.approved, state.door.edited, state.door.rejected, state.door.auto], [9, 1, 1, 6]);
+  assert.equal(demo.filter(e => e.type === 'receipt.created').length, 3);
+});
+
+test('moves follow the real path of a result', () => {
+  const state = createFloor(), seen = new Set<string>();
+  for (const e of demo) for (const m of reduce(state, e)) seen.add(`${m.kind}:${m.from.replace(/^worker-\d/, 'w')}>${m.to.replace(/^worker-\d/, 'w')}`);
+  assert.deepEqual([...seen].sort(), [
+    'approved:door>desk', 'ask:desk>shelf', 'auto:door>desk', 'done:w>door', 'done:w>hatch', 'edited:door>desk',
+    'failed:w>bin', 'received:hatch>desk', 'rejected:door>bin', 'retry:w>w', 'start:shelf>w',
+  ]);
+});
+
+const at = (seq: number, type: string, fields: object = {}) => ({ v: 1, seq, ts: '2027-01-10T10:00:00Z', type, ...fields }) as any;
+const server = { kind: 'server' }, person = { kind: 'person' }, claude = { kind: 'claude', id: 'claude-desktop' };
+
+test('every event type has a sentence or is deliberately silent', () => {
+  const job = { job_id: 'job_1', mode: 'private' }, totals = { done: 1, failed: 2, cancelled: 0 };
+  const extra = [
+    at(1, 'job.failed', { ...job, actor: server, totals, error_code: 'model_error' }),
+    at(1, 'gate.expired', { ...job, actor: server, item: { id: 'item_1', unit_id: 'u3' } }),
+    at(1, 'floor.stopped', { actor: person }), at(1, 'floor.resumed', { actor: person }),
+    at(1, 'file.stamped', { actor: server, receipt_id: 'rcpt_1', setting: 'visible', format: 'pdf' }),
+  ].map(e => Event.parse(e));
+  const silent = (e: any) => e.type === 'unit.queued' || e.type === 'job.started'
+    || (e.type === 'claude.called' && ['start_job', 'check_job'].includes(e.tool));
+  const all = [...sample, ...demo, ...extra], state = replay(demo);
+  for (const e of all) {
+    const line = describe(e, state);
+    if (silent(e)) assert.equal(line, null, e.type);
+    else assert.ok(line && !/undefined|NaN|claude-desktop|anonymi|secure|compliant/i.test(line), `${e.type}: ${line}`);
+  }
+  assert.deepEqual([...new Set(all.map(e => e.type))].sort(), Event.options.map(o => o.shape.type.value).sort());
+  assert.match(describe(extra[0]!, state)!, /2 failed/);
+  assert.match(describe(extra[1]!, state)!, /NOT sent/);
+});
+
+test('private sentences leave out what the log does not say', () => {
+  const state = createFloor();
+  for (const e of demo) {
+    reduce(state, e);
+    if ('mode' in e && e.mode === 'private') assert.doesNotMatch(describe(e, state) ?? '', /undefined|null|NaN|under a second|\b0 /, `${e.seq}`);
+  }
+  const lines = state.log.map(l => l.text).join('\n');
+  assert.match(lines, /finished file \d+ of 12 in \d+ seconds/);
+  assert.match(lines, /the reason is kept on this computer/);
+  assert.match(lines, /11 files done, 1 failed, 1 not sent to Claude\./);
+  assert.match(lines, /finished: 10 files done\./);
+  assert.equal(state.jobs.get('job_2')!.withheld, 1);
+  assert.ok(state.workers.every(w => w.last!.ms === null || w.last!.ms >= 2000));
+  const queued = demo.find(e => e.type === 'job.queued')!;
+  assert.match(describe({ ...queued, skipped: 2 } as any, state)!, /10 files, 2 skipped/);
+});
+
+test('a private job waits for approval only once every file has ended', () => {
+  const state = createFloor();
+  let waited = false;
+  for (const e of demo) {
+    reduce(state, e);
+    const j = state.jobs.get('job_2');
+    if (!j || j.status === 'done') continue;
+    const ended = j.done + j.failed === j.units;
+    assert.equal(j.status === 'waiting_approval', ended && j.waiting > 0, `${e.seq}: ${j.status}`);
+    waited ||= j.status === 'waiting_approval';
+  }
+  assert.ok(waited);
+});
+
+test('plain words for codes, levels, roles and times', () => {
+  for (const code of ErrorCode.options) assert.notEqual(plainError(code), plainError('nonsense'), code);
+  for (const level of APPROVAL_LEVELS) assert.notEqual(levelName(level), 'Unknown level');
+  assert.equal(roleName('reader'), 'Reader');
+  assert.deepEqual([duration(400), duration(14_000), duration(125_000)], ['under a second', '14 seconds', '2 min 5 s']);
+});
+
+test('unknown types, old events and a start in the middle do no harm', () => {
+  const state = createFloor();
+  assert.deepEqual(reduce(state, at(4, 'worker.sneezed')), []);
+  assert.equal(state.seq, 4);
+  assert.ok(state.lastEventAt);
+  assert.deepEqual(reduce(state, at(4, 'floor.stopped', { actor: person })), []);
+  assert.equal(state.stopped, false);
+  for (const events of [sample, demo]) {
+    for (let from = 1; from < events.length; from += 7) {
+      const part = createFloor();
+      for (const e of events.slice(from)) { reduce(part, e); check(part, e.seq) }
+    }
+  }
+});
+
+test('offline keeps a busy worker on its file; online brings the others back', () => {
+  const state = replay(sample.slice(0, 82));
+  assert.equal(state.running, 3);
+  reduce(state, sample[82]!);
+  assert.equal(state.model.online, false);
+  assert.equal(state.running, 3);
+  assert.ok(state.workers.every(w => w.unit));
+  reduce(state, at(state.seq + 1, 'job.cancelled', { job_id: 'job_1', mode: 'open', actor: person, totals: { done: 1, failed: 0, cancelled: 39 } }));
+  assert.ok(state.workers.every(w => w.state === 'offline'));
+  reduce(state, at(state.seq + 1, 'model.online', { actor: server, model: 'fake-model', max_parallel: 2 }));
+  assert.deepEqual(state.workers.map(w => w.state), ['idle', 'idle']);
+});
+
+test('a restart or a stop clears the floor; a finished job keeps what still waits', () => {
+  const busy = () => replay(demo.slice(0, demo.findIndex(e => e.type === 'gate.waiting') + 1));
+  for (const [type, actor] of [['server.started', server], ['floor.stopped', person]] as const) {
+    const state = busy();
+    assert.ok(state.running && state.door.waiting);
+    assert.ok(state.workers.some(w => w.state === 'waiting' || w.unit));
+    reduce(state, at(state.seq + 1, type, { actor, version: '1' }));
+    assert.equal(state.running + state.queued + state.door.waiting + state.door.items.size, 0);
+    assert.ok(state.workers.every(w => w.state === 'idle'));
+  }
+  const state = busy(), end = { job_id: 'job_2', mode: 'private', totals: { done: 1, failed: 0, cancelled: 11 } };
+  reduce(state, at(state.seq + 1, 'job.done', { ...end, actor: server }));
+  assert.equal(state.door.waiting, 1);
+  assert.ok(state.workers.some(w => w.state === 'waiting'));
+  reduce(state, at(state.seq + 1, 'job.cancelled', { ...end, actor: claude }));
+  assert.equal(state.door.waiting, 0);
+});
+
+test('a status snapshot wins, and what only events know stays', () => {
+  const state = replay(demo.slice(0, demo.findIndex(e => e.type === 'gate.approved') + 1));
+  const { log, desk } = state, approved = state.door.approved;
+  const progress = { units: 12, queued: 3, running: 1, done: 8, failed: 0, cancelled: 0, waiting_approval: 2, withheld: 1 };
+  const status = {
+    server_time: '2027-01-10T10:00:30Z', last_seq: 999, stopped: false, model: { name: 'm', online: true, max_parallel: 2 },
+    running: 1, queued: 3, chars_to_claude: 77,
+    workers: [
+      { id: 'worker-1', role: 'reader', state: 'working', job_id: 'job_2', unit: { id: 'u9', index: 9, of: 12 }, since: '2027-01-10T10:00:29Z' },
+      { id: 'worker-2', state: 'idle', since: '2027-01-10T10:00:29Z' },
+    ],
+    jobs: [{ job_id: 'job_2', source: 'contracts', mode: 'private', label: 'L', status: 'running', progress }],
+    sources: [{ source: 'contracts', mode: 'private', approval_level: 'bypass', bypass_ends_at: '2027-01-10T10:30:00Z' }],
+  };
+  applyStatus(state, status);
+  assert.deepEqual([state.running, state.queued, state.charsToClaude, state.door.waiting, state.workers.length], [1, 3, 77, 2, 2]);
+  assert.equal(state.jobs.size, 1);
+  assert.equal(state.jobs.get('job_2')!.withheld, 1);
+  assert.equal(state.sources.get('contracts')!.bypassEndsAt, Date.parse('2027-01-10T10:30:00Z'));
+  assert.ok(state.log === log && state.desk === desk && state.door.approved === approved);
+  applyStatus(state, { ...status, jobs: [{ ...status.jobs[0]!, progress: { ...progress, waiting_approval: 0 } }] });
+  assert.equal(state.door.items.size, 0);
+});
+
+test('bypass sets an end time and any other level clears it', () => {
+  const i = demo.findIndex(e => e.type === 'gate.level_changed');
+  const state = replay(demo.slice(0, i + 1));
+  assert.equal(state.sources.get('test-files')!.bypassEndsAt, Date.parse((demo[i] as any).ends_at));
+  assert.equal(state.log.at(-1)!.kind, 'problem');
+  replay(demo.slice(i + 1), state);
+  assert.equal(state.sources.get('test-files')!.bypassEndsAt, null);
+});

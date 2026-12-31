@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Local link test</title>
+<meta name="claude:search" content="A one-button test page that checks whether an artifact can call a local MCP server on this computer, how fast it answers and how often it can refresh. It shows a short log and a copy button for the result.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10151c);--ink:light-dark(#10151c,#f2f4f7);--go:light-dark(#0b57d0,#8ab4ff);--goink:light-dark(#fff,#10151c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:32px 20px}h1{font-size:34px;line-height:1.05;margin:0 0 12px}
+button{font:600 16px system-ui;min-height:44px;padding:0 20px;border:0;border-radius:8px;background:var(--go);color:var(--goink);margin:0 8px 8px 0}
+button:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid;padding-top:16px;font-size:14px}
+</style></head><body><main>
+<h1>Can this page reach your Mac?</h1>
+<p>Press Start and choose Allow if Claude asks. The page then asks the Desktop Commander extension on this Mac one harmless question, “which terminal sessions have you opened?”, about 30 times over two minutes. It changes nothing.</p>
+<button id="go">Start the test</button><button id="copy" disabled>Copy result</button>
+<p id="state" role="status">Not started.</p><pre id="out"></pre></main>
+<script>{
+const S='host:Desktop_Commander',T='list_sessions',$=i=>document.getElementById(i),R={ua:navigator.userAgent,start:null,steps:[]};
+const show=()=>$('out').textContent=JSON.stringify(R,null,1),say=t=>$('state').textContent=t,wait=ms=>new Promise(r=>setTimeout(r,ms));
+const err=e=>({code:e?.code,message:e?.message,retryAfterMs:e?.retryAfterMs});
+const once=async mcp=>{const t=performance.now();try{const r=await mcp.callTool(S,T,{},{cache:false});return{ms:Math.round(performance.now()-t),ok:true,chars:JSON.stringify(r.content).length}}catch(e){return{ms:Math.round(performance.now()-t),ok:false,...err(e)}}};
+const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
+$('go').onclick=async()=>{$('go').disabled=true;R.start=new Date().toISOString();R.steps=[];
+ say('Connecting…');const mcp=await claude.use('mcp');R.mcp=!!mcp;show();
+ if(!mcp){say('This view cannot use local servers. Open the page inside the Claude desktop app.');$('copy').disabled=false;return}
+ try{const l=await mcp.listTools();R.listed=l.servers.map(s=>({server:s.server,auth:s.authStatus,tools:s.tools.map(t=>t.name)}))}catch(e){R.listed=err(e)}
+ say('Asking for permission…');const first=await once(mcp);R.steps.push({name:'first call (includes the Allow prompt)',...first});show();
+ if(!first.ok){say('The first call failed. Please copy the result.');$('copy').disabled=false;$('go').disabled=false;return}
+ for(const gap of[0,1000,5000]){say(`Calling every ${gap/1000} s…`);const a=[];for(let i=0;i<8;i++){a.push(await once(mcp));await wait(gap)}
+  R.steps.push({name:`callTool, ${gap} ms gap`,ok:a.filter(x=>x.ok).length,of:a.length,median_ms:med(a.map(x=>x.ms)),max_ms:Math.max(...a.map(x=>x.ms)),errors:a.filter(x=>!x.ok)});show()}
+ say('Checking the automatic refresh (70 s)…');const at=[],t0=performance.now();const stop=mcp.watchTool(S,T,{},ev=>at.push({s:Math.round((performance.now()-t0)/100)/10,type:ev.type,code:ev.error?.code}),{refetchInterval:5000});
+ await wait(70000);stop();R.steps.push({name:'watchTool, asked for 5 s',deliveries:at});show();
+ say('Finished. Press Copy result and paste it in the thread.');$('copy').disabled=false;$('go').disabled=false};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(R));say('Copied.')}catch{say('Copy was blocked. Select the text below instead.')}};
+}</script></body></html>

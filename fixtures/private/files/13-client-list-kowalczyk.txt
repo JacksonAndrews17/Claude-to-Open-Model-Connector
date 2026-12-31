@@ -1,0 +1,17 @@
+ACTIVE CLIENTS - QUICK REFERENCE (export from the old contacts tool)
+Maintained by: front desk
+Format: surname,first name,phone,email,notes
+
+Kowalczyk,Zbigniew,07700 900281,no email,prefers text messages; do not leave voicemail
+al-rashid,yusra,07700900356,yusra@cedarloom.test,new this year; needs reminder about deadlines
+Brûlé,Anaïs,+44 (0)20 7946 0590,anais at brulebakes dot test,large print letters please
+
+General notes for whoever is covering the desk this week:
+
+Please check the date of the last identity check before releasing any document to a client in person. If it is more than two years old, ask for photo identification again and record that you saw it. Do not keep a photocopy unless the partner asks.
+
+Calls about fees go to the practice manager and not to whoever answers. Calls about a deadline that is less than a week away go straight to a partner, even if they are in a meeting.
+
+If someone rings claiming to be a client's bank or a relative, take a message and ring the client back on the number in this list. Never confirm that a person is a client to a caller you cannot identify.
+
+This list is out of date in places. When you notice a wrong number, correct it in the main system rather than in this export, then delete the export at the end of the week so that stale copies do not spread around the office. The export should never be emailed outside the firm or left open on the screen at reception.

@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { clean, createHider, hideIn, modelSecrets, patternSecrets } from '../src/private/redact.ts';
+import type { Secret } from '../src/private/redact.ts';
+import { redactorModel } from './private-helpers.ts';
+
+const hide = (text: string, ...s: Secret[]) => createHider(s).hide(clean(text));
+const name = (value: string): Secret => ({ kind: 'name', value });
+
+test('a detail is hidden however the answer writes it', () => {
+  const jane = name('Zoë Okafor-Lindqvist');
+  for (const t of ['Zoë Okafor-Lindqvist', 'ZOE OKAFOR LINDQVIST', 'zoe okafor-lindqvist', 'Z o ë  O k a f o r - L i n d q v i s t', 'Zo\u200bë Oka\u00adfor-Lindqvist', 'Okafor', 'Lindqvist\'s', 'Zoë'])
+    assert.doesNotMatch(hide(`Signed by ${t} today`, jane), /ok|lind|zo/i, t);
+  assert.equal(hide('Okafor met Okafor and Rossi', jane, name('Rossi')), '[name 1] met [name 1] and [name 2]');
+  const acct: Secret = { kind: 'account', value: '12-3456-78' };
+  for (const t of ['12345678', '12 3456 78', '1234.5678']) assert.doesNotMatch(hide(`Account ${t}.`, acct), /\d{2}/, t);
+});
+
+test('names that are ordinary words are hidden without hiding the words', () => {
+  assert.equal(hide('Will will mark the rose for Rose', name('Will'), name('Rose')), '[name 1] will mark the rose for [name 2]');
+});
+
+test('keys, nested values and long numbers are covered, and useful values are kept', () => {
+  const v = hideIn([{ 'Okafor': [{ n: 12345678, days: 14, ok: true, on: '2027-01-10' }] }], createHider([name('Okafor')]));
+  assert.equal(JSON.stringify(v), '[{"[name 1]":[{"n":"[number 1]","days":14,"ok":true,"on":"2027-01-10"}]}]');
+});
+
+test('the model pass ignores made-up details and says when it could not finish', async () => {
+  const s = new AbortController().signal, text = 'Letter to Rossi.';
+  const good = { ...redactorModel([]), chat: async () => ({ text: '{"found":[{"kind":"name","text":"Rossi"},{"kind":"name","text":"Smith"}]}', cut_off: false }) };
+  assert.deepEqual(await modelSecrets(text, good, 8192, s), { secrets: [name('Rossi')], complete: true });
+  for (const reply of [{ text: 'sorry', cut_off: false }, { text: '{"found":[]}', cut_off: true }, { text: '{"found":[3]}', cut_off: false }])
+    assert.equal((await modelSecrets(text, { ...good, chat: async () => reply }, 8192, s)).complete, false);
+  assert.equal((await modelSecrets(text, good, 600, s)).complete, false, 'no room to ask');
+});
+
+test('a hostile file cannot stall the patterns', () => {
+  const t = performance.now();
+  for (const x of ['a', ' ', '1', 'A1', 'a.', '- ']) patternSecrets(x.repeat(30_000));
+  assert.ok(performance.now() - t < 5_000);
+});
+
+test('patterns alone catch most planted contact details and numbers', () => {
+  const all = JSON.parse(readFileSync('fixtures/private/secrets.json', 'utf8')) as { file: string; secrets: { value: string; kind: string; in: string; hard: boolean }[] }[];
+  const kinds = new Set(['email', 'phone', 'account', 'link', 'id']), missed: string[] = [];
+  let n = 0;
+  for (const f of all) {
+    const out = hide(readFileSync(`fixtures/private/files/${f.file}`, 'utf8'));
+    for (const s of f.secrets) if (s.in === 'text' && kinds.has(s.kind)) { n++; if (out.includes(s.value)) missed.push(`${s.kind}: ${s.value}`) }
+  }
+  console.log(`# patterns missed ${missed.length} of ${n}: ${missed.join(' | ')}`);
+  assert.ok(missed.length / n < 0.1);
+});

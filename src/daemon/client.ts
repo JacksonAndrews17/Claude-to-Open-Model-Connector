@@ -1,0 +1,158 @@
+/** A Core that lives in the background helper. Starts the helper when nothing answers. */
+import { spawn as spawnProcess } from 'node:child_process';
+import type { ChildProcess } from 'node:child_process';
+import { closeSync, openSync, readFileSync, statSync } from 'node:fs';
+import { request } from 'node:http';
+import { join, resolve } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { LwError } from '../contract/index.ts';
+import type { ErrorCode } from '../contract/index.ts';
+import type { Core } from '../core/api.ts';
+import { ensureHome } from '../core/home.ts';
+import { assertOwnFolder, socketPathFor } from './paths.ts';
+
+export interface ConnectOptions {
+  home: string;
+  version: string;
+  /** Starts the helper. Replaceable for tests. */
+  spawn?: (home: string) => ChildProcess | void;
+}
+
+/** Written by a helper that could not start, so the person is told why. */
+export const START_ERROR_FILE = 'daemon.error.json';
+
+const WAIT_MS = 10_000;
+const NO_START = 'The Local Workers background helper did not start. Run "local-workers doctor" to find out why. The log is daemon.log in the data folder.';
+/** Safe to send twice. The others may have been carried out before the connection dropped. */
+const REPEATABLE = new Set(['listSources', 'checkJob', 'floorStatus', 'floorEvents']);
+
+function spawnDaemon(home: string): ChildProcess {
+  const cli = fileURLToPath(new URL(import.meta.url.endsWith('.ts') ? '../cli.ts' : '../cli.js', import.meta.url));
+  const log = join(home, 'daemon.log');
+  let flag = 'a';
+  try { if (statSync(log).size > 1_000_000) flag = 'w' } catch { /* no log yet */ }
+  const fd = openSync(log, flag, 0o600);
+  try {
+    const child = spawnProcess(process.execPath, [cli, 'daemon'], {
+      cwd: home, detached: true, stdio: ['ignore', fd, fd], windowsHide: true,
+      env: { ...process.env, LOCAL_WORKERS_HOME: home },
+    });
+    child.unref();
+    return child;
+  } finally { closeSync(fd) }
+}
+
+interface Answer { ok?: boolean; result?: any; error?: { code: ErrorCode; message: string }; version?: string }
+
+/** A client that does not touch the helper until it is first used. */
+export function createClient(o: ConnectOptions): Core & { ensure(): Promise<void>; /** Opens the approval page in the person's browser. */ openApproval(): Promise<void>; /** Opens the dashboard there too. */ openFloor(): Promise<void> } {
+  const home = resolve(o.home);
+  const socketPath = socketPathFor(home);
+  const spawn = o.spawn ?? spawnDaemon;
+  const open = new AbortController();
+  let starting: Promise<void> | undefined;
+  let connected = false;
+
+  function http(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<Answer> {
+    return new Promise((done, fail) => {
+      assertOwnFolder(socketPath);
+      const req = request({ socketPath, method, path, signal, agent: false }, res => {
+        const parts: Buffer[] = [];
+        res.on('data', d => parts.push(d));
+        res.on('error', fail);
+        res.on('end', () => {
+          try { done(JSON.parse(Buffer.concat(parts).toString('utf8'))) } catch (e) { fail(e) }
+        });
+      });
+      req.on('error', fail);
+      req.end(body === undefined ? undefined : JSON.stringify(body));
+    });
+  }
+
+  const health = () => http('GET', '/health', undefined, AbortSignal.timeout(2000)).catch(() => undefined);
+
+  function startError(since: number): LwError | undefined {
+    try {
+      const e = JSON.parse(readFileSync(join(home, START_ERROR_FILE), 'utf8'));
+      if (e.at >= since) return new LwError(e.code, e.message);
+    } catch { /* no report */ }
+    return undefined;
+  }
+
+  async function start(): Promise<void> {
+    ensureHome(home);
+    const running = await health();
+    if (running) {
+      if (running.version === o.version) return;
+      const asked = await http('POST', '/shutdown').catch(() => undefined);
+      if (asked && !asked.result?.stopping) return; // busy, or too old to know how: keep using it
+      while (await health()) await sleep(50);
+    }
+    const since = Date.now();
+    let child: ChildProcess | void = undefined, spawnedAt = 0;
+    while (Date.now() - since < WAIT_MS) {
+      // Start again if ours gave up, for instance because the old helper still held the lock.
+      const gone = child && child.exitCode !== null;
+      if (!spawnedAt || (gone && Date.now() - spawnedAt > 500)) { child = spawn(home); spawnedAt = Date.now() }
+      await sleep(50);
+      if (await health()) return;
+      const failed = startError(since);
+      if (failed) throw failed;
+    }
+    throw new LwError('internal', NO_START);
+  }
+
+  const ensure = () => starting ??= start().then(() => { connected = true }).finally(() => { starting = undefined });
+
+  async function call(method: string, params: unknown, caller?: unknown, signal?: AbortSignal): Promise<any> {
+    const stop = signal ? AbortSignal.any([signal, open.signal]) : open.signal;
+    const send = () => http('POST', '/rpc', { method, params, caller }, stop);
+    let answer: Answer;
+    try {
+      // The first use also swaps out a helper left over from another version.
+      if (!connected) await ensure();
+      try { answer = await send() }
+      catch (e) {
+        if (stop.aborted) throw e;
+        const code = (e as NodeJS.ErrnoException).code;
+        // These two mean the request never arrived, so it is always safe to send again.
+        if (code !== 'ENOENT' && code !== 'ECONNREFUSED' && !REPEATABLE.has(method)) throw e;
+        await ensure();
+        answer = await send();
+      }
+    } catch (e) {
+      if (e instanceof LwError) throw e;
+      if (stop.aborted) throw new LwError('cancelled', 'The request was cancelled.');
+      throw new LwError('internal', 'Lost contact with the Local Workers background helper. Check the job list before trying again.');
+    }
+    if (answer.ok) return answer.result;
+    throw new LwError(answer.error?.code ?? 'internal', answer.error?.message ?? 'The background helper sent an unreadable answer.');
+  }
+
+  return {
+    ensure,
+    listSources: c => call('listSources', {}, c),
+    startJob: (c, i) => call('startJob', i, c),
+    checkJob: (c, i, signal) => call('checkJob', i, c, signal),
+    cancelJob: (c, i) => call('cancelJob', i, c),
+    floorStatus: () => call('floorStatus', {}),
+    floorEvents: i => call('floorEvents', i),
+    sayStep: (c, i) => call('sayStep', i, c),
+    getReceipt: (c, i) => call('getReceipt', i, c),
+    stopEverything: async () => { await call('stopEverything', {}) },
+    resume: async () => { await call('resume', {}) },
+    openApproval: async () => { await call('openApproval', {}) },
+    openFloor: async () => { await call('openFloor', {}) },
+    /** Only the helper knows this, and only the helper asks. */
+    busy: () => false,
+    /** Drops this connection. The helper and its jobs carry on. */
+    close: async () => { open.abort() },
+  };
+}
+
+export async function connect(o: ConnectOptions): Promise<Core> {
+  const client = createClient(o);
+  await client.ensure();
+  return client;
+}

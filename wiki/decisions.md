@@ -1,0 +1,35 @@
+# Decisions
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-31 | The wiki is this folder, not GitHub's wiki tab | It is versioned with the code, and the weekly check reads a file here |
+| 2026-12-31 | The repo stays public from the start | Owner's choice. The brief's default was private until stage 4 |
+| 2026-12-31 | MCP SDK 2.x (`@modelcontextprotocol/server`) | It serves the current protocol and the older handshake |
+| 2026-12-31 | `output_schema` describes one finding, and each file returns a list | The brief's example forced a model to invent a clause for a file that had none |
+| 2026-12-31 | `check_job` waits for the job to end or a page to fill, not for each result | Every call costs Claude tokens |
+| 2026-12-31 | `floor_status` and `floor_events` are not logged | A dashboard polling them would fill the log with its own reads |
+| 2026-12-31 | No file names in events, for open folders too | One rule is easier to test than two |
+| 2026-12-31 | Three event types added: `server.started`, `floor.stopped`, `floor.resumed` | Readers could not otherwise tell why work vanished or paused |
+| 2026-12-31 | Cloud models are refused for every folder | The brief lists "local models only" among the things that stay on at every level |
+| 2026-12-31 | An open folder needs the person's confirmation before first use | Claude Code can edit the settings file, so a new open entry is a loosened setting |
+| 2026-12-31 | A job cut off by a restart is reported failed, not resumed | Simple and honest. Finished open-folder results are kept |
+| 2026-12-31 | Unreleased private text will be held in memory only, and the approval page's token never written to disk | Claude Code can run commands as the same user, so a file is not a safe place |
+| 2026-12-31 | File types: text and Markdown now, then Word and PDF with real text. Scanned PDFs are marked failed | Matches how a small firm works, and reports what it cannot read |
+| 2026-12-31 | The dashboard is one built HTML file for all three data sources | The same file can be served locally, published as an artifact, or opened from disk |
+| 2026-12-31 | The dashboard loads nothing from the internet, fonts included | Opening it should not tell any other company that you use it |
+| 2026-12-31 | Paper moves once per event, and workers never loop an animation | The floor must not look busy when nothing is happening |
+| 2026-12-31 | The approval button asks the server to open the page | The dashboard never learns the approval page's token |
+| 2026-12-31 | One background process per data folder, reached over a local socket file | Several Claude windows then share one queue and one log |
+| 2026-12-31 | A lock file older than the last computer restart is ignored | Its process number may belong to another program by then, which would block startup |
+| 2026-12-31 | `resume` works only in a real terminal | Otherwise Claude could undo your stop by running the command itself |
+| 2026-12-31 | PDFs are read with unpdf | Our first choice pulled in a graphics library with a known security flaw |
+| 2026-12-31 | Sizes, times and error reasons of private answers stay out of events until release | Claude writes the instruction, so an answer's length or a deliberate failure could carry a private fact |
+| 2026-12-31 | Private details are looked for in the source file first, then matched in the answer | An answer can reword or respace a name. Knowing the name from the file catches more forms |
+| 2026-12-31 | The Redactor's instructions live in the code, not in a role file | A role file can be edited, and weaker instructions would loosen protection |
+| 2026-12-31 | At `auto`, an item still waits if a check could not run or it is over 4,000 characters | Fails closed. A settings file edit cannot raise that limit |
+| 2026-12-31 | `bypass` lives in memory only, is tied to the folder on disk, and keeps file names hidden | It must end on restart. Names add nothing when testing with invented files |
+| 2026-12-31 | A stricter level found in the settings file is remembered, so loosening again needs a new confirmation | Otherwise a later edit could quietly undo it |
+| 2026-12-31 | Moving from `bypass` to `auto` needs confirmation | It is stricter now but looser once the bypass would have ended |
+| 2026-12-31 | Stop everything drops unreleased text and holds back released text Claude has not collected | The person pressing it expects nothing more to leave |
+| 2026-12-31 | The approval page's link works once, for a minute, and a new page ends the old one | A copied link is useless, and a stolen one shows up as a refused link |
+| 2026-12-31 | An edited answer is tagged `mixed` | It holds both the local model's words and the person's |
