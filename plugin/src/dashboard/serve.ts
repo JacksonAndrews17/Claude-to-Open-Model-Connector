@@ -21,7 +21,8 @@ const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-i
 
 export function floorRoutes(o: {
   core: Pick<Core, 'floorStatus' | 'floorEvents'>;
-  openApproval?: () => void | Promise<void>;
+  /** `show` is what the page shows first. The page checks it and ignores anything it does not know. */
+  openApproval?: (show?: string) => void | Promise<void>;
   /** Another page file, for tests. */
   page?: string;
 }): (req: IncomingMessage, res: ServerResponse) => boolean {
@@ -54,7 +55,7 @@ export function floorRoutes(o: {
       return send(res, 200, JSON.stringify(await o.core.floorEvents(input.data)));
     }
     if (!o.openApproval) return fail(res, 404, 'not_found');
-    await o.openApproval();
+    await o.openApproval(new URLSearchParams(query).get('show') ?? undefined);
     send(res, 204);
   }
 

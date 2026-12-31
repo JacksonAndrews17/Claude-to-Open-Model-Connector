@@ -27,7 +27,9 @@ export interface PageOptions {
   /** Other pages on the same local server, such as the dashboard. Returns true if it answered. It gets no access to this page's token. */
   also?: (req: IncomingMessage, res: ServerResponse) => boolean;
 }
-export interface Page { port: number; /** Opens the page in the browser. The address is never returned. */ open(): void; /** Opens the dashboard, which needs no code because it only shows counts. */ openFloor(): void; /** Opens it unless one is already up. */ nudge(): void; close(): Promise<void> }
+/** What the page shows first: `tab:folders`, `folder:<source>`, `job:<job_id>` or `item:<job_id>/<item_id>`. Only the person's own floor sets it, never Claude. */
+export const SHOW = /^(?:tab:(?:waiting|folders|received)|folder:[a-z0-9][a-z0-9_-]{0,63}|job:job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
+export interface Page { port: number; /** Opens the page in the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Opens the dashboard, which needs no code because it only shows counts. */ openFloor(): void; /** Opens it unless one is already up. */ nudge(): void; close(): Promise<void> }
 
 /** Fixed program paths and no shell, so nothing in the settings or environment picks what runs. */
 export function openInBrowser(url: string): void {
@@ -62,11 +64,11 @@ export async function startPage(o: PageOptions): Promise<Page> {
   let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, opened = 0, port = 0;
   const warned = new Map<string, { at: number; list: string[] }>();
 
-  const open = () => {
+  const open = (show?: string) => {
     code = { value: secret(), until: now() + CODE_MS };
     opened = now();
     // After the #, so the browser never sends it in a request. It works once and not for long.
-    openBrowser(`http://127.0.0.1:${port}/#${code.value}`);
+    openBrowser(`http://127.0.0.1:${port}/#${code.value}${show && SHOW.test(show) ? `&show=${show}` : ''}`);
   };
   const warnings = (path: string) => {
     const w = warned.get(path);
