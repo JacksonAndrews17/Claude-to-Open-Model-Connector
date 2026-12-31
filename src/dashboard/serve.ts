@@ -1,13 +1,15 @@
-/** The dashboard over HTTP on 127.0.0.1. Read-only, except for asking to open the approval page. */
+/** The dashboard over HTTP on 127.0.0.1. It can open the approval page and stop work. It can never release or loosen anything. */
 import { readFile } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { TOOLS } from '../contract/tools.ts';
-import type { Core } from '../core/api.ts';
+import type { LocalCore } from '../core/api.ts';
+import { JobId } from '../contract/common.ts';
 
 /** The 3D page when it was shipped, otherwise the light one. */
 const PAGES = ['halfdoor-floor-3d.html', 'halfdoor-floor.html'].map(f => new URL(`../../dashboard/${f}`, import.meta.url));
 const ROUTES: Record<string, 'GET' | 'POST'> = {
   '/floor': 'GET', '/floor/status': 'GET', '/floor/events': 'GET', '/floor/open-approval': 'POST',
+  '/floor/cancel': 'POST', '/floor/stop': 'POST',
 };
 const HEADERS = {
   'Cache-Control': 'no-store',
@@ -20,7 +22,7 @@ const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-i
   + "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
 export function floorRoutes(o: {
-  core: Pick<Core, 'floorStatus' | 'floorEvents'>;
+  core: Pick<LocalCore, 'floorStatus' | 'floorEvents' | 'cancelForPerson' | 'stopEverything'>;
   openApproval?: () => void | Promise<void>;
   /** Another page file, for tests. */
   page?: string;
@@ -52,6 +54,13 @@ export function floorRoutes(o: {
       const input = TOOLS.floor_events.input.safeParse(raw);
       if (!input.success) return fail(res, 400, 'bad_input');
       return send(res, 200, JSON.stringify(await o.core.floorEvents(input.data)));
+    }
+    if (path === '/floor/stop') { await o.core.stopEverything(); return send(res, 204); }
+    if (path === '/floor/cancel') {
+      const id = JobId.safeParse(new URLSearchParams(query).get('job'));
+      if (!id.success) return fail(res, 400, 'bad_input');
+      try { o.core.cancelForPerson(id.data); } catch { return fail(res, 404, 'unknown_job'); }
+      return send(res, 204);
     }
     if (!o.openApproval) return fail(res, 404, 'not_found');
     await o.openApproval();

@@ -91,6 +91,19 @@ test('every unit failing fails the job', async () => {
   } finally { await s.close() }
 });
 
+test('a job cancelled from the dashboard is logged as the person\'s doing', async () => {
+  const s = await setup({ parallel: 1, model: { delayMs: 150 } });
+  try {
+    const { job_id } = await s.core.startJob(me, job);
+    s.core.cancelForPerson(job_id);
+    assert.equal((await s.core.checkJob(me, { job_id, after: 0, wait_seconds: 5 })).status, 'cancelled');
+    assert.deepEqual((await s.events()).filter(e => e.type === 'job.cancelled').map(e => e.actor), [{ kind: 'person' }]);
+    s.core.cancelForPerson(job_id);
+    assert.equal(types(await s.events()).filter(x => x === 'job.cancelled').length, 1);
+    assert.throws(() => s.core.cancelForPerson('job_99'), code('unknown_job'));
+  } finally { await s.close() }
+});
+
 test('cancel and Stop everything halt work at once, and nothing follows', async () => {
   const s = await setup({ parallel: 1, model: { delayMs: 150 } });
   try {

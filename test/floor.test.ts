@@ -65,13 +65,23 @@ test('the demo is what make-demo writes, and tells the whole story', () => {
   assert.equal(demo.filter(e => e.type === 'receipt.created').length, 3);
 });
 
-test('moves follow the real path of a result', () => {
-  const state = createFloor(), seen = new Set<string>();
-  for (const e of demo) for (const m of reduce(state, e)) seen.add(`${m.kind}:${m.from.replace(/^worker-\d/, 'w')}>${m.to.replace(/^worker-\d/, 'w')}`);
-  assert.deepEqual([...seen].sort(), [
-    'approved:door>desk', 'ask:desk>shelf', 'auto:door>desk', 'done:w>door', 'done:w>hatch', 'edited:door>desk',
-    'failed:w>bin', 'received:hatch>desk', 'rejected:door>bin', 'retry:w>w', 'start:shelf>w',
-  ]);
+test('every file is in one place, and follows its real path', () => {
+  const state = createFloor(), seen = new Set<string>(), was = new Map<string, string | null>();
+  for (const e of demo) {
+    reduce(state, e);
+    for (const f of state.files.values()) {
+      if (was.get(f.key) !== f.at) seen.add(`${was.get(f.key) ?? ''}>${f.at}`);
+      was.set(f.key, f.at);
+      if (f.at === 'worker') assert.ok(state.workers.some(w => w.id === f.workerId && w.unit?.index === f.index), `${e.seq}`);
+    }
+    assert.equal([...state.files.values()].filter(f => f.state === 'waiting').length, state.door.waiting, `${e.seq}`);
+  }
+  assert.deepEqual([...seen].sort(), ['>folder', 'door>bin', 'door>desk', 'folder>worker', 'hatch>desk', 'worker>bin', 'worker>door', 'worker>hatch']);
+  const job = [...state.files.values()].filter(f => f.jobId === 'job_2');
+  assert.equal(job.length, 12);
+  assert.deepEqual(job.filter(f => f.at === 'bin').map(f => f.state).sort(), ['failed', 'rejected']);
+  assert.ok(job.every(f => f.at === 'bin' || f.got));
+  assert.deepEqual(job.find(f => f.state === 'approved')!.steps.map((s: any) => s.state), ['queued', 'reading', 'checking', 'waiting', 'approved']);
 });
 
 const at = (seq: number, type: string, fields: object = {}) => ({ v: 1, seq, ts: '2027-01-10T10:00:00Z', type, ...fields }) as any;
@@ -138,10 +148,10 @@ test('plain words for codes, levels, roles and times', () => {
 
 test('unknown types, old events and a start in the middle do no harm', () => {
   const state = createFloor();
-  assert.deepEqual(reduce(state, at(4, 'worker.sneezed')), []);
+  reduce(state, at(4, 'worker.sneezed'));
   assert.equal(state.seq, 4);
   assert.ok(state.lastEventAt);
-  assert.deepEqual(reduce(state, at(4, 'floor.stopped', { actor: person })), []);
+  reduce(state, at(4, 'floor.stopped', { actor: person }));
   assert.equal(state.stopped, false);
   for (const events of [sample, demo]) {
     for (let from = 1; from < events.length; from += 7) {

@@ -13,7 +13,9 @@ const SERVERS = ['host:halfdoor', 'host:Halfdoor'];
 const LEVEL_ORDER = ['ask_every', 'ask_per_job', 'ask_if_flagged', 'auto', 'bypass'];
 const STATES = { idle: 'Idle', working: 'Working', waiting: 'Waiting for approval', retrying: 'Trying again', failed: 'Could not finish', offline: 'Offline' };
 
-let floor = createFloor(), feed = null, kind = '', every = 0, contact = null, serverTime = 0, trouble = null, filter = 'all', started = 0, scene = null, chosen = null;
+let floor = createFloor(), feed = null, kind = '', every = 0, contact = null, serverTime = 0, trouble = null, filter = 'all', started = 0, scene = null;
+/** What the person clicked, such as 'door', 'worker-2', 'folder:contracts', 'job:job_1' or 'file:job_1/u3'. */
+let chosen = null, link = null, sure = null, editing = null, lesson = null, note = '', waitingBefore = 0, tried = new Set();
 
 /** The floor's own time: the recording's clock, or the server's. Stops when contact is lost. */
 const stale = () => kind === 'live' && contact !== null && Date.now() - contact > every * 2.5 + 5000;
@@ -23,17 +25,15 @@ const handlers = mine => ({
   batch({ events, status, reset }) {
     if (mine !== feed) return;
     if (reset) floor = createFloor();
-    const moves = [];
     let laid = !status;
     if (status) serverTime = Date.parse(status.server_time);
     for (const e of events) {
       // The snapshot is newer than the events up to last_seq, and older than the rest.
       if (!laid && e.seq > status.last_seq) { applyStatus(floor, status); laid = true; }
-      moves.push(...reduce(floor, e));
+      reduce(floor, e);
     }
     if (!laid) applyStatus(floor, status);
-    draw();
-    if (!reset && scene && !$('scene').hidden) moves.slice(-12).forEach(m => scene.move(m));
+    draw(reset);
   },
   contact(ms) { if (mine === feed) { contact = ms; trouble = null; draw(); } },
   problem(p) { if (mine === feed) { trouble = p; draw(); } },
@@ -42,13 +42,13 @@ const handlers = mine => ({
 
 function use(next, make, everyMs = 0) {
   feed?.stop();
-  floor = createFloor(); kind = next; every = everyMs; contact = trouble = null; started = 0; chosen = null; serverTime = Date.now();
+  floor = createFloor(); kind = next; every = everyMs; contact = trouble = null; started = 0; chosen = sure = editing = lesson = null; note = ''; waitingBefore = 0; tried = new Set(); link = null; serverTime = Date.now();
   feed = make({ batch: x => on.batch(x), contact: x => on.contact(x), problem: x => on.problem(x), clock: x => on.clock(x) });
   const on = handlers(feed);
-  $('player').hidden = next === 'live';
-  for (const [id, k] of [['b-live', 'live'], ['b-demo', 'demo'], ['b-file', 'file']]) $(id)?.setAttribute('aria-pressed', k === next);
-  $('door-note').hidden = true;
-  draw();
+  $('player').hidden = next !== 'file';
+  $('b-pause').hidden = next !== 'play';
+  for (const [id, k] of [['b-live', 'live'], ['b-demo', 'play'], ['b-file', 'file']]) $(id)?.setAttribute('aria-pressed', k === next);
+  draw(true);
   return feed;
 }
 function replay(next, events, from = 0) {
@@ -59,57 +59,228 @@ function replay(next, events, from = 0) {
   feed.start();
   tick();
 }
-const demo = () => replay('demo', parseLog($('demo').textContent).events, 21000);
-const live = (reader, ms) => use('live', on => liveSource(reader, on, { everyMs: ms }), ms).start();
+const demo = () => { const at = Date.now(); use('play', on => playSource(on, { startedAt: at })); started = at; feed.start(); };
+const live = (reader, ms, history) => { use('live', on => liveSource(reader, on, { everyMs: ms, history }), ms); link = reader; feed.start(); };
 
-const openDone = () => [...floor.jobs.values()].filter(j => j.mode === 'open').reduce((n, j) => n + j.done, 0);
 const LIVE_JOB = ['queued', 'running', 'waiting_approval'];
-
-/** The whole floor in two or three plain sentences. */
-function summary() {
-  const f = floor, busy = f.workers.filter(w => w.unit), n = f.door.waiting, out = [];
-  if (f.stopped) out.push('Everything is stopped.');
-  else if (f.model.online === false) out.push('The local model is offline, so work is on hold until it is back.');
-  else if (busy.length) {
-    const labels = [...new Set(busy.map(w => f.jobs.get(w.jobId)?.label))].filter(Boolean);
-    out.push(`${plural(busy.length, 'worker is', 'workers are')} busy with ${labels.map(l => `“${l}”`).join(' and ')}.`);
-  } else out.push(f.workers.length ? 'The workers have nothing to do.' : 'No workers have started yet.');
-  out.push(n ? `${plural(n, 'result waits', 'results wait')} for your approval. Claude cannot see ${n === 1 ? 'it' : 'them'} yet.` : 'Nothing is waiting for you.');
-  return out.join(' ');
+const active = () => [...floor.jobs.values()].filter(j => LIVE_JOB.includes(j.status));
+const jobOf = f => floor.jobs.get(f.jobId);
+const filesOf = id => [...floor.files.values()].filter(f => f.jobId === id).sort((a, b) => a.index - b.index);
+const waitingFiles = () => [...floor.files.values()].filter(f => f.state === 'waiting').sort((a, b) => a.order - b.order);
+/** Files on the floor: those of jobs under way, of the last job, and of what is chosen. */
+function shown() {
+  const jobs = [...floor.jobs.values()], ids = new Set([...active(), ...jobs.slice(-1)].map(j => j.id));
+  for (const f of floor.files.values()) if (f.state === 'waiting') ids.add(f.jobId);
+  const pick = /^(?:job|file):(job_\d+)/.exec(chosen ?? '')?.[1];
+  if (pick) ids.add(pick);
+  return [...floor.files.values()].filter(f => ids.has(f.jobId));
 }
-
-const PLACES = {
-  desk: ["Claude's desk", 'Claude plans the work and asks for jobs. It sees only what reaches its tray.'],
-  door: ['Approval door', 'Results from private folders stop here. What passes depends on the approval level you chose for the folder.'],
-  hatch: ['Open hatch', 'Results from open folders go straight to Claude, with no approval.'],
-  shelf: ['Queue shelf', 'Files waiting for a free worker. Dark spines come from private folders.'],
+const workerName = w => `${roleName(w.role)} ${w.num}`;
+const FILE = {
+  queued: ['In its folder, waiting for a worker', 'queued'], reading: ['A worker is reading it', 'working'], retrying: ['A worker is trying again', 'retrying'],
+  checking: ['Read, and now being checked', 'work'], passing: ['Read, and on its way to Claude', 'work'], waiting: ['Waiting for you', 'waiting'],
+  approved: ['You approved it', 'approved'], edited: ['You edited it, then approved it', 'edited'], auto: ['Released without asking you', 'auto'], sent: ['Sent to Claude', 'auto'],
+  rejected: ['You rejected it. Claude did not get it', 'rejected'], expired: ['It expired before you decided. Claude did not get it', 'expired'],
+  failed: ['It could not be read', 'failed'], cancelled: ['Cancelled. Claude did not get it', 'offline'],
 };
-function detail(id) {
-  const w = floor.workers.find(x => x.id === id);
-  if (PLACES[id]) return [PLACES[id][0], `<p>${PLACES[id][1]}</p>`];
-  if (!w) return null;
-  const name = `${roleName(w.role)} ${w.num}`, job = floor.jobs.get(w.jobId), past = floor.log.filter(l => l.text.startsWith(name + ' ')).slice(-4).reverse();
-  return [name, `<p>${STATES[w.state] ?? ''}${w.unit ? `: file ${w.unit.index} of ${w.unit.of}, <span data-since="${Number(w.since)}"></span>` : ''}.</p>${job ? `<p>Job: ${esc(job.label)}. From ${job.mode === 'private' ? 'a private' : 'an open'} folder.</p>` : ''}${past.length ? `<ul>${past.map(l => `<li>${time(l.at)} ${esc(l.text)}</li>`).join('')}</ul>` : ''}`];
+const STEP = { queued: 'Put in line', reading: 'Reading started', retrying: 'First answer was no good, trying again', checking: 'Read, then checked for private details', passing: 'Read' };
+const tile = f => `<button type="button" class="tile ${f.state}" data-go="file:${esc(f.key)}" aria-pressed="${chosen === `file:${f.key}`}" aria-label="File ${f.index}. ${FILE[f.state][0]}"><b>${f.index}</b>${sign(FILE[f.state][1])}</button>`;
+const tiles = (list, most = 60) => list.length ? `<div class="tiles">${list.slice(0, most).map(tile).join('')}${list.length > most ? `<span>and ${count(list.length - most)} more</span>` : ''}</div>` : '';
+const go = (id, text, cls = '') => `<button type="button" class="${cls}" data-go="${esc(id)}">${text}</button>`;
+const act = (what, text, cls = '', of = '') => `<button type="button" class="${cls}" data-do="${what}" data-of="${esc(of)}">${text}</button>`;
+const pageNote = 'Only you can approve, reject or change these settings, and only on the approval page.';
+const canOpen = () => kind === 'live' && link?.openApproval && (!local || local.dataset.approval);
+const openButton = text => canOpen() ? act('page', text, 'main') : '';
+
+/** The whole floor in one or two plain sentences. */
+function summary() {
+  const f = floor, busy = f.workers.filter(w => w.unit), n = f.door.waiting;
+  if (f.stopped) return 'Everything is stopped.';
+  if (f.model.online === false) return 'The local model is offline, so work is on hold until it is back.';
+  const work = busy.length ? `${plural(busy.length, 'worker is', 'workers are')} reading${f.queued ? `, and ${plural(f.queued, 'file waits', 'files wait')} in line` : ''}.` : f.workers.length ? 'The workers have nothing to do.' : 'No workers have started yet.';
+  return `${work} ${n ? '' : 'Nothing waits for you.'}`;
 }
-function choose(id) {
-  chosen = id === chosen ? null : id;
-  draw();
+function jobCard(j) {
+  const mine = filesOf(j.id), bits = [`${j.done + j.failed} of ${j.units} read`, j.waiting && `${j.waiting} waiting for you`, j.failed && `${j.failed} failed`, j.withheld && `${j.withheld} not sent`, j.cancelled && `${j.cancelled} cancelled`].filter(Boolean);
+  const end = { done: 'Finished. ', failed: 'Failed. ', cancelled: 'Cancelled. ' }[j.status] ?? '';
+  return `<article class="job">${go(`job:${j.id}`, esc(j.label), 'title')}<p class="soft">${end}${bits.join(', ')}</p>${tiles(mine, 24)}</article>`;
+}
+const ASKS = () => `<div class="asks">${Object.entries(PLAY_JOBS).map(([k, j]) => { const open = PLAY_FOLDERS.find(f => f.id === j.folder).mode === 'open'; return act('ask', `<b>${esc(j.label)}</b><span>${plural(j.docs.length, 'file')} in ${open ? 'an open' : 'a private'} folder</span>`, 'ask', k); }).join('')}</div>`;
+
+/** What the demo suggests doing next. */
+function coach() {
+  if (kind !== 'play' || !floor.jobs.size) return '';
+  const n = floor.door.waiting, last = [...floor.jobs.values()].at(-1), answer = feed.job(last.id)?.answer;
+  const text = n ? (chosen === 'door' || chosen?.startsWith('file:') ? '' : 'A result is at the red door. Click the door to decide what Claude gets.')
+    : answer ? (tried.has('desk') || chosen === 'door' ? '' : 'Claude has what it needs. Click Claude to see every word it received.')
+      : !chosen && !tried.size ? 'Click a worker or a numbered sheet to see what is happening to it.' : '';
+  return text ? `<p class="coach">${sign('working')}<span>${text}</span></p>` : '';
+}
+function answerCard(j) {
+  const a = kind === 'play' ? feed.job(j.id)?.answer : null;
+  if (!a) return '';
+  const named = j.mode === 'private' ? feed.job(j.id).got.filter(g => g.alias !== g.name && a.includes(g.alias)) : [];
+  return `<div class="answer"><h3>Claude's answer</h3><p>${esc(a)}</p>${named.length ? `<p class="soft">Claude does not know the real names. You do: ${named.map(g => `${esc(g.alias)} is ${esc(g.name)}`).join(', ')}.</p>` : ''}</div>`;
 }
 
+function home() {
+  const f = floor, n = f.door.waiting, jobs = [...f.jobs.values()], now = active(), list = now.length ? now : jobs.slice(-1);
+  if (kind === 'play' && !jobs.length) return ['You are in charge here', `<p>Pretend you asked Claude for help with some files. Local workers read them, and you decide what Claude gets. Everything here is invented, and nothing leaves this page.</p><h3>What should Claude do?</h3>${ASKS()}`];
+  const says = f.desk.says;
+  return [n ? `${plural(n, 'result waits', 'results wait')} for you` : f.stopped ? 'Everything is stopped' : now.length ? 'Working' : jobs.length ? 'All done' : 'Nothing is running',
+    `${n ? `<p>Claude cannot see ${n === 1 ? 'it' : 'them'} until you decide.</p>${go('door', kind === 'play' ? 'Review now' : 'Go to the approval door', 'main hot')}` : ''}<p>${summary()}</p>
+    ${f.stopped && kind === 'play' ? act('resume', 'Let work start again', 'main') : ''}${!now.length && jobs.length ? answerCard(jobs.at(-1)) : ''}
+    ${list.map(jobCard).join('')}${says && !(kind === 'play' && !now.length) ? `<p class="soft">Claude says: “${esc(says.text)}”</p>` : ''}
+    ${!jobs.length ? `<p>When you ask Claude to use Halfdoor, the job appears here. ${f.sources.size ? 'Click a folder to see its settings.' : ''}</p>` : ''}
+    ${kind === 'play' && !now.length && !f.stopped ? `<h3>Try another request</h3>${ASKS()}` : ''}`];
+}
+
+const marked = (parts, hide, out) => parts.map(p => {
+  if (p.kind !== 'hidden') return esc(p.text);
+  const hid = playHides(p, hide);
+  return out ? (hid ? `<mark class="hid">[${esc(p.label)}]</mark>` : esc(p.text)) : `<mark class="own">${esc(p.text)}</mark>`;
+}).join('');
+/** One result to decide on. Demo only: the real page for this is the approval page. */
+function review(f) {
+  const u = feed.file(f.key), hide = feed.privacy(jobOf(f).source).hide, j = jobOf(f);
+  if (editing === f.key) return `<div class="paper out"><h3><label for="edit">Change what Claude will receive</label></h3><textarea id="edit" rows="5">${esc(u.sends)}</textarea></div><div class="row">${act('save', 'Send my version', 'main', f.key)}${act('unedit', 'Go back')}</div>`;
+  const late = jobOf(f).level === 'ask_per_job' && j.running + j.queued > 0;
+  return `<div class="paper out"><h3>Claude will receive exactly this</h3><p>${esc(u.sends).replace(/\[(?:name|address|email|phone|account) \d+\]/g, m => `<mark class="hid">${m}</mark>`)}</p></div>
+    <div class="paper"><h3>Your file: ${esc(u.doc.name)}</h3><p>${marked(playParts(u.doc.text), hide)}</p></div>
+    ${u.flags.length ? `<ul class="flags">${u.flags.map(x => `<li>${sign('problem')}${esc(x)}</li>`).join('')}</ul>` : `<p class="soft">No check flagged this. That does not prove it is safe to send.</p>`}
+    ${late ? '<p>This folder asks once per job. You can decide when every file has been read.</p>' : `<div class="row decide">${act('approve', `${sign('approved')}Approve`, 'yes', f.key)}${act('edit', 'Edit', '', f.key)}${act('reject', `${sign('rejected')}Reject`, 'no', f.key)}</div>`}`;
+}
+/** After a decision, says plainly if the checks had missed something. */
+function learn(f, how, text) {
+  const missed = playParts(feed.file(f.key).doc.answer).filter(p => p.kind === 'missed').map(p => p.text), out = missed.filter(m => (text ?? '').includes(m));
+  const did = { approved: 'Approved. Claude gets it now.', edited: 'Your version is on its way to Claude.', rejected: 'Rejected. Claude is told only that a result was held back.' }[how];
+  if (!missed.length) return [did, ''];
+  return out.length ? [`${did} The checks had missed a private detail, and it went with it: “${out[0]}”. On real files, reading it yourself is what catches this.`, 'bad'] : [`${did} Good catch: the checks had missed “${missed[0]}”.`, 'good'];
+}
+const lessonCard = () => lesson ? `<p class="lesson ${lesson[1]}" role="status">${esc(lesson[0])}</p>` : '';
+
+function doorView() {
+  const list = waitingFiles(), n = floor.door.waiting, d = floor.door, did = [['approved', 'approved by you'], ['edited', 'edited by you'], ['auto', 'released without asking'], ['rejected', 'rejected'], ['expired', 'expired, not sent']].filter(([k]) => d[k]);
+  const tally = did.length ? `<ul class="tally">${did.map(([k, t]) => `<li>${sign(k)}${count(d[k])} ${t}</li>`).join('')}</ul>` : '';
+  if (!n) return ['Nothing waits for you', `${lessonCard()}<p>Results from private folders stop at this door, so you can read them before Claude does.</p>${tally}${kind === 'play' && floor.charsToClaude ? go('desk', 'See what Claude received', 'main') : ''}`];
+  if (kind === 'play') return [n === 1 ? 'Review this result' : `Review ${count(n)} results`, `${lessonCard()}${n > 1 ? tiles(list) : ''}<h3 class="sub">File ${list[0].index} of ${list[0].of}</h3>${review(list[0])}`];
+  return [`${plural(n, 'result waits', 'results wait')} for you`, `<p>Claude cannot see ${n === 1 ? 'it' : 'them'} until you decide. ${pageNote}</p>${openButton('Open the approval page')}${kind === 'file' ? '<p class="soft">This is a saved log, so there is nothing to approve now.</p>' : canOpen() ? '' : '<p>Ask Claude: “Open the Halfdoor approval page.”</p>'}${tiles(list)}${tally}`];
+}
+function fileView(key) {
+  const f = floor.files.get(key);
+  if (!f) return null;
+  const j = jobOf(f), u = kind === 'play' ? feed.file(key) : null, all = filesOf(f.jobId), i = all.indexOf(f), shut = j.mode === 'private';
+  const names = u && shut ? `<dl class="names"><div><dt>You see</dt><dd>${esc(u.doc.name)}</dd></div><div><dt>Claude sees</dt><dd>${esc(u.alias)}</dd></div></dl>` : u ? `<p>${esc(u.doc.name)}</p>` : '';
+  const who = s => { const w = floor.workers.find(x => x.id === s.who); return s.state === 'reading' && w?.role ? `${workerName(w)} started reading` : STEP[s.state] ?? FILE[s.state][0]; };
+  const steps = f.steps.map(s => `<li class="${s.state}">${sign(FILE[s.state][1])}<span>${esc(who(s))}</span><time>${time(s.at)}</time></li>`).join('') + (f.got && f.at === 'desk' ? `<li>${sign('claude')}<span>Claude collected it</span><time>${time(f.got)}</time></li>` : '');
+  const sent = u?.sent !== undefined && f.at === 'desk' ? `<div class="paper out"><h3>Claude received</h3><p>${esc(u.sent)}</p></div>` : '';
+  return [`File ${f.index} of ${f.of}`, `${lessonCard()}${names}<p class="state ${f.state}">${sign(FILE[f.state][1])}${FILE[f.state][0]}${f.state === 'failed' ? `. ${f.code === 'withheld' ? (kind === 'play' ? 'It is a photo with no text. Claude is told only that it failed.' : 'The reason is on the approval page.') : `The reason: ${esc(plainError(f.code))}.`}` : ''}${f.at === 'worker' && f.startedAt ? `, for <span data-since="${Number(f.startedAt)}"></span>` : ''}</p>
+    ${f.state === 'waiting' ? (u ? review(f) : `<p>${pageNote}</p>${openButton('Open the approval page')}`) : ''}${sent}
+    <h3>Its way so far</h3><ol class="steps2">${steps}</ol>
+    <div class="row">${all[i - 1] ? go(`file:${all[i - 1].key}`, 'Previous file') : ''}${all[i + 1] ? go(`file:${all[i + 1].key}`, 'Next file') : ''}${go(`job:${f.jobId}`, 'Whole job')}</div>`];
+}
+function jobView(id) {
+  const j = floor.jobs.get(id);
+  if (!j) return null;
+  const mine = filesOf(id), on = LIVE_JOB.includes(j.status), can = on && (kind === 'play' || link?.cancel), groups = [['waiting', 'Waiting for you'], ['worker', 'Being read'], ['folder', 'In line'], ['desk', 'With Claude'], ['bin', 'Not sent to Claude']];
+  const of = k => mine.filter(f => k === 'waiting' ? f.state === 'waiting' : k === 'desk' ? ['desk', 'hatch'].includes(f.at) || f.state === 'checking' : k === 'bin' ? f.at === 'bin' || f.state === 'cancelled' : f.at === k);
+  return [esc(j.label), `<p>${{ done: 'Finished.', failed: 'It failed.', cancelled: 'It was cancelled.', waiting_approval: 'Every file has been read. It waits for you.' }[j.status] ?? `${j.done + j.failed} of ${j.units} files read.`} From the ${j.mode === 'private' ? 'private' : 'open'} folder ${go(`folder:${j.source}`, esc(j.source), 'text')}.</p>
+    ${kind === 'play' ? `<p class="soft">Claude asked: “${esc(feed.job(id).kind.ask)}”</p>` : ''}${answerCard(j)}
+    ${groups.map(([k, t]) => { const l = of(k); return l.length ? `<h3>${t}: ${l.length}</h3>${tiles(l)}` : ''; }).join('')}${mine.length < j.units ? `<p class="soft">${plural(j.units - mine.length, 'file is', 'files are')} from before this page's history, so only the counts are known.</p>` : ''}
+    ${!can ? (on && kind === 'live' ? '<p class="soft">To stop only this job, ask Claude to cancel it.</p>' : '') : sure === id ? `<div class="sure"><p>Cancel this job? Files that are not finished will not be read, and results that wait are dropped.</p><div class="row">${act('cancel', 'Yes, cancel it', 'stop', id)}${act('unsure', 'Keep going')}</div></div>` : act('ask-cancel', 'Cancel this job', '', id)}`];
+}
+function workerView(id) {
+  const w = floor.workers.find(x => x.id === id);
+  if (!w) return null;
+  const f = w.unit && floor.files.get(`${w.jobId}/${w.unit.id}`), j = floor.jobs.get(w.jobId), past = [...floor.files.values()].filter(x => x.workerId === id && x !== f && x.at !== 'folder').sort((a, b) => b.order - a.order);
+  return [w.role ? workerName(w) : `Worker ${w.num}`, `<p class="state ${w.state}">${sign(w.state)}${{ idle: 'Free. Nothing to read right now', offline: 'The local model is not running', waiting: 'Free. Its last result waits for you' }[w.state] ?? STATES[w.state]}${w.unit ? `: file ${w.unit.index} of ${w.unit.of}, for <span data-since="${Number(w.since)}"></span>` : ''}</p>
+    ${j ? `<p>Job: ${go(`job:${j.id}`, esc(j.label), 'text')}</p>` : ''}${f ? go(`file:${f.key}`, 'Follow this file', 'main') : ''}
+    ${past.length ? `<h3>Files it has read</h3>${tiles(past, 24)}` : ''}<p class="soft">A worker is one place in the line. All of them share one local model, ${esc(floor.model.name ?? 'not known yet')}.</p>`];
+}
+const HIDE = { people: 'Names of people', organisations: 'Names of companies and organisations', contact: 'Addresses, emails, phone numbers and links', numbers: 'Account, ID and reference numbers, and dates of birth', health: 'Health details', dates: 'Dates', amounts: 'Amounts of money' };
+const LEVEL_TEXT = {
+  ask_every: ['Ask about every item', 'Every result waits for you.'], ask_per_job: ['Ask once per job', 'You review a whole job in one go.'],
+  ask_if_flagged: ['Ask only if something is flagged', 'Results with no flag go to Claude unread. The checks miss things.'], auto: ['Release without asking', 'Nothing waits for you. The checks miss things.'], bypass: ['Bypass', 'Nothing is hidden, checked or held.'],
+};
+function folderView(id) {
+  const s = floor.sources.get(id);
+  if (!s) return null;
+  const jobs = [...floor.jobs.values()].filter(j => j.source === id).reverse(), mine = jobs.length ? `<h3>Jobs from this folder</h3>${jobs.slice(0, 5).map(jobCard).join('')}` : '';
+  const askFor = kind === 'play' && !active().some(j => j.source === id) && !floor.stopped ? (([k, j]) => act('ask', `Run “${esc(j.label)}”`, 'main', k))(Object.entries(PLAY_JOBS).find(([, j]) => j.folder === id)) : '';
+  if (s.mode === 'open') return [esc(id), `<p class="state">${sign('auto')}Open folder</p><p>Claude sees the real file names and gets every result directly. Use open folders only for files anyone may read.</p>${askFor}${mine}`];
+  const p = kind === 'play' ? feed.privacy(id) : s.privacy, at = s.level && LEVEL_TEXT[s.level];
+  const levels = kind === 'play' ? `<fieldset><legend>When should it ask you?</legend>${['ask_every', 'ask_per_job', 'ask_if_flagged', 'auto'].map(l => `<label class="opt"><input type="radio" name="level" value="${l}" data-of="${esc(id)}"${l === s.level ? ' checked' : ''}><span><b>${LEVEL_TEXT[l][0]}</b> ${LEVEL_TEXT[l][1]}</span></label>`).join('')}</fieldset>` : `<h3>When it asks you</h3><p>${at ? `<b>${at[0]}.</b> ${at[1]}` : 'Not known yet.'}</p>`;
+  const list = !p ? '' : kind === 'play' ? `<fieldset><legend>What should it hide from Claude?</legend>${[['file_names', 'File names', p.file_names === 'hidden'], ...['people', 'contact', 'numbers', 'health'].map(k => [k, HIDE[k], p.hide.includes(k)])].map(([k, t, on]) => `<label class="opt"><input type="checkbox" name="hide" value="${k}" data-of="${esc(id)}"${on ? ' checked' : ''}><span>${t}</span></label>`).join('')}<p class="soft">Hiding misses things, and most often health details.</p></fieldset>`
+    : `<h3>What it hides from Claude</h3><ul class="hides">${[['This folder’s name', p.folder_name !== 'shown'], ['File names', p.file_names !== 'shown'], ...Object.entries(HIDE).map(([k, t]) => [t, p.hide.includes(k)])].map(([t, on]) => `<li>${sign(on ? 'door' : 'idle')}<span>${t}: <b>${on ? 'hidden' : 'shown'}</b></span></li>`).join('')}</ul><p class="soft">Hiding misses things. Your own words to hide are listed on the approval page.</p>`;
+  return [esc(id), `<p class="state">${sign('door')}Private folder</p>${kind === 'play' ? '<p>Try a setting, then run a job to see what changes. In the real app you change these on the approval page.</p>' : `<p>${pageNote}</p>`}${levels}${list}${kind === 'play' ? '' : openButton('Change on the approval page')}${askFor}${mine}`];
+}
+function deskView() {
+  const f = floor, got = [...f.files.values()].filter(x => x.got).sort((a, b) => b.got - a.got), { asked, says } = f.desk;
+  const each = kind === 'play' ? got.slice(0, 40).map(x => { const u = feed.file(x.key); return `<li>${go(`file:${x.key}`, esc(u.alias), 'text')}<p>${esc(u.sent)}</p></li>`; }).join('') : '';
+  const last = [...f.jobs.values()].at(-1);
+  return ['What Claude received', `<p><b class="num">${count(f.charsToClaude)}</b> characters${got.length ? ` from ${plural(got.length, 'result')}` : ''}. ${f.charsToClaude ? 'It did not get the files themselves.' : 'Nothing has reached Claude yet.'}</p>
+    ${last ? answerCard(last) : ''}${each ? `<h3>Every word, newest first</h3><ul class="got">${each}</ul>` : tiles(got)}${kind === 'live' && got.length ? `<p class="soft">The exact text is on the approval page, under “What Claude received”.</p>${openButton('Open the approval page')}` : ''}
+    ${asked ? `<p class="soft">Last request: ${esc(asked.text)} ${time(asked.at)}</p>` : ''}${says && kind !== 'play' ? `<p class="soft">Claude says: “${esc(says.text)}”</p>` : ''}<p class="soft">This shows only what passed through Halfdoor. Anything typed into the chat reaches Claude too.</p>`];
+}
+function binView() {
+  const list = [...floor.files.values()].filter(f => f.at === 'bin').sort((a, b) => b.order - a.order);
+  return ['Not sent to Claude', `<p>${list.length ? 'These results stayed on this computer. Click one to see why.' : 'Results you reject, and files that fail, end up here. It is empty.'}</p>${tiles(list)}`];
+}
+function hatchView() {
+  return ['Open hatch', `<p>Results from open folders pass straight through here to Claude, with no approval.</p>${tiles([...floor.files.values()].filter(f => f.state === 'sent' || f.state === 'passing'))}`];
+}
+function viewOf(id) {
+  if (!id) return home();
+  const [k, ...rest] = id.split(':'), of = rest.join(':');
+  return ({ door: doorView, desk: deskView, bin: binView, hatch: hatchView, file: () => fileView(of), job: () => jobView(of), folder: () => folderView(of) }[k] ?? (() => workerView(id)))();
+}
+
+/** Shows something in the panel and marks it in the scene. Nothing chosen shows everything. */
+function choose(id, { focus = false } = {}) {
+  id ||= null;
+  if (id !== chosen) { lesson = null; sure = editing = null; note = ''; }
+  chosen = id;
+  if (id) tried.add(id.split(':')[0]);
+  draw();
+  $('panel').scrollTop = 0;
+  say('news', $('panel').querySelector('h2')?.textContent ?? '');
+  if (focus) $('panel').focus({ preventScroll: true });
+  const box = $('panel').getBoundingClientRect();
+  if (id && box.top > innerHeight - 140) scrollBy({ top: box.top - innerHeight * .5, behavior: still.matches ? 'auto' : 'smooth' });
+}
+/** True while a button in the panel is held down. A redraw then would lose the click. */
+let held = false;
+function drawPanel() {
+  if (held) return;
+  let got = viewOf(chosen);
+  if (!got) { chosen = null; got = home(); }
+  const e = $('panel'), html = `<div class="ptop"><h2>${got[0]}</h2>${chosen ? go('', 'Close', 'close') : ''}</div>${coach()}${got[1]}${note ? `<p class="lesson" role="status">${esc(note)}</p>` : ''}`;
+  if (e.lastHtml === html) return;
+  // A redraw keeps the keyboard where it was, and never touches text being typed.
+  const at = document.activeElement, inside = e.contains(at) && at !== e, key = inside && ['data-go', 'data-do', 'data-of', 'value', 'id'].map(a => at.getAttribute(a)).join('|');
+  const typed = inside && at.id === 'edit' ? [at.value, at.selectionStart] : null;
+  e.innerHTML = e.lastHtml = html;
+  if (!inside) return;
+  const same = [...e.querySelectorAll('button,input,textarea')].find(x => ['data-go', 'data-do', 'data-of', 'value', 'id'].map(a => x.getAttribute(a)).join('|') === key);
+  if (typed && same) { same.value = typed[0]; same.selectionStart = same.selectionEnd = typed[1]; }
+  (same ?? e).focus({ preventScroll: true });
+}
+
+const PLACES = ['desk', 'door', 'hatch', 'bin'];
 function drawLabels() {
-  const f = floor, n = f.door.waiting, open = openDone();
+  const f = floor, n = f.door.waiting, bin = [...f.files.values()].filter(x => x.at === 'bin').length;
   const list = [
-    ['desk', 'Claude', f.charsToClaude ? `received ${count(f.charsToClaude)} characters` : 'nothing received yet'],
-    ['door', 'Approval door', n ? `${count(n)} waiting for you` : 'nothing waiting', n ? 'call' : ''],
-    ['hatch', 'Open hatch', open ? `${count(open)} finished` : 'empty'],
-    ['shelf', 'Queue', f.queued ? plural(f.queued, 'file') : 'empty'],
-    ...f.workers.map(w => [w.id, `${roleName(w.role)} ${w.num}`, w.unit ? `File ${w.unit.index} of ${w.unit.of}` : { waiting: 'Waits for you', failed: w.last ? `File ${w.last.index} failed` : 'Failed' }[w.state] ?? STATES[w.state] ?? '', w.state, w.state]),
+    ...[...f.sources.values()].slice(0, 6).map(s => { const q = [...f.files.values()].filter(x => x.at === 'folder' && jobOf(x)?.source === s.id).length; return [`folder:${s.id}`, s.id, s.level === 'bypass' ? 'Checks are off' : q ? `${plural(q, 'file')} in line` : s.mode === 'private' ? 'Private' : 'Open', `${s.mode}${s.level === 'bypass' ? ' call' : ''}`, s.mode === 'private' ? 'door' : 'auto']; }),
+    ...f.workers.map(w => [w.id, w.role ? workerName(w) : `Worker ${w.num}`, w.unit ? `File ${w.unit.index}` : { failed: w.last ? `File ${w.last.index} failed` : 'Failed', waiting: 'Free', idle: 'Free' }[w.state] ?? STATES[w.state] ?? '', w.state, w.unit || w.state === 'failed' || w.state === 'offline' ? w.state : '']),
+    ['door', n ? `${count(n)} for you` : 'Approval door', n ? 'Review' : 'Nothing waits', n ? 'call' : '', n ? 'waiting' : ''],
+    ['bin', 'Not sent', bin ? count(bin) : 'Empty'], ['hatch', 'Open hatch', 'No approval'],
+    ['desk', 'Claude', f.charsToClaude ? `got ${count(f.charsToClaude)} characters` : 'has nothing yet'],
   ];
   const box = $('labels'), key = list.map(l => l[0]).join();
   if (box.dataset.key !== key) {
     box.dataset.key = key;
     box.innerHTML = list.map(() => '<button type="button"><b></b><span></span></button>').join('');
-    list.forEach(([id], i) => { box.children[i].dataset.id = id; });
+    list.forEach(([id], i) => { box.children[i].dataset.go = id; });
   }
   list.forEach(([id, title, text, cls = '', icon], i) => {
     const b = box.children[i], html = `${icon ? sign(icon) : ''}${esc(text)}`;
@@ -119,79 +290,80 @@ function drawLabels() {
   });
   placeLabels();
 }
+let tipFor = null;
 function placeLabels() {
   if (!scene || $('scene').hidden) return;
-  const W = $('stage').clientWidth;
+  const W = $('stage').clientWidth, H = $('stage').clientHeight;
   for (const b of $('labels').children) {
-    const p = scene.where(b.dataset.id), w = b.offsetWidth, h = b.offsetHeight, up = b.dataset.id in PLACES && !(b.dataset.id === 'shelf' && W < $('stage').clientHeight * 1.05);
-    b.style.transform = `translate(${Math.round(Math.max(6, Math.min(W - w - 6, p.x - w / 2)))}px,${Math.round(Math.max(4, p.y - (up ? h : 0)))}px)`;
+    const id = b.dataset.go, p = scene.where(id), w = b.offsetWidth, h = b.offsetHeight, up = PLACES.includes(id);
+    if (!p) { b.style.visibility = 'hidden'; continue; }
+    const off = p.x < -20 || p.x > W + 20 || p.y < -10 || p.y > H + 30;
+    b.style.visibility = off ? 'hidden' : '';
+    b.style.transform = `translate(${Math.round(Math.max(4, Math.min(W - w - 4, p.x - w / 2)))}px,${Math.round(Math.max(4, Math.min(H - h - 4, p.y - (up ? h : 0))))}px)`;
   }
-  $('b-face').hidden = !scene.turned;
+  const t = $('tip'), p = tipFor && scene.where(tipFor);
+  t.hidden = !p;
+  if (p) t.style.transform = `translate(${Math.round(Math.max(4, Math.min(W - t.offsetWidth - 4, p.x - t.offsetWidth / 2)))}px,${Math.round(Math.max(4, p.y - t.offsetHeight - 8))}px)`;
+  $('b-face').hidden = !scene.turned && !chosen;
+}
+function hover(id) {
+  scene.hover(id);
+  const f = id?.startsWith('file:') && floor.files.get(id.slice(5));
+  tipFor = f ? id : null;
+  if (f) say('tip', `File ${f.index}. ${FILE[f.state][0]}`);
+  placeLabels();
 }
 
-function draw() {
-  const f = floor, d = f.door;
-  put('f-model', f.model.name ? `<span class="lamp ${f.model.online ? 'on' : 'off'}"></span>${esc(f.model.name)}, ${f.model.online ? 'online' : 'offline'}` : 'No news yet');
-  say('f-run', count(f.running)); say('f-queue', count(f.queued)); say('f-chars', count(f.charsToClaude));
-  say('now', summary());
-  const { asked, received, says } = f.desk;
-  say('d-asked', asked ? `${asked.text} ${time(asked.at)}` : 'Nothing yet');
-  say('d-got', received ? `${plural(received.chars, 'character')} from ${plural(received.items, 'result')}, ${time(received.at)}` : 'Nothing yet');
-  say('d-says', says ? `“${says.text}”` : 'Nothing yet');
+/** The simple view: the same floor as four columns. */
+function drawBoard(list) {
+  const f = floor, col = (title, body) => `<section><h2>${title}</h2>${body}</section>`, at = p => list.filter(x => x.at === p);
+  put('board', col('Folders', [...f.sources.values()].map(s => `<div class="slot">${go(`folder:${s.id}`, `${sign(s.mode === 'private' ? 'door' : 'auto')}${esc(s.id)}`)}${tiles(at('folder').filter(x => jobOf(x)?.source === s.id), 12)}</div>`).join(''))
+    + col('Workers', f.workers.map(w => `<div class="slot who">${workerArt(w.role, w.state).replace(/peg\d+/g, 'p' + esc(w.id))}<div>${go(w.id, `${esc(w.role ? workerName(w) : `Worker ${w.num}`)}`)}${tiles(at('worker').filter(x => x.workerId === w.id))}</div></div>`).join(''))
+    + col('Door', `<div class="slot">${go('door', `${sign('waiting')}${f.door.waiting ? `${count(f.door.waiting)} for you` : 'Nothing waits'}`, f.door.waiting ? 'hot main' : '')}${tiles(at('door'), 12)}</div><div class="slot">${go('hatch', `${sign('auto')}Open hatch`)}${tiles(at('hatch'), 12)}</div><div class="slot">${go('bin', `${sign('rejected')}Not sent`)}${tiles(at('bin'), 12)}</div>`)
+    + col('Claude', `<div class="slot">${go('desk', `${sign('claude')}Got ${count(f.charsToClaude)} characters`)}${tiles(at('desk'), 24)}</div>`));
+}
 
-  $('door').classList.toggle('busy', d.waiting > 0);
-  say('door-n', d.waiting ? `${count(d.waiting)} waiting for you` : 'Nothing waiting');
-  put('tally', [['approved', 'approved by you'], ['edited', 'edited by you'], ['auto', 'passed automatically'], ['rejected', 'rejected'], ['expired', 'expired, not sent']]
-    .filter(([k]) => d[k]).map(([k, t]) => `<li>${sign(k)}${count(d[k])} ${t}</li>`).join(''));
-
-  if (scene && !$('scene').hidden) scene.show(f, { received: received?.items ?? 0, open: openDone() });
-  else put('benches', f.workers.map(w => {
-    const job = f.jobs.get(w.jobId), last = w.last;
-    const what = w.unit ? `File ${w.unit.index} of ${w.unit.of}` : last ? `Last: file ${last.index} ${last.outcome === 'failed' ? 'failed' : 'done'}` : 'No file yet';
-    return `<div class="bench">${workerArt(w.role, w.state).replace(/peg\d+/g, 'p' + esc(w.id))}<div class="tag ${esc(w.state)}"><span class="num">${esc(roleName(w.role))} ${w.num}</span><span class="st">${sign(w.state)}${STATES[w.state] ?? esc(w.state)}</span><span>${what}</span><small>${w.unit ? `<span data-since="${Number(w.since)}"></span>${job?.mode === 'private' ? ', private folder' : ''}` : '&nbsp;'}</small></div></div>`;
-  }).join(''));
+function draw(jump = false) {
+  const f = floor, n = f.door.waiting, list = shown();
+  const fresh = kind === 'play' && !f.jobs.size;
+  $('app').classList.toggle('fresh', fresh);
+  $('b-pause').hidden = kind !== 'play' || fresh;
+  if (n > waitingBefore && kind !== 'file') say('news', `${plural(n, 'result waits', 'results wait')} for you.`);
+  waitingBefore = n;
+  drawPanel();
+  if (scene && !$('scene').hidden) {
+    scene.show(f, list, jump === true);
+    const [k, of] = chosen?.split(/:(.*)/) ?? [];
+    scene.choose(k === 'job' ? null : chosen, k === 'file' ? [of] : k === 'job' ? filesOf(of).map(x => x.key) : k === 'door' ? waitingFiles().slice(0, kind === 'play' ? 1 : 99).map(x => x.key) : []);
+  } else drawBoard(list);
   drawLabels();
-
-  const about = chosen && detail(chosen);
-  $('pick').hidden = !about;
-  if (about) put('pick', `<div class="top"><h3>${esc(about[0])}</h3><button type="button" data-close>Close</button></div>${about[1]}`);
-
-  const jobs = [...f.jobs.values()], busy = jobs.filter(j => LIVE_JOB.includes(j.status));
-  put('jobs', (busy.length ? busy : jobs.slice(-1)).map(j => {
-    const parts = [`${j.done} of ${j.units} done`, j.failed && `${j.failed} failed`, j.waiting && `${j.waiting} waiting for you`, j.withheld && `${j.withheld} not sent`, j.cancelled && `${j.cancelled} cancelled`].filter(Boolean);
-    const bar = [['done', j.done - j.waiting], ['waiting', j.waiting], ['failed', j.failed], ['running', j.running]];
-    return `<div class="job"><p><strong>${esc(j.label)}</strong>, ${j.mode === 'private' ? 'private' : 'open'} folder</p><div class="bar" aria-hidden="true">${bar.map(([k, n]) => n > 0 ? `<i class="${k}" style="width:${n / Math.max(1, j.units) * 100}%"></i>` : '').join('')}</div><p>${LIVE_JOB.includes(j.status) ? '' : { done: 'Finished. ', failed: 'Failed. ', cancelled: 'Cancelled. ' }[j.status] ?? ''}${parts.join(', ')}</p></div>`;
-  }).join('') || '<p>No jobs yet.</p>');
-
-  put('folders', [...f.sources.values()].map(s => {
-    const at = LEVEL_ORDER.indexOf(s.level);
-    return `<li class="${s.level === 'bypass' ? 'bypass' : ''}"><h3>${esc(s.id)}</h3><p>${s.mode === 'open' ? 'Open. Claude gets results directly.' : `Private. ${s.level ? esc(levelName(s.level)) : 'Approval level not known yet'}.`}</p>${s.mode === 'private' && at >= 0 ? `<div class="pips" role="img" aria-label="Level ${at + 1} of 5, where 1 is the strictest">${LEVEL_ORDER.map((_, i) => `<i class="${i <= at ? 'on' : ''}"></i>`).join('')}</div><p>Level ${at + 1} of 5${at ? '' : ', the strictest'}</p>` : ''}</li>`;
-  }).join('') || '<li>No folders in use yet.</li>');
-
-  const rows = f.log.filter(l => filter === 'all' || l.kind === filter || (filter === 'claude' && l.kind === 'door')).slice(-200).reverse();
-  put('list', rows.map(l => `<li><time>${time(l.at)}</time>${sign(l.kind)}<span>${esc(l.text)}</span></li>`).join('') || '<li>Nothing here yet.</li>');
+  const canStop = kind === 'play' || (kind === 'live' && link?.stopAll);
+  $('b-stop').hidden = !canStop || f.stopped || !active().length;
+  if ($('list')) {
+    const rows = f.log.filter(l => filter === 'all' || l.kind === filter || (filter === 'claude' && l.kind === 'door')).slice(-200).reverse();
+    put('list', rows.map(l => `<li><time>${time(l.at)}</time>${sign(l.kind)}<span>${esc(l.text)}</span></li>`).join('') || '<li>Nothing here yet.</li>');
+  }
   tick();
 }
 
 /** Everything that depends on the clock. */
 function tick() {
   const t = now(), old = stale(), alerts = [];
-  for (const e of document.querySelectorAll('[data-since]')) e.textContent = `${duration(Math.max(0, t - e.dataset.since))} on this file`;
+  for (const e of document.querySelectorAll('[data-since]')) { const s = duration(Math.max(0, t - e.dataset.since)); if (e.textContent !== s) e.textContent = s; }
   for (const s of floor.sources.values()) if (s.level === 'bypass') {
     const left = s.bypassEndsAt === null ? '' : s.bypassEndsAt > t ? ` ${duration(s.bypassEndsAt - t)} left.` : ' The time is up, waiting for the server to confirm.';
     alerts.push(`<div class="band alert"><p>Checks are off for the folder ${esc(s.id)}. Its results go to Claude without your review.${left}</p></div>`);
   }
-  if (floor.stopped) alerts.push('<div class="band alert plain"><p>Everything is stopped. No job will run until you start the floor again.</p></div>');
+  if (sure === 'all') alerts.push(`<div class="band alert plain"><p>Stop everything? Every job is cancelled, and nothing that waits is sent.</p><div class="row">${act('stop', 'Yes, stop everything')}${act('unsure', 'Keep going')}</div></div>`);
+  if (floor.stopped) alerts.push(`<div class="band alert plain"><p>Everything is stopped. ${kind === 'live' ? 'To start again, use the approval page.' : 'No job runs until you let work start again.'}</p>${kind === 'play' ? act('resume', 'Start again') : openButton('Open the approval page')}</div>`);
   if (trouble || old) alerts.push(`<div class="band alert plain"><p>${esc(trouble?.message ?? 'No news from Halfdoor.')} ${contact ? `This is the floor as it was ${duration(Date.now() - contact)} ago.` : ''}${trouble?.retrying ? ' Trying again.' : ''}</p></div>`);
   put('alerts', alerts.join(''));
   $('plan').classList.toggle('stale', old || (!!trouble && kind === 'live'));
 
-  if (kind === 'live') {
-    const quiet = floor.lastEventAt === null ? 'No events yet.' : `Last event ${duration(t - floor.lastEventAt)} ago.`;
-    say('what', contact === null ? (trouble ? 'Not connected to Halfdoor.' : 'Connecting to Halfdoor on this computer.') : trouble || old ? 'Not connected right now.' : `Live from this computer. Updated ${duration(Date.now() - contact)} ago. ${quiet}`);
-    return;
-  }
-  say('what', kind === 'demo' ? 'This is a demo. The files, folders and model are invented.' : 'Playing a saved log from your computer.');
+  const m = floor.model, model = m.name ? ` Local model: ${m.name}, ${m.online ? 'online' : 'offline'}.` : '';
+  if (kind === 'live') return say('what', contact === null ? (trouble ? 'Not connected to Halfdoor.' : 'Connecting to Halfdoor on this computer.') : trouble || old ? 'Not connected right now.' : `Live from this computer, updated ${duration(Date.now() - contact)} ago.${model}`);
+  if (kind === 'play') { say('what', 'Demo. The files, the model and Claude are all pretend.'); return say('b-pause', feed?.playing === false ? 'Continue' : 'Pause'); }
+  say('what', `Playing a saved log from your computer.${model}`);
   if (!feed?.length) return;
   const done = feed.position >= feed.length, s = Math.floor(feed.position / 1000), all = Math.floor(feed.length / 1000), mm = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
   $('seek').value = feed.position;
@@ -200,6 +372,42 @@ function tick() {
   say('b-play', done ? 'Play again' : feed.playing ? 'Pause' : 'Play');
 }
 
+/** After a decision at the door, the next result comes up. A file being followed stays in view. */
+function decide(key, how, text) {
+  const f = floor.files.get(key), sends = how === 'rejected' ? null : text ?? feed.file(key).sends;
+  editing = null;
+  if (feed.decide(key, how, text)) lesson = learn(f, how, sends);
+  draw();
+}
+const DO = {
+  ask(k) { const id = feed.ask(k); choose(null); say('news', `Claude asked for a new job: ${floor.jobs.get(id).label}.`); if (innerWidth <= 900) $('app').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }); },
+  approve: k => decide(k, 'approved'), reject: k => decide(k, 'rejected'),
+  edit(k) { editing = k; draw(); $('edit')?.focus(); }, unedit() { editing = null; draw(); $('panel').focus({ preventScroll: true }); },
+  save(k) { const text = $('edit').value.trim(); if (text) decide(k, 'edited', text); },
+  'ask-cancel'(id) { sure = id; draw(); }, 'ask-stop'() { sure = 'all'; draw(); }, unsure() { sure = null; draw(); },
+  async cancel(id) { sure = null; if (kind === 'play') feed.cancel(id); else note = await link.cancel(id) ? 'Cancelled.' : 'That did not work. Check that Halfdoor is running.'; draw(); if (kind === 'live') feed.refresh(); },
+  async stop() { sure = null; if (kind === 'play') feed.stopAll(); else if (!await link.stopAll()) note = 'That did not work. Use the approval page to stop everything.'; draw(); if (kind === 'live') feed.refresh(); },
+  resume() { feed.resume(); draw(); },
+  async page() { note = 'Opening the approval page in your browser.'; draw(); if (!await link.openApproval()) note = 'The approval page did not open. Check that Halfdoor is running, or ask Claude to open it.'; draw(); },
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-go],[data-do]');
+  if (!b) return;
+  held = false;
+  if (b.dataset.do) DO[b.dataset.do]?.(b.dataset.of);
+  else choose(b.dataset.go === chosen && $('labels').contains(b) ? null : b.dataset.go, { focus: $('panel').contains(b) });
+});
+$('panel').addEventListener('change', e => {
+  const { name, value, checked, dataset } = e.target;
+  if (name === 'level') feed.setLevel(dataset.of, value);
+  if (name === 'hide') feed.setPrivacy(dataset.of, value, !checked);
+  draw();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && chosen && !editing) choose(null); });
+$('panel').addEventListener('pointerdown', () => { held = true; });
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { if (held) setTimeout(() => { held = false; drawPanel(); }, 0); });
+press('b-stop', DO['ask-stop']);
+press('b-pause', () => { feed.playing ? feed.pause() : feed.play(); draw(); });
 press('b-demo', demo);
 press('b-file', () => $('file').click());
 if ($('file')) $('file').onchange = async e => {
@@ -220,15 +428,7 @@ press('filters', e => {
   for (const b of $('filters').children) b.setAttribute('aria-pressed', b === e.target);
   draw();
 });
-press('b-approve', async () => {
-  let note = 'Look for the approval page in the web browser on this computer. Halfdoor opens it when something needs you.';
-  if (kind !== 'live') note = 'Nothing opens in a replay. On your own computer, this is where you read the exact text and choose Approve, Edit or Reject. Claude cannot press this for you.';
-  else if (local?.dataset.approval) note = await fetch('/floor/open-approval', { method: 'POST' }).then(r => r.ok, () => false) ? 'The approval page is opening in your browser.' : 'The approval page could not be opened. Check that Halfdoor is running.';
-  say('door-note', note);
-  $('door-note').hidden = false;
-});
-setInterval(() => { if (kind === 'live') tick(); }, 1000);
-
+setInterval(() => { if (kind === 'live' || kind === 'play') tick(); }, 1000);
 
 // --- The 3D view, when the page carries it and the browser can draw it. The simple view is always there.
 const keep = { get() { try { return localStorage.getItem('lw-view'); } catch { return null; } }, set(v) { try { localStorage.setItem('lw-view', v); } catch { /* not kept */ } } };
@@ -236,12 +436,12 @@ const night = matchMedia('(prefers-color-scheme:dark)'), still = matchMedia('(pr
 const isDark = () => ({ dark: true, light: false })[document.documentElement.dataset.theme] ?? night.matches;
 function view(flat) {
   $('scene').hidden = $('labels').hidden = flat;
-  $('benches').hidden = !flat;
-  $('plan').classList.toggle('flat', flat);
+  $('board').hidden = !flat;
+  $('app').classList.toggle('flat', flat);
   $('b-face').hidden = true;
   say('b-view', flat ? '3D view' : 'Simple view');
   if (!flat) scene.resize($('stage').clientWidth, $('stage').clientHeight);
-  draw();
+  draw(true);
 }
 const KEY = { working: 'Reading one file now', waiting: 'Its result waits at the door', retrying: 'The first answer was no good', failed: 'This file is not done', idle: 'Nothing to do', offline: 'The local model is not running' };
 const drawKey = art => put('key', Object.entries(KEY).map(([s, t]) => `<div>${art(s)}<p><strong>${STATES[s]}.</strong> ${t}</p></div>`).join(''));
@@ -250,7 +450,7 @@ if (globalThis.THREE && typeof createScene === 'function') {
     const canvas = $('scene');
     scene = createScene(canvas, { dark: isDark(), reduced: () => still.matches, onframe: placeLabels });
     if ($('key')) drawKey(s => `<img alt="" src="${scene.portrait('reader', s)}">`);
-    $('view').hidden = false;
+    $('b-view').hidden = false;
     const fit = new ResizeObserver(() => { if (!canvas.hidden) { scene.resize($('stage').clientWidth, $('stage').clientHeight); placeLabels(); } });
     fit.observe($('stage'));
     const theme = () => scene.setTheme(isDark()), watch = new MutationObserver(theme);
@@ -259,39 +459,35 @@ if (globalThis.THREE && typeof createScene === 'function') {
     let grab = null, moved = 0;
     canvas.onpointerdown = e => { grab = e.clientX; moved = 0; canvas.setPointerCapture(e.pointerId); };
     canvas.onpointermove = e => {
-      if (grab === null) { canvas.style.cursor = scene.pick(e.offsetX, e.offsetY) ? 'pointer' : 'grab'; return; }
+      if (grab === null) { const id = scene.pick(e.offsetX, e.offsetY); canvas.style.cursor = id ? 'pointer' : 'grab'; hover(id); return; }
       moved += Math.abs(e.clientX - grab);
       if (moved > 6) scene.turn((grab - e.clientX) * .004);
       grab = e.clientX;
     };
-    canvas.onpointerup = e => { const hit = moved <= 6 && scene.pick(e.offsetX, e.offsetY); grab = null; if (hit) choose(hit); };
+    canvas.onpointerup = e => { const click = moved <= 6, hit = click && scene.pick(e.offsetX, e.offsetY); grab = null; if (click) choose(hit === chosen ? null : hit); };
     canvas.onpointercancel = () => { grab = null; };
-    canvas.addEventListener('webglcontextlost', () => { $('view').hidden = true; view(true); });
+    canvas.onpointerleave = () => hover(null);
+    for (const type of ['pointerover', 'focusin']) $('labels').addEventListener(type, e => hover(e.target.closest('button')?.dataset.go ?? null));
+    for (const type of ['pointerleave', 'focusout']) $('labels').addEventListener(type, () => hover(null));
+    canvas.addEventListener('webglcontextlost', () => { $('b-view').hidden = true; view(true); });
     press('b-view', () => { const flat = !canvas.hidden; keep.set(flat ? 'simple' : '3d'); view(flat); });
-    press('b-face', () => { scene.face(); placeLabels(); });
+    press('b-face', () => { scene.face(); choose(null); });
+    document.fonts?.ready.then(() => scene.wake());
   } catch { scene = null; }
 }
 if (!scene) drawKey(s => workerArt('reader', s));
 view(!scene || keep.get() === 'simple');
-press('labels', e => { const b = e.target.closest('button'); if (b) choose(b.dataset.id); });
-press('pick', e => { if (e.target.closest('[data-close]')) { const b = [...$('labels').children].find(x => x.dataset.id === chosen); choose(chosen); b?.focus(); } });
 
 if (local) {
   for (const e of document.querySelectorAll('[data-public]')) e.remove();
-  const go = () => live(localReader(), 1000);
+  const start = () => live(localReader(), 1000, 5000);
   $('b-live').hidden = false;
-  $('b-live').onclick = go;
-  go();
+  $('b-live').onclick = start;
+  start();
 } else {
   demo();
-  if (!$('sources')) {
-    // On the landing page the run starts when a person scrolls to it.
-    feed.pause(); tick();
-    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); feed.play(); tick(); } }, { threshold: .4 });
-    seen.observe($('stage'));
-  }
   // Only the page's owner, inside the Claude app, gets a connection. Everyone else keeps the demo.
-  window.claude?.use?.('mcp').then(mcp => {
+  if ($('b-live')) window.claude?.use?.('mcp').then(mcp => {
     if (!mcp) return;
     $('b-live').hidden = false;
     $('b-live').onclick = async () => {

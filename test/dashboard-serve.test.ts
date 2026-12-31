@@ -11,11 +11,13 @@ const tmp = mkdtempSync(join(tmpdir(), 'lw-serve-'));
 const page = join(tmp, 'floor.html');
 writeFileSync(page, '<!doctype html><html><head><title>Floor</title></head><body><header></header></body></html>');
 
-const asked: unknown[] = [];
+const asked: unknown[] = [], did: string[] = [];
 let broken = false, opened = 0;
 const core = {
   floorStatus: async () => { if (broken) throw new Error('SECRET /some/path'); return { last_seq: 7 } as never; },
   floorEvents: async (i: unknown) => { asked.push(i); return { events: [], last_seq: 7, more: false }; },
+  stopEverything: async () => { did.push('stop'); },
+  cancelForPerson: (id: string) => { if (id !== 'job_1') throw new Error('SECRET'); did.push(id); },
 };
 
 const serve = async (o: Parameters<typeof floorRoutes>[0]) => {
@@ -78,6 +80,22 @@ test('open-approval needs a matching Origin', async () => {
   assert.equal((await post({ origin: `http://127.0.0.1:${port}` })).status, 204);
   assert.equal(opened, 1);
   assert.equal((await post({ origin: `http://127.0.0.1:${plain}` }, plain)).status, 404);
+});
+
+test('stop and cancel need a matching Origin and a real job', async () => {
+  const post = (path: string, headers: Record<string, string> = { origin: `http://127.0.0.1:${port}` }) => call(path, { method: 'POST', headers });
+  for (const p of ['/floor/stop', '/floor/cancel?job=job_1']) {
+    assert.equal((await post(p, {})).status, 403);
+    assert.equal((await post(p, { origin: 'http://evil.example' })).status, 403);
+    assert.equal((await call(p)).status, 405);
+  }
+  assert.deepEqual(did, []);
+  assert.equal((await post('/floor/stop')).status, 204);
+  assert.equal((await post('/floor/cancel?job=job_1')).status, 204);
+  assert.deepEqual(did, ['stop', 'job_1']);
+  assert.equal((await post('/floor/cancel?job=../x')).status, 400);
+  const gone = await post('/floor/cancel?job=job_9');
+  assert.deepEqual([gone.status, gone.body], [404, '{"error":{"code":"unknown_job"}}']);
 });
 
 test('leaves other paths alone and hides error details', async () => {

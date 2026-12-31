@@ -458,6 +458,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       return made;
     },
 
+    cancelForPerson(id) { end(getJob(id), 'cancelled', { kind: 'person' }) },
+
     async stopEverything() {
       if (!stopped) { stopped = true; desk.stop(); log.append({ type: 'floor.stopped', actor: { kind: 'person' } }) }
       for (const j of jobs.values()) end(j, 'cancelled', { kind: 'person' });
