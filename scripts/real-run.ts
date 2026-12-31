@@ -1,11 +1,11 @@
 /**
  * The stage 2 check: the built program, a real local model and an MCP client, all as an app would use them.
- *   npm run build && node scripts/real-run.ts --model qwen3.5:4b [--parallel 2] [--files 40] [--context 8192]
+ *   node scripts/real-run.ts --model qwen3.5:4b [--parallel 2] [--files 40] [--context 8192]
  * Runs a full job with a receipt, cancels a second one, then cuts off the model during a third and brings it back.
  * Uses invented contracts and a temporary data folder.
  */
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { connect, createServer } from 'node:net';
 import type { Socket } from 'node:net';
@@ -25,6 +25,8 @@ const { values: v } = parseArgs({ options: {
   port: { type: 'string', default: '11434' }, context: { type: 'string', default: '8192' },
 } });
 const CLI = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
+// An old build may not know HALFDOOR_HOME, and would then open the person's own data folder.
+execFileSync(process.execPath, [fileURLToPath(new URL('../node_modules/typescript/bin/tsc', import.meta.url))], { cwd: fileURLToPath(new URL('..', import.meta.url)), stdio: 'inherit' });
 const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'lw-real-'))), home = join(base, 'home'), docs = join(base, 'docs');
 mkdirSync(home); mkdirSync(docs);
 const contracts = makeContracts(40).slice(0, Number(v.files)).map(c => ({ ...c, name: `${c.name}.md` }));
