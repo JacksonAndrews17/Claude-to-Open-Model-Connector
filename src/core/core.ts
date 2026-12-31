@@ -203,8 +203,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       const text = u.part ? whole.slice(...u.part.range) : whole;
       if (!live()) return;
       log.append({ type: 'unit.started', ...base, metrics: { chars_in: text.length } });
-      const p = prompts(run.role, run.instruction, text, !!run.shape);
-      const room = budget(run.context, prompts(run.role, run.instruction, '', !!run.shape).system + run.instruction);
+      const p = prompts(run.role, run.instruction, text, run.shape?.one);
+      const room = budget(run.context, prompts(run.role, run.instruction, '', run.shape?.one).system + run.instruction);
       if (tokens(text) > room.text) throw new LwError('too_large', 'The file is too long for this model.');
       const reply = await run.model.chat({
         system: p.system, user: u.hint ? `${p.user}\n\n${u.hint}` : p.user,
@@ -339,7 +339,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         let context: number;
         try { context = (await use.model.probe()).context_tokens; setOnline(use.name) }
         catch (e) { if (e instanceof LwError && e.code === 'model_offline') setOnline(use.name, e.code); throw e }
-        const empty = prompts(role, i.instruction, '', !!shape), room = budget(context, empty.system + i.instruction);
+        const empty = prompts(role, i.instruction, '', shape?.one), room = budget(context, empty.system + i.instruction);
         if (room.text < 256) throw new LwError('too_large', 'The instruction is too long for this model.');
 
         const units: Unit[] = [];
