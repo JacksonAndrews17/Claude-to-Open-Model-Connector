@@ -39,11 +39,13 @@ export function createLevels(o: { home: string; emit: (e: NewEvent) => void; now
   function look(src: SourceConfig) {
     let root: string | undefined;
     try { root = realpathSync.native(src.path) } catch { /* not there now: nothing is confirmed for it */ }
-    const known = readConfirmed(home).filter(x => x.source_id === src.id), c = root === undefined ? undefined : known.find(x => x.real_path === root);
+    // The path counts too: giving a folder a new id in the settings file must not lose the words.
+    const known = readConfirmed(home).filter(x => x.source_id === src.id || x.real_path === (root ?? src.path));
+    const c = root === undefined ? undefined : known.find(x => x.source_id === src.id && x.real_path === root);
     const asked = src.approval_level, agreed: ApprovalLevel = c?.mode === 'private' ? lasting(c.approval_level) : 'ask_every';
     const base = stricter(lasting(asked), agreed);
     // An open folder made private, or one that moved or is missing, starts from the standard choices but keeps the person's own words.
-    const agreedTo = c?.mode === 'private' ? c.privacy ?? STANDARD : strictest(STANDARD, known[0]?.privacy ?? STANDARD);
+    const agreedTo = c?.mode === 'private' ? c.privacy ?? STANDARD : known.reduce((p, x) => strictest(p, x.privacy ?? STANDARD), STANDARD);
     const wanted = src.privacy ?? STANDARD, privacy = strictest(wanted, agreedTo);
     lastPrivacy.set(src.id, privacy);
     // A stricter setting in the file is taken at once and for good, so a later edit cannot quietly undo it.
@@ -107,7 +109,7 @@ export function createLevels(o: { home: string; emit: (e: NewEvent) => void; now
       if (looser(from, to) && confirm !== true) throw new LwError('needs_confirmation', 'This shows Claude more, so it needs your confirmation.');
       // Written before it is agreed: until both are done, the stricter of the two is in force.
       save(id, { privacy: to });
-      confirmSource(home, { ...src, approval_level: base, privacy: to }, root, now());
+      confirmSource(home, { ...src, approval_level: base, privacy: to }, root, now(), { dropWords: true });
       lastPrivacy.set(id, to);
       const same = { folder_name: from.folder_name === to.folder_name, file_names: from.file_names === to.file_names, hide: samePrivacy({ ...from, folder_name: to.folder_name, file_names: to.file_names }, to) };
       for (const setting of ['folder_name', 'file_names', 'hide'] as const) if (!same[setting]) emit({ type: 'gate.privacy_changed', actor: { kind: 'person' }, source_id: id, setting });

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import { LwError, TOOLS } from '../src/contract/index.ts';
 import type { Privacy } from '../src/contract/index.ts';
-import { readConfirmed } from '../src/core/confirm.ts';
+import { confirmSource, readConfirmed } from '../src/core/confirm.ts';
 import { looser, safeName, STANDARD, strictest } from '../src/private/rules.ts';
 import { job, me, setup } from './helpers.ts';
 import { office, redactorModel, signIn } from './private-helpers.ts';
@@ -60,6 +60,21 @@ test('editing the settings file can hide more and never show more', async t => {
   assert.deepEqual(o.levels.privacy('docs').words, ['Bluefinch'], 'a missing folder keeps the words');
   writeFileSync(join(o.home, 'config.json'), 'not json');
   assert.deepEqual(o.levels.privacy('docs'), { ...STANDARD, words: ['Bluefinch'] }, 'broken settings keep the words');
+});
+
+test('the person\'s own words survive a new folder id and a confirmation in the terminal, and leave only when removed', async t => {
+  const o = await make(t);
+  o.levels.changePrivacy('docs', { words: ['Bluefinch', 'Osprey'] });
+  o.writeConfig({ id: 'docs2' });
+  assert.deepEqual(o.levels.privacy('docs2').words, ['Bluefinch', 'Osprey']);
+  o.levels.changePrivacy('docs2', { words: ['Osprey'] }, yes);
+  o.levels.change('docs2', 'ask_per_job', yes);
+  assert.deepEqual(o.levels.privacy('docs2').words, ['Osprey'], 'a removed word stays removed');
+
+  o.writeConfig({ mode: 'open' });
+  confirmSource(o.home, { id: 'docs', path: o.docs, mode: 'open', approval_level: 'ask_every' }, o.docs);
+  o.levels.setMode('docs', 'private');
+  assert.ok(o.levels.privacy('docs').words.includes('Bluefinch'));
 });
 
 test('open and private again goes back to the standard choices and keeps the words', async t => {
