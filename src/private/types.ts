@@ -1,12 +1,15 @@
 /** What the approval page and the private-mode code agree on. Everything here stays on this computer. */
-import type { ApprovalLevel, ErrorCode, Mode } from '../contract/index.ts';
+import type { ApprovalLevel, DetailGroup, ErrorCode, Mode, Privacy } from '../contract/index.ts';
 
-export type Kind = 'name' | 'organisation' | 'address' | 'email' | 'phone' | 'account' | 'id' | 'number' | 'link' | 'health' | 'code' | 'other';
+export type Kind = 'name' | 'organisation' | 'address' | 'email' | 'phone' | 'account' | 'id' | 'number' | 'link' | 'health' | 'code' | 'other'
+  // Found only when the person asked for them. `hidden` is one of the person's own words.
+  | 'date' | 'amount' | 'hidden';
 
 /** Why an item needs a person's eyes. Any one of these holds it at `ask_if_flagged`. */
 export type Flag =
   | 'private_detail'   // a fixed pattern or the Redactor found something, now hidden
   | 'free_text'        // free writing where a short, fixed answer was expected
+  | 'left_visible'     // a detail was found and shown, because the person switched off hiding that kind
   | 'checker_failed'   // the Checker says the file does not support the answer
   | 'too_long'         // over the size limit
   | 'check_incomplete'; // a check could not run, so nothing is known about it
@@ -18,7 +21,7 @@ export interface PageItem {
   key: string;
   /** Real file name. Shown on the page only. */
   file: string;
-  /** What Claude calls the file, such as "file_012". */
+  /** What Claude calls the file: "file_012", or its real name if the person chose to show names. */
   alias: string;
   part?: string;
   /** Exactly what Claude will receive if approved. */
@@ -29,6 +32,8 @@ export interface PageItem {
   structured: boolean;
   flags: Flag[];
   hidden: Hidden[];
+  /** Kinds of detail found in this answer and left visible, because the person chose that. */
+  left_visible: DetailGroup[];
   expires_at: string;
 }
 
@@ -48,6 +53,10 @@ export interface PageFolder {
   bypass_ends_at?: string;
   /** What the settings file asks for but nobody has confirmed. It has no effect until confirmed here. */
   asked_for?: { mode: Mode; level: ApprovalLevel };
+  /** In force now. */
+  privacy: Privacy;
+  /** The settings file asks to show Claude more than the person confirmed. That has no effect. */
+  privacy_file_looser: boolean;
   /** Other ways Claude may be able to open this folder. */
   warnings: string[];
 }
@@ -61,7 +70,7 @@ export interface PageState {
 export interface PageSource { text: string; marks: { start: number; end: number; kind: 'private' | 'quoted' }[] }
 
 /** One line of received.jsonl: what Claude actually got. */
-export interface Received { ts: string; job_id: string; mode: Mode; chars: number; results: unknown[] }
+export interface Received { ts: string; /** Missing when Claude listed the folders and was shown names. */ job_id?: string; mode: Mode; chars: number; results: unknown[] }
 
 /*
  * HTTP API of the approval page. JSON both ways. Every call except the first two needs the
@@ -78,6 +87,8 @@ export interface Received { ts: string; job_id: string; mode: Mode; chars: numbe
  *   POST /api/reject        {key}                     -> {ok}
  *   POST /api/level         {source, level, confirm, minutes?} -> {ok}   looser needs confirm: true
  *   POST /api/mode          {source, mode, confirm}   -> {ok}      private to open needs confirm: true
+ *   POST /api/privacy       {source, change, confirm} -> {ok}      change: any of folder_name, file_names, hide, words.
+ *                                                             A list replaces the old one. Showing more needs confirm: true
  *   POST /api/stop          {}                        -> {ok}
  *   POST /api/resume        {}                        -> {ok}
  */

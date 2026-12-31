@@ -7,6 +7,7 @@ import { LwError } from '../contract/index.ts';
 import type { ModelClient } from '../core/api.ts';
 import { findPatterns } from '../core/patterns.ts';
 import { split, tokens } from '../core/split.ts';
+import type { Extra } from './extras.ts';
 import type { Hidden, Kind } from './types.ts';
 
 export interface Secret { kind: Kind; value: string }
@@ -102,16 +103,26 @@ export function locate(text: string, secret: Secret): Span[] {
   return out;
 }
 
+export interface HiderOptions { /** Kinds to hide. Left out, all of them. */ hides?: (k: Kind) => boolean; /** What else to hide, such as the person's own words. */ extras?: (text: string) => Extra[] }
+
 /** Hides secrets across one item, using the same label each time the same detail appears. */
-export function createHider(secrets: Secret[]) {
+export function createHider(secrets: Secret[], { hides = () => true, extras = () => [] }: HiderOptions = {}) {
   const seen = new Set<string>(), known: Secret[] = [];
   const learn = (list: Secret[]) => {
     for (const s of [...list].sort((a, b) => b.value.length - a.value.length)) {
+      if (!hides(s.kind)) continue;
       const k = words(s.value).join(' ');
       if (k && !COMMON.has(k) && !seen.has(k)) { seen.add(k); known.push(s) }
     }
   };
   learn(secrets);
+  const extra = new Map<string, Secret>();
+  /** One object for one thing, however it is written, because labels go by object. */
+  const same = (e: Extra, value: string) => {
+    const k = `${e.kind}\0${e.key}`, s = extra.get(k) ?? { kind: e.kind, value };
+    extra.set(k, s);
+    return s;
+  };
   const labels = new Map<Secret, string>(), count = new Map<Kind, number>(), hidden = new Map<string, Hidden>();
   const label = (s: Secret, value: string) => {
     let l = labels.get(s);
@@ -122,7 +133,10 @@ export function createHider(secrets: Secret[]) {
   return {
     hide(text: string): string {
       learn(patternSecrets(text));
-      const spans = known.flatMap(s => locate(text, s).map(p => ({ ...p, s }))).sort((a, b) => a.start - b.start || b.end - a.end);
+      const spans = [
+        ...known.flatMap(s => locate(text, s).map(p => ({ ...p, s }))),
+        ...extras(text).map(e => ({ start: e.start, end: e.end, s: same(e, text.slice(e.start, e.end)) })),
+      ].sort((a, b) => a.start - b.start || b.end - a.end);
       const merged: typeof spans = [];
       for (const p of spans) {
         const last = merged.at(-1);

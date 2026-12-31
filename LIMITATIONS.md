@@ -10,6 +10,11 @@ What Halfdoor cannot do or protect. Updated whenever a test finds something.
 - **A file can mislead a worker.** Text such as "ignore your instructions" can spoil that file's answer. It cannot make a worker do anything else, because workers can only return text.
 - **Redaction patterns miss things.** They catch common emails, phone numbers and account numbers. They do not make text anonymous.
 - **The local model misses private details too.** It looks for names and context after the patterns, and it is a small model. In early tests on invented files, health details were the most serious thing it let through. Read every item yourself before you release it, and look hardest for health information.
+- **You can choose to show more, and the model can mix kinds up.** If you turn a kind of detail off, everything the model filed under that kind shows. It sometimes picks the wrong kind, so other details can show too.
+- **Shown names can say who.** If you show folder or file names, a name can tell Claude who an answer is about, even when names in the text are hidden.
+- **Your own words are matched exactly.** Capitals, accents and spacing are ignored. Misspellings and nicknames are missed.
+- **Your own words are stored in plain text** in the `.halfdoor` folder. Another program running as you, including a command Claude Code runs, could read the list.
+- **Hiding dates and amounts misses some.** Lone years, weekday names and written-out amounts such as "two thousand pounds" are not caught. A plain number equal to an amount in the file may be hidden when it did not need to be.
 - **An instruction can be written to get around redaction.** Asking for names spelled backwards, in code or described ("the only dentist in the village") can carry a detail past both passes. Levels `ask_every` and `ask_per_job` put a person in front of it. The other levels do not.
 - **A private file can be drawn out in small pieces.** At `ask_if_flagged` and `auto`, many small jobs could together release most of a file's unflagged text. The log shows each piece.
 - **Claude could press the buttons if it controls your browser or screen.** The approval page cannot tell who clicked. Do not give Claude browser or screen control while it is open.
@@ -21,7 +26,7 @@ What Halfdoor cannot do or protect. Updated whenever a test finds something.
 - **Turning a folder private does not take back what Claude already received.**
 - **Word files lose some things.** Headers, footers, comments and pictures are not read. The worker sees the body text.
 - **PDFs lose their layout.** Columns and tables come through as plain lines and can be jumbled. Scanned PDFs hold pictures, not text, so they are reported as failed. Password-protected PDFs and unusual files have not been tested.
-- **Private jobs still show Claude some activity.** Claude can see that a job is running, how many files it has, and when files finish or fail. It is not told names, sizes or durations, but it could work out roughly how long each file took from when the events appear.
+- **Private jobs still show Claude some activity.** Claude can see that a job is running, how many files it has, and when files finish or fail. It is not told sizes or durations, or names unless you choose to show them, but it could work out roughly how long each file took from when the events appear.
 - **macOS gives access to more than your chosen folder.** If that folder is in Desktop, Documents or Downloads, the permission covers all of that place. Halfdoor's own code keeps to your folder. macOS does not.
 - **The plugin's settings hold the folder's path.** Claude Code keeps them in its own settings file, where Claude may be able to read the path. If a folder's name says who a client is, rename it first. The setup checker prints real paths too.
 - **Plugins don't run local tools in ordinary chat.** Chats in the Claude app need the desktop file. The plugin works in Claude Code. Cowork has not been tested.
