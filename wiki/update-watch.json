@@ -31,24 +31,21 @@
       "why": "Claude Desktop changes",
       "affects": "brief section 2",
       "read": "https://support.claude.com/en/articles/12138966-release-notes",
-      "seen": "682d68109e37670c",
-      "failed_weeks": 1
+      "seen": "682d68109e37670c"
     },
     {
       "id": "connector-limits",
       "url": "https://claude.com/docs/connectors/building.md",
       "why": "Size and time limits",
       "affects": "src/contract/tools.ts",
-      "seen": "ee87a31da99c2a15",
-      "failed_weeks": 1
+      "seen": "ee87a31da99c2a15"
     },
     {
       "id": "plugin-submission",
       "url": "https://claude.com/docs/plugins/submit.md",
       "why": "Packaging rules",
       "affects": "brief section 13",
-      "seen": "afa38e9e44d82a69",
-      "failed_weeks": 1
+      "seen": "afa38e9e44d82a69"
     },
     {
       "id": "directory-policy",
