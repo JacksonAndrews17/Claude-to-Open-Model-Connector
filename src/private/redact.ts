@@ -7,6 +7,7 @@ import { LwError } from '../contract/index.ts';
 import type { ModelClient } from '../core/api.ts';
 import { findPatterns } from '../core/patterns.ts';
 import { split, tokens } from '../core/split.ts';
+import type { Extra } from './extras.ts';
 import type { Hidden, Kind } from './types.ts';
 
 export interface Secret { kind: Kind; value: string }
@@ -32,6 +33,9 @@ const EXTRA: [RegExp, Kind][] = [
   [/(?<=\b(?:born|birth|dob|d\.o\.b\.?|geboren|nacid[oa]|nacimiento)\b\D{0,20})\d{1,2}[ ./-](?:\d{1,2}|\p{L}+)[ ./-]\d{2,4}/giu, 'id'],
   [/(?<!\S)(?=\S*\d)(?=\S*\p{L})[\p{L}\p{N}+/=_-]{24,}(?!\S)/gu, 'code'],
 ];
+// A list of birth dates often says "DOB" only once, in its heading, so there every full date is hidden.
+const BIRTH = /(?<!\p{L})(?:birth|birthday|dob|d\.o\.b|geburtsdatum|nacimiento|naissance)(?!\p{L})/iu;
+const DATE = /(?<![\p{L}\p{N}])(?:\d{1,2}[./-]\d{1,2}[./-](?:\d{4}|\d{2})|\d{4}-\d{2}-\d{2}|\d{1,2}(?:st|nd|rd|th)? \p{Lu}\p{L}{2,9},? \d{4}|\p{Lu}\p{L}{2,9} \d{1,2},? \d{4})(?![\p{L}\p{N}])/gu;
 const KIND: Record<string, Kind> = { '[email]': 'email', '[account]': 'account', '[id number]': 'id', '[phone]': 'phone', '[number]': 'number' };
 
 /** Removes characters nobody can see, which could split a name in two, and evens out look-alike forms. */
@@ -44,6 +48,7 @@ export function patternSecrets(whole: string): Secret[] {
   return [
     ...findPatterns(text).map(p => ({ kind: KIND[p.label] ?? 'other', value: text.slice(p.start, p.end) })),
     ...EXTRA.flatMap(([re, kind]) => [...text.matchAll(re)].map(m => ({ kind, value: m[0].trim() }))),
+    ...(BIRTH.test(text) ? [...text.matchAll(DATE)].map(m => ({ kind: 'id' as const, value: m[0] })) : []),
   ];
 }
 
@@ -102,16 +107,26 @@ export function locate(text: string, secret: Secret): Span[] {
   return out;
 }
 
+export interface HiderOptions { /** Kinds to hide. Left out, all of them. */ hides?: (k: Kind) => boolean; /** What else to hide, such as the person's own words. */ extras?: (text: string) => Extra[] }
+
 /** Hides secrets across one item, using the same label each time the same detail appears. */
-export function createHider(secrets: Secret[]) {
+export function createHider(secrets: Secret[], { hides = () => true, extras = () => [] }: HiderOptions = {}) {
   const seen = new Set<string>(), known: Secret[] = [];
   const learn = (list: Secret[]) => {
     for (const s of [...list].sort((a, b) => b.value.length - a.value.length)) {
+      if (!hides(s.kind)) continue;
       const k = words(s.value).join(' ');
       if (k && !COMMON.has(k) && !seen.has(k)) { seen.add(k); known.push(s) }
     }
   };
   learn(secrets);
+  const extra = new Map<string, Secret>();
+  /** One object for one thing, however it is written, because labels go by object. */
+  const same = (e: Extra, value: string) => {
+    const k = `${e.kind}\0${e.key}`, s = extra.get(k) ?? { kind: e.kind, value };
+    extra.set(k, s);
+    return s;
+  };
   const labels = new Map<Secret, string>(), count = new Map<Kind, number>(), hidden = new Map<string, Hidden>();
   const label = (s: Secret, value: string) => {
     let l = labels.get(s);
@@ -122,7 +137,10 @@ export function createHider(secrets: Secret[]) {
   return {
     hide(text: string): string {
       learn(patternSecrets(text));
-      const spans = known.flatMap(s => locate(text, s).map(p => ({ ...p, s }))).sort((a, b) => a.start - b.start || b.end - a.end);
+      const spans = [
+        ...known.flatMap(s => locate(text, s).map(p => ({ ...p, s }))),
+        ...extras(text).map(e => ({ start: e.start, end: e.end, s: same(e, text.slice(e.start, e.end)) })),
+      ].sort((a, b) => a.start - b.start || b.end - a.end);
       const merged: typeof spans = [];
       for (const p of spans) {
         const last = merged.at(-1);

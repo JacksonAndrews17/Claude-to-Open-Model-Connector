@@ -21,6 +21,11 @@ test('a detail is hidden however the answer writes it', () => {
   for (const t of ['12345678', '12 3456 78', '1234.5678']) assert.doesNotMatch(hide(`Account ${t}.`, acct), /\d{2}/, t);
 });
 
+test('one birth date heading hides every date in the list, and other files keep their dates', () => {
+  assert.equal(hide('| Name | DOB |\n| A | 05/06/1954 |\n| B | 1988-09-30 |\n| C | 3 May 1990 |'), '| Name | DOB |\n| A | [id 1] |\n| B | [id 2] |\n| C | [id 3] |');
+  assert.equal(hide('Renewal is due 05/06/2027.'), 'Renewal is due 05/06/2027.');
+});
+
 test('names that are ordinary words are hidden without hiding the words', () => {
   assert.equal(hide('Will will mark the rose for Rose', name('Will'), name('Rose')), '[name 1] will mark the rose for [name 2]');
 });

@@ -7,7 +7,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
-import { ApprovalLevel, LwError, Mode } from '../contract/index.ts';
+import { ApprovalLevel, DetailGroup, LwError, Mode, Naming, PrivateWord } from '../contract/index.ts';
 import { receivedPath } from '../core/home.ts';
 import type { Desk } from './desk.ts';
 import type { Levels } from './levels.ts';
@@ -49,6 +49,10 @@ const Body = {
   edit: Pick.extend({ text: z.string() }),
   reject: z.strictObject({ key: z.string().max(80) }),
   level: z.strictObject({ source, level: ApprovalLevel, confirm: z.boolean().default(false), minutes: z.number().optional() }),
+  privacy: z.strictObject({
+    source, confirm: z.boolean().default(false),
+    change: z.strictObject({ folder_name: Naming, file_names: Naming, hide: z.array(DetailGroup).max(20), words: z.array(PrivateWord).max(1000) }).partial(),
+  }),
   mode: z.strictObject({ source, mode: Mode, confirm: z.boolean().default(false) }),
 };
 
@@ -159,6 +163,11 @@ export async function startPage(o: PageOptions): Promise<Page> {
       case 'reject': desk.reject(read(Body.reject).key); break;
       case 'level': { const b = read(Body.level); levels.change(b.source, b.level, { confirm: b.confirm, ...(b.minutes !== undefined && { minutes: b.minutes }) }); break }
       case 'mode': { const b = read(Body.mode); levels.setMode(b.source, b.mode, { confirm: b.confirm }); break }
+      case 'privacy': {
+        const b = read(Body.privacy);
+        levels.changePrivacy(b.source, Object.fromEntries(Object.entries(b.change).filter(([, v]) => v !== undefined)), { confirm: b.confirm });
+        break;
+      }
       case 'stop': await o.stop(); break;
       case 'resume': await o.resume(); break;
       default: return refuse(res, 404, 'There is nothing here.');
