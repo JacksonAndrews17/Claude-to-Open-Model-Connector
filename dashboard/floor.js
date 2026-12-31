@@ -44,7 +44,7 @@ export function createFloor() {
   return {
     seq: 0, lastEventAt: null, stopped: false, model: { name: null, online: null, maxParallel: 0 },
     running: 0, queued: 0, charsToClaude: 0, workers: [], jobs: new Map(), sources: new Map(),
-    desk: { app: null, asked: null, received: null, says: null, listed: null, checked: new Set(), from: new Set() },
+    desk: { app: null, asked: null, received: null, says: null, listed: null, checked: new Set(), from: new Set(), opened: new Map(), had: new Set() },
     door: { items: new Map(), waiting: 0, approved: 0, edited: 0, rejected: 0, expired: 0, auto: 0 },
     log: [],
     /** "job/unit" -> one file: {key, jobId, index, of, state, at, workerId, startedAt, got, order, steps}. `at` is where it lies: folder, worker, door, hatch, desk, bin or null. */
@@ -213,6 +213,10 @@ export function reduce(state, event) {
     s.level = event.to;
     s.bypassEndsAt = event.to === 'bypass' && event.ends_at ? Date.parse(event.ends_at) : null;
   } else if (type === 'gate.mode_changed') {
+    // The folder was open until now, since it was opened or since before this log. A list Claude asked for then held its names.
+    const { opened, listed, had } = state.desk, id = event.source_id;
+    if (event.mode === 'open') opened.set(id, at);
+    else if (listed !== null && listed >= (opened.get(id) ?? 0)) had.add(id);
     // Either way the approval level starts again at the strictest. The next snapshot brings the privacy choices.
     Object.assign(source(state, event.source_id), { mode: event.mode, level: 'ask_every', bypassEndsAt: null, privacy: null });
   } else if (type.startsWith('gate.')) {
@@ -233,7 +237,9 @@ export function reduce(state, event) {
     if (event.tool === 'list_sources') state.desk.listed = at;
     if (event.tool === 'check_job' && jobId) state.desk.checked.add(jobId);
   } else if (type === 'claude.received') {
-    if (state.jobs.has(jobId)) state.desk.from.add(state.jobs.get(jobId).source);
+    const from = state.jobs.get(jobId)?.source;
+    if (from) state.desk.from.add(from);
+    if (from && event.mode === 'open') state.desk.had.add(from);
     state.charsToClaude += event.chars;
     state.desk.received = { chars: event.chars, items: event.items, at };
     // Claude collects in the order results were released.
@@ -285,13 +291,14 @@ function kindOf({ type, to, totals }) {
  */
 /**
  * Which folders Claude can have file names from. The log never holds names, so this goes by what Claude asked for
- * and by each folder's setting now: 'given', 'hidden', or 'unknown' when the setting is not known.
+ * and by each folder's setting now: 'given', 'had' when the folder was open earlier and is not now, 'hidden',
+ * or 'unknown' when the setting is not known.
  */
 export function namesGiven(state) {
-  const { listed, from, checked } = state.desk, jobs = [...state.jobs.values()];
+  const { listed, from, checked, had } = state.desk, jobs = [...state.jobs.values()];
   return [...state.sources.values()]
-    .filter(s => listed || from.has(s.id) || jobs.some(j => j.source === s.id && j.failed && checked.has(j.id)))
-    .map(s => ({ id: s.id, names: s.mode === 'open' || s.privacy?.file_names === 'shown' ? 'given' : s.privacy ? 'hidden' : 'unknown', folder: s.privacy?.folder_name === 'shown' }));
+    .filter(s => listed || from.has(s.id) || had.has(s.id) || jobs.some(j => j.source === s.id && j.failed && checked.has(j.id)))
+    .map(s => ({ id: s.id, names: s.mode === 'open' || s.privacy?.file_names === 'shown' ? 'given' : had.has(s.id) ? 'had' : s.privacy ? 'hidden' : 'unknown', folder: s.privacy?.folder_name === 'shown' }));
 }
 
 /** Results in the order of their files, whichever was read first. */
