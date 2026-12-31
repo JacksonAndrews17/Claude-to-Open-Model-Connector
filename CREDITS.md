@@ -1,0 +1,24 @@
+# Credits
+
+Projects that shaped this one, and the rule for reusing code from them.
+
+**Status on 31 December 2026:** no code has been copied from any project below. Update this file in the same pull request that copies or adapts something.
+
+## Studied for design ideas
+
+| Project | License | What we learned from it |
+|---|---|---|
+| [local-llm-mcp](https://github.com/lealvona/local-llm-mcp) by Leal Vona | MIT | Scan the source for private values first, then check every outgoing text for those exact values. Have the model pick line ranges and let the server copy the text. Leak-test tools. A candid threat model |
+| [Houtini LM](https://github.com/houtini-ai/houtini-lm) by Houtini | Apache 2.0 | Checking folder limits after resolving symlinks, sizing requests to the model's real context, handling reasoning models and strict output formats |
+| [local-delegate-mcp](https://github.com/hwsy162122/local-delegate-mcp) by its contributors | MIT | Local requests that ignore system proxies, waiting while a model loads, a `doctor` command |
+| [offload](https://github.com/ToxinNozaki/offload) by ToxinNozaki | MIT | How small the basic version of this idea can be |
+| [Pixel Agents](https://github.com/pixel-agents-hq/pixel-agents) by Pablo De Lucca | MIT | An event contract shared by server and page, and an office view driven by real agent events |
+
+## When code is reused
+
+1. Check the license of the exact version being copied.
+2. Keep its copyright and license text with the copied code. For Apache 2.0 code, also mark changed files and carry over any `NOTICE` file.
+3. Move the project to a "Code reused" section here, with the source link, commit and our file path.
+4. Check art separately from code. A repository's code license may not cover its images.
+
+Packages installed as dependencies are listed in `package.json` and keep their own licenses.
