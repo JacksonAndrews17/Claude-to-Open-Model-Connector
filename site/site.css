@@ -42,4 +42,3 @@ main:focus{outline:0}
 .yellow :focus-visible{outline-color:var(--dark)}
 @media(max-width:860px){.s-levels{grid-template-columns:minmax(0,1fr)}.s-levels li+li{border-left:0;border-top:2px solid var(--ink)}.s-ends span:last-child{display:none}.s-ends span:first-child::after{content:" at the top, loosest at the bottom"}}
 
-.player{position:static}

@@ -4,26 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Halfdoor floor</title>
-<meta name="claude:search" content="A live dashboard drawn as a small wooden workshop. Painted figures at benches show what a local AI model is doing, a red door shows what waits for a person's approval, and Claude's desk shows what Claude received. It plays a demo run with a timeline, opens saved logs, gives details when a figure is pressed, and has an executive summary of the open source Halfdoor tool.">
+<meta name="claude:search" content="An interactive dashboard drawn as a small wooden workshop. Click a folder, a file, a worker, the approval door or Claude's desk to see what it is doing and act on it. The demo is playable: pick a request, watch local workers read invented files, then approve, edit or reject what Claude gets. It also opens saved logs and has an executive summary of the open source Halfdoor tool.">
 <style>/*FONTS*/
 /*STYLE*/</style>
 </head>
 <body>
-<header class="band">
-  <div class="top"><h1>Halfdoor floor</h1><div class="row" id="sources">
-    <button id="b-live" hidden>Live</button><button id="b-demo">Demo</button><button id="b-file">Open a saved log</button><input type="file" id="file" accept=".jsonl,.txt" hidden aria-label="Saved log file">
-  </div></div>
-</header>
+<header class="band head"><h1>Halfdoor floor</h1><div class="row" id="sources">
+  <button id="b-live" hidden>Live</button><button id="b-demo">Demo</button><button id="b-file">Open a saved log</button><input type="file" id="file" accept=".jsonl,.txt" hidden aria-label="Saved log file">
+</div></header>
 <main>
 <!--STAGE-->
-<section class="band folders"><h2>Folders</h2><ul id="folders"></ul></section>
-
-<section class="band"><details id="log" open><summary>What happened</summary>
+<section class="band"><details id="log"><summary>What happened, step by step</summary>
   <div class="row" id="filters"><button data-k="all" aria-pressed="true">Everything</button><button data-k="claude" aria-pressed="false">Claude and approvals</button><button data-k="problem" aria-pressed="false">Problems</button></div>
   <ol id="list" tabindex="0" aria-label="History, newest first"></ol></details></section>
 </main>
 <!--ABOUT-->
-<!--DATA-->
 <!--SCRIPT-->
 </body>
 </html>

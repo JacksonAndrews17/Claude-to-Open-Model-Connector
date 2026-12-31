@@ -29,39 +29,56 @@ button[aria-pressed=true],.btn.main{background:var(--ink);color:var(--bg)}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 
-.top{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
-.facts{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:0;margin:0;border-top:2px solid var(--ink)}
-.facts div{padding:10px 14px 0 0}.facts dt{color:var(--soft);font-size:15px}.facts dd{margin:0;font-size:24px;overflow-wrap:anywhere}
-.lamp{display:inline-block;width:14px;height:14px;margin-right:8px;border:3px solid currentColor;border-radius:50%}.lamp.on{background:#2f9e5b;border-color:#2f9e5b}.lamp.off{border-radius:0;border-color:var(--hot)}
+.head{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center;padding:12px max(16px,2vw)}.head h1{font-size:30px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.alert{background:repeating-linear-gradient(-45deg,#12222c 0 14px,#ffd23f 14px 28px);padding-block:8px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.alert p{background:#ffd23f;color:var(--dark);padding:8px 14px;font-weight:600;max-width:none}
+.alert.plain{background:#c23310;color:#fff}.alert.plain p{background:none;color:#fff;padding:2px 0}.alert.plain button{border-color:#fff;color:#fff}
 
-.alert{background:repeating-linear-gradient(-45deg,#12222c 0 14px,#ffd23f 14px 28px);padding-block:10px}
-.alert p{background:#ffd23f;color:var(--dark);padding:10px 14px;font-weight:600;max-width:none}
-.alert.plain{background:#d63a14}.alert.plain p{background:none;color:#fff;padding:2px 0}
-
-.status{padding-top:0;display:grid;gap:14px}.floor{display:grid;grid-template-columns:minmax(0,1fr) 380px;background:var(--floor)}
-.stage{position:relative;color:#fff;height:clamp(440px,46vw,640px);overflow:hidden}
+.app{display:flex;flex-direction:column;border-block:2px solid var(--ink)}
+.hud{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;align-items:center;padding:8px max(16px,2vw);border-bottom:1px solid var(--line)}.hud p{font-size:15px;color:var(--soft)}
+.hud button{padding:8px 14px;font-size:15px}button.stop{border-color:var(--hot);color:var(--hot)}
+.floor{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,31%);background:var(--floor);min-height:0}
+.stage{position:relative;color:#fff;overflow:hidden;min-height:0}
 #scene{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
-#labels button{position:absolute;left:0;top:0;min-height:0;padding:5px 9px;border:0;border-radius:4px;background:#fff;color:var(--dark);font-size:15px;line-height:1.25;display:block;text-align:center;box-shadow:0 2px 0 #0a223059;will-change:transform}
-#labels button::after{content:"";position:absolute;inset:-6px}#labels b{display:block;font:600 17px/1.15 "Barlow Semi Condensed",Barlow,sans-serif}#labels span{display:flex;gap:5px;justify-content:center;align-items:center;font-weight:400}#labels svg{width:13px;flex:none}
-#labels .failed span,#labels .retrying span{color:#b52c0a;font-weight:600}#labels .call{background:#d63a14;color:#fff}#labels button[aria-pressed=true]{outline:3px solid #ffd23f;outline-offset:2px;background:#fff;color:var(--dark)}
-.side .top{flex-wrap:nowrap}.side .top button{min-height:44px;padding:6px 12px;font-size:15px}header.band{padding-bottom:12px}
-.stale .stage canvas,.stale #benches{opacity:.45}
-.benches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:22px 18px;padding:28px max(16px,4vw)}.flat .stage{height:auto}
-.bench{display:grid;gap:6px;justify-items:center;text-align:center}.bench svg{width:100%;max-width:220px}
-.tag{background:#fff;color:var(--dark);padding:8px 10px;border-radius:4px;width:100%;max-width:240px;display:grid;gap:1px;font-size:15px;line-height:1.35}
-.tag .num{font-size:20px}.tag .st{font-weight:600;display:flex;gap:6px;align-items:center;justify-content:center}.tag .st svg{width:15px}.tag.failed .st,.tag.retrying .st{color:#b52c0a}.tag small{font-size:14px;color:#4a5b66}
-.side{background:var(--bg);display:grid;align-content:start}.side section{padding:14px 20px;border-bottom:1px solid var(--line)}.side section:last-child{border:0}
-.side h2{font-size:26px}.side h3{font-size:19px;margin-bottom:4px}#now{margin-top:4px;font-size:17px}
-.pick{background:light-dark(#fff3c4,#33301c)}.pick ul{list-style:none;padding:0;margin:8px 0 0;font-size:15px}.pick li{padding:3px 0}.pick .top{flex-wrap:nowrap}
-#door{display:grid;gap:8px;justify-items:start}#door h3{margin:0}#door .num{font-size:28px}#door.busy{box-shadow:inset 0 0 0 4px var(--hot)}#door.busy button{background:var(--hot);border-color:var(--hot);color:var(--bg)}
-.tally{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}.tally li{display:flex;gap:6px;align-items:center}.tally svg{width:18px}
-.job+.job{margin-top:12px}.job p{font-size:15px;line-height:1.35}.bar{display:flex;gap:2px;height:14px;margin:5px 0;background:var(--line)}.bar i{min-width:3px}.bar .done{background:#2f9e79}.bar .waiting{background:#ffd23f;border:2px solid var(--dark)}.bar .failed{background:repeating-linear-gradient(-45deg,#d63a14 0 3px,#fff 3px 5px)}.bar .running{background:#3a8fb7}
-.desk{margin:0;display:grid;gap:6px;font-size:15px}.desk div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px}.desk dt{color:var(--soft)}.desk dd{margin:0;overflow-wrap:anywhere}
+#labels button{position:absolute;left:0;top:0;min-height:0;padding:5px 10px;border:0;border-radius:4px;background:#fff;color:var(--dark);font-size:15px;line-height:1.25;display:block;text-align:center;box-shadow:0 2px 0 #0a223059;will-change:transform;white-space:nowrap}
+#labels button::after{content:"";position:absolute;inset:-5px}#labels b{display:block;font:600 17px/1.15 "Barlow Semi Condensed",Barlow,sans-serif}#labels span{display:flex;gap:5px;justify-content:center;align-items:center;font-weight:400}#labels svg{width:13px;flex:none}
+#labels .failed span,#labels .retrying span{color:#b52c0a;font-weight:600}#labels .call{background:#d63a14;color:#fff}#labels .call b{font-size:21px}#labels button:hover{background:#fff3c4;color:var(--dark)}#labels .call:hover{background:#b52c0a;color:#fff}
+#labels button[aria-pressed=true]{outline:3px solid #ffd23f;outline-offset:2px}
+#tip{position:absolute;left:0;top:0;z-index:3;pointer-events:none;background:#12222c;color:#fff;padding:5px 10px;border-radius:4px;font-size:15px;white-space:nowrap}
+#b-face{position:absolute;left:12px;top:12px;background:#fff;border-color:#fff;color:var(--dark)}
+.stale .stage canvas,.stale #board{opacity:.45}
 
-.folders{display:grid;gap:12px}.folders ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 28px}
-.folders li{border-top:2px solid var(--ink);padding-top:8px;overflow-wrap:anywhere}.folders li.bypass{border-top:8px solid;border-image:repeating-linear-gradient(-45deg,#12222c 0 8px,#ffd23f 8px 16px) 8}
-.pips{display:flex;gap:4px;margin:6px 0 2px}.pips i{height:8px;flex:1;max-width:36px;border:1.5px solid var(--ink)}.pips i.on{background:var(--ink)}
-.player{position:sticky;bottom:0;z-index:4;background:var(--bg);border-block:2px solid var(--ink);padding-block:8px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.side{background:var(--bg);padding:18px 22px 24px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;align-items:stretch}.side:focus{outline:0}
+.side>*{flex:none}.ptop{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}.ptop h2{font-size:28px;padding-top:6px;overflow-wrap:anywhere}
+.side h3{font-size:19px;margin-top:6px}.side>button,.side .asks button{align-self:flex-start}.side button{font-size:16px;text-align:left;gap:8px}.side button svg{width:18px;flex:none}
+button.main{background:var(--ink);color:var(--bg)}button.hot{background:var(--hot);border-color:var(--hot);color:var(--bg);font-size:18px}
+button.text{min-height:0;padding:0;border:0;border-radius:0;color:var(--link);text-decoration:underline;font-weight:600;position:relative}button.text::after{content:"";position:absolute;inset:-9px -4px}
+button.title{justify-content:flex-start;justify-self:start;min-height:0;border:0;padding:4px 0;font:600 20px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.soft{color:var(--soft);font-size:15px}.job{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:10px}
+.asks{display:grid;gap:10px}.side button.ask{display:grid;gap:3px;width:100%;justify-content:stretch;justify-items:start;padding:14px 16px}.ask b{font:600 20px/1.15 "Barlow Semi Condensed",Barlow,sans-serif}.ask span{font-weight:400;font-size:15px}button.ask:hover{background:light-dark(#fff3c4,#33301c)}
+.coach{background:var(--office);color:var(--dark);padding:11px 14px;font-weight:600;display:flex;gap:10px;align-items:center;max-width:none}.coach svg{width:15px;flex:none}
+.answer{background:light-dark(#e5f3fa,#12303f);padding:14px 16px;display:grid;gap:6px}.answer h3{margin:0}
+.lesson{background:light-dark(#e6f2ec,#173428);padding:11px 14px;max-width:none}.lesson.bad{background:light-dark(#fde6df,#4a1d10)}
+
+.tiles{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.side .tile,.slot .tile{position:relative;width:44px;min-height:50px;padding:3px 0 5px;display:grid;justify-items:center;align-content:center;gap:2px;background:#fff;color:var(--dark);border:2px solid #7b8d98;border-radius:3px;text-align:center}
+.tile b{font:600 19px/1 "Barlow Semi Condensed",Barlow,sans-serif}.tile svg.sign,.side .tile svg,.slot .tile svg{width:14px;height:14px}
+.tile.waiting{background:#ffd9ce;border-color:#d63a14;color:#a32a0a}.tile.reading,.tile.retrying{background:#cfe8f5;border-color:#1d6d92}.tile.approved,.tile.edited,.tile.auto,.tile.sent{background:#d9efe4;border-color:#2f7f5b}.tile.rejected,.tile.failed,.tile.expired,.tile.cancelled{background:#e3e8eb;border-style:dashed}
+.side .tile[aria-pressed=true]{outline:3px solid var(--office);outline-offset:1px;color:var(--dark)}.tile:hover{border-color:var(--ink)}
+.state{font-weight:600;display:flex;gap:9px;align-items:center;flex-wrap:wrap}.state svg{width:18px}.names{margin:0;display:grid;gap:4px}.names div{display:grid;grid-template-columns:104px 1fr}.names dt{color:var(--soft)}.names dd{margin:0;font-weight:600}
+.paper{border:1px solid var(--line);padding:12px 14px;display:grid;gap:6px}.paper h3{margin:0;font-size:17px}.paper.out{border:3px solid var(--ink)}.paper.out p{font-size:18px}
+mark{border-radius:2px;padding:0 3px}mark.hid{background:#12222c;color:#fff;font-weight:600}mark.own{background:#ffe08a;color:var(--dark);border-bottom:2px dashed #12222c}
+textarea{width:100%;font:18px/1.45 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--ink);padding:8px;resize:vertical}
+.decide button{padding-inline:20px}.side .yes{background:#1f6b4b;border-color:#1f6b4b;color:#fff}.side .no{border-color:#c23310;color:var(--hot)}
+.flags,.hides,.got,.tally{list-style:none;margin:0;padding:0;display:grid;gap:6px}.flags li,.hides li,.tally li{display:flex;gap:9px;align-items:center}.flags svg,.hides svg,.tally svg{width:18px;flex:none}.got li{border-top:1px solid var(--line);padding-top:8px}.got .num{font-size:22px}
+.steps2{list-style:none;margin:0;padding:0}.steps2 li{display:grid;grid-template-columns:20px 1fr auto;gap:10px;padding:7px 0;margin:0;border-left:0}.steps2 li+li{border-top:1px solid var(--line)}.steps2 svg{width:18px;margin-top:3px}.steps2 time{color:var(--soft);font-size:15px;font-variant-numeric:tabular-nums}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:2px}legend{font:600 19px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;padding:0 0 4px}.opt{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;padding:9px 0;min-height:44px;cursor:pointer}.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--link)}
+.sure{border:3px solid var(--hot);padding:12px 14px;display:grid;gap:10px}
+
+.flat .stage{overflow:auto}#board{display:grid;grid-template-columns:1fr 1.15fr 1fr 1fr;gap:18px;padding:22px 20px;align-items:start}#board h2{font-size:24px;margin-bottom:10px}
+.slot{background:#fff;color:var(--dark);border-radius:4px;padding:10px;margin-bottom:10px;display:grid;gap:8px}.slot>button,.slot div>button:not(.tile){border-color:#12222c;color:#12222c;width:100%;justify-content:flex-start;gap:8px;padding:8px 10px;overflow-wrap:anywhere;text-align:left}.slot>button svg{width:16px;flex:none}.slot>button.hot{background:#d63a14;border-color:#d63a14;color:#fff}.slot.who{grid-template-columns:92px 1fr;align-items:center}.slot.who>div{display:grid;gap:6px}
+
+.player{background:var(--bg);border-top:2px solid var(--ink);padding:8px max(16px,2vw);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 .player input{flex:1 1 60px;height:44px;margin:0;accent-color:var(--hot)}.player button{min-width:44px;padding-inline:12px}#clock{font-size:15px;font-variant-numeric:tabular-nums}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;font-size:20px}summary::before{content:"";border:6px solid transparent;border-left:9px solid;border-right:0}details[open]>summary::before{rotate:90deg}
 #list{list-style:none;margin:12px 0 0;padding:0;max-height:380px;overflow-y:auto;border-top:2px solid var(--ink)}
@@ -74,8 +91,10 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;
 .cols ul,ol{margin:8px 0 0;padding-left:20px}.cols li,ol li{margin-bottom:8px;max-width:68ch}
 ol.steps{list-style:none;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px 32px;margin:18px 0 22px}.steps li{counter-increment:s}.steps li::before{content:counter(s);display:block;font:600 40px/1 "Barlow Semi Condensed",Barlow,sans-serif;margin-bottom:6px}
 .sub{margin-top:8px}
-@media(max-width:1000px){.key{grid-template-columns:repeat(3,minmax(0,1fr))}.floor{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:1fr 1fr}.side section{border-bottom:1px solid var(--line)}.side section:first-child,.pick{grid-column:1/-1}.stage{height:clamp(420px,64vw,600px)}}
-@media(max-width:620px){.facts{grid-template-columns:1fr 1fr}.facts div{padding-bottom:4px}.stage{height:min(168vw,680px)}.side{grid-template-columns:minmax(0,1fr)}.side section{padding-inline:16px}#labels button{padding:4px 7px;font-size:14px}#labels b{font-size:16px}.benches{grid-template-columns:1fr 1fr;gap:18px 10px}.tag{padding:8px 6px}.key{grid-template-columns:1fr 1fr}#list li{grid-template-columns:88px 18px minmax(0,1fr)}}
+@media(min-width:901px){.app{height:clamp(620px,calc(100svh - 72px),1000px)}}
+@media(max-width:1000px){.key{grid-template-columns:repeat(3,minmax(0,1fr))}#board{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.floor{grid-template-columns:minmax(0,1fr)}.stage{height:clamp(330px,58svh,620px)}.flat .stage{height:auto}.side{overflow:visible;padding:16px 16px 28px}.fresh .side{order:-1}}
+@media(max-width:620px){#labels .idle span,#labels .waiting span{display:none}#labels button{padding:3px 6px;font-size:13px}#labels b{font-size:14px}#labels .call b{font-size:18px}.key{grid-template-columns:1fr 1fr}#board{grid-template-columns:minmax(0,1fr);padding:16px}#list li{grid-template-columns:88px 18px minmax(0,1fr)}.head h1{font-size:26px}.hud p{font-size:14px}}
 
 html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -121,7 +140,6 @@ main:focus{outline:0}
 .yellow :focus-visible{outline-color:var(--dark)}
 @media(max-width:860px){.s-levels{grid-template-columns:minmax(0,1fr)}.s-levels li+li{border-left:0;border-top:2px solid var(--ink)}.s-ends span:last-child{display:none}.s-ends span:first-child::after{content:" at the top, loosest at the bottom"}}
 
-.player{position:static}
 </style>
 </head>
 <body>
@@ -135,38 +153,38 @@ main:focus{outline:0}
 <div class="band yellow s-hero"><div class="s-pitch">
   <h1>Get Claude's help while your computer reads the files</h1>
   <p class="s-lead">Halfdoor is a free, open source tool that lets Claude hand file reading to an AI model running on your own computer.</p>
-  <div class="row"><a class="btn main" href="https://github.com/JacksonAndrews17/Halfdoor#install">Install</a><a class="btn" href="#floor">Watch the demo</a></div>
-  <p class="s-status"><strong>This is an early version.</strong> It has been tested on one Mac with Apple silicon, using Ollama, the qwen3.5:4b model and five invented contracts. It installed in the Claude app, and only the answers we approved reached Claude. Windows, Intel Macs and other models have not been tested, and nobody outside the project has reviewed it. Try it with invented files first. GitHub has <a href="https://github.com/JacksonAndrews17/Halfdoor#what-has-been-tested">the full list of what was tested</a> and <a href="https://github.com/JacksonAndrews17/Halfdoor#remove-it">how to remove it</a>.</p>
+  <div class="row"><a class="btn main" href="https://github.com/JacksonAndrews17/Halfdoor#install">Install</a><a class="btn" href="#floor">Try the demo</a></div>
+  <p class="s-status"><strong>This is an early version.</strong> It has been tested on one Mac with Apple silicon, using Ollama. It installed in the Claude app, and with five invented contracts only the answers we approved reached Claude. Local models make mistakes: of 40 invented contracts, qwen3.5:9b got 38 fully right and qwen3.5:4b got 33, in one run each. Windows, Intel Macs and other models have not been tested, and nobody outside the project has reviewed it. Try it with invented files first. GitHub has <a href="https://github.com/JacksonAndrews17/Halfdoor#what-has-been-tested">the full list of what was tested</a> and <a href="https://github.com/JacksonAndrews17/Halfdoor#remove-it">how to remove it</a>.</p>
 </div>
   <img src="hero.webp" width="1400" height="1050" alt="Three painted wooden figures working at benches. One raises a yellow flag. An approved sheet of paper floats above them.">
 </div>
 
 <section id="floor" aria-labelledby="floor-title">
 <div class="band s-stage-head">
-  <h2 id="floor-title">Watch a job run</h2>
+  <h2 id="floor-title">Try it yourself</h2>
 </div>
-<div class="band status">
-  <p id="what"></p>
-  <dl class="facts"><div><dt>Local model</dt><dd class="num" id="f-model"></dd></div><div><dt>Running</dt><dd class="num" id="f-run"></dd></div><div><dt>Queued</dt><dd class="num" id="f-queue"></dd></div><div><dt>Characters sent to Claude</dt><dd class="num" id="f-chars"></dd></div></dl>
-</div>
-<div id="alerts" role="status"></div>
-<div class="floor" id="plan">
-  <section class="stage" id="stage" aria-label="Workshop floor">
-    <canvas id="scene" aria-hidden="true" hidden></canvas>
-    <div id="labels"></div>
-    <div id="benches" class="benches"></div>
-  </section>
-  <aside class="side" aria-label="Details">
-    <section><div class="top"><h2>Right now</h2><div class="row" id="view" hidden><button id="b-face" hidden>Face front</button><button id="b-view"></button></div></div><p id="now"></p></section>
-    <section id="pick" class="pick" hidden></section>
-    <section id="door"><h3>Approval door</h3><p class="num" id="door-n"></p><ul class="tally" id="tally"></ul>
-      <button id="b-approve">Open approval page</button><p id="door-note" role="status" hidden></p></section>
-    <section><h3>Jobs</h3><div id="jobs"></div></section>
-    <section><h3>Claude's desk</h3><dl class="desk"><div><dt>Asked</dt><dd id="d-asked"></dd></div><div><dt>Received</dt><dd id="d-got"></dd></div><div><dt>Claude says</dt><dd id="d-says"></dd></div></dl></section>
-  </aside>
-</div>
-<div class="band player" id="player" hidden>
-  <button id="b-play">Pause</button><input type="range" id="seek" min="0" step="100" aria-label="Position in the run"><span id="clock"></span><button id="b-speed" aria-label="Playback speed">1×</button>
+<div class="app" id="app">
+  <div class="hud">
+    <p id="what"></p>
+    <div class="row">
+      <button id="b-pause" hidden>Pause</button><button id="b-view" hidden></button><button id="b-stop" class="stop" hidden>Stop everything</button>
+    </div>
+  </div>
+  <div id="alerts" role="status"></div>
+  <div class="floor" id="plan">
+    <section class="stage" id="stage" aria-label="Workshop floor. Everything on it is a button.">
+      <canvas id="scene" aria-hidden="true" hidden></canvas>
+      <div id="labels"></div>
+      <div id="tip" aria-hidden="true" hidden></div>
+      <button id="b-face" hidden>Show everything</button>
+      <div id="board" hidden></div>
+    </section>
+    <section class="side" id="panel" aria-label="What you chose" tabindex="-1"></section>
+  </div>
+  <div class="player" id="player" hidden>
+    <button id="b-play">Pause</button><input type="range" id="seek" min="0" step="100" aria-label="Position in the run"><span id="clock"></span><button id="b-speed" aria-label="Playback speed">1×</button>
+  </div>
+  <p class="sr" id="news" role="status"></p>
 </div>
 
 </section>
@@ -236,166 +254,6 @@ main:focus{outline:0}
   <div class="s-links"><a href="https://github.com/JacksonAndrews17/Halfdoor">GitHub</a><a href="#limits">Limits</a><a href="https://github.com/JacksonAndrews17/Halfdoor/blob/main/CREDITS.md">Credits</a></div>
   <p>Released under the Apache 2.0 license. Independent project. Not made or endorsed by Anthropic.</p>
 </footer>
-<script type="application/x-ndjson" id="demo">{"v":1,"seq":1,"ts":"2027-01-10T10:00:00.003Z","type":"server.started","actor":{"kind":"server"},"version":"0.0.1"}
-{"v":1,"seq":2,"ts":"2027-01-10T10:00:00.648Z","type":"model.online","actor":{"kind":"server"},"model":"example-model","max_parallel":4}
-{"v":1,"seq":3,"ts":"2027-01-10T10:00:01.904Z","type":"claude.called","actor":{"kind":"claude","id":"claude-desktop"},"tool":"list_sources"}
-{"v":1,"seq":4,"ts":"2027-01-10T10:00:02.765Z","type":"claude.step","actor":{"kind":"claude","id":"claude-desktop"},"text":"Sorting the public guides first, then checking the contracts for short notice periods"}
-{"v":1,"seq":5,"ts":"2027-01-10T10:00:03.909Z","type":"claude.called","actor":{"kind":"claude","id":"claude-desktop"},"tool":"start_job","job_id":"job_1"}
-{"v":1,"seq":6,"ts":"2027-01-10T10:00:03.927Z","type":"job.queued","job_id":"job_1","mode":"open","actor":{"kind":"claude","id":"claude-desktop"},"source_id":"public-guides","role":"sorter","label":"Sort public guides by topic","units":10,"skipped":0}
-{"v":1,"seq":7,"ts":"2027-01-10T10:00:03.937Z","type":"unit.queued","job_id":"job_1","mode":"open","actor":{"kind":"server"},"unit":{"id":"u1","index":1,"of":10}}
-{"v":1,"seq":8,"ts":"2027-01-10T10:00:03.954Z","type":"unit.queued","job_id":"job_1","mode":"open","actor":{"kind":"server"},"unit":{"id":"u2","index":2,"of":10}}
-{"v":1,"seq":9,"ts":"2027-01-10T10:00:03.972Z","type":"unit.queued","job_id":"job_1","mode":"open","actor":{"kind":"server"},"unit":{"id":"u3","index":3,"of":10}}
-{"v":1,"seq":10,"ts":"2027-01-10T10:00:03.974Z","type":"unit.queued","job_id":"job_1","mode":"open","actor":{"kind":"server"},"unit":{"id":"u4","index":4,"of":10}}
-{"v":1,"seq":11,"ts":"2027-01-10T10:00:03.983Z","type":"unit.queued","job_id":"job_1","mode":"open","actor":{"kind":"server"},"unit":{"id":"u5","index":5,"of":10}}
-{"v":1,"seq":12,"ts":"2027-01-10T10:00:03.987Z","type":"unit.queued","job_id":"job_1","mode":"open","actor":{"kind":"server"},"unit":{"id":"u6","index":6,"of":10}}
-{"v":1,"seq":13,"ts":"2027-01-10T10:00:04.006Z","type":"unit.queued","job_id":"job_1","mode":"open","actor":{"kind":"server"},"unit":{"id":"u7","index":7,"of":10}}
-{"v":1,"seq":14,"ts":"2027-01-10T10:00:04.018Z","type":"unit.queued","job_id":"job_1","mode":"open","actor":{"kind":"server"},"unit":{"id":"u8","index":8,"of":10}}
-{"v":1,"seq":15,"ts":"2027-01-10T10:00:04.031Z","type":"unit.queued","job_id":"job_1","mode":"open","actor":{"kind":"server"},"unit":{"id":"u9","index":9,"of":10}}
-{"v":1,"seq":16,"ts":"2027-01-10T10:00:04.039Z","type":"unit.queued","job_id":"job_1","mode":"open","actor":{"kind":"server"},"unit":{"id":"u10","index":10,"of":10}}
-{"v":1,"seq":17,"ts":"2027-01-10T10:00:04.052Z","type":"job.started","job_id":"job_1","mode":"open","actor":{"kind":"server"}}
-{"v":1,"seq":18,"ts":"2027-01-10T10:00:04.227Z","type":"unit.started","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-4","role":"sorter","model":"example-model"},"unit":{"id":"u4","index":4,"of":10},"metrics":{"chars_in":3600}}
-{"v":1,"seq":19,"ts":"2027-01-10T10:00:04.295Z","type":"unit.started","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-1","role":"sorter","model":"example-model"},"unit":{"id":"u1","index":1,"of":10},"metrics":{"chars_in":2739}}
-{"v":1,"seq":20,"ts":"2027-01-10T10:00:04.459Z","type":"unit.started","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-2","role":"sorter","model":"example-model"},"unit":{"id":"u2","index":2,"of":10},"metrics":{"chars_in":3467}}
-{"v":1,"seq":21,"ts":"2027-01-10T10:00:04.476Z","type":"unit.started","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-3","role":"sorter","model":"example-model"},"unit":{"id":"u3","index":3,"of":10},"metrics":{"chars_in":3653}}
-{"v":1,"seq":22,"ts":"2027-01-10T10:00:04.739Z","type":"claude.called","actor":{"kind":"claude","id":"claude-desktop"},"tool":"check_job","job_id":"job_1"}
-{"v":1,"seq":23,"ts":"2027-01-10T10:00:07.011Z","type":"unit.done","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-3","role":"sorter","model":"example-model"},"unit":{"id":"u3","index":3,"of":10},"metrics":{"chars_in":3653,"chars_out":110,"ms":2535}}
-{"v":1,"seq":24,"ts":"2027-01-10T10:00:07.169Z","type":"unit.started","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-3","role":"sorter","model":"example-model"},"unit":{"id":"u5","index":5,"of":10},"metrics":{"chars_in":1853}}
-{"v":1,"seq":25,"ts":"2027-01-10T10:00:07.524Z","type":"unit.done","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-2","role":"sorter","model":"example-model"},"unit":{"id":"u2","index":2,"of":10},"metrics":{"chars_in":3467,"chars_out":181,"ms":3065}}
-{"v":1,"seq":26,"ts":"2027-01-10T10:00:07.674Z","type":"unit.started","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-2","role":"sorter","model":"example-model"},"unit":{"id":"u6","index":6,"of":10},"metrics":{"chars_in":3581}}
-{"v":1,"seq":27,"ts":"2027-01-10T10:00:07.760Z","type":"unit.done","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-4","role":"sorter","model":"example-model"},"unit":{"id":"u4","index":4,"of":10},"metrics":{"chars_in":3600,"chars_out":71,"ms":3533}}
-{"v":1,"seq":28,"ts":"2027-01-10T10:00:08.156Z","type":"unit.started","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-4","role":"sorter","model":"example-model"},"unit":{"id":"u7","index":7,"of":10},"metrics":{"chars_in":3535}}
-{"v":1,"seq":29,"ts":"2027-01-10T10:00:09.953Z","type":"unit.done","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-1","role":"sorter","model":"example-model"},"unit":{"id":"u1","index":1,"of":10},"metrics":{"chars_in":2739,"chars_out":66,"ms":5658}}
-{"v":1,"seq":30,"ts":"2027-01-10T10:00:10.332Z","type":"unit.started","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-1","role":"sorter","model":"example-model"},"unit":{"id":"u8","index":8,"of":10},"metrics":{"chars_in":2307}}
-{"v":1,"seq":31,"ts":"2027-01-10T10:00:12.415Z","type":"claude.called","actor":{"kind":"claude","id":"claude-desktop"},"tool":"start_job","job_id":"job_2"}
-{"v":1,"seq":32,"ts":"2027-01-10T10:00:12.434Z","type":"job.queued","job_id":"job_2","mode":"private","actor":{"kind":"claude","id":"claude-desktop"},"source_id":"contracts","role":"reader","label":"Find notice periods under 30 days","units":12,"skipped":0,"approval_level":"ask_every"}
-{"v":1,"seq":33,"ts":"2027-01-10T10:00:12.445Z","type":"unit.queued","job_id":"job_2","mode":"private","actor":{"kind":"server"},"unit":{"id":"u1","index":1,"of":12}}
-{"v":1,"seq":34,"ts":"2027-01-10T10:00:12.450Z","type":"unit.queued","job_id":"job_2","mode":"private","actor":{"kind":"server"},"unit":{"id":"u2","index":2,"of":12}}
-{"v":1,"seq":35,"ts":"2027-01-10T10:00:12.467Z","type":"unit.queued","job_id":"job_2","mode":"private","actor":{"kind":"server"},"unit":{"id":"u3","index":3,"of":12}}
-{"v":1,"seq":36,"ts":"2027-01-10T10:00:12.479Z","type":"unit.queued","job_id":"job_2","mode":"private","actor":{"kind":"server"},"unit":{"id":"u4","index":4,"of":12}}
-{"v":1,"seq":37,"ts":"2027-01-10T10:00:12.491Z","type":"unit.queued","job_id":"job_2","mode":"private","actor":{"kind":"server"},"unit":{"id":"u5","index":5,"of":12}}
-{"v":1,"seq":38,"ts":"2027-01-10T10:00:12.508Z","type":"unit.queued","job_id":"job_2","mode":"private","actor":{"kind":"server"},"unit":{"id":"u6","index":6,"of":12}}
-{"v":1,"seq":39,"ts":"2027-01-10T10:00:12.511Z","type":"unit.queued","job_id":"job_2","mode":"private","actor":{"kind":"server"},"unit":{"id":"u7","index":7,"of":12}}
-{"v":1,"seq":40,"ts":"2027-01-10T10:00:12.520Z","type":"unit.queued","job_id":"job_2","mode":"private","actor":{"kind":"server"},"unit":{"id":"u8","index":8,"of":12}}
-{"v":1,"seq":41,"ts":"2027-01-10T10:00:12.527Z","type":"unit.queued","job_id":"job_2","mode":"private","actor":{"kind":"server"},"unit":{"id":"u9","index":9,"of":12}}
-{"v":1,"seq":42,"ts":"2027-01-10T10:00:12.545Z","type":"unit.queued","job_id":"job_2","mode":"private","actor":{"kind":"server"},"unit":{"id":"u10","index":10,"of":12}}
-{"v":1,"seq":43,"ts":"2027-01-10T10:00:12.561Z","type":"unit.queued","job_id":"job_2","mode":"private","actor":{"kind":"server"},"unit":{"id":"u11","index":11,"of":12}}
-{"v":1,"seq":44,"ts":"2027-01-10T10:00:12.575Z","type":"unit.queued","job_id":"job_2","mode":"private","actor":{"kind":"server"},"unit":{"id":"u12","index":12,"of":12}}
-{"v":1,"seq":45,"ts":"2027-01-10T10:00:12.591Z","type":"job.started","job_id":"job_2","mode":"private","actor":{"kind":"server"}}
-{"v":1,"seq":46,"ts":"2027-01-10T10:00:12.592Z","type":"unit.done","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-3","role":"sorter","model":"example-model"},"unit":{"id":"u5","index":5,"of":10},"metrics":{"chars_in":1853,"chars_out":118,"ms":5423}}
-{"v":1,"seq":47,"ts":"2027-01-10T10:00:12.774Z","type":"unit.retried","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-2","role":"sorter","model":"example-model"},"unit":{"id":"u6","index":6,"of":10},"error_code":"bad_format"}
-{"v":1,"seq":48,"ts":"2027-01-10T10:00:12.886Z","type":"unit.started","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-2","role":"sorter","model":"example-model"},"unit":{"id":"u6","index":6,"of":10},"metrics":{"chars_in":2787}}
-{"v":1,"seq":49,"ts":"2027-01-10T10:00:12.935Z","type":"unit.started","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-3","role":"sorter","model":"example-model"},"unit":{"id":"u9","index":9,"of":10},"metrics":{"chars_in":2849}}
-{"v":1,"seq":50,"ts":"2027-01-10T10:00:13.056Z","type":"unit.done","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-1","role":"sorter","model":"example-model"},"unit":{"id":"u8","index":8,"of":10},"metrics":{"chars_in":2307,"chars_out":157,"ms":2724}}
-{"v":1,"seq":51,"ts":"2027-01-10T10:00:13.338Z","type":"unit.started","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-1","role":"sorter","model":"example-model"},"unit":{"id":"u10","index":10,"of":10},"metrics":{"chars_in":3530}}
-{"v":1,"seq":52,"ts":"2027-01-10T10:00:13.370Z","type":"claude.called","actor":{"kind":"claude","id":"claude-desktop"},"tool":"check_job","job_id":"job_2"}
-{"v":1,"seq":53,"ts":"2027-01-10T10:00:14.586Z","type":"unit.done","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-4","role":"sorter","model":"example-model"},"unit":{"id":"u7","index":7,"of":10},"metrics":{"chars_in":3535,"chars_out":143,"ms":6430}}
-{"v":1,"seq":54,"ts":"2027-01-10T10:00:14.823Z","type":"unit.started","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-4","role":"reader","model":"example-model"},"unit":{"id":"u1","index":1,"of":12},"metrics":{"chars_in":3164}}
-{"v":1,"seq":55,"ts":"2027-01-10T10:00:18.575Z","type":"unit.done","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-1","role":"sorter","model":"example-model"},"unit":{"id":"u10","index":10,"of":10},"metrics":{"chars_in":3530,"chars_out":66,"ms":5237}}
-{"v":1,"seq":56,"ts":"2027-01-10T10:00:18.743Z","type":"unit.done","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-4","role":"reader","model":"example-model"},"unit":{"id":"u1","index":1,"of":12},"metrics":{"chars_in":3164}}
-{"v":1,"seq":57,"ts":"2027-01-10T10:00:18.751Z","type":"gate.waiting","job_id":"job_2","mode":"private","actor":{"kind":"server"},"item":{"id":"item_1","unit_id":"u1"}}
-{"v":1,"seq":58,"ts":"2027-01-10T10:00:18.767Z","type":"unit.done","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-3","role":"sorter","model":"example-model"},"unit":{"id":"u9","index":9,"of":10},"metrics":{"chars_in":2849,"chars_out":57,"ms":5832}}
-{"v":1,"seq":59,"ts":"2027-01-10T10:00:18.804Z","type":"unit.started","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-1","role":"reader","model":"example-model"},"unit":{"id":"u2","index":2,"of":12},"metrics":{"chars_in":2528}}
-{"v":1,"seq":60,"ts":"2027-01-10T10:00:18.958Z","type":"unit.started","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-4","role":"reader","model":"example-model"},"unit":{"id":"u3","index":3,"of":12},"metrics":{"chars_in":1843}}
-{"v":1,"seq":61,"ts":"2027-01-10T10:00:19.047Z","type":"unit.started","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-3","role":"reader","model":"example-model"},"unit":{"id":"u4","index":4,"of":12},"metrics":{"chars_in":3736}}
-{"v":1,"seq":62,"ts":"2027-01-10T10:00:19.260Z","type":"unit.done","job_id":"job_1","mode":"open","actor":{"kind":"local","id":"worker-2","role":"sorter","model":"example-model"},"unit":{"id":"u6","index":6,"of":10},"metrics":{"chars_in":2787,"chars_out":88,"ms":6374}}
-{"v":1,"seq":63,"ts":"2027-01-10T10:00:19.274Z","type":"job.done","job_id":"job_1","mode":"open","actor":{"kind":"server"},"totals":{"done":10,"failed":0,"cancelled":0}}
-{"v":1,"seq":64,"ts":"2027-01-10T10:00:19.612Z","type":"unit.started","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-2","role":"reader","model":"example-model"},"unit":{"id":"u5","index":5,"of":12},"metrics":{"chars_in":3767}}
-{"v":1,"seq":65,"ts":"2027-01-10T10:00:20.082Z","type":"claude.called","actor":{"kind":"claude","id":"claude-desktop"},"tool":"check_job","job_id":"job_1"}
-{"v":1,"seq":66,"ts":"2027-01-10T10:00:20.091Z","type":"claude.received","actor":{"kind":"claude","id":"claude-desktop"},"tool":"check_job","job_id":"job_1","mode":"open","items":10,"chars":1057}
-{"v":1,"seq":67,"ts":"2027-01-10T10:00:20.799Z","type":"claude.called","actor":{"kind":"claude","id":"claude-desktop"},"tool":"get_receipt","job_id":"job_1"}
-{"v":1,"seq":68,"ts":"2027-01-10T10:00:20.805Z","type":"receipt.created","actor":{"kind":"server"},"job_id":"job_1","receipt_id":"rcpt_1"}
-{"v":1,"seq":69,"ts":"2027-01-10T10:00:21.382Z","type":"unit.done","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-1","role":"reader","model":"example-model"},"unit":{"id":"u2","index":2,"of":12},"metrics":{"chars_in":2528}}
-{"v":1,"seq":70,"ts":"2027-01-10T10:00:21.400Z","type":"gate.waiting","job_id":"job_2","mode":"private","actor":{"kind":"server"},"item":{"id":"item_2","unit_id":"u2"}}
-{"v":1,"seq":71,"ts":"2027-01-10T10:00:21.651Z","type":"unit.retried","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-3","role":"reader","model":"example-model"},"unit":{"id":"u4","index":4,"of":12},"error_code":"withheld"}
-{"v":1,"seq":72,"ts":"2027-01-10T10:00:21.682Z","type":"unit.started","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-1","role":"reader","model":"example-model"},"unit":{"id":"u6","index":6,"of":12},"metrics":{"chars_in":2728}}
-{"v":1,"seq":73,"ts":"2027-01-10T10:00:21.843Z","type":"unit.started","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-3","role":"reader","model":"example-model"},"unit":{"id":"u4","index":4,"of":12},"metrics":{"chars_in":3380}}
-{"v":1,"seq":74,"ts":"2027-01-10T10:00:21.985Z","type":"gate.approved","job_id":"job_2","mode":"private","actor":{"kind":"person"},"item":{"id":"item_1","unit_id":"u1","chars":153}}
-{"v":1,"seq":75,"ts":"2027-01-10T10:00:22.389Z","type":"unit.done","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-4","role":"reader","model":"example-model"},"unit":{"id":"u3","index":3,"of":12},"metrics":{"chars_in":1843}}
-{"v":1,"seq":76,"ts":"2027-01-10T10:00:22.396Z","type":"gate.waiting","job_id":"job_2","mode":"private","actor":{"kind":"server"},"item":{"id":"item_3","unit_id":"u3"}}
-{"v":1,"seq":77,"ts":"2027-01-10T10:00:22.756Z","type":"unit.started","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-4","role":"reader","model":"example-model"},"unit":{"id":"u7","index":7,"of":12},"metrics":{"chars_in":3656}}
-{"v":1,"seq":78,"ts":"2027-01-10T10:00:23.059Z","type":"unit.done","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-2","role":"reader","model":"example-model"},"unit":{"id":"u5","index":5,"of":12},"metrics":{"chars_in":3767}}
-{"v":1,"seq":79,"ts":"2027-01-10T10:00:23.072Z","type":"gate.waiting","job_id":"job_2","mode":"private","actor":{"kind":"server"},"item":{"id":"item_4","unit_id":"u5"}}
-{"v":1,"seq":80,"ts":"2027-01-10T10:00:23.318Z","type":"unit.started","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-2","role":"reader","model":"example-model"},"unit":{"id":"u8","index":8,"of":12},"metrics":{"chars_in":3848}}
-{"v":1,"seq":81,"ts":"2027-01-10T10:00:24.770Z","type":"unit.done","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-1","role":"reader","model":"example-model"},"unit":{"id":"u6","index":6,"of":12},"metrics":{"chars_in":2728}}
-{"v":1,"seq":82,"ts":"2027-01-10T10:00:24.789Z","type":"gate.waiting","job_id":"job_2","mode":"private","actor":{"kind":"server"},"item":{"id":"item_5","unit_id":"u6"}}
-{"v":1,"seq":83,"ts":"2027-01-10T10:00:24.792Z","type":"gate.approved","job_id":"job_2","mode":"private","actor":{"kind":"person"},"item":{"id":"item_2","unit_id":"u2","chars":115}}
-{"v":1,"seq":84,"ts":"2027-01-10T10:00:25.101Z","type":"unit.started","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-1","role":"reader","model":"example-model"},"unit":{"id":"u9","index":9,"of":12},"metrics":{"chars_in":3457}}
-{"v":1,"seq":85,"ts":"2027-01-10T10:00:26.596Z","type":"unit.done","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-2","role":"reader","model":"example-model"},"unit":{"id":"u8","index":8,"of":12},"metrics":{"chars_in":3848}}
-{"v":1,"seq":86,"ts":"2027-01-10T10:00:26.602Z","type":"gate.waiting","job_id":"job_2","mode":"private","actor":{"kind":"server"},"item":{"id":"item_6","unit_id":"u8"}}
-{"v":1,"seq":87,"ts":"2027-01-10T10:00:26.733Z","type":"unit.done","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-3","role":"reader","model":"example-model"},"unit":{"id":"u4","index":4,"of":12},"metrics":{"chars_in":3380}}
-{"v":1,"seq":88,"ts":"2027-01-10T10:00:26.738Z","type":"gate.waiting","job_id":"job_2","mode":"private","actor":{"kind":"server"},"item":{"id":"item_7","unit_id":"u4"}}
-{"v":1,"seq":89,"ts":"2027-01-10T10:00:26.938Z","type":"unit.started","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-2","role":"reader","model":"example-model"},"unit":{"id":"u10","index":10,"of":12},"metrics":{"chars_in":3474}}
-{"v":1,"seq":90,"ts":"2027-01-10T10:00:26.988Z","type":"unit.done","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-4","role":"reader","model":"example-model"},"unit":{"id":"u7","index":7,"of":12},"metrics":{"chars_in":3656}}
-{"v":1,"seq":91,"ts":"2027-01-10T10:00:26.994Z","type":"gate.waiting","job_id":"job_2","mode":"private","actor":{"kind":"server"},"item":{"id":"item_8","unit_id":"u7"}}
-{"v":1,"seq":92,"ts":"2027-01-10T10:00:27.062Z","type":"unit.started","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-3","role":"reader","model":"example-model"},"unit":{"id":"u11","index":11,"of":12},"metrics":{"chars_in":1859}}
-{"v":1,"seq":93,"ts":"2027-01-10T10:00:27.179Z","type":"unit.started","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-4","role":"reader","model":"example-model"},"unit":{"id":"u12","index":12,"of":12},"metrics":{"chars_in":3472}}
-{"v":1,"seq":94,"ts":"2027-01-10T10:00:27.367Z","type":"gate.approved","job_id":"job_2","mode":"private","actor":{"kind":"person"},"item":{"id":"item_3","unit_id":"u3","chars":145}}
-{"v":1,"seq":95,"ts":"2027-01-10T10:00:27.551Z","type":"unit.failed","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-1","role":"reader","model":"example-model"},"unit":{"id":"u9","index":9,"of":12},"error_code":"withheld","metrics":{}}
-{"v":1,"seq":96,"ts":"2027-01-10T10:00:28.233Z","type":"claude.called","actor":{"kind":"claude","id":"claude-desktop"},"tool":"check_job","job_id":"job_2"}
-{"v":1,"seq":97,"ts":"2027-01-10T10:00:28.237Z","type":"claude.received","actor":{"kind":"claude","id":"claude-desktop"},"tool":"check_job","job_id":"job_2","mode":"private","items":3,"chars":413}
-{"v":1,"seq":98,"ts":"2027-01-10T10:00:30.437Z","type":"unit.done","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-3","role":"reader","model":"example-model"},"unit":{"id":"u11","index":11,"of":12},"metrics":{"chars_in":1859}}
-{"v":1,"seq":99,"ts":"2027-01-10T10:00:30.449Z","type":"gate.waiting","job_id":"job_2","mode":"private","actor":{"kind":"server"},"item":{"id":"item_9","unit_id":"u11"}}
-{"v":1,"seq":100,"ts":"2027-01-10T10:00:31.359Z","type":"gate.edited","job_id":"job_2","mode":"private","actor":{"kind":"person"},"item":{"id":"item_4","unit_id":"u5","chars":119}}
-{"v":1,"seq":101,"ts":"2027-01-10T10:00:31.856Z","type":"unit.done","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-2","role":"reader","model":"example-model"},"unit":{"id":"u10","index":10,"of":12},"metrics":{"chars_in":3474}}
-{"v":1,"seq":102,"ts":"2027-01-10T10:00:31.870Z","type":"gate.waiting","job_id":"job_2","mode":"private","actor":{"kind":"server"},"item":{"id":"item_10","unit_id":"u10"}}
-{"v":1,"seq":103,"ts":"2027-01-10T10:00:33.137Z","type":"unit.done","job_id":"job_2","mode":"private","actor":{"kind":"local","id":"worker-4","role":"reader","model":"example-model"},"unit":{"id":"u12","index":12,"of":12},"metrics":{"chars_in":3472}}
-{"v":1,"seq":104,"ts":"2027-01-10T10:00:33.144Z","type":"gate.waiting","job_id":"job_2","mode":"private","actor":{"kind":"server"},"item":{"id":"item_11","unit_id":"u12"}}
-{"v":1,"seq":105,"ts":"2027-01-10T10:00:34.588Z","type":"gate.approved","job_id":"job_2","mode":"private","actor":{"kind":"person"},"item":{"id":"item_5","unit_id":"u6","chars":183}}
-{"v":1,"seq":106,"ts":"2027-01-10T10:00:37.718Z","type":"gate.approved","job_id":"job_2","mode":"private","actor":{"kind":"person"},"item":{"id":"item_6","unit_id":"u8","chars":79}}
-{"v":1,"seq":107,"ts":"2027-01-10T10:00:38.399Z","type":"claude.called","actor":{"kind":"claude","id":"claude-desktop"},"tool":"check_job","job_id":"job_2"}
-{"v":1,"seq":108,"ts":"2027-01-10T10:00:38.409Z","type":"claude.received","actor":{"kind":"claude","id":"claude-desktop"},"tool":"check_job","job_id":"job_2","mode":"private","items":3,"chars":381}
-{"v":1,"seq":109,"ts":"2027-01-10T10:00:41.550Z","type":"gate.rejected","job_id":"job_2","mode":"private","actor":{"kind":"person"},"item":{"id":"item_7","unit_id":"u4"}}
-{"v":1,"seq":110,"ts":"2027-01-10T10:00:43.910Z","type":"gate.approved","job_id":"job_2","mode":"private","actor":{"kind":"person"},"item":{"id":"item_8","unit_id":"u7","chars":107}}
-{"v":1,"seq":111,"ts":"2027-01-10T10:00:48.091Z","type":"gate.approved","job_id":"job_2","mode":"private","actor":{"kind":"person"},"item":{"id":"item_9","unit_id":"u11","chars":69}}
-{"v":1,"seq":112,"ts":"2027-01-10T10:00:50.280Z","type":"gate.approved","job_id":"job_2","mode":"private","actor":{"kind":"person"},"item":{"id":"item_10","unit_id":"u10","chars":74}}
-{"v":1,"seq":113,"ts":"2027-01-10T10:00:51.173Z","type":"claude.called","actor":{"kind":"claude","id":"claude-desktop"},"tool":"check_job","job_id":"job_2"}
-{"v":1,"seq":114,"ts":"2027-01-10T10:00:51.176Z","type":"claude.received","actor":{"kind":"claude","id":"claude-desktop"},"tool":"check_job","job_id":"job_2","mode":"private","items":3,"chars":250}
-{"v":1,"seq":115,"ts":"2027-01-10T10:00:53.515Z","type":"gate.approved","job_id":"job_2","mode":"private","actor":{"kind":"person"},"item":{"id":"item_11","unit_id":"u12","chars":135}}
-{"v":1,"seq":116,"ts":"2027-01-10T10:00:53.521Z","type":"job.done","job_id":"job_2","mode":"private","actor":{"kind":"server"},"totals":{"done":11,"failed":1,"cancelled":0}}
-{"v":1,"seq":117,"ts":"2027-01-10T10:00:54.263Z","type":"claude.called","actor":{"kind":"claude","id":"claude-desktop"},"tool":"check_job","job_id":"job_2"}
-{"v":1,"seq":118,"ts":"2027-01-10T10:00:54.266Z","type":"claude.received","actor":{"kind":"claude","id":"claude-desktop"},"tool":"check_job","job_id":"job_2","mode":"private","items":1,"chars":135}
-{"v":1,"seq":119,"ts":"2027-01-10T10:00:55.092Z","type":"claude.called","actor":{"kind":"claude","id":"claude-desktop"},"tool":"get_receipt","job_id":"job_2"}
-{"v":1,"seq":120,"ts":"2027-01-10T10:00:55.103Z","type":"receipt.created","actor":{"kind":"server"},"job_id":"job_2","receipt_id":"rcpt_2"}
-{"v":1,"seq":121,"ts":"2027-01-10T10:00:58.303Z","type":"claude.called","actor":{"kind":"claude","id":"claude-desktop"},"tool":"start_job","job_id":"job_3"}
-{"v":1,"seq":122,"ts":"2027-01-10T10:00:58.320Z","type":"job.queued","job_id":"job_3","mode":"private","actor":{"kind":"claude","id":"claude-desktop"},"source_id":"newsletters","role":"summarizer","label":"Summarize this month's newsletters","units":6,"skipped":0,"approval_level":"auto"}
-{"v":1,"seq":123,"ts":"2027-01-10T10:00:58.328Z","type":"unit.queued","job_id":"job_3","mode":"private","actor":{"kind":"server"},"unit":{"id":"u1","index":1,"of":6}}
-{"v":1,"seq":124,"ts":"2027-01-10T10:00:58.336Z","type":"unit.queued","job_id":"job_3","mode":"private","actor":{"kind":"server"},"unit":{"id":"u2","index":2,"of":6}}
-{"v":1,"seq":125,"ts":"2027-01-10T10:00:58.351Z","type":"unit.queued","job_id":"job_3","mode":"private","actor":{"kind":"server"},"unit":{"id":"u3","index":3,"of":6}}
-{"v":1,"seq":126,"ts":"2027-01-10T10:00:58.369Z","type":"unit.queued","job_id":"job_3","mode":"private","actor":{"kind":"server"},"unit":{"id":"u4","index":4,"of":6}}
-{"v":1,"seq":127,"ts":"2027-01-10T10:00:58.373Z","type":"unit.queued","job_id":"job_3","mode":"private","actor":{"kind":"server"},"unit":{"id":"u5","index":5,"of":6}}
-{"v":1,"seq":128,"ts":"2027-01-10T10:00:58.380Z","type":"unit.queued","job_id":"job_3","mode":"private","actor":{"kind":"server"},"unit":{"id":"u6","index":6,"of":6}}
-{"v":1,"seq":129,"ts":"2027-01-10T10:00:58.386Z","type":"job.started","job_id":"job_3","mode":"private","actor":{"kind":"server"}}
-{"v":1,"seq":130,"ts":"2027-01-10T10:00:58.490Z","type":"unit.started","job_id":"job_3","mode":"private","actor":{"kind":"local","id":"worker-2","role":"summarizer","model":"example-model"},"unit":{"id":"u3","index":3,"of":6},"metrics":{"chars_in":3990}}
-{"v":1,"seq":131,"ts":"2027-01-10T10:00:58.622Z","type":"unit.started","job_id":"job_3","mode":"private","actor":{"kind":"local","id":"worker-4","role":"summarizer","model":"example-model"},"unit":{"id":"u4","index":4,"of":6},"metrics":{"chars_in":3328}}
-{"v":1,"seq":132,"ts":"2027-01-10T10:00:58.647Z","type":"unit.started","job_id":"job_3","mode":"private","actor":{"kind":"local","id":"worker-3","role":"summarizer","model":"example-model"},"unit":{"id":"u2","index":2,"of":6},"metrics":{"chars_in":3641}}
-{"v":1,"seq":133,"ts":"2027-01-10T10:00:58.675Z","type":"unit.started","job_id":"job_3","mode":"private","actor":{"kind":"local","id":"worker-1","role":"summarizer","model":"example-model"},"unit":{"id":"u1","index":1,"of":6},"metrics":{"chars_in":3684}}
-{"v":1,"seq":134,"ts":"2027-01-10T10:00:59.168Z","type":"claude.called","actor":{"kind":"claude","id":"claude-desktop"},"tool":"check_job","job_id":"job_3"}
-{"v":1,"seq":135,"ts":"2027-01-10T10:01:01.159Z","type":"unit.done","job_id":"job_3","mode":"private","actor":{"kind":"local","id":"worker-1","role":"summarizer","model":"example-model"},"unit":{"id":"u1","index":1,"of":6},"metrics":{"chars_in":3684}}
-{"v":1,"seq":136,"ts":"2027-01-10T10:01:01.167Z","type":"gate.auto_released","job_id":"job_3","mode":"private","actor":{"kind":"server"},"item":{"id":"item_12","unit_id":"u1","chars":150},"approval_level":"auto"}
-{"v":1,"seq":137,"ts":"2027-01-10T10:01:01.332Z","type":"unit.started","job_id":"job_3","mode":"private","actor":{"kind":"local","id":"worker-1","role":"summarizer","model":"example-model"},"unit":{"id":"u5","index":5,"of":6},"metrics":{"chars_in":1995}}
-{"v":1,"seq":138,"ts":"2027-01-10T10:01:03.832Z","type":"unit.done","job_id":"job_3","mode":"private","actor":{"kind":"local","id":"worker-4","role":"summarizer","model":"example-model"},"unit":{"id":"u4","index":4,"of":6},"metrics":{"chars_in":3328}}
-{"v":1,"seq":139,"ts":"2027-01-10T10:01:03.847Z","type":"gate.auto_released","job_id":"job_3","mode":"private","actor":{"kind":"server"},"item":{"id":"item_13","unit_id":"u4","chars":152},"approval_level":"auto"}
-{"v":1,"seq":140,"ts":"2027-01-10T10:01:03.946Z","type":"unit.done","job_id":"job_3","mode":"private","actor":{"kind":"local","id":"worker-2","role":"summarizer","model":"example-model"},"unit":{"id":"u3","index":3,"of":6},"metrics":{"chars_in":3990}}
-{"v":1,"seq":141,"ts":"2027-01-10T10:01:03.951Z","type":"gate.auto_released","job_id":"job_3","mode":"private","actor":{"kind":"server"},"item":{"id":"item_14","unit_id":"u3","chars":64},"approval_level":"auto"}
-{"v":1,"seq":142,"ts":"2027-01-10T10:01:04.123Z","type":"unit.started","job_id":"job_3","mode":"private","actor":{"kind":"local","id":"worker-4","role":"summarizer","model":"example-model"},"unit":{"id":"u6","index":6,"of":6},"metrics":{"chars_in":2451}}
-{"v":1,"seq":143,"ts":"2027-01-10T10:01:04.535Z","type":"claude.called","actor":{"kind":"claude","id":"claude-desktop"},"tool":"check_job","job_id":"job_3"}
-{"v":1,"seq":144,"ts":"2027-01-10T10:01:04.549Z","type":"claude.received","actor":{"kind":"claude","id":"claude-desktop"},"tool":"check_job","job_id":"job_3","mode":"private","items":3,"chars":366}
-{"v":1,"seq":145,"ts":"2027-01-10T10:01:04.586Z","type":"unit.done","job_id":"job_3","mode":"private","actor":{"kind":"local","id":"worker-3","role":"summarizer","model":"example-model"},"unit":{"id":"u2","index":2,"of":6},"metrics":{"chars_in":3641}}
-{"v":1,"seq":146,"ts":"2027-01-10T10:01:04.598Z","type":"gate.auto_released","job_id":"job_3","mode":"private","actor":{"kind":"server"},"item":{"id":"item_15","unit_id":"u2","chars":195},"approval_level":"auto"}
-{"v":1,"seq":147,"ts":"2027-01-10T10:01:05.687Z","type":"unit.done","job_id":"job_3","mode":"private","actor":{"kind":"local","id":"worker-1","role":"summarizer","model":"example-model"},"unit":{"id":"u5","index":5,"of":6},"metrics":{"chars_in":1995}}
-{"v":1,"seq":148,"ts":"2027-01-10T10:01:05.692Z","type":"gate.auto_released","job_id":"job_3","mode":"private","actor":{"kind":"server"},"item":{"id":"item_16","unit_id":"u5","chars":133},"approval_level":"auto"}
-{"v":1,"seq":149,"ts":"2027-01-10T10:01:07.167Z","type":"unit.done","job_id":"job_3","mode":"private","actor":{"kind":"local","id":"worker-4","role":"summarizer","model":"example-model"},"unit":{"id":"u6","index":6,"of":6},"metrics":{"chars_in":2451}}
-{"v":1,"seq":150,"ts":"2027-01-10T10:01:07.186Z","type":"gate.auto_released","job_id":"job_3","mode":"private","actor":{"kind":"server"},"item":{"id":"item_17","unit_id":"u6","chars":122},"approval_level":"auto"}
-{"v":1,"seq":151,"ts":"2027-01-10T10:01:07.201Z","type":"job.done","job_id":"job_3","mode":"private","actor":{"kind":"server"},"totals":{"done":6,"failed":0,"cancelled":0}}
-{"v":1,"seq":152,"ts":"2027-01-10T10:01:07.716Z","type":"claude.called","actor":{"kind":"claude","id":"claude-desktop"},"tool":"check_job","job_id":"job_3"}
-{"v":1,"seq":153,"ts":"2027-01-10T10:01:07.734Z","type":"claude.received","actor":{"kind":"claude","id":"claude-desktop"},"tool":"check_job","job_id":"job_3","mode":"private","items":3,"chars":450}
-{"v":1,"seq":154,"ts":"2027-01-10T10:01:08.444Z","type":"claude.called","actor":{"kind":"claude","id":"claude-desktop"},"tool":"get_receipt","job_id":"job_3"}
-{"v":1,"seq":155,"ts":"2027-01-10T10:01:08.458Z","type":"receipt.created","actor":{"kind":"server"},"job_id":"job_3","receipt_id":"rcpt_3"}
-{"v":1,"seq":156,"ts":"2027-01-10T10:01:10.212Z","type":"gate.level_changed","actor":{"kind":"person"},"source_id":"test-files","from":"ask_every","to":"bypass","ends_at":"2027-01-10T10:31:10.200Z"}
-{"v":1,"seq":157,"ts":"2027-01-10T10:01:22.412Z","type":"gate.level_changed","actor":{"kind":"person"},"source_id":"test-files","from":"bypass","to":"ask_every"}
-{"v":1,"seq":158,"ts":"2027-01-10T10:01:27.119Z","type":"claude.step","actor":{"kind":"claude","id":"claude-desktop"},"text":"All three jobs are finished. Writing up the notice periods that were released to me"}
-{"v":1,"seq":159,"ts":"2027-01-10T10:01:34.605Z","type":"claude.called","actor":{"kind":"claude","id":"claude-desktop"},"tool":"list_sources"}
-</script>
 <script>/*
 three.js
 The MIT License
@@ -4696,16 +4554,33 @@ function createFloor() {
     desk: { app: null, asked: null, received: null, says: null },
     door: { items: new Map(), waiting: 0, approved: 0, edited: 0, rejected: 0, expired: 0, auto: 0 },
     log: [],
-    units: new Map(), // "job/unit" -> {index, of, workerId, startedAt}, to name and time files
+    /** "job/unit" -> one file: {key, jobId, index, of, state, at, workerId, startedAt, got, order, steps}. `at` is where it lies: folder, worker, door, hatch, desk, bin or null. */
+    files: new Map(),
   };
 }
 
 /** Time a unit took: as logged, or from start to finish in the log where private events leave it out. */
 function took(event, state) {
   if (event.metrics.ms !== undefined) return event.metrics.ms;
-  const from = state.units.get(`${event.job_id}/${event.unit.id}`)?.startedAt;
+  const from = state.files.get(`${event.job_id}/${event.unit.id}`)?.startedAt;
   const ms = Date.parse(event.ts) - from;
   return ms >= 0 ? ms : null;
+}
+
+const FILE_AT = { queued: 'folder', reading: 'worker', retrying: 'worker', checking: 'door', passing: 'hatch', waiting: 'door',
+  approved: 'desk', edited: 'desk', auto: 'desk', sent: 'desk', rejected: 'bin', expired: 'bin', failed: 'bin', cancelled: null };
+let fileOrder = 0;
+/** Puts a file in its next state, and so in its next place. */
+function putFile(state, jobId, unitId, next, more) {
+  const key = `${jobId}/${unitId}`, at = state.lastEventAt;
+  let f = state.files.get(key);
+  if (!f) state.files.set(key, f = { key, jobId, index: num(unitId), of: 0, state: null, at: null, workerId: null, startedAt: null, got: false, order: 0, steps: [] });
+  if (f.state !== next) { f.steps.push({ state: next, at, who: more?.workerId ?? f.workerId }); f.order = ++fileOrder; }
+  return Object.assign(f, { state: next, at: FILE_AT[next] }, more);
+}
+/** Every file of a job still on its way when the job stops. */
+function dropFiles(state, jobId, waitingToo) {
+  for (const f of state.files.values()) if (f.jobId === jobId && (['folder', 'worker'].includes(f.at) || (waitingToo && f.at === 'door'))) putFile(state, jobId, f.key.slice(jobId.length + 1), 'cancelled');
 }
 
 const num = id => Number(/\d+$/.exec(id)?.[0] ?? 0);
@@ -4735,7 +4610,7 @@ function job(state, id, mode = null) {
 
 function source(state, id) {
   let s = state.sources.get(id);
-  if (!s) state.sources.set(id, s = { id, mode: 'private', level: null, bypassEndsAt: null });
+  if (!s) state.sources.set(id, s = { id, mode: 'private', level: null, bypassEndsAt: null, privacy: null });
   return s;
 }
 
@@ -4759,11 +4634,12 @@ function release(state, jobId, unitId, at, keep) {
   return held;
 }
 
-/** Frees a job's workers, forgets its queue and, if `drop`, its waiting items. */
-function halt(state, j, at, drop) {
+/** Frees a job's workers, forgets its queue and, if `all`, its waiting items. */
+function halt(state, j, at, all) {
   for (const w of state.workers) if (w.jobId === j.id) free(state, w, at);
   j.queued = j.running = 0;
-  if (!drop) return;
+  dropFiles(state, j.id, all);
+  if (!all) return;
   for (const [id, item] of state.door.items) if (item.jobId === j.id) { state.door.items.delete(id); state.door.waiting = down(state.door.waiting); }
   j.waiting = 0;
 }
@@ -4785,17 +4661,13 @@ function settle(state) {
   }
 }
 
-/**
- * Applies one event. Old or repeated `seq` is ignored.
- * @returns moves for the page to animate: {kind, worker?, job?, from, to, label?}
- */
+/** Applies one event. Old or repeated `seq` is ignored. */
 function reduce(state, event) {
-  if (event.seq <= state.seq) return [];
+  if (event.seq <= state.seq) return;
   state.seq = event.seq;
   const at = state.lastEventAt = Date.parse(event.ts);
   const { type, job_id: jobId, actor, unit, item } = event;
-  const moves = [], door = state.door;
-  const move = (kind, from, to, more) => moves.push({ kind, ...(jobId && { job: jobId }), from, to, ...more });
+  const door = state.door;
   if (actor?.kind === 'claude') state.desk.app = actor.id;
 
   if (type === 'job.queued') {
@@ -4816,18 +4688,19 @@ function reduce(state, event) {
   } else if (type.startsWith('unit.') && unit) {
     const j = job(state, jobId, event.mode);
     j.units = Math.max(j.units, unit.of);
+    const at1 = { index: unit.index, of: unit.of };
+    if (type === 'unit.queued') putFile(state, jobId, unit.id, 'queued', at1);
     if (actor.kind === 'local') {
-      const w = worker(state, actor.id), key = `${jobId}/${unit.id}`;
+      const w = worker(state, actor.id);
       w.role = actor.role;
-      const startedAt = type === 'unit.started' ? at : state.units.get(key)?.startedAt;
-      state.units.set(key, { index: unit.index, of: unit.of, workerId: w.id, startedAt });
+      const known = state.files.get(`${jobId}/${unit.id}`);
       if (type === 'unit.started' || type === 'unit.retried') {
         // A retried unit can come back on another worker, and that worker may still show another one.
         if (w.unit && (w.jobId !== jobId || w.unit.id !== unit.id)) job(state, w.jobId).queued++;
         if (!release(state, jobId, unit.id, at, w) && type === 'unit.started') j.queued = down(j.queued);
         Object.assign(w, { jobId, unit: { ...unit }, since: at, state: type === 'unit.started' ? 'working' : 'retrying' });
-        if (type === 'unit.started') { j.status = 'running'; move('start', 'shelf', w.id, { worker: w.id }); }
-        else { j.retried++; move('retry', w.id, w.id, { worker: w.id }); }
+        if (type === 'unit.started') j.status = 'running'; else j.retried++;
+        putFile(state, jobId, unit.id, type === 'unit.started' ? 'reading' : 'retrying', { ...at1, workerId: w.id, startedAt: type === 'unit.started' ? at : known?.startedAt ?? null });
       } else if (type === 'unit.done' || type === 'unit.failed') {
         const ok = type === 'unit.done';
         release(state, jobId, unit.id, at, w);
@@ -4835,38 +4708,38 @@ function reduce(state, event) {
         if (!ok && !w.unit) setState(w, 'failed', at);
         ok ? j.done++ : j.failed++;
         w.last = { outcome: ok ? 'done' : 'failed', index: unit.index, of: unit.of, ms: ok ? took(event, state) : event.metrics.ms ?? null, code: event.error_code ?? null };
-        move(ok ? 'done' : 'failed', w.id, !ok ? 'bin' : event.mode === 'private' ? 'door' : 'hatch', { worker: w.id });
+        putFile(state, jobId, unit.id, !ok ? 'failed' : event.mode === 'private' ? 'checking' : 'passing', { ...at1, workerId: w.id, code: event.error_code ?? null });
       }
     }
   } else if (type === 'gate.waiting') {
-    const j = job(state, jobId, event.mode), u = state.units.get(`${jobId}/${item.unit_id}`);
+    const j = job(state, jobId, event.mode), u = putFile(state, jobId, item.unit_id, 'waiting', { itemId: item.id });
     if (!door.items.has(item.id)) { door.waiting++; j.waiting++; }
-    door.items.set(item.id, { id: item.id, jobId, unitId: item.unit_id, index: u?.index ?? num(item.unit_id), of: u?.of ?? j.units, at, workerId: u?.workerId ?? null });
+    door.items.set(item.id, { id: item.id, jobId, unitId: item.unit_id, index: u.index, of: u.of || j.units, at, workerId: u.workerId });
   } else if (type === 'gate.level_changed') {
     const s = source(state, event.source_id);
     s.level = event.to;
     s.bypassEndsAt = event.to === 'bypass' && event.ends_at ? Date.parse(event.ends_at) : null;
   } else if (type.startsWith('gate.')) {
     const outcome = type === 'gate.auto_released' ? 'auto' : type.slice(5);
-    if (!(outcome in door)) return finish(state, event, moves);
+    if (!(outcome in door)) return finish(state, event);
     door[outcome]++;
     if (outcome === 'rejected' || outcome === 'expired') job(state, jobId, event.mode).withheld++;
-    const known = door.items.delete(item.id), u = state.units.get(`${jobId}/${item.unit_id}`);
+    const known = door.items.delete(item.id);
+    putFile(state, jobId, item.unit_id, outcome, { itemId: item.id });
     // An item not seen waiting still counts down when a snapshot said more were waiting.
     if (known || (outcome !== 'auto' && door.waiting > door.items.size)) {
       door.waiting = down(door.waiting);
       const j = job(state, jobId, event.mode);
       j.waiting = down(j.waiting);
     }
-    const out = outcome === 'rejected' || outcome === 'expired';
-    move(outcome, 'door', out ? 'bin' : 'desk', { label: `file ${u?.index ?? num(item.unit_id)}` });
   } else if (type === 'claude.called') {
     state.desk.asked = { tool: event.tool, text: ASKED[event.tool] ?? 'Claude made a request.', at };
-    if (event.tool === 'start_job') move('ask', 'desk', 'shelf');
   } else if (type === 'claude.received') {
     state.charsToClaude += event.chars;
     state.desk.received = { chars: event.chars, items: event.items, at };
-    if (event.mode === 'open') move('received', 'hatch', 'desk');
+    // Claude collects in the order results were released.
+    const ready = [...state.files.values()].filter(f => f.jobId === jobId && !f.got && (f.at === 'desk' || f.at === 'hatch')).sort((a, b) => a.order - b.order);
+    for (const f of ready.slice(0, event.items)) { if (f.at === 'hatch') putFile(state, jobId, f.key.slice(jobId.length + 1), 'sent'); f.got = at; }
   } else if (type === 'claude.step') {
     state.desk.says = { text: event.text, at };
   } else if (type === 'model.online') {
@@ -4887,17 +4760,16 @@ function reduce(state, event) {
   } else if (type === 'floor.resumed') {
     state.stopped = false;
   }
-  return finish(state, event, moves);
+  finish(state, event);
 }
 
-function finish(state, event, moves) {
+function finish(state, event) {
   settle(state);
   const text = describe(event, state);
   if (text) {
     state.log.push({ seq: event.seq, at: state.lastEventAt, kind: kindOf(event), text });
     if (state.log.length > 500) state.log.shift();
   }
-  return moves;
 }
 
 function kindOf({ type, to, totals }) {
@@ -4912,6 +4784,9 @@ function kindOf({ type, to, totals }) {
  * Overlays a floor_status snapshot, which wins for workers, jobs, sources, model and counts.
  * What only events know (last result, desk, log, door tallies) is kept.
  */
+/** Results in the order of their files, whichever was read first. */
+const byFile = (a, b) => Number(a.jobId.slice(4)) - Number(b.jobId.slice(4)) || a.index - b.index;
+
 function applyStatus(state, status) {
   state.stopped = status.stopped;
   state.model = { name: status.model.name, online: status.model.online, maxParallel: status.model.max_parallel };
@@ -4929,11 +4804,16 @@ function applyStatus(state, status) {
       running: p.running, done: p.done, failed: p.failed, cancelled: p.cancelled, waiting: p.waiting_approval, withheld: p.withheld, retried: old?.retried ?? 0 }];
   }));
   state.sources = new Map(status.sources.map(s => [s.source, { id: s.source, mode: s.mode, level: s.approval_level ?? null,
-    bypassEndsAt: s.bypass_ends_at ? Date.parse(s.bypass_ends_at) : null }]));
+    bypassEndsAt: s.bypass_ends_at ? Date.parse(s.bypass_ends_at) : null, privacy: s.privacy ?? null }]));
   state.door.waiting = status.jobs.reduce((n, j) => n + j.progress.waiting_approval, 0);
   if (!state.door.waiting) state.door.items.clear();
   const from = new Set([...state.door.items.values()].map(i => i.workerId));
   for (const w of state.workers) if (w.state === 'idle' && from.has(w.id)) w.state = 'waiting';
+  for (const [key, f] of state.files) if (!state.jobs.has(f.jobId)) state.files.delete(key);
+  for (const w of state.workers) if (w.unit) {
+    const f = state.files.get(`${w.jobId}/${w.unit.id}`);
+    if (f?.at !== 'worker' || f.workerId !== w.id) putFile(state, w.jobId, w.unit.id, w.state === 'retrying' ? 'retrying' : 'reading', { index: w.unit.index, of: w.unit.of, workerId: w.id });
+  }
   state.running = status.running;
   state.queued = status.queued;
 }
@@ -4943,7 +4823,7 @@ function describe(event, state) {
   const { type, actor, unit, item, job_id: jobId } = event;
   const label = state.jobs.get(jobId)?.label ?? jobId;
   const who = actor?.kind === 'local' ? `${roleName(actor.role)} ${num(actor.id)}` : null;
-  const file = item && `file ${state.units.get(`${jobId}/${item.unit_id}`)?.index ?? num(item.unit_id)}`;
+  const file = item && `file ${state.files.get(`${jobId}/${item.unit_id}`)?.index ?? num(item.unit_id)}`;
   const t = event.totals, withheld = state.jobs.get(jobId)?.withheld;
   const tally = t && [`${files(t.done)} done`, t.failed && `${t.failed} failed`, withheld && `${withheld} not sent to Claude`,
     t.cancelled && `${t.cancelled} not done`].filter(Boolean).join(', ');
@@ -5167,9 +5047,14 @@ function localReader(base = '') {
     } catch { /* same message as a bad answer */ }
     throw lwError(lwAway);
   };
+  /** True when the server did it. */
+  const post = path => fetch(base + path, { method: 'POST', signal: AbortSignal.timeout(10000) }).then(r => r.ok, () => false);
   return {
     status: () => get('/floor/status'),
     events: (after, limit) => get(`/floor/events?after=${after}&limit=${limit}`),
+    openApproval: show => post(`/floor/open-approval${show ? `?show=${encodeURIComponent(show)}` : ''}`),
+    cancel: job => post(`/floor/cancel?job=${encodeURIComponent(job)}`),
+    stopAll: () => post('/floor/stop'),
   };
 }
 
@@ -5202,6 +5087,226 @@ function claudeReader(mcp, server) {
   return {
     status: () => call('floor_status', {}),
     events: (after, limit) => call('floor_events', { after, limit }),
+    openApproval: () => call('open_page', { page: 'approval' }).then(() => true, () => false),
+  };
+}
+
+// The demo: a small pretend run that a visitor steers. Invented files, no model and no network.
+// It writes the same events as the real thing, so the floor shows it the same way.
+// In a document, [[name 1|Ada]] is a detail the pretend checks hide, and ((text)) is one they miss.
+
+const PLAY_FOLDERS = [
+  { id: 'contracts', mode: 'private', level: 'ask_every' },
+  { id: 'staff-notes', mode: 'private', level: 'ask_every' },
+  { id: 'public-guides', mode: 'open', level: null },
+];
+const PLAY_JOBS = {
+  contracts: {
+    folder: 'contracts', role: 'reader', label: 'Find contracts we can leave within 30 days',
+    ask: 'Which contracts can we end with less than 30 days’ notice? Quote the clause.',
+    docs: [
+      { name: 'Harbor Bakery lease', text: 'This lease is between [[name 1|Ines Varga]] and Harbor Bakery for the shop at [[address 1|14 Quay Lane]]. Either side may end it by giving 14 days’ written notice. Rent is due on the first of each month.',
+        answer: 'Yes, 14 days. “Either side may end it by giving 14 days’ written notice.” Landlord: [[name 1|Ines Varga]].', find: '14 days' },
+      { name: 'Cleaning service', text: 'Brightfloor will clean the office twice a week. Contact [[name 1|Tomas Reed]] at [[email 1|tomas@brightfloor.example]]. The client may end this agreement with 90 days’ notice.',
+        answer: 'No. It needs 90 days’ notice.' },
+      { name: 'Part-time helper', text: '[[name 1|Lena Brandt]] works on Tuesdays and Thursdays. ((She is away for knee surgery until March.)) Either side may end this agreement with 10 days’ notice.',
+        answer: 'Yes, 10 days. The helper ((is away for knee surgery until March)).', find: '10 days' },
+      { name: 'Print supplier', text: 'Papermill Print supplies leaflets each quarter. Payments go to account [[account 1|4471 9920 18]]. Either party may end this contract with 60 days’ notice.',
+        answer: 'No. It needs 60 days’ notice. Payments go to [[account 1|4471 9920 18]].' },
+      { name: 'IT support', text: 'Northway IT will answer support calls on working days. The client may end this contract with 30 days’ notice, in writing.',
+        answer: 'Yes, it can be ended with less than 30 days’ notice.', find: 'under 30 days', flag: 'The file does not seem to support this answer' },
+      { name: 'Van hire', text: 'The hirer may return the van and end this agreement with 7 days’ notice. Hirer: [[name 1|Joel Amsel]], phone [[phone 1|555 0142]].',
+        answer: 'Yes, 7 days. “The hirer may return the van and end this agreement with 7 days’ notice.”', find: '7 days' },
+    ],
+    end(got, missing) {
+      const hits = got.filter(d => d.find);
+      return `${hits.length ? `${hits.length} of the ${got.length} answers I received say yes: ${hits.map(d => `${d.alias} (${d.find})`).join(', ')}.` : 'None of the answers I received say yes.'}${missing ? ` I have no answer for ${missing === 1 ? '1 file' : `${missing} files`}, so check ${missing === 1 ? 'that one' : 'those'} yourself.` : ''}`;
+    },
+  },
+  notes: {
+    folder: 'staff-notes', role: 'summarizer', label: 'Summarize the staff meeting notes',
+    ask: 'Summarize each meeting note in one sentence.',
+    docs: [
+      { name: 'Monday meeting', text: 'We agreed to open an hour earlier in summer. [[name 1|Rosa Lind]] will update the sign and the website by Friday.',
+        answer: 'The team will open an hour earlier in summer, and [[name 1|Rosa Lind]] will update the sign and website by Friday.', find: 'open an hour earlier in summer' },
+      { name: 'Budget review', text: 'Printing costs rose by 12 percent. [[name 1|Omar Hale]] will ask two other suppliers for prices. His number is [[phone 1|555 0177]].',
+        answer: 'Printing costs rose 12 percent, so [[name 1|Omar Hale]] will ask two other suppliers for prices.', find: 'get new prices for printing' },
+      { name: 'Rota changes', text: '[[name 1|Pia Holm]] needs lighter shifts. ((Her doctor has told her not to lift anything because of her back.)) Others will cover deliveries.',
+        answer: 'One person needs lighter shifts ((on a doctor’s advice about their back)), and others will cover deliveries.', find: 'cover deliveries for one person' },
+      { name: 'Scanned page', text: 'A photo of a handwritten page. There is no text in it to read.', fails: true },
+      { name: 'Stock check', text: 'The storeroom count is done. We are short of paper bags and have too many candles.',
+        answer: 'The storeroom is short of paper bags and has too many candles.', find: 'order paper bags' },
+    ],
+    end(got, missing) { return `${got.length ? `The notes come down to this: ${got.map(d => d.find).join('; ')}.` : 'I received no summaries.'}${missing ? ` ${missing === 1 ? '1 note' : `${missing} notes`} did not reach me.` : ''}`; },
+  },
+  guides: {
+    folder: 'public-guides', role: 'sorter', label: 'Sort the public guides by topic',
+    ask: 'Which topic does each guide belong to?',
+    docs: [['Bus routes', 'Travel'], ['Recycling days', 'Home'], ['Library hours', 'Leisure'], ['Parking permits', 'Travel', true], ['Swimming lessons', 'Leisure'], ['Boiler safety', 'Home'], ['Cycle paths', 'Travel'], ['Street markets', 'Leisure']]
+      .map(([name, topic, again]) => ({ name, text: `${name}. A leaflet anyone can pick up at the town hall.`, answer: `Topic: ${topic}.`, find: topic, again })),
+    end(got) { return `The guides fall into ${['Travel', 'Home', 'Leisure'].map(t => [t, got.filter(d => d.find === t).length]).filter(x => x[1]).map(([t, n]) => `${t} (${n})`).join(', ')}.`; },
+  },
+};
+
+/** A marked-up text in parts: {text, kind: 'plain' | 'hidden' | 'missed', label}. */
+function playParts(marked) {
+  return String(marked).split(/(\[\[[^\]]+\]\]|\(\([^)]+\)\))/).filter(Boolean).map(s => {
+    if (s.startsWith('[[')) { const [label, text] = s.slice(2, -2).split('|'); return { kind: 'hidden', label, text }; }
+    return s.startsWith('((') ? { kind: 'missed', text: s.slice(2, -2) } : { kind: 'plain', text: s };
+  });
+}
+const PLAY_KIND = { name: 'people', address: 'contact', email: 'contact', phone: 'contact', account: 'numbers' };
+const playHides = (part, hide) => part.kind === 'hidden' && hide.includes(PLAY_KIND[part.label.split(' ')[0]]);
+/** What would leave the computer: hidden details become [name 1]. */
+const playSends = (marked, hide = Object.values(PLAY_KIND)) => playParts(marked).map(p => playHides(p, hide) ? `[${p.label}]` : p.text).join('');
+
+function playSource(on, { clock, startedAt = Date.now() } = {}) {
+  const t = lwTimers(clock);
+  const privacy = Object.fromEntries(PLAY_FOLDERS.filter(f => f.mode === 'private').map(f => [f.id, { file_names: 'hidden', hide: ['people', 'contact', 'numbers', 'health'] }]));
+  const levels = Object.fromEntries(PLAY_FOLDERS.map(f => [f.id, f.level]));
+  const jobs = new Map(), items = new Map(), tasks = [];
+  const workers = [1, 2, 3].map(n => ({ id: `worker-${n}`, busy: null }));
+  let seq = 0, playing = false, base = 0, anchor = 0, timer = null, jobCount = 0, itemCount = 0, stopped = false, out = [];
+
+  const position = () => playing ? base + t.now() - anchor : base;
+  const claude = { kind: 'claude', id: 'claude-desktop' }, server = { kind: 'server' }, person = { kind: 'person' };
+  const say = (type, more) => out.push({ v: 1, seq: ++seq, ts: new Date(startedAt + position()).toISOString(), type, ...more });
+  const flush = () => { if (!out.length) return; const events = out; out = []; on.batch({ events, status: null, reset: false }); };
+  const later = (ms, job, f) => tasks.push({ at: position() + ms, job, f });
+  const plan = () => {
+    if (timer !== null) t.clearTimeout(timer);
+    timer = null;
+    if (!playing || !tasks.length) return;
+    timer = t.setTimeout(tick, Math.max(1, Math.min(...tasks.map(x => x.at)) - position()));
+  };
+  function tick() {
+    timer = null;
+    const pos = position(), due = tasks.filter(x => x.at <= pos).sort((a, b) => a.at - b.at);
+    for (const x of due) { tasks.splice(tasks.indexOf(x), 1); x.f(); }
+    settle();
+  }
+  const settle = () => { flush(); on.clock?.(position()); plan(); };
+
+  const info = (j, u) => ({ job_id: j.id, mode: j.mode, unit: { id: u.id, index: u.index, of: j.units.length } });
+  const actor = (j, w) => ({ kind: 'local', id: w.id, role: j.kind.role, model: 'pretend-model' });
+  function hand() {
+    for (const w of workers) {
+      if (w.busy) continue;
+      const j = [...jobs.values()].find(x => x.queue.length);
+      if (!j) return;
+      const u = w.busy = j.queue.shift(), ms = 3600 + (u.index * 1370 + w.id.charCodeAt(7) * 610) % 3000, chars_in = u.doc.text.length;
+      say('unit.started', { ...info(j, u), actor: actor(j, w), metrics: { chars_in } });
+      if (u.doc.again) later(ms, j, () => say('unit.retried', { ...info(j, u), actor: actor(j, w), error_code: 'bad_format' }));
+      later(u.doc.again ? ms * 1.8 : ms, j, () => {
+        w.busy = null;
+        if (u.doc.fails) { j.failed++; say('unit.failed', { ...info(j, u), actor: actor(j, w), error_code: 'withheld', metrics: {} }); }
+        else {
+          j.done++;
+          const open = j.mode === 'open', chars_out = u.doc.answer.length;
+          say('unit.done', { ...info(j, u), actor: actor(j, w), metrics: open ? { chars_in, chars_out, ms: Math.round(ms) } : { chars_in } });
+          open ? release(j, u, u.doc.answer) : later(500, j, () => gate(j, u));
+        }
+        hand(); finish(j);
+      });
+    }
+  }
+  function gate(j, u) {
+    const level = levels[j.folder], id = `item_${++itemCount}`, { hide, file_names } = privacy[j.folder], sends = playSends(u.doc.answer, hide), details = playParts(u.doc.answer).filter(p => p.kind === 'hidden');
+    if (file_names === 'shown') u.alias = u.doc.name;
+    const flags = [u.doc.flag, details.some(p => playHides(p, hide)) && 'Private details were found and hidden', details.some(p => !playHides(p, hide)) && 'A detail you chose to leave visible'].filter(Boolean);
+    items.set(u.key, Object.assign(u, { item: { id, unit_id: u.id }, flags, sends, waiting: true }));
+    if (level === 'auto' || (level === 'ask_if_flagged' && !flags.length)) {
+      u.waiting = false;
+      say('gate.auto_released', { job_id: j.id, mode: j.mode, item: { ...u.item, chars: sends.length }, actor: server, approval_level: level });
+      release(j, u, sends);
+    } else say('gate.waiting', { job_id: j.id, mode: j.mode, item: u.item, actor: server });
+    finish(j);
+  }
+  /** A released answer reaches Claude a moment later. */
+  function release(j, u, text) {
+    u.sent = text;
+    j.coming++;
+    later(1300, null, () => {
+      j.coming--;
+      j.got.push({ ...u.doc, alias: u.alias, text });
+      say('claude.called', { actor: claude, tool: 'check_job', job_id: j.id });
+      say('claude.received', { actor: claude, tool: 'check_job', job_id: j.id, mode: j.mode, items: 1, chars: text.length });
+      finish(j);
+    });
+  }
+  function finish(j) {
+    if (j.ended || j.coming || j.done + j.failed < j.units.length || j.units.some(u => u.waiting || (!u.doc.fails && !u.sent && !u.held))) return;
+    j.ended = true;
+    say('job.done', { job_id: j.id, mode: j.mode, actor: server, totals: { done: j.done, failed: j.failed, cancelled: 0 } });
+    later(900, null, () => { j.answer = j.kind.end(j.got, j.units.length - j.got.length); say('claude.step', { actor: claude, text: j.answer.slice(0, 240), job_id: j.id }); });
+  }
+  function halt(j) {
+    if (j.ended) return;
+    j.ended = true;
+    for (let i = tasks.length; i--;) if (tasks[i].job === j) tasks.splice(i, 1);
+    for (const w of workers) if (j.units.includes(w.busy)) w.busy = null;
+    j.queue = [];
+    for (const u of j.units) u.waiting = false;
+    say('job.cancelled', { job_id: j.id, mode: j.mode, actor: person, totals: { done: j.done, failed: j.failed, cancelled: j.units.length - j.done - j.failed } });
+  }
+  const act = f => (...a) => { const r = f(...a); settle(); return r; };
+
+  return {
+    kind: 'play',
+    start: act(() => {
+      anchor = t.now(); playing = true;
+      on.batch({ events: [], reset: true, status: {
+        server_time: new Date(startedAt).toISOString(), last_seq: 0, stopped: false, model: { name: 'pretend-model', online: true, max_parallel: 3 },
+        running: 0, queued: 0, chars_to_claude: 0, workers: workers.map(w => ({ id: w.id, state: 'idle', since: new Date(startedAt).toISOString() })), jobs: [],
+        sources: PLAY_FOLDERS.map(f => ({ source: f.id, mode: f.mode, ...(f.level && { approval_level: f.level }) })),
+      } });
+    }),
+    stop() { base = position(); playing = false; plan(); },
+    pause: act(() => { base = position(); playing = false; }),
+    play: act(() => { if (!playing) { anchor = t.now(); playing = true; } }),
+    /** Claude asks for one of PLAY_JOBS. */
+    ask: act(name => {
+      const kind = PLAY_JOBS[name], f = PLAY_FOLDERS.find(x => x.id === kind.folder), id = `job_${++jobCount}`;
+      const units = kind.docs.map((doc, i) => ({ id: `u${i + 1}`, key: `${id}/u${i + 1}`, index: i + 1, doc, alias: f.mode === 'open' ? doc.name : `file_${String(i + 1).padStart(3, '0')}` }));
+      const j = { id, name, kind, folder: f.id, mode: f.mode, units, queue: [...units], done: 0, failed: 0, coming: 0, got: [], ended: false, answer: null };
+      jobs.set(id, j);
+      for (const u of units) items.set(u.key, u);
+      say('claude.called', { actor: claude, tool: 'start_job', job_id: id });
+      say('job.queued', { job_id: id, mode: f.mode, actor: claude, source_id: f.id, role: kind.role, label: kind.label, units: units.length, skipped: 0, ...(f.mode === 'private' && { approval_level: levels[f.id] }) });
+      for (const u of units) say('unit.queued', { ...info(j, u), actor: server });
+      later(900, j, () => { say('job.started', { job_id: id, mode: f.mode, actor: server }); hand(); });
+      return id;
+    }),
+    /** The visitor's decision: 'approved', 'edited' with new text, or 'rejected'. */
+    decide: act((key, how, text) => {
+      const u = items.get(key), j = jobs.get(key.split('/')[0]);
+      if (!u?.waiting || j.ended) return false;
+      u.waiting = false;
+      if (how === 'rejected') { u.held = true; say('gate.rejected', { job_id: j.id, mode: j.mode, item: u.item, actor: person }); }
+      else {
+        const sends = how === 'edited' ? text : u.sends;
+        say(`gate.${how}`, { job_id: j.id, mode: j.mode, item: { ...u.item, chars: sends.length }, actor: person });
+        release(j, u, sends);
+      }
+      finish(j);
+      return true;
+    }),
+    cancel: act(id => { const j = jobs.get(id); if (j) { halt(j); hand(); } }),
+    stopAll: act(() => { if (!stopped) { stopped = true; say('floor.stopped', { actor: person }); for (const j of jobs.values()) halt(j); } }),
+    resume: act(() => { if (stopped) { stopped = false; say('floor.resumed', { actor: person }); } }),
+    setLevel: act((id, to) => { const from = levels[id]; if (from !== to) { levels[id] = to; say('gate.level_changed', { actor: person, source_id: id, from, to }); } }),
+    /** Changes 'file_names' or one kind of detail to hide. Counts for later results only. */
+    setPrivacy: act((id, what, shown) => {
+      const p = privacy[id];
+      if (what === 'file_names') p.file_names = shown ? 'shown' : 'hidden';
+      else p.hide = shown ? p.hide.filter(k => k !== what) : [...new Set([...p.hide, what])];
+    }),
+    privacy: id => privacy[id],
+    /** The file behind a key, which only the demo can show. */
+    file: key => items.get(key),
+    job: id => jobs.get(id),
+    get playing() { return playing; },
+    get position() { return position(); },
   };
 }
 
@@ -5255,6 +5360,7 @@ function sign(name) {
     waiting: '<path d="M4 1v18" stroke="currentColor" stroke-width="2.500"/><path d="M5 2h13l-4 4.500 4 4.500H5z" fill="currentColor"/>',
     offline: '<path d="M2 10h16" stroke="currentColor" stroke-width="4"/>',
     claude: '<path d="M2 3h16v11H9l-5 4v-4H2z" fill="currentColor"/>',
+    queued: '<path d="M10 3a7 7 0 1 0 .1 0M10 6v5h4" fill="none" stroke="currentColor" stroke-width="2"/>',
     work: '<path d="M4 1h9l4 4v14H4z" fill="none" stroke="currentColor" stroke-width="2"/>',
     door: '<path d="M4 1h12v18H4z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12.500" cy="10" r="1.500" fill="currentColor"/>',
     problem: '<path d="M10 1l9.500 18H.5z" fill="var(--hot)"/><path d="M10 7v6M10 15v2" stroke="var(--bg)" stroke-width="2.200"/>',
@@ -5269,7 +5375,7 @@ function sign(name) {
 const SCENE_PAINT = { reader: '#e2492b', sorter: '#f0ad16', summarizer: '#7454c4', checker: '#2b9470', redactor: '#3d4d58', coder: '#d1467f' };
 const SCENE_LIGHT = { ground: '#2378a0', lines: '#4f9dc0', office: '#ffcb2e', back: '#ffe08a', wall: '#eef2f3', edge: '#12222c', sky: .55, sun: 1.75, env: .38 };
 const SCENE_DARK = { ground: '#12435b', lines: '#235f7b', office: '#b98312', back: '#8f6f2c', wall: '#40525e', edge: '#050c10', sky: .4, sun: 1.0, env: .3 };
-const BENCH_W = 2.5, GAP_X = 3.05, GAP_Z = 3.5;
+const BENCH_W = 2.5, GAP_X = 3.05, GAP_Z = 3.3, SHEET_W = .56, SHEET_D = .74;
 
 function createScene(canvas, { dark = false, reduced = () => false, onframe = () => {} } = {}) {
   const T = globalThis.THREE;
@@ -5353,20 +5459,32 @@ function createScene(canvas, { dark = false, reduced = () => false, onframe = ()
     if (scarf) { mesh(geo('scarf', () => new T.TorusGeometry(.29, .095, 12, 32).rotateX(Math.PI / 2)), red, 0, 1.03, .02, g); mesh(slab(.17, .5, .07, .03), red, .16, .55, .4, g).rotation.x = .2; }
     return Object.assign(g, { head, eyes, hands, coat: [g.children[0], head.children[1], head.children[2]] });
   }
-  const paperTop = new T.MeshStandardMaterial({ color: '#fff', roughness: .9, map: (() => {
+  /** A sheet of paper with its file number printed large, so each file can be told apart. */
+  const papers = new Map();
+  function paper(n) {
+    if (papers.has(n)) return papers.get(n);
     const c = document.createElement('canvas'), g = c.getContext('2d');
-    c.width = 96; c.height = 128; g.fillStyle = '#fff'; g.fillRect(0, 0, 96, 128); g.fillStyle = '#8ea0ab';
-    for (let i = 0; i < 7; i++) g.fillRect(14, 18 + i * 14, i === 6 ? 38 : 60 + (i * 11) % 10, 5);
-    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
-  })() });
-  const sheet = parent => {
+    c.width = 144; c.height = 192;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 144, 192);
+    g.fillStyle = '#a9b8c1';
+    for (let i = 0; i < 4; i++) g.fillRect(20, 122 + i * 16, i === 3 ? 56 : 92 + (i * 11) % 14, 6);
+    g.fillStyle = '#12222c'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `600 ${n > 99 ? 66 : 92}px "Barlow Semi Condensed", Barlow, system-ui, sans-serif`;
+    g.fillText(n, 72, 66);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+    papers.set(n, new T.MeshStandardMaterial({ color: '#fff', roughness: .9, map: t }));
+    return papers.get(n);
+  }
+  const gold = mat('#ffcb2e', { emissive: '#7a5600', emissiveIntensity: .5 });
+  function sheet(n, parent) {
     const g = new T.Group();
-    mesh(slab(.5, .025, .66, .02), white, 0, 0, 0, g);
-    const top = mesh(geo('sheet', () => new T.PlaneGeometry(.46, .62).rotateX(-Math.PI / 2)), paperTop, 0, .028, 0, g);
-    top.castShadow = false;
+    mesh(slab(SHEET_W, .03, SHEET_D, .02), white, 0, 0, 0, g);
+    mesh(geo('sheet', () => new T.PlaneGeometry(SHEET_W - .03, SHEET_D - .03).rotateX(-Math.PI / 2)), paper(n), 0, .033, 0, g).castShadow = false;
+    g.edge = mesh(slab(SHEET_W + .16, .025, SHEET_D + .16, .03), gold, 0, -.004, 0, g);
+    g.edge.visible = false;
     parent?.add(g);
     return g;
-  };
+  }
   /** Marks are shapes, so none depends on color alone. */
   function mark(kind) {
     const g = new T.Group(), bar = (w, d, m, x, z, r) => { const o = mesh(slab(w, .05, d, .02), m, x, 0, z, g); o.rotation.y = r; };
@@ -5405,6 +5523,7 @@ function createScene(canvas, { dark = false, reduced = () => false, onframe = ()
     pool.castShadow = pool.receiveShadow = false;
     top.position.set(0, .96, .4);
     g.add(top);
+    g.userData.id = id;
     const s = { id, group: g, top, bulb, pool, who: null, tool: null, key: '' };
     pose(s, { role: null, state: 'idle' });
     return s;
@@ -5428,9 +5547,8 @@ function createScene(canvas, { dark = false, reduced = () => false, onframe = ()
     s.bulb.material = busy ? bulbOn : bulbOff;
     s.pool.visible = busy;
     if (busy) { l.position.set(-.36, .95, .92); r.position.set(.36, .95, .92); who.head.rotation.x = .3; who.rotation.x = .07; }
-    if (busy || state === 'failed') sheet(s.top);
-    if (state === 'failed') { mark('failed').position.y = 0; const m = mark('failed'); m.position.y = .04; m.scale.setScalar(1.15); s.top.add(m); who.head.rotation.z = .16; }
-    if (state === 'retrying') { const m = mesh(geo('again', () => new T.TorusGeometry(.17, .035, 8, 24, Math.PI * 1.55).rotateX(-Math.PI / 2)), red, 0, .06, 0, s.top); mesh(geo('tip', () => new T.CylinderGeometry(0, .1, .17, 3).rotateZ(-Math.PI / 2)), red, .03, 0, .18, m); }
+    if (state === 'failed') { s.top.add(mark('failed')); who.head.rotation.z = .16; }
+    if (state === 'retrying') { const m = mesh(geo('again', () => new T.TorusGeometry(.17, .035, 8, 24, Math.PI * 1.55).rotateX(-Math.PI / 2)), red, .52, .06, 0, s.top); mesh(geo('tip', () => new T.CylinderGeometry(0, .1, .17, 3).rotateZ(-Math.PI / 2)), red, .03, 0, .18, m); }
     if (state === 'waiting') {
       r.position.set(.56, 1.42, .16);
       mesh(cyl(.025, .025, .95, 10), oak, .56, 1.2, .2, who);
@@ -5440,111 +5558,135 @@ function createScene(canvas, { dark = false, reduced = () => false, onframe = ()
     return true;
   }
 
-  // --- Furniture
-  const ground = mesh(slab(1, .3, 1, .01), mat('#2378a0'), 0, -.3, 0), lines = new T.Group(), office = new T.Group(), wall = new T.Group(), shelf = new T.Group();
-  root.add(ground, lines, office, wall, shelf);
-  const boss = figure('#ffffff', { scarf: true });
-  const desk = new T.Group(), inTray = new T.Group(), doorTray = new T.Group(), hatchTray = new T.Group(), books = new T.Group();
+  // --- Furniture. Files travel from the folders at the front, over the benches, to Claude at the back.
+  const ground = mesh(slab(1, .3, 1, .01), mat('#2378a0'), 0, -.3, 0), lines = new T.Group(), office = new T.Group(), wall = new T.Group(), shelves = new T.Group(), loose = new T.Group();
+  root.add(ground, lines, office, wall, shelves, loose);
+  const boss = figure('#ffffff', { scarf: true }), desk = new T.Group(), door = new T.Group(), hatch = new T.Group(), bin = new T.Group(), leaf = new T.Group(), flap = new T.Group();
+  for (const [o, id] of [[desk, 'desk'], [door, 'door'], [hatch, 'hatch'], [bin, 'bin']]) o.userData.id = id;
   const backMat = mat('#f7dd86', { roughness: .8 }), deckMat = mat('#ffcb2e', { roughness: .6 }), wallMat = mat('#eef2f3', { roughness: .8 }), groundMat = ground.material = mat('#2378a0', { roughness: .72 }), lineMat = mat('#4f9dc0', { roughness: .8 });
-  boss.position.set(0, .25, -.75); boss.scale.setScalar(1.12);
-  mesh(slab(3.6, .16, 1.35, .08), mat('#1d6d92', { roughness: .4 }), 0, .98, .3, desk);
-  mesh(slab(3.3, .82, .1, .03), mat('#15506c'), 0, .2, .82, desk);
-  for (const x of [-1.55, 1.55]) mesh(slab(.2, .84, 1.1, .04), mat('#15506c'), x, .18, .3, desk);
-  mesh(slab(.86, .07, 1, .05), oak, -1.1, 1.14, .3, desk);
-  inTray.position.set(-1.1, 1.22, .3); desk.add(inTray, boss);
-  mesh(cyl(.13, .11, .28), mat('#e2492b'), 1.35, 1.14, -.05, desk);
-  for (const [a, c] of [[.16, '#f0ad16'], [-.2, '#49a9d2']]) mesh(cyl(.025, .025, .5, 8), mat(c), 1.35, 1.2, -.05, desk).rotation.z = a;
-  boss.hands[0].position.set(-.3, .9, .82); boss.hands[1].position.set(.34, .9, .82);
+  boss.position.set(0, .25, -.8); boss.scale.setScalar(1.12);
+  mesh(slab(4.6, .16, 1.5, .08), mat('#1d6d92', { roughness: .4 }), 0, .98, .35, desk);
+  mesh(slab(4.3, .82, .1, .03), mat('#15506c'), 0, .2, .95, desk);
+  for (const x of [-2.05, 2.05]) mesh(slab(.2, .84, 1.2, .04), mat('#15506c'), x, .18, .35, desk);
+  mesh(cyl(.13, .11, .28), mat('#e2492b'), 1.95, 1.14, -.1, desk);
+  for (const [a, c] of [[.16, '#f0ad16'], [-.2, '#49a9d2']]) mesh(cyl(.025, .025, .5, 8), mat(c), 1.95, 1.2, -.1, desk).rotation.z = a;
+  boss.hands[0].position.set(-.42, .9, .62); boss.hands[1].position.set(.42, .9, .62);
+  desk.add(boss);
+  // Results that did not go to Claude end up in this box.
+  mesh(slab(1.15, .06, 1.05, .04), ink, 0, .02, 0, bin);
+  for (const s of [-1, 1]) { mesh(slab(1.15, .5, .07, .02), mat('#3d4d58'), 0, .04, s * .5, bin); mesh(slab(.07, .5, 1.05, .02), mat('#3d4d58'), s * .55, .04, 0, bin); }
 
-  const leaf = new T.Group(), flap = new T.Group();
+  const table = (w, d, h, x, z, parent) => { mesh(slab(w, .1, d, .05), oak, x, h, z, parent); for (const a of [-1, 1]) for (const b of [-1, 1]) mesh(slab(.1, h, .1, .02), oak, x + a * (w / 2 - .12), 0, z + b * (d / 2 - .12), parent); };
   function buildWall(w, doorX, hatchX) {
-    wall.clear();
-    const h = 1.55, d = .28, dw = 1.3, hw = 1.5, pieces = [[-w / 2, doorX - dw / 2], [doorX + dw / 2, hatchX - hw / 2], [hatchX + hw / 2, w / 2]];
+    wall.clear(); door.clear(); hatch.clear(); leaf.clear(); flap.clear();
+    const h = 1.35, d = .28, dw = 1.3, hw = 1.7, pieces = [[-w / 2, doorX - dw / 2], [doorX + dw / 2, hatchX - hw / 2], [hatchX + hw / 2, w / 2]];
     for (const [a, b] of pieces) if (b - a > .05) { mesh(slab(b - a, h, d, .04), wallMat, (a + b) / 2, 0, 0, wall); mesh(slab(b - a + .02, .1, d + .1, .03), oak, (a + b) / 2, h, 0, wall); }
-    // Door
-    for (const s of [-1, 1]) mesh(slab(.16, 2.3, .4, .03), oak, doorX + s * dw / 2, 0, 0, wall);
-    mesh(slab(dw + .34, .18, .44, .04), oak, doorX, 2.28, 0, wall);
-    leaf.clear(); leaf.position.set(doorX - dw / 2 + .08, .04, 0);
+    for (const s of [-1, 1]) mesh(slab(.16, 2.3, .4, .03), oak, doorX + s * dw / 2, 0, 0, door);
+    mesh(slab(dw + .34, .18, .44, .04), oak, doorX, 2.28, 0, door);
+    leaf.position.set(doorX - dw / 2 + .08, .04, 0);
     mesh(slab(dw - .18, 2.2, .1, .03), red, (dw - .18) / 2, 0, 0, leaf);
     for (const y of [.25, 1.25]) mesh(slab(.8, .72, .03, .02), mat('#b62f0e'), (dw - .18) / 2, y, .05, leaf);
     mesh(ball(.07), mat('#ffcb2e', { metalness: .5, roughness: .3 }), .95, 1.1, .12, leaf);
-    // The tray where private results wait
-    mesh(slab(1.3, .1, .9, .05), oak, doorX + 1.45, .62, .62, wall);
-    for (const x of [-.5, .5]) mesh(slab(.1, .62, .7, .02), oak, doorX + 1.45 + x, 0, .62, wall);
-    doorTray.position.set(doorX + 1.45, .73, .62);
-    // Hatch
-    mesh(slab(hw, .8, d, .03), wallMat, hatchX, 0, 0, wall);
-    mesh(slab(hw + .1, .1, 1.1, .04), ply, hatchX, .8, .1, wall);
-    for (const s of [-1, 1]) mesh(slab(.12, 1.3, .36, .03), oak, hatchX + s * hw / 2, .8, 0, wall);
-    mesh(slab(hw + .3, .14, .4, .04), oak, hatchX, 2.05, 0, wall);
-    flap.clear(); flap.position.set(hatchX, 2.02, 0);
+    table(2.5, .95, .62, doorX + 2, .72, door);
+    door.add(leaf);
+    mesh(slab(hw, .8, d, .03), wallMat, hatchX, 0, 0, hatch);
+    mesh(slab(hw + .1, .1, 1.1, .04), ply, hatchX, .8, .1, hatch);
+    for (const s of [-1, 1]) mesh(slab(.12, 1.3, .36, .03), oak, hatchX + s * hw / 2, .8, 0, hatch);
+    mesh(slab(hw + .3, .14, .4, .04), oak, hatchX, 2.05, 0, hatch);
+    flap.position.set(hatchX, 2.02, 0);
     mesh(slab(hw - .14, .3, .07, .02), mat('#49a9d2'), 0, -.32, .05, flap);
-    hatchTray.position.set(hatchX, .92, .2);
-    wall.add(leaf, flap, doorTray, hatchTray);
+    hatch.add(flap);
+    wall.add(door, hatch);
+    spots.door = [doorX + 2, .73, .72]; spots.hatch = [hatchX, .91, .2];
   }
-  mesh(slab(3.3, .12, .8, .04), oak, 0, 0, 0, shelf);
-  for (const y of [.95, 1.9]) mesh(slab(3.1, .1, .8, .03), ply, 0, y, 0, shelf);
-  for (const x of [-1.6, 1.6]) mesh(slab(.12, 2.7, .84, .03), oak, x, 0, 0, shelf);
-  mesh(slab(3.3, .1, .84, .03), oak, 0, 2.7, 0, shelf);
-  mesh(slab(3.1, 2.6, .05, .02), mat('#9a6b3c'), 0, .06, -.38, shelf);
-  shelf.add(books);
+  /** One table per folder. A private folder is red with a padlock, an open one blue with an arrow. */
+  function shelf({ id, mode }) {
+    const g = new T.Group(), shut = mode === 'private', c = mat(shut ? '#d63a14' : '#2f8fbd');
+    table(3.1, 1.9, .5, 0, 0, g);
+    mesh(slab(3.1, .12, .1, .03), c, 0, .56, .92, g); mesh(slab(3.1, .3, .1, .03), c, 0, .56, -.92, g);
+    for (const s of [-1, 1]) mesh(slab(.1, .12, 1.8, .03), c, s * 1.5, .56, 0, g);
+    const sign = new T.Group(); sign.position.set(-1.22, .86, -.92); g.add(sign);
+    if (shut) { mesh(slab(.42, .34, .16, .03), mat('#ffcb2e'), 0, 0, 0, sign); mesh(geo('loop2', () => new T.TorusGeometry(.13, .04, 8, 20, Math.PI)), steel, 0, .34, 0, sign); mesh(slab(.07, .14, .03, .01), ink, 0, .1, .08, sign); }
+    else { mesh(slab(.1, .3, .1, .02), white, 0, 0, 0, sign); mesh(geo('up', () => new T.CylinderGeometry(0, .2, .28, 4).translate(0, .14, 0)), white, 0, .28, 0, sign); }
+    g.userData.id = `folder:${id}`;
+    return Object.assign(g, { mode });
+  }
 
-  // --- Layout: as many benches in a row as the window has room for
-  const stations = new Map();
+  // --- Layout: folders in front, benches in the middle, Claude at the back
+  const stations = new Map(), folders = new Map(), spots = {};
   let shape = '', size = { w: 1, h: 1 }, bounds = [], yaw = 0, theme = SCENE_LIGHT;
   function layout() {
-    const n = Math.max(1, stations.size), ratio = size.w / size.h, narrow = ratio < 1.05;
-    const cols = Math.min(n, narrow ? 2 : ratio > 1.3 ? 4 : 3), rows = Math.ceil(n / cols), key = `${n}/${cols}/${narrow}`;
-    if (key === shape) return;
+    const n = Math.max(1, stations.size), m = folders.size, ratio = size.w / size.h;
+    const most = ratio < .8 ? 2 : ratio < 1.15 ? 3 : 4, cols = Math.min(n, most), rows = Math.ceil(n / cols), fcols = Math.max(1, Math.min(m, Math.max(most, 3))), frows = Math.ceil(m / fcols), key = [n, cols, fcols, [...folders.keys()]].join('/');
+    if (key === shape) return false;
     shape = key;
-    const gapZ = narrow ? 4.4 : GAP_Z, side = narrow ? 0 : 3.5, floorW = Math.max(cols * GAP_X + .3, narrow ? 6.4 : 8.4), w = floorW + side, left = -w / 2;
-    const wallZ = -2.2, front = wallZ + 2 + rows * gapZ + (narrow ? 2.7 : 0), back = wallZ - 3.7, depth = front - back;
+    const w = Math.max(cols * GAP_X + .6, fcols * 3.45 + .5, 9.6), wallZ = -2.2, front = wallZ + 1.7 + rows * GAP_Z + frows * 2.7, back = wallZ - 3.5, depth = front - back;
     ground.scale.set(w, 1, depth); ground.position.set(0, -.3, (front + back) / 2);
     office.clear();
-    mesh(slab(w - .3, .18, 3.25, .06), deckMat, 0, 0, back + 1.8, office);
-    desk.position.set(narrow ? 0 : -.6, 0, back + 1.85); office.add(desk);
+    mesh(slab(w - .3, .18, 3.05, .06), deckMat, 0, 0, back + 1.7, office);
+    desk.position.set(0, 0, back + 1.7); office.add(desk);
     mesh(slab(w - .3, 2.1, .2, .05), backMat, 0, .1, back + .22, office); mesh(slab(w - .26, .1, .28, .03), oak, 0, 2.18, back + .22, office);
-    for (const [x, c, tall] of [[-2.5, '#ffffff', .62], [-1.9, '#e2492b', .42], [2.1, '#49a9d2', .5], [2.7, '#ffffff', .7]]) mesh(slab(.46, tall, .03, .01), mat(c), desk.position.x + x, 1.15, back + .34, office);
-    buildWall(w, narrow ? -w / 2 + 1.05 : left + 1.9, narrow ? w / 2 - 1.1 : w / 2 - 4.5);
+    for (const [x, c, tall] of [[-2.9, '#ffffff', .62], [-2.3, '#e2492b', .42], [2.4, '#49a9d2', .5], [3, '#ffffff', .7]]) mesh(slab(.46, tall, .03, .01), mat(c), x, 1.15, back + .34, office);
+    buildWall(w, -w / 2 + 1.1, w / 2 - 1.7);
     wall.position.set(0, 0, wallZ);
-    [...stations.values()].forEach((s, i) => {
-      const r = Math.floor(i / cols), inRow = Math.min(cols, n - r * cols);
-      s.group.position.set(left + floorW / 2 + (i % cols - (inRow - 1) / 2) * GAP_X, 0, wallZ + 3.3 + r * gapZ);
-    });
-    shelf.rotation.y = narrow ? 0 : -.3;
-    shelf.position.set(narrow ? 0 : w / 2 - 1.85, 0, narrow ? front - 1.75 : wallZ + 1.5);
+    bin.position.set(Math.min(w / 2 - 3.5, -w / 2 + 5.2), 0, wallZ + .75); root.add(bin);
+    const row = (list, per, gap, z, step) => list.forEach((g, i) => { const r = Math.floor(i / per), inRow = Math.min(per, list.length - r * per); g.position.set((i % per - (inRow - 1) / 2) * gap, 0, z + r * step); });
+    row([...stations.values()].map(s => s.group), cols, Math.min(GAP_X * 1.25, (w - .6) / cols), wallZ + 3.1, GAP_Z);
+    row([...folders.values()], fcols, Math.min(4.3, (w - .5) / fcols), wallZ + 1.7 + rows * GAP_Z + 1.35, 2.7);
     lines.clear();
-    for (const [lw, ld, x, z] of [[w - .7, .07, 0, front - .3], [.07, front - wallZ - .9, left + .35, (front + wallZ) / 2 + .15], [.07, front - wallZ - .9, -left - .35, (front + wallZ) / 2 + .15]]) mesh(slab(lw, .012, ld, .01), lineMat, x, 0, z, lines).castShadow = false;
+    for (const [lw, ld, x, z] of [[w - .7, .07, 0, front - .2], [.07, front - wallZ - .7, -w / 2 + .3, (front + wallZ) / 2 + .2], [.07, front - wallZ - .7, w / 2 - .3, (front + wallZ) / 2 + .2]]) mesh(slab(lw, .012, ld, .01), lineMat, x, 0, z, lines).castShadow = false;
     bounds = [];
     for (const x of [-w / 2, w / 2]) for (const z of [back, front]) bounds.push(new T.Vector3(x, -.3, z));
-    for (const x of [-w / 2 + 1, w / 2 - 1]) bounds.push(new T.Vector3(x, 3.4, back + .5));
+    for (const x of [-w / 2 + 1, w / 2 - 1]) bounds.push(new T.Vector3(x, 3.3, back + .5));
     const reach = Math.max(w, depth) * .62;
     Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 60 });
     sun.shadow.camera.updateProjectionMatrix();
     sun.target.position.set(0, 0, (front + back) / 2);
     sun.position.set(-9, 17, (front + back) / 2 + 9);
+    root.updateMatrixWorld(true);
     frame();
+    return true;
   }
-  /** Moves the camera back until everything fits. */
+  /** Moves the camera back until everything fits, then zooms the picture toward what is chosen. */
+  let whole = { x: 0, y: 0 }, zoom = { x: .5, y: .5, k: 1 };
   function frame() {
-    const mid = bounds.reduce((a, b) => a.add(b), new T.Vector3()).divideScalar(bounds.length || 1), narrow = size.w / size.h < 1.05;
-    const pitch = narrow ? .72 : .8, turn = (narrow ? 0 : -.1) + yaw, dir = new T.Vector3(Math.sin(turn) * Math.cos(pitch), Math.sin(pitch), Math.cos(turn) * Math.cos(pitch));
+    if (!bounds.length) return;
+    const mid = bounds.reduce((a, b) => a.add(b), new T.Vector3()).divideScalar(bounds.length), pitch = size.w / size.h < 1.05 ? .86 : .82, turn = yaw;
+    const dir = new T.Vector3(Math.sin(turn) * Math.cos(pitch), Math.sin(pitch), Math.cos(turn) * Math.cos(pitch));
     camera.aspect = size.w / size.h;
     camera.clearViewOffset();
     let near = 5, far = 160;
     const fits = d => {
       camera.position.copy(mid).addScaledVector(dir, d); camera.lookAt(mid); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
       const p = bounds.map(b => b.clone().project(camera)), xs = p.map(v => v.x), ys = p.map(v => v.y);
-      return { ok: Math.max(...xs) - Math.min(...xs) < 1.94 && Math.max(...ys) - Math.min(...ys) < 1.92, x: (Math.max(...xs) + Math.min(...xs)) / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2 };
+      return { ok: Math.max(...xs) - Math.min(...xs) < 1.95 && Math.max(...ys) - Math.min(...ys) < 1.9, x: (Math.max(...xs) + Math.min(...xs)) / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2 };
     };
     for (let i = 0; i < 18; i++) { const d = (near + far) / 2; fits(d).ok ? far = d : near = d; }
     const f = fits(far);
-    camera.setViewOffset(size.w, size.h, f.x * size.w / 2, -f.y * size.h / 2, size.w, size.h);
+    whole = { x: f.x * size.w / 2, y: -f.y * size.h / 2 };
+    aim();
+  }
+  function aim() {
+    const w = size.w / zoom.k, h = size.h / zoom.k, x = Math.max(0, Math.min(size.w - w, zoom.x * size.w - w / 2)), y = Math.max(0, Math.min(size.h - h, zoom.y * size.h - h / 2));
+    camera.setViewOffset(size.w, size.h, whole.x + x, whole.y + y, w, h);
     camera.updateMatrixWorld();
     wake();
   }
+  /** Where a point is in the unzoomed picture, from 0 to 1. */
+  function flat(v) {
+    camera.setViewOffset(size.w, size.h, whole.x, whole.y, size.w, size.h);
+    const p = v.clone().project(camera);
+    aim();
+    return { x: (p.x + 1) / 2, y: (1 - p.y) / 2 };
+  }
+  let aimed = null;
+  function lookAt(v, k) {
+    const to = v ? { ...flat(v), k } : { ...zoom, k: 1 }, from = { ...zoom }, mine = aimed = {};
+    if (Math.abs(to.x - from.x) + Math.abs(to.y - from.y) + Math.abs(to.k - from.k) < .01) return;
+    tween(650, q => { if (aimed !== mine) return; const e = ease(q); zoom = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, k: from.k + (to.k - from.k) * e }; aim(); }, () => { if (aimed === mine) { zoom = to; aim(); } });
+  }
 
-  // --- Moving things. Only events start a move.
+  // --- Moving things. Only a change in the floor's state starts a move.
   const tweens = new Set();
   let asked = false;
   const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
@@ -5561,50 +5703,104 @@ function createScene(canvas, { dark = false, reduced = () => false, onframe = ()
     onframe();
     if (tweens.size) wake();
   }
-  const tween = (ms, step, end) => { if (reduced()) { end?.(); return wake(); } tweens.add({ ms, step, end }); wake(); };
-  const spot = name => {
-    const v = new T.Vector3(), of = { desk: inTray, door: doorTray, hatch: hatchTray, shelf: books }[name] ?? stations.get(name)?.top;
-    if (!of) return null;
-    of.getWorldPosition(v);
-    if (name === 'shelf') v.y += 1.4;
-    return v;
-  };
-  const swing = (part, axis, to) => tween(1300, k => { part.rotation[axis] = to * Math.sin(Math.PI * Math.min(1, k * 1.15 > 1 ? 1 : k * 1.15)); }, () => { part.rotation[axis] = 0; });
-  function move({ kind, from, to }) {
-    if (document.hidden || reduced() || tweens.size > 40) return;
-    const w = stations.get(from) ?? stations.get(to), head = w?.who.head;
-    if (from === to) { if (head) { const y = head.rotation.y; tween(700, k => { head.rotation.y = y + Math.sin(k * Math.PI * 4) * .35 * (1 - k); }); } return; }
-    const a = spot(from), b = to === 'bin' ? spot(from)?.add(new T.Vector3(1.2, -.9, 1.1)) : spot(to);
-    if (!a || !b) return;
-    const p = sheet(scene);
-    if (['approved', 'edited', 'auto', 'rejected', 'expired', 'failed'].includes(kind)) { const m = mark(kind === 'expired' || kind === 'failed' ? 'rejected' : kind); m.position.y = .04; p.add(m); }
-    const high = Math.max(a.y, b.y) + (to === 'bin' ? .5 : 1.3) - Math.max(a.y, b.y);
-    if (kind === 'approved' || kind === 'edited') swing(leaf, 'y', 1.5);
-    if (kind === 'auto') swing(leaf, 'y', .5);
-    if (kind === 'received') swing(flap, 'x', -1.1);
-    tween(to === 'bin' ? 800 : 1150, k => {
-      const e = ease(k);
-      p.position.lerpVectors(a, b, e); p.position.y += Math.sin(Math.PI * e) * high;
-      p.rotation.set(Math.sin(Math.PI * e) * .35, e * (to === 'bin' ? 2 : .25), 0);
-      p.scale.setScalar(to === 'bin' && k > .7 ? Math.max(.01, 1 - (k - .7) / .3) : 1);
-    }, () => { scene.remove(p); wake(); });
-    p.position.copy(a);
+  const tween = (ms, step, end) => { if (reduced() || document.hidden) { end?.(); return wake(); } tweens.add({ ms, step, end }); wake(); };
+  const swing = (part, axis, to) => { if (!part.busy) { part.busy = true; tween(1300, k => { part.rotation[axis] = to * Math.sin(Math.PI * Math.min(1, k * 1.15)); }, () => { part.rotation[axis] = 0; part.busy = false; }); } };
+
+  // --- Files: one sheet each, always in exactly one place
+  const files = new Map();
+  let chosen = null, hovered = null, lit = new Set();
+  const plate = (o, c) => { const p = mesh(slab(1, .03, 1, .02), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o }), 0, .005, 0, root); p.castShadow = p.receiveShadow = false; p.visible = false; return p; };
+  const chosenPlate = plate(.95, '#ffd23f'), hoverPlate = plate(.35, '#ffffff');
+  /** Lays `n` things in rows of `per`, then on top of each other. */
+  const grid = (i, per, rows, gx, gz) => { const slot = i % (per * rows), up = Math.floor(i / (per * rows)); return [(slot % per - (per - 1) / 2) * gx + up * .05, up * .05, (Math.floor(slot / per) - (rows - 1) / 2) * gz + up * .03]; };
+  function placeOf(f, rank, floor) {
+    const v = new T.Vector3();
+    if (f.at === 'worker') { const s = stations.get(f.workerId); return s ? { v: s.top.getWorldPosition(v), r: .04, s: 1.18 } : null; }
+    if (f.at === 'folder') {
+      const t = folders.get(floor.jobs.get(f.jobId)?.source), at = grid(f.of <= 10 && rank < 10 && f.alone ? f.index - 1 : rank, 5, 2, .59, .8);
+      return t && rank < 10 ? { v: t.localToWorld(v.set(at[0], .63, at[2] + .02)), r: 0, s: .96 } : null;
+    }
+    if (rank > 23) return null;
+    if (f.at === 'desk') { const at = grid(rank, 7, 1, .6, 1); return { v: desk.localToWorld(v.set(at[0] - .1, 1.16 + at[1], .72)), r: ((f.index * 7) % 5 - 2) * .03, s: .95 }; }
+    if (f.at === 'bin') return { v: bin.localToWorld(v.set(((f.index * 5) % 5 - 2) * .06, .44 + Math.min(rank, 9) * .05, ((f.index * 3) % 5 - 2) * .04)), r: ((f.index * 11) % 7 - 3) * .16, s: .95 };
+    const at = f.at === 'door' ? grid(rank, 4, 1, .61, 1) : grid(rank, 2, 1, .62, 1), base = spots[f.at];
+    return base ? { v: wall.localToWorld(v.set(base[0] + at[0], base[1] + at[1], base[2])), r: 0, s: 1 } : null;
+  }
+  const MARKS = { approved: 'approved', edited: 'approved', auto: 'auto', rejected: 'rejected', expired: 'rejected', failed: 'rejected' };
+  function lay(floor, shown, jump) {
+    const ranks = {}, seen = new Set(), queueJobs = {};
+    for (const f of shown) if (f.at === 'folder') (queueJobs[floor.jobs.get(f.jobId)?.source] ??= new Set()).add(f.jobId);
+    const sorted = [...shown].sort((a, b) => a.at === 'folder' && b.at === 'folder' ? a.jobId.localeCompare(b.jobId) || a.index - b.index : a.at === 'door' && b.at === 'door' ? byFile(a, b) : a.order - b.order);
+    for (const f of sorted) {
+      if (!f.at) continue;
+      const src = floor.jobs.get(f.jobId)?.source, group = f.at === 'folder' ? `folder:${src}` : f.at, rank = ranks[group] = (ranks[group] ?? -1) + 1;
+      const to = placeOf({ ...f, alone: queueJobs[src]?.size === 1 }, f.at === 'worker' ? 0 : rank, floor);
+      if (!to) continue;
+      seen.add(f.key);
+      let p = files.get(f.key);
+      const fresh = !p;
+      if (fresh) { p = sheet(f.index, loose); p.userData.id = `file:${f.key}`; files.set(f.key, p); }
+      if (p.mark !== MARKS[f.state]) {
+        if (p.sign) p.remove(p.sign);
+        p.mark = MARKS[f.state]; p.sign = null;
+        if (p.mark) { p.sign = mark(p.mark); p.sign.position.set(.13, .05, .2); p.sign.scale.setScalar(.9); p.add(p.sign); }
+      }
+      const spot = `${to.v.x.toFixed(2)}/${to.v.y.toFixed(2)}/${to.v.z.toFixed(2)}`, from = p.at;
+      if (p.spot === spot) continue;
+      p.spot = spot; p.at = f.at;
+      if (!jump && !fresh && from !== f.at) {
+        if (from === 'door' && f.at === 'desk') swing(leaf, 'y', 1.5);
+        if (from === 'hatch' && f.at === 'desk') swing(flap, 'x', -1.1);
+      }
+      const a = p.position.clone(), r0 = p.rotation.y, s0 = p.scale.x, mine = p.going = {}, high = from === f.at ? .15 : f.at === 'bin' ? .9 : 1.5;
+      const end = () => { if (p.going === mine) { p.position.copy(to.v); p.rotation.set(0, to.r, 0); p.scale.setScalar(to.s); } };
+      if (jump || (fresh && jump !== false)) { end(); continue; }
+      if (fresh) { p.position.copy(to.v); p.rotation.y = to.r; tween(300, k => { if (p.going === mine) p.scale.setScalar(Math.max(.01, to.s * ease(k))); }, end); continue; }
+      tween(from === f.at ? 350 : 1100, k => {
+        if (p.going !== mine) return;
+        const e = ease(k), up = Math.sin(Math.PI * e);
+        p.position.lerpVectors(a, to.v, e); p.position.y += up * high;
+        p.rotation.set(up * .3, r0 + (to.r - r0) * e, 0); p.scale.setScalar(s0 + (to.s - s0) * e);
+      }, end);
+      if (chosen === p.userData.id) p.follow = to.v.clone();
+    }
+    for (const [key, p] of files) if (!seen.has(key)) { loose.remove(p); files.delete(key); }
   }
 
-  const pile = (group, n, most) => {
-    n = Math.min(n, most);
-    if (group.children.length === n) return;
-    group.clear();
-    for (let i = 0; i < n; i++) { const p = sheet(group); p.position.set(((i * 37) % 7 - 3) * .012, i * .045, ((i * 53) % 7 - 3) * .012); p.rotation.y = ((i * 29) % 9 - 4) * .025; }
-  };
-  let shelfKey = '';
-  function stack(list) {
-    const key = list.join();
-    if (key === shelfKey) return;
-    shelfKey = key;
-    books.clear();
-    list.slice(0, 48).forEach((mode, i) => mesh(slab(.13, .52 + (i * 7 % 4) * .03, .55, .02), mode === 'private' ? ink : i % 3 ? white : mat('#dfe9ee'), -1.42 + (i % 16) * .19, [2, 1.05, .12][Math.floor(i / 16)], .02, books));
+  /** The thing behind an id, with the floor area it covers and how far to zoom in. */
+  function thing(id) {
+    if (!id) return null;
+    if (stations.has(id)) return { o: stations.get(id).group, w: 2.8, d: 2.7, z: -.1, y: 1, k: 1.5 };
+    if (id === 'desk') return { o: desk, w: 5, d: 2.9, z: 0, y: 1.2, k: 1.45, lift: .18 };
+    if (id === 'bin') return { o: bin, w: 1.6, d: 1.5, z: 0, y: .4, k: 1.6 };
+    if (id === 'door') return { o: wall, x: spots.door?.[0] - .95, w: 4.3, d: 1.7, z: .75, y: 1, k: 1.5 };
+    if (id === 'hatch') return { o: wall, x: spots.hatch?.[0], w: 2.1, d: 1.5, z: .55, y: 1, k: 1.5 };
+    const f = id.startsWith('folder:') && folders.get(id.slice(7));
+    return f ? { o: f, w: 3.4, d: 2.2, z: 0, y: .5, k: 1.45 } : null;
   }
+  function mount(p, id) {
+    const t = thing(id);
+    p.visible = !!t;
+    if (!t) return;
+    t.o.localToWorld(p.position.set(t.x ?? 0, 0, t.z)); p.position.y = (t.lift ?? 0) + .012; p.scale.set(t.w, 1, t.d);
+  }
+  function light() {
+    for (const [key, p] of files) p.edge.visible = lit.has(key) || hovered === p.userData.id;
+    mount(chosenPlate, chosen); mount(hoverPlate, hovered === chosen ? null : hovered);
+    wake();
+  }
+  /** Marks what is chosen, and which files belong to it, and moves closer. */
+  function choose(id, keys = []) {
+    const same = id === chosen;
+    chosen = id; lit = new Set(keys);
+    light();
+    const p = id?.startsWith('file:') && files.get(id.slice(5)), t = thing(id), at = p?.follow ?? p?.position;
+    if (same && !p?.follow) return;
+    if (p) { p.follow = null; lookAt(at, 1.7); }
+    else if (t) lookAt(t.o.localToWorld(new T.Vector3(t.x ?? 0, t.y, t.z)), t.k);
+    else lookAt(null);
+  }
+  function hover(id) { if (id !== hovered) { hovered = id; light(); } }
 
   function setTheme(isDark) {
     theme = isDark ? SCENE_DARK : SCENE_LIGHT;
@@ -5618,43 +5814,43 @@ function createScene(canvas, { dark = false, reduced = () => false, onframe = ()
     size = { w, h };
     renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
     renderer.setSize(w, h, false);
-    layout(); frame();
+    if (last) { if (layout()) lay(...last, true); else frame(); light(); }
   }
-  /** Brings the picture in line with the floor's state. */
-  function show(floor, { received = 0, open = 0 } = {}) {
-    const ids = floor.workers.map(w => w.id);
+  /** Brings the picture in line with the floor's state. `jump` skips the movement, as when seeking. */
+  let last = null;
+  function show(floor, shown, jump) {
+    const ids = floor.workers.map(w => w.id), src = [...floor.sources.values()].slice(0, 6);
     for (const [id, s] of stations) if (!ids.includes(id)) { root.remove(s.group); stations.delete(id); }
     for (const w of floor.workers) {
       if (!stations.has(w.id)) { const s = station(w.id); stations.set(w.id, s); root.add(s.group); }
       pose(stations.get(w.id), w);
     }
-    pile(doorTray, floor.door.waiting, 14); pile(hatchTray, open, 10); pile(inTray, received, 10);
-    const queue = [];
-    for (const j of floor.jobs.values()) for (let i = 0; i < Math.min(j.queued, 48); i++) queue.push(j.mode);
-    stack(queue);
-    layout(); wake();
+    for (const [id, g] of folders) if (!src.some(s => s.id === id && s.mode === g.mode)) { shelves.remove(g); folders.delete(id); shape = ''; }
+    for (const s of src) if (!folders.has(s.id)) { const g = shelf(s); folders.set(s.id, g); shelves.add(g); }
+    last = [floor, shown];
+    const moved = layout();
+    root.updateMatrixWorld(true);
+    lay(floor, shown, jump || moved);
+    light();
   }
   /** Where a label goes, in pixels from the canvas's corner. */
   function where(name) {
-    let v;
-    if (stations.has(name)) v = stations.get(name).group.localToWorld(new T.Vector3(0, .35, 1.02));
-    else if (name === 'desk') v = desk.localToWorld(new T.Vector3(0, 2.75, -1.6));
-    else if (name === 'door') v = leaf.getWorldPosition(new T.Vector3()).add(new T.Vector3(.55, 2.75, 0));
-    else if (name === 'hatch') v = flap.getWorldPosition(new T.Vector3()).add(new T.Vector3(0, .65, 0));
-    else v = shelf.localToWorld(size.w / size.h < 1.05 ? new T.Vector3(0, -.05, .5) : new T.Vector3(0, 2.95, 0));
+    let v = new T.Vector3();
+    if (stations.has(name)) stations.get(name).group.localToWorld(v.set(0, .4, 1.02));
+    else if (name === 'desk') desk.localToWorld(v.set(0, 2.8, -1.4));
+    else if (name === 'door') wall.localToWorld(v.set(spots.door[0] - 1.9, 2.55, 0));
+    else if (name === 'hatch') wall.localToWorld(v.set(spots.hatch[0], 2.3, 0));
+    else if (name === 'bin') bin.localToWorld(v.set(0, .6, -.5));
+    else if (folders.has(name.slice(7))) folders.get(name.slice(7)).localToWorld(v.set(0, .5, 1.05));
+    else if (files.has(name.slice(5))) v.copy(files.get(name.slice(5)).position).add(new T.Vector3(0, .3, -.3));
+    else return null;
     v.project(camera);
     return { x: (v.x + 1) / 2 * size.w, y: (1 - v.y) / 2 * size.h };
   }
   const ray = new T.Raycaster();
   function pick(x, y) {
     ray.setFromCamera(new T.Vector2(x / size.w * 2 - 1, 1 - y / size.h * 2), camera);
-    for (const hit of ray.intersectObject(root, true)) for (let o = hit.object; o; o = o.parent) {
-      if (o === desk) return 'desk';
-      if (o === shelf) return 'shelf';
-      if (o === leaf || o === doorTray) return 'door';
-      if (o === flap || o === hatchTray) return 'hatch';
-      for (const s of stations.values()) if (s.group === o) return s.id;
-    }
+    for (const hit of ray.intersectObject(root, true)) for (let o = hit.object; o; o = o.parent) if (o.userData.id) return o.userData.id;
     return null;
   }
   /** A small picture of one worker, for the guide. */
@@ -5677,7 +5873,7 @@ function createScene(canvas, { dark = false, reduced = () => false, onframe = ()
     const stage = new T.Scene(), cam = new T.PerspectiveCamera(20, w / h, .1, 80), key = new T.DirectionalLight('#fff3dd', 1.9);
     stage.environment = scene.environment; stage.environmentIntensity = .42;
     [['reader', 'working', -1.75, .5], ['sorter', 'waiting', 1.7, .9], ['summarizer', 'working', .25, -2.6]].forEach(([role, state, x, z], i) => { const s = station('p' + i); pose(s, { role, state }); s.group.position.set(x, 0, z); s.group.rotation.y = -x * .09; stage.add(s.group); });
-    const p = sheet(stage); p.position.set(-1.25, 3.3, -1.6); p.rotation.set(.8, .35, .15); p.scale.setScalar(1.15);
+    const p = sheet(7, stage); p.position.set(-1.25, 3.3, -1.6); p.rotation.set(.8, .35, .15); p.scale.setScalar(1.15);
     const m = mark('approved'); m.position.y = .04; p.add(m);
     const floorShade = new T.Mesh(geo('shade-floor', () => new T.PlaneGeometry(14, 12).rotateX(-Math.PI / 2)), new T.ShadowMaterial({ opacity: .2 }));
     floorShade.receiveShadow = true;
@@ -5690,7 +5886,7 @@ function createScene(canvas, { dark = false, reduced = () => false, onframe = ()
   }
   canvas.addEventListener('webglcontextrestored', wake);
   setTheme(dark);
-  return { show, move, resize, setTheme, where, pick, portrait, poster, wake, turn(by) { yaw = Math.max(-.55, Math.min(.55, yaw + by)); frame(); }, face() { yaw = 0; frame(); }, get turned() { return yaw !== 0; }, get moving() { return tweens.size; } };
+  return { show, choose, hover, resize, setTheme, where, pick, portrait, poster, wake, turn(by) { yaw = Math.max(-.6, Math.min(.6, yaw + by)); frame(); }, face() { yaw = 0; frame(); }, get turned() { return yaw !== 0; }, get moving() { return tweens.size; } };
 }
 
 // The page: draws the floor's state and wires up its controls.
@@ -5708,7 +5904,9 @@ const SERVERS = ['host:halfdoor', 'host:Halfdoor'];
 const LEVEL_ORDER = ['ask_every', 'ask_per_job', 'ask_if_flagged', 'auto', 'bypass'];
 const STATES = { idle: 'Idle', working: 'Working', waiting: 'Waiting for approval', retrying: 'Trying again', failed: 'Could not finish', offline: 'Offline' };
 
-let floor = createFloor(), feed = null, kind = '', every = 0, contact = null, serverTime = 0, trouble = null, filter = 'all', started = 0, scene = null, chosen = null;
+let floor = createFloor(), feed = null, kind = '', every = 0, contact = null, serverTime = 0, trouble = null, filter = 'all', started = 0, scene = null;
+/** What the person clicked, such as 'door', 'worker-2', 'folder:contracts', 'job:job_1' or 'file:job_1/u3'. */
+let chosen = null, link = null, sure = null, editing = null, lesson = null, note = '', waitingBefore = 0, tried = new Set();
 
 /** The floor's own time: the recording's clock, or the server's. Stops when contact is lost. */
 const stale = () => kind === 'live' && contact !== null && Date.now() - contact > every * 2.5 + 5000;
@@ -5718,17 +5916,15 @@ const handlers = mine => ({
   batch({ events, status, reset }) {
     if (mine !== feed) return;
     if (reset) floor = createFloor();
-    const moves = [];
     let laid = !status;
     if (status) serverTime = Date.parse(status.server_time);
     for (const e of events) {
       // The snapshot is newer than the events up to last_seq, and older than the rest.
       if (!laid && e.seq > status.last_seq) { applyStatus(floor, status); laid = true; }
-      moves.push(...reduce(floor, e));
+      reduce(floor, e);
     }
     if (!laid) applyStatus(floor, status);
-    draw();
-    if (!reset && scene && !$('scene').hidden) moves.slice(-12).forEach(m => scene.move(m));
+    draw(reset);
   },
   contact(ms) { if (mine === feed) { contact = ms; trouble = null; draw(); } },
   problem(p) { if (mine === feed) { trouble = p; draw(); } },
@@ -5737,13 +5933,13 @@ const handlers = mine => ({
 
 function use(next, make, everyMs = 0) {
   feed?.stop();
-  floor = createFloor(); kind = next; every = everyMs; contact = trouble = null; started = 0; chosen = null; serverTime = Date.now();
+  floor = createFloor(); kind = next; every = everyMs; contact = trouble = null; started = 0; chosen = sure = editing = lesson = null; note = ''; waitingBefore = 0; tried = new Set(); link = null; serverTime = Date.now();
   feed = make({ batch: x => on.batch(x), contact: x => on.contact(x), problem: x => on.problem(x), clock: x => on.clock(x) });
   const on = handlers(feed);
-  $('player').hidden = next === 'live';
-  for (const [id, k] of [['b-live', 'live'], ['b-demo', 'demo'], ['b-file', 'file']]) $(id)?.setAttribute('aria-pressed', k === next);
-  $('door-note').hidden = true;
-  draw();
+  $('player').hidden = next !== 'file';
+  $('b-pause').hidden = next !== 'play';
+  for (const [id, k] of [['b-live', 'live'], ['b-demo', 'play'], ['b-file', 'file']]) $(id)?.setAttribute('aria-pressed', k === next);
+  draw(true);
   return feed;
 }
 function replay(next, events, from = 0) {
@@ -5754,57 +5950,232 @@ function replay(next, events, from = 0) {
   feed.start();
   tick();
 }
-const demo = () => replay('demo', parseLog($('demo').textContent).events, 21000);
-const live = (reader, ms) => use('live', on => liveSource(reader, on, { everyMs: ms }), ms).start();
+const demo = () => { const at = Date.now(); use('play', on => playSource(on, { startedAt: at })); started = at; feed.start(); };
+const live = (reader, ms, history) => { use('live', on => liveSource(reader, on, { everyMs: ms, history }), ms); link = reader; feed.start(); };
 
-const openDone = () => [...floor.jobs.values()].filter(j => j.mode === 'open').reduce((n, j) => n + j.done, 0);
 const LIVE_JOB = ['queued', 'running', 'waiting_approval'];
-
-/** The whole floor in two or three plain sentences. */
-function summary() {
-  const f = floor, busy = f.workers.filter(w => w.unit), n = f.door.waiting, out = [];
-  if (f.stopped) out.push('Everything is stopped.');
-  else if (f.model.online === false) out.push('The local model is offline, so work is on hold until it is back.');
-  else if (busy.length) {
-    const labels = [...new Set(busy.map(w => f.jobs.get(w.jobId)?.label))].filter(Boolean);
-    out.push(`${plural(busy.length, 'worker is', 'workers are')} busy with ${labels.map(l => `“${l}”`).join(' and ')}.`);
-  } else out.push(f.workers.length ? 'The workers have nothing to do.' : 'No workers have started yet.');
-  out.push(n ? `${plural(n, 'result waits', 'results wait')} for your approval. Claude cannot see ${n === 1 ? 'it' : 'them'} yet.` : 'Nothing is waiting for you.');
-  return out.join(' ');
+const active = () => [...floor.jobs.values()].filter(j => LIVE_JOB.includes(j.status));
+const jobOf = f => floor.jobs.get(f.jobId);
+const filesOf = id => [...floor.files.values()].filter(f => f.jobId === id).sort((a, b) => a.index - b.index);
+const waitingFiles = () => [...floor.files.values()].filter(f => f.state === 'waiting').sort(byFile);
+/** Files on the floor: those of jobs under way, of the last job, and of what is chosen. */
+function shown() {
+  const jobs = [...floor.jobs.values()], ids = new Set([...active(), ...jobs.slice(-1)].map(j => j.id));
+  for (const f of floor.files.values()) if (f.state === 'waiting') ids.add(f.jobId);
+  const pick = /^(?:job|file):(job_\d+)/.exec(chosen ?? '')?.[1];
+  if (pick) ids.add(pick);
+  return [...floor.files.values()].filter(f => ids.has(f.jobId));
 }
-
-const PLACES = {
-  desk: ["Claude's desk", 'Claude plans the work and asks for jobs. It sees only what reaches its tray.'],
-  door: ['Approval door', 'Results from private folders stop here. What passes depends on the approval level you chose for the folder.'],
-  hatch: ['Open hatch', 'Results from open folders go straight to Claude, with no approval.'],
-  shelf: ['Queue shelf', 'Files waiting for a free worker. Dark spines come from private folders.'],
+const workerName = w => `${roleName(w.role)} ${w.num}`;
+const FILE = {
+  queued: ['In its folder, waiting for a worker', 'queued'], reading: ['A worker is reading it', 'working'], retrying: ['A worker is trying again', 'retrying'],
+  checking: ['Read, and now being checked', 'work'], passing: ['Read, and on its way to Claude', 'work'], waiting: ['Waiting for you', 'waiting'],
+  approved: ['You approved it', 'approved'], edited: ['You edited it, then approved it', 'edited'], auto: ['Released without asking you', 'auto'], sent: ['Sent to Claude', 'auto'],
+  rejected: ['You rejected it. Claude did not get it', 'rejected'], expired: ['It expired before you decided. Claude did not get it', 'expired'],
+  failed: ['It could not be read', 'failed'], cancelled: ['Cancelled. Claude did not get it', 'offline'],
 };
-function detail(id) {
-  const w = floor.workers.find(x => x.id === id);
-  if (PLACES[id]) return [PLACES[id][0], `<p>${PLACES[id][1]}</p>`];
-  if (!w) return null;
-  const name = `${roleName(w.role)} ${w.num}`, job = floor.jobs.get(w.jobId), past = floor.log.filter(l => l.text.startsWith(name + ' ')).slice(-4).reverse();
-  return [name, `<p>${STATES[w.state] ?? ''}${w.unit ? `: file ${w.unit.index} of ${w.unit.of}, <span data-since="${Number(w.since)}"></span>` : ''}.</p>${job ? `<p>Job: ${esc(job.label)}. From ${job.mode === 'private' ? 'a private' : 'an open'} folder.</p>` : ''}${past.length ? `<ul>${past.map(l => `<li>${time(l.at)} ${esc(l.text)}</li>`).join('')}</ul>` : ''}`];
+const STEP = { queued: 'Put in line', reading: 'Reading started', retrying: 'First answer was no good, trying again', checking: 'Read, then checked for private details', passing: 'Read' };
+const tile = f => `<button type="button" class="tile ${f.state}" data-go="file:${esc(f.key)}" aria-pressed="${chosen === `file:${f.key}`}" aria-label="File ${f.index}. ${FILE[f.state][0]}"><b>${f.index}</b>${sign(FILE[f.state][1])}</button>`;
+const tiles = (list, most = 60) => list.length ? `<div class="tiles">${list.slice(0, most).map(tile).join('')}${list.length > most ? `<span>and ${count(list.length - most)} more</span>` : ''}</div>` : '';
+const go = (id, text, cls = '') => `<button type="button" class="${cls}" data-go="${esc(id)}">${text}</button>`;
+const act = (what, text, cls = '', of = '') => `<button type="button" class="${cls}" data-do="${what}" data-of="${esc(of)}">${text}</button>`;
+const pageNote = 'Only you can approve, reject or change these settings, and only on the approval page.';
+const canOpen = () => kind === 'live' && link?.openApproval && (!local || local.dataset.approval);
+/** `show` is what the approval page opens on. */
+const openButton = (text, show = '') => canOpen() ? `<div>${act('page', text, 'main', show)}<p class="soft">It opens as a new page and signs out an older one, so finish any edit there first.</p></div>` : '';
+
+/** The whole floor in one or two plain sentences. */
+function summary() {
+  const f = floor, busy = f.workers.filter(w => w.unit), n = f.door.waiting;
+  if (f.stopped) return 'Everything is stopped.';
+  if (f.model.online === false) return 'The local model is offline, so work is on hold until it is back.';
+  const work = busy.length ? `${plural(busy.length, 'worker is', 'workers are')} reading${f.queued ? `, and ${plural(f.queued, 'file waits', 'files wait')} in line` : ''}.` : f.workers.length ? 'The workers have nothing to do.' : 'No workers have started yet.';
+  return `${work} ${n ? '' : 'Nothing waits for you.'}`;
 }
-function choose(id) {
-  chosen = id === chosen ? null : id;
-  draw();
+function jobCard(j) {
+  const mine = filesOf(j.id), bits = [`${j.done + j.failed} of ${j.units} read`, j.waiting && `${j.waiting} waiting for you`, j.failed && `${j.failed} failed`, j.withheld && `${j.withheld} not sent`, j.cancelled && `${j.cancelled} cancelled`].filter(Boolean);
+  const end = { done: 'Finished. ', failed: 'Failed. ', cancelled: 'Cancelled. ' }[j.status] ?? '';
+  return `<article class="job">${go(`job:${j.id}`, esc(j.label), 'title')}<p class="soft">${end}${bits.join(', ')}</p>${tiles(mine, 24)}</article>`;
+}
+const ASKS = () => `<div class="asks">${Object.entries(PLAY_JOBS).map(([k, j]) => { const open = PLAY_FOLDERS.find(f => f.id === j.folder).mode === 'open'; return act('ask', `<b>${esc(j.label)}</b><span>${plural(j.docs.length, 'file')} in ${open ? 'an open' : 'a private'} folder</span>`, 'ask', k); }).join('')}</div>`;
+
+/** What the demo suggests doing next. */
+function coach() {
+  if (kind !== 'play' || !floor.jobs.size) return '';
+  const n = floor.door.waiting, last = [...floor.jobs.values()].at(-1), answer = feed.job(last.id)?.answer;
+  const text = n ? (chosen === 'door' || chosen?.startsWith('file:') ? '' : 'A result is at the red door. Click the door to decide what Claude gets.')
+    : answer ? (tried.has('desk') || chosen === 'door' ? '' : 'Claude has what it needs. Click Claude to see every word it received.')
+      : !chosen && !tried.size ? 'Click a worker or a numbered sheet to see what is happening to it.' : '';
+  return text ? `<p class="coach">${sign('working')}<span>${text}</span></p>` : '';
+}
+function answerCard(j) {
+  const a = kind === 'play' ? feed.job(j.id)?.answer : null;
+  if (!a) return '';
+  const named = j.mode === 'private' ? feed.job(j.id).got.filter(g => g.alias !== g.name && a.includes(g.alias)) : [];
+  return `<div class="answer"><h3>Claude's answer</h3><p>${esc(a)}</p>${named.length ? `<p class="soft">Claude does not know the real names. You do: ${named.map(g => `${esc(g.alias)} is ${esc(g.name)}`).join(', ')}.</p>` : ''}</div>`;
 }
 
+function home() {
+  const f = floor, n = f.door.waiting, jobs = [...f.jobs.values()], now = active(), list = now.length ? now : jobs.slice(-1);
+  if (kind === 'play' && !jobs.length) return ['You are in charge here', `<p>Pretend you asked Claude for help with some files. Local workers read them, and you decide what Claude gets. Everything here is invented, and nothing leaves this page.</p><h3>What should Claude do?</h3>${ASKS()}`];
+  const says = f.desk.says;
+  return [n ? `${plural(n, 'result waits', 'results wait')} for you` : f.stopped ? 'Everything is stopped' : now.length ? (f.model.online === false ? 'On hold' : 'Working') : jobs.length ? ({ cancelled: 'Cancelled', failed: 'The job failed' }[jobs.at(-1).status] ?? 'All done') : 'Nothing is running',
+    `${n ? `<p>Claude cannot see ${n === 1 ? 'it' : 'them'} until you decide.</p>${go('door', kind === 'play' ? 'Review now' : 'Go to the approval door', 'main hot')}` : ''}<p>${summary()}</p>
+    ${f.stopped && kind === 'play' ? act('resume', 'Let work start again', 'main') : ''}${!now.length && jobs.length ? answerCard(jobs.at(-1)) : ''}
+    ${list.map(jobCard).join('')}${says && !(kind === 'play' && (!now.length || says.at < Math.min(...filesOf(jobs.at(-1).id).map(x => x.steps[0]?.at ?? 0)))) ? `<p class="soft">Claude says: “${esc(says.text)}”</p>` : ''}
+    ${!jobs.length ? `<p>When you ask Claude to use Halfdoor, the job appears here. ${f.sources.size ? 'Click a folder to see its settings.' : ''}</p>` : ''}
+    ${kind === 'play' && !now.length && !f.stopped ? `<h3>Try another request</h3>${ASKS()}` : ''}`];
+}
+
+const marked = (parts, hide, out) => parts.map(p => {
+  if (p.kind !== 'hidden') return esc(p.text);
+  const hid = playHides(p, hide);
+  return out ? (hid ? `<mark class="hid">[${esc(p.label)}]</mark>` : esc(p.text)) : hid ? `<mark class="own">${esc(p.text)}</mark>` : esc(p.text);
+}).join('');
+/** One result to decide on. Demo only: the real page for this is the approval page. */
+function review(f) {
+  const u = feed.file(f.key), hide = feed.privacy(jobOf(f).source).hide, j = jobOf(f);
+  if (editing === f.key) return `<div class="paper out"><h3><label for="edit">Change what Claude will receive</label></h3><textarea id="edit" rows="5">${esc(u.sends)}</textarea></div><div class="row">${act('save', 'Send my version', 'main', f.key)}${act('unedit', 'Go back')}</div>`;
+  const late = jobOf(f).level === 'ask_per_job' && j.running + j.queued > 0;
+  return `<div class="paper out"><h3>Claude will receive exactly this</h3><p>${esc(u.sends).replace(/\[(?:name|address|email|phone|account) \d+\]/g, m => `<mark class="hid">${m}</mark>`)}</p></div>
+    <div class="paper"><h3>Your file: ${esc(u.doc.name)}</h3><p>${marked(playParts(u.doc.text), hide)}</p>${playParts(u.doc.text).some(p => p.kind === 'hidden' && playHides(p, hide)) ? '<p class="soft"><mark class="own">Marked</mark> details were found and are kept from Claude.</p>' : ''}</div>
+    ${u.flags.length ? `<ul class="flags">${u.flags.map(x => `<li>${sign('problem')}${esc(x)}</li>`).join('')}</ul>` : `<p class="soft">The checks see no problem in what Claude will receive. They miss things, so read it yourself before you approve.</p>`}
+    ${late ? '<p>This folder asks once per job. You can decide when every file has been read.</p>' : `<div class="row decide">${act('approve', `${sign('approved')}Approve`, 'yes', f.key)}${act('edit', 'Edit', '', f.key)}${act('reject', `${sign('rejected')}Reject`, 'no', f.key)}</div>`}`;
+}
+/** After a decision, says plainly if the checks had missed something. */
+function learn(f, how, text) {
+  const missed = playParts(feed.file(f.key).doc.answer).filter(p => p.kind === 'missed').map(p => p.text), out = missed.filter(m => (text ?? '').includes(m));
+  const did = { approved: 'Approved. Claude gets it now.', edited: 'Your version is on its way to Claude.', rejected: 'Rejected. Claude is told only that a result was held back.' }[how];
+  if (!missed.length) return [did, ''];
+  return out.length ? [`${did} The checks had missed a private detail, and it went with it: “${out[0]}”. On real files, reading it yourself is what catches this.`, 'bad'] : [`${did} Good catch: the checks had missed “${missed[0]}”.`, 'good'];
+}
+const lessonCard = () => lesson ? `<p class="lesson ${lesson[1]}" role="status">${esc(lesson[0])}</p>` : '';
+
+function doorView() {
+  const list = waitingFiles(), n = floor.door.waiting, d = floor.door, did = [['approved', 'approved by you'], ['edited', 'edited by you'], ['auto', 'released without asking'], ['rejected', 'rejected'], ['expired', 'expired, not sent']].filter(([k]) => d[k]);
+  const tally = did.length ? `<ul class="tally">${did.map(([k, t]) => `<li>${sign(k)}${count(d[k])} ${t}</li>`).join('')}</ul>` : '';
+  if (!n) return ['Nothing waits for you', `${lessonCard()}<p>Results from private folders stop at this door, so you can read them before Claude does.</p>${tally}${kind === 'play' && floor.charsToClaude ? go('desk', 'See what Claude received', 'main') : ''}`];
+  if (kind === 'play') return [n === 1 ? 'Review this result' : `Review ${count(n)} results`, `${lessonCard()}${n > 1 ? tiles(list) : ''}<h3 class="sub" tabindex="-1">File ${list[0].index} of ${list[0].of}</h3>${review(list[0])}`];
+  return [`${plural(n, 'result waits', 'results wait')} for you`, `<p>Claude cannot see ${n === 1 ? 'it' : 'them'} until you decide. ${pageNote}</p>${openButton('Open the approval page', 'tab:waiting')}${kind === 'file' ? '<p class="soft">This is a saved log, so there is nothing to approve now.</p>' : canOpen() ? '' : '<p>Ask Claude: “Open the Halfdoor approval page.”</p>'}${tiles(list)}${tally}`];
+}
+function fileView(key) {
+  const f = floor.files.get(key);
+  if (!f) return null;
+  const j = jobOf(f), u = kind === 'play' ? feed.file(key) : null, all = filesOf(f.jobId), i = all.indexOf(f), shut = j.mode === 'private';
+  const names = u && shut ? `<dl class="names"><div><dt>You see</dt><dd>${esc(u.doc.name)}</dd></div><div><dt>Claude sees</dt><dd>${esc(u.alias)}</dd></div></dl>` : u ? `<p>${esc(u.doc.name)}</p>` : '';
+  const who = s => { const w = floor.workers.find(x => x.id === s.who); return s.state === 'reading' && w?.role ? `${workerName(w)} started reading` : STEP[s.state] ?? FILE[s.state][0]; };
+  const steps = f.steps.map(s => `<li class="${s.state}">${sign(FILE[s.state][1])}<span>${esc(who(s))}</span><time>${time(s.at)}</time></li>`).join('') + (f.got && f.at === 'desk' ? `<li>${sign('claude')}<span>Claude collected it</span><time>${time(f.got)}</time></li>` : '');
+  const sent = u?.sent !== undefined && f.at === 'desk' ? `<div class="paper out"><h3>Claude received</h3><p>${esc(u.sent)}</p></div>` : '';
+  return [`File ${f.index} of ${f.of}`, `<div class="row">${all[i - 1] ? go(`file:${all[i - 1].key}`, 'Previous') : ''}${all[i + 1] ? go(`file:${all[i + 1].key}`, 'Next') : ''}${go(`job:${f.jobId}`, 'Whole job')}</div>${lessonCard()}${names}<p class="state ${f.state}">${sign(FILE[f.state][1])}${FILE[f.state][0]}${f.state === 'failed' ? `. ${f.code === 'withheld' ? (kind === 'play' ? 'It is a photo with no text. Claude is told only that it failed.' : 'The reason is on the approval page.') : `The reason: ${esc(plainError(f.code))}.`}` : ''}${f.at === 'worker' && f.startedAt ? `, for <span data-since="${Number(f.startedAt)}"></span>` : ''}</p>
+    ${f.state === 'waiting' ? (u ? review(f) : `<p>${pageNote}</p>${openButton('Review this file', f.itemId ? `item:${f.jobId}/${f.itemId}` : `job:${f.jobId}`)}`) : ''}${sent}
+    <h3>Its way so far</h3><ol class="steps2">${steps}</ol>`];
+}
+function jobView(id) {
+  const j = floor.jobs.get(id);
+  if (!j) return null;
+  const mine = filesOf(id), on = LIVE_JOB.includes(j.status), can = on && (kind === 'play' || link?.cancel), groups = [['waiting', 'Waiting for you'], ['worker', 'Being read'], ['folder', 'In line'], ['desk', 'With Claude'], ['bin', 'Not sent to Claude']];
+  const of = k => mine.filter(f => k === 'waiting' ? f.state === 'waiting' : k === 'desk' ? ['desk', 'hatch'].includes(f.at) || f.state === 'checking' : k === 'bin' ? f.at === 'bin' || f.state === 'cancelled' : f.at === k);
+  return [esc(j.label), `<p>${{ done: 'Finished.', failed: 'It failed.', cancelled: 'It was cancelled.', waiting_approval: 'Every file has been read. It waits for you.' }[j.status] ?? `${j.done + j.failed} of ${j.units} files read.`} From the ${j.mode === 'private' ? 'private' : 'open'} folder ${go(`folder:${j.source}`, esc(j.source), 'text')}.</p>
+    ${kind === 'play' ? `<p class="soft">Claude asked: “${esc(feed.job(id).kind.ask)}”</p>` : ''}${answerCard(j)}
+    ${groups.map(([k, t]) => { const l = of(k); return l.length ? `<h3>${t}: ${l.length}</h3>${tiles(l)}` : ''; }).join('')}${mine.length < j.units ? `<p class="soft">${plural(j.units - mine.length, 'file is', 'files are')} from before this page's history, so only the counts are known.</p>` : ''}
+    ${!can ? (on && kind === 'live' ? '<p class="soft">To stop only this job, ask Claude to cancel it.</p>' : '') : sure === id ? `<div class="sure"><p>Cancel this job? Files that are not finished will not be read, and results that wait are dropped.</p><div class="row">${act('cancel', 'Yes, cancel it', 'stop', id)}${act('unsure', 'Keep going')}</div></div>` : act('ask-cancel', 'Cancel this job', '', id)}`];
+}
+function workerView(id) {
+  const w = floor.workers.find(x => x.id === id);
+  if (!w) return null;
+  const f = w.unit && floor.files.get(`${w.jobId}/${w.unit.id}`), j = floor.jobs.get(w.jobId), past = [...floor.files.values()].filter(x => x.workerId === id && x !== f && x.at !== 'folder').sort((a, b) => b.order - a.order);
+  return [w.role ? workerName(w) : `Worker ${w.num}`, `<p class="state ${w.state}">${sign(w.state)}${{ idle: 'Free. Nothing to read right now', offline: 'The local model is not running', waiting: 'Free. Its last result waits for you' }[w.state] ?? STATES[w.state]}${w.unit ? `: file ${w.unit.index} of ${w.unit.of}, for <span data-since="${Number(w.since)}"></span>` : ''}</p>
+    ${j ? `<p>Job: ${go(`job:${j.id}`, esc(j.label), 'text')}</p>` : ''}${f ? go(`file:${f.key}`, 'Follow this file', 'main') : w.state === 'failed' && past[0]?.state === 'failed' ? go(`file:${past[0].key}`, 'See why', 'main') : ''}
+    ${past.length ? `<h3>Files it has read</h3>${tiles(past, 24)}` : ''}<p class="soft">A worker is one place in the line. All of them share one local model, ${esc(floor.model.name ?? 'not known yet')}.</p>`];
+}
+const HIDE = { people: 'Names of people', organisations: 'Names of companies and organisations', contact: 'Addresses, emails, phone numbers and links', numbers: 'Account, ID and reference numbers, and dates of birth', health: 'Health details', dates: 'Dates', amounts: 'Amounts of money' };
+const LEVEL_TEXT = {
+  ask_every: ['Ask about every item', 'Every result waits for you.'], ask_per_job: ['Ask once per job', 'You review a whole job in one go.'],
+  ask_if_flagged: ['Ask only if something is flagged', 'Results with no flag go to Claude unread. The checks miss things.'], auto: ['Release without asking', 'Nothing waits for you. The checks miss things.'], bypass: ['Bypass', 'Nothing is hidden, checked or held.'],
+};
+function folderView(id) {
+  const s = floor.sources.get(id);
+  if (!s) return null;
+  const jobs = [...floor.jobs.values()].filter(j => j.source === id).reverse(), mine = jobs.length ? `<h3>Jobs from this folder</h3>${jobs.slice(0, 5).map(jobCard).join('')}` : '';
+  const askFor = kind === 'play' && !active().some(j => j.source === id) && !floor.stopped ? (([k, j]) => act('ask', `Run “${esc(j.label)}”`, 'main', k))(Object.entries(PLAY_JOBS).find(([, j]) => j.folder === id)) : '';
+  if (s.mode === 'open') return [esc(id), `<p class="state">${sign('auto')}Open folder</p><p>Claude sees the real file names and gets every result directly. Use open folders only for files anyone may read.</p>${askFor}${mine}`];
+  const p = kind === 'play' ? feed.privacy(id) : s.privacy, at = s.level && LEVEL_TEXT[s.level];
+  const levels = kind === 'play' ? `<fieldset><legend>When should it ask you?</legend>${['ask_every', 'ask_per_job', 'ask_if_flagged', 'auto'].map(l => `<label class="opt"><input type="radio" name="level" value="${l}" data-of="${esc(id)}"${l === s.level ? ' checked' : ''}><span><b>${LEVEL_TEXT[l][0]}</b> ${LEVEL_TEXT[l][1]}</span></label>`).join('')}</fieldset>` : `<h3>When it asks you</h3><p>${at ? `<b>${at[0]}.</b> ${at[1]}` : 'Not known yet.'}</p>`;
+  const list = !p ? '' : kind === 'play' ? `<fieldset><legend>What Claude can see: tick what to hide</legend>${[['file_names', 'File names', p.file_names === 'hidden'], ...['people', 'contact', 'numbers', 'health'].map(k => [k, HIDE[k], p.hide.includes(k)])].map(([k, t, on]) => `<label class="opt"><input type="checkbox" name="hide" value="${k}" data-of="${esc(id)}"${on ? ' checked' : ''}><span>${t}</span></label>`).join('')}<p class="soft">Hiding misses things, and most often health details.</p></fieldset>`
+    : `<h3>What Claude can see</h3><ul class="hides">${[['This folder’s name', p.folder_name !== 'shown'], ['File names', p.file_names !== 'shown'], ...Object.entries(HIDE).map(([k, t]) => [t, p.hide.includes(k)])].map(([t, on]) => `<li>${sign(on ? 'door' : 'idle')}<span>${t}: <b>${on ? 'hidden' : 'shown'}</b></span></li>`).join('')}</ul><p class="soft">Hiding misses things.</p>`;
+  return [esc(id), `<p class="state">${sign('door')}Private folder</p>${kind === 'play' ? `<p>Change a setting, then run a job to see what difference it makes. In the real app you change these on the approval page.</p>${askFor}` : `<p>${pageNote}</p>`}${levels}${list}${kind === 'play' ? '' : openButton('Change these settings', `folder:${id}`)}${mine}`];
+}
+function deskView() {
+  const f = floor, got = [...f.files.values()].filter(x => x.got).sort((a, b) => b.got - a.got), { asked, says } = f.desk;
+  const each = kind === 'play' ? got.slice(0, 40).map(x => { const u = feed.file(x.key); return `<li>${go(`file:${x.key}`, esc(u.alias), 'text')}<p>${esc(u.sent)}</p></li>`; }).join('') : '';
+  const last = [...f.jobs.values()].at(-1);
+  return ['What Claude received', `<p><b class="num">${count(f.charsToClaude)}</b> characters${got.length ? ` from ${plural(got.length, 'result')}` : ''}. ${f.charsToClaude ? 'It did not get the files themselves.' : 'Nothing has reached Claude yet.'}</p>
+    ${last ? answerCard(last) : ''}${each ? `<h3>Every word, newest first</h3><ul class="got">${each}</ul>` : tiles(got)}${kind === 'live' && got.length ? `<p class="soft">The exact text is on the approval page, under “What Claude received”.</p>${openButton('See the exact text', 'tab:received')}` : ''}
+    ${asked ? `<p class="soft">Last request: ${esc(asked.text)} ${time(asked.at)}</p>` : ''}${says && kind !== 'play' ? `<p class="soft">Claude says: “${esc(says.text)}”</p>` : ''}<p class="soft">This shows only what passed through Halfdoor. Anything typed into the chat reaches Claude too.</p>`];
+}
+function binView() {
+  const list = [...floor.files.values()].filter(f => f.at === 'bin').sort((a, b) => b.order - a.order);
+  return ['Not sent to Claude', `<p>${list.length ? 'These results stayed on this computer. Click one to see why.' : 'Results you reject, and files that fail, end up here. It is empty.'}</p>${tiles(list)}`];
+}
+function hatchView() {
+  return ['Open hatch', `<p>Results from open folders pass straight through here to Claude, with no approval.</p>${tiles([...floor.files.values()].filter(f => f.state === 'sent' || f.state === 'passing'))}`];
+}
+function viewOf(id) {
+  if (!id) return home();
+  const [k, ...rest] = id.split(':'), of = rest.join(':');
+  return ({ door: doorView, desk: deskView, bin: binView, hatch: hatchView, file: () => fileView(of), job: () => jobView(of), folder: () => folderView(of) }[k] ?? (() => workerView(id)))();
+}
+
+/** Shows something in the panel and marks it in the scene. Nothing chosen shows everything. */
+function choose(id, { focus = false } = {}) {
+  id ||= null;
+  if (id !== chosen) { lesson = null; sure = editing = null; note = ''; }
+  chosen = id;
+  if (id) tried.add(id.split(':')[0]);
+  draw();
+  $('panel').scrollTop = 0;
+  say('news', $('panel').querySelector('h2')?.textContent ?? '');
+  if (focus) ($('panel').querySelector('.sub') ?? $('panel')).focus({ preventScroll: true });
+  if (id) bring();
+}
+/** On a phone the panel is below the scene: brings its top into view when it is off the screen or too low to use. */
+function bring() {
+  const { top } = $('panel').getBoundingClientRect();
+  if (innerWidth <= 900 && (top < 0 || top > innerHeight * .4)) scrollBy({ top: top - innerHeight * .24, behavior: still.matches ? 'auto' : 'smooth' });
+}
+/** True while a button in the panel is held down. A redraw then would lose the click. */
+let held = false;
+function drawPanel() {
+  if (held) return;
+  let got = viewOf(chosen);
+  if (!got) { chosen = null; got = home(); }
+  const e = $('panel'), html = `<div class="ptop"><h2>${got[0]}</h2>${chosen ? go('', 'Close', 'close') : ''}</div>${coach()}${got[1]}${note ? `<p class="lesson" role="status">${esc(note)}</p>` : ''}`;
+  if (e.lastHtml === html) return;
+  // A redraw keeps the keyboard where it was, and never touches text being typed.
+  const at = document.activeElement, inside = e.contains(at) && at !== e, key = inside && ['data-go', 'data-do', 'data-of', 'value', 'id'].map(a => at.getAttribute(a)).join('|');
+  const typed = inside && at.id === 'edit' ? [at.value, at.selectionStart] : null;
+  e.innerHTML = e.lastHtml = html;
+  if (!inside) return;
+  const same = [...e.querySelectorAll('button,input,textarea')].find(x => ['data-go', 'data-do', 'data-of', 'value', 'id'].map(a => x.getAttribute(a)).join('|') === key);
+  if (typed && same) { same.value = typed[0]; same.selectionStart = same.selectionEnd = typed[1]; }
+  (same ?? e).focus({ preventScroll: true });
+}
+
+const PLACES = ['desk', 'door', 'hatch', 'bin'];
 function drawLabels() {
-  const f = floor, n = f.door.waiting, open = openDone();
+  const f = floor, n = f.door.waiting, bin = [...f.files.values()].filter(x => x.at === 'bin').length, got = [...f.files.values()].filter(x => x.got && x.at === 'desk').length;
   const list = [
-    ['desk', 'Claude', f.charsToClaude ? `received ${count(f.charsToClaude)} characters` : 'nothing received yet'],
-    ['door', 'Approval door', n ? `${count(n)} waiting for you` : 'nothing waiting', n ? 'call' : ''],
-    ['hatch', 'Open hatch', open ? `${count(open)} finished` : 'empty'],
-    ['shelf', 'Queue', f.queued ? plural(f.queued, 'file') : 'empty'],
-    ...f.workers.map(w => [w.id, `${roleName(w.role)} ${w.num}`, w.unit ? `File ${w.unit.index} of ${w.unit.of}` : { waiting: 'Waits for you', failed: w.last ? `File ${w.last.index} failed` : 'Failed' }[w.state] ?? STATES[w.state] ?? '', w.state, w.state]),
+    ...[...f.sources.values()].slice(0, 6).map(s => { const q = [...f.files.values()].filter(x => x.at === 'folder' && jobOf(x)?.source === s.id).length; return [`folder:${s.id}`, s.id, s.level === 'bypass' ? 'Checks are off' : q ? `${plural(q, 'file')} in line` : s.mode === 'private' ? 'Private' : 'Open', `${s.mode}${s.level === 'bypass' ? ' call' : ''}`, s.mode === 'private' ? 'door' : 'auto']; }),
+    ...f.workers.map(w => [w.id, w.role ? workerName(w) : `Worker ${w.num}`, w.unit ? `File ${w.unit.index}` : { failed: !active().length ? 'Free' : w.last ? `File ${w.last.index} failed` : 'Failed', waiting: 'Free', idle: 'Free' }[w.state] ?? STATES[w.state] ?? '', w.state, w.unit || w.state === 'failed' || w.state === 'offline' ? w.state : '']),
+    ['door', n ? `${count(n)} for you` : 'Approval door', n ? 'Review' : 'Nothing waits', n ? 'call' : '', n ? 'waiting' : ''],
+    ['bin', 'Not sent', bin ? count(bin) : 'Empty'], ['hatch', 'Open hatch', 'No approval'],
+    ['desk', 'Claude', got ? `received ${plural(got, 'result')}` : f.charsToClaude ? `received ${count(f.charsToClaude)} characters` : 'has nothing yet'],
   ];
   const box = $('labels'), key = list.map(l => l[0]).join();
   if (box.dataset.key !== key) {
     box.dataset.key = key;
     box.innerHTML = list.map(() => '<button type="button"><b></b><span></span></button>').join('');
-    list.forEach(([id], i) => { box.children[i].dataset.id = id; });
+    list.forEach(([id], i) => { box.children[i].dataset.go = id; });
   }
   list.forEach(([id, title, text, cls = '', icon], i) => {
     const b = box.children[i], html = `${icon ? sign(icon) : ''}${esc(text)}`;
@@ -5814,79 +6185,80 @@ function drawLabels() {
   });
   placeLabels();
 }
+let tipFor = null;
 function placeLabels() {
   if (!scene || $('scene').hidden) return;
-  const W = $('stage').clientWidth;
+  const W = $('stage').clientWidth, H = $('stage').clientHeight;
   for (const b of $('labels').children) {
-    const p = scene.where(b.dataset.id), w = b.offsetWidth, h = b.offsetHeight, up = b.dataset.id in PLACES && !(b.dataset.id === 'shelf' && W < $('stage').clientHeight * 1.05);
-    b.style.transform = `translate(${Math.round(Math.max(6, Math.min(W - w - 6, p.x - w / 2)))}px,${Math.round(Math.max(4, p.y - (up ? h : 0)))}px)`;
+    const id = b.dataset.go, p = scene.where(id), w = b.offsetWidth, h = b.offsetHeight, up = PLACES.includes(id);
+    if (!p) { b.style.visibility = 'hidden'; continue; }
+    const off = p.x < -20 || p.x > W + 20 || p.y < -10 || p.y > H + 30;
+    b.style.visibility = off ? 'hidden' : '';
+    b.style.transform = `translate(${Math.round(Math.max(4, Math.min(W - w - 4, p.x - w / 2)))}px,${Math.round(Math.max(4, Math.min(H - h - 4, p.y - (up ? h : 0))))}px)`;
   }
-  $('b-face').hidden = !scene.turned;
+  const t = $('tip'), p = tipFor && scene.where(tipFor);
+  t.hidden = !p;
+  if (p) t.style.transform = `translate(${Math.round(Math.max(4, Math.min(W - t.offsetWidth - 4, p.x - t.offsetWidth / 2)))}px,${Math.round(Math.max(4, p.y - t.offsetHeight - 8))}px)`;
+  $('b-face').hidden = !scene.turned && !chosen;
+}
+function hover(id) {
+  scene.hover(id);
+  const f = id?.startsWith('file:') && floor.files.get(id.slice(5));
+  tipFor = f ? id : null;
+  if (f) say('tip', `File ${f.index}. ${FILE[f.state][0]}`);
+  placeLabels();
 }
 
-function draw() {
-  const f = floor, d = f.door;
-  put('f-model', f.model.name ? `<span class="lamp ${f.model.online ? 'on' : 'off'}"></span>${esc(f.model.name)}, ${f.model.online ? 'online' : 'offline'}` : 'No news yet');
-  say('f-run', count(f.running)); say('f-queue', count(f.queued)); say('f-chars', count(f.charsToClaude));
-  say('now', summary());
-  const { asked, received, says } = f.desk;
-  say('d-asked', asked ? `${asked.text} ${time(asked.at)}` : 'Nothing yet');
-  say('d-got', received ? `${plural(received.chars, 'character')} from ${plural(received.items, 'result')}, ${time(received.at)}` : 'Nothing yet');
-  say('d-says', says ? `“${says.text}”` : 'Nothing yet');
+/** The simple view: the same floor as four columns. */
+function drawBoard(list) {
+  const f = floor, col = (title, body) => `<section><h2>${title}</h2>${body}</section>`, at = p => list.filter(x => x.at === p);
+  put('board', col('Folders', [...f.sources.values()].map(s => `<div class="slot">${go(`folder:${s.id}`, `${sign(s.mode === 'private' ? 'door' : 'auto')}${esc(s.id)}`)}${tiles(at('folder').filter(x => jobOf(x)?.source === s.id), 12)}</div>`).join(''))
+    + col('Workers', f.workers.map(w => `<div class="slot who">${workerArt(w.role, w.state).replace(/peg\d+/g, 'p' + esc(w.id))}<div>${go(w.id, `${esc(w.role ? workerName(w) : `Worker ${w.num}`)}`)}${tiles(at('worker').filter(x => x.workerId === w.id))}</div></div>`).join(''))
+    + col('Door', `<div class="slot">${go('door', `${sign('waiting')}${f.door.waiting ? `${count(f.door.waiting)} for you` : 'Nothing waits'}`, f.door.waiting ? 'hot main' : '')}${tiles(at('door'), 12)}</div><div class="slot">${go('hatch', `${sign('auto')}Open hatch`)}${tiles(at('hatch'), 12)}</div><div class="slot">${go('bin', `${sign('rejected')}Not sent${at('bin').length ? `: ${at('bin').length}` : ''}`)}${tiles(at('bin'), 12)}</div>`)
+    + col('Claude', `<div class="slot">${go('desk', `${sign('claude')}Got ${count(f.charsToClaude)} characters`)}${tiles(at('desk'), 24)}</div>`));
+}
 
-  $('door').classList.toggle('busy', d.waiting > 0);
-  say('door-n', d.waiting ? `${count(d.waiting)} waiting for you` : 'Nothing waiting');
-  put('tally', [['approved', 'approved by you'], ['edited', 'edited by you'], ['auto', 'passed automatically'], ['rejected', 'rejected'], ['expired', 'expired, not sent']]
-    .filter(([k]) => d[k]).map(([k, t]) => `<li>${sign(k)}${count(d[k])} ${t}</li>`).join(''));
-
-  if (scene && !$('scene').hidden) scene.show(f, { received: received?.items ?? 0, open: openDone() });
-  else put('benches', f.workers.map(w => {
-    const job = f.jobs.get(w.jobId), last = w.last;
-    const what = w.unit ? `File ${w.unit.index} of ${w.unit.of}` : last ? `Last: file ${last.index} ${last.outcome === 'failed' ? 'failed' : 'done'}` : 'No file yet';
-    return `<div class="bench">${workerArt(w.role, w.state).replace(/peg\d+/g, 'p' + esc(w.id))}<div class="tag ${esc(w.state)}"><span class="num">${esc(roleName(w.role))} ${w.num}</span><span class="st">${sign(w.state)}${STATES[w.state] ?? esc(w.state)}</span><span>${what}</span><small>${w.unit ? `<span data-since="${Number(w.since)}"></span>${job?.mode === 'private' ? ', private folder' : ''}` : '&nbsp;'}</small></div></div>`;
-  }).join(''));
+function draw(jump = false) {
+  const f = floor, n = f.door.waiting, list = shown();
+  const fresh = kind === 'play' && !f.jobs.size;
+  $('app').classList.toggle('fresh', fresh);
+  $('b-pause').hidden = kind !== 'play' || fresh;
+  if (n > waitingBefore && kind !== 'file') say('news', `${plural(n, 'result waits', 'results wait')} for you.`);
+  waitingBefore = n;
+  drawPanel();
+  if (scene && !$('scene').hidden) {
+    scene.show(f, list, jump === true);
+    const [k, of] = chosen?.split(/:(.*)/) ?? [];
+    scene.choose(k === 'job' ? null : chosen, k === 'file' ? [of] : k === 'job' ? filesOf(of).map(x => x.key) : k === 'door' ? waitingFiles().slice(0, kind === 'play' ? 1 : 99).map(x => x.key) : []);
+  } else drawBoard(list);
   drawLabels();
-
-  const about = chosen && detail(chosen);
-  $('pick').hidden = !about;
-  if (about) put('pick', `<div class="top"><h3>${esc(about[0])}</h3><button type="button" data-close>Close</button></div>${about[1]}`);
-
-  const jobs = [...f.jobs.values()], busy = jobs.filter(j => LIVE_JOB.includes(j.status));
-  put('jobs', (busy.length ? busy : jobs.slice(-1)).map(j => {
-    const parts = [`${j.done} of ${j.units} done`, j.failed && `${j.failed} failed`, j.waiting && `${j.waiting} waiting for you`, j.withheld && `${j.withheld} not sent`, j.cancelled && `${j.cancelled} cancelled`].filter(Boolean);
-    const bar = [['done', j.done - j.waiting], ['waiting', j.waiting], ['failed', j.failed], ['running', j.running]];
-    return `<div class="job"><p><strong>${esc(j.label)}</strong>, ${j.mode === 'private' ? 'private' : 'open'} folder</p><div class="bar" aria-hidden="true">${bar.map(([k, n]) => n > 0 ? `<i class="${k}" style="width:${n / Math.max(1, j.units) * 100}%"></i>` : '').join('')}</div><p>${LIVE_JOB.includes(j.status) ? '' : { done: 'Finished. ', failed: 'Failed. ', cancelled: 'Cancelled. ' }[j.status] ?? ''}${parts.join(', ')}</p></div>`;
-  }).join('') || '<p>No jobs yet.</p>');
-
-  put('folders', [...f.sources.values()].map(s => {
-    const at = LEVEL_ORDER.indexOf(s.level);
-    return `<li class="${s.level === 'bypass' ? 'bypass' : ''}"><h3>${esc(s.id)}</h3><p>${s.mode === 'open' ? 'Open. Claude gets results directly.' : `Private. ${s.level ? esc(levelName(s.level)) : 'Approval level not known yet'}.`}</p>${s.mode === 'private' && at >= 0 ? `<div class="pips" role="img" aria-label="Level ${at + 1} of 5, where 1 is the strictest">${LEVEL_ORDER.map((_, i) => `<i class="${i <= at ? 'on' : ''}"></i>`).join('')}</div><p>Level ${at + 1} of 5${at ? '' : ', the strictest'}</p>` : ''}</li>`;
-  }).join('') || '<li>No folders in use yet.</li>');
-
-  const rows = f.log.filter(l => filter === 'all' || l.kind === filter || (filter === 'claude' && l.kind === 'door')).slice(-200).reverse();
-  put('list', rows.map(l => `<li><time>${time(l.at)}</time>${sign(l.kind)}<span>${esc(l.text)}</span></li>`).join('') || '<li>Nothing here yet.</li>');
+  const canStop = kind === 'play' || (kind === 'live' && link?.stopAll);
+  $('b-stop').hidden = !canStop || f.stopped || !active().length;
+  if ($('list')) {
+    const rows = f.log.filter(l => filter === 'all' || l.kind === filter || (filter === 'claude' && l.kind === 'door')).slice(-200).reverse();
+    put('list', rows.map(l => `<li><time>${time(l.at)}</time>${sign(l.kind)}<span>${esc(l.text)}</span></li>`).join('') || '<li>Nothing here yet.</li>');
+  }
   tick();
 }
 
 /** Everything that depends on the clock. */
 function tick() {
   const t = now(), old = stale(), alerts = [];
-  for (const e of document.querySelectorAll('[data-since]')) e.textContent = `${duration(Math.max(0, t - e.dataset.since))} on this file`;
+  for (const e of document.querySelectorAll('[data-since]')) { const s = duration(Math.max(0, t - e.dataset.since)); if (e.textContent !== s) e.textContent = s; }
   for (const s of floor.sources.values()) if (s.level === 'bypass') {
     const left = s.bypassEndsAt === null ? '' : s.bypassEndsAt > t ? ` ${duration(s.bypassEndsAt - t)} left.` : ' The time is up, waiting for the server to confirm.';
     alerts.push(`<div class="band alert"><p>Checks are off for the folder ${esc(s.id)}. Its results go to Claude without your review.${left}</p></div>`);
   }
-  if (floor.stopped) alerts.push('<div class="band alert plain"><p>Everything is stopped. No job will run until you start the floor again.</p></div>');
+  if (sure === 'all') alerts.push(`<div class="band alert plain"><p>Stop everything? Every job is cancelled, and nothing that waits is sent.</p><div class="row">${act('stop', 'Yes, stop everything')}${act('unsure', 'Keep going')}</div></div>`);
+  if (floor.stopped) alerts.push(`<div class="band alert plain"><p>Everything is stopped. ${kind === 'live' ? 'To start again, use the approval page.' : 'No job runs until you let work start again.'}</p>${kind === 'play' ? act('resume', 'Start again') : canOpen() ? act('page', 'Open the approval page') : ''}</div>`);
   if (trouble || old) alerts.push(`<div class="band alert plain"><p>${esc(trouble?.message ?? 'No news from Halfdoor.')} ${contact ? `This is the floor as it was ${duration(Date.now() - contact)} ago.` : ''}${trouble?.retrying ? ' Trying again.' : ''}</p></div>`);
   put('alerts', alerts.join(''));
   $('plan').classList.toggle('stale', old || (!!trouble && kind === 'live'));
 
-  if (kind === 'live') {
-    const quiet = floor.lastEventAt === null ? 'No events yet.' : `Last event ${duration(t - floor.lastEventAt)} ago.`;
-    say('what', contact === null ? (trouble ? 'Not connected to Halfdoor.' : 'Connecting to Halfdoor on this computer.') : trouble || old ? 'Not connected right now.' : `Live from this computer. Updated ${duration(Date.now() - contact)} ago. ${quiet}`);
-    return;
-  }
-  say('what', kind === 'demo' ? 'This is a demo. The files, folders and model are invented.' : 'Playing a saved log from your computer.');
+  const m = floor.model, model = m.name ? ` Local model: ${m.name}, ${m.online ? 'online' : 'offline'}.` : '';
+  if (kind === 'live') return say('what', contact === null ? (trouble ? 'Not connected to Halfdoor.' : 'Connecting to Halfdoor on this computer.') : trouble || old ? 'Not connected right now.' : `Live from this computer, updated ${duration(Date.now() - contact)} ago.${model}`);
+  if (kind === 'play') { say('what', 'Demo. The files, the model and Claude are all pretend.'); return say('b-pause', feed?.playing === false ? 'Continue' : 'Pause'); }
+  say('what', `Playing a saved log from your computer.${model}`);
   if (!feed?.length) return;
   const done = feed.position >= feed.length, s = Math.floor(feed.position / 1000), all = Math.floor(feed.length / 1000), mm = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
   $('seek').value = feed.position;
@@ -5895,6 +6267,49 @@ function tick() {
   say('b-play', done ? 'Play again' : feed.playing ? 'Pause' : 'Play');
 }
 
+/** After a decision at the door, the next result comes up. A file being followed stays in view. */
+function decide(key, how, text) {
+  const f = floor.files.get(key), sends = how === 'rejected' ? null : text ?? feed.file(key).sends;
+  editing = null;
+  if (feed.decide(key, how, text)) {
+    lesson = learn(f, how, sends);
+    if (waitingFiles().length) chosen = 'door';
+  }
+  held = false;
+  draw();
+  // From here one Tab reaches Approve, and nothing is approved by a second press of the same key.
+  ($('panel').querySelector('.sub') ?? $('panel')).focus({ preventScroll: true });
+  bring();
+}
+const DO = {
+  ask(k) { const id = feed.ask(k); choose(null); say('news', `Claude asked for a new job: ${floor.jobs.get(id).label}.`); if (innerWidth <= 900) $('app').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }); },
+  approve: k => decide(k, 'approved'), reject: k => decide(k, 'rejected'),
+  edit(k) { editing = k; draw(); $('edit')?.focus(); }, unedit() { editing = null; draw(); $('panel').focus({ preventScroll: true }); },
+  save(k) { const text = $('edit').value.trim(); if (text) decide(k, 'edited', text); },
+  'ask-cancel'(id) { sure = id; draw(); }, 'ask-stop'() { sure = 'all'; draw(); }, unsure() { sure = null; draw(); },
+  async cancel(id) { sure = null; if (kind === 'play') feed.cancel(id); else note = await link.cancel(id) ? 'Cancelled.' : 'That did not work. Check that Halfdoor is running.'; draw(); if (kind === 'live') feed.refresh(); },
+  async stop() { sure = null; if (kind === 'play') feed.stopAll(); else if (!await link.stopAll()) note = 'That did not work. Use the approval page to stop everything.'; draw(); if (kind === 'live') feed.refresh(); },
+  resume() { feed.resume(); draw(); },
+  async page(show) { note = 'Opening the approval page in your browser.'; draw(); if (!await link.openApproval(show)) note = 'The approval page did not open. Check that Halfdoor is running, or ask Claude to open it.'; draw(); },
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-go],[data-do]');
+  if (!b) return;
+  held = false;
+  if (b.dataset.do) DO[b.dataset.do]?.(b.dataset.of);
+  else choose(b.dataset.go === chosen && $('labels').contains(b) ? null : b.dataset.go, { focus: $('panel').contains(b) || e.detail === 0 });
+});
+$('panel').addEventListener('change', e => {
+  const { name, value, checked, dataset } = e.target;
+  if (name === 'level') feed.setLevel(dataset.of, value);
+  if (name === 'hide') feed.setPrivacy(dataset.of, value, !checked);
+  draw();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && chosen && !editing) choose(null); });
+$('panel').addEventListener('pointerdown', () => { held = true; });
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { if (held) setTimeout(() => { held = false; drawPanel(); }, 0); });
+press('b-stop', DO['ask-stop']);
+press('b-pause', () => { feed.playing ? feed.pause() : feed.play(); draw(); });
 press('b-demo', demo);
 press('b-file', () => $('file').click());
 if ($('file')) $('file').onchange = async e => {
@@ -5915,15 +6330,7 @@ press('filters', e => {
   for (const b of $('filters').children) b.setAttribute('aria-pressed', b === e.target);
   draw();
 });
-press('b-approve', async () => {
-  let note = 'Look for the approval page in the web browser on this computer. Halfdoor opens it when something needs you.';
-  if (kind !== 'live') note = 'Nothing opens in a replay. On your own computer, this is where you read the exact text and choose Approve, Edit or Reject. Claude cannot press this for you.';
-  else if (local?.dataset.approval) note = await fetch('/floor/open-approval', { method: 'POST' }).then(r => r.ok, () => false) ? 'The approval page is opening in your browser.' : 'The approval page could not be opened. Check that Halfdoor is running.';
-  say('door-note', note);
-  $('door-note').hidden = false;
-});
-setInterval(() => { if (kind === 'live') tick(); }, 1000);
-
+setInterval(() => { if (kind === 'live' || kind === 'play') tick(); }, 1000);
 
 // --- The 3D view, when the page carries it and the browser can draw it. The simple view is always there.
 const keep = { get() { try { return localStorage.getItem('lw-view'); } catch { return null; } }, set(v) { try { localStorage.setItem('lw-view', v); } catch { /* not kept */ } } };
@@ -5931,12 +6338,12 @@ const night = matchMedia('(prefers-color-scheme:dark)'), still = matchMedia('(pr
 const isDark = () => ({ dark: true, light: false })[document.documentElement.dataset.theme] ?? night.matches;
 function view(flat) {
   $('scene').hidden = $('labels').hidden = flat;
-  $('benches').hidden = !flat;
-  $('plan').classList.toggle('flat', flat);
+  $('board').hidden = !flat;
+  $('app').classList.toggle('flat', flat);
   $('b-face').hidden = true;
   say('b-view', flat ? '3D view' : 'Simple view');
   if (!flat) scene.resize($('stage').clientWidth, $('stage').clientHeight);
-  draw();
+  draw(true);
 }
 const KEY = { working: 'Reading one file now', waiting: 'Its result waits at the door', retrying: 'The first answer was no good', failed: 'This file is not done', idle: 'Nothing to do', offline: 'The local model is not running' };
 const drawKey = art => put('key', Object.entries(KEY).map(([s, t]) => `<div>${art(s)}<p><strong>${STATES[s]}.</strong> ${t}</p></div>`).join(''));
@@ -5945,7 +6352,7 @@ if (globalThis.THREE && typeof createScene === 'function') {
     const canvas = $('scene');
     scene = createScene(canvas, { dark: isDark(), reduced: () => still.matches, onframe: placeLabels });
     if ($('key')) drawKey(s => `<img alt="" src="${scene.portrait('reader', s)}">`);
-    $('view').hidden = false;
+    $('b-view').hidden = false;
     const fit = new ResizeObserver(() => { if (!canvas.hidden) { scene.resize($('stage').clientWidth, $('stage').clientHeight); placeLabels(); } });
     fit.observe($('stage'));
     const theme = () => scene.setTheme(isDark()), watch = new MutationObserver(theme);
@@ -5954,39 +6361,35 @@ if (globalThis.THREE && typeof createScene === 'function') {
     let grab = null, moved = 0;
     canvas.onpointerdown = e => { grab = e.clientX; moved = 0; canvas.setPointerCapture(e.pointerId); };
     canvas.onpointermove = e => {
-      if (grab === null) { canvas.style.cursor = scene.pick(e.offsetX, e.offsetY) ? 'pointer' : 'grab'; return; }
+      if (grab === null) { const id = scene.pick(e.offsetX, e.offsetY); canvas.style.cursor = id ? 'pointer' : 'grab'; hover(id); return; }
       moved += Math.abs(e.clientX - grab);
       if (moved > 6) scene.turn((grab - e.clientX) * .004);
       grab = e.clientX;
     };
-    canvas.onpointerup = e => { const hit = moved <= 6 && scene.pick(e.offsetX, e.offsetY); grab = null; if (hit) choose(hit); };
+    canvas.onpointerup = e => { const click = moved <= 6, hit = click && scene.pick(e.offsetX, e.offsetY); grab = null; if (click) choose(hit === chosen ? null : hit); };
     canvas.onpointercancel = () => { grab = null; };
-    canvas.addEventListener('webglcontextlost', () => { $('view').hidden = true; view(true); });
+    canvas.onpointerleave = () => hover(null);
+    for (const type of ['pointerover', 'focusin']) $('labels').addEventListener(type, e => hover(e.target.closest('button')?.dataset.go ?? null));
+    for (const type of ['pointerleave', 'focusout']) $('labels').addEventListener(type, () => hover(null));
+    canvas.addEventListener('webglcontextlost', () => { $('b-view').hidden = true; view(true); });
     press('b-view', () => { const flat = !canvas.hidden; keep.set(flat ? 'simple' : '3d'); view(flat); });
-    press('b-face', () => { scene.face(); placeLabels(); });
+    press('b-face', () => { scene.face(); choose(null); });
+    document.fonts?.ready.then(() => scene.wake());
   } catch { scene = null; }
 }
 if (!scene) drawKey(s => workerArt('reader', s));
 view(!scene || keep.get() === 'simple');
-press('labels', e => { const b = e.target.closest('button'); if (b) choose(b.dataset.id); });
-press('pick', e => { if (e.target.closest('[data-close]')) { const b = [...$('labels').children].find(x => x.dataset.id === chosen); choose(chosen); b?.focus(); } });
 
 if (local) {
   for (const e of document.querySelectorAll('[data-public]')) e.remove();
-  const go = () => live(localReader(), 1000);
+  const start = () => live(localReader(), 1000, 5000);
   $('b-live').hidden = false;
-  $('b-live').onclick = go;
-  go();
+  $('b-live').onclick = start;
+  start();
 } else {
   demo();
-  if (!$('sources')) {
-    // On the landing page the run starts when a person scrolls to it.
-    feed.pause(); tick();
-    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); feed.play(); tick(); } }, { threshold: .4 });
-    seen.observe($('stage'));
-  }
   // Only the page's owner, inside the Claude app, gets a connection. Everyone else keeps the demo.
-  window.claude?.use?.('mcp').then(mcp => {
+  if ($('b-live')) window.claude?.use?.('mcp').then(mcp => {
     if (!mcp) return;
     $('b-live').hidden = false;
     $('b-live').onclick = async () => {

@@ -29,7 +29,7 @@ export const three = () => {
 export function buildPage(which: keyof typeof PAGES): string {
   const fonts = FONTS.map(([family, weight, file]) =>
     `@font-face{font-family:"${family}";font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${readFileSync(at(`dashboard/fonts/${file}.woff2`)).toString('base64')}) format("woff2")}`).join('\n');
-  const solid = which !== 'light', files = ['floor', 'sources', 'art', ...(solid ? ['scene'] : []), 'app'];
+  const solid = which !== 'light', files = ['floor', 'sources', 'play', 'art', ...(solid ? ['scene'] : []), 'app'];
   const script = files.map(f => dash(`${f}.js`).replace(/^export /gm, '')).join('\n');
   const parts: Record<string, string> = {
     '/*FONTS*/': `/* Barlow, Copyright 2017 The Barlow Project Authors, SIL Open Font License 1.1 */\n${fonts}`,
@@ -37,7 +37,6 @@ export function buildPage(which: keyof typeof PAGES): string {
     '/*SITE*/': which === 'site' ? text('site/site.css') : '',
     '<!--STAGE-->': dash('stage.html'),
     '<!--ABOUT-->': dash('about.html'),
-    '<!--DATA-->': `<script type="application/x-ndjson" id="demo">${text('fixtures/demo-run.jsonl').replaceAll('<', '\\u003c')}</script>`,
     '<!--SCRIPT-->': `${solid ? `<script>${three()}</script>\n` : ''}<script>{\n${script}\n}</script>`,
   };
   return Object.entries(parts).reduce((page, [mark, part]) => page.replace(mark, () => part), which === 'site' ? text('site/page.html') : dash('page.html'));

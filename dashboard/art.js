@@ -48,6 +48,7 @@ export function sign(name) {
     waiting: '<path d="M4 1v18" stroke="currentColor" stroke-width="2.500"/><path d="M5 2h13l-4 4.500 4 4.500H5z" fill="currentColor"/>',
     offline: '<path d="M2 10h16" stroke="currentColor" stroke-width="4"/>',
     claude: '<path d="M2 3h16v11H9l-5 4v-4H2z" fill="currentColor"/>',
+    queued: '<path d="M10 3a7 7 0 1 0 .1 0M10 6v5h4" fill="none" stroke="currentColor" stroke-width="2"/>',
     work: '<path d="M4 1h9l4 4v14H4z" fill="none" stroke="currentColor" stroke-width="2"/>',
     door: '<path d="M4 1h12v18H4z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12.500" cy="10" r="1.500" fill="currentColor"/>',
     problem: '<path d="M10 1l9.500 18H.5z" fill="var(--hot)"/><path d="M10 7v6M10 15v2" stroke="var(--bg)" stroke-width="2.200"/>',

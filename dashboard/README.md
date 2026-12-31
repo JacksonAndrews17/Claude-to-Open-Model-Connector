@@ -1,11 +1,14 @@
 # The workshop floor
 
-One page that shows what each local worker is doing, what waits for approval, and what Claude received. It reads `floor_status` and `floor_events` only, which hold counts, times and IDs.
+One page where you follow each file, see what waits for approval and what Claude received, and stop work. Everything in the scene can be clicked: folders, workers, numbered files, the approval door and Claude. The side panel explains what you clicked and offers what you can do there.
+
+It reads `floor_status` and `floor_events` only, which hold counts, times and IDs.
 
 | File | Holds |
 |---|---|
 | `floor.js` | Turns events into the floor's state and plain-English history |
-| `sources.js` | Replay, the local server, and Claude's connection |
+| `play.js` | The playable demo: invented files, a pretend model and a pretend Claude |
+| `sources.js` | Saved logs, the local server, and Claude's connection |
 | `scene.js`, `three-parts.js` | The 3D workshop, and the parts of three.js it needs |
 | `art.js`, `app.js`, `style.css`, `page.html`, `stage.html` | Flat drawings, controls and page. `stage.html` is shared with the landing page |
 | `about.html` | The guide and setup sections. The local page leaves out everything inside `data-public` |
@@ -22,17 +25,27 @@ The 3D view draws a frame only when an event, a click or a resize changes someth
 
 | Source | When | Refresh |
 |---|---|---|
-| Demo | Anywhere. Uses [`demo-run.jsonl`](../fixtures/demo-run.jsonl), a scripted run with invented files | Plays by itself |
+| Demo | Anywhere. You start a job, approve, edit or reject, and change settings. Nothing is real | At once |
 | Saved log | Choose any `events.jsonl`. It is read in the page and not uploaded | Plays by itself |
 | Local page | `/floor` on your own computer, from [`serve.ts`](../src/dashboard/serve.ts) | Every second |
 | Claude artifact | A Live button appears for the artifact's owner inside the Claude app. **Not tested yet** | Every 30 seconds |
 
-Any program running on the same computer can read the local page. It shows job names and counts, never file names or contents.
+## What you can do from it
+
+| | Demo | Local page | Claude artifact |
+|---|---|---|---|
+| Follow files, workers and jobs | Yes | Yes | Yes |
+| Cancel a job, stop everything | Pretend | Yes | No |
+| Approve, edit, reject, change privacy | Pretend | Opens the approval page | Opens the approval page |
+
+Approving never happens on the floor itself. Stopping and cancelling send nothing to Claude, so they need no code from the approval page.
+
+Any program running on the same computer can read the local page, and can stop or cancel jobs. It shows job names and counts, never file names or contents.
 
 ## Publish it as a Claude artifact
 
 1. Ask Claude: "Publish `dashboard/halfdoor-floor-3d.html` as an artifact, unchanged."
-2. For live data, also ask it to declare the `mcp` capability for `host:halfdoor` and `host:Halfdoor`, with only `floor_status` and `floor_events`.
+2. For live data, also ask it to declare the `mcp` capability for `host:halfdoor` and `host:Halfdoor`, with only `floor_status`, `floor_events` and `open_page`.
 3. Open the artifact and use Share to choose who can see it.
 
 Other people always see the demo. The live connection works only for the owner.
