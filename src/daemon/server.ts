@@ -28,6 +28,7 @@ const METHODS: Record<string, { tool?: ToolName; run: Run }> = {
   floorEvents: { tool: 'floor_events', run: (core, _c, p) => core.floorEvents(p) },
   sayStep: { tool: 'say_step', run: (core, c, p) => core.sayStep(c, p) },
   getReceipt: { tool: 'get_receipt', run: (core, c, p) => core.getReceipt(c, p) },
+  stampCopy: { tool: 'stamp_copy', run: (core, c, p) => core.stampCopy(c, p) },
   stopEverything: { run: async core => { await core.stopEverything(); return null } },
   resume: { run: async core => { await core.resume(); return null } },
 };
@@ -85,9 +86,12 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
     res.on('close', () => { if (!res.writableFinished) abort.abort() });
     try {
       const asked = Rpc.safeParse(await body(req));
-      if (asked.success && (asked.data.method === 'openApproval' || asked.data.method === 'openFloor')) {
+      if (asked.success && ['openApproval', 'showApproval', 'openFloor'].includes(asked.data.method)) {
         if (!page) throw new LwError('internal', 'The local pages are not running.');
-        if (asked.data.method === 'openFloor') page.openFloor(); else page.open(); // On the person's screen. The address is not in the answer.
+        // On the person's screen. The address is not in the answer.
+        if (asked.data.method === 'openFloor') page.openFloor();
+        else if (asked.data.method === 'showApproval') page.nudge();
+        else page.open();
         return send(res, 200, { ok: true, result: null });
       }
       if (!asked.success || !Object.hasOwn(METHODS, asked.data.method)) throw new LwError('bad_input', 'Unknown request.');

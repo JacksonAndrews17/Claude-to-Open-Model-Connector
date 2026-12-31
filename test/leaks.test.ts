@@ -193,3 +193,31 @@ test('the real background process: page opens by itself, approval there is what 
   assert.ok(!onDisk(x.home, token) && readdirSync(x.home).includes('received.jsonl') && !readFileSync(join(x.home, 'received.jsonl'), 'utf8').includes('Zanzibarova'));
   assert.equal((await call(port, 'GET', '/api/received', undefined, { 'x-lw-token': token })).status, 200);
 });
+
+test('stamp_copy cannot be used to copy out a private file, and its log line names nothing', async t => {
+  const r = await run(t), { s, see } = r;
+  const out = join(s.home, '..', 'out');
+  mkdirSync(out);
+  s.writeConfig({ output_folder: out });
+  const { job_id } = (await r.start())!;
+  await r.until(() => r.items().length > 0);
+  await see(s.core.cancelJob(me, { job_id }));
+  const { receipt } = (await see(s.core.getReceipt(me, { job_id, did: ['Asked'], checked: [], not_checked: ['nothing known'] })))!;
+  symlinkSync(s.docs, join(out, 'way-in'));
+  symlinkSync(join(s.docs, NAME), join(out, 'one.md'));
+  linkSync(join(s.docs, NAME), join(out, 'two.md'));
+  for (const file of [join(s.docs, NAME), `../docs/${NAME}`, `way-in/${NAME}`, 'one.md', 'two.md']) {
+    await assert.rejects(s.core.stampCopy(me, { file, receipt_id: receipt.receipt_id }), { code: 'path_blocked' }, file);
+  }
+  assert.deepEqual(readdirSync(out).sort(), ['one.md', 'two.md', 'way-in']);
+
+  writeFileSync(join(out, 'Fennimore summary.md'), 'Done.\n');
+  const made = await s.core.stampCopy(me, { file: 'Fennimore summary.md', receipt_id: receipt.receipt_id });
+  assert.equal(made.file, 'Fennimore summary (stamped).md');
+  const events = JSON.stringify(await s.events());
+  assert.match(events, /"file\.stamped"/);
+  for (const secret of PLANTED) assert.ok(!events.includes(secret), secret);
+
+  await s.core.stopEverything();
+  await assert.rejects(s.core.stampCopy(me, { file: 'Fennimore summary.md', receipt_id: receipt.receipt_id }), { code: 'floor_stopped' });
+});

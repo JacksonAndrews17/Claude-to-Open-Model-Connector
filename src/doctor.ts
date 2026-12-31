@@ -1,4 +1,5 @@
 /** `local-workers doctor`: checks the setup and says what to do. Reads other apps' settings, changes nothing. */
+import { command } from './command.ts';
 import { readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -32,7 +33,7 @@ export async function runDoctor(home: string): Promise<number> {
   }
   const folders = config ? await checkFolders(config, home, say) : [];
   if (config) await checkModel(config, say);
-  if (folders.some(f => f.mode === 'private')) say('NOTE', 'Approval page: opens by itself when private text is waiting. To open it now, run: local-workers review');
+  if (folders.some(f => f.mode === 'private')) say('NOTE', 'Approval page: opens by itself when private text is waiting. To open it now, run: ' + command('review'));
   checkClaude(folders, say);
   return failed ? 1 : 0;
 }
@@ -49,7 +50,7 @@ async function checkFolders(config: Config, home: string, say: Say): Promise<Rea
       say('PROBLEM', `${name}: cannot be used. Check that it exists, that your account can open it, and that it is not your whole home folder or the Local Workers data folder.`);
       continue;
     }
-    if (s.not_ready_reason === 'needs_confirmation') say('PROBLEM', `${name}: needs your confirmation. Run: local-workers confirm ${s.id}`);
+    if (s.not_ready_reason === 'needs_confirmation') say('PROBLEM', `${name}: needs your confirmation. Do that on the approval page, or run: ${command(`confirm ${s.id}`)}`);
     else if (!s.ready) say('PROBLEM', `${name}: is in a place Local Workers will not read. Choose a different folder.`);
     else if (s.mode === 'private') say('OK', `${name}: ready and private, ${files} readable files. Claude gets only what its approval level releases.`);
     else say('OK', `${name}: ready, ${files} readable files.`);

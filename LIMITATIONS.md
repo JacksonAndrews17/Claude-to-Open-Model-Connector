@@ -21,4 +21,8 @@ What Local Workers cannot do or protect. Updated whenever a test finds something
 - **Word files lose some things.** Headers, footers, comments and pictures are not read. The worker sees the body text.
 - **PDFs lose their layout.** Columns and tables come through as plain lines and can be jumbled. Scanned PDFs hold pictures, not text, so they are reported as failed. Password-protected PDFs and unusual files have not been tested.
 - **Private jobs still show Claude some activity.** Claude can see that a job is running, how many files it has, and when files finish or fail. It is not told names, sizes or durations, but it could work out roughly how long each file took from when the events appear.
-- **Only macOS has been tested.** Windows and Linux have not.
+- **The plugin's settings hold the folder's path.** Claude Code keeps them in its own settings file, where Claude may be able to read the path. If a folder's name says who a client is, rename it first. The setup checker prints real paths too.
+- **Plugins don't run local tools in ordinary chat.** Chats in the Claude app need the desktop file. The plugin works in Claude Code. Cowork has not been tested.
+- **Notes about AI help can be removed.** Anyone can delete them, and converting or printing a file can drop them. They show good faith, not proof.
+- **Document notes are not tested in every app.** We checked the files with other software, not with Microsoft Word or Adobe Acrobat. A PDF made to an archive standard (PDF/A) may no longer meet it. Signed and password-protected files are refused.
+- **Only macOS has been tested with a real model.** The desktop file has not yet been tried inside the Claude app. On Linux, installing and running have been checked with a stand-in model. Windows has not been tested.

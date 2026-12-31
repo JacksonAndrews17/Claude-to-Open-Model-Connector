@@ -1,0 +1,2 @@
+{ "id": "sorter", "title": "Sorter", "does": "Labels or ranks items",
+  "prompt": "You read one file and give it the label or rank the task asks for. Use only the labels the task lists. If none fits, say so instead of guessing." }

@@ -1,0 +1,8 @@
+{
+  "name": "local-workers",
+  "owner": { "name": "JacksonAndrews17", "url": "https://github.com/JacksonAndrews17" },
+  "description": "Local Workers: let Claude hand work to an AI model on your own computer.",
+  "plugins": [
+    { "name": "local-workers", "source": "./plugin", "description": "Let Claude hand work on your files to an AI model running on your own computer." }
+  ]
+}

@@ -23,7 +23,7 @@ export interface ConnectOptions {
 export const START_ERROR_FILE = 'daemon.error.json';
 
 const WAIT_MS = 10_000;
-const NO_START = 'The Local Workers background helper did not start. Run "local-workers doctor" to find out why. The log is daemon.log in the data folder.';
+const NO_START = 'The Local Workers background helper did not start. To find out why, the person can run the "doctor" command in their own terminal. The log is daemon.log in the data folder.';
 /** Safe to send twice. The others may have been carried out before the connection dropped. */
 const REPEATABLE = new Set(['listSources', 'checkJob', 'floorStatus', 'floorEvents']);
 
@@ -45,8 +45,17 @@ function spawnDaemon(home: string): ChildProcess {
 
 interface Answer { ok?: boolean; result?: any; error?: { code: ErrorCode; message: string }; version?: string }
 
+export interface Client extends Core {
+  ensure(): Promise<void>;
+  /** Opens the approval page in the person's browser. */
+  openApproval(): Promise<void>;
+  /** The same, unless one is already up. Opening a second one signs the first one out. */
+  showApproval(): Promise<void>;
+  openFloor(): Promise<void>;
+}
+
 /** A client that does not touch the helper until it is first used. */
-export function createClient(o: ConnectOptions): Core & { ensure(): Promise<void>; /** Opens the approval page in the person's browser. */ openApproval(): Promise<void>; /** Opens the dashboard there too. */ openFloor(): Promise<void> } {
+export function createClient(o: ConnectOptions): Client {
   const home = resolve(o.home);
   const socketPath = socketPathFor(home);
   const spawn = o.spawn ?? spawnDaemon;
@@ -140,9 +149,11 @@ export function createClient(o: ConnectOptions): Core & { ensure(): Promise<void
     floorEvents: i => call('floorEvents', i),
     sayStep: (c, i) => call('sayStep', i, c),
     getReceipt: (c, i) => call('getReceipt', i, c),
+    stampCopy: (c, i) => call('stampCopy', i, c),
     stopEverything: async () => { await call('stopEverything', {}) },
     resume: async () => { await call('resume', {}) },
     openApproval: async () => { await call('openApproval', {}) },
+    showApproval: async () => { await call('showApproval', {}) },
     openFloor: async () => { await call('openFloor', {}) },
     /** Only the helper knows this, and only the helper asks. */
     busy: () => false,

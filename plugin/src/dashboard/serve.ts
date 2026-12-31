@@ -1,0 +1,71 @@
+/** The dashboard over HTTP on 127.0.0.1. Read-only, except for asking to open the approval page. */
+import { readFile } from 'node:fs/promises';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { TOOLS } from '../contract/tools.ts';
+import type { Core } from '../core/api.ts';
+
+/** The 3D page when it was shipped, otherwise the light one. */
+const PAGES = ['local-workers-floor-3d.html', 'local-workers-floor.html'].map(f => new URL(`../../dashboard/${f}`, import.meta.url));
+const ROUTES: Record<string, 'GET' | 'POST'> = {
+  '/floor': 'GET', '/floor/status': 'GET', '/floor/events': 'GET', '/floor/open-approval': 'POST',
+};
+const HEADERS = {
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'X-Frame-Options': 'DENY',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+};
+const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; "
+  + "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+
+export function floorRoutes(o: {
+  core: Pick<Core, 'floorStatus' | 'floorEvents'>;
+  openApproval?: () => void | Promise<void>;
+  /** Another page file, for tests. */
+  page?: string;
+}): (req: IncomingMessage, res: ServerResponse) => boolean {
+  const send = (res: ServerResponse, status: number, body?: string, type = 'application/json', extra = {}) => {
+    res.writeHead(status, { ...HEADERS, ...extra, ...(body === undefined ? {} : { 'Content-Type': `${type}; charset=utf-8` }) });
+    res.end(body);
+  };
+  const fail = (res: ServerResponse, status: number, code: string, extra = {}) =>
+    send(res, status, JSON.stringify({ error: { code } }), 'application/json', extra);
+
+  async function handle(req: IncomingMessage, res: ServerResponse, path: string, query: string) {
+    const { host, origin } = req.headers;
+    const port = req.socket.localPort;
+    if (!port || (host !== `127.0.0.1:${port}` && host !== `localhost:${port}`)) return fail(res, 403, 'forbidden');
+    if ((origin !== undefined || req.method === 'POST') && origin !== `http://${host}`) return fail(res, 403, 'forbidden');
+    const method = ROUTES[path]!;
+    if (req.method !== method) return fail(res, 405, 'method_not_allowed', { Allow: method });
+
+    if (path === '/floor') {
+      const meta = `<meta name="lw-source" content="local"${o.openApproval ? ' data-approval="1"' : ''}>`;
+      const html = await (o.page ? readFile(o.page, 'utf8') : readFile(PAGES[0]!, 'utf8').catch(() => readFile(PAGES[1]!, 'utf8')));
+      return send(res, 200, html.replace(/<head(\s[^>]*)?>/i, head => head + meta), 'text/html', { 'Content-Security-Policy': CSP });
+    }
+    if (path === '/floor/status') return send(res, 200, JSON.stringify(await o.core.floorStatus()));
+    if (path === '/floor/events') {
+      const raw = Object.fromEntries([...new URLSearchParams(query)]
+        .map(([k, v]) => [k, /^\d+$/.test(v) ? Number(v) : v]));
+      const input = TOOLS.floor_events.input.safeParse(raw);
+      if (!input.success) return fail(res, 400, 'bad_input');
+      return send(res, 200, JSON.stringify(await o.core.floorEvents(input.data)));
+    }
+    if (!o.openApproval) return fail(res, 404, 'not_found');
+    await o.openApproval();
+    send(res, 204);
+  }
+
+  return (req, res) => {
+    const url = req.url ?? '';
+    const q = url.indexOf('?');
+    const path = q < 0 ? url : url.slice(0, q);
+    if (!Object.hasOwn(ROUTES, path)) return false;
+    handle(req, res, path, q < 0 ? '' : url.slice(q + 1)).catch(() => {
+      if (res.headersSent) res.destroy(); else fail(res, 500, 'internal');
+    });
+    return true;
+  };
+}
