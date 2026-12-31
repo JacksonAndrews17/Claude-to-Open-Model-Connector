@@ -49,3 +49,8 @@ jobs:
       - run: node scripts/check-other-account.ts
       - run: npm run build:mcpb -- windows
       - run: node scripts/check-bundle.ts build/windows --browser
+      - name: Copy the plugin and install its packages
+        run: |
+          Copy-Item -Recurse plugin build/plugin
+          npm ci --prefix build/plugin --ignore-scripts --omit=dev --no-audit --no-fund
+      - run: node scripts/check-bundle.ts build/plugin

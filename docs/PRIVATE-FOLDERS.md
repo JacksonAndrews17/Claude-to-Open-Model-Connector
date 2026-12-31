@@ -80,6 +80,10 @@ In Claude Desktop:
 
 Also turn off any installed extensions that can read files (look in Settings), and in Claude Code type `/mcp` to see its servers. Halfdoor does not check either of these for you. If you cannot tell what a server can do, remove it.
 
+## On Windows, check for OneDrive
+
+Windows often keeps Desktop, Documents and Pictures in OneDrive, which copies them to Microsoft's servers. Halfdoor doesn't change that. If your files should stay on your computer only, put them in a folder OneDrive doesn't cover, such as `C:\Users\you\Private work`. In File Explorer, folders kept in OneDrive show a cloud or a green tick next to their name.
+
 ## Do not attach the folder
 
 Never add the private folder, or a folder that contains it, to a Claude Desktop chat, project or Cowork session, and do not upload its files. In Claude Code, do not start it in that folder or a folder above it, and do not add it as an extra folder.
