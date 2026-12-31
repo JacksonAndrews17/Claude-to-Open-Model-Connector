@@ -129,3 +129,8 @@ test('confirmation rules', () => {
   rmSync(h.confirmedPath(home));
   assert.equal(needs(src('open')), true);
 });
+
+test('a whole drive on a Mac is refused, and a folder inside it is not', { skip: process.platform !== 'darwin' && 'Mac only' }, () => {
+  for (const p of ['/Volumes', '/Volumes/', '/volumes/No Such Drive', '/Volumes/No Such Drive/']) refused(withSources(p), /whole drive.*one folder inside a drive/);
+  assert.ok(load(withSources('/Volumes/No Such Drive/Letters')));
+});
