@@ -3,7 +3,7 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { LwError } from '../contract/common.ts';
 
-export const homeDir = (): string => resolve(process.env.LOCAL_WORKERS_HOME || join(homedir(), '.local-workers'));
+export const homeDir = (): string => resolve(process.env.HALFDOOR_HOME || join(homedir(), '.halfdoor'));
 
 export const configPath = (home: string) => join(home, 'config.json');
 export const confirmedPath = (home: string) => join(home, 'confirmed.json');
@@ -23,7 +23,7 @@ export function ensureHome(home: string = homeDir()): string {
       chmodSync(dir, 0o700);
     }
   } catch {
-    throw new LwError('config_invalid', 'The Local Workers data folder could not be made private. Check that it is a folder that belongs to your account.');
+    throw new LwError('config_invalid', 'The Halfdoor data folder could not be made private. Check that it is a folder that belongs to your account.');
   }
   return home;
 }

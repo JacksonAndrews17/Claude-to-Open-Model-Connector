@@ -36,7 +36,7 @@ const has = (warnings: string[], ...expected: RegExp[]) => {
 
 test('a safe setup gives no warnings', () => {
   has(make().run());
-  has(make({ desktop: servers({ 'local-workers': { command: 'node', args: ['/'] } }) }).run());
+  has(make({ desktop: servers({ 'halfdoor': { command: 'node', args: ['/'] } }) }).run());
 });
 
 test('nothing set up at all', () => {
@@ -81,8 +81,8 @@ test('Claude Desktop servers', () => {
       parent: { command: 'x', args: ['--root=~'] },
       elsewhere: { command: 'x', args: ['~/Other', '--flag', 'relative'] },
       dc: { command: 'npx', args: ['-y', '@wonderwhy-er/desktop-commander@latest'] },
-      mine: { command: 'node', args: ['/opt/node_modules/local-workers/dist/cli.js'] },
-      'local-workers': { command: 'node', args: ['~'] },
+      mine: { command: 'node', args: ['/opt/node_modules/halfdoor/dist/cli.js'] },
+      'halfdoor': { command: 'node', args: ['~'] },
     }),
   });
   const warnings = f.run();
@@ -93,7 +93,7 @@ test('Claude Desktop servers', () => {
 
 test('a folder named like ours does not hide another server', () => {
   const home = join(tmp, 'named');
-  const root = join(home, 'local-workers');
+  const root = join(home, 'halfdoor');
   mkdirSync(root, { recursive: true });
   put(join(home, 'AppData', 'Roaming', 'Claude', 'claude_desktop_config.json'),
     servers({ files: { command: 'x', args: [root] } }));

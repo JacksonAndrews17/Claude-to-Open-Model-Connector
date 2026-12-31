@@ -1,6 +1,6 @@
 # Project wiki
 
-Decisions and status for Local Workers. When this and the brief disagree, this wins.
+Decisions and status for Halfdoor. When this and the brief disagree, this wins.
 
 - [Status](status.md): what is built, by stage
 - [Stage 0 findings](stage-0.md): what we tested before building, and what is still open

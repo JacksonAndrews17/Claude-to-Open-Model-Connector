@@ -1,13 +1,13 @@
 ---
-name: local-workers
-description: Hand work over a folder of files to an AI model running on the user's own computer, keeping private files there. Use when the user mentions local workers, a local model, private or confidential files they don't want uploaded, or asks to read, sort, summarize or search many files in a folder set up with Local Workers.
+name: halfdoor
+description: Hand work over a folder of files to an AI model running on the user's own computer, keeping private files there. Use when the user mentions Halfdoor, local workers, a local model, private or confidential files they don't want uploaded, or asks to read, sort, summarize or search many files in a folder set up with Halfdoor.
 ---
 
 # Working with local workers
 
-Local Workers runs one instruction over every file in a folder, on a model on the user's computer. You plan the job and use what comes back.
+Halfdoor runs one instruction over every file in a folder, on a model on the user's computer. You plan the job and use what comes back.
 
-If you have no Local Workers tools, such as `list_sources`, use the `local-workers-setup` skill. Never offer to read the files another way in the meantime.
+If you have no Halfdoor tools, such as `list_sources`, use the `halfdoor-setup` skill. Never offer to read the files another way in the meantime.
 
 ## Run a job
 

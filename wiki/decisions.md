@@ -43,3 +43,4 @@
 | 2026-12-31 | `open_page` lets Claude open the approval page or dashboard, and returns no address | People without a terminal had no other way back to a closed page. Claude still can't press anything |
 | 2026-12-31 | Claude suggests other tools in words only | The directory's rules bar steering Claude into other tools, and the choice belongs to the person |
 | 2026-12-31 | Document notes use `@cantoo/pdf-lib` for PDFs | It is maintained, has a free license and needs no native code |
+| 2026-12-31 | The product is called Halfdoor. "Local Workers" was the working name, and the brief keeps it | Owner's choice. You talk over a half door while the room stays closed. "Local workers" still describes the models doing the work |

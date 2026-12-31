@@ -23,7 +23,7 @@ const caller = { app: 'test' };
 function newHome(config = true): string {
   const home = mkdtempSync(join(tmpdir(), 'lw-'));
   homes.push(home);
-  process.env.LOCAL_WORKERS_HOME = home;
+  process.env.HALFDOOR_HOME = home;
   // Nothing listens on port 1, so no model is ever contacted.
   if (config) writeFileSync(join(home, 'config.json'), JSON.stringify({ model: { base_url: 'http://127.0.0.1:1/v1', name: 'fake-model' } }));
   return home;
@@ -39,7 +39,7 @@ const health = (home: string) => new Promise<{ pid: number; version: string } | 
 /** Runs a short script in its own Node process. */
 function node(script: string, home: string, detached = false): ChildProcess {
   const child = spawn(process.execPath, ['--input-type=module', '-e', script], {
-    stdio: ['ignore', 'pipe', 'inherit'], detached, env: { ...process.env, LOCAL_WORKERS_HOME: home },
+    stdio: ['ignore', 'pipe', 'inherit'], detached, env: { ...process.env, HALFDOOR_HOME: home },
   });
   children.push(child);
   return child;
@@ -140,7 +140,7 @@ test('two processes starting at once also end with one helper', async () => {
   const home = newHome();
   const script = `
     const { connect } = await import(${JSON.stringify(src('daemon/client.ts'))});
-    const core = await connect({ home: process.env.LOCAL_WORKERS_HOME, version: ${JSON.stringify(VERSION)} });
+    const core = await connect({ home: process.env.HALFDOOR_HOME, version: ${JSON.stringify(VERSION)} });
     await core.floorStatus();`;
   const codes = await Promise.all([node(script, home), node(script, home)].map(async c => (await once(c, 'exit'))[0]));
   assert.deepEqual(codes, [0, 0]);
@@ -151,7 +151,7 @@ test('the helper outlives the client that started it, even when its process grou
   const home = newHome();
   const app = node(`
     const { connect } = await import(${JSON.stringify(src('daemon/client.ts'))});
-    await connect({ home: process.env.LOCAL_WORKERS_HOME, version: ${JSON.stringify(VERSION)} });
+    await connect({ home: process.env.HALFDOOR_HOME, version: ${JSON.stringify(VERSION)} });
     console.log('connected');
     setInterval(() => {}, 1000);`, home, true);
   await once(app.stdout!, 'data');
@@ -192,7 +192,7 @@ test('an idle helper of another version is replaced', async () => {
   const old = node(`
     const { runDaemon } = await import(${JSON.stringify(src('daemon/server.ts'))});
     const { createCore } = await import(${JSON.stringify(src('core/core.ts'))});
-    await runDaemon({ home: process.env.LOCAL_WORKERS_HOME, makeCore: createCore, version: 'old' });`, home);
+    await runDaemon({ home: process.env.HALFDOOR_HOME, makeCore: createCore, version: 'old' });`, home);
   while (!await health(home)) await sleep(20);
   const exited = once(old, 'exit');
   await connect({ home, version: VERSION });

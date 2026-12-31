@@ -16,7 +16,7 @@ import { acquireLock } from './lock.ts';
 import { assertOwnFolder, socketPathFor, VERSION } from './paths.ts';
 
 const MAX_BODY = 1_000_000;
-const INTERNAL = 'Something went wrong inside Local Workers. The details are in daemon.log in its data folder.';
+const INTERNAL = 'Something went wrong inside Halfdoor. The details are in daemon.log in its data folder.';
 
 type Run = (core: Core, caller: Caller, params: any, signal: AbortSignal) => Promise<unknown>;
 const METHODS: Record<string, { tool?: ToolName; run: Run }> = {
@@ -72,7 +72,7 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
     assertOwnFolder(socketPath);
     chmodSync(dirname(socketPath), 0o700);
   }
-  if (await answering(socketPath)) throw new Error('A Local Workers helper is already listening here.');
+  if (await answering(socketPath)) throw new Error('A Halfdoor helper is already listening here.');
   if (!pipe) rmSync(socketPath, { force: true });
 
   const calls = new Set<AbortController>();

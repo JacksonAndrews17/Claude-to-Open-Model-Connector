@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
-<title>Local Workers: review</title>
+<title>Halfdoor: review</title>
 <style nonce="__NONCE__">
 :root{
   color-scheme:light dark;
@@ -327,7 +327,7 @@ summary{cursor:pointer;padding:.3rem 0}
     }
     const h = el('h1', { tabindex: '-1' }, titles[why]);
     root.replaceChildren(el('main', { class: 'wrap' }, el('div', { class: 'gate' }, h, body, el('div', { class: 'row' }, reopen), status)));
-    document.title = 'Local Workers: ' + titles[why];
+    document.title = 'Halfdoor: ' + titles[why];
     h.focus();
   }
 
@@ -370,7 +370,7 @@ summary{cursor:pointer;padding:.3rem 0}
 
     u.folderList = el('div');
     u.panels.folders.append(el('h2', { class: 'sr' }, 'Folders'),
-      el('p', { class: 'box warn' }, 'This page controls only what goes through Local Workers. If Claude can control your browser or screen, it could press these buttons, so don\'t let it while this page is open.'),
+      el('p', { class: 'box warn' }, 'This page controls only what goes through Halfdoor. If Claude can control your browser or screen, it could press these buttons, so don\'t let it while this page is open.'),
       u.folderList);
 
     u.received = el('div');
@@ -383,7 +383,7 @@ summary{cursor:pointer;padding:.3rem 0}
 
     root.replaceChildren(
       el('header', null,
-        el('div', { class: 'wrap bar' }, el('div', { class: 'brand' }, el('h1', null, 'Local Workers'), u.model), u.stop),
+        el('div', { class: 'wrap bar' }, el('div', { class: 'brand' }, el('h1', null, 'Halfdoor'), u.model), u.stop),
         list),
       u.offline, u.stopped, u.bypass,
       el('main', { class: 'wrap' }, Object.values(u.panels)),
@@ -414,7 +414,7 @@ summary{cursor:pointer;padding:.3rem 0}
     if (count !== lastCount) {
       lastCount = count;
       setText(ui.tabs.waiting, count ? 'Waiting (' + count + ')' : 'Waiting');
-      document.title = (count ? '(' + count + ') ' : '') + 'Local Workers: review';
+      document.title = (count ? '(' + count + ') ' : '') + 'Halfdoor: review';
       say(count === 0 ? 'Nothing is waiting.' : count === 1 ? '1 item is waiting.' : count + ' items are waiting.');
     }
     applyEnabled();

@@ -21,5 +21,5 @@ test('plugin/ keeps to the directory\'s limits', () => {
 });
 
 test('links in copied pages work away from the repository', () => {
-  assert.equal(fullLinks('[a](docs/X.md#y) [b](#z) [c](https://e.org)'), '[a](https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector/blob/main/docs/X.md#y) [b](#z) [c](https://e.org)');
+  assert.equal(fullLinks('[a](docs/X.md#y) [b](#z) [c](https://e.org)'), '[a](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/X.md#y) [b](#z) [c](https://e.org)');
 });

@@ -267,7 +267,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     const s = sources.all().find(x => x.id === j.source);
     if (j.mode === 'private') {
       if (!s?.ready) throw new LwError(s?.not_ready_reason ?? 'unknown_source', 'This folder is not available any more, so its results are held.');
-      if (!desk.has(j.id)) throw new LwError('server_restarted', 'Results from private folders are kept in memory only, and Local Workers has restarted since. Run the job again if you still need them.');
+      if (!desk.has(j.id)) throw new LwError('server_restarted', 'Results from private folders are kept in memory only, and Halfdoor has restarted since. Run the job again if you still need them.');
       return desk.results(j.id);
     }
     if (!s || s.mode === 'private') throw new LwError('private_mode_unavailable', 'This folder is private now, so its results are held.');

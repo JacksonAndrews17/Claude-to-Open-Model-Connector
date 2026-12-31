@@ -1,6 +1,6 @@
 # Suggesting a plugin or connector
 
-Use this only when the user has a next step that Local Workers can't do and another tool can, or when they ask what else would help.
+Use this only when the user has a next step that Halfdoor can't do and another tool can, or when they ask what else would help.
 
 ## Rules
 
@@ -19,7 +19,7 @@ If the work came from a private folder, include this warning in your own words, 
 
 Also:
 
-- **A connector or server that can open the private folder itself bypasses Local Workers.** A cloud drive that syncs the folder counts. Recommend against it for that folder.
+- **A connector or server that can open the private folder itself bypasses Halfdoor.** A cloud drive that syncs the folder counts. Recommend against it for that folder.
 - **Never send released private text to another tool** unless the user names the tool and the text, and says yes after the warning.
 - If the task can be finished without another service, say so first.
 
@@ -34,4 +34,4 @@ Also:
 | Send a finished document for signature | Docusign connector | The document and the signers' details |
 | File the result where a team keeps its notes | Notion connector | The pages the user gives it |
 
-For more safety, no extra tool is usually the best answer. Point to the checks in Local Workers' private folder guide first: block other routes to the folder, turn on Claude Code's sandbox, and keep the approval level at "ask every time".
+For more safety, no extra tool is usually the best answer. Point to the checks in Halfdoor's private folder guide first: block other routes to the folder, turn on Claude Code's sandbox, and keep the approval level at "ask every time".

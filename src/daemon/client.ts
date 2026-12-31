@@ -23,7 +23,7 @@ export interface ConnectOptions {
 export const START_ERROR_FILE = 'daemon.error.json';
 
 const WAIT_MS = 10_000;
-const NO_START = 'The Local Workers background helper did not start. To find out why, the person can run the "doctor" command in their own terminal. The log is daemon.log in the data folder.';
+const NO_START = 'The Halfdoor background helper did not start. To find out why, the person can run the "doctor" command in their own terminal. The log is daemon.log in the data folder.';
 /** Safe to send twice. The others may have been carried out before the connection dropped. */
 const REPEATABLE = new Set(['listSources', 'checkJob', 'floorStatus', 'floorEvents']);
 
@@ -36,7 +36,7 @@ function spawnDaemon(home: string): ChildProcess {
   try {
     const child = spawnProcess(process.execPath, [cli, 'daemon'], {
       cwd: home, detached: true, stdio: ['ignore', fd, fd], windowsHide: true,
-      env: { ...process.env, LOCAL_WORKERS_HOME: home },
+      env: { ...process.env, HALFDOOR_HOME: home },
     });
     child.unref();
     return child;
@@ -133,7 +133,7 @@ export function createClient(o: ConnectOptions): Client {
     } catch (e) {
       if (e instanceof LwError) throw e;
       if (stop.aborted) throw new LwError('cancelled', 'The request was cancelled.');
-      throw new LwError('internal', 'Lost contact with the Local Workers background helper. Check the job list before trying again.');
+      throw new LwError('internal', 'Lost contact with the Halfdoor background helper. Check the job list before trying again.');
     }
     if (answer.ok) return answer.result;
     throw new LwError(answer.error?.code ?? 'internal', answer.error?.message ?? 'The background helper sent an unreadable answer.');

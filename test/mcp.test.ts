@@ -18,8 +18,8 @@ import type { Daemon } from '../src/daemon/server.ts';
 
 const CLI = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
 const home = mkdtempSync(join(tmpdir(), 'lw-'));
-process.env.LOCAL_WORKERS_HOME = home;
-const env = { PATH: process.env.PATH!, LOCAL_WORKERS_HOME: home };
+process.env.HALFDOOR_HOME = home;
+const env = { PATH: process.env.PATH!, HALFDOOR_HOME: home };
 
 const callers: string[] = [];
 let aborted: () => void = () => {};

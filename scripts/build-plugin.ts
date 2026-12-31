@@ -10,10 +10,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const PLUGIN = join(ROOT, 'plugin');
-const BLOB = 'https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector/blob/main/';
+const BLOB = 'https://github.com/JacksonAndrews17/Halfdoor/blob/main/';
 
 /** Copied as they are. src/fake-model is for tests only. */
-const COPY = ['src', 'roles', 'pages', 'dashboard/local-workers-floor.html', 'dashboard/fonts/OFL.txt', 'LICENSE', 'CREDITS.md'];
+const COPY = ['src', 'roles', 'pages', 'dashboard/halfdoor-floor.html', 'dashboard/fonts/OFL.txt', 'LICENSE', 'CREDITS.md'];
 /** Shown away from the repository, so their links have to be full addresses. */
 const PAGES = ['README.md', 'PRIVACY.md', 'SECURITY.md', 'LIMITATIONS.md'];
 

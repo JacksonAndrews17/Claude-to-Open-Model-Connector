@@ -49,7 +49,7 @@ export function folderProblem(path: string, home: string, output?: string): stri
   if ([homedir(), userInfo().homedir].some(h => within(path, h))) {
     return 'is your whole home folder or your whole disk. Choose one folder inside it';
   }
-  if (overlaps(path, home)) return 'overlaps the Local Workers data folder. Choose a different folder';
+  if (overlaps(path, home)) return 'overlaps the Halfdoor data folder. Choose a different folder';
   if (output !== undefined && overlaps(path, output)) return 'overlaps the output folder. Keep the two apart';
   return undefined;
 }
@@ -74,7 +74,7 @@ export function checkModelUrl(model: Pick<Config['model'], 'base_url' | 'allow_l
 export function loadConfig(home: string): Config {
   let text: string;
   try { text = readFileSync(configPath(home), 'utf8'); } catch {
-    throw invalid('Local Workers is not set up yet. Choose a folder in its settings in the Claude app, or run its setup command, then start the Claude app again.');
+    throw invalid('Halfdoor is not set up yet. Choose a folder in its settings in the Claude app, or run its setup command, then start the Claude app again.');
   }
   let json: unknown;
   try { json = JSON.parse(text.replace(/^\uFEFF/, '')); } catch {

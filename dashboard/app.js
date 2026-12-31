@@ -9,7 +9,7 @@ const put = (id, html) => { const e = $(id); if (e && e.lastHtml !== html) e.inn
 const say = (id, text) => { const e = $(id); if (e && e.textContent !== text) e.textContent = text; };
 const press = (id, f) => { const e = $(id); if (e) e.onclick = f; };
 const local = document.querySelector('meta[name=lw-source]');
-const SERVERS = ['host:local-workers', 'host:Local_Workers'];
+const SERVERS = ['host:halfdoor', 'host:Halfdoor'];
 const LEVEL_ORDER = ['ask_every', 'ask_per_job', 'ask_if_flagged', 'auto', 'bypass'];
 const STATES = { idle: 'Idle', working: 'Working', waiting: 'Waiting for approval', retrying: 'Trying again', failed: 'Could not finish', offline: 'Offline' };
 
@@ -182,13 +182,13 @@ function tick() {
     alerts.push(`<div class="band alert"><p>Checks are off for the folder ${esc(s.id)}. Its results go to Claude without your review.${left}</p></div>`);
   }
   if (floor.stopped) alerts.push('<div class="band alert plain"><p>Everything is stopped. No job will run until you start the floor again.</p></div>');
-  if (trouble || old) alerts.push(`<div class="band alert plain"><p>${esc(trouble?.message ?? 'No news from Local Workers.')} ${contact ? `This is the floor as it was ${duration(Date.now() - contact)} ago.` : ''}${trouble?.retrying ? ' Trying again.' : ''}</p></div>`);
+  if (trouble || old) alerts.push(`<div class="band alert plain"><p>${esc(trouble?.message ?? 'No news from Halfdoor.')} ${contact ? `This is the floor as it was ${duration(Date.now() - contact)} ago.` : ''}${trouble?.retrying ? ' Trying again.' : ''}</p></div>`);
   put('alerts', alerts.join(''));
   $('plan').classList.toggle('stale', old || (!!trouble && kind === 'live'));
 
   if (kind === 'live') {
     const quiet = floor.lastEventAt === null ? 'No events yet.' : `Last event ${duration(t - floor.lastEventAt)} ago.`;
-    say('what', contact === null ? (trouble ? 'Not connected to Local Workers.' : 'Connecting to Local Workers on this computer.') : trouble || old ? 'Not connected right now.' : `Live from this computer. Updated ${duration(Date.now() - contact)} ago. ${quiet}`);
+    say('what', contact === null ? (trouble ? 'Not connected to Halfdoor.' : 'Connecting to Halfdoor on this computer.') : trouble || old ? 'Not connected right now.' : `Live from this computer. Updated ${duration(Date.now() - contact)} ago. ${quiet}`);
     return;
   }
   say('what', kind === 'demo' ? 'This is a demo. The files, folders and model are invented.' : 'Playing a saved log from your computer.');
@@ -207,7 +207,7 @@ if ($('file')) $('file').onchange = async e => {
   e.target.value = '';
   if (!file) return;
   const { events, skipped } = parseLog(await file.text());
-  if (!events.length) { trouble = { message: 'That file is not a Local Workers log. Choose the file called events.jsonl.' }; tick(); return; }
+  if (!events.length) { trouble = { message: 'That file is not a Halfdoor log. Choose the file called events.jsonl.' }; tick(); return; }
   replay('file', events);
   if (skipped) { trouble = { message: `${plural(skipped, 'line')} in that file could not be read and ${skipped === 1 ? 'was' : 'were'} left out.` }; tick(); }
 };
@@ -221,9 +221,9 @@ press('filters', e => {
   draw();
 });
 press('b-approve', async () => {
-  let note = 'Look for the approval page in the web browser on this computer. Local Workers opens it when something needs you.';
+  let note = 'Look for the approval page in the web browser on this computer. Halfdoor opens it when something needs you.';
   if (kind !== 'live') note = 'Nothing opens in a replay. On your own computer, this is where you read the exact text and choose Approve, Edit or Reject. Claude cannot press this for you.';
-  else if (local?.dataset.approval) note = await fetch('/floor/open-approval', { method: 'POST' }).then(r => r.ok, () => false) ? 'The approval page is opening in your browser.' : 'The approval page could not be opened. Check that Local Workers is running.';
+  else if (local?.dataset.approval) note = await fetch('/floor/open-approval', { method: 'POST' }).then(r => r.ok, () => false) ? 'The approval page is opening in your browser.' : 'The approval page could not be opened. Check that Halfdoor is running.';
   say('door-note', note);
   $('door-note').hidden = false;
 });

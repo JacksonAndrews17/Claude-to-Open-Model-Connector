@@ -1,4 +1,6 @@
-# Local Workers
+# Halfdoor
+
+**Private files stay in. Claude still helps.**
 
 Let Claude hand work on your files to an AI model running on your own computer. Your private files stay there, and you approve what Claude sees.
 
@@ -30,11 +32,11 @@ I want this to be the right setup, made simple. Private files stay on your own m
 
 **Claude always sees what you type to it.** It also sees that a job is running, how many files it has, and when files finish.
 
-**Local Workers controls only what goes through it.** If Claude can open the folder another way, it can read the files there. [Block the other ways](docs/PRIVATE-FOLDERS.md) before you use a private folder.
+**Halfdoor controls only what goes through it.** If Claude can open the folder another way, it can read the files there. [Block the other ways](docs/PRIVATE-FOLDERS.md) before you use a private folder.
 
 ## Things to ask
 
-- "Use my local workers to list every clause in my private folder that allows less than 30 days' notice."
+- "Use Halfdoor to list every clause in my private folder that allows less than 30 days' notice."
 - "Sort the guides in my open folder by topic, and tell me which ones look out of date."
 - "Summarize each letter in my private folder in two sentences, without names."
 - "Show me the workers." This opens the dashboard.
@@ -49,11 +51,11 @@ You need about 20 minutes, most of it downloading. So far it has been tested on 
 2. Download a model in it. With 16 GB of memory, `qwen3.5:4b` is the one we tested.
 3. Leave the app open.
 
-### 2. Install Local Workers
+### 2. Install Halfdoor
 
 **For chats in the Claude app on a Mac**
 
-1. Download the `.mcpb` file for your Mac from [Releases](https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector/releases). Choose `mac-apple-silicon` for a Mac with an M-series chip, or `mac-intel` for an older one. (Apple menu, About This Mac, shows which you have.)
+1. Download the `.mcpb` file for your Mac from [Releases](https://github.com/JacksonAndrews17/Halfdoor/releases). Choose `mac-apple-silicon` for a Mac with an M-series chip, or `mac-intel` for an older one. (Apple menu, About This Mac, shows which you have.)
 2. Double-click it and choose **Install**.
 3. Choose your folder in the form. Leave the model empty to use the first one found.
 
@@ -65,8 +67,8 @@ Everything it needs is inside the file.
 2. In Claude Code, type these two lines:
 
    ```
-   /plugin marketplace add JacksonAndrews17/Claude-to-Open-Model-Connector
-   /plugin install local-workers@local-workers
+   /plugin marketplace add JacksonAndrews17/Halfdoor
+   /plugin install halfdoor@halfdoor
    ```
 
 3. Choose your folder when it asks, then restart Claude Code.
@@ -79,7 +81,7 @@ Follow [Setting up a private folder](docs/PRIVATE-FOLDERS.md). It takes about te
 
 ### 4. Try it
 
-Put two or three invented documents in the folder and ask Claude: "What folders can my local workers use? Summarize each file in the private one."
+Put two or three invented documents in the folder and ask Claude: "What folders can Halfdoor use? Summarize each file in the private one."
 
 A page opens in your browser with the exact text waiting to go to Claude. Approve, edit or reject each piece.
 
@@ -91,7 +93,7 @@ A page opens in your browser with the exact text waiting to go to Claude. Approv
 - **See what Claude received.** The approval page lists it, word for word.
 - **Dashboard.** A picture of who is doing what. It holds counts and times, never file names or contents.
 
-Everything Local Workers saves is in a folder called `.local-workers` in your home folder. Delete that folder to erase it all.
+Everything Halfdoor saves is in a folder called `.halfdoor` in your home folder. Delete that folder to erase it all.
 
 ## How good is it?
 
@@ -118,21 +120,21 @@ When it would help with your next step, Claude may mention another plugin or con
 
 | What you see | What to do |
 |---|---|
-| Claude says it has no local workers | Restart the Claude app. In chat you need the `.mcpb` file, because chat ignores the local part of plugins |
-| "Local Workers is not set up yet" | Choose a folder in its settings, then restart the Claude app |
+| Claude says it can't find Halfdoor | Restart the Claude app. In chat you need the `.mcpb` file, because chat ignores the local part of plugins |
+| "Halfdoor is not set up yet" | Choose a folder in its settings, then restart the Claude app |
 | The model isn't answering | Open Ollama or LM Studio, and check that a model is downloaded. Then restart the Claude app |
-| A PDF fails | It may be a scan. Local Workers reads PDFs that contain real text |
+| A PDF fails | It may be a scan. Halfdoor reads PDFs that contain real text |
 | A job seems stuck | Look at the approval page. It may be waiting for you |
 
 In Claude Code, you can also ask for the setup checker's command and run it in your own terminal window. Its output shows real folder paths, so don't paste it into Claude.
 
-Still stuck? [Open an issue](https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector/issues). Leave out client names, file names and anything private, because issues are public.
+Still stuck? [Open an issue](https://github.com/JacksonAndrews17/Halfdoor/issues). Leave out client names, file names and anything private, because issues are public.
 
 ## What it runs, sends and stores
 
 - **Runs:** a small server for each Claude app, and one shared background helper that stops after 15 minutes without work. Word and PDF files are read in a separate locked-down process.
 - **Sends:** requests to the model app at the address in your settings, which is on this computer unless you change it. Released results go to Claude. There is no other network traffic, no account, no analytics and no automatic updates.
-- **Stores:** settings, an activity log, the text Claude received, and receipts, in `.local-workers`.
+- **Stores:** settings, an activity log, the text Claude received, and receipts, in `.halfdoor`.
 - **Downloads once:** the Claude Code plugin fetches the packages listed in its lock file from npm when you install it.
 
 Full details are in the [privacy policy](PRIVACY.md).
