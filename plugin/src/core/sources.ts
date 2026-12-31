@@ -37,7 +37,7 @@ const unsupported = () => new LwError('unsupported_type', 'That type of file is 
 
 export function createSources(config: Config, home: string): Sources {
   function ready(s: Config['sources'][number]): ReadySource {
-    const base = { id: s.id, root: s.path, mode: s.mode, approval_level: s.approval_level };
+    const base = { id: s.id, path: s.path, root: s.path, mode: s.mode, approval_level: s.approval_level };
     const no = (reason: 'needs_confirmation' | 'path_blocked', root = base.root): ReadySource =>
       ({ ...base, root, ready: false, not_ready_reason: reason });
     try {

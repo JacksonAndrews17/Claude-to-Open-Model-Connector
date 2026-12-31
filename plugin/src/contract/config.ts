@@ -1,11 +1,24 @@
 import { z } from 'zod';
-import { ApprovalLevel, Mode, SourceId } from './common.ts';
+import { ApprovalLevel, DetailGroup, HIDDEN_BY_DEFAULT, Mode, Naming, SourceId } from './common.ts';
+
+/** One of the person's own words to hide. Two letters or digits at least, or it could never be matched. */
+export const PrivateWord = z.string().trim().max(100).refine(w => (w.normalize('NFKC').match(/[\p{L}\p{N}]/gu)?.length ?? 0) >= 2, 'needs at least two letters or numbers');
+
+/** What Claude may see of a private folder. Showing more takes effect only once the person confirms it on the local page. */
+export const Privacy = z.strictObject({
+  folder_name: Naming.default('hidden'),
+  file_names: Naming.default('hidden'),
+  hide: z.array(DetailGroup).max(20).default([...HIDDEN_BY_DEFAULT]),
+  words: z.array(PrivateWord).max(1000).default([]),
+});
+export type Privacy = z.infer<typeof Privacy>;
 
 export const SourceConfig = z.strictObject({
   id: SourceId,
   path: z.string().min(1),
   mode: Mode.default('private'),
   approval_level: ApprovalLevel.default('ask_every'),
+  privacy: Privacy.optional(),
 });
 export type SourceConfig = z.infer<typeof SourceConfig>;
 

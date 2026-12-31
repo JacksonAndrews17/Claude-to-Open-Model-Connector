@@ -58,3 +58,23 @@ The same 40 files took 69 seconds when run through the built program and an MCP 
 The larger model, qwen3.5:9b, has not been measured yet.
 
 Measure your own with `node scripts/bench.ts --model <name> --parallel 4`.
+
+## What gets past redaction
+
+Measured on 31 December 2026 with qwen3.5:4b on a Linux machine without a graphics card. All files, people and details are invented. The worker is assumed to copy out the whole file, which is the hardest case.
+
+**The figure to quote is the fresh one.** The first set was used to improve the search, so its result flatters us. The fresh set was written afterwards by a helper that had not seen the search or the first set.
+
+| Files | Details planted | Fixed patterns alone missed | Got through at `auto` | Got through at `ask_if_flagged` |
+|---|---|---|---|---|
+| **Fresh: 12 files** | 164 | 96 (58.5%) | **11 (6.7%)** | 0 |
+| First set, 24 files, after improving | 262 | 126 (48.1%) | 7 (2.7%) | 5 at most (1.9%) |
+| First set, 24 files, before improving | 262 | 127 (48.5%) | 17 (6.5%) | 8 (3.1%) |
+
+- What got through in the fresh files: 5 health details (such as "had a fall" and "bronchiolitis"), 2 dates of birth in a table, 1 initial used as a name, and 3 phrases that describe only one person (such as "the only woman forklift driver on the night shift").
+- After this run we added a rule that hides every full date in a file that mentions a birth date. It covers the 2 dates. The figures above are from before that rule.
+- In the first set after improving, one file's check could not finish. The product holds such a file for a person, so the 2 details still showing in it are not counted at `auto`.
+- `ask_if_flagged` was measured by treating each line of up to 120 characters as its own answer. It counts a detail only when nothing else on its line was hidden. A person reads everything else, and can miss things too.
+- This is one run per set with one model. A different model, language or kind of file can do better or worse.
+
+Measure your own with `node scripts/measure-redaction.ts --model <name> --set private-fresh --files 12 --misses`.

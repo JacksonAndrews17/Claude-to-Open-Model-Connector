@@ -8,7 +8,7 @@ Setting up well **lowers the risk that Claude reads a private file directly. It 
 
 ## What private mode covers
 
-Private mode covers only what goes through Halfdoor. A model on your computer reads the files. Claude gets only the text released under the folder's approval level, sees made-up file names such as `file_012`, and gets error codes instead of full error messages.
+Private mode covers only what goes through Halfdoor. A model on your computer reads the files. Claude gets only the text released under the folder's approval level, sees made-up file names such as `file_012` unless you [choose to show the real ones](#choose-what-claude-can-see), and gets error codes instead of full error messages.
 
 It does **not** cover:
 
@@ -84,6 +84,8 @@ Also turn off any installed extensions that can read files (look in Settings), a
 
 Never add the private folder, or a folder that contains it, to a Claude Desktop chat, project or Cowork session, and do not upload its files. In Claude Code, do not start it in that folder or a folder above it, and do not add it as an extra folder.
 
+The same goes for smaller ways of adding a file. Typing `@` and picking a file adds that file to the conversation. On a Mac, Claude Desktop's Quick Entry box, or `@` followed by an app's window, can add a screenshot or the file you have open in another app. Close private files before you use these. Private mode does not see or stop any of them.
+
 ## While the approval page is open
 
 The approval page shows your private text so you can check it. **Do not let Claude control your browser or your screen while it is open.** Turn off computer use and browser control, such as Claude in Chrome, first. Otherwise Claude could read the page or press Approve.
@@ -97,10 +99,37 @@ You choose one for each private folder. Level 1 is the default.
 | 1 | `ask_every` | Every item waits for you to approve it | Sensitive files, new setups |
 | 2 | `ask_per_job` | You review the whole job once | A task you trust, with a final look |
 | 3 | `ask_if_flagged` | Items with nothing flagged go through, the rest wait | Routine jobs |
-| 4 | `auto` | Private details are hidden where found, then released without asking | Low-risk files |
-| 5 | `bypass` | Nothing is hidden and nothing waits, for a set time (30 minutes unless changed, 8 hours at most) | Invented files only |
+| 4 | `auto` | The details you chose to hide are hidden where found, then released without asking | Low-risk files |
+| 5 | `bypass` | Nothing in the text is hidden and nothing waits, for a set time (30 minutes unless changed, 8 hours at most) | Invented files only |
 
 Levels 3 and 4 rely on automatic hiding to catch everything, and it will not. Level 5 has no protection. Moving to a looser level needs your confirmation on the local settings page. Claude has no tool to do it.
+
+## Choose what Claude can see
+
+Each private folder has its own choices. Change them on the approval page: open the **Folders** tab and find **What Claude can see**.
+
+| Setting | Starts as | What changing it reveals |
+|---|---|---|
+| Folder name | Hidden. Claude sees an id such as `private-1` | Claude sees the folder's real name |
+| File names | Hidden. Claude sees `file_001` and so on | Claude sees the real file names, with subfolder names, in the list of folders, in results and for files that failed |
+| People | Hidden | Names of people |
+| Companies and organisations | Hidden | Their names |
+| Addresses, emails, phones and links | Hidden | Those contact details and links |
+| Account, ID and reference numbers | Hidden | Those numbers, including dates of birth |
+| Health | Hidden | Health details |
+| Dates | Shown | Turning this on hides dates. Lone years and weekday names are not caught |
+| Amounts of money | Shown | Turning this on hides amounts. Written-out amounts such as "two thousand pounds" are not caught, and a plain number equal to an amount in the file may be hidden too |
+| Your own words | None | A list you write, hidden wherever a word appears. Removing a word lets Claude see it |
+
+- **Passwords and other codes** are always hidden where found, and so are finds with no clear kind.
+- **The model sometimes files a detail under the wrong kind.** So turning one kind off can show details of another.
+- **A name can give away who an answer is about,** even when names in the text are hidden. In a shown name, only your own words and details with a fixed pattern, such as an email address, are hidden. The model does not check names. In a large folder, the list of folders gives the first 200 or so names.
+- **Your own words** match whatever the capitals, accents and spacing. Misspellings and nicknames are not matched. The list is kept in plain text on your computer, so another program running as you, including a command Claude Code runs, could read it. Halfdoor never sends the list to Claude or writes it in the activity log.
+- **Hiding more applies at once.** Showing more needs you to confirm it on the page. Claude has no tool to change these settings. It is told whether file names are shown, which kinds are hidden, and the folder's name if you show it.
+- **Changes apply to new answers and to ones still waiting.** An answer that changes while you are looking at it has to be read again before you approve it. Nothing takes back what Claude already received.
+- **At `ask_if_flagged`,** an answer still waits for you if it holds a detail you chose not to hide, when the search found it.
+- **At `bypass`** nothing in the text is hidden, your own words included. Names still follow your setting.
+- **If you make a folder open and then private again,** names go back to hidden and the five kinds that start as hidden are hidden again. Your own words are kept.
 
 ## How to check
 
@@ -116,8 +145,9 @@ Halfdoor can warn about some gaps it finds in your settings. It looks only at yo
 
 ## Sources
 
-*Documented by Anthropic and others, not tested by us* (we tested only the deny rule, on one Mac, against the four routes in [the findings](../wiki/stage-0.md)): the path forms in step 1, the sandbox settings, Windows and Linux behaviour, and the menu names.
+*Documented by Anthropic and others, not tested by us* (we tested only the deny rule, on one Mac, against the four routes in [the findings](../wiki/stage-0.md)): the path forms in step 1, the sandbox settings, Windows and Linux behaviour, the menu names, and what `@` and Quick Entry can add.
 
 - [Claude Code permissions](https://code.claude.com/docs/en/permissions)
 - [Claude Code sandboxing](https://code.claude.com/docs/en/sandboxing) and [setup](https://code.claude.com/docs/en/sandbox-setup)
 - [Claude Desktop local servers](https://modelcontextprotocol.io/docs/develop/connect-local-servers)
+- [Adding files with @ in Claude Desktop](https://code.claude.com/docs/en/desktop) and [Quick Entry changes](https://claude.com/docs/cowork/changelog)

@@ -80,7 +80,10 @@ textarea{width:100%;min-height:14rem;font:.9rem/1.6 ui-monospace,SFMono-Regular,
 .levels li>div{flex:1 1 16rem}
 .levels li.current{background:var(--well);border-left:5px solid var(--accent)}
 .badge{display:inline-block;border:1.5px solid currentColor;border-radius:999px;padding:0 .7rem;font-size:.85rem;font-weight:700}
-input[type=number]{font:inherit;width:7rem;padding:.4rem;color:var(--ink);background:var(--card);border:1.5px solid var(--edge);border-radius:6px}
+input[type=number],input[type=text]{font:inherit;width:7rem;padding:.4rem;color:var(--ink);background:var(--card);border:1.5px solid var(--edge);border-radius:6px}
+input[type=text]{flex:1 1 12rem;min-width:0;min-height:2.6rem}
+.part{border-top:1px solid var(--line)}
+.part summary{padding:.6rem 0}
 summary{cursor:pointer;padding:.3rem 0}
 .gate{max-width:36rem;margin:12vh auto;padding:1.5rem;background:var(--card);border:1px solid var(--edge);border-radius:12px}
 .toast{position:fixed;left:1rem;right:1rem;bottom:1rem;max-width:36rem;margin:0 auto;display:flex;gap:1rem;align-items:center;justify-content:space-between;background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:.6rem .9rem;z-index:5}
@@ -116,12 +119,13 @@ summary{cursor:pointer;padding:.3rem 0}
     ask_per_job: 'Items will no longer be shown one at a time as they arrive. You review them together, and one button can approve them all.',
     ask_if_flagged: 'Items with no flag will go to Claude without you reading them. The checks miss things.',
     auto: 'You will no longer review anything, including items with warnings. Only the automatic hiding stands between your files and Claude, and it misses things.',
-    bypass: 'Nothing will be hidden, checked or held. Claude receives full results until the time runs out. File names stay hidden. Use this only with invented files.'
+    bypass: 'Nothing will be hidden, checked or held. Claude receives full results until the time runs out. Folder and file names follow the setting below. Use this only with invented files.'
   };
   const OPEN_WARNING = 'Claude will receive real file names and full results from this folder. Nothing will be hidden or held for you.';
   const REASONS = {
     private_detail: 'Private details were found and hidden',
     free_text: 'Has free writing where a short answer was expected',
+    left_visible: 'Has a kind of detail you chose not to hide',
     checker_failed: 'A second check says the file does not support this answer',
     too_long: 'Longer than the size limit',
     check_incomplete: 'A check could not run, so nothing is known about this'
@@ -131,6 +135,13 @@ summary{cursor:pointer;padding:.3rem 0}
     bad_format: 'the model did not answer in the right format', unreadable_file: 'the file could not be read', unsupported_type: 'this type of file is not supported',
     too_large: 'too long for this model', model_timeout: 'the model took too long', model_error: 'the model app reported an error', path_blocked: 'the file is not allowed'
   };
+
+  const GROUP_NAME = {
+    people: 'Names of people', organisations: 'Names of companies and organisations', contact: 'Addresses, emails, phone numbers and links',
+    numbers: 'Account, ID and reference numbers, and dates of birth', health: 'Health details', dates: 'Dates', amounts: 'Amounts of money'
+  };
+  const GROUP_SHORT = { people: 'people', organisations: 'organisations', contact: 'contact details', numbers: 'numbers', health: 'health', dates: 'dates', amounts: 'amounts' };
+  const NAMES_WARNING = 'Names often say who a file is about, so Claude may learn who an answer is about even when names inside the text are hidden. Inside a shown name, only your own words and details with a fixed pattern, such as an email address, are hidden. The local model does not check names.';
 
   // Secrets stay in these variables only: never storage, cookies or the page.
   let token = null;
@@ -558,7 +569,7 @@ summary{cursor:pointer;padding:.3rem 0}
     if (had) { const b = view.actions.querySelector('[data-fid="' + had + '"]'); if (b) b.focus({ preventScroll: true }); }
   }
 
-  const itemSig = (i) => JSON.stringify([i.hash, i.text, i.file, i.alias, i.part, i.structured, i.flags, i.hidden]);
+  const itemSig = (i) => JSON.stringify([i.hash, i.text, i.file, i.alias, i.part, i.structured, i.flags, i.hidden, i.left_visible]);
 
   function makeCard(jobId, item) {
     const card = { key: item.key, jobId, node: el('section', { class: 'item' }), sig: '', edit: false, source: null, gone: false };
@@ -592,7 +603,7 @@ summary{cursor:pointer;padding:.3rem 0}
 
   function outgoing(text) {
     const out = document.createDocumentFragment();
-    String(text).split(/(\[(?:(?:name|organisation|address|email|phone|account|id|number|link|health|code|other) \d+|hidden)\])/).forEach((part, i) => {
+    String(text).split(/(\[(?:(?:name|organisation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden) \d+|hidden)\])/).forEach((part, i) => {
       if (i % 2) out.append(el('mark', { class: 'ph', title: 'Something was hidden here' }, part));
       else out.append(safe(part));
     });
@@ -613,6 +624,9 @@ summary{cursor:pointer;padding:.3rem 0}
     const reasons = item.flags.length
       ? el('ul', { class: 'reasons', 'aria-label': 'Why this needs a look' }, item.flags.map((f) => el('li', null, '\u26a0 ', REASONS[f] || plain(f), f === 'too_long' ? ' (' + limit + ' characters)' : '')))
       : el('p', { class: 'muted' }, 'No automatic check flagged anything. That does not prove it is safe to send.');
+    const visible = item.left_visible?.length
+      ? el('p', null, 'Left visible because you chose that for this folder: ' + item.left_visible.map((g) => GROUP_NAME[g] || plain(g)).join('; ') + '.')
+      : null;
     card.left = el('div', { class: 'panel out' },
       el('h4', null, 'Claude will receive exactly this'),
       el('div', { class: 'text', tabindex: '0', role: 'region', 'aria-label': 'Text Claude will receive for ' + plain(item.alias) }, outgoing(item.text)));
@@ -630,8 +644,8 @@ summary{cursor:pointer;padding:.3rem 0}
       button('Edit', () => startEdit(card)),
       button('Reject', () => act(card.key, '/api/reject', { key: card.key }, 'Rejected. It will not be sent.')));
     card.node.replaceChildren(
-      el('div', { class: 'item-head' }, el('div', null, card.title, el('span', { class: 'muted' }, 'Claude sees this as ', bdi(item.alias))), card.expiry),
-      card.notice, reasons, el('div', { class: 'panels' }, card.left, right), hidden, card.actions);
+      el('div', { class: 'item-head' }, el('div', null, card.title, el('span', { class: 'muted' }, 'Claude sees this file as ', bdi(item.alias))), card.expiry),
+      card.notice, reasons, ...(visible ? [visible] : []), el('div', { class: 'panels' }, card.left, right), hidden, card.actions);
     if (card.observer) card.observer.disconnect();
     card.observer = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
@@ -796,7 +810,7 @@ summary{cursor:pointer;padding:.3rem 0}
   function drawFolder(view) {
     const f = view.folder;
     const p = pending.get(f.source);
-    const sig = JSON.stringify([f, p && [p.kind, p.level], leftAlone.has(f.source + JSON.stringify(f.asked_for)), state.approval.bypass_minutes]);
+    const sig = JSON.stringify([f, p && [p.kind, p.level, p.key], leftAlone.has(f.source + JSON.stringify(f.asked_for)), state.approval.bypass_minutes]);
     if (sig === view.sig) return;
     view.sig = sig;
     const hadNode = view.node.contains(document.activeElement);
@@ -829,11 +843,169 @@ summary{cursor:pointer;padding:.3rem 0}
       })));
       out.push(el('div', { class: 'row' }, button('Make this an open folder\u2026', () => choose({ kind: 'mode' }, 'back'), { fid: 'mode' })));
       if (p && p.kind === 'mode') out.push(confirmPanel(view, f, p, redraw));
+      out.push(...seenSection(view, f, redraw, choose));
     } else {
       out.push(el('div', { class: 'row' }, button('Make this a private folder', () => { pending.delete(f.source); act('md' + f.source, '/api/mode', { source: f.source, mode: 'private', confirm: false }, 'The folder is now private.'); }, { class: 'primary', fid: 'mode' })));
     }
     view.node.replaceChildren(...out);
-    if (had) { const b = view.node.querySelector('[data-fid="' + had + '"]'); if (b) b.focus({ preventScroll: true }); }
+    if (had) {
+      // A removed word takes its button with it: land on the box for new words instead.
+      const b = view.node.querySelector('[data-fid="' + had + '"]') || (had.startsWith('pv-') ? view.wordInput : null);
+      if (b) b.focus({ preventScroll: true });
+    }
+  }
+
+  /* ---------- what Claude can see ---------- */
+
+  // Hiding more is sent with confirm false. Showing more only ever goes through privacyConfirm.
+  function savePrivacy(f, change, confirm, done) {
+    return act('pv' + f.source, '/api/privacy', { source: f.source, change, confirm }, done);
+  }
+
+  function seenSection(view, f, redraw, choose) {
+    const pv = f.privacy;
+    let p = pending.get(f.source);
+    if (p && p.kind === 'privacy') {
+      const [what, value] = p.key;
+      const moot = what === 'hide' ? !pv.hide.includes(value) : what === 'words' ? !pv.words.includes(value) : pv[what] === 'shown';
+      if (moot) { pending.delete(f.source); p = null; }
+    } else p = null;
+    const open = view.open || (view.open = {});
+
+    const part = (id, summary, ...kids) => {
+      const node = el('details', { class: 'part', open: !!open[id] },
+        el('summary', { 'data-fid': 'pv-' + id }, summary), ...kids);
+      node.addEventListener('toggle', () => { open[id] = node.open; });
+      return node;
+    };
+    // One setting: its state in words, and the button that changes it.
+    const setting = (o) => {
+      const fid = 'pv-' + o.id;
+      const b = button(o.hidden ? o.show + '\u2026' : 'Hide', () => {
+        if (o.hidden) choose({ kind: 'privacy', key: o.key, fid }, 'back');
+        else { pending.delete(f.source); redraw(fid); o.hide(); }
+      }, { fid });
+      b.setAttribute('aria-label', (o.hidden ? o.show + ': ' : 'Hide: ') + o.label + ', for folder ' + plain(f.source));
+      const asking = p && p.key[0] === o.key[0] && p.key[1] === o.key[1];
+      return [el('li', null, el('div', null, el('strong', null, o.label), el('p', { class: 'muted' }, o.state)),
+        el('span', { class: 'badge' }, o.hidden ? '\u2713 Hidden' : 'Shown'), b),
+        asking ? el('li', null, privacyConfirm(f, p, redraw)) : null];
+    };
+    const name = (key, label, hiddenState, shownState) => setting({
+      id: key, key: [key], label, hidden: pv[key] !== 'shown', show: 'Show',
+      state: pv[key] !== 'shown' ? hiddenState : shownState,
+      hide: () => savePrivacy(f, { [key]: 'hidden' }, false, 'Name hidden.')
+    });
+    const groups = Object.keys(GROUP_NAME);
+    const shownGroups = groups.filter((g) => !pv.hide.includes(g));
+    const word = (v) => (v === 'shown' ? 'shown' : 'hidden');
+
+    return [
+      el('h4', null, 'What Claude can see'),
+      el('p', { class: 'muted' }, 'Applies to new answers and to ones still waiting here. It can\'t take back what Claude already received.'),
+      f.level === 'bypass' || f.bypass_ends_at ? el('p', { class: 'box warn' }, '\u26a0 Bypass is on, so nothing is hidden in answers, whatever is chosen here. Folder and file names still follow your setting.') : null,
+      f.privacy_file_looser ? el('p', { class: 'box warn' }, '\u26a0 Warning: the settings file asks to show Claude more than you agreed to here. It has no effect. If you did not make that change, another program may have.') : null,
+
+      part('names', 'Names: folder name ' + word(pv.folder_name) + ', file names ' + word(pv.file_names),
+        el('p', { class: 'muted' }, NAMES_WARNING),
+        el('ul', { class: 'levels' },
+          name('folder_name', 'This folder\'s name', ['Claude sees ', bdi(f.source), ' instead.'], 'Claude sees the real folder name.'),
+          name('file_names', 'File names', 'Claude sees numbers such as file_001 instead.', 'Claude sees real file names, including subfolder names.'))),
+
+      part('hide', 'Details to hide in answers: ' + (shownGroups.length ? 'not hiding ' + shownGroups.map((g) => GROUP_SHORT[g]).join(', ') : 'all ' + groups.length + ' kinds on'),
+        el('p', { class: 'muted' }, 'Hiding misses things, so this lowers what gets through and does not make text safe. Passwords and long codes, and anything the model marks as private without a clear kind, are hidden whatever is chosen here.'),
+        el('ul', { class: 'levels' }, groups.map((g) => {
+          const hidden = pv.hide.includes(g);
+          return setting({
+            id: 'h-' + g, key: ['hide', g], label: GROUP_NAME[g], hidden, show: 'Stop hiding',
+            state: hidden ? 'Hidden where it is found.' : 'Claude can see these in answers.',
+            hide: () => savePrivacy(f, { hide: groups.filter((x) => x === g || pv.hide.includes(x)) }, false, 'Now hidden.')
+          });
+        }))),
+
+      part('words', 'Your own words: ' + (pv.words.length ? pv.words.length + (pv.words.length === 1 ? ' word' : ' words') + ' hidden' : 'none added'),
+        ...wordsEditor(view, f, p, redraw, choose))
+    ].filter(Boolean);
+  }
+
+  const sameWord = (w) => w.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
+
+  function wordsEditor(view, f, p, redraw, choose) {
+    const words = f.privacy.words;
+    // The box and its message are made once, so typing survives every redraw.
+    if (!view.wordInput) {
+      const id = 'word-' + (++uid);
+      view.wordError = el('p', { class: 'box bad', role: 'alert', id: id + '-error', hidden: true });
+      view.wordInput = el('input', { id, type: 'text', autocomplete: 'off', spellcheck: 'false', 'data-fid': 'pv-word', 'aria-describedby': id + '-help ' + id + '-error', on: {
+        input: () => { view.wordError.hidden = true; },
+        keydown: (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addWord(view); } }
+      } });
+    }
+    const id = view.wordInput.id;
+    const add = button('Add', () => addWord(view), { fid: 'pv-add' });
+    add.setAttribute('aria-label', 'Add the word for folder ' + plain(f.source));
+    return [
+      el('p', { class: 'muted', id: id + '-help' }, 'Hide these words wherever they appear, such as a client\'s name or a project\'s code name. Matching ignores capitals and spacing. It does not catch misspellings or nicknames. The list is kept, readable, in Halfdoor\'s settings on this computer.'),
+      words.length ? el('ul', { class: 'levels' }, words.map((w, i) => {
+        const fid = 'pv-w-' + i;
+        const remove = button('Remove\u2026', () => choose({ kind: 'privacy', key: ['words', w], fid }, 'back'), { fid });
+        remove.setAttribute('aria-label', 'Remove the word ' + plain(w));
+        return [el('li', null, el('div', null, bdi(w)), remove),
+          p && p.key[0] === 'words' && p.key[1] === w ? el('li', null, privacyConfirm(f, p, redraw)) : null];
+      })) : null,
+      el('div', { class: 'row' }, el('label', { for: id }, 'Word or phrase to hide'), view.wordInput, add),
+      view.wordError
+    ];
+  }
+
+  async function addWord(view) {
+    const f = view.folder;
+    const input = view.wordInput;
+    const words = f.privacy.words;
+    const word = input.value.trim();
+    const wrong = (word.normalize('NFKC').match(/[\p{L}\p{N}]/gu) || []).length < 2 ? 'Enter a word with at least 2 letters or numbers.'
+      : word.length > 100 ? 'That is too long. Use 100 characters or fewer.'
+      : words.some((w) => sameWord(w) === sameWord(word)) ? 'That word is already in the list.'
+      : words.length >= 200 ? 'The list is full (200 words). Remove one first.'
+      : !connected ? 'Not connected. The word was not saved.' : '';
+    view.wordError.textContent = wrong;
+    view.wordError.hidden = !wrong;
+    if (wrong) { input.focus(); return; }
+    if (await savePrivacy(f, { words: [...words, word] }, false, 'Word added.')) { if (input.value.trim() === word) input.value = ''; }
+    else if (input.isConnected) { view.wordError.textContent = 'The word was not saved. It is still in the box.'; view.wordError.hidden = false; }
+  }
+
+  function privacyConfirm(f, p, redraw) {
+    const [what, value] = p.key;
+    const pv = f.privacy;
+    const unread = f.level !== 'ask_every' && f.level !== 'ask_per_job';
+    let title;
+    let text;
+    let change;
+    if (what === 'hide') {
+      title = ['Stop hiding \u201c' + GROUP_NAME[value] + '\u201d?'];
+      text = 'Claude will be able to see these in answers. The local model sometimes files a detail under the wrong kind, so other private details may show too.';
+      change = { hide: pv.hide.filter((g) => g !== value) };
+    } else if (what === 'words') {
+      title = ['Remove \u201c', bdi(value), '\u201d from your words?'];
+      text = 'It will no longer be hidden as one of your words, so Claude may see it in answers and in shown names.';
+      change = { words: pv.words.filter((w) => w !== value) };
+    } else {
+      title = [what === 'folder_name' ? 'Show Claude this folder\'s name?' : 'Show Claude file names, including subfolder names?'];
+      text = NAMES_WARNING;
+      change = { [what]: 'shown' };
+    }
+    return el('div', { class: 'box warn', role: 'group', 'aria-label': 'Confirm showing Claude more' },
+      el('p', null, el('strong', null, title)),
+      el('p', null, text),
+      unread && what !== 'folder_name' && what !== 'file_names' ? el('p', null, 'At this review level, answers can go to Claude without you reading them first.') : null,
+      el('div', { class: 'row' },
+        button(what === 'words' ? 'Yes, remove it' : 'Yes, show it', () => {
+          pending.delete(f.source);
+          redraw(p.fid);
+          savePrivacy(f, change, true, what === 'words' ? 'Word removed.' : 'Setting changed.');
+        }, { class: 'primary', fid: 'yes' }),
+        button(what === 'words' ? 'Keep it' : 'Keep it hidden', () => { pending.delete(f.source); redraw(p.fid); }, { needs: '', fid: 'back' })));
   }
 
   function minutesField(holder) {
@@ -918,7 +1090,7 @@ summary{cursor:pointer;padding:.3rem 0}
         if (open.has(k)) { details.open = true; fill(); }
         return el('article', { class: 'entry' },
           el('h3', null, clock(entry.ts)),
-          el('p', { class: 'muted' }, 'Job ', bdi(job ? job.label : entry.job_id), ' \u00b7 ' + entry.chars + ' characters \u00b7 ' + (entry.mode === 'open' ? 'Open folder' : 'Private folder')),
+          el('p', { class: 'muted' }, entry.job_id ? ['Job ', bdi(job ? job.label : entry.job_id)] : 'Names Claude was shown when it listed folders', ' \u00b7 ' + entry.chars + ' characters \u00b7 ' + (entry.mode === 'open' ? 'Open folder' : 'Private folder')),
           details);
       }));
     } catch (e) {

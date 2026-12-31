@@ -12,7 +12,7 @@ One person maintains this project in their spare time. Expect a first answer wit
 
 Anything that breaks a promise the project makes, such as:
 
-- private text, or a private file's real name, reaching Claude, the log or the dashboard without release
+- private text, or a private file's real name, reaching Claude, the log or the dashboard without release (or, for names, without the person choosing to show them to Claude)
 - Claude approving something or loosening a setting without the person
 - a worker or a crafted file reaching other files, the network or a command
 - another website using the approval page

@@ -11,6 +11,7 @@ Halfdoor, in effect from 31 December 2026.
 | Files in the folders you choose | Read on your computer and sent to the model app at the address in your settings. By default that is on the same computer |
 | Results from an open folder, with file names | To the Claude app you are using |
 | Results from a private folder | Held in memory until released under the approval level you chose, then sent to the Claude app |
+| Names of private folders and files | Stand-ins go to the Claude app. Real names go only if you choose to show them |
 | Activity: job names, counts, sizes, times | To the Claude app when it asks, and to the dashboard on your computer |
 | What you type to Claude | To Anthropic, as with any chat. Halfdoor receives only the instructions Claude passes on |
 
@@ -20,9 +21,9 @@ Automatic redaction misses things. It helps you review. It does not make text an
 
 All of it is on your computer, in the `.halfdoor` folder in your home folder, readable only by your account:
 
-- your settings, including folder paths
+- your settings, including folder paths and any words you asked to have hidden, in plain text
 - a log of activity, without file names or contents
-- a copy of the text Claude received
+- a copy of the text Claude received, including any folder and file names you chose to show
 - results from open folders
 - receipts
 - a technical log

@@ -11,6 +11,16 @@ export const APPROVAL_LEVELS = ['ask_every', 'ask_per_job', 'ask_if_flagged', 'a
 export const ApprovalLevel = z.enum(APPROVAL_LEVELS);
 export type ApprovalLevel = z.infer<typeof ApprovalLevel>;
 
+/** Kinds of detail a private folder can hide. `code` and `other` finds are always hidden, so they are not here. */
+export const DETAIL_GROUPS = ['people', 'organisations', 'contact', 'numbers', 'health', 'dates', 'amounts'] as const;
+export const DetailGroup = z.enum(DETAIL_GROUPS);
+export type DetailGroup = z.infer<typeof DetailGroup>;
+/** Hidden unless the person says otherwise. Dates and amounts are extra, because many jobs are about them. */
+export const HIDDEN_BY_DEFAULT: readonly DetailGroup[] = ['people', 'organisations', 'contact', 'numbers', 'health'];
+
+export const Naming = z.enum(['hidden', 'shown']);
+export type Naming = z.infer<typeof Naming>;
+
 /** Where a stored piece of text came from. Kept when text is edited or combined. */
 export const Origin = z.enum(['source_file', 'local', 'person', 'claude', 'mixed']);
 export type Origin = z.infer<typeof Origin>;
