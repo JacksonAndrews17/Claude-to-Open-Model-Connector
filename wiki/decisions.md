@@ -15,3 +15,7 @@
 | 2026-12-31 | A job cut off by a restart is reported failed, not resumed | Simple and honest. Finished open-folder results are kept |
 | 2026-12-31 | Unreleased private text will be held in memory only, and the approval page's token never written to disk | Claude Code can run commands as the same user, so a file is not a safe place |
 | 2026-12-31 | File types: text and Markdown now, then Word and PDF with real text. Scanned PDFs are marked failed | Matches how a small firm works, and reports what it cannot read |
+| 2026-12-31 | One background process per data folder, reached over a local socket file | Several Claude windows then share one queue and one log |
+| 2026-12-31 | A lock file older than the last computer restart is ignored | Its process number may belong to another program by then, which would block startup |
+| 2026-12-31 | `resume` works only in a real terminal | Otherwise Claude could undo your stop by running the command itself |
+| 2026-12-31 | PDFs are read with unpdf | Our first choice pulled in a graphics library with a known security flaw |
