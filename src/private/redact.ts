@@ -32,6 +32,9 @@ const EXTRA: [RegExp, Kind][] = [
   [/(?<=\b(?:born|birth|dob|d\.o\.b\.?|geboren|nacid[oa]|nacimiento)\b\D{0,20})\d{1,2}[ ./-](?:\d{1,2}|\p{L}+)[ ./-]\d{2,4}/giu, 'id'],
   [/(?<!\S)(?=\S*\d)(?=\S*\p{L})[\p{L}\p{N}+/=_-]{24,}(?!\S)/gu, 'code'],
 ];
+// A list of birth dates often says "DOB" only once, in its heading, so there every full date is hidden.
+const BIRTH = /(?<!\p{L})(?:birth|birthday|dob|d\.o\.b|geburtsdatum|nacimiento|naissance)(?!\p{L})/iu;
+const DATE = /(?<![\p{L}\p{N}])(?:\d{1,2}[./-]\d{1,2}[./-](?:\d{4}|\d{2})|\d{4}-\d{2}-\d{2}|\d{1,2}(?:st|nd|rd|th)? \p{Lu}\p{L}{2,9},? \d{4}|\p{Lu}\p{L}{2,9} \d{1,2},? \d{4})(?![\p{L}\p{N}])/gu;
 const KIND: Record<string, Kind> = { '[email]': 'email', '[account]': 'account', '[id number]': 'id', '[phone]': 'phone', '[number]': 'number' };
 
 /** Removes characters nobody can see, which could split a name in two, and evens out look-alike forms. */
@@ -44,6 +47,7 @@ export function patternSecrets(whole: string): Secret[] {
   return [
     ...findPatterns(text).map(p => ({ kind: KIND[p.label] ?? 'other', value: text.slice(p.start, p.end) })),
     ...EXTRA.flatMap(([re, kind]) => [...text.matchAll(re)].map(m => ({ kind, value: m[0].trim() }))),
+    ...(BIRTH.test(text) ? [...text.matchAll(DATE)].map(m => ({ kind: 'id' as const, value: m[0] })) : []),
   ];
 }
 

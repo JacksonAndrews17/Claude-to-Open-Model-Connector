@@ -84,6 +84,8 @@ Also turn off any installed extensions that can read files (look in Settings), a
 
 Never add the private folder, or a folder that contains it, to a Claude Desktop chat, project or Cowork session, and do not upload its files. In Claude Code, do not start it in that folder or a folder above it, and do not add it as an extra folder.
 
+The same goes for smaller ways of adding a file. Typing `@` and picking a file adds that file to the conversation. On a Mac, Claude Desktop's Quick Entry box, or `@` followed by an app's window, can add a screenshot or the file you have open in another app. Close private files before you use these. Private mode does not see or stop any of them.
+
 ## While the approval page is open
 
 The approval page shows your private text so you can check it. **Do not let Claude control your browser or your screen while it is open.** Turn off computer use and browser control, such as Claude in Chrome, first. Otherwise Claude could read the page or press Approve.
@@ -116,8 +118,9 @@ Halfdoor can warn about some gaps it finds in your settings. It looks only at yo
 
 ## Sources
 
-*Documented by Anthropic and others, not tested by us* (we tested only the deny rule, on one Mac, against the four routes in [the findings](../wiki/stage-0.md)): the path forms in step 1, the sandbox settings, Windows and Linux behaviour, and the menu names.
+*Documented by Anthropic and others, not tested by us* (we tested only the deny rule, on one Mac, against the four routes in [the findings](../wiki/stage-0.md)): the path forms in step 1, the sandbox settings, Windows and Linux behaviour, the menu names, and what `@` and Quick Entry can add.
 
 - [Claude Code permissions](https://code.claude.com/docs/en/permissions)
 - [Claude Code sandboxing](https://code.claude.com/docs/en/sandboxing) and [setup](https://code.claude.com/docs/en/sandbox-setup)
 - [Claude Desktop local servers](https://modelcontextprotocol.io/docs/develop/connect-local-servers)
+- [Adding files with @ in Claude Desktop](https://code.claude.com/docs/en/desktop) and [Quick Entry changes](https://claude.com/docs/cowork/changelog)
