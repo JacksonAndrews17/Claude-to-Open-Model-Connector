@@ -31,7 +31,7 @@ It does not store private text that was never released. Your model app may keep 
 
 ## How long it is kept
 
-Until you delete it. Nothing is deleted automatically. To erase everything, stop your jobs, close the Claude app and delete the `.halfdoor` folder. Uninstalling the plugin or extension does not delete it.
+Until you delete it. Nothing is deleted automatically. To erase everything, stop your jobs, close the Claude app and delete the `.halfdoor` folder. Uninstalling the plugin or extension does not delete it. The steps are under [Remove it](https://github.com/JacksonAndrews17/Halfdoor/blob/main/README.md#remove-it).
 
 ## Who else gets it
 

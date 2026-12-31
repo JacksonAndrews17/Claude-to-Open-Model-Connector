@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Halfdoor: Claude with a model on your own computer</title>
-<meta name="description" content="A free, open source tool that lets Claude hand file reading to an AI model running on your own computer. Still being tested.">
+<meta name="description" content="A free, open source tool that lets Claude hand file reading to an AI model running on your own computer. Tested on one Mac so far.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Halfdoor: Claude with a model on your own computer">
-<meta property="og:description" content="A free, open source tool that lets Claude hand file reading to an AI model running on your own computer. Still being tested.">
+<meta property="og:description" content="A free, open source tool that lets Claude hand file reading to an AI model running on your own computer. Tested on one Mac so far.">
 <link rel="icon" href="data:,">
 <style>/*FONTS*/
 /*STYLE*/
@@ -25,7 +25,7 @@
   <h1>Get Claude's help while your computer reads the files</h1>
   <p class="s-lead">Halfdoor is a free, open source tool that lets Claude hand file reading to an AI model running on your own computer.</p>
   <div class="row"><a class="btn main" href="https://github.com/JacksonAndrews17/Halfdoor#install">Install</a><a class="btn" href="#floor">Watch the demo</a></div>
-  <p class="s-status"><strong>It is still being tested.</strong> Use invented or public files only for now. Nobody outside the project has reviewed it, and it has only been tested on macOS.</p>
+  <p class="s-status"><strong>This is an early version.</strong> It has been tested on one Mac with Apple silicon, using Ollama, the qwen3.5:4b model and five invented contracts. It installed in the Claude app, and only the answers we approved reached Claude. Windows, Intel Macs and other models have not been tested, and nobody outside the project has reviewed it. Try it with invented files first. GitHub has <a href="https://github.com/JacksonAndrews17/Halfdoor#what-has-been-tested">the full list of what was tested</a> and <a href="https://github.com/JacksonAndrews17/Halfdoor#remove-it">how to remove it</a>.</p>
 </div>
   <img src="hero.webp" width="1400" height="1050" alt="Three painted wooden figures working at benches. One raises a yellow flag. An approved sheet of paper floats above them.">
 </div>
@@ -89,11 +89,11 @@
 <section class="band" id="setup" aria-labelledby="setup-title">
   <h2 id="setup-title">Set it up on your computer</h2>
   <ol class="steps">
-    <li><strong>Get a model app.</strong> Install LM Studio or Ollama, then download a model that fits your computer.</li>
+    <li><strong>Get a model app.</strong> Install Ollama or LM Studio, then download a model that fits your computer. We tested with Ollama.</li>
     <li><strong>Install Halfdoor.</strong> Download the file for your Mac and open it. The <a href="https://github.com/JacksonAndrews17/Halfdoor#install">install steps</a> are on GitHub.</li>
-    <li><strong>Choose folders.</strong> List the folders it may read. It reads no others.</li>
+    <li><strong>Choose folders.</strong> Halfdoor reads only the folders you list, and new ones start as private. On a Mac, a message may say “node” wants to access your files. That is Halfdoor.</li>
     <li><strong>Block the other ways in.</strong> Claude can have other routes to a private folder. The <a href="https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md">private folder guide</a> closes them and ends with a test. Don’t skip it.</li>
-    <li><strong>Ask Claude.</strong> For example: “Use Halfdoor to sort the guides in my public folder by topic.”</li>
+    <li><strong>Ask Claude.</strong> For example: “Use Halfdoor to summarize each file in my private folder.”</li>
   </ol>
 </section>
 </main>

@@ -44,3 +44,4 @@
 | 2026-12-31 | Claude suggests other tools in words only | The directory's rules bar steering Claude into other tools, and the choice belongs to the person |
 | 2026-12-31 | Document notes use `@cantoo/pdf-lib` for PDFs | It is maintained, has a free license and needs no native code |
 | 2026-12-31 | The product is called Halfdoor. "Local Workers" was the working name, and the brief keeps it | Owner's choice. You talk over a half door while the room stays closed. "Local workers" still describes the models doing the work |
+| 2026-12-31 | The background helper stops when its own files are gone, even with text waiting. The data folder stays | A Mac test found it still running after an uninstall. Receipts and the log are the person's to delete |
