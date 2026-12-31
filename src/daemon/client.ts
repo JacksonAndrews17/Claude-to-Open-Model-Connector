@@ -23,7 +23,7 @@ export interface ConnectOptions {
 export const START_ERROR_FILE = 'daemon.error.json';
 
 const WAIT_MS = 10_000;
-const NO_START = 'The Local Workers background helper did not start. Run "local-workers doctor" to find out why. The log is daemon.log in the data folder.';
+const NO_START = 'The Local Workers background helper did not start. To find out why, the person can run the "doctor" command in their own terminal. The log is daemon.log in the data folder.';
 /** Safe to send twice. The others may have been carried out before the connection dropped. */
 const REPEATABLE = new Set(['listSources', 'checkJob', 'floorStatus', 'floorEvents']);
 

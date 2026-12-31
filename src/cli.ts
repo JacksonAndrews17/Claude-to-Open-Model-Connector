@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { createInterface } from 'node:readline/promises';
+import { command as how } from './command.ts';
 import { LwError } from './contract/index.ts';
 import { loadConfig } from './core/config.ts';
 import { confirmSource } from './core/confirm.ts';
@@ -11,17 +12,19 @@ import { applyForm, runSetup } from './setup.ts';
 
 const HELP = `Local Workers lets Claude hand work to a model running on this computer.
 
-  local-workers setup             Choose your model and a private folder
-  local-workers status            Show what is running
-  local-workers stop              Stop every job and allow no new ones
-  local-workers resume            Allow jobs again after a stop
-  local-workers confirm <folder>  Give your permission for a folder in your settings
-  local-workers review            Open the page where you approve text and choose what is checked
-  local-workers dashboard         Open the page that shows what the workers are doing
-  local-workers doctor            Check that everything is set up, and say what to fix
-  local-workers help              Show this list
+Type one of these words at the end of: ${how('').trim()}
 
-Claude apps start "local-workers mcp" for you. You do not need to run it yourself.`;
+  setup             Choose your model and a private folder
+  status            Show what is running
+  stop              Stop every job and allow no new ones
+  resume            Allow jobs again after a stop
+  confirm <folder>  Give your permission for a folder in your settings
+  review            Open the page where you approve text and choose what is checked
+  dashboard         Open the page that shows what the workers are doing
+  doctor            Check that everything is set up, and say what to fix
+  help              Show this list
+
+Claude apps start "mcp" for you. You do not need to run it yourself.`;
 
 const home = homeDir();
 const client = () => createClient({ home, version: VERSION });
@@ -44,7 +47,7 @@ async function daemon() {
 
 async function status() {
   const s = await client().floorStatus();
-  say(s.stopped ? 'Stopped. No new jobs will start until you run: local-workers resume' : 'Ready for jobs.');
+  say(s.stopped ? 'Stopped. No new jobs will start until you run: ' + how('resume') : 'Ready for jobs.');
   say(`Model: ${s.model.name} (${s.model.online ? 'answering' : 'not contacted yet, or not answering'})`);
   say(`Pieces of work: ${s.running} running, ${s.queued} waiting.`);
   say(s.sources.length ? `Folders: ${s.sources.map(f => `${f.source} (${f.mode})`).join(', ')}` : 'Folders: none set up yet.');
@@ -58,15 +61,15 @@ async function confirm(id: string | undefined) {
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
     throw new LwError('needs_confirmation', 'Only you can confirm a folder. Open a terminal window and run this command there yourself.');
   }
-  if (!id) throw new LwError('bad_input', 'Say which folder, like this: local-workers confirm <folder id>');
+  if (!id) throw new LwError('bad_input', 'Say which folder, like this: ' + how('confirm <folder id>'));
   const config = loadConfig(home);
   const found = createSources(config, home).get(id);
   const source = config.sources.find(s => s.id === id)!;
   if (found.not_ready_reason === 'path_blocked') {
-    throw new LwError('path_blocked', 'This folder cannot be used: it is missing, or it is a place Local Workers will not read. Run: local-workers doctor');
+    throw new LwError('path_blocked', 'This folder cannot be used: it is missing, or it is a place Local Workers will not read. Run: ' + how('doctor'));
   }
   if (source.mode === 'private') {
-    say(`"${id}" is private, so there is nothing to confirm here. To change what is checked, run: local-workers review`);
+    say(`"${id}" is private, so there is nothing to confirm here. To change what is checked, run: ${how('review')}`);
     return;
   }
   say(`Folder:  ${found.root}`);
@@ -93,7 +96,7 @@ try {
   else if (command === 'status') await status();
   else if (command === 'stop') {
     await client().stopEverything();
-    say('Stopped. Every job is cancelled and no new ones will start until you run: local-workers resume');
+    say('Stopped. Every job is cancelled and no new ones will start until you run: ' + how('resume'));
   } else if (command === 'resume') {
     if (!process.stdin.isTTY || !process.stdout.isTTY) throw new LwError('floor_stopped', 'Only you can allow jobs again. Open a terminal window and run this command there yourself.');
     await client().resume();

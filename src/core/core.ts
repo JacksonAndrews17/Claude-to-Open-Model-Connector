@@ -318,7 +318,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         if (s.mode === 'private' && !['127.0.0.1', 'localhost', '[::1]'].includes(checkModelUrl(cfg.model).hostname)) {
           throw new LwError('private_mode_unavailable', 'Private folders only use a model on this computer, and the settings point to another one. Nothing was read.');
         }
-        if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', `The person needs to confirm this folder first. They can run: local-workers confirm ${s.id}`);
+        if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', 'The person needs to confirm this folder first. They do that on the approval page, which open_page can open for them.');
         const role = loadRoles(home).get(i.role);
         if (!role) throw new LwError('unknown_role', `There is no role called ${i.role}. Roles: ${[...loadRoles(home).keys()].join(', ')}.`);
         const shape = i.output_schema && listShape(i.output_schema);
