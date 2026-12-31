@@ -6,6 +6,8 @@ import { LwError } from '../contract/common.ts';
 import { Config } from '../contract/config.ts';
 import { configPath } from './home.ts';
 
+const FULL = process.platform === 'win32' ? ', such as C:/Users/you/Contracts' : ' starting with /';
+
 const invalid = (message: string) => new LwError('config_invalid', message);
 
 /** The real path of as much of `path` as exists, plus the rest. Throws if it cannot be checked. */
@@ -90,13 +92,13 @@ export function loadConfig(home: string): Config {
   checkModelUrl(config.model);
 
   const output = config.output_folder;
-  if (output !== undefined && !isAbsolute(output)) throw invalid('In the settings, "output_folder" must be a full path starting with /.');
+  if (output !== undefined && !isAbsolute(output)) throw invalid(`In the settings, "output_folder" must be a full path${FULL}.`);
   const seen = new Set<string>();
   for (const [n, s] of config.sources.entries()) {
     const name = `In the settings, the folder "${s.id}" ("sources.${n}.path")`;
     if (seen.has(s.id)) throw invalid(`In the settings, two folders have the id "${s.id}". Give each folder its own id.`);
     seen.add(s.id);
-    if (!isAbsolute(s.path)) throw invalid(`${name} must be a full path starting with /.`);
+    if (!isAbsolute(s.path)) throw invalid(`${name} must be a full path${FULL}.`);
     try {
       const problem = folderProblem(s.path, home, output);
       if (problem) throw invalid(`${name} ${problem}.`);

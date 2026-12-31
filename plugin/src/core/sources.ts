@@ -121,6 +121,8 @@ export function createSources(config: Config, home: string): Sources {
     }
     const parts = rel.split('/');
     if (!rel || rel.includes('\0') || isAbsolute(rel) || parts.some(hidden)) throw blocked();
+    // On Windows, "a.md:b.md" is a hidden second stream inside a.md.
+    if (process.platform === 'win32' && rel.includes(':')) throw blocked();
     if (!readable(rel)) throw unsupported();
     const real = await resolveFile(src.root, rel);
 

@@ -1,7 +1,7 @@
 /**
  * Builds the file people install in the Claude desktop app, one for each kind of computer.
  * It carries its own Node.js, because the app's built-in one cannot start the helper processes.
- * Run: npm run build:mcpb            (both Macs)
+ * Run: npm run build:mcpb            (both Macs and Windows)
  *      npm run build:mcpb -- linux-x64   (only for testing the bundle on Linux)
  * The files go to build/.
  */
@@ -17,10 +17,16 @@ const NODE = 'v24.24.0';
 const TARGETS: Record<string, { file: string; sha256: string; platform: string }> = {
   'mac-apple-silicon': { file: `node-${NODE}-darwin-arm64.tar.gz`, sha256: 'a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14', platform: 'darwin' },
   'mac-intel': { file: `node-${NODE}-darwin-x64.tar.gz`, sha256: '584e8ea7a28ae61bd74d550c23883026b6febf7c0def35588a0ff62128875272', platform: 'darwin' },
+  // Windows on ARM runs this one too, so there is only one file to choose.
+  'windows': { file: `node-${NODE}-win-x64.zip`, sha256: '97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc', platform: 'win32' },
 };
 const MCPB = '@anthropic-ai/mcpb@2.1.2';
 const BUILD = join(ROOT, 'build');
-const run = (cmd: string, args: string[], cwd = ROOT) => execFileSync(cmd, args, { cwd, stdio: ['ignore', 'ignore', 'inherit'] });
+const onWindows = process.platform === 'win32';
+/** On Windows npm and npx are scripts, which only start through a shell. */
+const run = (cmd: string, args: string[], cwd = ROOT) => onWindows && /^np[mx]$/.test(cmd)
+  ? execFileSync([cmd, ...args.map(a => `"${a}"`)].join(' '), { cwd, stdio: ['ignore', 'ignore', 'inherit'], shell: true })
+  : execFileSync(cmd, args, { cwd, stdio: ['ignore', 'ignore', 'inherit'] });
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
 
 /** Everything that is the same on every computer. */
@@ -43,7 +49,7 @@ function common(dir: string): void {
 
 async function runtime(dir: string, target: string): Promise<void> {
   mkdirSync(join(dir, 'runtime'), { recursive: true });
-  const out = join(dir, 'runtime', 'node');
+  const out = join(dir, 'runtime', TARGETS[target]?.platform === 'win32' ? 'node.exe' : 'node');
   if (target === 'linux-x64') {
     cpSync(process.execPath, out, { dereference: true });
     return;
@@ -56,7 +62,13 @@ async function runtime(dir: string, target: string): Promise<void> {
     writeFileSync(tar, Buffer.from(await res.arrayBuffer()));
   }
   if (createHash('sha256').update(readFileSync(tar)).digest('hex') !== t.sha256) { rmSync(tar); throw new Error(`${t.file} is not the file nodejs.org published.`) }
-  const top = t.file.replace('.tar.gz', '');
+  const top = t.file.replace(/\.(tar\.gz|zip)$/, '');
+  if (t.platform === 'win32') {
+    const files = [`${top}/LICENSE`, `${top}/node.exe`];
+    if (onWindows) run(join(process.env.SystemRoot!, 'System32', 'tar.exe'), ['-xf', tar, '-C', join(dir, 'runtime'), '--strip-components=1', ...files]);
+    else run('unzip', ['-q', '-o', '-j', tar, ...files, '-d', join(dir, 'runtime')]);
+    return;
+  }
   run('tar', ['-xzf', tar, '-C', join(dir, 'runtime'), '--strip-components=1', `${top}/LICENSE`]);
   run('tar', ['-xzf', tar, '-C', join(dir, 'runtime'), '--strip-components=2', `${top}/bin/node`]);
   chmodSync(out, 0o755);
@@ -74,6 +86,10 @@ for (const t of targets) {
   await runtime(dir, t);
   const manifest = JSON.parse(readFileSync(join(ROOT, 'packaging', 'manifest.json'), 'utf8'));
   manifest.version = pkg.version;
+  if (TARGETS[t]?.platform === 'win32') {
+    manifest.server.entry_point += '.exe';
+    manifest.server.mcp_config.command += '.exe';
+  }
   manifest.tools = Object.entries(TOOLS).map(([name, tool]) => ({ name, description: tool.description }));
   manifest.compatibility = { platforms: [TARGETS[t]?.platform ?? 'linux'] };
   writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');

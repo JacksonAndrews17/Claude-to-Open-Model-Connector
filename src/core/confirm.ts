@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 import { ApprovalLevel, Mode, SourceId } from '../contract/common.ts';
 import type { SourceConfig } from '../contract/config.ts';
-import { confirmedPath, ensureHome, homeDir } from './home.ts';
+import { confirmedPath, ensureHome, homeDir, replaceFile } from './home.ts';
 
 const Confirmation = z.strictObject({
   source_id: SourceId, real_path: z.string().min(1), mode: Mode, approval_level: ApprovalLevel, confirmed_at: z.iso.datetime(),
@@ -33,7 +33,7 @@ export function confirmSource(home: string, src: SourceConfig, realPath: string,
   const tmp = `${confirmedPath(home)}.${randomUUID()}.tmp`;
   try {
     writeFileSync(tmp, JSON.stringify(all, null, 2), { mode: 0o600, flag: 'wx' });
-    renameSync(tmp, confirmedPath(home));
+    replaceFile(tmp, confirmedPath(home));
   } finally {
     rmSync(tmp, { force: true });
   }

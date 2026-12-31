@@ -56,6 +56,8 @@ function read(config: Config, file: string): { bytes: Buffer; root: string; path
   const outside = () => blocked('Only a file inside the output folder can be stamped.');
   if (file.includes('\0') || file.split(/[/\\]/).includes('..')) throw outside();
   const inside = (p: string) => { const r = relative(root, p); return r !== '' && r !== '..' && !r.startsWith(`..${sep}`) && !isAbsolute(r); };
+  // On Windows, "a.md:b.md" is a hidden second stream inside a.md.
+  if (process.platform === 'win32' && file.replace(/^[a-z]:(?=[\\/])/i, '').includes(':')) throw outside();
   const ordinary = 'Only an ordinary file can be stamped, not a shortcut, a linked file or a folder.';
 
   let fd: number | undefined;
@@ -137,7 +139,7 @@ function document(bytes: Buffer, kind: 'docx' | 'pdf', setting: 'visible' | 'pro
       '--permission', ...readable.map(p => `--allow-fs-read=${p}`),
       '--max-old-space-size=1024', '--disallow-code-generation-from-strings', '--no-warnings',
       script, kind, setting, line, pdfLib,
-    ], { env: {}, stdio: ['pipe', 'pipe', 'ignore'] });
+    ], { env: {}, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
     const chunks: Buffer[] = [];
     let size = 0;
     let failed = false;

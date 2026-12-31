@@ -14,7 +14,7 @@ import type { Page, PageOptions } from '../private/page.ts';
 import { ensureHome } from '../core/home.ts';
 import { START_ERROR_FILE } from './client.ts';
 import { acquireLock } from './lock.ts';
-import { assertOwnFolder, socketPathFor, VERSION } from './paths.ts';
+import { assertOwnFolder, forgetSocketPath, newSocketPath, VERSION } from './paths.ts';
 
 const MAX_BODY = 1_000_000;
 const INTERNAL = 'Something went wrong inside Halfdoor. The details are in daemon.log in its data folder.';
@@ -198,7 +198,7 @@ export async function runDaemon(o: {
   try {
     core = await makeCore({ home, version });
     if ('desk' in core) page = await serveWeb(core, home, o.openBrowser);
-    const daemon = await startDaemon({ core, ...(page && { page }), socketPath: socketPathFor(home), version, ...(idleMs !== undefined && { idleMs }) });
+    const daemon = await startDaemon({ core, ...(page && { page }), socketPath: newSocketPath(home), version, ...(idleMs !== undefined && { idleMs }) });
     rmSync(report, { force: true });
     const end = () => void daemon.close();
     process.once('SIGTERM', end).once('SIGINT', end);
@@ -212,6 +212,6 @@ export async function runDaemon(o: {
     writeFileSync(report, JSON.stringify({ at: Date.now(), code: known ? e.code : 'internal', message: known ? e.message : INTERNAL }), { mode: 0o600 });
     throw e;
   } finally {
-    try { await page?.close(); await core?.close() } finally { release() }
+    try { await page?.close(); await core?.close() } finally { forgetSocketPath(home); release() }
   }
 }

@@ -3,12 +3,12 @@
  * looser level; it takes effect once the person confirms it on the local page.
  */
 import { randomUUID } from 'node:crypto';
-import { readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { APPROVAL_LEVELS, LwError } from '../contract/index.ts';
 import type { ApprovalLevel, Mode, NewEvent, SourceConfig } from '../contract/index.ts';
 import { loadConfig } from '../core/config.ts';
 import { confirmSource, readConfirmed } from '../core/confirm.ts';
-import { configPath } from '../core/home.ts';
+import { configPath, replaceFile } from '../core/home.ts';
 
 const rank = (l: ApprovalLevel) => APPROVAL_LEVELS.indexOf(l);
 const stricter = (a: ApprovalLevel, b: ApprovalLevel) => rank(a) <= rank(b) ? a : b;
@@ -67,7 +67,7 @@ export function createLevels(o: { home: string; emit: (e: NewEvent) => void; now
     const path = configPath(home), raw = JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, '')) as { sources: SourceConfig[] };
     Object.assign(raw.sources.find(s => s.id === id)!, change);
     const tmp = `${path}.${randomUUID()}.tmp`;
-    try { writeFileSync(tmp, JSON.stringify(raw, null, 2) + '\n', { mode: 0o600, flag: 'wx' }); renameSync(tmp, path) }
+    try { writeFileSync(tmp, JSON.stringify(raw, null, 2) + '\n', { mode: 0o600, flag: 'wx' }); replaceFile(tmp, path) }
     finally { rmSync(tmp, { force: true }) }
   }
 
