@@ -140,6 +140,7 @@ summary{cursor:pointer;padding:.3rem 0}
     people: 'Names of people', organisations: 'Names of companies and organisations', contact: 'Addresses, emails, phone numbers and links',
     numbers: 'Account, ID and reference numbers, and dates of birth', health: 'Health details', dates: 'Dates', amounts: 'Amounts of money'
   };
+  const GROUP_NOTE = { people: ' (showing these can also show some company names)' };
   const GROUP_SHORT = { people: 'people', organisations: 'organisations', contact: 'contact details', numbers: 'numbers', health: 'health', dates: 'dates', amounts: 'amounts' };
   const NAMES_WARNING = 'Names often say who a file is about, so Claude may learn who an answer is about even when names inside the text are hidden. Inside a shown name, only your own words and details with a fixed pattern, such as an email address, are hidden. The local model does not check names.';
 
@@ -933,7 +934,7 @@ summary{cursor:pointer;padding:.3rem 0}
         el('ul', { class: 'levels' }, groups.map((g) => {
           const hidden = pv.hide.includes(g);
           return setting({
-            id: 'h-' + g, key: ['hide', g], label: GROUP_NAME[g], hidden, show: 'Stop hiding',
+            id: 'h-' + g, key: ['hide', g], label: GROUP_NAME[g] + (GROUP_NOTE[g] || ''), hidden, show: 'Stop hiding',
             state: hidden ? 'Hidden where it is found.' : 'Claude can see these in answers.',
             hide: () => savePrivacy(f, { hide: groups.filter((x) => x === g || pv.hide.includes(x)) }, false, 'Now hidden.')
           });

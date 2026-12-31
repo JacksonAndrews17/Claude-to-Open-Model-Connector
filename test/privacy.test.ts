@@ -86,6 +86,21 @@ test('open and private again goes back to the standard choices and keeps the wor
   assert.deepEqual(o.levels.privacy('docs'), { ...STANDARD, hide: [...STANDARD.hide, 'dates'], words: ['Bluefinch'] });
 });
 
+test('a company the model took for a person shows only when both kinds are shown', async t => {
+  const o = await make(t, { level: 'ask_if_flagged' }), firm = 'Fox trading ltd';
+  const look = async (hide: Privacy['hide']) => {
+    o.levels.changePrivacy('docs', { hide }, yes);
+    await o.submit({ answer: { items: [{ a: firm, b: 'Trading' , c: PERSON }] }, source_text: `${firm} pays ${PERSON}.`, model: redactorModel([firm, PERSON]) });
+    return items(o).at(-1)!;
+  };
+  let i = await look(without('people'));
+  assert.ok(!/fox|trading/i.test(i.text) && i.text.includes(PERSON) && i.flags.includes('left_visible'), i.text);
+  i = await look(without('organisations'));
+  assert.ok(!/fox|trading|Mira/i.test(i.text), i.text);
+  i = await look(without('people', 'organisations'));
+  assert.ok(i.text.includes(firm) && i.flags.includes('left_visible'), i.text);
+});
+
 test('each kind is hidden or left visible as chosen, and always-hidden kinds stay hidden', async t => {
   const o = await make(t);
   const look = async (hide: Privacy['hide'], words: string[] = []) => { o.levels.changePrivacy('docs', { hide, words }, yes); await o.submit(facts()); return items(o).at(-1)! };
