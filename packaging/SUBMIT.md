@@ -32,8 +32,8 @@ The check may say some scripts need a reviewer. That is expected: the plugin run
 
 | Question | Answer |
 |---|---|
-| Does it read or store personal data? | Yes. It reads files in folders the user chooses, which may hold personal data. Everything it stores is on the user's computer |
-| Does it send data to services beyond its connectors? | No. It sends file text to the model app at the address in the user's settings, by default on the same computer. Released results go to Claude |
+| Does it read or store personal data? | Yes. It reads files in folders the user chooses, which may hold personal data. Settings can include words the user asked to hide. Everything it stores is on the user's computer |
+| Does it send data to services beyond its connectors? | No. It sends file text to the model app at the address in the user's settings, by default on the same computer. Released results go to Claude, and so do a private folder's real names if the user chooses to show them |
 | How long is data kept? | Until the user deletes the `.halfdoor` folder. The developer receives and keeps nothing |
 | Is it for people under 18? | No |
 
@@ -51,8 +51,9 @@ Paste this into the testing notes.
 > 4. Ask: "What folders can Halfdoor use?" Claude should see `private-1`, with no folder path or file names.
 > 5. Ask: "Use Halfdoor to find every clause that allows less than 30 days' notice." The approval page opens in your browser. Claude can't see any answer yet.
 > 6. Approve one answer, edit one and reject one. Ask Claude to continue. It receives the first two only.
-> 7. Ask: "Show me the workers." The dashboard opens.
-> 8. Ask: "Give me the receipt for that job."
+> 7. On the approval page, open the Folders tab and find "What Claude can see". Add a word to hide, or choose to show file names. Showing more asks you to confirm. Claude has no tool to change these.
+> 8. Ask: "Show me the workers." The dashboard opens.
+> 9. Ask: "Give me the receipt for that job."
 >
 > `npm install` and `npm test` in the repository run every automated test without a model.
 
