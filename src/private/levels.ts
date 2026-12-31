@@ -51,6 +51,7 @@ export function createLevels(o: { home: string; emit: (e: NewEvent) => void; now
     // A stricter setting in the file is taken at once and for good, so a later edit cannot quietly undo it.
     if (root && src.mode === 'private' && (c ? c.mode === 'open' || rank(base) < rank(c.approval_level) || !samePrivacy(privacy, agreedTo) : !samePrivacy(privacy, STANDARD))) {
       confirmSource(home, { ...src, approval_level: base, privacy }, root, now());
+      if (c?.mode === 'open') emit({ type: 'gate.mode_changed', actor: { kind: 'server' }, source_id: src.id, mode: 'private' });
     }
     return { root, base, openAgreed: c?.mode === 'open', privacy, fileLooser: looser(privacy, wanted) };
   }
@@ -154,11 +155,14 @@ export function createLevels(o: { home: string; emit: (e: NewEvent) => void; now
         const kept = strictest(STANDARD, privacy);
         save(id, { mode: 'open', approval_level: 'ask_every', privacy: kept });
         confirmSource(home, { ...src, mode: 'open', approval_level: 'ask_every', privacy: kept }, root, now());
+        emit({ type: 'gate.mode_changed', actor: { kind: 'person' }, source_id: id, mode: 'open' });
       } else {
         if (src.mode === 'private') return;
         const kept = strictest(STANDARD, privacy);
         confirmSource(home, { ...src, mode: 'private', approval_level: 'ask_every', privacy: kept }, root, now());
         save(id, { mode: 'private', approval_level: 'ask_every', privacy: kept });
+        // Turning down an open folder that nobody had agreed to changes nothing: it was private all along.
+        if (openAgreed) emit({ type: 'gate.mode_changed', actor: { kind: 'person' }, source_id: id, mode: 'private' });
       }
       o.onChange?.(id);
     },

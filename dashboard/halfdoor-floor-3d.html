@@ -4621,6 +4621,9 @@ function reduce(state, event) {
     const s = source(state, event.source_id);
     s.level = event.to;
     s.bypassEndsAt = event.to === 'bypass' && event.ends_at ? Date.parse(event.ends_at) : null;
+  } else if (type === 'gate.mode_changed') {
+    // Either way the approval level starts again at the strictest. The next snapshot brings the privacy choices.
+    Object.assign(source(state, event.source_id), { mode: event.mode, level: 'ask_every', bypassEndsAt: null, privacy: null });
   } else if (type.startsWith('gate.')) {
     const outcome = type === 'gate.auto_released' ? 'auto' : type.slice(5);
     if (!(outcome in door)) return finish(state, event);
@@ -4767,6 +4770,9 @@ function describe(event, state) {
       const left = event.ends_at ? ` for ${duration(Date.parse(event.ends_at) - Date.parse(event.ts))}` : '';
       return `Checks are OFF for ${name}${left}. Results go to Claude without your approval.`;
     }
+    case 'gate.mode_changed': return event.mode === 'open'
+      ? `You made folder "${event.source_id}" open. Claude gets its results and real file names without your approval.`
+      : `${event.actor.kind === 'person' ? 'You' : 'An edit to the settings file'} made folder "${event.source_id}" private. New results wait for your approval.`;
     case 'gate.privacy_changed': return `You changed ${{ folder_name: 'whether Claude sees the real folder name', file_names: 'whether Claude sees the real file names' }[event.setting] ?? 'what is hidden in answers'} for folder "${event.source_id}".`;
     case 'claude.called': return event.tool === 'start_job' || event.tool === 'check_job' ? null : ASKED[event.tool] ?? 'Claude made a request.';
     case 'claude.received': return `Claude received ${chars(event.chars)} from job "${label}".`;

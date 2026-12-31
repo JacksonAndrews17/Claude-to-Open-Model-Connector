@@ -94,6 +94,7 @@ test('every event type has a sentence or is deliberately silent', () => {
     at(1, 'gate.expired', { ...job, actor: server, item: { id: 'item_1', unit_id: 'u3' } }),
     at(1, 'floor.stopped', { actor: person }), at(1, 'floor.resumed', { actor: person }),
     ...['folder_name', 'file_names', 'hide'].map(setting => at(1, 'gate.privacy_changed', { actor: person, source_id: 'contracts', setting })),
+    ...['open', 'private'].map(mode => at(1, 'gate.mode_changed', { actor: person, source_id: 'contracts', mode })),
     at(1, 'file.stamped', { actor: server, receipt_id: 'rcpt_1', setting: 'visible', format: 'pdf' }),
   ].map(e => Event.parse(e));
   const silent = (e: any) => e.type === 'unit.queued' || e.type === 'job.started'
@@ -239,4 +240,15 @@ test('says which folders Claude can have file names from, and never that it has 
   assert.deepEqual(namesGiven(state).map((s: any) => [s.id, s.names]), [['guides', 'given'], ['contracts', 'hidden'], ['old', 'unknown']]);
   applyStatus(state, status('shown'));
   assert.equal(namesGiven(state)[1]!.names, 'given');
+});
+
+test('a folder made open or private changes on the floor at once', () => {
+  const state = createFloor(), last = () => state.log.at(-1)!.text;
+  reduce(state, Event.parse(at(1, 'gate.mode_changed', { actor: person, source_id: 'contracts', mode: 'open' })));
+  assert.equal(state.sources.get('contracts')!.mode, 'open');
+  assert.match(last(), /made folder "contracts" open.*without your approval/);
+  reduce(state, Event.parse(at(2, 'gate.mode_changed', { actor: person, source_id: 'contracts', mode: 'private' })));
+  assert.deepEqual([state.sources.get('contracts')!.mode, state.sources.get('contracts')!.level], ['private', 'ask_every']);
+  assert.match(last(), /^You made .* private.*wait for your approval/);
+  assert.match(describe(Event.parse(at(3, 'gate.mode_changed', { actor: server, source_id: 'contracts', mode: 'private' })), state)!, /^An edit to the settings file made/);
 });

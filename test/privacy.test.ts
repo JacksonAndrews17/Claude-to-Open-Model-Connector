@@ -207,3 +207,19 @@ test('the page changes choices, and a looser one without confirmation is refused
   const f = (await p.get('/api/state')).json.folders[0];
   assert.deepEqual([f.privacy.words, f.privacy.file_names], [['Bluefinch'], 'shown']);
 });
+
+test('making a folder open or private is logged once, with only its id and new mode', async t => {
+  const o = await make(t), logged = () => o.events.filter(e => e.type === 'gate.mode_changed');
+  assert.throws(() => o.levels.setMode('docs', 'open'), code('needs_confirmation'));
+  o.levels.setMode('docs', 'private');
+  // The settings file asks for open, nobody agrees, and the person turns it down.
+  o.writeConfig({ mode: 'open' }); o.levels.setMode('docs', 'private');
+  assert.deepEqual(logged(), [], 'nothing changed yet');
+
+  for (const mode of ['open', 'open', 'private', 'private'] as const) o.levels.setMode('docs', mode, yes);
+  o.levels.setMode('docs', 'open', yes);
+  o.writeConfig({ mode: 'private' }); o.levels.folders(); o.levels.folders();
+  o.writeConfig({ mode: 'open' }); assert.equal(o.levels.folders()[0]!.mode, 'private', 'the file cannot open it again');
+  const fields = (kind: string, mode: string) => ({ type: 'gate.mode_changed', actor: { kind }, source_id: 'docs', mode });
+  assert.deepEqual(logged().map(({ v, seq, ts, ...e }: any) => e), [fields('person', 'open'), fields('person', 'private'), fields('person', 'open'), fields('server', 'private')]);
+});

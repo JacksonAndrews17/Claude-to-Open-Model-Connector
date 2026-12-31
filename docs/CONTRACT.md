@@ -101,6 +101,7 @@ Each private source has `privacy`: `folder_name` and `file_names` (`hidden` or `
 - **`bypass`** hides nothing in the text, own words included. Names still follow the setting.
 - **Open, then private again** resets names to hidden and adds back the standard five kinds. Words are kept.
 - **Event:** `gate.privacy_changed` holds `source_id` and `setting` (`folder_name`, `file_names` or `hide`). A change to the own words counts as `hide`.
+- **Event:** `gate.mode_changed` holds `source_id` and `mode`, the new one (`open` or `private`). The actor is `person` for a switch on the approval page, and `server` when an edit to the settings file made an open folder private. An edit can never make a folder open by itself.
 
 An `open` folder needs the person's confirmation before it can be used, because another program could edit the settings file. Until then it reports `needs_confirmation`.
 
