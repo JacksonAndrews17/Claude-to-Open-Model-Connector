@@ -27,7 +27,7 @@ export interface PageOptions {
   /** Other pages on the same local server, such as the dashboard. Returns true if it answered. It gets no access to this page's token. */
   also?: (req: IncomingMessage, res: ServerResponse) => boolean;
 }
-export interface Page { port: number; /** Opens the page in the browser. The address is never returned. */ open(): void; /** Opens it unless one is already up. */ nudge(): void; close(): Promise<void> }
+export interface Page { port: number; /** Opens the page in the browser. The address is never returned. */ open(): void; /** Opens the dashboard, which needs no code because it only shows counts. */ openFloor(): void; /** Opens it unless one is already up. */ nudge(): void; close(): Promise<void> }
 
 /** Fixed program paths and no shell, so nothing in the settings or environment picks what runs. */
 export function openInBrowser(url: string): void {
@@ -181,6 +181,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
 
   return {
     port, open,
+    openFloor() { openBrowser(`http://127.0.0.1:${port}/floor`) },
     nudge() { if (now() - seen > SEEN_MS && now() - opened > CODE_MS) open() },
     close: () => new Promise(ok => { token = code = undefined; server.close(() => ok()); server.closeAllConnections() }),
   };

@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { LwError, TOOLS } from '../contract/index.ts';
 import type { ToolName } from '../contract/index.ts';
 import type { Caller, Core, LocalCore } from '../core/api.ts';
+import { floorRoutes } from '../dashboard/serve.ts';
 import { startPage } from '../private/page.ts';
 import type { Page, PageOptions } from '../private/page.ts';
 import { ensureHome } from '../core/home.ts';
@@ -84,9 +85,9 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
     res.on('close', () => { if (!res.writableFinished) abort.abort() });
     try {
       const asked = Rpc.safeParse(await body(req));
-      if (asked.success && asked.data.method === 'openApproval') {
-        if (!page) throw new LwError('internal', 'The approval page is not running.');
-        page.open(); // On the person's screen. The address is not in the answer.
+      if (asked.success && (asked.data.method === 'openApproval' || asked.data.method === 'openFloor')) {
+        if (!page) throw new LwError('internal', 'The local pages are not running.');
+        if (asked.data.method === 'openFloor') page.openFloor(); else page.open(); // On the person's screen. The address is not in the answer.
         return send(res, 200, { ok: true, result: null });
       }
       if (!asked.success || !Object.hasOwn(METHODS, asked.data.method)) throw new LwError('bad_input', 'Unknown request.');
@@ -153,7 +154,7 @@ async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions[
   const page = await startPage({
     home, desk: core.desk, levels: core.levels, settings: core.settings, stop: core.stopEverything, resume: core.resume,
     ...(openBrowser && { openBrowser }),
-    // Mount the dashboard here: also: floorRoutes({ core, openApproval: () => page.open() }),
+    also: floorRoutes({ core, openApproval: () => page.open() }),
   });
   core.onWaiting = () => page.nudge();
   return page;

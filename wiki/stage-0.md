@@ -31,3 +31,30 @@ Claude Code's shell sandbox adds denied folders to a list the operating system e
 - Claude Code starts its own copy of a local server and stops it on exit, which confirms the need for one shared background process.
 - Claude Code negotiates the 2026-07-28 protocol. Older apps still open with `initialize`, and we answer both.
 - Inside Claude Code's shell sandbox, a program cannot open a browser or listen on a local port. Our server is not affected, because Claude Code starts it outside the sandbox.
+
+## Speed
+
+Measured on a laptop with Ollama 0.40, invented contracts of about 2,900 characters each, and a context of 8,192 tokens. Another download was running at the time, so treat the times as rough.
+
+| Model | At once | Files | Files per minute |
+|---|---|---|---|
+| qwen3.5:4b | 1 | 12 | 30 |
+| qwen3.5:4b | 2 | 12 | 40 |
+| qwen3.5:4b | 4 | 12 | 59 |
+| qwen3.5:4b | 4 | 40 | 78 |
+
+The same 40 files took 69 seconds when run through the built program and an MCP client, which is about 35 files per minute.
+
+**Accuracy.** The task was to find every clause that allows ending the contract with less than 30 days notice.
+
+| Model | Files fully right | Clauses found | Missed | Wrongly added |
+|---|---|---|---|---|
+| qwen3.5:4b | 31 of 40 | 35 of 39 | 4 | 5 |
+
+- All four misses were in contracts with two such clauses. The model found the first and left out the second.
+- All five wrong additions were clauses with 30 days or more.
+- So a small model is good for a first pass that Claude or a person then checks. It is not good enough to rely on alone.
+
+The larger model, qwen3.5:9b, has not been measured yet.
+
+Measure your own with `node scripts/bench.ts --model <name> --parallel 4`.

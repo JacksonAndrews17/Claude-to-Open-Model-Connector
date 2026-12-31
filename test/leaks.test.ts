@@ -184,6 +184,9 @@ test('the real background process: page opens by itself, approval there is what 
   await see(c.floorEvents({ after: 0, limit: 500 })); await see(c.floorStatus());
   await c.openApproval();
   assert.equal(urls.length, 2);
+  await c.openFloor();
+  assert.equal(urls.pop(), `http://127.0.0.1:${port}/floor`, 'the dashboard needs no code');
+  assert.equal((await call(port, 'GET', '/floor/status')).status, 200);
   const all = JSON.stringify(seen);
   none(all);
   for (const u of urls) assert.ok(!all.includes(u.split('#')[1]!) && !onDisk(x.home, u.split('#')[1]!));

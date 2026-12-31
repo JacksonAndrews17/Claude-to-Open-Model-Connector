@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local Workers floor</title>
+<meta name="claude:search" content="A live dashboard drawn as a workshop floor. Wooden peg workers at benches show what a local AI model is doing, a door shows what waits for a person's approval, and Claude's desk shows what Claude received. It plays a demo run with a timeline, opens saved logs, and explains how to set up the open source Local Workers tool.">
+<style>/*FONTS*/
+/*STYLE*/</style>
+</head>
+<body>
+<header class="band">
+  <div class="top"><h1>Local Workers floor</h1><div class="row" id="sources">
+    <button id="b-live" hidden>Live</button><button id="b-demo">Demo</button><button id="b-file">Open a saved log</button><input type="file" id="file" accept=".jsonl,.txt" hidden aria-label="Saved log file">
+  </div></div>
+  <p id="what"></p>
+  <dl class="facts"><div><dt>Local model</dt><dd class="num" id="f-model"></dd></div><div><dt>Running</dt><dd class="num" id="f-run"></dd></div><div><dt>Queued</dt><dd class="num" id="f-queue"></dd></div><div><dt>Characters sent to Claude</dt><dd class="num" id="f-chars"></dd></div></dl>
+</header>
+<div id="alerts" role="status"></div>
+
+<main>
+<div class="plan" id="plan">
+  <section class="band office" aria-label="Claude's desk">
+    <div data-spot="desk" id="claude"></div>
+    <div><h2>Claude's desk</h2><dl>
+      <div><dt>Asked</dt><dd id="d-asked"></dd></div><div><dt>Received</dt><dd id="d-got"></dd></div><div><dt>Claude says</dt><dd id="d-says"></dd></div></dl></div>
+  </section>
+  <div class="band wall">
+    <section class="gap" id="door" aria-label="Approval door">
+      <div data-spot="door" id="door-art"></div><h3>Approval door, for private folders</h3><p class="num" id="door-n"></p>
+      <div class="more"><ul class="tally" id="tally"></ul><div class="row"><button id="b-approve">Open approval page</button></div><p id="door-note" role="status" hidden></p></div>
+    </section>
+    <section class="gap" aria-label="Open hatch">
+      <div data-spot="hatch" id="hatch-art"></div><h3>Open hatch, for open folders</h3><p class="num" id="hatch-n"></p>
+      <p class="more">Results from open folders go straight to Claude, with no approval.</p>
+    </section>
+  </div>
+  <div class="band floor">
+    <section aria-label="Local floor"><h2>Local floor</h2><p id="share"></p><div class="benches" id="benches"></div></section>
+    <section class="shelf" aria-label="Queue shelf"><h2 data-spot="shelf">Queue shelf</h2><p id="shelf-n"></p><div id="jobs"></div></section>
+  </div>
+  <div id="fly" aria-hidden="true"></div>
+</div>
+
+<div class="band player" id="player" hidden>
+  <button id="b-play">Pause</button><input type="range" id="seek" min="0" step="100" aria-label="Position in the run"><span id="clock"></span><button id="b-speed" aria-label="Playback speed">1×</button>
+</div>
+
+<section class="band folders"><h2>Folders</h2><ul id="folders"></ul></section>
+
+<section class="band"><details id="log" open><summary>What happened</summary>
+  <div class="row" id="filters"><button data-k="all" aria-pressed="true">Everything</button><button data-k="claude" aria-pressed="false">Claude and approvals</button><button data-k="problem" aria-pressed="false">Problems</button></div>
+  <ol id="list" tabindex="0" aria-label="History, newest first"></ol></details></section>
+</main>
+<!--ABOUT-->
+<script type="application/x-ndjson" id="demo">/*DEMO*/</script>
+<script>{
+/*SCRIPT*/
+}</script>
+</body>
+</html>

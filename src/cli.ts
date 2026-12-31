@@ -15,6 +15,7 @@ const HELP = `Local Workers lets Claude hand work to a model running on this com
   local-workers resume            Allow jobs again after a stop
   local-workers confirm <folder>  Give your permission for a folder in your settings
   local-workers review            Open the page where you approve text and choose what is checked
+  local-workers dashboard         Open the page that shows what the workers are doing
   local-workers doctor            Check that everything is set up, and say what to fix
   local-workers help              Show this list
 
@@ -95,6 +96,9 @@ try {
   } else if (command === 'review') {
     await client().openApproval();
     say('The approval page should now be open in your browser.');
+  } else if (command === 'dashboard') {
+    await client().openFloor();
+    say('The dashboard should now be open in your browser.');
   } else if (command === 'confirm') await confirm(argument);
   else if (command === 'doctor') {
     const { runDoctor } = await import('./doctor.ts');

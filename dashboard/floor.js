@@ -1,0 +1,337 @@
+// Dashboard state: events and floor_status snapshots in, plain data out. No DOM, no imports.
+
+const ROLES = { reader: 'Reader', sorter: 'Sorter', summarizer: 'Summarizer' };
+const LEVELS = {
+  ask_every: 'Asks every time', ask_per_job: 'Asks once per job', ask_if_flagged: 'Asks if flagged',
+  auto: 'Releases automatically', bypass: 'No checks',
+};
+const ERRORS = {
+  model_offline: 'the local model was not running', model_timeout: 'the local model took too long',
+  model_error: 'the local model reported a problem', cloud_model_refused: 'the model is not on this computer, so it was not used',
+  bad_format: 'the answer was not in the right format', unreadable_file: 'the file could not be read',
+  unsupported_type: 'this type of file is not supported', too_large: 'the file is too large',
+  path_blocked: 'the file is outside the allowed folder', unknown_source: 'that folder is not set up',
+  unknown_job: 'that job does not exist', unknown_role: 'that worker role does not exist',
+  bad_schema: 'the requested answer layout was not valid', bad_input: 'the request was not valid',
+  nothing_to_do: 'there were no files to work on', needs_confirmation: 'the folder still needs your confirmation',
+  private_mode_unavailable: 'private folders are not available yet', floor_stopped: 'all work is stopped',
+  withheld: 'the reason is kept on this computer', cancelled: 'it was cancelled', server_restarted: 'the local server restarted',
+  config_invalid: 'the settings file has a mistake', internal: 'something went wrong inside the server',
+};
+const ASKED = {
+  list_sources: 'Claude asked for the list of folders.', start_job: 'Claude asked to start a job.',
+  check_job: 'Claude checked on a job.', cancel_job: 'Claude asked to cancel a job.',
+  get_receipt: 'Claude asked for a receipt.',
+};
+const ENDS = { 'job.done': 'done', 'job.failed': 'failed', 'job.cancelled': 'cancelled' };
+
+/** @param {string} role */
+export function roleName(role) { return ROLES[role] ?? (role ? role[0].toUpperCase() + role.slice(1).replaceAll('-', ' ') : 'Worker'); }
+/** @param {string} level */
+export function levelName(level) { return LEVELS[level] ?? 'Unknown level'; }
+/** @param {string} code */
+export function plainError(code) { return ERRORS[code] ?? 'something went wrong'; }
+/** @param {number} ms */
+export function duration(ms) {
+  if (!(ms >= 1000)) return 'under a second';
+  const s = Math.round(ms / 1000), m = Math.floor(s / 60);
+  if (!m) return s === 1 ? '1 second' : `${s} seconds`;
+  return s % 60 ? `${m} min ${s % 60} s` : `${m} min`;
+}
+
+/** @returns an empty floor. */
+export function createFloor() {
+  return {
+    seq: 0, lastEventAt: null, stopped: false, model: { name: null, online: null, maxParallel: 0 },
+    running: 0, queued: 0, charsToClaude: 0, workers: [], jobs: new Map(), sources: new Map(),
+    desk: { app: null, asked: null, received: null, says: null },
+    door: { items: new Map(), waiting: 0, approved: 0, edited: 0, rejected: 0, expired: 0, auto: 0 },
+    log: [],
+    units: new Map(), // "job/unit" -> {index, of, workerId, startedAt}, to name and time files
+  };
+}
+
+/** Time a unit took: as logged, or from start to finish in the log where private events leave it out. */
+function took(event, state) {
+  if (event.metrics.ms !== undefined) return event.metrics.ms;
+  const from = state.units.get(`${event.job_id}/${event.unit.id}`)?.startedAt;
+  const ms = Date.parse(event.ts) - from;
+  return ms >= 0 ? ms : null;
+}
+
+const num = id => Number(/\d+$/.exec(id)?.[0] ?? 0);
+const down = n => Math.max(0, n - 1);
+const files = n => `${n} ${n === 1 ? 'file' : 'files'}`;
+const chars = n => `${n.toLocaleString('en-US')} ${n === 1 ? 'character' : 'characters'}`;
+
+function worker(state, id) {
+  let w = state.workers.find(x => x.id === id);
+  if (!w) {
+    w = { id, num: num(id), role: null, state: 'idle', jobId: null, unit: null, since: state.lastEventAt, last: null };
+    state.workers.push(w);
+    state.workers.sort((a, b) => a.num - b.num);
+  }
+  return w;
+}
+
+function job(state, id, mode = null) {
+  let j = state.jobs.get(id);
+  if (!j) {
+    j = { id, label: id, source: null, mode, role: null, level: null, status: 'running', units: 0, skipped: 0,
+      queued: 0, running: 0, done: 0, failed: 0, cancelled: 0, waiting: 0, withheld: 0, retried: 0 };
+    state.jobs.set(id, j);
+  }
+  return j;
+}
+
+function source(state, id) {
+  let s = state.sources.get(id);
+  if (!s) state.sources.set(id, s = { id, mode: 'private', level: null, bypassEndsAt: null });
+  return s;
+}
+
+function setState(w, next, at) {
+  if (w.state !== next) { w.state = next; w.since = at; }
+}
+
+function free(state, w, at) {
+  w.jobId = w.unit = null;
+  setState(w, state.model.online === false ? 'offline' : 'idle', at);
+}
+
+/** Frees every worker holding this unit, except `keep`. Returns true if anyone held it. */
+function release(state, jobId, unitId, at, keep) {
+  let held = false;
+  for (const w of state.workers) {
+    if (w.jobId !== jobId || w.unit?.id !== unitId) continue;
+    held = true;
+    if (w !== keep) free(state, w, at);
+  }
+  return held;
+}
+
+/** Frees a job's workers, forgets its queue and, if `drop`, its waiting items. */
+function halt(state, j, at, drop) {
+  for (const w of state.workers) if (w.jobId === j.id) free(state, w, at);
+  j.queued = j.running = 0;
+  if (!drop) return;
+  for (const [id, item] of state.door.items) if (item.jobId === j.id) { state.door.items.delete(id); state.door.waiting = down(state.door.waiting); }
+  j.waiting = 0;
+}
+
+/** Recomputes what follows from workers and door items. */
+function settle(state) {
+  if (!state.door.waiting) state.door.items.clear();
+  const from = new Set([...state.door.items.values()].map(i => i.workerId));
+  for (const w of state.workers) if (w.state === 'idle' || w.state === 'waiting') setState(w, from.has(w.id) ? 'waiting' : 'idle', state.lastEventAt);
+  const busy = state.workers.filter(w => w.unit);
+  state.running = busy.length;
+  state.queued = 0;
+  for (const j of state.jobs.values()) {
+    j.running = busy.filter(w => w.jobId === j.id).length;
+    state.queued += j.queued;
+    if (['done', 'failed', 'cancelled'].includes(j.status)) continue;
+    if (j.waiting && !j.running && !j.queued) j.status = 'waiting_approval';
+    else if (j.status === 'waiting_approval') j.status = 'running';
+  }
+}
+
+/**
+ * Applies one event. Old or repeated `seq` is ignored.
+ * @returns moves for the page to animate: {kind, worker?, job?, from, to, label?}
+ */
+export function reduce(state, event) {
+  if (event.seq <= state.seq) return [];
+  state.seq = event.seq;
+  const at = state.lastEventAt = Date.parse(event.ts);
+  const { type, job_id: jobId, actor, unit, item } = event;
+  const moves = [], door = state.door;
+  const move = (kind, from, to, more) => moves.push({ kind, ...(jobId && { job: jobId }), from, to, ...more });
+  if (actor?.kind === 'claude') state.desk.app = actor.id;
+
+  if (type === 'job.queued') {
+    Object.assign(job(state, jobId), {
+      label: event.label, source: event.source_id, mode: event.mode, role: event.role, level: event.approval_level ?? null,
+      status: 'queued', units: event.units, skipped: event.skipped, queued: event.units,
+    });
+    const s = source(state, event.source_id);
+    s.mode = event.mode;
+    s.level = event.approval_level ?? s.level;
+  } else if (type === 'job.started') {
+    job(state, jobId, event.mode).status = 'running';
+  } else if (ENDS[type]) {
+    const j = job(state, jobId, event.mode);
+    Object.assign(j, { status: ENDS[type], ...event.totals });
+    j.units = Math.max(j.units, j.done + j.failed + j.cancelled);
+    halt(state, j, at, type === 'job.cancelled');
+  } else if (type.startsWith('unit.') && unit) {
+    const j = job(state, jobId, event.mode);
+    j.units = Math.max(j.units, unit.of);
+    if (actor.kind === 'local') {
+      const w = worker(state, actor.id), key = `${jobId}/${unit.id}`;
+      w.role = actor.role;
+      const startedAt = type === 'unit.started' ? at : state.units.get(key)?.startedAt;
+      state.units.set(key, { index: unit.index, of: unit.of, workerId: w.id, startedAt });
+      if (type === 'unit.started' || type === 'unit.retried') {
+        // A retried unit can come back on another worker, and that worker may still show another one.
+        if (w.unit && (w.jobId !== jobId || w.unit.id !== unit.id)) job(state, w.jobId).queued++;
+        if (!release(state, jobId, unit.id, at, w) && type === 'unit.started') j.queued = down(j.queued);
+        Object.assign(w, { jobId, unit: { ...unit }, since: at, state: type === 'unit.started' ? 'working' : 'retrying' });
+        if (type === 'unit.started') { j.status = 'running'; move('start', 'shelf', w.id, { worker: w.id }); }
+        else { j.retried++; move('retry', w.id, w.id, { worker: w.id }); }
+      } else if (type === 'unit.done' || type === 'unit.failed') {
+        const ok = type === 'unit.done';
+        release(state, jobId, unit.id, at, w);
+        if (w.jobId === jobId && w.unit?.id === unit.id) free(state, w, at);
+        if (!ok && !w.unit) setState(w, 'failed', at);
+        ok ? j.done++ : j.failed++;
+        w.last = { outcome: ok ? 'done' : 'failed', index: unit.index, of: unit.of, ms: ok ? took(event, state) : event.metrics.ms ?? null, code: event.error_code ?? null };
+        move(ok ? 'done' : 'failed', w.id, !ok ? 'bin' : event.mode === 'private' ? 'door' : 'hatch', { worker: w.id });
+      }
+    }
+  } else if (type === 'gate.waiting') {
+    const j = job(state, jobId, event.mode), u = state.units.get(`${jobId}/${item.unit_id}`);
+    if (!door.items.has(item.id)) { door.waiting++; j.waiting++; }
+    door.items.set(item.id, { id: item.id, jobId, unitId: item.unit_id, index: u?.index ?? num(item.unit_id), of: u?.of ?? j.units, at, workerId: u?.workerId ?? null });
+  } else if (type === 'gate.level_changed') {
+    const s = source(state, event.source_id);
+    s.level = event.to;
+    s.bypassEndsAt = event.to === 'bypass' && event.ends_at ? Date.parse(event.ends_at) : null;
+  } else if (type.startsWith('gate.')) {
+    const outcome = type === 'gate.auto_released' ? 'auto' : type.slice(5);
+    if (!(outcome in door)) return finish(state, event, moves);
+    door[outcome]++;
+    if (outcome === 'rejected' || outcome === 'expired') job(state, jobId, event.mode).withheld++;
+    const known = door.items.delete(item.id), u = state.units.get(`${jobId}/${item.unit_id}`);
+    // An item not seen waiting still counts down when a snapshot said more were waiting.
+    if (known || (outcome !== 'auto' && door.waiting > door.items.size)) {
+      door.waiting = down(door.waiting);
+      const j = job(state, jobId, event.mode);
+      j.waiting = down(j.waiting);
+    }
+    const out = outcome === 'rejected' || outcome === 'expired';
+    move(outcome, 'door', out ? 'bin' : 'desk', { label: `file ${u?.index ?? num(item.unit_id)}` });
+  } else if (type === 'claude.called') {
+    state.desk.asked = { tool: event.tool, text: ASKED[event.tool] ?? 'Claude made a request.', at };
+    if (event.tool === 'start_job') move('ask', 'desk', 'shelf');
+  } else if (type === 'claude.received') {
+    state.charsToClaude += event.chars;
+    state.desk.received = { chars: event.chars, items: event.items, at };
+    if (event.mode === 'open') move('received', 'hatch', 'desk');
+  } else if (type === 'claude.step') {
+    state.desk.says = { text: event.text, at };
+  } else if (type === 'model.online') {
+    state.model = { name: event.model, online: true, maxParallel: event.max_parallel };
+    state.workers = state.workers.filter(w => w.num <= event.max_parallel || w.unit);
+    for (let n = 1; n <= event.max_parallel; n++) worker(state, `worker-${n}`);
+    for (const w of state.workers) if (w.state === 'offline') setState(w, 'idle', at);
+  } else if (type === 'model.offline') {
+    state.model.name = event.model;
+    state.model.online = false;
+    for (const w of state.workers) if (!w.unit) setState(w, 'offline', at);
+  } else if (type === 'floor.stopped' || type === 'server.started') {
+    state.stopped = type === 'floor.stopped';
+    for (const j of state.jobs.values()) halt(state, j, at, true);
+    for (const w of state.workers) free(state, w, at);
+    door.items.clear();
+    door.waiting = 0;
+  } else if (type === 'floor.resumed') {
+    state.stopped = false;
+  }
+  return finish(state, event, moves);
+}
+
+function finish(state, event, moves) {
+  settle(state);
+  const text = describe(event, state);
+  if (text) {
+    state.log.push({ seq: event.seq, at: state.lastEventAt, kind: kindOf(event), text });
+    if (state.log.length > 500) state.log.shift();
+  }
+  return moves;
+}
+
+function kindOf({ type, to, totals }) {
+  if (['job.failed', 'unit.failed', 'unit.retried', 'model.offline'].includes(type) || (type === 'job.done' && totals.failed)
+    || (type === 'gate.level_changed' && to === 'bypass')) return 'problem';
+  if (type.startsWith('gate.')) return 'door';
+  if (type.startsWith('claude.') || type === 'job.queued') return 'claude';
+  return type.startsWith('job.') || type.startsWith('unit.') ? 'work' : 'system';
+}
+
+/**
+ * Overlays a floor_status snapshot, which wins for workers, jobs, sources, model and counts.
+ * What only events know (last result, desk, log, door tallies) is kept.
+ */
+export function applyStatus(state, status) {
+  state.stopped = status.stopped;
+  state.model = { name: status.model.name, online: status.model.online, maxParallel: status.model.max_parallel };
+  state.charsToClaude = status.chars_to_claude;
+  state.workers = status.workers.map(s => {
+    const old = state.workers.find(w => w.id === s.id);
+    return { id: s.id, num: num(s.id), role: s.role ?? old?.role ?? null,
+      state: s.state === 'idle' && old?.state === 'failed' ? 'failed' : s.state,
+      jobId: s.job_id ?? null, unit: s.unit ? { ...s.unit } : null, since: Date.parse(s.since), last: old?.last ?? null };
+  });
+  state.jobs = new Map(status.jobs.map(s => {
+    const old = state.jobs.get(s.job_id), p = s.progress;
+    return [s.job_id, { id: s.job_id, label: s.label, source: s.source, mode: s.mode, role: old?.role ?? null,
+      level: old?.level ?? null, status: s.status, units: p.units, skipped: old?.skipped ?? 0, queued: p.queued,
+      running: p.running, done: p.done, failed: p.failed, cancelled: p.cancelled, waiting: p.waiting_approval, withheld: p.withheld, retried: old?.retried ?? 0 }];
+  }));
+  state.sources = new Map(status.sources.map(s => [s.source, { id: s.source, mode: s.mode, level: s.approval_level ?? null,
+    bypassEndsAt: s.bypass_ends_at ? Date.parse(s.bypass_ends_at) : null }]));
+  state.door.waiting = status.jobs.reduce((n, j) => n + j.progress.waiting_approval, 0);
+  if (!state.door.waiting) state.door.items.clear();
+  const from = new Set([...state.door.items.values()].map(i => i.workerId));
+  for (const w of state.workers) if (w.state === 'idle' && from.has(w.id)) w.state = 'waiting';
+  state.running = status.running;
+  state.queued = status.queued;
+}
+
+/** @returns one plain sentence about the event, or null for noise. */
+export function describe(event, state) {
+  const { type, actor, unit, item, job_id: jobId } = event;
+  const label = state.jobs.get(jobId)?.label ?? jobId;
+  const who = actor?.kind === 'local' ? `${roleName(actor.role)} ${num(actor.id)}` : null;
+  const file = item && `file ${state.units.get(`${jobId}/${item.unit_id}`)?.index ?? num(item.unit_id)}`;
+  const t = event.totals, withheld = state.jobs.get(jobId)?.withheld;
+  const tally = t && [`${files(t.done)} done`, t.failed && `${t.failed} failed`, withheld && `${withheld} not sent to Claude`,
+    t.cancelled && `${t.cancelled} not done`].filter(Boolean).join(', ');
+  switch (type) {
+    case 'job.queued': return `Claude asked for a new job: ${event.label} (${files(event.units)}${event.skipped ? `, ${event.skipped} skipped` : ''}).`;
+    case 'job.done': return `Job "${label}" finished: ${tally}.`;
+    case 'job.failed': return `Job "${label}" failed because ${plainError(event.error_code)}: ${tally}.`;
+    case 'job.cancelled': return `${{ person: 'You', claude: 'Claude', server: 'The server' }[actor.kind]} cancelled job "${label}": ${tally}.`;
+    case 'unit.started': return `${who} started file ${unit.index} of ${unit.of}.`;
+    case 'unit.done': {
+      const ms = took(event, state);
+      return `${who} finished file ${unit.index} of ${unit.of}${ms === null ? '' : ` in ${duration(ms)}`}.`;
+    }
+    case 'unit.retried': return `${who} is trying file ${unit.index} again: ${plainError(event.error_code)}.`;
+    case 'unit.failed': return `${who} could not finish file ${unit.index}: ${plainError(event.error_code)}.`;
+    case 'gate.waiting': return `The result for ${file} is waiting for your approval.`;
+    case 'gate.approved': return `You approved the result for ${file}. Claude can now read it (${chars(item.chars)}).`;
+    case 'gate.edited': return `You edited the result for ${file}. Claude can now read your version (${chars(item.chars)}).`;
+    case 'gate.rejected': return `You rejected the result for ${file}. It was not sent to Claude.`;
+    case 'gate.expired': return `The result for ${file} expired before a decision. It was NOT sent to Claude.`;
+    case 'gate.auto_released': return `Result for ${file} was released automatically.`;
+    case 'gate.level_changed': {
+      const name = `folder "${event.source_id}"`;
+      if (event.to !== 'bypass') return `Approval setting for ${name} is now: ${levelName(event.to)}.`;
+      const left = event.ends_at ? ` for ${duration(Date.parse(event.ends_at) - Date.parse(event.ts))}` : '';
+      return `Checks are OFF for ${name}${left}. Results go to Claude without your approval.`;
+    }
+    case 'claude.called': return event.tool === 'start_job' || event.tool === 'check_job' ? null : ASKED[event.tool] ?? 'Claude made a request.';
+    case 'claude.received': return `Claude received ${chars(event.chars)} from job "${label}".`;
+    case 'claude.step': return `Claude says: "${event.text}"`;
+    case 'receipt.created': return `A receipt was saved for job "${label}".`;
+    case 'file.stamped': return 'A copy of a file was made with a note that AI helped.';
+    case 'model.online': return `The local model "${event.model}" is ready with ${event.max_parallel} ${event.max_parallel === 1 ? 'worker' : 'workers'}.`;
+    case 'model.offline': return `The local model "${event.model}" stopped responding: ${plainError(event.error_code)}.`;
+    case 'server.started': return 'The local server started.';
+    case 'floor.stopped': return 'You stopped all work.';
+    case 'floor.resumed': return 'You let work start again.';
+    default: return null;
+  }
+}
