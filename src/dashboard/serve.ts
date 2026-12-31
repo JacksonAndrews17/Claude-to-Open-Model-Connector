@@ -5,7 +5,7 @@ import { TOOLS } from '../contract/tools.ts';
 import type { Core } from '../core/api.ts';
 
 /** The 3D page when it was shipped, otherwise the light one. */
-const PAGES = ['local-workers-floor-3d.html', 'local-workers-floor.html'].map(f => new URL(`../../dashboard/${f}`, import.meta.url));
+const PAGES = ['halfdoor-floor-3d.html', 'halfdoor-floor.html'].map(f => new URL(`../../dashboard/${f}`, import.meta.url));
 const ROUTES: Record<string, 'GET' | 'POST'> = {
   '/floor': 'GET', '/floor/status': 'GET', '/floor/events': 'GET', '/floor/open-approval': 'POST',
 };

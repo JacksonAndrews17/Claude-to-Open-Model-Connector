@@ -15,7 +15,7 @@ after(() => rmSync(base, { recursive: true, force: true }));
 
 /** Runs a command with its own empty user folder, so the tester's own Claude settings play no part. */
 const cli = (home: string, ...args: string[]) => new Promise<{ code: number; out: string; err: string }>(done => {
-  const env = { PATH: process.env.PATH!, HOME: join(home, 'user'), LOCAL_WORKERS_HOME: join(home, 'data') };
+  const env = { PATH: process.env.PATH!, HOME: join(home, 'user'), HALFDOOR_HOME: join(home, 'data') };
   execFile(process.execPath, [CLI, ...args], { env }, (e, out, err) => done({ code: e ? Number(e.code) : 0, out, err }))
     .stdin!.end();
 });
@@ -71,7 +71,7 @@ test('doctor warns when Claude Code can open a private folder itself', async () 
 });
 
 test('commands are shown the way this copy was installed', () => {
-  assert.equal(command('review', '/usr/bin/local-workers'), 'local-workers review');
+  assert.equal(command('review', '/usr/bin/halfdoor'), 'halfdoor review');
   assert.equal(command('review', '/p/start.mjs', '/usr/bin/node'), 'node "/p/start.mjs" review');
   assert.equal(command('review', '/x/dist/cli.js', '/x/runtime/node'), '"/x/runtime/node" "/x/dist/cli.js" review');
 });

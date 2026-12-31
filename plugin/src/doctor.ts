@@ -1,4 +1,4 @@
-/** `local-workers doctor`: checks the setup and says what to do. Reads other apps' settings, changes nothing. */
+/** `halfdoor doctor`: checks the setup and says what to do. Reads other apps' settings, changes nothing. */
 import { command } from './command.ts';
 import { readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -47,11 +47,11 @@ async function checkFolders(config: Config, home: string, say: Say): Promise<Rea
     let files: number;
     try { files = (await sources.list(s.id)).files.length }
     catch {
-      say('PROBLEM', `${name}: cannot be used. Check that it exists, that your account can open it, and that it is not your whole home folder or the Local Workers data folder.`);
+      say('PROBLEM', `${name}: cannot be used. Check that it exists, that your account can open it, and that it is not your whole home folder or the Halfdoor data folder.`);
       continue;
     }
     if (s.not_ready_reason === 'needs_confirmation') say('PROBLEM', `${name}: needs your confirmation. Do that on the approval page, or run: ${command(`confirm ${s.id}`)}`);
-    else if (!s.ready) say('PROBLEM', `${name}: is in a place Local Workers will not read. Choose a different folder.`);
+    else if (!s.ready) say('PROBLEM', `${name}: is in a place Halfdoor will not read. Choose a different folder.`);
     else if (s.mode === 'private') say('OK', `${name}: ready and private, ${files} readable files. Claude gets only what its approval level releases.`);
     else say('OK', `${name}: ready, ${files} readable files.`);
   }
@@ -156,6 +156,6 @@ function checkClaude(folders: ReadySource[], say: Say): void {
     const m = readJson(join(extensions, dir, 'manifest.json'));
     const names = `${m?.name} ${m?.display_name}`.toLowerCase();
     if (!/filesystem|desktop.commander/.test(names)) continue;
-    say('WARNING', `The Claude Desktop extension "${m.display_name ?? m.name}" can read your files directly, without Local Workers. Turn it off in Claude Desktop under Settings, Extensions, if that is not what you want.`);
+    say('WARNING', `The Claude Desktop extension "${m.display_name ?? m.name}" can read your files directly, without Halfdoor. Turn it off in Claude Desktop under Settings, Extensions, if that is not what you want.`);
   }
 }

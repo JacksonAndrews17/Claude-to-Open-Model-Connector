@@ -9,7 +9,7 @@ export const SourceConfig = z.strictObject({
 });
 export type SourceConfig = z.infer<typeof SourceConfig>;
 
-/** ~/.local-workers/config.json. See docs/CONTRACT.md for what each field means. */
+/** ~/.halfdoor/config.json. See docs/CONTRACT.md for what each field means. */
 export const Config = z.strictObject({
   model: z.strictObject({
     base_url: z.url(),

@@ -15,7 +15,7 @@ async function openPage(origin) {
       const ok = q.headers.host === `127.0.0.1:${h.address().port}` && q.url === `/${token}`;
       log({ ev: 'http', ok, ua: q.headers['user-agent'] });
       r.writeHead(ok ? 200 : 403, { 'content-type': 'text/html' });
-      r.end(ok ? '<title>Local Workers probe</title><h1>Local Workers test page</h1><p>This page opened by itself. You can close it.</p>' : 'no');
+      r.end(ok ? '<title>Halfdoor probe</title><h1>Halfdoor test page</h1><p>This page opened by itself. You can close it.</p>' : 'no');
       if (ok) { res(true); setTimeout(() => h.close(), 500) }
     }).listen(0, '127.0.0.1', () => execFile('open', [`http://127.0.0.1:${h.address().port}/${token}`], e => log({ ev: 'open', origin, err: e?.message ?? null })));
     setTimeout(() => res(false), 15000);

@@ -126,7 +126,7 @@ export async function applyForm(home: string, args: string[], find = findModels)
   for (const p of problems) console.error(`A folder chosen in the Claude app was not added. ${p}`);
 }
 
-/** `local-workers setup`: a few questions in a terminal. */
+/** `halfdoor setup`: a few questions in a terminal. */
 export async function runSetup(home: string, say: (text: string) => void): Promise<void> {
   if (!process.stdin.isTTY || !process.stdout.isTTY) throw new LwError('needs_confirmation', 'Setup asks you questions, so open a terminal window and run it there yourself.');
   const ask = createInterface({ input: process.stdin, output: process.stdout });
@@ -155,7 +155,7 @@ export async function runSetup(home: string, say: (text: string) => void): Promi
       if (!addFolder(d, home, path)) say('That folder is already covered by your settings.');
     }
     if (!d.output_folder) {
-      const out = join(homedir(), 'Documents', 'Local Workers output');
+      const out = join(homedir(), 'Documents', 'Halfdoor output');
       if (/^y/i.test(await ask.question(`Create an output folder at ${out} for files you want marked as made with AI help? (y/n) `))) { mkdirSync(out, { recursive: true }); d.output_folder = out }
     }
     const config = save(home, d);

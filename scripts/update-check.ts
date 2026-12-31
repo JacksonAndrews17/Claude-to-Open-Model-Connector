@@ -13,7 +13,7 @@ const watch = JSON.parse(readFileSync(file, 'utf8')) as { last_checked: string |
 
 const look = async (p: Page) => {
   try {
-    const r = await fetch(p.url, { signal: AbortSignal.timeout(20_000), headers: { 'user-agent': 'local-workers-update-check' } });
+    const r = await fetch(p.url, { signal: AbortSignal.timeout(20_000), headers: { 'user-agent': 'halfdoor-update-check' } });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const text = await r.text();
     const now = p.find ? text.match(new RegExp(p.find))?.[1] : createHash('sha256').update(text).digest('hex').slice(0, 16);

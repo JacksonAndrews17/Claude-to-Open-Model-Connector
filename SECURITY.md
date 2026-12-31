@@ -2,7 +2,7 @@
 
 ## Report a problem
 
-Please report it privately with GitHub's form: [Report a vulnerability](https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector/security/advisories/new). Don't open a public issue.
+Please report it privately with GitHub's form: [Report a vulnerability](https://github.com/JacksonAndrews17/Halfdoor/security/advisories/new). Don't open a public issue.
 
 Include what you did, what happened, and the version. Use invented files. Never send real client or personal data.
 

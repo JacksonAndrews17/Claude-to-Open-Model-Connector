@@ -169,7 +169,7 @@ export function liveSource(read, on, { everyMs = 2000, history = 400, timers } =
 }
 
 const lwError = (plain, extra) => Object.assign(new Error(plain), { plain }, extra);
-const lwAway = 'Cannot reach Local Workers on this computer.';
+const lwAway = 'Cannot reach Halfdoor on this computer.';
 
 export function localReader(base = '') {
   const get = async path => {
@@ -191,7 +191,7 @@ export function claudeReader(mcp, server) {
     const extra = { code: e?.code, retryAfterMs: e?.retryAfterMs };
     switch (e?.code) {
       case 'server_not_connected':
-        return lwError('Local Workers is not connected on this computer. Open the Claude desktop app and check it is installed.',
+        return lwError('Halfdoor is not connected on this computer. Open the Claude desktop app and check it is installed.',
           { ...extra, retry: false, onReturn: true });
       case 'consent_required': case 'approval_required': case 'not_in_manifest': case 'cancelled':
         return lwError(refused, { ...extra, retry: false });

@@ -82,14 +82,14 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 - **The level in force** is the stricter of the settings file and what the person last confirmed on the approval page. A looser level in the file does nothing until confirmed. `bypass` in the file is ignored: it exists only in memory, with an end time.
 - **Waiting text** is held in memory, never on disk, in events or in errors. Released results of private jobs are also in memory, so a restart ends the job and Claude cannot fetch them again.
 - **Failures** say only `withheld`. The person sees the reason on the page.
-- **The approval page** is on `127.0.0.1` at a port chosen at start. `local-workers review` opens it. Its address is never written down or returned to a caller.
+- **The approval page** is on `127.0.0.1` at a port chosen at start. `halfdoor review` opens it. Its address is never written down or returned to a caller.
 - **The model** must be on this computer.
 
 An `open` folder needs the person's confirmation before it can be used, because another program could edit the settings file. Until then it reports `needs_confirmation`.
 
 ## Data folder
 
-`~/.local-workers`, or `LOCAL_WORKERS_HOME`. Readable only by the person's own account.
+`~/.halfdoor`, or `HALFDOOR_HOME`. Readable only by the person's own account.
 
 | File | Holds |
 |---|---|

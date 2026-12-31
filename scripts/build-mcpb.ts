@@ -68,7 +68,7 @@ const shared = join(BUILD, 'common');
 rmSync(shared, { recursive: true, force: true });
 common(shared);
 for (const t of targets) {
-  const dir = join(BUILD, t), file = join(BUILD, `local-workers-${pkg.version}-${t}.mcpb`);
+  const dir = join(BUILD, t), file = join(BUILD, `halfdoor-${pkg.version}-${t}.mcpb`);
   rmSync(dir, { recursive: true, force: true });
   cpSync(shared, dir, { recursive: true, verbatimSymlinks: true });
   await runtime(dir, t);

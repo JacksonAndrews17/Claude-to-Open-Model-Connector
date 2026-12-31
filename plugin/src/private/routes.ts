@@ -119,10 +119,10 @@ function claudeDesktop(root: string, opts: RouteOptions, home: string, platform:
       warnings.push(`The Claude Desktop local server ${shown} can read files anywhere on this computer. Remove it while you use private folders.`);
       continue;
     }
-    if (name.toLowerCase().includes('local-workers')) continue;
+    if (name.toLowerCase().includes('halfdoor')) continue;
     const reaches = args.some(arg => {
       // Our own program's address is not a folder being handed over.
-      if (/local-workers[\\/].*\.[cm]?[jt]s$/.test(arg)) return false;
+      if (/halfdoor[\\/].*\.[cm]?[jt]s$/.test(arg)) return false;
       const path = expand(arg.replace(/^--?[\w-]+=/, ''), home);
       return isAbsolute(path) && safely(() => overlaps(path, root), true);
     });
