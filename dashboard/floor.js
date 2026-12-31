@@ -322,6 +322,7 @@ export function describe(event, state) {
       const left = event.ends_at ? ` for ${duration(Date.parse(event.ends_at) - Date.parse(event.ts))}` : '';
       return `Checks are OFF for ${name}${left}. Results go to Claude without your approval.`;
     }
+    case 'gate.privacy_changed': return `You changed ${{ folder_name: 'whether Claude sees the real folder name', file_names: 'whether Claude sees the real file names' }[event.setting] ?? 'what is hidden in answers'} for folder "${event.source_id}".`;
     case 'claude.called': return event.tool === 'start_job' || event.tool === 'check_job' ? null : ASKED[event.tool] ?? 'Claude made a request.';
     case 'claude.received': return `Claude received ${chars(event.chars)} from job "${label}".`;
     case 'claude.step': return `Claude says: "${event.text}"`;

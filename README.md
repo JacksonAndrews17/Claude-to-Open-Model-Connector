@@ -27,7 +27,7 @@ I want this to be the right setup, made simple. Private files stay on your own m
 | | Private folder (the default) | Open folder |
 |---|---|---|
 | File contents | Only the text you release | The local model's results, directly |
-| File names | Stand-ins such as `file_012` | Real names |
+| File names | Stand-ins such as `file_012`, unless you show the real ones | Real names |
 | Good for | Client files, contracts, personal records | Public documents, bulk sorting |
 
 **Claude always sees what you type to it.** It also sees that a job is running, how many files it has, and when files finish.
@@ -96,6 +96,7 @@ A page opens in your browser with the exact text waiting to go to Claude. Approv
 - **Approval page.** It opens when something is waiting. You can also ask Claude to open it. Claude can't press anything on it for you.
 - **Stop everything.** The red button on the approval page stops every job and holds all text you haven't released.
 - **Approval levels.** Each private folder starts at "ask every time". Only you can loosen it, on that page. [What each level does](docs/PRIVATE-FOLDERS.md#the-five-approval-levels).
+- **What Claude can see.** For each private folder you choose whether names are shown, which kinds of detail are hidden, and your own words to hide. [Choose what Claude can see](docs/PRIVATE-FOLDERS.md#choose-what-claude-can-see).
 - **See what Claude received.** The approval page lists it, word for word.
 - **Dashboard.** A picture of who is doing what. It holds counts and times, never file names or contents.
 

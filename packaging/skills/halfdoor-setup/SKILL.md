@@ -20,6 +20,8 @@ Many users have never opened a terminal. Give one step at a time, in plain words
 
 They make these choices in the plugin's own settings (in Claude Code: `/plugin`, Installed, Halfdoor, Configure) or in the desktop extension's settings. Then they start the app again. A folder added there gets a neutral id such as `private-1`, because you can see ids and a folder's real name may hold a client's.
 
+Names start hidden, and so do the main kinds of personal detail. The user alone can change this, on the approval page (Folders tab, "What Claude can see"), not in these settings. You can open the page with `open_page`. Do not push them to show more.
+
 There is also a question-and-answer version for a terminal. Give them this exact command to run in their own terminal window:
 
 ```

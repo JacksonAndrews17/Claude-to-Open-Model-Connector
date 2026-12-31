@@ -5,12 +5,13 @@
  */
 import { createHash } from 'node:crypto';
 import { LwError } from '../contract/index.ts';
-import type { ErrorCode, NewEvent, Origin, ResultItem } from '../contract/index.ts';
+import type { DetailGroup, ErrorCode, NewEvent, Origin, Privacy, ResultItem } from '../contract/index.ts';
 import type { ModelClient } from '../core/api.ts';
 import { budget, tokens } from '../core/split.ts';
 import type { Levels } from './levels.ts';
 import { clean, createHider, hideIn, locate, modelSecrets, patternSecrets } from './redact.ts';
 import type { Secret } from './redact.ts';
+import { groupOf, hiding, hides, safeName, samePrivacy } from './rules.ts';
 import type { Flag, Hidden, PageItem, PageJob, PageSource } from './types.ts';
 
 /** The most text released without a person, whatever the settings file says. */
@@ -24,8 +25,8 @@ export interface Answer {
   source_text: string; answer: { items: Record<string, unknown>[] } | { text: string };
   model: ModelClient; context: number; signal: AbortSignal;
 }
-interface Item extends Answer { key: string; text: string; hash: string; structured: boolean; flags: Flag[]; hidden: Hidden[]; expires: number; secrets: Secret[] }
-interface Job extends DeskJob { running: boolean; rest: boolean; waiting: Map<string, Item>; released: ResultItem[]; withheld: number; failures: { file: string; code: ErrorCode }[] }
+interface Item extends Answer { key: string; privacy: Privacy; /** What Claude will call the file. */ name: string; extra: Flag[]; left: DetailGroup[]; text: string; hash: string; structured: boolean; flags: Flag[]; hidden: Hidden[]; expires: number; secrets: Secret[] }
+interface Job extends DeskJob { running: boolean; rest: boolean; waiting: Map<string, Item>; released: { result: ResultItem; alias: string }[]; withheld: number; failures: { file: string; code: ErrorCode }[] }
 
 export interface Desk {
   open(j: DeskJob): void;
@@ -53,7 +54,7 @@ export interface Desk {
   readonly stopped: boolean;
 }
 
-const hashOf = (key: string, text: string) => createHash('sha256').update(`${key}\n${text}`).digest('hex');
+const hashOf = (key: string, name: string, text: string) => createHash('sha256').update(JSON.stringify([key, name, text])).digest('hex');
 const isList = (v: unknown): v is Record<string, unknown>[] => Array.isArray(v) && v.every(x => typeof x === 'object' && x !== null && !Array.isArray(x));
 const strings = (v: unknown): string[] => typeof v === 'string' ? [v] : typeof v === 'object' && v !== null ? Object.values(v).flatMap(strings) : [];
 const show = (a: Answer['answer']) => 'items' in a ? JSON.stringify(a.items, null, 2) : a.text;
@@ -83,26 +84,36 @@ export function createDesk(o: {
   }
 
   function prepare(a: Answer, secrets: Secret[], extra: Flag[]): Item {
-    const h = createHider(secrets), structured = 'items' in a.answer;
+    const privacy = levels.privacy(jobs.get(a.job_id)?.source ?? ''), source = clean(a.source_text);
+    const h = createHider(secrets, hiding(privacy, source)), structured = 'items' in a.answer;
     const safe = 'items' in a.answer ? { items: hideIn(a.answer.items, h) as Record<string, unknown>[] } : { text: h.hide(clean(a.answer.text)) };
     const text = show(safe), hidden = h.hidden(), key = `${a.job_id}/${a.item_id}`;
+    const name = privacy.file_names === 'shown' ? safeName(privacy, a.file) : a.alias;
+    const left = [...new Set(secrets.flatMap(s => !hides(privacy, s.kind) && locate(text, s).length ? [groupOf(s.kind)!] : []))];
     const flags: Flag[] = [
+      ...(left.length ? ['left_visible' as const] : []),
       ...(hidden.length ? ['private_detail' as const] : []),
       ...(!structured || strings(a.answer).some(s => s.length > LONG_VALUE) ? ['free_text' as const] : []),
       ...(text.length > Math.min(MAX_UNSEEN_CHARS, o.maxChars()) ? ['too_long' as const] : []),
       ...extra,
     ];
-    return { ...a, key, text, hash: hashOf(key, text), structured, flags, hidden, expires: Infinity, secrets };
+    return { ...a, key, text, privacy, name, extra, left, hash: hashOf(key, name, text), structured, flags, hidden, expires: Infinity, secrets };
+  }
+
+  /** Hides again, in place, if the person changed what to hide since. Its hash changes, so it must be read again. */
+  function refresh(i: Item, chosen = levels.privacy(jobs.get(i.job_id)?.source ?? '')): Item {
+    if (samePrivacy(i.privacy, chosen)) return i;
+    return Object.assign(i, { ...prepare(i, i.secrets, i.extra), expires: i.expires });
   }
 
   const live = (id: string) => { const j = jobs.get(id); return j && !stopped && !closed ? j : undefined };
 
   function release(j: Job, i: Item, text: string, origin: Origin): ResultItem {
     const r: ResultItem = {
-      item_id: i.item_id, unit_id: i.unit_id, file: i.alias, origin, ...(i.part && { part: i.part }),
+      item_id: i.item_id, unit_id: i.unit_id, file: i.name, origin, ...(i.part && { part: i.part }),
       ...(i.structured ? { items: JSON.parse(text) as Record<string, unknown>[] } : { text }),
     };
-    j.released.push(r); j.waiting.delete(i.key);
+    j.released.push({ result: r, alias: i.alias }); j.waiting.delete(i.key);
     return r;
   }
   const at = (j: Job, i: Item) => ({ job_id: j.job_id, mode: 'private' as const, item: { id: i.item_id, unit_id: i.unit_id } });
@@ -113,15 +124,15 @@ export function createDesk(o: {
     if (!j || a.signal.aborted) return;
     const level = levels.of(j.source);
     if (level === 'bypass') {
-      const text = show(a.answer), i = ready ?? prepare(a, [], []);
+      const text = show(a.answer), i = ready ? refresh(ready) : prepare(a, [], []);
       emit({ type: 'gate.auto_released', ...sized(j, i, text), actor: { kind: 'server' }, approval_level: level });
       release(j, i, text, 'local');
       o.onChange?.(j.job_id);
       return;
     }
     // Bypass ended after the checks were skipped: hold it, with only the fixed patterns applied.
-    const i = ready ?? prepare(a, patternSecrets(clean(a.source_text)), ['check_incomplete']);
-    if (level === 'ask_if_flagged' && !checked && !i.flags.length) i.flags.push('check_incomplete');
+    const i = ready ? refresh(ready) : prepare(a, patternSecrets(clean(a.source_text)), ['check_incomplete']);
+    if (level === 'ask_if_flagged' && !checked && !i.flags.length) { i.extra.push('check_incomplete'); i.flags.push('check_incomplete') }
     const unsure = i.flags.includes('check_incomplete') || i.flags.includes('too_long');
     const auto = !unsure && (level === 'auto' || j.rest || (level === 'ask_if_flagged' && !i.flags.length));
     if (auto) {
@@ -151,11 +162,18 @@ export function createDesk(o: {
   const timer = setInterval(sweep, 5_000);
   timer.unref();
 
+  /** Reads each folder's choices once per action, because each reading opens the settings file. */
+  function choices(): (source: string) => Privacy {
+    const seen = new Map<string, Privacy>();
+    return s => { const p = seen.get(s) ?? levels.privacy(s); seen.set(s, p); return p };
+  }
+
   /** The waiting item, only if it is still the text the person was looking at. */
-  function waiting(key: string, hash?: string): { j: Job; i: Item } {
+  function waiting(key: string, hash?: string, choice = choices()): { j: Job; i: Item } {
     sweep();
     if (stopped) throw new LwError('floor_stopped', 'Everything is stopped. Press Start again first.');
     const j = jobs.get(key.slice(0, key.indexOf('/'))), i = j?.waiting.get(key);
+    if (j && i) refresh(i, choice(j.source));
     if (!j || !i) throw new LwError('bad_input', 'That item is no longer waiting. It was decided already, or it expired.');
     if (hash !== undefined && hash !== i.hash) throw new LwError('bad_input', 'That text changed after it was shown. Look at it again before deciding.');
     return { j, i };
@@ -177,7 +195,8 @@ export function createDesk(o: {
       if (levels.of(j.source) === 'ask_if_flagged' && !i.flags.length) {
         const ok = await supported(a, i.text);
         checked = true;
-        if (ok === undefined) i.flags.push('check_incomplete'); else if (!ok) i.flags.push('checker_failed');
+        const doubt: Flag | undefined = ok === undefined ? 'check_incomplete' : ok ? undefined : 'checker_failed';
+        if (doubt) { i.extra.push(doubt); i.flags.push(doubt) }
       }
       return () => decide(a, i, checked);
     },
@@ -195,7 +214,11 @@ export function createDesk(o: {
     counts(id) { const j = jobs.get(id); return { waiting: j?.waiting.size ?? 0, released: j?.released.length ?? 0, withheld: j?.withheld ?? 0 } },
     results(id) {
       if (stopped) throw new LwError('floor_stopped', 'The person pressed Stop everything. Only they can start work again.');
-      return jobs.get(id)?.released ?? [];
+      const j = jobs.get(id);
+      if (!j) return [];
+      // Hiding names again covers answers Claude has not collected yet.
+      const shown = levels.privacy(j.source).file_names === 'shown';
+      return j.released.map(({ result, alias }) => shown ? result : { ...result, file: alias });
     },
     drop(id) { const j = jobs.get(id); if (j) { j.withheld += j.waiting.size; j.waiting.clear(); j.running = false } },
     levelChanged(source) { for (const j of jobs.values()) if (j.source === source) j.rest = false },
@@ -204,7 +227,7 @@ export function createDesk(o: {
     close() { closed = true; clearInterval(timer); jobs.clear() },
 
     approve(items) {
-      const all = items.map(x => waiting(x.key, x.hash));
+      const choice = choices(), all = items.map(x => waiting(x.key, x.hash, choice));
       if (new Set(items.map(x => x.key)).size !== items.length) throw new LwError('bad_input', 'The same item was sent twice.');
       for (const { j, i } of all) {
         emit({ type: 'gate.approved', ...sized(j, i, i.text), actor: { kind: 'person' } });
@@ -240,12 +263,13 @@ export function createDesk(o: {
 
     jobs() {
       sweep();
+      const choice = choices();
       return [...jobs.values()].filter((j, k, all) => j.running || j.waiting.size || (j.failures.length && k >= all.length - 5)).map(j => ({
         job_id: j.job_id, label: j.label, instruction: j.instruction, source: j.source, level: levels.of(j.source),
         running: j.running, rest_approved: j.rest, released: j.released.length, withheld: j.withheld, failures: j.failures,
-        items: [...j.waiting.values()].map((i): PageItem => ({
-          key: i.key, file: i.file, alias: i.alias, ...(i.part && { part: i.part }), text: i.text, hash: i.hash, structured: i.structured,
-          flags: i.flags, hidden: i.hidden, expires_at: new Date(Number.isFinite(i.expires) ? i.expires : time() + o.expiresMinutes() * 60_000).toISOString(),
+        items: [...j.waiting.values()].map(i => refresh(i, choice(j.source))).map((i): PageItem => ({
+          key: i.key, file: i.file, alias: i.name, ...(i.part && { part: i.part }), text: i.text, hash: i.hash, structured: i.structured,
+          flags: i.flags, hidden: i.hidden, left_visible: i.left, expires_at: new Date(Number.isFinite(i.expires) ? i.expires : time() + o.expiresMinutes() * 60_000).toISOString(),
         })),
       }));
     },
@@ -254,6 +278,7 @@ export function createDesk(o: {
       const quoted = strings(i.answer).flatMap(value => value.length >= 4 ? locate(text, { kind: 'other', value: value.slice(0, 500) }) : []);
       return { text, marks: [
         ...quoted.map(s => ({ ...s, kind: 'quoted' as const })),
+        ...(hiding(i.privacy, clean(text)).extras?.(text) ?? []).map(s => ({ start: s.start, end: s.end, kind: 'private' as const })),
         ...i.secrets.flatMap(s => locate(text, s)).map(s => ({ ...s, kind: 'private' as const })),
       ] };
     },
