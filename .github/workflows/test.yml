@@ -32,3 +32,18 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
+
+  # The desktop file for Windows, started the way the Claude app starts it.
+  windows-file:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build:mcpb -- windows
+      - run: node scripts/check-bundle.ts build/windows --browser
