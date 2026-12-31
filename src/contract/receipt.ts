@@ -16,7 +16,7 @@ export const Receipt = z.strictObject({
   finished: z.iso.datetime(),
   from_log: z.strictObject({
     local: z.strictObject({ model: z.string(), units_done: Count, units_failed: Count, units_cancelled: Count, files_skipped: Count }),
-    person: z.strictObject({ approved: Count, edited: Count, rejected: Count }),
+    person: z.strictObject({ approved: Count, edited: Count, rejected: Count, expired: Count }),
     claude: z.strictObject({ calls: Count, chars_received: Count, model: z.string() }),
     approval_level: z.union([ApprovalLevel, z.literal('open')]),
   }),

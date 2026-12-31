@@ -32,7 +32,7 @@ export const ErrorCode = z.enum([
   'bad_format', 'unreadable_file', 'unsupported_type', 'too_large', 'path_blocked',
   'unknown_source', 'unknown_job', 'unknown_role', 'bad_schema', 'bad_input', 'nothing_to_do',
   'needs_confirmation', 'private_mode_unavailable', 'floor_stopped',
-  'cancelled', 'server_restarted', 'config_invalid', 'internal',
+  'withheld', 'cancelled', 'server_restarted', 'config_invalid', 'internal',
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 

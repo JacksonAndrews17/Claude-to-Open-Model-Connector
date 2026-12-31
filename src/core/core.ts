@@ -92,7 +92,7 @@ export async function createCore(o: CoreOptions): Promise<Core> {
   function progress(j: Job): Progress {
     const running = j.running.size;
     return {
-      units: j.total, running, done: j.done, failed: j.failed, cancelled: j.cancelled, waiting_approval: 0,
+      units: j.total, running, done: j.done, failed: j.failed, cancelled: j.cancelled, waiting_approval: 0, withheld: 0,
       queued: j.total - running - j.done - j.failed - j.cancelled,
     };
   }

@@ -21,6 +21,8 @@ export type Actor = z.infer<typeof Actor>;
 
 const Unit = z.strictObject({ id: UnitId, index: z.number().int().positive(), of: z.number().int().positive() });
 const Item = z.strictObject({ id: ItemId, unit_id: UnitId, chars: Count });
+/** No size: Claude writes the instruction, so an answer's length could be made to carry a private fact. */
+const HeldItem = z.strictObject({ id: ItemId, unit_id: UnitId });
 const Totals = z.strictObject({ done: Count, failed: Count, cancelled: Count });
 
 const base = { v: z.literal(CONTRACT_VERSION), seq: z.number().int().positive(), ts: z.iso.datetime() };
@@ -44,16 +46,16 @@ export const Event = z.discriminatedUnion('type', [
   // Unit. One unit is one file, or one chunk of a long file.
   ev('unit.queued', { ...job, actor: Server, unit: Unit }),
   ev('unit.started', { ...job, actor: Local, unit: Unit, metrics: z.strictObject({ chars_in: Count }) }),
-  ev('unit.done', { ...job, actor: Local, unit: Unit, metrics: z.strictObject({ chars_in: Count, chars_out: Count, ms: Count }) }),
+  ev('unit.done', { ...job, actor: Local, unit: Unit, metrics: z.strictObject({ chars_in: Count, chars_out: Count.optional(), ms: Count.optional() }) }),
   ev('unit.retried', { ...job, actor: Local, unit: Unit, error_code: ErrorCode }),
-  ev('unit.failed', { ...job, actor: Local, unit: Unit, error_code: ErrorCode, metrics: z.strictObject({ ms: Count }) }),
+  ev('unit.failed', { ...job, actor: Local, unit: Unit, error_code: ErrorCode, metrics: z.strictObject({ ms: Count.optional() }) }),
 
   // Approval. Private folders only.
-  ev('gate.waiting', { ...gate, actor: Server, flagged: z.boolean() }),
+  ev('gate.waiting', { ...job, item: HeldItem, actor: Server }),
   ev('gate.approved', { ...gate, actor: Person }),
   ev('gate.edited', { ...gate, actor: Person }),
-  ev('gate.rejected', { ...gate, actor: Person }),
-  ev('gate.expired', { ...gate, actor: Server }),
+  ev('gate.rejected', { ...job, item: HeldItem, actor: Person }),
+  ev('gate.expired', { ...job, item: HeldItem, actor: Server }),
   ev('gate.auto_released', { ...gate, actor: Server, approval_level: ApprovalLevel }),
   ev('gate.level_changed', {
     actor: z.discriminatedUnion('kind', [Person, Server]), source_id: SourceId,
@@ -77,7 +79,13 @@ export const Event = z.discriminatedUnion('type', [
   ev('server.started', { actor: Server, version: z.string().max(32) }),
   ev('floor.stopped', { actor: Person }),
   ev('floor.resumed', { actor: Person }),
-]);
+]).superRefine((e, ctx) => {
+  if (!('mode' in e) || e.mode !== 'private') return;
+  const say = (message: string) => ctx.addIssue({ code: 'custom', message });
+  if (e.type === 'unit.done' && (e.metrics.chars_out !== undefined || e.metrics.ms !== undefined)) say('private unit.done must not say how long the answer was or took');
+  if (e.type === 'unit.failed' && e.metrics.ms !== undefined) say('private unit.failed must not say how long it took');
+  if ((e.type === 'unit.failed' || e.type === 'unit.retried') && e.error_code !== 'withheld' && e.error_code !== 'model_offline') say('private unit errors must be "withheld"');
+});
 export type Event = z.infer<typeof Event>;
 export type EventType = Event['type'];
 

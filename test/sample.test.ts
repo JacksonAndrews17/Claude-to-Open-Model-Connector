@@ -29,12 +29,18 @@ test('the recorded run shows the states a dashboard has to draw', () => {
   for (const t of ['server.started', 'job.done', 'job.cancelled', 'unit.retried', 'unit.failed', 'model.offline', 'model.online', 'claude.step', 'claude.received', 'receipt.created'] as const) assert.ok(seen.has(t), t);
 });
 
+const held = { id: 'item_1', unit_id: 'u1' };
 const at = { v: 1, seq: 1, ts: '2027-01-10T14:03:22Z' }, item = { id: 'item_1', unit_id: 'u1', chars: 10 }, gate = { ...at, job_id: 'job_1', mode: 'private', item };
+
+const unit = { ...at, job_id: 'job_1', mode: 'private', actor: { kind: 'local', id: 'worker-1', role: 'reader', model: 'm' }, unit: { id: 'u1', index: 1, of: 2 } };
 
 test('approval events fit the contract', () => {
   for (const e of [
-    { ...gate, type: 'gate.waiting', actor: { kind: 'server' }, flagged: true },
+    { ...gate, type: 'gate.waiting', item: held, actor: { kind: 'server' } },
     { ...gate, type: 'gate.approved', actor: { kind: 'person' } },
+    { ...gate, type: 'gate.rejected', item: held, actor: { kind: 'person' } },
+    { ...unit, type: 'unit.done', metrics: { chars_in: 5 } },
+    { ...unit, type: 'unit.failed', error_code: 'withheld', metrics: {} },
     { ...gate, type: 'gate.auto_released', actor: { kind: 'server' }, approval_level: 'auto' },
     { ...at, type: 'gate.level_changed', actor: { kind: 'person' }, source_id: 'contracts', from: 'ask_every', to: 'bypass', ends_at: '2027-01-10T14:33:22Z' },
   ]) Event.parse(e);
@@ -43,8 +49,12 @@ test('approval events fit the contract', () => {
 test('the contract refuses what must never be logged', () => {
   for (const e of [
     { ...gate, type: 'gate.approved', actor: { kind: 'claude', id: 'x' } },
-    { ...gate, type: 'gate.waiting', actor: { kind: 'server' }, flagged: true, text: 'released text' },
-    { ...gate, type: 'gate.waiting', actor: { kind: 'server' }, flagged: true, item: { ...item, file: 'smith-contract.docx' } },
+    { ...gate, type: 'gate.waiting', actor: { kind: 'server' }, item: held, text: 'released text' },
+    { ...gate, type: 'gate.waiting', actor: { kind: 'server' }, item: { ...held, file: 'smith-contract.docx' } },
+    { ...gate, type: 'gate.waiting', actor: { kind: 'server' } },
+    { ...unit, type: 'unit.done', metrics: { chars_in: 5, chars_out: 900 } },
+    { ...unit, type: 'unit.done', metrics: { chars_in: 5, ms: 900 } },
+    { ...unit, type: 'unit.failed', error_code: 'bad_format', metrics: {} },
     { ...at, type: 'gate.level_changed', actor: { kind: 'claude', id: 'x' }, source_id: 'a', from: 'ask_every', to: 'auto' },
     { ...at, type: 'model.offline', actor: { kind: 'server' }, model: 'm', error_code: 'could not read smith.docx' },
   ]) assert.equal(Event.safeParse(e).success, false, JSON.stringify(e));

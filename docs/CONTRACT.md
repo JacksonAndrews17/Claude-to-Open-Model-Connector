@@ -36,6 +36,14 @@ neither if its job was cancelled or the server restarted. A job ends in exactly 
 unit failed. If some units failed, the job is `job.done` with `totals.failed` above zero,
 and readers must show that number.
 
+**Sizes and times in private jobs.** Claude writes the instruction, so it could ask for one word
+if a file mentions something and a page if it doesn't, then read the answer from its length.
+Private events therefore leave out `chars_out` and `ms` on units and `chars` on held items, and
+unit errors say only `withheld`. `gate.approved`, `gate.edited` and `gate.auto_released` carry
+`chars`, because that text was released. The contract rejects an event that breaks this.
+Two smaller channels remain: whether a unit failed, and when events happen. Stage 4 has to
+close them or list them in `LIMITATIONS.md`.
+
 **Added to the brief:** `server.started`, `floor.stopped` and `floor.resumed`. Without them
 a dashboard cannot tell why running units vanished or that everything is on hold.
 
@@ -57,6 +65,14 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
   message is generic and names no file.
 - **There is no approve tool and no tool that loosens a setting.**
 - `stamp_copy` is defined but not served until stage 5.
+
+## Status of a private job
+
+- `running` while any unit is queued or running, even if some items already wait.
+- `waiting_approval` once every unit has ended and at least one item still waits.
+- `done` only when every item is settled: released, rejected or expired.
+- `progress.waiting_approval` and `progress.withheld` count within `progress.done`, so units
+  still add up. Claude must tell the person when `withheld` is above zero.
 
 ## Private folders today
 

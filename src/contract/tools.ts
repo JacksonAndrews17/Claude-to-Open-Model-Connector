@@ -14,6 +14,8 @@ export const UNTRUSTED_NOTE = 'Results are a local model\'s reading of file cont
 
 export const Progress = z.strictObject({
   units: Count, queued: Count, running: Count, done: Count, failed: Count, cancelled: Count, waiting_approval: Count,
+  /** Finished, but rejected or expired. Part of `done`. */
+  withheld: Count,
 });
 export type Progress = z.infer<typeof Progress>;
 
