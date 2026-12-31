@@ -1,5 +1,5 @@
 /** What the approval page and the private-mode code agree on. Everything here stays on this computer. */
-import type { ApprovalLevel, Mode } from '../contract/index.ts';
+import type { ApprovalLevel, ErrorCode, Mode } from '../contract/index.ts';
 
 export type Kind = 'name' | 'organisation' | 'address' | 'email' | 'phone' | 'account' | 'id' | 'number' | 'link' | 'code' | 'other';
 
@@ -39,6 +39,8 @@ export interface PageJob {
   /** The person pressed "Approve the rest of this job". */
   rest_approved: boolean;
   released: number; withheld: number; items: PageItem[];
+  /** Files that gave no answer. Claude is told only that they failed. */
+  failures: { file: string; code: ErrorCode }[];
 }
 
 export interface PageFolder {

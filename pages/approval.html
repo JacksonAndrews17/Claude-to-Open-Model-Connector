@@ -127,6 +127,11 @@ summary{cursor:pointer;padding:.3rem 0}
     check_incomplete: 'A check could not run, so nothing is known about this'
   };
 
+  const FAILED = {
+    bad_format: 'the model did not answer in the right format', unreadable_file: 'the file could not be read', unsupported_type: 'this type of file is not supported',
+    too_large: 'too long for this model', model_timeout: 'the model took too long', model_error: 'the model app reported an error', path_blocked: 'the file is not allowed'
+  };
+
   // Secrets stay in these variables only: never storage, cookies or the page.
   let token = null;
   let state = null;
@@ -461,7 +466,7 @@ summary{cursor:pointer;padding:.3rem 0}
     const focused = document.activeElement;
 
     for (const { j, gone } of jobs) {
-      if (!j.items.length && !gone.length && !j.running) continue;
+      if (!j.items.length && !gone.length && !j.running && !j.failures?.length) continue;
       let view = jobViews.get(j.job_id);
       if (!view) {
         view = { head: el('div'), items: el('div'), actions: el('div'), confirming: false, headSig: '', actionSig: '' };
@@ -505,7 +510,7 @@ summary{cursor:pointer;padding:.3rem 0}
 
   function renderJobHead(view, j) {
     const folder = state.folders.find((f) => f.source === j.source);
-    const sig = JSON.stringify([j.label, j.instruction, j.source, j.level, j.running, j.released, j.withheld, folder && folder.path]);
+    const sig = JSON.stringify([j.label, j.instruction, j.source, j.level, j.running, j.released, j.withheld, folder && folder.path, j.failures]);
     if (sig === view.headSig) return;
     view.headSig = sig;
     view.head.replaceChildren(
@@ -515,7 +520,9 @@ summary{cursor:pointer;padding:.3rem 0}
       el('dl', { class: 'facts' },
         el('dt', null, 'Claude asked for'), el('dd', null, safe(j.instruction)),
         el('dt', null, 'Folder'), el('dd', null, bdi(j.source), folder ? [' (', bdi(folder.path), ')'] : null),
-        el('dt', null, 'Review level'), el('dd', null, LEVEL_NAME[j.level] || plain(j.level))));
+        el('dt', null, 'Review level'), el('dd', null, LEVEL_NAME[j.level] || plain(j.level)),
+        j.failures?.length ? [el('dt', null, 'No answer from'), el('dd', null, j.failures.slice(0, 20).map((f, i) => [i ? '\n' : '', bdi(f.file), ': ' + (FAILED[f.code] || 'something went wrong')]),
+          j.failures.length > 20 ? '\nand ' + (j.failures.length - 20) + ' more' : '', '\nClaude is told these failed, but not why.')] : null));
   }
 
   function renderJobActions(view, j) {

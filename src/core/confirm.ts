@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
-import { APPROVAL_LEVELS, ApprovalLevel, Mode, SourceId } from '../contract/common.ts';
+import { ApprovalLevel, Mode, SourceId } from '../contract/common.ts';
 import type { SourceConfig } from '../contract/config.ts';
 import { confirmedPath, ensureHome, homeDir } from './home.ts';
 
@@ -19,12 +19,9 @@ export function readConfirmed(home: string): Confirmation[] {
   }
 }
 
+/** Only an open folder waits. A private one runs at the strictest level the person agreed to (see private/levels.ts). */
 export function needsConfirmation(src: SourceConfig, realPath: string, home: string = homeDir()): boolean {
-  if (src.mode === 'private' && src.approval_level === 'ask_every') return false;
-  const c = readConfirmed(home).find(x => x.source_id === src.id && x.real_path === realPath);
-  if (!c) return true;
-  return (src.mode === 'open' && c.mode !== 'open')
-    || APPROVAL_LEVELS.indexOf(src.approval_level) > APPROVAL_LEVELS.indexOf(c.approval_level);
+  return src.mode === 'open' && !readConfirmed(home).some(c => c.source_id === src.id && c.real_path === realPath && c.mode === 'open');
 }
 
 export function confirmSource(home: string, src: SourceConfig, realPath: string, now: Date = new Date()): void {

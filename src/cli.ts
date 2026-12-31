@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import { createInterface } from 'node:readline/promises';
 import { LwError } from './contract/index.ts';
-import type { Config } from './contract/index.ts';
 import { loadConfig } from './core/config.ts';
 import { confirmSource } from './core/confirm.ts';
 import { homeDir } from './core/home.ts';
@@ -15,6 +14,7 @@ const HELP = `Local Workers lets Claude hand work to a model running on this com
   local-workers stop              Stop every job and allow no new ones
   local-workers resume            Allow jobs again after a stop
   local-workers confirm <folder>  Give your permission for a folder in your settings
+  local-workers review            Open the page where you approve text and choose what is checked
   local-workers doctor            Check that everything is set up, and say what to fix
   local-workers help              Show this list
 
@@ -49,14 +49,6 @@ async function status() {
   }
 }
 
-const UNCHECKED: Record<Config['sources'][number]['approval_level'], string> = {
-  ask_every: '',
-  ask_per_job: 'You will be asked once for a whole job, not for each piece of text before it goes to Claude.',
-  ask_if_flagged: 'Text will go to Claude without asking you unless a check flags it.',
-  auto: 'Text will go to Claude without asking you first.',
-  bypass: 'For a limited time, text will go to Claude with no checks at all.',
-};
-
 async function confirm(id: string | undefined) {
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
     throw new LwError('needs_confirmation', 'Only you can confirm a folder. Open a terminal window and run this command there yourself.');
@@ -68,16 +60,13 @@ async function confirm(id: string | undefined) {
   if (found.not_ready_reason === 'path_blocked') {
     throw new LwError('path_blocked', 'This folder cannot be used: it is missing, or it is a place Local Workers will not read. Run: local-workers doctor');
   }
-  if (source.mode === 'private' && source.approval_level === 'ask_every') {
-    say(`"${id}" already asks you every time, so there is nothing to confirm.`);
+  if (source.mode === 'private') {
+    say(`"${id}" is private, so there is nothing to confirm here. To change what is checked, run: local-workers review`);
     return;
   }
   say(`Folder:  ${found.root}`);
   say(`Mode:    ${source.mode}`);
-  say(`Level:   ${source.approval_level}${source.mode === 'open' ? ' (not used for an open folder)' : ''}`);
-  say(source.mode === 'open'
-    ? 'Claude will get file names and the local model\'s answers from this folder without you checking them first.'
-    : UNCHECKED[source.approval_level]);
+  say('Claude will get file names and the local model\'s answers from this folder without you checking them first.');
   const ask = createInterface({ input: process.stdin, output: process.stdout });
   const typed = await ask.question(`To agree, type the folder id (${id}) and press Enter. Anything else cancels: `);
   ask.close();
@@ -103,6 +92,9 @@ try {
     if (!process.stdin.isTTY || !process.stdout.isTTY) throw new LwError('floor_stopped', 'Only you can allow jobs again. Open a terminal window and run this command there yourself.');
     await client().resume();
     say('Jobs are allowed again.');
+  } else if (command === 'review') {
+    await client().openApproval();
+    say('The approval page should now be open in your browser.');
   } else if (command === 'confirm') await confirm(argument);
   else if (command === 'doctor') {
     const { runDoctor } = await import('./doctor.ts');

@@ -6,7 +6,9 @@ import { dirname, join } from 'node:path';
 import { z } from 'zod';
 import { LwError, TOOLS } from '../contract/index.ts';
 import type { ToolName } from '../contract/index.ts';
-import type { Caller, Core } from '../core/api.ts';
+import type { Caller, Core, LocalCore } from '../core/api.ts';
+import { startPage } from '../private/page.ts';
+import type { Page, PageOptions } from '../private/page.ts';
 import { ensureHome } from '../core/home.ts';
 import { START_ERROR_FILE } from './client.ts';
 import { acquireLock } from './lock.ts';
@@ -60,8 +62,8 @@ const answering = (socketPath: string) => new Promise<boolean>(done => {
     .on('error', () => done(false)).end();
 });
 
-export async function startDaemon(o: { core: Core; socketPath: string; version: string; idleMs?: number }): Promise<Daemon> {
-  const { core, socketPath, version, idleMs = 15 * 60_000 } = o;
+export async function startDaemon(o: { core: Core; socketPath: string; version: string; idleMs?: number; page?: Page }): Promise<Daemon> {
+  const { core, socketPath, version, page, idleMs = 15 * 60_000 } = o;
   const pipe = process.platform === 'win32';
   if (!pipe) {
     mkdirSync(dirname(socketPath), { recursive: true, mode: 0o700 });
@@ -82,6 +84,11 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
     res.on('close', () => { if (!res.writableFinished) abort.abort() });
     try {
       const asked = Rpc.safeParse(await body(req));
+      if (asked.success && asked.data.method === 'openApproval') {
+        if (!page) throw new LwError('internal', 'The approval page is not running.');
+        page.open(); // On the person's screen. The address is not in the answer.
+        return send(res, 200, { ok: true, result: null });
+      }
       if (!asked.success || !Object.hasOwn(METHODS, asked.data.method)) throw new LwError('bad_input', 'Unknown request.');
       const { tool, run } = METHODS[asked.data.method]!;
       let params: unknown = asked.data.params ?? {};
@@ -141,20 +148,35 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
   return { close, closed };
 }
 
+/** The one web server on this computer: the approval page, and room for the dashboard. */
+async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions['openBrowser']): Promise<Page> {
+  const page = await startPage({
+    home, desk: core.desk, levels: core.levels, settings: core.settings, stop: core.stopEverything, resume: core.resume,
+    ...(openBrowser && { openBrowser }),
+    // Mount the dashboard here: also: floorRoutes({ core, openApproval: () => page.open() }),
+  });
+  core.onWaiting = () => page.nudge();
+  return page;
+}
+
 /**
  * The whole life of the helper process: take the lock, build the Core, serve until idle or told
  * to end. Returns at once when another process already holds the lock.
  */
-export async function runDaemon(o: { home: string; makeCore: (o: { home: string }) => Promise<Core>; idleMs?: number; version?: string }): Promise<void> {
+export async function runDaemon(o: {
+  home: string; makeCore: (o: { home: string }) => Promise<Core | LocalCore>; idleMs?: number; version?: string;
+  openBrowser?: PageOptions['openBrowser'];
+}): Promise<void> {
   const { home, makeCore, idleMs, version = VERSION } = o;
   ensureHome(home);
   const release = acquireLock(home);
   if (!release) return;
   const report = join(home, START_ERROR_FILE);
-  let core: Core | undefined;
+  let core: Core | LocalCore | undefined, page: Page | undefined;
   try {
     core = await makeCore({ home });
-    const daemon = await startDaemon({ core, socketPath: socketPathFor(home), version, ...(idleMs !== undefined && { idleMs }) });
+    if ('desk' in core) page = await serveWeb(core, home, o.openBrowser);
+    const daemon = await startDaemon({ core, ...(page && { page }), socketPath: socketPathFor(home), version, ...(idleMs !== undefined && { idleMs }) });
     rmSync(report, { force: true });
     const end = () => void daemon.close();
     process.once('SIGTERM', end).once('SIGINT', end);
@@ -166,6 +188,6 @@ export async function runDaemon(o: { home: string; makeCore: (o: { home: string 
     writeFileSync(report, JSON.stringify({ at: Date.now(), code: known ? e.code : 'internal', message: known ? e.message : INTERNAL }), { mode: 0o600 });
     throw e;
   } finally {
-    try { await core?.close() } finally { release() }
+    try { await page?.close(); await core?.close() } finally { release() }
   }
 }

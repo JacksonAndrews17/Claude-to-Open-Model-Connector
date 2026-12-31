@@ -4,8 +4,11 @@ import {
   LwError, MAX_PAGE_CHARS, MAX_UNITS, UNTRUSTED_NOTE,
 } from '../contract/index.ts';
 import type { Actor, Config, ErrorCode, Event, JobStatus, Mode, Origin, Progress, ResultItem, ToolName } from '../contract/index.ts';
-import type { Caller, Core, ModelClient, Sources } from './api.ts';
-import { loadConfig } from './config.ts';
+import type { Caller, LocalCore, ModelClient, Sources } from './api.ts';
+import { createDesk } from '../private/desk.ts';
+import { createLevels } from '../private/levels.ts';
+import type { Levels } from '../private/levels.ts';
+import { checkModelUrl, loadConfig } from './config.ts';
 import { ensureHome } from './home.ts';
 import { openEventLog } from './log.ts';
 import { createModelClient } from './model.ts';
@@ -24,7 +27,8 @@ interface Failure { unit_id: string; file: string; error_code: ErrorCode }
 interface Job {
   id: string; source: string; mode: Mode; label: string; status: JobStatus; error?: ErrorCode;
   total: number; queue: Unit[]; running: Map<number, AbortController>; cancelled: number;
-  results: ResultItem[]; failures: Failure[]; failed: number; done: number;
+  /** Open folders only. The desk keeps what a private job released. */
+  results: ResultItem[]; failures: Failure[]; failed: number; done: number; withheld: number;
   /** Missing for a job read back from the log after a restart. */
   run?: { role: Role; instruction: string; shape?: Shape; sources: Sources; model: ModelClient; modelName: string; context: number };
   wake: Set<() => void>;
@@ -42,26 +46,34 @@ export interface CoreOptions {
   offlineGraceMs?: number; offlineProbeMs?: number;
 }
 
-export async function createCore(o: CoreOptions): Promise<Core> {
+export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const { home, now = () => new Date(), offlineGraceMs = 60_000, offlineProbeMs = 2_000 } = o;
   ensureHome(home);
   const jobsDir = join(home, 'jobs'), receiptsDir = join(home, 'receipts');
   for (const d of [jobsDir, receiptsDir]) mkdirSync(d, { recursive: true, mode: 0o700 });
 
-  let cfg!: Config, sources!: Sources, model!: ModelClient, stamp = '';
+  let cfg!: Config, sources!: Sources, model!: ModelClient, levels: Levels | undefined, stamp = '';
   /** Reads settings again when they changed, so a stricter setting takes effect at once. */
   const reload = () => {
     const s = ['config.json', 'confirmed.json'].map(f => { try { const x = statSync(join(home, f)); return `${x.mtimeMs}:${x.size}:${x.ino}` } catch { return '-' } }).join();
     if (s === stamp) return;
     const next = loadConfig(home);
     cfg = next; sources = createSources(next, home); model = createModelClient(next); stamp = s;
+    levels?.folders(); // Notes any setting that became stricter.
   };
   reload();
 
   const log = openEventLog(join(home, 'events.jsonl'), now);
   const jobs = new Map<string, Job>();
   let stopped = false, lastReceipt = 0, charsToClaude = 0;
+  const gate = levels = createLevels({ home, emit: e => { log.append(e) }, now, onChange: id => desk.levelChanged(id) });
+  const desk = createDesk({
+    levels: gate, emit: e => { log.append(e) }, now, expiresMinutes: () => cfg.approval.expires_minutes, maxChars: () => cfg.approval.max_release_chars,
+    onWaiting: () => core.onWaiting?.(), onChange: id => { const j = jobs.get(id); if (j) { settle(j); j.wake.forEach(f => f()) } },
+  });
   recover();
+  if (stopped) desk.stop();
+  gate.folders();
   log.append({ type: 'server.started', actor: server, version: o.version ?? '0.0.1' });
 
   let online: boolean | undefined, offlineSince = 0, probeTimer: NodeJS.Timeout | undefined, closed = false, turn = 0;
@@ -72,10 +84,11 @@ export async function createCore(o: CoreOptions): Promise<Core> {
     for (const e of log.read(0, Infinity).events) {
       if (e.type === 'job.queued') jobs.set(e.job_id, {
         id: e.job_id, source: e.source_id, mode: e.mode, label: e.label, status: 'queued', total: e.units,
-        queue: [], running: new Map(), cancelled: 0, results: [], failures: [], failed: 0, done: 0, wake: new Set(),
+        queue: [], running: new Map(), cancelled: 0, results: [], failures: [], failed: 0, done: 0, withheld: 0, wake: new Set(),
       });
       else if (e.type === 'unit.done') jobs.get(e.job_id)!.done++;
       else if (e.type === 'unit.failed') jobs.get(e.job_id)!.failed++;
+      else if (e.type === 'gate.rejected' || e.type === 'gate.expired') jobs.get(e.job_id)!.withheld++;
       else if (e.type === 'job.done' || e.type === 'job.failed' || e.type === 'job.cancelled') {
         const j = jobs.get(e.job_id)!;
         j.status = e.type === 'job.done' ? 'done' : e.type === 'job.failed' ? 'failed' : 'cancelled';
@@ -92,7 +105,7 @@ export async function createCore(o: CoreOptions): Promise<Core> {
   function progress(j: Job): Progress {
     const running = j.running.size;
     return {
-      units: j.total, running, done: j.done, failed: j.failed, cancelled: j.cancelled, waiting_approval: 0, withheld: 0,
+      units: j.total, running, done: j.done, failed: j.failed, cancelled: j.cancelled, waiting_approval: desk.counts(j.id).waiting, withheld: j.withheld,
       queued: j.total - running - j.done - j.failed - j.cancelled,
     };
   }
@@ -100,6 +113,7 @@ export async function createCore(o: CoreOptions): Promise<Core> {
   function end(j: Job, status: 'done' | 'failed' | 'cancelled', actor: Exclude<Actor, Local>, error?: ErrorCode) {
     if (ENDED.has(j.status)) return;
     j.status = status; j.queue = [];
+    if (j.mode === 'private' && j.run) { desk.drop(j.id); j.withheld = desk.counts(j.id).withheld }
     const live = [...j.running.values()];
     j.running.clear();
     j.cancelled = j.total - j.done - j.failed;
@@ -115,6 +129,17 @@ export async function createCore(o: CoreOptions): Promise<Core> {
   /** Files real names only in open folders. */
   const shown = (j: Job, u: Unit) => j.mode === 'open' ? u.rel : `file_${String(u.index).padStart(3, '0')}`;
 
+  /** Ends a job once every unit is finished and, in a private folder, every answer is released, rejected or expired. */
+  function settle(j: Job) {
+    if (j.mode === 'private' && j.run) j.withheld = desk.counts(j.id).withheld;
+    if (closed || ENDED.has(j.status) || j.done + j.failed !== j.total) return;
+    if (j.mode === 'private') {
+      desk.unitsDone(j.id);
+      if (desk.counts(j.id).waiting) { j.status = 'waiting_approval'; return }
+    }
+    if (j.done) end(j, 'done', server); else end(j, 'failed', server, j.failures.at(-1)?.error_code ?? 'internal');
+  }
+
   function setOnline(name: string, code?: ErrorCode) {
     if (!code) {
       if (online !== true) log.append({ type: 'model.online', actor: server, model: name, max_parallel: cfg.model.max_parallel });
@@ -129,7 +154,7 @@ export async function createCore(o: CoreOptions): Promise<Core> {
     if (probeTimer || closed) return;
     probeTimer = setTimeout(async () => {
       probeTimer = undefined;
-      const waiting = [...jobs.values()].filter(j => j.run && !ENDED.has(j.status));
+      const waiting = [...jobs.values()].filter(j => j.run && !ENDED.has(j.status) && j.status !== 'waiting_approval');
       if (!waiting.length || closed) return;
       try { await waiting[0]!.run!.model.probe(); setOnline(waiting[0]!.run!.modelName); pump() }
       catch {
@@ -183,32 +208,45 @@ export async function createCore(o: CoreOptions): Promise<Core> {
         ...(u.part && { part: `${u.part.n} of ${u.part.of}` }), ...(items ? { items } : { text: reply.text.trim() }),
       };
       if (j.mode === 'open') appendFileSync(join(jobsDir, `${j.id}.jsonl`), JSON.stringify(result) + '\n', { mode: 0o600 });
-      log.append({ type: 'unit.done', ...base, metrics: { chars_in: text.length, chars_out: reply.text.length, ms: ms() } });
-      j.results.push(result); j.done++; j.running.delete(slot.n);
+      let decide: (() => void) | undefined;
+      if (j.mode === 'private') {
+        decide = await desk.review({
+          job_id: j.id, unit_id: u.id, item_id: result.item_id, file: u.rel, alias: result.file, ...(result.part && { part: result.part }),
+          source_text: text, answer: items ? { items } : { text: reply.text.trim() }, model: run.model, context: run.context, signal: abort.signal,
+        });
+        if (!live()) return;
+      }
+      log.append({ type: 'unit.done', ...base, metrics: { chars_in: text.length, ...(j.mode === 'open' && { chars_out: reply.text.length, ms: ms() }) } });
+      if (j.mode === 'open') j.results.push(result);
+      j.running.delete(slot.n);
+      // Before the count, so a failure to decide counts the unit as failed and not as done.
+      decide?.();
+      j.done++;
     } catch (e) {
       if (!live()) return;
       const code: ErrorCode = e instanceof LwError ? e.code : 'internal';
       if (!(e instanceof LwError)) console.error('unit failed:', (e as Error).name);
       j.running.delete(slot.n);
+      // Why a private file failed could itself be made to carry a private fact, so only the person sees it.
+      const told: ErrorCode = j.mode === 'private' && code !== 'model_offline' ? 'withheld' : code;
       if (code === 'model_offline') {
         log.append({ type: 'unit.retried', ...base, error_code: code });
         j.queue.unshift(u); setOnline(run.modelName, code); watchModel();
       } else if (u.tries === 0 && (code === 'bad_format' || code === 'model_error' || code === 'model_timeout')) {
         u.tries++;
         if (code === 'bad_format') u.hint = 'Your last answer did not match the required format. Follow the format exactly.';
-        log.append({ type: 'unit.retried', ...base, error_code: code });
+        log.append({ type: 'unit.retried', ...base, error_code: told });
         j.queue.unshift(u);
       } else {
-        log.append({ type: 'unit.failed', ...base, error_code: code, metrics: { ms: ms() } });
-        j.failed++; j.failures.push({ unit_id: u.id, file: shown(j, u), error_code: code });
+        log.append({ type: 'unit.failed', ...base, error_code: told, metrics: j.mode === 'open' ? { ms: ms() } : {} });
+        j.failed++; j.failures.push({ unit_id: u.id, file: shown(j, u), error_code: told });
+        if (j.mode === 'private') desk.failed(j.id, u.rel, code);
       }
     } finally {
       slot.state = 'idle'; slot.since = now().toISOString();
       delete slot.role; delete slot.job; delete slot.unit;
       if (!closed) {
-        if (!ENDED.has(j.status) && j.done + j.failed === j.total) {
-          if (j.done) end(j, 'done', server); else end(j, 'failed', server, j.failures.at(-1)?.error_code ?? 'internal');
-        }
+        settle(j);
         j.wake.forEach(f => f());
         pump();
       }
@@ -226,7 +264,12 @@ export async function createCore(o: CoreOptions): Promise<Core> {
   /** Open results survive a restart. A folder that is no longer open and confirmed stops handing them out. */
   function resultsOf(j: Job): ResultItem[] {
     const s = sources.all().find(x => x.id === j.source);
-    if (j.mode === 'private' || !s || s.mode === 'private') throw new LwError('private_mode_unavailable', 'This folder is private now, so its results are held.');
+    if (j.mode === 'private') {
+      if (!s?.ready) throw new LwError(s?.not_ready_reason ?? 'unknown_source', 'This folder is not available any more, so its results are held.');
+      if (!desk.has(j.id)) throw new LwError('server_restarted', 'Results from private folders are kept in memory only, and Local Workers has restarted since. Run the job again if you still need them.');
+      return desk.results(j.id);
+    }
+    if (!s || s.mode === 'private') throw new LwError('private_mode_unavailable', 'This folder is private now, so its results are held.');
     if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', 'This folder needs the person\'s confirmation before results can be sent.');
     const f = join(jobsDir, `${j.id}.jsonl`);
     if (!j.results.length && j.done && existsSync(f)) j.results = readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l) as ResultItem);
@@ -244,16 +287,21 @@ export async function createCore(o: CoreOptions): Promise<Core> {
     return { out, chars, more: after + out.length < all.length };
   }
 
-  const core: Core = {
+  /** What could be sent now, without the checks in resultsOf. */
+  const ready = (j: Job) => j.mode === 'open' ? j.results : desk.stopped ? [] : desk.results(j.id);
+
+  const core: LocalCore = {
+    desk, levels: gate,
+    settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: cfg.approval.max_release_chars }),
+
     async listSources(c) {
       reload(); called(c, 'list_sources');
       return {
         sources: await Promise.all(sources.all().map(async s => {
           const l = await sources.list(s.id).catch(() => undefined);
-          const ready = s.ready && s.mode === 'open' && !!l;
-          const why = s.not_ready_reason ?? (s.mode === 'private' ? 'private_mode_unavailable' as const : 'unreadable_file' as const);
+          const ready = s.ready && !!l, why = s.not_ready_reason ?? 'unreadable_file' as const;
           return {
-            source: s.id, mode: s.mode, ...(s.mode === 'private' && { approval_level: s.approval_level }),
+            source: s.id, mode: s.mode, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }),
             ready, ...(!ready && { not_ready_reason: why }), files: l?.files.length ?? 0, file_types: l?.types ?? {},
           };
         })),
@@ -266,7 +314,9 @@ export async function createCore(o: CoreOptions): Promise<Core> {
         reload();
         if (stopped) throw new LwError('floor_stopped', 'The person pressed Stop everything. Only they can start work again.');
         const s = sources.get(i.source);
-        if (s.mode === 'private') throw new LwError('private_mode_unavailable', 'Private folders are not supported yet, so nothing was read.');
+        if (s.mode === 'private' && !['127.0.0.1', 'localhost', '[::1]'].includes(checkModelUrl(cfg.model).hostname)) {
+          throw new LwError('private_mode_unavailable', 'Private folders only use a model on this computer, and the settings point to another one. Nothing was read.');
+        }
         if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', `The person needs to confirm this folder first. They can run: local-workers confirm ${s.id}`);
         const role = loadRoles(home).get(i.role);
         if (!role) throw new LwError('unknown_role', `There is no role called ${i.role}. Roles: ${[...loadRoles(home).keys()].join(', ')}.`);
@@ -297,12 +347,13 @@ export async function createCore(o: CoreOptions): Promise<Core> {
         const id = `job_${Math.max(0, ...[...jobs.keys()].map(num)) + 1}`, label = safeLine(i.label, 120);
         const j: Job = {
           id, source: s.id, mode: s.mode, label, status: 'queued', total: units.length, queue: [...units], running: new Map(),
-          cancelled: 0, results: [], failures: [], failed: 0, done: 0, wake: new Set(),
+          cancelled: 0, results: [], failures: [], failed: 0, done: 0, withheld: 0, wake: new Set(),
           run: { role, instruction: i.instruction, ...(shape && { shape }), sources: use.sources, model: use.model, modelName: use.name, context },
         };
         jobs.set(id, j);
+        if (s.mode === 'private') desk.open({ job_id: id, label, instruction: i.instruction, source: s.id });
         called(c, 'start_job', id); logged = true;
-        log.append({ type: 'job.queued', job_id: id, mode: s.mode, actor: claude(c), source_id: s.id, role: role.id, label, units: units.length, skipped });
+        log.append({ type: 'job.queued', job_id: id, mode: s.mode, actor: claude(c), source_id: s.id, role: role.id, label, units: units.length, skipped, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }) });
         for (const u of units) log.append({ type: 'unit.queued', job_id: id, mode: s.mode, actor: server, unit: { id: u.id, index: u.index, of: units.length } });
         pump();
         return { job_id: id, units: units.length, skipped, mode: s.mode };
@@ -312,7 +363,7 @@ export async function createCore(o: CoreOptions): Promise<Core> {
     async checkJob(c, i, signal) {
       reload(); called(c, 'check_job', i.job_id);
       const j = getJob(i.job_id), until = Date.now() + i.wait_seconds * 1000;
-      while (!ENDED.has(j.status) && !signal?.aborted && !page(j.results, i.after).more) {
+      while (!ENDED.has(j.status) && !signal?.aborted && !page(ready(j), i.after).more) {
         const left = until - Date.now();
         if (left <= 0) break;
         await new Promise<void>(done => {
@@ -322,7 +373,7 @@ export async function createCore(o: CoreOptions): Promise<Core> {
         });
       }
       reload();
-      const { out, chars, more } = j.done ? page(resultsOf(j), i.after) : { out: [], chars: 0, more: false };
+      const { out, chars, more } = j.done && (j.mode === 'open' || j.done > j.withheld + desk.counts(j.id).waiting) ? page(resultsOf(j), i.after) : { out: [], chars: 0, more: false };
       if (out.length && !signal?.aborted) {
         // Written before sending: if this fails, nothing goes to Claude.
         appendFileSync(join(home, 'received.jsonl'), JSON.stringify({ ts: now().toISOString(), job_id: j.id, tool: 'check_job', mode: j.mode, chars, results: out }) + '\n', { mode: 0o600 });
@@ -358,7 +409,10 @@ export async function createCore(o: CoreOptions): Promise<Core> {
           };
         }),
         jobs: [...jobs.values()].slice(-50).map(j => ({ job_id: j.id, source: j.source, mode: j.mode, label: j.label, status: j.status, progress: progress(j) })),
-        sources: sources.all().map(s => ({ source: s.id, mode: s.mode, ...(s.mode === 'private' && { approval_level: s.approval_level }) })),
+        sources: gate.folders().map((f, k) => {
+          const s = sources.all()[k]!;
+          return { source: s.id, mode: s.mode, ...(s.mode === 'private' && { approval_level: f.level, ...(f.bypass_ends_at && { bypass_ends_at: f.bypass_ends_at }) }) };
+        }),
       };
     },
 
@@ -383,17 +437,17 @@ export async function createCore(o: CoreOptions): Promise<Core> {
     },
 
     async stopEverything() {
-      if (!stopped) { stopped = true; log.append({ type: 'floor.stopped', actor: { kind: 'person' } }) }
+      if (!stopped) { stopped = true; desk.stop(); log.append({ type: 'floor.stopped', actor: { kind: 'person' } }) }
       for (const j of jobs.values()) end(j, 'cancelled', { kind: 'person' });
     },
     async resume() {
-      if (stopped) { stopped = false; log.append({ type: 'floor.resumed', actor: { kind: 'person' } }) }
+      if (stopped) { stopped = false; desk.resume(); log.append({ type: 'floor.resumed', actor: { kind: 'person' } }) }
     },
     busy: () => [...jobs.values()].some(j => !ENDED.has(j.status)),
     async close() {
       if (closed) return;
       for (const j of jobs.values()) end(j, 'failed', server, 'server_restarted');
-      closed = true; clearTimeout(probeTimer); log.close();
+      closed = true; clearTimeout(probeTimer); desk.close(); gate.close(); log.close();
     },
   };
   return core;

@@ -2,7 +2,7 @@
 
 This guide is for people who have never opened a terminal. You will only edit settings and click buttons.
 
-> **Private folders are not finished yet.** Until [LIMITATIONS.md](../LIMITATIONS.md) says otherwise, practise with invented files only.
+> **Practise with invented files only** until [LIMITATIONS.md](../LIMITATIONS.md) says otherwise.
 
 Setting up well **lowers the risk that Claude reads a private file directly. It does not remove it.**
 

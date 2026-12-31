@@ -24,6 +24,8 @@ export interface PageOptions {
   stop: () => Promise<void>; resume: () => Promise<void>;
   openBrowser?: (url: string) => void; now?: () => number;
   routes?: (path: string) => string[];
+  /** Other pages on the same local server, such as the dashboard. Returns true if it answered. It gets no access to this page's token. */
+  also?: (req: IncomingMessage, res: ServerResponse) => boolean;
 }
 export interface Page { port: number; /** Opens the page in the browser. The address is never returned. */ open(): void; /** Opens it unless one is already up. */ nudge(): void; close(): Promise<void> }
 
@@ -165,6 +167,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
   }
 
   const server = createServer((req, res) => {
+    if (o.also?.(req, res)) return;
     handle(req, res).catch((e: unknown) => {
       if (res.headersSent) return void res.destroy();
       if (e instanceof LwError) return send(res, 400, { error: { code: e.code, message: e.message } });

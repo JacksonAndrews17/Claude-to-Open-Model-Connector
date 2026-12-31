@@ -46,7 +46,7 @@ function spawnDaemon(home: string): ChildProcess {
 interface Answer { ok?: boolean; result?: any; error?: { code: ErrorCode; message: string }; version?: string }
 
 /** A client that does not touch the helper until it is first used. */
-export function createClient(o: ConnectOptions): Core & { ensure(): Promise<void> } {
+export function createClient(o: ConnectOptions): Core & { ensure(): Promise<void>; /** Opens the approval page in the person's browser. */ openApproval(): Promise<void> } {
   const home = resolve(o.home);
   const socketPath = socketPathFor(home);
   const spawn = o.spawn ?? spawnDaemon;
@@ -142,6 +142,7 @@ export function createClient(o: ConnectOptions): Core & { ensure(): Promise<void
     getReceipt: (c, i) => call('getReceipt', i, c),
     stopEverything: async () => { await call('stopEverything', {}) },
     resume: async () => { await call('resume', {}) },
+    openApproval: async () => { await call('openApproval', {}) },
     /** Only the helper knows this, and only the helper asks. */
     busy: () => false,
     /** Drops this connection. The helper and its jobs carry on. */

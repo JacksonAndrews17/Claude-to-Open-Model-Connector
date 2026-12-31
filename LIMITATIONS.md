@@ -2,7 +2,7 @@
 
 What Local Workers cannot do or protect. Updated whenever a test finds something.
 
-**It is not ready for real files.** Private folders are not built yet, and jobs on them are refused. Use invented or public files only.
+**It is not ready for real files.** Private folders work and pass our tests with invented files. Nobody outside the project has reviewed them. Use invented or public files only.
 
 - **It only controls what goes through it.** If Claude can open a folder another way, such as Claude Code's own shell or another local server, it can read the files there. A deny rule in Claude Code blocks its Read tool and simple commands. In our test it did not stop a short script or another local server.
 - **Any program running as you can act as you.** That includes commands Claude Code runs. Such a program could read the data folder, edit the settings, or imitate your confirmation. The confirmation step makes this harder and does not make it impossible.
@@ -13,6 +13,8 @@ What Local Workers cannot do or protect. Updated whenever a test finds something
 - **A private file can be drawn out in small pieces.** At `ask_if_flagged` and `auto`, many small jobs could together release most of a file's unflagged text. The log shows each piece.
 - **Claude could press the buttons if it controls your browser or screen.** The approval page cannot tell who clicked. Do not give Claude browser or screen control while it is open.
 - **A failed file is a small signal.** Claude writes the instruction, so it could ask for a broken answer when a file says a certain thing, and learn one yes or no per file from the failure. Timing can carry a little more. What you approve or reject is visible to Claude as well.
+- **A restart loses text that is waiting.** It is kept in memory only, so the job has to run again. The same happens if the model app stops for more than a minute while a job is running.
+- **Private folders need the model on this computer.** A model on another computer in your home is refused for them.
 - **Your browser sees the approval page.** Browser extensions that can read every page can read private text on it.
 - **Cloud models are spotted by name and by asking Ollama.** Another model app that quietly sends requests elsewhere would not be noticed.
 - **Turning a folder private does not take back what Claude already received.**

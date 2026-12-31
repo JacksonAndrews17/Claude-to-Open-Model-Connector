@@ -145,9 +145,10 @@ export function hideIn(v: unknown, h: Hider): unknown {
 }
 
 const KINDS = ['name', 'organisation', 'address', 'email', 'phone', 'account', 'id', 'number', 'link', 'other'] as const;
+const MOST = 60;
 const SCHEMA = {
   type: 'object', additionalProperties: false, required: ['found'],
-  properties: { found: { type: 'array', items: {
+  properties: { found: { type: 'array', maxItems: MOST, items: {
     type: 'object', additionalProperties: false, required: ['kind', 'text'],
     properties: { kind: { type: 'string', enum: KINDS }, text: { type: 'string' } },
   } } },
@@ -161,32 +162,37 @@ const PART_TOKENS = 1200;
 
 /** Asks the local model for private details. `complete` is false if any part of the text went unchecked. */
 export async function modelSecrets(text: string, model: ModelClient, context: number, signal: AbortSignal): Promise<{ secrets: Secret[]; complete: boolean }> {
-  const answer = Math.min(2048, Math.floor(context / 3)), room = Math.min(PART_TOKENS, context - answer - tokens(PROMPT) - 64);
+  const answer = Math.min(1500, Math.floor(context / 3)), room = Math.min(PART_TOKENS, context - answer - tokens(PROMPT) - 64);
   if (room < 100) return { secrets: [], complete: false };
   const secrets: Secret[] = [];
-  let complete = true;
-  for (const range of split(text, room)) {
-    const part = text.slice(...range);
-    if (!part.trim()) continue;
-    let ok = false;
-    for (let tries = 0; tries < 2 && !ok; tries++) {
-      try {
-        const r = await model.chat({ system: PROMPT, user: `<document>\n${part}\n</document>`, schema: SCHEMA, max_tokens: answer, signal });
-        const v = JSON.parse(r.text.trim().replace(/^```(?:json)?\s*|\s*```$/g, '')) as { found?: unknown };
-        if (r.cut_off || !Array.isArray(v.found)) continue;
-        for (const f of v.found as { kind?: unknown; text?: unknown }[]) {
-          if (typeof f?.text !== 'string') throw new Error('bad entry');
-          const kind = KINDS.find(k => k === f.kind) ?? 'other', value = clean(f.text).trim();
-          // Models sometimes make up a detail. Only what is really in the text counts.
-          if (value.length <= 200 && locate(part, { kind: 'other', value }).length) secrets.push({ kind, value });
-        }
-        ok = true;
-      } catch (e) {
-        if (signal.aborted) throw new LwError('cancelled', 'The request was cancelled.');
-        if (e instanceof LwError && e.code === 'model_offline') return { secrets, complete: false };
-      }
+  let offline = false;
+
+  async function ask(part: string): Promise<boolean> {
+    const r = await model.chat({ system: PROMPT, user: `<document>\n${part}\n</document>`, schema: SCHEMA, max_tokens: answer, signal });
+    const v = JSON.parse(r.text.trim().replace(/^```(?:json)?\s*|\s*```$/g, '')) as { found?: unknown };
+    if (r.cut_off || !Array.isArray(v.found) || v.found.some(f => typeof f?.text !== 'string')) return false;
+    for (const f of v.found as { kind?: unknown; text: string }[]) {
+      const kind = KINDS.find(k => k === f.kind) ?? 'other', value = clean(f.text).trim();
+      // Models sometimes make up a detail. Only what is really in the text counts.
+      if (value.length <= 200 && locate(part, { kind: 'other', value }).length) secrets.push({ kind, value });
     }
-    complete &&= ok;
+    // A full list may have left something out.
+    return v.found.length < MOST;
   }
+  /** A small model can get stuck repeating itself. Asking the same again gives the same answer, so ask about less. */
+  async function check(part: string, tries: number): Promise<boolean> {
+    if (!part.trim()) return true;
+    if (offline) return false;
+    try { if (await ask(part)) return true } catch (e) {
+      if (signal.aborted) throw new LwError('cancelled', 'The request was cancelled.');
+      offline = e instanceof LwError && e.code === 'model_offline';
+    }
+    if (tries === 0 || offline) return false;
+    let all = true;
+    for (const range of split(part, Math.max(60, Math.ceil(tokens(part) / 2)))) all = await check(part.slice(...range), tries - 1) && all;
+    return all;
+  }
+  let complete = true;
+  for (const range of split(text, room)) complete = await check(text.slice(...range), 2) && complete;
   return { secrets, complete };
 }

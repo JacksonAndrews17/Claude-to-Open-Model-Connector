@@ -5,7 +5,7 @@
  */
 import { createHash } from 'node:crypto';
 import { LwError } from '../contract/index.ts';
-import type { NewEvent, Origin, ResultItem } from '../contract/index.ts';
+import type { ErrorCode, NewEvent, Origin, ResultItem } from '../contract/index.ts';
 import type { ModelClient } from '../core/api.ts';
 import { budget, tokens } from '../core/split.ts';
 import type { Levels } from './levels.ts';
@@ -25,7 +25,7 @@ export interface Answer {
   model: ModelClient; context: number; signal: AbortSignal;
 }
 interface Item extends Answer { key: string; text: string; hash: string; structured: boolean; flags: Flag[]; hidden: Hidden[]; expires: number; secrets: Secret[] }
-interface Job extends DeskJob { running: boolean; rest: boolean; waiting: Map<string, Item>; released: ResultItem[]; withheld: number }
+interface Job extends DeskJob { running: boolean; rest: boolean; waiting: Map<string, Item>; released: ResultItem[]; withheld: number; failures: { file: string; code: ErrorCode }[] }
 
 export interface Desk {
   open(j: DeskJob): void;
@@ -33,6 +33,9 @@ export interface Desk {
   review(a: Answer): Promise<() => void>;
   /** No more answers will come for this job. */
   unitsDone(job_id: string): void;
+  /** A file that gave no answer. The reason is for the person only. */
+  failed(job_id: string, file: string, code: ErrorCode): void;
+  has(job_id: string): boolean;
   counts(job_id: string): { waiting: number; released: number; withheld: number };
   /** What Claude may have, in the order it was released. */
   results(job_id: string): ResultItem[];
@@ -160,7 +163,7 @@ export function createDesk(o: {
 
   const desk: Desk = {
     get stopped() { return stopped },
-    open(j) { jobs.set(j.job_id, { ...j, running: true, rest: false, waiting: new Map(), released: [], withheld: 0 }) },
+    open(j) { jobs.set(j.job_id, { ...j, running: true, rest: false, waiting: new Map(), released: [], withheld: 0, failures: [] }) },
 
     async review(a) {
       const j = live(a.job_id);
@@ -187,12 +190,14 @@ export function createDesk(o: {
       for (const i of j.waiting.values()) if (i.expires === Infinity) i.expires = time() + o.expiresMinutes() * 60_000;
       if (held && j.waiting.size) o.onWaiting?.();
     },
+    failed(id, file, code) { jobs.get(id)?.failures.push({ file, code }) },
+    has: id => jobs.has(id),
     counts(id) { const j = jobs.get(id); return { waiting: j?.waiting.size ?? 0, released: j?.released.length ?? 0, withheld: j?.withheld ?? 0 } },
     results(id) {
       if (stopped) throw new LwError('floor_stopped', 'The person pressed Stop everything. Only they can start work again.');
       return jobs.get(id)?.released ?? [];
     },
-    drop(id) { const j = jobs.get(id); if (j) { j.waiting.clear(); j.running = false } },
+    drop(id) { const j = jobs.get(id); if (j) { j.withheld += j.waiting.size; j.waiting.clear(); j.running = false } },
     levelChanged(source) { for (const j of jobs.values()) if (j.source === source) j.rest = false },
     stop() { stopped = true; for (const id of jobs.keys()) desk.drop(id) },
     resume() { stopped = false },
@@ -235,9 +240,9 @@ export function createDesk(o: {
 
     jobs() {
       sweep();
-      return [...jobs.values()].filter(j => j.running || j.waiting.size).map(j => ({
+      return [...jobs.values()].filter((j, k, all) => j.running || j.waiting.size || (j.failures.length && k >= all.length - 5)).map(j => ({
         job_id: j.job_id, label: j.label, instruction: j.instruction, source: j.source, level: levels.of(j.source),
-        running: j.running, rest_approved: j.rest, released: j.released.length, withheld: j.withheld,
+        running: j.running, rest_approved: j.rest, released: j.released.length, withheld: j.withheld, failures: j.failures,
         items: [...j.waiting.values()].map((i): PageItem => ({
           key: i.key, file: i.file, alias: i.alias, ...(i.part && { part: i.part }), text: i.text, hash: i.hash, structured: i.structured,
           flags: i.flags, hidden: i.hidden, expires_at: new Date(Number.isFinite(i.expires) ? i.expires : time() + o.expiresMinutes() * 60_000).toISOString(),

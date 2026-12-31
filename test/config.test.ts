@@ -102,18 +102,17 @@ test('confirmation rules', () => {
     SourceConfig.parse({ id, path: '/x', mode, approval_level });
   const needs = (s: ReturnType<typeof src>, p = '/real/docs') => needsConfirmation(s, p, home);
   assert.equal(needs(src('private')), false);
-  assert.equal(needs(src('private', 'auto')), true);
+  assert.equal(needs(src('private', 'auto')), false, 'runs, at the stricter level');
   assert.equal(needs(src('open')), true);
 
   confirmSource(home, src('private', 'ask_if_flagged'), '/real/docs');
   assert.equal(needs(src('private', 'ask_per_job')), false);
   assert.equal(needs(src('private', 'ask_if_flagged')), false);
-  assert.equal(needs(src('private', 'bypass')), true);
   assert.equal(needs(src('open')), true);
 
   confirmSource(home, src('open'), '/real/docs');
   assert.equal(needs(src('open')), false);
-  assert.equal(needs(src('open', 'auto')), true);
+  assert.equal(needs(src('open', 'auto')), false, 'an open folder has no level');
   assert.equal(needs(src('open'), '/real/other'), true);
   assert.equal(needs(src('open', 'ask_every', 'renamed')), true);
   assert.equal(statSync(h.confirmedPath(home)).mode & 0o777, 0o600);
