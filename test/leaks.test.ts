@@ -154,6 +154,22 @@ test('Claude cannot loosen a level or approve, even by editing the settings file
   assert.equal(x.s.fake.requests.length, 0);
 });
 
+test('stamp_copy cannot reach a private file, by name, by link or after a job has read it', async t => {
+  const x = await run(t), out = join(x.s.docs, '..', 'out'); mkdirSync(out);
+  x.s.writeConfig({ output_folder: out });
+  const id = (await x.start())!.job_id;
+  await x.until(() => x.items().length === 2);
+  for (const i of x.items()) x.s.core.desk.reject(i.key);
+  const receipt_id = (await x.see(x.s.core.getReceipt(me, { job_id: id, did: ['Asked'], checked: [], not_checked: ['nothing known'] })))!.receipt.receipt_id;
+  symlinkSync(join(x.s.docs, NAME), join(out, 'a.md')); symlinkSync(x.s.docs, join(out, 'dir')); linkSync(join(x.s.docs, NAME), join(out, 'b.md'));
+  const before = readdirSync(out).sort();
+  // Only names Claude could give without already knowing the secret one.
+  for (const file of ['a.md', 'b.md', 'dir', 'dir/file_001.md', '../docs/file_001', x.s.docs]) assert.equal(await x.see(x.s.core.stampCopy(me, { file, receipt_id })), undefined, file);
+  await assert.rejects(x.s.core.stampCopy(me, { file: join(x.s.docs, NAME), receipt_id }), { code: 'path_blocked' });
+  assert.deepEqual([readdirSync(out).sort(), readdirSync(x.s.docs).length], [before, 2]);
+  none(await x.everything(id));
+});
+
 test('a model on another computer is refused for private folders', async t => {
   const x = await run(t);
   x.s.writeConfig({ model: { base_url: 'http://192.168.1.20:1234/v1', name: 'm', allow_local_network: true } });
@@ -188,9 +204,12 @@ test('the real background process: page opens by itself, approval there is what 
   await c.openFloor();
   assert.equal(urls.pop(), `http://127.0.0.1:${port}/floor`, 'the dashboard needs no code');
   assert.equal((await call(port, 'GET', '/floor/status')).status, 200);
+  await c.showApproval(); // What open_page does. A page is up, so the person is not signed out of it.
+  assert.equal(urls.length, 2);
+  await c.openFloor();
   const all = JSON.stringify(seen);
   none(all);
-  for (const u of urls) assert.ok(!all.includes(u.split('#')[1]!) && !onDisk(x.home, u.split('#')[1]!));
+  for (const u of urls.slice(0, 2)) assert.ok(!all.includes(u.split('#')[1]!) && !onDisk(x.home, u.split('#')[1]!));
   assert.ok(!onDisk(x.home, token) && readdirSync(x.home).includes('received.jsonl') && !readFileSync(join(x.home, 'received.jsonl'), 'utf8').includes('Zanzibarova'));
   assert.equal((await call(port, 'GET', '/api/received', undefined, { 'x-lw-token': token })).status, 200);
 });

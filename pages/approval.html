@@ -592,7 +592,7 @@ summary{cursor:pointer;padding:.3rem 0}
 
   function outgoing(text) {
     const out = document.createDocumentFragment();
-    String(text).split(/(\[(?:(?:name|organisation|address|email|phone|account|id|number|link|code|other) \d+|hidden)\])/).forEach((part, i) => {
+    String(text).split(/(\[(?:(?:name|organisation|address|email|phone|account|id|number|link|health|code|other) \d+|hidden)\])/).forEach((part, i) => {
       if (i % 2) out.append(el('mark', { class: 'ph', title: 'Something was hidden here' }, part));
       else out.append(safe(part));
     });
