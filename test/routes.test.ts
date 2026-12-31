@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 import { denyRules, otherRoutes } from '../src/private/routes.ts';
 
-const tmp = realpathSync(mkdtempSync(join(tmpdir(), 'lw-routes-')));
+const tmp = realpathSync.native(mkdtempSync(join(tmpdir(), 'lw-routes-')));
 after(() => rmSync(tmp, { recursive: true, force: true }));
 
 const put = (path: string, body: unknown) => {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, typeof body === 'string' ? body : JSON.stringify(body));
 };
+/** The way a path is written in a rule: C:\\x becomes /c/x. */
+const posix = (p: string) => p.replaceAll('\\', '/').replace(/^([a-z]):/i, (_, d: string) => `/${d.toLowerCase()}`);
 let n = 0;
 /** A fake user home with a private folder in it, set up safely unless told otherwise. */
 function make(change: { user?: unknown; local?: unknown; desktop?: unknown; deny?: string[] } = {}) {
@@ -49,7 +51,7 @@ test('deny rule forms', () => {
   const warned = (rule: string) => {
     const f = make({ user: undefined });
     put(join(f.home, '.claude', 'settings.json'),
-      { sandbox, permissions: { deny: [rule.replace('ROOT', f.root).replace('HOME', f.home)] } });
+      { sandbox, permissions: { deny: [rule.replace('ROOT', posix(f.root)).replace('HOME', posix(f.home))] } });
     return f.run('linux').length > 0;
   };
   for (const rule of ['Read', 'Read(/ROOT)', 'Read(/ROOT/**)', 'Read(/HOME/**)', 'Read(~/My Contracts)',
@@ -127,7 +129,7 @@ test('symlinks', () => {
 });
 
 test('deny rule text', () => {
-  assert.deepEqual(denyRules('/nowhere/a b (2)/', '/home-x'), ['Read(//nowhere/a b (2)/**)']);
+  assert.deepEqual(denyRules('/nowhere/a b (2)/', '/home-x'), [`Read(/${posix(resolve('/nowhere/a b (2)'))}/**)`]);
   assert.deepEqual(denyRules('C:\\Client Files\\x', '/home-x'), ['Read(//c/Client Files/x/**)']);
   for (const bad of ['/a/[old]', '/a/what?', '/a/*', '/a/{b}', '/a/b ', '/a/b\nc', '\\\\server\\share']) {
     assert.throws(() => denyRules(bad, '/home-x'), /deny rule cannot/, bad);

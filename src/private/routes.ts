@@ -1,5 +1,5 @@
 /** Warnings about ways Claude might open a private folder without going through this server. */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { overlaps, realish, within } from '../core/config.ts';
@@ -32,7 +32,7 @@ function safely(check: () => boolean, otherwise: boolean): boolean {
  * Whether one deny rule certainly stops Read of all of `root`. Only the whole-tool rule and the
  * `//absolute` and `~/home` forms count: the others depend on where Claude Code was started.
  */
-function denies(rule: string, root: string, home: string, platform: NodeJS.Platform): boolean {
+export function denies(rule: string, root: string, home: string, platform: NodeJS.Platform): boolean {
   if (rule === 'Read' || rule === 'Read(*)') return true;
   const pattern = /^Read\((.*)\)$/s.exec(rule)?.[1];
   if (!pattern || !(pattern.startsWith('//') || pattern.startsWith('~/'))) return false;
@@ -41,7 +41,8 @@ function denies(rule: string, root: string, home: string, platform: NodeJS.Platf
   if (base.startsWith('~')) base = expand(base, home);
   else {
     base = base.slice(1) || '/';
-    if (platform === 'win32') base = base.replace(/^\/([a-z])(?=\/|$)/i, '$1:');
+    if (base === '/') return true; // Everything, on every disk.
+    if (platform === 'win32' || process.platform === 'win32') base = base.replace(/^\/([a-z])(?=\/|$)/i, '$1:');
   }
   return safely(() => within(base, root), false);
 }
@@ -53,7 +54,8 @@ export function denyRules(root: string, userHome: string = homedir()): string[] 
     throw new Error('A deny rule cannot be written for a network folder. Move the folder to this computer.');
   }
   let path = root;
-  if (!windows) {
+  // A Windows path can only be looked up on Windows.
+  if (!windows || process.platform === 'win32') {
     try { path = realish(root); } catch { path = resolve(root); }
     try {
       const rel = relative(realish(userHome), path);
@@ -102,11 +104,24 @@ function claudeCode(root: string, home: string, platform: NodeJS.Platform, warni
   }
 }
 
-function claudeDesktop(root: string, opts: RouteOptions, home: string, platform: NodeJS.Platform, warnings: string[]): void {
-  const dir = platform === 'darwin' ? join(home, 'Library', 'Application Support', 'Claude')
-    : platform === 'win32' ? join((opts.userHome === undefined && process.env.APPDATA) || join(home, 'AppData', 'Roaming'), 'Claude')
-    : undefined;
-  if (!dir) return;
+/**
+ * Where Claude Desktop may keep its settings. On Windows that depends on how it was installed and
+ * when, so every place reported so far is looked at.
+ */
+export function desktopFolders(home: string = homedir(), platform: NodeJS.Platform = process.platform, ownHome = true): string[] {
+  if (platform === 'darwin') return [join(home, 'Library', 'Application Support', 'Claude')];
+  if (platform !== 'win32') return [];
+  const roaming = (ownHome && process.env.APPDATA) || join(home, 'AppData', 'Roaming');
+  const local = (ownHome && process.env.LOCALAPPDATA) || join(home, 'AppData', 'Local');
+  const inside = (dir: string) => { try { return readdirSync(dir) } catch { return [] } };
+  return [
+    join(roaming, 'Claude'), join(local, 'Claude-3p'), join(local, 'Claude-Data'),
+    ...inside(join(local, 'Claude-Data')).map(d => join(local, 'Claude-Data', d)),
+    ...inside(join(local, 'Packages')).filter(d => /claude/i.test(d)).map(d => join(local, 'Packages', d, 'LocalCache', 'Roaming', 'Claude')),
+  ];
+}
+
+function claudeDesktop(dir: string, root: string, home: string, warnings: string[]): void {
   const json = settings(join(dir, 'claude_desktop_config.json'));
   if (json === null) warnings.push('The Claude Desktop settings file claude_desktop_config.json could not be read, so its local servers were not checked. Fix or restore it.');
 
@@ -139,9 +154,9 @@ export function otherRoutes(root: string, opts: RouteOptions = {}): string[] {
     const platform = opts.platform ?? process.platform;
     const full = resolve(root);
     claudeCode(full, home, platform, warnings);
-    claudeDesktop(full, opts, home, platform, warnings);
+    for (const dir of desktopFolders(home, platform, opts.userHome === undefined)) claudeDesktop(dir, full, home, warnings);
   } catch {
     warnings.push('The check for other ways into this folder did not finish. Check the setup by hand.');
   }
-  return warnings;
+  return [...new Set(warnings)];
 }

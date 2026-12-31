@@ -2,14 +2,14 @@
  * First-time setup, so nobody has to write the settings file by hand. It only ever adds private
  * folders at the strictest level. Opening a folder up is done on the approval page.
  */
-import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { LwError } from './contract/index.ts';
 import type { Config } from './contract/index.ts';
 import { folderProblem, loadConfig, overlaps } from './core/config.ts';
-import { configPath, ensureHome } from './core/home.ts';
+import { configPath, ensureHome, replaceFile } from './core/home.ts';
 
 const APPS = [['Ollama', 'http://127.0.0.1:11434/v1'], ['LM Studio', 'http://127.0.0.1:1234/v1']] as const;
 /** Ollama names cloud models like this. Embedding models cannot answer questions. */
@@ -45,7 +45,7 @@ function save(home: string, d: Draft): Config {
   ensureHome(home);
   const path = configPath(home), before = existsSync(path) ? readFileSync(path) : undefined, temp = `${path}.${process.pid}.tmp`;
   writeFileSync(temp, JSON.stringify(d, null, 2) + '\n', { mode: 0o600 });
-  renameSync(temp, path);
+  replaceFile(temp, path);
   try { return loadConfig(home) } catch (e) {
     if (before) writeFileSync(path, before, { mode: 0o600 }); else rmSync(path, { force: true });
     throw e;
@@ -150,7 +150,7 @@ export async function runSetup(home: string, say: (text: string) => void): Promi
     const d: Draft = { ...old, model: model!, sources: old?.sources ?? [] };
     const typed = (await ask.question('Folder the local model may read (drag it into this window, then press Enter): ')).trim();
     if (typed) {
-      const path = typed.replace(/^(['"])(.*)\1$/, '$2').replace(process.platform === 'win32' ? /$^/ : /\\(.)/g, '$1').replace(/^~(?=\/|$)/, homedir());
+      const path = typed.replace(process.platform === 'win32' ? /^& (?=['"])/ : /$^/, '').replace(/^(['"])(.*)\1$/, '$2').replace(process.platform === 'win32' ? /$^/ : /\\(.)/g, '$1').replace(/^~(?=[\\/]|$)/, homedir());
       if (!isAbsolute(path)) throw new LwError('bad_input', 'That is not a full folder path. Nothing was changed.');
       if (!addFolder(d, home, path)) say('That folder is already covered by your settings.');
     }

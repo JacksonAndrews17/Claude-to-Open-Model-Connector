@@ -6,10 +6,11 @@ import { join } from 'node:path';
 import { LwError } from './contract/index.ts';
 import type { Config } from './contract/index.ts';
 import type { ModelClient, ReadySource } from './core/api.ts';
-import { loadConfig, within } from './core/config.ts';
+import { loadConfig } from './core/config.ts';
 import { configPath } from './core/home.ts';
 import { createModelClient } from './core/model.ts';
 import { createSources } from './core/sources.ts';
+import { denies, denyRules, desktopFolders } from './private/routes.ts';
 
 type Level = 'OK' | 'PROBLEM' | 'WARNING' | 'NOTE';
 type Say = (level: Level, text: string) => void;
@@ -128,32 +129,28 @@ const readJson = (path: string): any => {
   try { return JSON.parse(readFileSync(path, 'utf8')) } catch { return undefined }
 };
 
-/** True when a Claude Code deny rule stops it reading everything in `folder`. */
-function denies(rule: unknown, folder: string): boolean {
-  if (rule === 'Read') return true;
-  const inside = typeof rule === 'string' ? /^Read\((.*)\/\*\*\)$/.exec(rule)?.[1] : undefined;
-  if (inside === undefined || inside.includes('*')) return false;
-  const path = inside.startsWith('//') ? inside.slice(1) : inside === '~' || inside.startsWith('~/') ? join(homedir(), inside.slice(1)) : undefined;
-  try { return path !== undefined && within(path, folder) } catch { return false }
-}
-
 function checkClaude(folders: ReadySource[], say: Say): void {
   const settings = readJson(join(homedir(), '.claude', 'settings.json'));
   const rules: unknown = settings?.permissions?.deny;
   const secret = folders.filter(f => f.mode === 'private');
-  if (secret.length && settings?.sandbox?.enabled !== true) {
+  if (secret.length && process.platform === 'win32') {
+    say('WARNING', 'Claude Code can run commands, and a command can open files that a "deny" rule only hides from its Read tool. Its sandbox does not run on Windows itself. Run Claude Code inside WSL2 with the sandbox on, or do not use it on this computer.');
+  } else if (secret.length && settings?.sandbox?.enabled !== true) {
     say('WARNING', 'Claude Code can run commands, and a command can open files that a "deny" rule only hides from its Read tool. Turn on its sandbox too: type /sandbox in Claude Code.');
   }
   for (const s of secret) {
-    if (Array.isArray(rules) && rules.some(r => denies(r, s.root))) continue;
-    say('WARNING', `Claude Code can still open the private folder "${s.id}" by itself. In ~/.claude/settings.json, add "Read(/${s.root}/**)" to the "deny" list under "permissions".`);
+    if (Array.isArray(rules) && rules.some(r => typeof r === 'string' && denies(r, s.root, homedir(), process.platform))) continue;
+    let fix: string;
+    try { fix = `In ~/.claude/settings.json, add ${denyRules(s.root).map(r => JSON.stringify(r)).join(', ')} to the "deny" list under "permissions".` } catch (e) { fix = (e as Error).message }
+    say('WARNING', `Claude Code can still open the private folder "${s.id}" by itself. ${fix}`);
   }
 
-  const extensions = join(homedir(), 'Library', 'Application Support', 'Claude', 'Claude Extensions');
-  let installed: string[] = [];
-  try { installed = readdirSync(extensions) } catch { /* Claude Desktop has none */ }
+  const installed = desktopFolders().flatMap(d => {
+    const extensions = join(d, 'Claude Extensions');
+    try { return readdirSync(extensions).map(e => join(extensions, e)) } catch { return [] }
+  });
   for (const dir of installed) {
-    const m = readJson(join(extensions, dir, 'manifest.json'));
+    const m = readJson(join(dir, 'manifest.json'));
     const names = `${m?.name} ${m?.display_name}`.toLowerCase();
     if (!/filesystem|desktop.commander/.test(names)) continue;
     say('WARNING', `The Claude Desktop extension "${m.display_name ?? m.name}" can read your files directly, without Halfdoor. Turn it off in Claude Desktop under Settings, Extensions, if that is not what you want.`);

@@ -1,15 +1,15 @@
 /** A Core that lives in the background helper. Starts the helper when nothing answers. */
 import { spawn as spawnProcess } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
-import { closeSync, openSync, readFileSync, statSync } from 'node:fs';
+import { closeSync, copyFileSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { request } from 'node:http';
-import { join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { LwError } from '../contract/index.ts';
 import type { ErrorCode } from '../contract/index.ts';
 import type { Core } from '../core/api.ts';
-import { ensureHome } from '../core/home.ts';
+import { ensureHome, replaceFile } from '../core/home.ts';
 import { assertOwnFolder, socketPathFor } from './paths.ts';
 
 export interface ConnectOptions {
@@ -22,10 +22,29 @@ export interface ConnectOptions {
 /** Written by a helper that could not start, so the person is told why. */
 export const START_ERROR_FILE = 'daemon.error.json';
 
-const WAIT_MS = 10_000;
+// Windows checks a program the first time it runs, which can take a while.
+const WAIT_MS = process.platform === 'win32' ? 30_000 : 10_000;
 const NO_START = 'The Halfdoor background helper did not start. To find out why, the person can run the "doctor" command in their own terminal. The log is daemon.log in the data folder.';
 /** Safe to send twice. The others may have been carried out before the connection dropped. */
 const REPEATABLE = new Set(['listSources', 'checkJob', 'floorStatus', 'floorEvents']);
+
+/**
+ * The Node.js that runs the helper. Windows can't delete a program that is running, so a helper
+ * started from the desktop file's own copy would block removing or updating it. It gets a copy in the data folder.
+ */
+export function helperNode(home: string, node = process.execPath): string {
+  if (process.platform !== 'win32' || basename(dirname(node)) !== 'runtime') return node;
+  const dir = join(home, 'runtime'), copy = join(dir, `node-${process.version}.exe`), temp = `${copy}.${process.pid}.tmp`;
+  const ready = () => { try { return statSync(copy).size === statSync(node).size } catch { return false } };
+  if (ready()) return copy;
+  try {
+    mkdirSync(dir, { recursive: true });
+    copyFileSync(node, temp);
+    replaceFile(temp, copy);
+    for (const old of readdirSync(dir)) if (join(dir, old) !== copy) try { rmSync(join(dir, old), { force: true }) } catch { /* still running */ }
+  } catch { rmSync(temp, { force: true }) }
+  return ready() ? copy : node;
+}
 
 function spawnDaemon(home: string): ChildProcess {
   const cli = fileURLToPath(new URL(import.meta.url.endsWith('.ts') ? '../cli.ts' : '../cli.js', import.meta.url));
@@ -34,7 +53,7 @@ function spawnDaemon(home: string): ChildProcess {
   try { if (statSync(log).size > 1_000_000) flag = 'w' } catch { /* no log yet */ }
   const fd = openSync(log, flag, 0o600);
   try {
-    const child = spawnProcess(process.execPath, [cli, 'daemon'], {
+    const child = spawnProcess(helperNode(home), [cli, 'daemon'], {
       cwd: home, detached: true, stdio: ['ignore', fd, fd], windowsHide: true,
       env: { ...process.env, HALFDOOR_HOME: home },
     });
@@ -57,7 +76,6 @@ export interface Client extends Core {
 /** A client that does not touch the helper until it is first used. */
 export function createClient(o: ConnectOptions): Client {
   const home = resolve(o.home);
-  const socketPath = socketPathFor(home);
   const spawn = o.spawn ?? spawnDaemon;
   const open = new AbortController();
   let starting: Promise<void> | undefined;
@@ -65,6 +83,7 @@ export function createClient(o: ConnectOptions): Client {
 
   function http(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<Answer> {
     return new Promise((done, fail) => {
+      const socketPath = socketPathFor(home);
       assertOwnFolder(socketPath);
       const req = request({ socketPath, method, path, signal, agent: false }, res => {
         const parts: Buffer[] = [];
