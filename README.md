@@ -61,6 +61,12 @@ You need about 20 minutes, most of it downloading. So far it has been tested on 
 
 Everything it needs is inside the file.
 
+**If your Mac says "node" wants to access your Desktop, Documents or Downloads folder**, that is Halfdoor. Node is the program inside it that reads your files. Choose **Allow** if the folder you picked is in there.
+
+- macOS asks about the whole Desktop, Documents or Downloads folder, even if you picked one folder inside it. Halfdoor limits itself to the folder you picked. macOS does not enforce that limit.
+- To give it less, make a new folder directly in your home folder (in Finder, choose Go, then Home) and pick that one. By our reading, macOS doesn't ask about folders there. We haven't tested this yet.
+- To turn it off later, open System Settings, then Privacy & Security, then Files & Folders, and switch off the access under node. Halfdoor then can't read a folder kept there.
+
 **For Claude Code**
 
 1. Install [Node.js](https://nodejs.org) 22.18 or newer.
@@ -123,6 +129,7 @@ When it would help with your next step, Claude may mention another plugin or con
 | Claude says it can't find Halfdoor | Restart the Claude app. In chat you need the `.mcpb` file, because chat ignores the local part of plugins |
 | "Halfdoor is not set up yet" | Choose a folder in its settings, then restart the Claude app |
 | The model isn't answering | Open Ollama or LM Studio, and check that a model is downloaded. Then restart the Claude app |
+| Your folder can't be read on a Mac | You may have chosen Don't Allow when macOS asked about "node". Turn it on in System Settings, Privacy & Security, Files & Folders |
 | A PDF fails | It may be a scan. Halfdoor reads PDFs that contain real text |
 | A job seems stuck | Look at the approval page. It may be waiting for you |
 
