@@ -8,7 +8,7 @@ import { Config } from '../src/contract/config.ts';
 import { confirmSource } from '../src/core/confirm.ts';
 import { createSources } from '../src/core/sources.ts';
 
-const tmp = realpathSync(mkdtempSync(join(tmpdir(), 'lw-sources-')));
+const tmp = realpathSync.native(mkdtempSync(join(tmpdir(), 'lw-sources-')));
 after(() => rmSync(tmp, { recursive: true, force: true }));
 const put = (rel: string, body: string | Buffer = 'hello') => {
   const p = join(tmp, rel);
@@ -111,7 +111,9 @@ test('content and type rules', async () => {
   put('contracts/max.txt', 'a'.repeat(5 * 1024 * 1024));
   put('contracts/big.txt', 'a'.repeat(5 * 1024 * 1024 + 1));
   mkdirSync(join(tmp, 'contracts/folder.txt'));
-  execFileSync('mkfifo', [join(tmp, 'contracts/pipe.txt')]);
+  // Windows has no pipes that are files.
+  if (process.platform === 'win32') put('contracts/pipe.txt', Buffer.from([0xff]));
+  else execFileSync('mkfifo', [join(tmp, 'contracts/pipe.txt')]);
   linkSync(secret, join(tmp, 'contracts/hard.txt'));
   assert.equal(await sources.read('c', 'bom.txt'), 'hi');
   assert.equal((await sources.read('c', 'max.txt')).length, 5 * 1024 * 1024);
@@ -119,7 +121,7 @@ test('content and type rules', async () => {
   for (const rel of ['bad.txt', 'folder.txt', 'pipe.txt', 'hard.txt', 'gone.txt']) await refused(rel, 'unreadable_file');
   await refused('photo.png', 'unsupported_type');
   const names = (await sources.list('c')).files.map(f => f.rel);
-  assert.ok(!names.includes('hard.txt') && !names.includes('pipe.txt'));
+  assert.ok(!names.includes('hard.txt') && (process.platform === 'win32' || !names.includes('pipe.txt')));
   unlinkSync(join(tmp, 'contracts/hard.txt'));
 });
 

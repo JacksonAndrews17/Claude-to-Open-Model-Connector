@@ -50,3 +50,7 @@
 | 2026-12-31 | Names shown in `list_sources` are logged as received | "What Claude received" has to stay complete |
 | 2026-12-31 | The install form has none of the privacy settings | Form values are passed on a command line and kept in the Claude app's own settings, where Claude may read them |
 | 2026-12-31 | Dates and amounts are shown by default | Many jobs are about them |
+| 2026-12-31 | On Windows the data folder gets its own access list: the account, the system and administrators | Windows ignores the file modes used on a Mac, and a folder outside the user's profile can be read by every account |
+| 2026-12-31 | On Windows the helper listens on a new random name each time, kept in the data folder | Any account can create a pipe whose name it knows and pose as the helper |
+| 2026-12-31 | On Windows the desktop file's helper runs from a copy of Node.js in the data folder (about 90 MB) | Windows can't delete a running program, so removing or updating Halfdoor would fail |
+| 2026-12-31 | Every pull request runs the tests on Windows and Linux, and starts the Windows desktop file | Nobody on the project has a Windows computer at hand |

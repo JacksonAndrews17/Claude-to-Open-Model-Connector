@@ -1,0 +1,65 @@
+# Runs the checks on Windows and Linux. A stand-in answers for the model, so nothing is downloaded but packages.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        part: [1/2, 2/2]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+      - run: node --test --test-timeout=60000 --test-shard=${{ matrix.part }} "test/**/*.test.ts"
+
+  # Both installs, started on Windows the way the Claude apps start them.
+  windows-installs:
+    strategy:
+      fail-fast: false
+      matrix:
+        install: [desktop, plugin]
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - if: matrix.install == 'desktop'
+        run: npm run build:mcpb -- windows
+      - if: matrix.install == 'desktop'
+        run: node scripts/check-bundle.ts build/windows --browser
+      - if: matrix.install == 'plugin'
+        run: node scripts/check-other-account.ts
+      - if: matrix.install == 'plugin'
+        run: |
+          New-Item -ItemType Directory build | Out-Null
+          Copy-Item -Recurse plugin build/plugin
+          npm ci --prefix build/plugin --ignore-scripts --omit=dev --no-audit --no-fund
+      - if: matrix.install == 'plugin'
+        run: node scripts/check-bundle.ts build/plugin

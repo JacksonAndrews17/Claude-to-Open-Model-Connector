@@ -6,6 +6,8 @@ import { LwError } from '../contract/common.ts';
 import { Config } from '../contract/config.ts';
 import { configPath } from './home.ts';
 
+const FULL = process.platform === 'win32' ? ', such as C:/Users/you/Contracts' : ' starting with /';
+
 const invalid = (message: string) => new LwError('config_invalid', message);
 
 /** The real path of as much of `path` as exists, plus the rest. Throws if it cannot be checked. */
@@ -46,7 +48,9 @@ export const overlaps = (a: string, b: string) => within(a, b) || within(b, a);
 
 /** Why a folder may not be a source, or undefined. */
 export function folderProblem(path: string, home: string, output?: string): string | undefined {
-  if ([homedir(), userInfo().homedir].some(h => within(path, h))) {
+  // On Windows there can be a whole disk that the home folder isn't on.
+  const whole = realish(path);
+  if (dirname(whole) === whole || [homedir(), userInfo().homedir].some(h => within(path, h))) {
     return 'is your whole home folder or your whole disk. Choose one folder inside it';
   }
   if (overlaps(path, home)) return 'overlaps the Halfdoor data folder. Choose a different folder';
@@ -90,13 +94,13 @@ export function loadConfig(home: string): Config {
   checkModelUrl(config.model);
 
   const output = config.output_folder;
-  if (output !== undefined && !isAbsolute(output)) throw invalid('In the settings, "output_folder" must be a full path starting with /.');
+  if (output !== undefined && !isAbsolute(output)) throw invalid(`In the settings, "output_folder" must be a full path${FULL}.`);
   const seen = new Set<string>();
   for (const [n, s] of config.sources.entries()) {
     const name = `In the settings, the folder "${s.id}" ("sources.${n}.path")`;
     if (seen.has(s.id)) throw invalid(`In the settings, two folders have the id "${s.id}". Give each folder its own id.`);
     seen.add(s.id);
-    if (!isAbsolute(s.path)) throw invalid(`${name} must be a full path starting with /.`);
+    if (!isAbsolute(s.path)) throw invalid(`${name} must be a full path${FULL}.`);
     try {
       const problem = folderProblem(s.path, home, output);
       if (problem) throw invalid(`${name} ${problem}.`);

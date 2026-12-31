@@ -7,6 +7,7 @@ import { basename } from 'node:path';
  */
 export function command(rest: string, script = process.argv[1] ?? '', node = process.execPath): string {
   if (/^halfdoor(\.cmd)?$/.test(basename(script))) return `halfdoor ${rest}`;
-  const bundled = basename(node) === 'node' && basename(node.slice(0, -5)) === 'runtime';
-  return `${bundled ? `"${node}"` : 'node'} "${script}" ${rest}`;
+  // PowerShell, the usual terminal on Windows, needs the & to run a program whose path is in quotes.
+  const bundled = /[\\/]runtime[\\/]node(\.exe)?$/i.exec(node);
+  return `${bundled ? `${bundled[1] ? '& ' : ''}"${node}"` : 'node'} "${script}" ${rest}`;
 }

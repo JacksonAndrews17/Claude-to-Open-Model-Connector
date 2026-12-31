@@ -11,7 +11,7 @@ import { Config } from '../src/contract/config.ts';
 import { extract } from '../src/core/extract.ts';
 import { stampCopy } from '../src/stamp/stamp.ts';
 
-const tmp = realpathSync(mkdtempSync(join(tmpdir(), 'lw-stamp-')));
+const tmp = realpathSync.native(mkdtempSync(join(tmpdir(), 'lw-stamp-')));
 after(() => rmSync(tmp, { recursive: true, force: true }));
 const out = join(tmp, 'output'), secret = join(tmp, 'private');
 mkdirSync(out);
@@ -290,8 +290,9 @@ test('nothing outside the output folder, linked or special, can be stamped', asy
   linkSync(notes, join(out, 'hard.md'));
   symlinkSync(secret, join(out, 'door'));
   mkdirSync(join(out, 'folder.md'));
-  execFileSync('mkfifo', [join(out, 'pipe.md')]);
-  for (const file of ['soft.md', 'hard.md', 'door/notes.md', 'folder.md', 'pipe.md', '../private/notes.md', 'sub/../../private/notes.md', 'sub/../soft.md', notes, out, '.']) {
+  // Windows has no pipes that are files.
+  if (process.platform !== 'win32') execFileSync('mkfifo', [join(out, 'pipe.md')]);
+  for (const file of ['soft.md', 'hard.md', 'door/notes.md', 'folder.md', ...(process.platform === 'win32' ? ['plan.md:hidden.md'] : ['pipe.md']), '../private/notes.md', 'sub/../../private/notes.md', 'sub/../soft.md', notes, out, '.']) {
     for (const setting of ['visible', 'log_only'] as const) await assert.rejects(stamp(file, setting), { code: 'path_blocked' }, file);
   }
   assert.equal(hash(readFileSync(notes)), was);

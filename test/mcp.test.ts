@@ -11,7 +11,7 @@ import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { LwError, SERVED_TOOLS, UNTRUSTED_NOTE } from '../src/contract/index.ts';
 import type { Core } from '../src/core/api.ts';
-import { socketPathFor, VERSION } from '../src/daemon/paths.ts';
+import { newSocketPath, VERSION } from '../src/daemon/paths.ts';
 import { startDaemon } from '../src/daemon/server.ts';
 import type { Page } from '../src/private/page.ts';
 import type { Daemon } from '../src/daemon/server.ts';
@@ -63,7 +63,7 @@ const page = { openFloor: () => opened.push('floor'), nudge: () => opened.push('
 
 before(async () => {
   console.error = () => {};
-  daemon = await startDaemon({ core, socketPath: socketPathFor(home), version: VERSION, page });
+  daemon = await startDaemon({ core, socketPath: newSocketPath(home), version: VERSION, page });
 });
 after(async () => {
   await daemon.close();

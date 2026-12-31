@@ -12,7 +12,7 @@ import { extract } from '../src/core/extract.ts';
 import { createSources } from '../src/core/sources.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const tmp = realpathSync(mkdtempSync(join(tmpdir(), 'lw-extract-')));
+const tmp = realpathSync.native(mkdtempSync(join(tmpdir(), 'lw-extract-')));
 after(() => rmSync(tmp, { recursive: true, force: true }));
 
 // ---------- fixtures ----------
@@ -210,7 +210,7 @@ test('the child cannot see the environment or other files, start anything, or lo
       process.env.LW_TEST_SECRET ?? 'no env',
       tried(() => readFileSync(${JSON.stringify(secret)})),
       tried(() => writeFileSync(${JSON.stringify(join(tmp, 'w'))}, 'x')),
-      tried(() => { const r = spawnSync('/bin/ls'); if (r.error) throw r.error; }),
+      tried(() => { const r = spawnSync(process.execPath, ['-v']); if (r.error) throw r.error; }),
       tried(() => process.dlopen({ exports: {} }, ${JSON.stringify(addon)})),
     ]) }));`);
   assert.deepEqual(JSON.parse(await extract(Buffer.alloc(0), 'pdf', { script: probe })),

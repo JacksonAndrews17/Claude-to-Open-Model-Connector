@@ -33,7 +33,7 @@ export function extract(bytes: Uint8Array, kind: DocumentKind, o: { script?: str
       '--permission', ...readable.map(p => `--allow-fs-read=${p}`),
       '--max-old-space-size=512', '--disallow-code-generation-from-strings', '--no-warnings',
       script, kind,
-    ], { env: {}, stdio: ['pipe', 'pipe', 'ignore'] });
+    ], { env: {}, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
     const chunks: Buffer[] = [];
     let size = 0;
     let failed = false;
