@@ -27,13 +27,13 @@ score() { # model, folder with the scripts
   say "Testing $1"
   curl -sf -m 600 http://127.0.0.1:11434/api/generate -d "{\"model\":\"$1\",\"keep_alive\":\"30m\"}" >/dev/null || { say "$1 did not load"; return; }
   ollama ps
-  node "$2/scripts/bench.ts" --model "$1" --parallel 4 --files 40 --context 8192 --quote --misses 2>&1 | tee -a "$OUT/$(echo "$1" | tr ':/' '__').txt" | grep '^{' | tee -a "$OUT/summary.txt"
+  node "$2/scripts/bench.ts" --model "$1" --parallel 4 --files 40 --context 8192 --quote --misses 2>&1 | tee -a "$OUT/$(echo "$1" | tr ':/' '__').txt"
   curl -s http://127.0.0.1:11434/api/generate -d "{\"model\":\"$1\",\"keep_alive\":0}" >/dev/null
 }
 
 show() {
   echo; echo "===== COPY FROM HERE ====="
-  for f in "$OUT"/*__*.txt "$OUT"/*_*.txt; do [ -f "$f" ] && echo "$f"; done | sort -u | while read -r f; do echo "--- $(basename "$f" .txt)"; cat "$f"; done
+  for f in "$OUT"/*.txt; do [ -f "$f" ] && { echo "--- $(basename "$f" .txt)"; cat "$f"; }; done
   echo "===== TO HERE ====="
 }
 
