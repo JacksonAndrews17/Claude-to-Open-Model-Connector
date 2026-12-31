@@ -1,0 +1,29 @@
+<section class="band"><h2>How to read the floor</h2>
+  <div class="key" id="key"></div>
+  <div class="cols">
+    <div><h3>Workers share one model</h3><p class="sub">A worker is one place in the line, not a separate AI. Four workers means one local model answering up to four requests at once.</p></div>
+    <div><h3>Every movement is a real event</h3><p class="sub">Paper moves only when the log says something happened. If news stops, the page says how old its picture is.</p></div>
+    <div><h3>Claude's desk shows only what passed through here</h3><p class="sub">The floor cannot see Claude thinking or using other tools. “Claude says” is Claude's own account and is not checked.</p></div>
+  </div>
+</section>
+<div data-public>
+<section class="band blue"><h2>What Local Workers is</h2>
+  <p class="sub">A free, open source tool that lets Claude hand work to an open AI model running on your own computer. Claude plans the job. The local model reads the files. You decide what goes back from private folders.</p>
+  <div class="cols">
+    <div><h3>From an open folder, Claude gets</h3><ul><li>Results, directly</li><li>Real file names</li><li>Full error messages</li></ul><p>Good for public documents and other files that are not sensitive.</p></div>
+    <div><h3>From a private folder, Claude gets</h3><ul><li>Only text released under the approval level you chose</li><li>Stand-in names such as file_012</li><li>A general error with no details</li></ul><p>Everything you type to Claude still reaches Claude, whatever the folder.</p></div>
+  </div>
+</section>
+<section class="band"><h2>Set it up on your computer</h2>
+  <p class="sub"><strong>Local Workers is still being built.</strong> Private folders are not ready, so use invented or public files only for now.</p>
+  <ol class="steps"><li><strong>Get a local model app.</strong> LM Studio and Ollama both work. Download a model that fits your computer.</li><li><strong>Install Local Workers.</strong> The project page has the current steps.</li><li><strong>Choose folders.</strong> Local Workers reads only the folders you list. New ones start as private.</li><li><strong>Ask Claude.</strong> For example: “Use my local workers to sort the guides in my public folder by topic.”</li></ol>
+  <div class="row"><a class="btn main" href="https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector">Get it on GitHub</a></div>
+  <div class="cols"><div><h3>See your own floor</h3><p class="sub">Your copy of Local Workers includes this same page and serves it on your own computer. The public page can only play the demo for you. It cannot reach your computer.</p></div>
+  <div><h3>Open a saved log</h3><p class="sub">“Open a saved log” plays any events.jsonl file from the Local Workers data folder. The file is read inside this page and is not uploaded.</p></div></div>
+</section>
+<section class="band yellow"><h2>What it cannot protect</h2>
+  <div class="cols"><ul><li><strong>Other routes to a folder.</strong> If Claude can open a folder another way, it can read the files there.</li><li><strong>Details that slip past redaction.</strong> Redaction helps you review. It does not make text anonymous.</li></ul>
+  <ul><li><strong>Mistakes by small models.</strong> They miss things and get details wrong, so check results that matter.</li><li><strong>What Claude already has.</strong> Making a folder private later takes nothing back.</li></ul></div>
+  <p class="sub"><a href="https://github.com/JacksonAndrews17/Claude-to-Open-Model-Connector/blob/main/LIMITATIONS.md">Read the full list of limits</a>. Local Workers is an independent project and is not made or endorsed by Anthropic.</p>
+</section>
+</div>
