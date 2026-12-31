@@ -132,7 +132,7 @@ We have since fixed one cause, dates of birth in tables, and have not measured a
 | The desktop file in the Claude app, on one Mac with an M-series chip and `qwen3.5:4b` | Macs with an Intel chip, and Windows |
 | A private job on five invented contracts. Four answers were approved and one rejected, and Claude received only the four | Real files, and large private folders |
 | An ordinary chat in the Claude app finding the folder, with no names shown | A whole job run from an ordinary chat |
-| Installing the plugin in Claude Code on Linux, with a stand-in model | The plugin on a Mac, or in Cowork |
+| Installing the plugin in Claude Code on Linux with a stand-in model, and on a Mac with `qwen3.5:4b`. A test script asked for the job | Claude itself running a job through the plugin, or the plugin in Cowork |
 | Choosing what Claude can see, in automated tests with a stand-in model | The same choices in the Claude app on a Mac |
 | | Someone who isn't technical installing it from this page |
 
@@ -166,7 +166,7 @@ Still stuck? [Open an issue](https://github.com/JacksonAndrews17/Halfdoor/issues
 
 1. On the approval page, press the red button to stop every job.
 2. Remove it. In the Claude app, open Settings, then Extensions, and uninstall Halfdoor. In Claude Code, type `/plugin uninstall halfdoor@halfdoor`. If you installed both, remove both.
-3. The background helper stops by itself: within seconds for the desktop file, and within about 15 minutes for the plugin.
+3. The background helper stops by itself: usually within seconds of removing it and closing Claude Code. Text you haven't released is dropped, not sent.
 4. **Your settings, log and receipts stay**, because you may want to keep them. To erase them, delete the `.halfdoor` folder. On a Mac: in Finder choose Go, then Go to Folder, type `~/.halfdoor`, press Return, then go up one level and move `.halfdoor` to the Trash. Press Command, Shift and period if you can't see it.
 5. On a Mac, you can also turn off "node" in System Settings, Privacy & Security, Files & Folders.
 

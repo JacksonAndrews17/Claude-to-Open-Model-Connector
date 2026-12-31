@@ -1,5 +1,5 @@
 /** The background helper's front door: the Core over HTTP on a socket only this account can open. */
-import { chmodSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer, request } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { dirname, join } from 'node:path';
@@ -167,14 +167,21 @@ async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions[
 
 /**
  * Calls `gone` once this copy of Halfdoor has been removed from the computer. Two misses in a row,
- * so an update that swaps the folder does not count.
+ * so an update that swaps the folder does not count. Claude Code keeps an uninstalled plugin's files for
+ * days and only marks its folder, so the mark counts too, unless a session is still using that copy.
  */
 function whenRemoved(file: string, everyMs: number, gone: () => void): () => void {
   let misses = 0;
+  const root = join(dirname(file), '..', '..');
+  const marked = () => {
+    if (!existsSync(join(root, '.orphaned_at'))) return false;
+    try { return !readdirSync(join(root, '.in_use')).length } catch { return true }
+  };
   const timer = setInterval(() => {
-    try { statSync(file); misses = 0 } catch (e) {
-      if (['ENOENT', 'ENOTDIR'].includes((e as NodeJS.ErrnoException).code ?? '') && ++misses === 2) gone();
-    }
+    let removed = false;
+    try { statSync(file); removed = marked() } catch (e) { removed = ['ENOENT', 'ENOTDIR'].includes((e as NodeJS.ErrnoException).code ?? '') }
+    misses = removed ? misses + 1 : 0;
+    if (misses === 2) gone();
   }, everyMs);
   return () => clearInterval(timer);
 }
