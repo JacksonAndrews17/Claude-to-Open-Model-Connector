@@ -43,7 +43,7 @@ I want this to be the right setup, made simple. Private files stay on your own m
 
 ## Install
 
-You need about 20 minutes, most of it downloading. So far it has been tested on one Mac with an M-series chip. [What we have and haven't tested](#what-has-been-tested).
+You need about 20 minutes, most of it downloading. So far it has been tested with a real model on one Mac with an M-series chip. The Windows version is experimental. [What we have and haven't tested](#what-has-been-tested).
 
 ### 1. Get a local model
 
@@ -66,6 +66,16 @@ Everything it needs is inside the file.
 - macOS asks about the whole Desktop, Documents or Downloads folder, even if you picked one folder inside it. Halfdoor limits itself to the folder you picked. macOS does not enforce that limit.
 - To give it less, make a new folder directly in your home folder (in Finder, choose Go, then Home) and pick that one. By our reading, macOS doesn't ask about folders there. We haven't tested this yet.
 - To turn it off later, open System Settings, then Privacy & Security, then Files & Folders, and switch off the access under node. Halfdoor then can't read a folder kept there.
+
+**For chats in the Claude app on Windows (experimental)**
+
+This has passed automated tests on Windows, but nobody has tried it in the Claude app on a real Windows PC yet. If you do, [tell us how it went](https://github.com/JacksonAndrews17/Halfdoor/issues).
+
+1. Download the `windows` `.mcpb` file from [Releases](https://github.com/JacksonAndrews17/Halfdoor/releases).
+2. Double-click it and choose **Install**. If nothing happens, open Settings in the Claude app, then Extensions, then Advanced settings, and choose **Install Extension**.
+3. Choose your folder in the form. Desktop and Documents are often copied to OneDrive, so [check that first](docs/PRIVATE-FOLDERS.md#on-windows-check-for-onedrive).
+
+Don't use Claude Code on Windows with a private folder. The protection that keeps its commands out of the folder doesn't work there without WSL2.
 
 **For Claude Code**
 
@@ -98,7 +108,7 @@ A page opens in your browser with the exact text waiting to go to Claude. Approv
 - **Approval levels.** Each private folder starts at "ask every time". Only you can loosen it, on that page. [What each level does](docs/PRIVATE-FOLDERS.md#the-five-approval-levels).
 - **What Claude can see.** For each private folder you choose whether names are shown, which kinds of detail are hidden, and your own words to hide. Names, contact details, account numbers and health details start hidden, and dates and amounts start shown. Hiding helps you review. It misses things. [Choose what Claude can see](docs/PRIVATE-FOLDERS.md#choose-what-claude-can-see).
 - **See what Claude received.** The approval page lists it, word for word.
-- **Dashboard.** A picture of who is doing what. It holds counts and times, never file names or contents.
+- **Dashboard.** A picture of who is doing what. Click a file, worker or folder to see more, cancel a job, or stop everything. It holds counts and times, never file names or contents. Approving happens only on the approval page.
 
 Everything Halfdoor saves is in a folder called `.halfdoor` in your home folder. Delete that folder to erase it all.
 
@@ -129,11 +139,12 @@ We have since fixed one cause, dates of birth in tables, and have not measured a
 
 | Tested | Not tested yet |
 |---|---|
-| The desktop file in the Claude app, on one Mac with an M-series chip and `qwen3.5:4b` | Macs with an Intel chip, and Windows |
+| The desktop file in the Claude app, on one Mac with an M-series chip and `qwen3.5:4b` | Macs with an Intel chip |
 | A private job on five invented contracts. Four answers were approved and one rejected, and Claude received only the four | Real files, and large private folders |
 | An ordinary chat in the Claude app finding the folder, with no names shown | A whole job run from an ordinary chat |
 | Installing the plugin in Claude Code on Linux with a stand-in model, and on a Mac with `qwen3.5:4b`. A test script asked for the job | Claude itself running a job through the plugin, or the plugin in Cowork |
 | Choosing what Claude can see, in automated tests with a stand-in model | The same choices in the Claude app on a Mac |
+| On Windows, in automated tests with a stand-in model: the desktop file unpacked and run up to approval, and the plugin | A real Windows PC, the Claude app on Windows, or a real model there |
 | | Someone who isn't technical installing it from this page |
 
 ## Saying AI helped
@@ -167,7 +178,7 @@ Still stuck? [Open an issue](https://github.com/JacksonAndrews17/Halfdoor/issues
 1. On the approval page, press the red button to stop every job.
 2. Remove it. In the Claude app, open Settings, then Extensions, and uninstall Halfdoor. In Claude Code, type `/plugin uninstall halfdoor@halfdoor`. If you installed both, remove both.
 3. The background helper stops by itself: usually within seconds of removing it and closing Claude Code. Text you haven't released is dropped, not sent.
-4. **Your settings, log and receipts stay**, because you may want to keep them. To erase them, delete the `.halfdoor` folder. On a Mac: in Finder choose Go, then Go to Folder, type `~/.halfdoor`, press Return, then go up one level and move `.halfdoor` to the Trash. Press Command, Shift and period if you can't see it.
+4. **Your settings, log and receipts stay**, because you may want to keep them. To erase them, delete the `.halfdoor` folder. On a Mac: in Finder choose Go, then Go to Folder, type `~/.halfdoor`, press Return, then go up one level and move `.halfdoor` to the Trash. Press Command, Shift and period if you can't see it. On Windows: in File Explorer click the address bar, type `%USERPROFILE%`, press Enter and delete `.halfdoor`. It also holds a 90 MB copy of Node.js there.
 5. On a Mac, you can also turn off "node" in System Settings, Privacy & Security, Files & Folders.
 
 Your own documents are never touched.
