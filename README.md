@@ -60,77 +60,64 @@ I want this to be the right setup, made simple. Private files stay on your own m
 
 ## Install
 
-You need about 20 minutes, most of it downloading. So far it has been tested with a real model on one Mac with an M-series chip. The Windows version is experimental. [What we have and haven't tested](#what-has-been-tested).
+It takes about 20 minutes, most of it downloading. You don't need to type any commands.
 
-### 1. Get a local model app
+### 1. Download Halfdoor
 
-1. Install [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) and open it.
-2. Leave the app open.
+| Your computer | Download |
+|---|---|
+| **Mac** | [Halfdoor for Mac](https://github.com/JacksonAndrews17/Halfdoor/releases/latest/download/Halfdoor-Mac.mcpb) |
+| **Windows** (experimental) | [Halfdoor for Windows](https://github.com/JacksonAndrews17/Halfdoor/releases/latest/download/Halfdoor-Windows.mcpb) |
 
-With Ollama, Halfdoor can download a model for you in step 3. In LM Studio, download one yourself. With 16 GB of memory, `qwen3.5:4b` is the safe choice. `qwen3.5:9b` made fewer mistakes in our test, but is slower and used about 10 GB of memory on its own.
+You also need the [Claude app](https://claude.ai/download) on the same computer. To use Halfdoor in Claude Code, see [Claude Code](#claude-code) below.
 
-### 2. Install Halfdoor
+### 2. Install it
 
-**For chats in the Claude app on a Mac**
+1. Double-click the file you downloaded. The Claude app opens.
+2. Choose **Install**. Leave the form empty.
 
-1. Download the `.mcpb` file for your Mac from [Releases](https://github.com/JacksonAndrews17/Halfdoor/releases). Choose `mac-apple-silicon` for a Mac with an M-series chip, or `mac-intel` for an older one. (Apple menu, About This Mac, shows which you have.)
-2. Double-click it and choose **Install**.
-3. Leave the form empty. Claude helps you with the rest.
+If nothing happens on Windows, open Settings in the Claude app, then Extensions, then Advanced settings, and choose **Install Extension**.
 
-Everything it needs is inside the file.
+### 3. Say "Set up Halfdoor"
 
-**If your Mac says "node" wants to access your Desktop, Documents or Downloads folder**, that is Halfdoor. Node is the program inside it that reads your files. Choose **Allow** if the folder you picked is in there.
+Type it to Claude. Claude checks what your computer has, asks before each step, and helps you:
 
-- macOS asks about the whole Desktop, Documents or Downloads folder, even if you picked one folder inside it. Halfdoor limits itself to the folder you picked. macOS does not enforce that limit.
-- To give it less, make a new folder directly in your home folder (in Finder, choose Go, then Home) and pick that one. By our reading, macOS doesn't ask about folders there. We haven't tested this yet.
-- To turn it off later, open System Settings, then Privacy & Security, then Files & Folders, and switch off the access under node. Halfdoor then can't read a folder kept there.
-
-**For chats in the Claude app on Windows (experimental)**
-
-This has passed automated tests on Windows, but nobody has tried it in the Claude app on a real Windows PC yet. If you do, [tell us how it went](https://github.com/JacksonAndrews17/Halfdoor/issues).
-
-1. Download the `windows` `.mcpb` file from [Releases](https://github.com/JacksonAndrews17/Halfdoor/releases).
-2. Double-click it and choose **Install**. If nothing happens, open Settings in the Claude app, then Extensions, then Advanced settings, and choose **Install Extension**.
-3. Leave the form empty. Claude helps you with the rest. Desktop and Documents are often copied to OneDrive, so [check that first](docs/PRIVATE-FOLDERS.md#on-windows-check-for-onedrive).
-
-Don't use Claude Code on Windows with a private folder. The protection that keeps its commands out of the folder doesn't work there without WSL2.
-
-**For Claude Code**
-
-1. Install [Node.js](https://nodejs.org) 22.18 or newer.
-2. In Claude Code, type these two lines:
-
-   ```
-   /plugin marketplace add JacksonAndrews17/Halfdoor
-   /plugin install halfdoor@halfdoor
-   ```
-
-3. Leave the questions it asks empty, then restart Claude Code.
-
-You can install both. They share the same folders, jobs and live view.
-
-### 3. Set it up with Claude
-
-Say to Claude: **"Set up Halfdoor."** Claude checks what your computer has, asks before each step, and helps you:
-
-1. Open the model app, or its download page if you don't have it.
-2. Download a model that suits your computer's memory.
+1. Get a free app that runs AI models, called [Ollama](https://ollama.com). If you already use [LM Studio](https://lmstudio.ai), that works too, but you download the model there yourself.
+2. Download a model that suits your computer. It is a few GB.
 3. Try it on three made-up letters. You check what Claude would get, then see exactly what it got.
 4. Pick your first folder, in your computer's own folder window. Claude isn't told its name or where it is.
 
-You can skip a step or stop at any point. At the end, Claude can show you a live view of the work.
+You can skip a step or stop at any point. Setup in the chat is new, and nobody outside the project has used it yet.
 
-**If you use Claude Code on this computer,** also block its direct way into your private folders. Open Halfdoor, choose **Privacy**, and press **Keep Claude Code out**. It shows you the change first and keeps a copy of your old settings. Under **Folders** you can also add [a whole drive or computer](docs/PRIVATE-FOLDERS.md#add-more-folders-a-drive-or-the-whole-computer).
+**If your Mac says "node" wants to access a folder,** that is Halfdoor. Node is the program inside it that reads your files. Choose **Allow** if the folder you picked is in there. [More about this message](docs/PRIVATE-FOLDERS.md#when-your-mac-asks-about-node).
 
-Setup in the chat is new. It has passed automated tests with a stand-in model only.
+**On Windows,** Desktop and Documents are often copied to OneDrive, so [check that first](docs/PRIVATE-FOLDERS.md#on-windows-check-for-onedrive).
 
-**That doesn't cover everything.** Follow the rest of [Setting up a private folder](docs/PRIVATE-FOLDERS.md), which ends with a test you can do yourself. **Don't skip it.**
+**Before you use a private folder,** close Claude's other ways into it. Follow [Setting up a private folder](docs/PRIVATE-FOLDERS.md), which ends with a test you can do yourself. **Don't skip it.**
 
 ### 4. Try it
 
 Put two or three invented documents in the folder and ask Claude: "What folders can Halfdoor use? Summarize each file in the private one."
 
 Halfdoor opens with the exact text waiting to go to Claude. Press **Send to Claude**, **Edit** or **Don't send** for each answer. When you have finished, go back to Claude.
+
+### Claude Code
+
+Halfdoor is also a plugin for Claude Code. You need [Node.js](https://nodejs.org) 22.18 or newer.
+
+1. In Claude Code, type these two lines:
+
+   ```
+   /plugin marketplace add JacksonAndrews17/Halfdoor
+   /plugin install halfdoor@halfdoor
+   ```
+
+2. Leave the questions it asks empty, restart Claude Code, and say "Set up Halfdoor."
+3. Block Claude Code's direct way into your private folders. Open Halfdoor, choose **Privacy**, and press **Keep Claude Code out**. It shows you the change first and keeps a copy of your old settings.
+
+You can have both installs. They share the same folders, jobs and app.
+
+Don't use Claude Code on Windows with a private folder. The protection that keeps its commands out of the folder doesn't work there without WSL2.
 
 ## Stay in control
 
@@ -205,15 +192,14 @@ When it would help with your next step, Claude may mention another plugin or con
 
 | What you see | What to do |
 |---|---|
-| Claude says it can't find Halfdoor | Restart the Claude app. In chat you need the `.mcpb` file, because chat ignores the local part of plugins |
+| Claude says it can't find Halfdoor | Restart the Claude app. For chats, install it from the [download above](#1-download-halfdoor). The Claude Code plugin doesn't work in chats |
 | "Halfdoor is not set up yet" | Say to Claude: "Set up Halfdoor" |
 | The model isn't answering | Open Ollama or LM Studio, and check that a model is downloaded. Ask Claude to check the Halfdoor setup |
 | Your folder can't be read on a Mac | You may have chosen Don't Allow when macOS asked about "node". Turn it on in System Settings, Privacy & Security, Files & Folders |
 | A scan or photo fails | It may be too faint, handwritten, or a type Halfdoor can't read, such as HEIC or TIFF. Save it as a PDF, PNG or JPEG |
-| The approval page stays blank on a Mac | Version 0.3.0 waits for your Mac's keychain, even if you don't use mail. Unlock your Mac's login keychain, then ask Claude to open the page again. We have seen this only without a keychain, and later versions don't wait |
 | A job seems stuck | Open Halfdoor. It may be waiting for you |
 
-In Claude Code, you can also ask for the setup checker's command and run it in your own terminal window. Its output shows real folder paths, so don't paste it into Claude.
+If you're comfortable with a terminal, there is a [full check](docs/CHECK.md).
 
 Still stuck? [Open an issue](https://github.com/JacksonAndrews17/Halfdoor/issues). Leave out client names, file names and anything private, because issues are public.
 
