@@ -44,6 +44,7 @@ const SAY: Record<Status['next'], string> = {
   get_model: 'Tell them the suggested model, its size and that it downloads once. If they agree, call set_up with step "model".',
   wait: 'The model is downloading. They can keep using the computer. Call setup_status with wait_seconds to follow it, and say how far it is now and then.',
   practice: 'Offer a practice run on three made-up letters. If they agree, call set_up with step "practice". If they would rather skip it, go on to step "folder".',
+  finish_practice: 'The practice is under way. Don\'t offer it again. Call check_job for it. If answers are waiting, say: "I\'ve opened the review window. Check what I\'ll receive, then come back here." If they can\'t find the window, open_page with "approval" brings it up.',
   add_folder: 'Offer to add a first folder of their own. If they agree, call set_up with step "folder", which opens their computer\'s folder chooser.',
   ready: 'Setup is done. Ask what they would like to know about their files, or suggest a task from list_tasks. Once only, you can offer the live floor with show_floor.',
 };
@@ -72,7 +73,7 @@ export function createChat(p: ChatParts): Chat {
     const next: Status['next'] = d?.state === 'running' ? 'wait'
       : app.state === 'missing' ? 'get_app' : app.state === 'closed' ? 'open_app'
       : !s.model?.ready ? 'get_model'
-      : !s.practice.done && !mine ? 'practice' : !mine ? 'add_folder' : 'ready';
+      : s.practice.now && !s.practice.done ? 'finish_practice' : !s.practice.done && !mine ? 'practice' : !mine ? 'add_folder' : 'ready';
     if (picking) folder = 'choosing';
     const its = p.halfdoorApp?.(), own = its && (its.installed() ? 'installed' as const : 'not_installed' as const);
     return {
@@ -85,7 +86,7 @@ export function createChat(p: ChatParts): Chat {
         : { name: best.name, installed: best.installed, about: best.about, ...(!best.installed && { download_gb: best.gb }) } }),
       ...(d && { download: { name: d.name, state: d.state, percent: d.total ? Math.floor(d.done / d.total * 100) : 0, ...(d.message && { message: d.message }) } }),
       ...(own && { halfdoor_app: own }),
-      practice: s.practice.done ? 'done' : s.practice.added ? 'ready' : 'not_run',
+      practice: s.practice.done ? 'done' : s.practice.now ?? (s.practice.added ? 'ready' : 'not_run'),
       folders: mine, ...(folder && { folder }),
       ...(mine > 0 && s.block.found && (s.block.rules.length > 0 || s.block.cannot.length > 0) && { claude_code_can_open_folders: true as const }),
     };
@@ -174,6 +175,7 @@ export function createChat(p: ChatParts): Chat {
         }
         case 'practice': {
           if (!s.model?.ready) throw new LwError('model_offline', 'The practice needs a model first.');
+          if (s.next === 'finish_practice') return s;
           p.preparePractice();
           return { ...await look(), practice_job: PRACTICE_JOB, say: 'Three made-up letters are ready. Call start_job with practice_job, then check_job. The review window opens by itself. Tell them: "I\'ve opened the review window. Check what I\'ll receive, then come back here." Afterwards, show them what reached you, so they see that the names were hidden.' };
         }

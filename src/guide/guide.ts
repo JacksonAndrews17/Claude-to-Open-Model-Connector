@@ -41,6 +41,8 @@ export interface GuideState {
   model?: { name: string; app?: string; ready: boolean };
   practice: {
     path: string; added: boolean; done: boolean;
+    /** A practice under way, whoever started it. */
+    now?: 'running' | 'waiting';
     job?: { files: number; running: boolean; waiting: number; sent: number; held: number; failed: number; seconds?: number; ended: boolean };
   };
   folders: { source: string; path: string; private: boolean; warnings: string[] }[];
@@ -103,11 +105,13 @@ export function createGuide(o: GuideOptions): Guide {
 
   async function practice(): Promise<GuideState['practice']> {
     const added = loadConfig(home).sources.some(s => s.id === PRACTICE_ID);
-    const base = { path: practiceDir, added, done: practised() };
+    const base: GuideState['practice'] = { path: practiceDir, added, done: practised() };
     const jobs = (await core.floorStatus()).jobs, j = job && jobs.find(x => x.job_id === job!.id);
     const finished = () => { if (!base.done) { writeFileSync(donePath, JSON.stringify({ practised: true }) + '\n', { mode: 0o600 }); base.done = true } };
     // A practice that Claude started from the chat counts too.
     if (jobs.some(x => x.source === PRACTICE_ID && x.status === 'done')) finished();
+    const live = jobs.find(x => x.source === PRACTICE_ID && !['done', 'failed', 'cancelled'].includes(x.status));
+    if (live) base.now = live.progress.waiting_approval ? 'waiting' : 'running';
     if (!job || !j) return base;
     const p = j.progress, running = p.queued + p.running > 0 && !['done', 'failed', 'cancelled'].includes(j.status);
     const ended = ['done', 'failed', 'cancelled'].includes(j.status);

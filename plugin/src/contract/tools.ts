@@ -68,7 +68,7 @@ const Floor = z.strictObject({
 /** Counts, the model's name and what is left to do. Never a folder's name or place. */
 export const Setup = z.strictObject({
   ready: z.boolean(),
-  next: z.enum(['get_app', 'open_app', 'get_model', 'wait', 'practice', 'add_folder', 'ready']).describe('The next step.'),
+  next: z.enum(['get_app', 'open_app', 'get_model', 'wait', 'practice', 'finish_practice', 'add_folder', 'ready']).describe('The next step.'),
   say: z.string().describe('What the next step involves.'),
   computer: z.strictObject({ system: z.enum(['mac', 'windows', 'other']), memory_gb: Count, free_gb: z.number().int().optional() }),
   app: z.strictObject({ state: z.enum(['open', 'closed', 'missing']), name: z.enum(['Ollama', 'LM Studio']).optional() }).describe('The app that runs the local model.'),
@@ -76,7 +76,7 @@ export const Setup = z.strictObject({
   suggested_model: z.strictObject({ name: z.string(), installed: z.boolean(), download_gb: z.number().optional(), about: z.string() }).optional(),
   download: z.strictObject({ name: z.string(), state: z.enum(['running', 'done', 'failed', 'cancelled']), percent: Count, message: z.string().optional() }).optional(),
   halfdoor_app: z.enum(['installed', 'not_installed']).optional().describe('Halfdoor\'s own window, as an app. Optional for the person.'),
-  practice: z.enum(['not_run', 'ready', 'done']),
+  practice: z.enum(['not_run', 'ready', 'running', 'waiting', 'done']).describe('waiting: answers are waiting for the person in the review window.'),
   practice_job: z.strictObject({ source: SourceId, label: z.string(), role: RoleId, split: z.enum(['per_file', 'per_chunk']), instruction: z.string() }).optional().describe('Arguments for start_job.'),
   folders: Count.describe('Folders of their own, without the practice letters.'),
   folder: z.enum(['choosing', 'added', 'already_added', 'cancelled', 'too_broad', 'not_allowed', 'no_chooser']).optional().describe('What came of the folder chooser.'),

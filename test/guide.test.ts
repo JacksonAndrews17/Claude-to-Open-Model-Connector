@@ -280,7 +280,9 @@ test('from nothing to a first folder, all in the chat', async t => {
   s = await p.chat.step({ step: 'practice' });
   const { job_id } = await p.core.startJob(c, s.practice_job!);
   await until(() => p.core.desk.jobs()[0]?.items.length === 3);
-  assert.equal((await p.look()).practice, 'ready');
+  s = await p.look();
+  assert.deepEqual([s.next, s.practice], ['finish_practice', 'waiting']);
+  assert.equal((await p.chat.step({ step: 'practice' })).practice_job, undefined, 'not started twice');
   p.core.desk.approve(p.core.desk.jobs()[0]!.items.map(({ key, hash }) => ({ key, hash })));
   const r = await p.core.checkJob(c, { job_id, after: 0, wait_seconds: 5 });
   assert.equal(r.results.length, 3, 'Claude gets what was approved, as in any job');
