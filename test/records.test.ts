@@ -56,6 +56,13 @@ test('the record counts what was approved, edited, held back and sent, also afte
   await assert.rejects(core.checkJob(me, { job_id, after: 0, wait_seconds: 0 }), code('server_restarted'), 'not in memory either');
 });
 
+test('an answer Claude reads twice is one answer in the history', async t => {
+  const m = await make(t, { files: { 'a.md': 'alpha', 'b.md': 'beta' } }), core = m.core(), job_id = await openJob(core);
+  await core.checkJob(me, { job_id, after: 0, wait_seconds: 0 });
+  const r = await m.record();
+  assert.deepEqual([r.totals.sent, r.different], [4, 2]);
+});
+
 test('a released-by-rule answer and one sent in bypass are told apart', async t => {
   const m = await make(t, { mode: 'private', files: { 'a.md': 'alpha' } }), core = m.core();
   for (const level of ['auto', 'bypass'] as const) { core.levels.change('docs', level, { confirm: true }); await openJob(core) }

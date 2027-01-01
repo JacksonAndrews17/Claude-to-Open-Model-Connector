@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { answerContract, makeContracts } from '../src/fake-model/contracts.ts';
@@ -45,15 +46,17 @@ test('contracts are deterministic, the right size and solvable', () => {
   assert.ok(contracts.some(c => /\(\d+\) (calendar )?days/.test(c.text)));
 });
 
-test('fixtures match the generator and the script is repeatable', () => {
-  const dir = join(root, 'fixtures', 'contracts');
-  const snapshot = () => [
-    ...readdirSync(dir).sort().map(f => [f, readFileSync(join(dir, f), 'utf8')]),
-    readFileSync(join(root, 'fixtures', 'contracts-expected.json'), 'utf8'),
+test('fixtures match the generator and the script is repeatable', t => {
+  // Written to a folder of its own, because other tests read the real ones at the same moment.
+  const made = mkdtempSync(join(tmpdir(), 'lw-fixtures-'));
+  t.after(() => rmSync(made, { recursive: true, force: true }));
+  const snapshot = (base: string) => [
+    ...readdirSync(join(base, 'contracts')).sort().map(f => [f, readFileSync(join(base, 'contracts', f), 'utf8')]),
+    readFileSync(join(base, 'contracts-expected.json'), 'utf8'),
   ];
-  const before = snapshot();
-  execFileSync(process.execPath, [join(root, 'scripts', 'make-fixtures.ts')]);
-  assert.deepEqual(snapshot(), before);
+  const before = snapshot(join(root, 'fixtures'));
+  execFileSync(process.execPath, [join(root, 'scripts', 'make-fixtures.ts'), made]);
+  assert.deepEqual(snapshot(made), before);
   assert.equal(before.length, 41);
 });
 
