@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import { loadConfig } from '../src/core/config.ts';
 import { startFakeModel } from '../src/fake-model/server.ts';
+import { goneFromForm, settleForm } from '../src/private/form.ts';
 import { applyForm, findModels } from '../src/setup.ts';
 
 function place(t: TestContext) {
@@ -59,8 +60,29 @@ test('a folder taken out of one form goes, and one from another app or added by 
   p.edit(c => c.sources.push({ id: 'hand', path: hand }));
   await applyForm(p.home, form('desktop', [a]), lm);
   assert.deepEqual(loadConfig(p.home).sources.map(s => s.path), [a, b, hand]);
+  const c = p.dir('c');
+  await applyForm(p.home, form('desktop', [c]), lm);
+  assert.deepEqual(loadConfig(p.home).sources.map(s => s.path), [b, hand, c]);
+});
+
+test('a form that comes back empty forgets nothing, and the person is asked', async t => {
+  const p = place(t), a = p.dir('a'), b = p.dir('b'), paths = () => loadConfig(p.home).sources.map(s => s.path);
+  await applyForm(p.home, form('desktop', [a, b], 'small'), lm);
+  p.edit(c => { c.sources[0].privacy = { words: ['Bluefinch'] } });
+  const before = loadConfig(p.home).sources;
+  for (const model of ['', 'big', '']) {
+    await applyForm(p.home, form('desktop', [], model), lm);
+    assert.deepEqual(loadConfig(p.home).sources, before);
+    assert.deepEqual(goneFromForm(p.home), before.map(s => s.id));
+  }
+  // It was only empty for a while.
+  await applyForm(p.home, form('desktop', [a, b], 'big'), lm);
+  assert.deepEqual([goneFromForm(p.home), paths()], [[], [a, b]]);
+  // The person keeps them, and is not asked again.
   await applyForm(p.home, form('desktop', []), lm);
-  assert.deepEqual(loadConfig(p.home).sources.map(s => s.path), [b, hand]);
+  settleForm(p.home);
+  for (const f of [[], [a], []]) await applyForm(p.home, form('desktop', f), lm);
+  assert.deepEqual([goneFromForm(p.home), loadConfig(p.home).sources], [[], before]);
 });
 
 test('a folder that may not be used is left out, and the others still count', async t => {

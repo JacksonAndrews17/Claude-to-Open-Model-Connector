@@ -1,0 +1,15 @@
+#view-settings>.lead{margin:.2rem 0 0}#view-settings>section.card,#view-settings>div>.card{margin-top:1rem}
+.back{margin:0 0 .3rem -.6rem;color:var(--accent)!important}
+input.find[type=text]{display:block;width:100%;margin-top:.9rem;min-height:2.75rem}
+.set{min-height:4rem}.set>select{flex:none;width:auto;max-width:60%;min-height:2.75rem;padding-inline:.7rem;border-width:1px;border-radius:10px}.set .value{flex:none;max-width:45%;text-align:right}
+.seg{display:flex;flex:none;border:1px solid var(--edge);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;font-weight:500;padding:.5rem .85rem}.seg button+button{border-left:1px solid var(--line)}.seg button:hover:not(:disabled){background:var(--well)}
+.seg button[aria-pressed=true]{background:var(--accent-bg);color:var(--accent);font-weight:650}.seg button:focus-visible{outline-offset:-3px}
+.switch{flex:none;width:3.2rem;min-height:1.9rem;height:1.9rem;border-radius:99px;padding:0;background:var(--edge);border-color:transparent;position:relative}
+.switch::after{content:"";position:absolute;left:.2rem;top:.15rem;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--card);transition:left .15s}
+.switch[aria-checked=true]{background:var(--accent)}.switch[aria-checked=true]::after{left:1.4rem}
+progress{width:100%;height:.6rem;accent-color:var(--accent)}
+.sums{list-style:none;margin:.6rem 0;padding:0;text-align:left}.sums li{padding:.35rem 0}.sums li+li{border-top:1px solid var(--line)}
+#view-settings .card.lines{padding:.3rem 0}#view-waiting .end .card{margin:1rem 0 .4rem;padding-block:.5rem}
+@media (max-width:26rem){.side nav button{padding-inline:.4rem!important;font-size:.9rem!important}}
+@media (max-width:34rem){button.line.set{flex-wrap:wrap}button.set>.grow{flex:1 1 70%}button.set>.value{order:3;flex-basis:100%;max-width:none;text-align:left;margin-top:-.7rem;color:var(--accent)}.line.set:has(.seg,select){flex-wrap:wrap}.set:has(.seg,select)>.grow{flex-basis:100%}.set>select{max-width:100%;width:100%}.seg{width:100%}.seg button{flex:1;padding-inline:.4rem}}

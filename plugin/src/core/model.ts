@@ -14,7 +14,8 @@ const broken = () => new LwError('model_error', 'The model app returned an error
 const cloud = (why: string) => new LwError('cloud_model_refused', why);
 
 // Messages never include a reply body, which can echo file text.
-export function createModelClient(config: Config): ModelClient {
+/** `before` runs after the model app has answered and before any text is sent. It throws to stop that. */
+export function createModelClient(config: Config, before?: () => Promise<void>): ModelClient {
   const { name, timeout_seconds } = config.model;
   const url = checkModelUrl(config.model);
   const base = url.href.replace(/\/+$/, '');
@@ -93,6 +94,7 @@ export function createModelClient(config: Config): ModelClient {
     async chat({ system, user, schema, max_tokens, signal }): Promise<ModelReply> {
       // Checked before every send: a model name can be pointed somewhere else at any time.
       if (!(await checkLocal(signal)).installed) throw broken();
+      await before?.();
       const res = await request(`${base}/chat/completions`, {
         model: name,
         messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
@@ -112,6 +114,8 @@ export function createModelClient(config: Config): ModelClient {
       const res = await request(`${base}/models`);
       if (res.status !== 200 || !asObject(res.json)) throw broken();
       const { ollama } = await checkLocal();
+      // Else a job would wait for this model, find it there again, and never end.
+      await before?.();
       return { context_tokens: config.model.context_tokens ?? await contextTokens(ollama) };
     },
   };

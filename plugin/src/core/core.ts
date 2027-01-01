@@ -18,13 +18,18 @@ import { createPreview } from '../private/preview.ts';
 import { readWishes, wishText } from '../private/wishes.ts';
 import { createNumbers } from '../private/numbers.ts';
 import { safeName, STANDARD, strictest } from '../private/rules.ts';
-import { checkModelUrl, loadConfig } from './config.ts';
+import { loadConfig } from './config.ts';
 import { ensureHome } from './home.ts';
 import { openEventLog } from './log.ts';
 import { best, startSearch, typedText } from './find.ts';
 import type { Search } from './find.ts';
 import { createModelClient } from './model.ts';
 import { safeLine } from './patterns.ts';
+import { goneFromForm } from '../private/form.ts';
+import { unreadChars } from '../private/agreed.ts';
+import { modelPlace, stillTheSame } from '../private/other-computer.ts';
+import type { OtherDeps } from '../private/other-computer.ts';
+import { lengthRule } from '../private/choices.ts';
 import { buildReceipt, prText } from './receipts.ts';
 import { stampCopy } from '../stamp/stamp.ts';
 import { createRecords } from './records.ts';
@@ -65,6 +70,8 @@ export interface CoreOptions {
   offlineGraceMs?: number; offlineProbeMs?: number;
   /** For tests: a stand-in for Google and Microsoft. */
   mail?: Pick<MailOptions, 'hosts' | 'keeper' | 'openBrowser'>;
+  /** For tests: how another computer is recognized. */
+  other?: OtherDeps;
   /** How long start_job waits for the person to pick files, and for a big folder to be looked through. */
   pickWaitMs?: number;
 }
@@ -79,10 +86,12 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   let cfg!: Config, sources!: Sources, model!: ModelClient, levels: Levels | undefined, stamp = '';
   /** Reads settings again when they changed, so a stricter setting takes effect at once. */
   const reload = () => {
-    const s = ['config.json', 'confirmed.json'].map(f => { try { const x = statSync(join(home, f)); return `${x.mtimeMs}:${x.size}:${x.ino}` } catch { return '-' } }).join();
+    const s = ['config.json', 'confirmed.json', 'agreed.json'].map(f => { try { const x = statSync(join(home, f)); return `${x.mtimeMs}:${x.size}:${x.ino}` } catch { return '-' } }).join();
     if (s === stamp) return;
     const next = loadConfig(home);
-    cfg = next; sources = createSources(next, home, scans, mail); model = createModelClient(next); stamp = s;
+    cfg = next; sources = createSources(next, home, scans, mail);
+    // An open folder can use a computer that only the settings file names, as it always could. A private one is refused then.
+    model = createModelClient(next, modelPlace(home, next) === 'agreed' ? () => stillTheSame(home, next.model.base_url, o.other) : undefined); stamp = s;
     levels?.folders(); // Notes any setting that became stricter.
   };
   const mail = createMail({ home, now, apps: () => cfg.mail_apps, emit: e => { log.append(e) }, onRemoved: id => { removed(id); reload() }, ...o.mail });
@@ -93,25 +102,29 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   let stopped = false, lastReceipt = 0, lastCopy = 0, charsToClaude = 0;
   const gate = levels = createLevels({ home, emit: e => { log.append(e) }, now, onChange: id => desk.levelChanged(id) });
   const desk = createDesk({
-    levels: gate, numbers, emit: e => { log.append(e) }, now, expiresMinutes: () => cfg.approval.expires_minutes, maxChars: () => cfg.approval.max_release_chars,
+    levels: gate, numbers, emit: e => { log.append(e) }, now, expiresMinutes: () => cfg.approval.expires_minutes, maxChars: () => unreadChars(home, cfg),
     onWaiting: () => core.onWaiting?.(), onChange: id => { const j = jobs.get(id); if (j) { settle(j); j.wake.forEach(f => f()) } },
   });
-  const modelIsHere = () => ['127.0.0.1', 'localhost', '[::1]'].includes(checkModelUrl(cfg.model).hostname);
+  /** On this computer, or on the one other computer the person agreed to. */
+  const modelIsHere = () => modelPlace(home, cfg) !== 'elsewhere';
+  const mailStays = (mail: unknown) => { if (mail && modelPlace(home, cfg) !== 'here') throw new LwError('private_mode_unavailable', 'Mail is only read by a model on this computer, and another computer is doing the reading now. Nothing was sent to it. The person can change that in the Halfdoor app, in Settings.') };
   const preview = createPreview({
     home, desk, stopped: () => stopped || closed,
     use(id) {
       reload();
       if (sources.get(id).mode !== 'private') throw new LwError('bad_input', 'This folder is open, so Claude gets full results from it.');
-      if (!modelIsHere()) throw new LwError('private_mode_unavailable', 'Private folders only use a model on this computer, and the settings point to another one. Nothing was read.');
+      if (!modelIsHere()) throw new LwError('private_mode_unavailable', 'Private folders only use a model on this computer, or on another one the person agreed to in the Halfdoor app. The settings point elsewhere. Nothing was read.');
+      mailStays(sources.get(id).kind === 'mail');
       return { sources, model, modelName: cfg.model.name };
     },
   });
   const chat = createChat({
     home, desk, stopped: () => stopped || closed, folderName: s => basename(s.path), onFree: () => pump(),
-    use() {
+    use(folder) {
       reload();
       if (cfg.model.name === UNCHOSEN) throw new LwError('model_offline', 'No model is chosen yet. Finish setting up Halfdoor first.');
       if (!modelIsHere()) throw new LwError('private_mode_unavailable', 'The settings point to a model on another computer, so this chat is off. Nothing was sent to it.');
+      mailStays(sources.all().some(s => s.id === folder && s.kind === 'mail'));
       return { sources, model };
     },
   });
@@ -449,7 +462,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     desk, levels: gate, preview, chat, copies, records, asks, folders, mail,
     get holding() { return numbers.inUse || copies.size > 0 || mail.holding() },
     about(id) { const s = sources.all().find(x => x.id === id), size = s && sources.peek(s); return { broad: s?.broad ?? false, left_out: s?.left_out ?? [], ...(size && { size }) } },
-    settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: cfg.approval.max_release_chars }),
+    settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: unreadChars(home, cfg), ...(online === false && { model_off: true }) }),
 
     async listSources(c) {
       reload(); called(c, 'list_sources');
@@ -486,13 +499,20 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         if (cfg.model.name === UNCHOSEN) throw new LwError('model_offline', 'No local model is chosen yet. Call setup_status to see what is left to set up, and offer to do it together.');
         const s = sources.get(i.source);
         if (s.mode === 'private' && !modelIsHere()) {
-          throw new LwError('private_mode_unavailable', 'Private folders only use a model on this computer, and the settings point to another one. Nothing was read.');
+          throw new LwError('private_mode_unavailable', 'Private folders only use a model on this computer, or on another one the person agreed to in the Halfdoor app. The settings point elsewhere. Nothing was read.');
+        }
+        mailStays(s.kind === 'mail');
+        if (goneFromForm(home).includes(s.id)) {
+          core.onWaiting?.();
+          throw new LwError('needs_confirmation', 'This folder was chosen in the Claude app\'s form for Halfdoor, which is empty now. The person has to say in the Halfdoor app whether to keep it. Nothing has started.');
         }
         if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', s.not_ready_reason === 'sign_in_needed' ? 'This mailbox is not signed in. The person can sign in in the Halfdoor app, which open_page can open for them.'
           : 'The person needs to confirm this folder first. They do that in the Halfdoor app, which open_page can open for them.');
-        const role = loadRoles(home).get(i.role);
-        if (!role) throw new LwError('unknown_role', `There is no role called ${i.role}. Roles: ${[...loadRoles(home).keys()].join(', ')}.`);
+        const base = loadRoles(home).get(i.role);
+        if (!base) throw new LwError('unknown_role', `There is no role called ${i.role}. Roles: ${[...loadRoles(home).keys()].join(', ')}.`);
         const shape = i.output_schema && listShape(i.output_schema, i.instruction);
+        // A list has its own form. Only an answer in words has a length to choose.
+        const role = shape ? base : { ...base, prompt: base.prompt + lengthRule(home) };
         const use = { model, name: cfg.model.name }, hush = s.mode === 'private' ? visible(s.id) : undefined;
         // Real details go back in for the local model. What it answers is hidden again.
         const asked = s.mode === 'private' ? numbers.of(s.id).fill(i.instruction) : { text: i.instruction, used: [] };

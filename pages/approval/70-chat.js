@@ -8,7 +8,7 @@
     const ICON = 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.500 4v-4H6a2 2 0 0 1-2-2z';
     const LOCK = 'M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z';
     const WHY = {
-      name: 'It looks like a person\u2019s name.', organisation: 'It looks like the name of a company or organization.', address: 'It looks like an address or a place.', email: 'It is an email address.',
+      name: 'It looks like a person\u2019s name.', organization: 'It looks like the name of a company or organization.', address: 'It looks like an address or a place.', email: 'It is an email address.',
       phone: 'It looks like a phone number.', link: 'It is a web link.', account: 'It looks like an account number.', id: 'It looks like an ID, a reference or a birth date.', number: 'It is a long number.',
       health: 'It looks like a health detail.', code: 'It looks like a password or code.', date: 'You chose to hide dates.', amount: 'You chose to hide amounts of money.', hidden: 'It is one of your own words to hide.', other: 'The model took it for something private.'
     };
@@ -33,12 +33,12 @@
       w.about = el('p', { class: 'chat-about' });
       w.quick = el('div', { class: 'chat-quick' });
       w.where = el('select', { 'aria-label': 'Where to look for answers' });
-      w.input = el('textarea', { rows: '1', maxlength: '2000', 'aria-label': 'Message to the model on this computer', placeholder: 'Ask, or say what you want changed', on: {
+      w.input = el('textarea', { rows: '1', maxlength: '2000', 'aria-label': 'Message to your own model', placeholder: 'Ask, or say what you want changed', on: {
         input: grow, keydown: (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } } } });
       w.send = button('Ask', () => send(), { class: 'primary' });
       w.clear = button('Clear', () => { used.clear(); post('/api/chat-clear', {}).then(() => { say('Chat cleared.'); w.input.focus(); }); }, { class: 'quiet' });
       w.panel = el('section', { class: 'chat-panel', id: 'chat-panel', 'aria-label': 'Private chat', hidden: true },
-        el('header', null, el('div', { class: 'grow' }, el('h2', null, 'Private chat'), el('p', null, icon(LOCK), 'Only you and the model on this computer. Claude can\u2019t see it.')), w.clear,
+        el('header', null, el('div', { class: 'grow' }, el('h2', null, 'Private chat'), el('p', null, icon(LOCK), 'Only you and your own model. Claude can\u2019t see it.')), w.clear,
           el('button', { type: 'button', class: 'quiet', on: { click: () => show(false) } }, 'Close')),
         w.log, w.doing,
         el('div', { class: 'chat-ask' }, w.about, w.quick, w.where, el('div', { class: 'chat-row' }, w.input, w.send)));
@@ -143,7 +143,7 @@
       const save = button(t.hide ? 'Save it as a preference too' : 'Save this preference', async () => {
         if (!box.value.trim()) { box.focus(); return; }
         save.setAttribute('data-off', ''); applyEnabled(); setText(save, 'Saving\u2026');
-        if (await post('/api/wishes', { wishes: [...data.wishes, box.value.trim()] }, 120000)) { done(key, 'Saved. It counts from the next job on. You can change it under Privacy.'); return; }
+        if (await post('/api/wishes', { wishes: [...data.wishes, box.value.trim()] }, 120000)) { done(key, 'Saved. It counts from the next job on. You can change it in Settings, under Advanced.'); return; }
         save.removeAttribute('data-off'); setText(save, 'Try again'); applyEnabled();
       }, { class: t.hide ? '' : 'primary' });
       return el('div', { class: 'field' }, el('label', { for: id }, 'Preference for every answer'), box, el('div', { class: 'row' }, save));
@@ -172,7 +172,7 @@
         t.hide ? hideView(t) : null, t.wish ? wishView(t) : null,
         (t.found || []).map(foundView),
         t.looked ? note(lookedText(t.looked)) : null,
-        t.screens ? el('div', { class: 'row' }, [['waiting', 'Review'], ['folders', 'Folders'], ['privacy', 'Privacy']].map(([id, name]) => button(name, () => { if (covers()) show(false); showTab(id); }, { needs: '' }))) : null,
+        t.screens ? el('div', { class: 'row' }, [['waiting', 'Review'], ['folders', 'Folders'], ['settings', 'Settings']].map(([id, name]) => button(name, () => { if (covers()) show(false); showTab(id); }, { needs: '' }))) : null,
         t.own_words ? note('The model said this from what it knows, not from your files. It can be wrong.') : null);
     }
 
@@ -200,9 +200,10 @@
     }
 
     function draw() {
+      if (v && state && !data) setText(v.barText, 'Ask ' + modelWhere());
       if (!v || !data || !state) return;
       const fresh = data.turns.length > 0 && data.turns.at(-1).id > seenId;
-      setText(v.barText, data.doing ? data.doing + '\u2026' : fresh ? 'The model has answered you' : 'Ask the model on this computer');
+      setText(v.barText, data.doing ? data.doing + '\u2026' : fresh ? 'The model has answered you' : 'Ask ' + modelWhere());
       v.bar.classList.toggle('fresh', fresh && !data.doing);
       v.doing.hidden = !data.doing;
       if (data.doing) setText(v.doingText, data.doing + (state.jobs.some((j) => j.running) ? '. The model is also busy with a job, so this can take longer.' : '\u2026'));
@@ -224,7 +225,7 @@
       applyEnabled();
     }
 
-    /* ---- the saved preferences, on the Privacy screen ---- */
+    /* ---- the saved preferences, in Settings ---- */
 
     let wishSig = '', editing = -1;
     function drawWishes(fid) {
@@ -238,12 +239,11 @@
         const b = button(word, () => { if (box.value.trim()) save(done(box.value.trim()), b, 'Saved. It counts from the next job on.'); else box.focus(); }, { fid: value ? 'wish-save' : 'wish-new' });
         return el('div', { class: 'row' }, box, b);
       };
-      swap(ui.wishes, [el('h3', null, 'Preferences for answers'),
-        el('p', null, 'How the model on this computer should write its answers for Claude. They count for your private folders, from the next job on.'),
+      swap(ui.wishes, [        el('p', null, 'How your own model should write its answers for Claude. They count for your private folders, from the next job on.'),
         data.wishes.length ? el('ul', { class: 'levels' }, data.wishes.map((w, i) => (editing === i ? el('li', null, field(w, 'Change this preference', 'Save', (t) => data.wishes.map((x, k) => (k === i ? t : x))), button('Cancel', () => { editing = -1; drawWishes('wish-' + i); }, { class: 'quiet', needs: '' }))
           : el('li', null, el('div', null, bdi(w)), button('Change', () => { editing = i; drawWishes('wish-save'); }, { class: 'quiet', fid: 'wish-' + i }), (() => { const b = button('Remove', () => save(data.wishes.filter((x, k) => k !== i), b, 'Removed.'), { class: 'quiet no' }); return b; })())))) : null,
         data.wishes.length < 10 ? field('', 'New preference', 'Add', (t) => [...data.wishes, t]) : null,
-        el('p', { class: 'muted' }, 'The model may not follow these, so they don\u2019t protect anything. To keep something from Claude, use \u201cWords to always hide\u201d above.')], fid || null);
+        el('p', { class: 'muted' }, 'The model may not follow these, so they don\u2019t protect anything. To keep something from Claude, add it to \u201cWords to always hide\u201d in Settings.')], fid || null);
       applyEnabled();
     }
 

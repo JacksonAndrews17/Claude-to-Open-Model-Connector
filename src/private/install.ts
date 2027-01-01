@@ -14,6 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LwError } from '../contract/common.ts';
 import { homeDir } from '../core/home.ts';
+import { UNUSED_ASKS } from './macapp.ts';
 import { iconPath } from './window.ts';
 
 /** Written into what is made, and looked for before anything is replaced. */
@@ -82,8 +83,6 @@ end run
 `;
 }
 
-const UNUSED = ['AppleEvents', 'AppleMusic', 'Calendars', 'Camera', 'Contacts', 'HomeKit', 'Microphone', 'PhotoLibrary', 'Reminders', 'Siri', 'SystemAdministration'];
-
 function macApp(s: Settings, target: string): void {
   // Built beside where it will live, so the last step is a rename.
   const temp = mkdtempSync(join(dirname(target), '.halfdoor-build-'));
@@ -98,7 +97,7 @@ function macApp(s: Settings, target: string): void {
     set('CFBundleName', 'string', 'Halfdoor');
     set('CFBundleIdentifier', 'string', 'app.halfdoor.starter');
     // osacompile says why it would want the camera, contacts and so on. This starter never asks for any of them.
-    for (const what of UNUSED) try { plistBuddy(`Delete :NS${what}UsageDescription`) } catch { /* not there */ }
+    for (const what of UNUSED_ASKS) try { plistBuddy(`Delete :NS${what}UsageDescription`) } catch { /* not there */ }
     // Only the window it opens shows in the Dock, not this starter.
     set('LSUIElement', 'bool', 'true');
     try {

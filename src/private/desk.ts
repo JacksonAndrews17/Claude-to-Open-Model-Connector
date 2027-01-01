@@ -22,7 +22,6 @@ import type { Wish } from './wishes.ts';
 import type { Flag, Hidden, PageItem, PageJob, PagePreview, PageSource, StandIn } from './types.ts';
 
 /** The most text released without a person, whatever the settings file says. */
-export const MAX_UNSEEN_CHARS = 4000;
 const LONG_VALUE = 120;
 
 export interface DeskJob { job_id: string; label: string; instruction: string; source: string; /** Details the instruction named by label. Hidden in every answer, even if the file lacks them. */ named?: Secret[]; stands_for?: Hidden[]; /** How the person asked the model to write. */ wishes?: Wish[] }
@@ -128,7 +127,7 @@ export function createDesk(o: {
       ...(left.length ? ['left_visible' as const] : []),
       ...(hidden.length ? ['private_detail' as const] : []),
       ...(!structured || strings(a.answer).some(s => s.length > LONG_VALUE) ? ['free_text' as const] : []),
-      ...(text.length > Math.min(MAX_UNSEEN_CHARS, o.maxChars()) ? ['too_long' as const] : []),
+      ...(text.length > o.maxChars() ? ['too_long' as const] : []),
       ...(a.scanned ? ['scanned' as const] : []),
       ...(repeatsWish(show(a.answer), source, wishes) ? ['repeats_wish' as const] : []),
       ...extra,

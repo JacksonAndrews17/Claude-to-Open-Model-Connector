@@ -5,6 +5,7 @@
    * comes next once it is decided. It decides nothing itself.
    */
   const flow = (function () {
+    const seenJobs = new Set(); // Whose answers were decided since something last began to wait.
     let at = '', order = [], done = 0, approved = 0, kept = 0, endSig = '', shown = null;
 
     /** At `ask_per_job` a finished job is one list, read and decided together. */
@@ -32,7 +33,8 @@
       const list = steps(), was = order.findIndex((s) => s.key === at);
       const left = size(list), before = size(order);
       if (left < before) done += before - left;
-      if (!before && left) { done = 0; approved = kept = 0; }
+      if (!before && left) { done = 0; approved = kept = 0; seenJobs.clear(); }
+      for (const s of list) if (s.job) seenJobs.add(s.job);
       let step = list.find((s) => s.key === at);
       if (!step && list.length) {
         // The next one in line after the one that just went, or the first.
@@ -98,17 +100,18 @@
       const title = running.length ? 'That\u2019s everything for now' : some ? 'Done' : 'Nothing is waiting for you';
       const text = running.length ? 'Halfdoor is still reading. This window comes back when the next answer is ready.'
         : approved ? 'Go back to Claude to see the answer.' : some ? 'Go back to Claude to carry on.'
-        : 'When Claude wants something from a private folder, you see it here first. Nothing leaves this computer until you say so.';
+        : 'When Claude wants something from a private folder, you see it here first. Nothing goes to Claude until you say so.';
       const back = el('button', { type: 'button', class: 'primary big', on: { click: () => shell.close(status) } }, 'Back to Claude');
-      const h = el('h2', { tabindex: '-1' }, title);
+      const h = el('h2', { tabindex: '-1' }, title), sums = el('div', null, some ? el('p', { class: 'muted' }, [sent, not].filter(Boolean).join(', ') + '.') : '');
       ui.empty.replaceChildren(
         el('div', { class: 'tickmark' + (running.length ? ' busy' : ''), 'aria-hidden': 'true' }, running.length ? '\u2026' : '\u2713'),
-        h, el('p', null, text), some ? el('p', { class: 'muted' }, [sent, not].filter(Boolean).join(', ') + '.') : '',
+        h, el('p', null, text), sums,
         back, status,
         failed.length ? el('details', null, el('summary', null, failed.length === 1 ? '1 file gave no answer' : failed.length + ' files gave no answer'),
           el('ul', { class: 'plain' }, failed.slice(0, 20).map((f) => el('li', null, bdi(f.file), ': ' + (FAILED[f.code] || 'something went wrong')))),
           failed.length > 20 ? el('p', { class: 'muted' }, 'And ' + (failed.length - 20) + ' more.') : null,
           el('p', { class: 'muted' }, 'Claude is told these failed, but not why.')) : '');
+      if (some && !running.length) showSums(sums, [...seenJobs]);
       if (some && tab === 'waiting') h.focus({ preventScroll: true });
     }
 
@@ -131,7 +134,12 @@
 
   // Sending from the keyboard. It presses the same button, so the same checks apply.
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' || !(e.metaKey || e.ctrlKey) || e.repeat || !ui) return;
-    const card = flow.card();
-    if (card && !card.edit && card.approve && !card.approve.disabled) { e.preventDefault(); card.approve.click(); }
+    if (!(e.metaKey || e.ctrlKey) || e.altKey || e.repeat || !ui) return;
+    if (e.key === ',') { e.preventDefault(); settings.go('main', true); showTab('settings'); return; }
+    const c = settings.chosen(), is = (key, want) => want === (e.shiftKey ? 'shift-' : '') + key;
+    const send = e.key === 'Enter' && is('enter', c ? c.key_send : 'enter'), drop = e.key === 'Backspace' && !!c && is('backspace', c.key_reject);
+    if (!send && !drop) return;
+    if (drop && /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName)) return; // There it deletes words.
+    const card = flow.card(), b = card && !card.edit && (send ? card.approve : card.reject);
+    if (b && !b.disabled) { e.preventDefault(); b.click(); }
   });

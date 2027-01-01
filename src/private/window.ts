@@ -10,6 +10,7 @@ import { join, win32 } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homeDir } from '../core/home.ts';
 import { openInBrowser } from './browser.ts';
+import { macProgram, makeMacProgram } from './macapp.ts';
 
 const MAC_SCRIPT = fileURLToPath(new URL('../../pages/window/mac.js', import.meta.url));
 const OSASCRIPT = '/usr/bin/osascript';
@@ -39,6 +40,7 @@ export interface Shell {
 export interface ShellDeps {
   platform?: NodeJS.Platform; env?: NodeJS.ProcessEnv; home?: () => string; exists?: (path: string) => boolean;
   spawn?: (command: string, args: string[], options: SpawnOptions) => ChildProcess; browser?: (url: string) => void;
+  /** The window as an app of its own, once it was made. */ macApp?: () => string | undefined;
 }
 
 /** Fixed program places only, so nothing in the settings picks what runs. */
@@ -51,49 +53,53 @@ function browserProgram(platform: NodeJS.Platform, env: NodeJS.ProcessEnv, exist
 }
 
 export function createShell(d: ShellDeps = {}): Shell {
-  const { platform = process.platform, env = process.env, home = homeDir, exists = existsSync, spawn = spawnProcess, browser = openInBrowser } = d;
+  const { platform = process.platform, env = process.env, home = homeDir, exists = existsSync, spawn = spawnProcess, browser = openInBrowser, macApp = () => macProgram(MAC_SCRIPT, home()) } = d;
+  /** An app that didn't work once isn't used again, and osascript draws the next window. */
+  let plain = false;
   /** A window that failed once is not tried again while this process lives. */
   let broken = false;
 
-  function start(url: string, quiet: boolean): ChildProcess | undefined {
+  function start(url: string, quiet: boolean): { child: ChildProcess; own?: true } | undefined {
     const page = new URL(url);
     if (page.protocol !== 'http:' || page.hostname !== '127.0.0.1') return undefined;
     const [width, height] = page.pathname === '/' && REVIEW.test(page.hash) ? SMALL : SIZES[page.pathname] ?? SIZES['/']!;
     if (platform === 'darwin') {
       if (!exists(OSASCRIPT) || !exists(MAC_SCRIPT)) return undefined;
       // The address goes in on stdin, never in the arguments, which other programs can list.
-      const child = spawn(OSASCRIPT, ['-l', 'JavaScript', MAC_SCRIPT], { detached: true, stdio: ['pipe', 'ignore', 'ignore'] });
+      const own = plain ? undefined : macApp();
+      const child = spawn(own ?? OSASCRIPT, own ? [] : ['-l', 'JavaScript', MAC_SCRIPT], { detached: true, stdio: ['pipe', 'ignore', 'ignore'] });
       child.stdin?.on('error', () => { /* it exited first, which `exit` reports */ });
       child.stdin?.end(JSON.stringify({ url, width, height, icon: iconPath(exists), ...(quiet && { quiet }) }));
-      return child;
+      return { child, ...(own && { own: true }) };
     }
     const program = browserProgram(platform, env, exists);
     if (!program) return undefined;
     // Here the address, with its one-time code, is in the arguments, where other programs of this account can see
     // it. The code works once and lives a minute, and the old way of opening a browser passed it the same way.
     // No windowsHide: it would hide the window itself.
-    return spawn(program, [
+    return { child: spawn(program, [
       `--app=${url}`, `--user-data-dir=${join(home(), 'window')}`, '--no-first-run', '--no-default-browser-check',
       '--disable-extensions', '--disable-sync', `--window-size=${width},${height}`,
-    ], { detached: true, stdio: 'ignore' });
+    ], { detached: true, stdio: 'ignore' }) };
   }
 
   return {
     browser,
     open(url, failed, quiet = false) {
       if (broken || env.HALFDOOR_WINDOW === 'browser') return false;
-      let child: ChildProcess | undefined;
-      try { child = start(url, quiet) } catch { broken = true }
-      if (!child) return false;
+      let started: ReturnType<typeof start>;
+      try { started = start(url, quiet) } catch { broken = true }
+      if (!started) return false;
+      const { child, own } = started, bad = () => { if (own) plain = true; else broken = true };
       const began = Date.now();
       let given = false;
-      const fail = () => { if (given) return; given = true; if (failed() !== false) broken = true };
+      const fail = () => { if (given) return; given = true; if (failed() !== false) bad() };
       child.on('error', fail);
       // Exit code 0 is fine: an app window that is already open takes over and the new program just ends.
       child.on('exit', code => { if (code !== 0 && Date.now() - began < WAIT_MS) fail() });
       child.unref();
       return () => {
-        given = broken = true;
+        given = true; bad();
         if (child.exitCode === null) child.kill(); // Only the one started here.
       };
     },
@@ -104,6 +110,8 @@ export function createShell(d: ShellDeps = {}): Shell {
 export const browserOnly = (open: (url: string) => void): Shell => ({ open: () => false, browser: open });
 
 export const appShell = createShell();
+/** Makes the Mac window an app of its own, for the next time it opens. Does nothing elsewhere. */
+export const makeWindowApp = (home?: string): Promise<boolean> => makeMacProgram(MAC_SCRIPT, iconPath(), home === undefined ? {} : { home });
 
 /**
  * Opens a page that signs in with a code from its address. If nobody signed in within `ms`, or the window failed,

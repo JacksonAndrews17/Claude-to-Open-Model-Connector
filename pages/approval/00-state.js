@@ -31,7 +31,7 @@
     scanned: 'Read from a scan or picture. Letters can be misread, so a name may be spelled wrong and not hidden',
     repeats_wish: 'Repeats one of your preferences for how answers are written, which Claude should not learn',
     too_long: 'Longer than the size limit',
-    check_incomplete: 'A check could not run, so nothing is known about this'
+    check_incomplete: 'One of the checks for private details did not finish, so more may be left than usual. Read this one with extra care'
   };
 
   const FAILED = {
@@ -41,11 +41,11 @@
   };
 
   const GROUP_NAME = {
-    people: 'Names of people', organisations: 'Names of companies and organisations', contact: 'Addresses, emails, phone numbers and links',
+    people: 'Names of people', organisations: 'Names of companies and organizations', contact: 'Addresses, emails, phone numbers and links',
     numbers: 'Account, ID and reference numbers, and dates of birth', health: 'Health details', dates: 'Dates', amounts: 'Amounts of money'
   };
   const GROUP_NOTE = { people: ' (showing these can also show some company names)' };
-  const GROUP_SHORT = { people: 'people', organisations: 'organisations', contact: 'contact details', numbers: 'numbers', health: 'health', dates: 'dates', amounts: 'amounts' };
+  const GROUP_SHORT = { people: 'people', organisations: 'organizations', contact: 'contact details', numbers: 'numbers', health: 'health', dates: 'dates', amounts: 'amounts' };
   const NAMES_WARNING = 'Names often say who a file is about, so Claude may learn who an answer is about even when names inside the text are hidden. Inside a shown name, only your own words and details with a fixed pattern, such as an email address, are hidden. The local model does not check names.';
 
   // Secrets stay in these variables only: never storage, cookies or the page.
