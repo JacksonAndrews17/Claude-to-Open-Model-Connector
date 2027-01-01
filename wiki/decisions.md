@@ -79,3 +79,6 @@
 | 2027-01-01 | Excel reading is our own code. Email uses postal-mime and msgreader | We already had the zip and XML parts, and a sheet needs little more. Email formats are older and stranger |
 | 2027-01-01 | A preview runs the same hiding code as a real answer, and leaves no event | Two copies of the code could disagree. An event would tell Claude when someone is checking a file |
 | 2027-01-01 | Words tried in a preview are not saved until the person keeps them, and can only add hiding | Trying a word should be safe, and should not change real answers |
+| 2027-01-01 | A search inside private files always waits for the person, at every level. Until they pick, Claude is told nothing about what it found | Claude writes the words, so even "nothing matched" is a fact about the files |
+| 2027-01-01 | Searching keeps no index | It would be a second copy of private text on the disk. 10,000 short text files took about 4 seconds without one |
+| 2027-01-01 | A search skips files that seem to be only in the cloud | Opening them would download someone's whole cloud drive |

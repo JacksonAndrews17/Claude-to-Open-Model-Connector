@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { Find } from '../src/contract/index.ts';
 import { LwError } from '../src/contract/index.ts';
 import { createNumbers } from '../src/private/numbers.ts';
 import { createHider } from '../src/private/redact.ts';
@@ -77,4 +78,12 @@ test('through the engine: Claude uses a label in a second job, and the name goes
   assert.doesNotMatch(JSON.stringify([first, next, await s.events()]), /Zanzibarova/);
   assert.ok(!onDisk(s.home, 'Zanzibarova'));
   assert.equal(s.core.holding, true);
+
+  // A label works as a search word too: the person sees the name, and Claude learns only how many files it was given.
+  const more = { ...job, find: Find.parse({ words: [label] }) }, started = s.core.startJob(me, more);
+  for (;;) { const a = s.core.asks.waiting()[0]; if (a && (await s.core.asks.look(a.id, '')).search?.done) break; await new Promise(r => setTimeout(r, 10)) }
+  const a = s.core.asks.waiting()[0]!;
+  assert.deepEqual([a.find!.words, a.stands_for], [[A], [{ label, value: A }]]);
+  assert.equal(await s.core.asks.pick(a.id, [''], true), 1);
+  assert.deepEqual(Object.keys(await started).sort(), ['job_id', 'mode', 'skipped', 'units']);
 });
