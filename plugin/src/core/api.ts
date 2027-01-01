@@ -50,7 +50,9 @@ export interface LocalCore extends Core {
   /** The person's private chat with the local model. Claude has no way to it. */
   chat: Chat;
   /** `model_off`: the model app did not answer when it was last asked. */
-  settings(): { model: string; model_off?: boolean; bypass_minutes: number; max_release_chars: number };
+  settings(): { model: string; model_off?: boolean; model_saves?: 'ask' | 'agreed'; /** Where Ollama saved texts earlier. */ saved_at?: string; bypass_minutes: number; max_release_chars: number };
+  /** Asks the model app again now, such as after it was updated. */
+  askModelAgain(): Promise<void>;
   /** The person cancels one job from the local dashboard. Logged as theirs, not Claude's. */
   cancelForPerson(jobId: string): void;
   /** Called when something needs the person. Set by whoever can show it. */

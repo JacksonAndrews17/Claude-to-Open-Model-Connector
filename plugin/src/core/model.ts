@@ -2,6 +2,7 @@ import { LwError } from '../contract/common.ts';
 import type { Config } from '../contract/config.ts';
 import type { ModelClient, ModelReply } from './api.ts';
 import { checkModelUrl } from './config.ts';
+import type { OwnOllama } from './own-ollama.ts';
 
 type Json = Record<string, unknown>;
 const asObject = (v: unknown): Json | undefined =>
@@ -11,11 +12,14 @@ const asList = (v: unknown): Json[] => Array.isArray(v) ? v.map(x => asObject(x)
 const offline = () => new LwError('model_offline', 'The model app is not answering. Check that it is open.');
 const slow = () => new LwError('model_timeout', 'The model took too long to answer.');
 const broken = () => new LwError('model_error', 'The model app returned an error or a reply that could not be read.');
+const keeps = () => new LwError('needs_confirmation', 'Ollama would save a readable copy of the text on this computer, and Halfdoor could not prevent that, so the model was not asked. What to do has to be chosen in the Halfdoor app.');
 const cloud = (why: string) => new LwError('cloud_model_refused', why);
 
 // Messages never include a reply body, which can echo file text.
 /** `before` runs after the model app has answered and before any text is sent. It throws to stop that. */
-export function createModelClient(config: Config, before?: () => Promise<void>): ModelClient {
+/** `own` is for a model on this computer: Halfdoor's own Ollama, used for models whose text an ordinary one saves. */
+export interface Own { ollama: OwnOllama; /** The person has seen the warning and said yes. */ allowed: () => boolean; /** Whether the ordinary one is all there is. */ told: (saves: boolean) => void }
+export function createModelClient(config: Config, before?: () => Promise<void>, own?: Own): ModelClient {
   const { name, timeout_seconds } = config.model;
   const url = checkModelUrl(config.model);
   const base = url.href.replace(/\/+$/, '');
@@ -54,23 +58,39 @@ export function createModelClient(config: Config, before?: () => Promise<void>):
   }
 
   /** Throws unless the model is known not to run elsewhere. */
-  async function checkLocal(signal?: AbortSignal): Promise<{ ollama: boolean; installed: boolean }> {
+  async function checkLocal(origin: string, signal?: AbortSignal): Promise<{ ollama: boolean; installed: boolean; saves: boolean }> {
     if (/[:-]cloud$/i.test(name.trim())) throw cloud('This model runs on another company\'s computers. Choose a model that runs on this computer.');
     const version = await request(`${origin}/api/version`, undefined, signal);
     if ([401, 403, 408, 429].includes(version.status) || version.status >= 500) throw broken();
     const ollama = version.status === 200 && typeof asObject(version.json)?.version === 'string';
-    if (!ollama) return { ollama, installed: true };
+    if (!ollama) return { ollama, installed: true, saves: false };
 
     const unsure = () => cloud('Could not confirm that this model runs on this computer, so it was not used.');
     const show = await request(`${origin}/api/show`, { model: name }, signal);
     const info = asObject(show.json);
-    if (show.status === 404 && /model .*not found/i.test(String(info?.error))) return { ollama, installed: false };
+    if (show.status === 404 && /model .*not found/i.test(String(info?.error))) return { ollama, installed: false, saves: false };
     if (show.status !== 200 || !info || info.error) throw unsure();
     if (info.remote_host || info.remote_model) throw cloud('This model runs on another computer. Choose a model that runs on this computer.');
-    return { ollama, installed: true };
+    // Only its engine for the other format saves what it read. A format it does not name counts as that one.
+    return { ollama, installed: true, saves: asObject(info.details)?.format !== 'gguf' };
   }
 
-  async function contextTokens(ollama: boolean): Promise<number> {
+  /** Where the text may go. Asked before every send. Never the ordinary Ollama without the person's yes, if that would save it. */
+  async function place(signal?: AbortSignal): Promise<{ origin: string; base: string; ollama: boolean; installed: boolean }> {
+    const usual = { origin, base, ...await checkLocal(origin, signal) };
+    if (!own || !usual.saves) { own?.told(false); return usual }
+    const mine = await own.ollama.origin();
+    if (signal?.aborted) throw new LwError('cancelled', 'The request was cancelled.');
+    if (mine) {
+      const there = await checkLocal(mine, signal).catch((e: unknown) => { if (e instanceof LwError && e.code === 'cancelled') throw e; return undefined });
+      if (there?.installed) { own.told(false); return { origin: mine, base: `${mine}/v1`, ...there } }
+    }
+    own.told(true);
+    if (!own.allowed()) throw keeps();
+    return usual;
+  }
+
+  async function contextTokens(origin: string, ollama: boolean): Promise<number> {
     const size = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v > 0 ? v : undefined;
     const get = async (path: string) => {
       try {
@@ -93,9 +113,10 @@ export function createModelClient(config: Config, before?: () => Promise<void>):
   return {
     async chat({ system, user, schema, max_tokens, signal }): Promise<ModelReply> {
       // Checked before every send: a model name can be pointed somewhere else at any time.
-      if (!(await checkLocal(signal)).installed) throw broken();
+      const at = await place(signal);
+      if (!at.installed) throw broken();
       await before?.();
-      const res = await request(`${base}/chat/completions`, {
+      const res = await request(`${at.base}/chat/completions`, {
         model: name,
         messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
         temperature: 0,
@@ -113,10 +134,10 @@ export function createModelClient(config: Config, before?: () => Promise<void>):
     async probe() {
       const res = await request(`${base}/models`);
       if (res.status !== 200 || !asObject(res.json)) throw broken();
-      const { ollama } = await checkLocal();
+      const at = await place();
       // Else a job would wait for this model, find it there again, and never end.
       await before?.();
-      return { context_tokens: config.model.context_tokens ?? await contextTokens(ollama) };
+      return { context_tokens: config.model.context_tokens ?? await contextTokens(at.origin, at.ollama) };
     },
   };
 }

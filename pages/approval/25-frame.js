@@ -36,7 +36,7 @@
     u.stopped = el('div', { class: 'banner bad', role: 'alert', hidden: true },
       u.stoppedText, button('Start again', () => act('resume', '/api/resume', {}, 'Started again.').then(() => setText(u.stoppedText, 'Everything is stopped. Nothing goes to Claude.'))));
     u.bypass = el('div', { role: 'alert' });
-    u.due = el('div'); u.gone = el('div', { role: 'alert' }); u.away = el('div');
+    u.due = el('div'); u.gone = el('div', { role: 'alert' }); u.away = el('div'); u.saves = el('div', { role: 'alert' }); u.saved = el('div');
 
     u.bar = el('div', { class: 'meter', 'aria-hidden': 'true' }, el('i'));
     u.asks = el('div'); u.jobs = el('div'); u.drafts = el('div'); u.empty = el('div', { class: 'end' });
@@ -60,7 +60,7 @@
           el('div', { class: 'brand' }, mark, el('h1', null, 'Halfdoor')),
           el('nav', { class: 'screens', 'aria-label': 'Screens' }, Object.values(u.tabs), u.more),
           el('div', { class: 'foot' }, u.status, u.stop)),
-        el('div', { class: 'body' }, u.bar, el('div', { class: 'banners' }, u.offline, u.stopped, u.bypass, u.away, u.gone, u.due),
+        el('div', { class: 'body' }, u.bar, el('div', { class: 'banners' }, u.offline, u.stopped, u.bypass, u.away, u.saves, u.saved, u.gone, u.due),
           el('main', null, Object.values(u.panels)), u.chat = el('div', { class: 'dock' }))),
       u.toast);
     chatPart.build(u);
@@ -92,7 +92,7 @@
     renderBypass();
     renderDue();
     renderGone();
-    renderAway();
+    renderAway(); renderSaves();
     ui.fillFolders();
     renderAsks();
     renderJobs();
@@ -184,6 +184,35 @@
       el('span', { class: 'grow' }, o.agreed ? ['Your files are read on another computer, ', bdi(o.address), '. The connection is ' + (o.encrypted ? '' : 'not ') + 'encrypted.']
         : ['The settings name a model on another computer, ', bdi(o.address), '. Private folders are not read there, because you have not agreed to it.']),
       o.agreed ? button('Read here instead', () => act('away', '/api/other-stop', {}, 'Your files are read on this computer again.')) : button('Open Settings', () => { settings.go('models', true); showTab('settings'); }, { needs: '' }))]));
+  }
+
+  let sureSaves = false;
+  /** Ollama writes what it reads to the disk, and Halfdoor's own copy of it did not start. No file is read before the person has chosen. */
+  function renderSaves() {
+    const how = state.model_saves, old = state.saved_at;
+    if (how !== 'ask') sureSaves = false;
+    const sig = JSON.stringify([how || null, sureSaves]), draw = () => { renderSaves(); applyEnabled(); };
+    if (ui.saves.dataset.v !== sig) {
+      ui.saves.dataset.v = sig;
+      const again = button('Try again', () => act('saves', '/api/model-again', {}, 'Tried again.'));
+      ui.saves.replaceChildren(...(!how ? [] : how === 'agreed' ? [el('div', { class: 'banner warn' },
+        el('span', { class: 'grow' }, 'Ollama saves the text of files it reads on this computer, and you agreed to that.'), again,
+        button('Don\u2019t allow it any more', () => act('saves', '/api/model-saves', { agree: false }, 'No file is read while Ollama would save it.')))]
+        : sureSaves ? [yesNo('Confirm that Ollama may save your files\u2019 text', el('strong', null, 'Let Ollama save the text of your files?'), [
+          'It saves the full text, with the real names, in a form that can be read back. Anyone who can use your account on this computer, and programs that run in it, could get to it.',
+          'It stays for about a day after its last use, or longer if Ollama is closed. Backups of this computer may keep it. It is not sent to Claude.'],
+          'Yes, read my files anyway', async () => { await act('saves', '/api/model-saves', { agree: true, confirm: true }, 'Files are read again.'); sureSaves = false; draw(); }, () => { sureSaves = false; draw(); })]
+        : [el('div', { class: 'banner warn' },
+          el('span', { class: 'grow' }, el('strong', null, 'Nothing is being read, because Ollama would save the text of your files on this computer. '),
+            'Halfdoor normally prevents that by running a copy of Ollama of its own, and that copy did not start. Install the newest Ollama from ollama.com, then press \u201cTry again\u201d.'),
+          again, button('Read my files anyway\u2026', () => { sureSaves = true; draw(); }, { class: 'quiet' }))]));
+    }
+    if (ui.saved.dataset.v === (old || '')) return;
+    ui.saved.dataset.v = old || '';
+    ui.saved.replaceChildren(...(!old ? [] : [el('div', { class: 'banner' },
+      el('span', { class: 'grow' }, el('strong', null, 'Ollama may have saved texts it read earlier. '),
+        'That can include files it read for Halfdoor before version 0.6.0. Leave Ollama open for a day without using it, and it clears them by itself. To clear them now, quit Ollama and delete this folder: ', bdi(old)),
+      button('Got it', () => act('saved', '/api/settings', { saved_seen: true }, 'Halfdoor won\u2019t show this again.'), { class: 'quiet' }))]));
   }
 
   let bypassSig = '';

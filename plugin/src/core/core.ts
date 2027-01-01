@@ -27,8 +27,12 @@ import { openEventLog } from './log.ts';
 import { best, startSearch, typedText } from './find.ts';
 import type { Search } from './find.ts';
 import { createModelClient } from './model.ts';
+import { createOwnOllama, savedByOllama } from './own-ollama.ts';
+import type { OwnOllama } from './own-ollama.ts';
 import { safeLine } from './patterns.ts';
 import { goneFromForm } from '../private/form.ts';
+import { readAgreed } from '../private/agreed.ts';
+import { readChoices } from '../private/choices.ts';
 import { unreadChars } from '../private/agreed.ts';
 import { modelPlace, stillTheSame } from '../private/other-computer.ts';
 import type { OtherDeps } from '../private/other-computer.ts';
@@ -77,6 +81,8 @@ export interface CoreOptions {
   specialist?: ModelFiles;
   /** For tests: how another computer is recognized. */
   other?: OtherDeps;
+  /** For tests: a stand-in for Halfdoor's own Ollama, and where an ordinary one saved texts. */
+  own?: OwnOllama; savedAt?: () => string | undefined;
   /** How long start_job waits for the person to pick files, and for a big folder to be looked through. */
   pickWaitMs?: number;
 }
@@ -89,14 +95,21 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
 
   const scans: Scans = new Map(), numbers = createNumbers(home);
   let cfg!: Config, sources!: Sources, model!: ModelClient, levels: Levels | undefined, stamp = '';
+  const own = o.own ?? createOwnOllama(), savedAt = o.savedAt ?? savedByOllama;
+  /** The model app here would save what it reads, and Halfdoor's own copy of it can't be used. */
+  let saves = false;
+  const mustChoose = () => saves && !readAgreed(home).saved;
   /** Reads settings again when they changed, so a stricter setting takes effect at once. */
   const reload = () => {
     const s = ['config.json', 'confirmed.json', 'agreed.json'].map(f => { try { const x = statSync(join(home, f)); return `${x.mtimeMs}:${x.size}:${x.ino}` } catch { return '-' } }).join();
     if (s === stamp) return;
     const next = loadConfig(home);
+    if (cfg?.model.base_url !== next.model.base_url || cfg.model.name !== next.model.name) saves = false;
     cfg = next; sources = createSources(next, home, scans, mail);
     // An open folder can use a computer that only the settings file names, as it always could. A private one is refused then.
-    model = createModelClient(next, modelPlace(home, next) === 'agreed' ? () => stillTheSame(home, next.model.base_url, o.other) : undefined); stamp = s;
+    const place = modelPlace(home, next);
+    model = createModelClient(next, place === 'agreed' ? () => stillTheSame(home, next.model.base_url, o.other) : undefined,
+      place === 'here' ? { ollama: own, allowed: () => readAgreed(home).saved === true, told: x => { saves = x } } : undefined); stamp = s;
     levels?.folders(); // Notes any setting that became stricter.
   };
   const mail = createMail({ home, now, apps: () => cfg.mail_apps, emit: e => { log.append(e) }, onRemoved: id => { removed(id); reload() }, ...o.mail });
@@ -295,6 +308,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       if (!waiting.length || closed) return;
       try { await waiting[0]!.run!.model.probe(); setOnline(waiting[0]!.run!.modelName); pump() }
       catch {
+        // A choice can take the person as long as it takes.
+        if (mustChoose()) offlineSince = Date.now();
         if (Date.now() - offlineSince >= offlineGraceMs) waiting.forEach(j => end(j, 'failed', server, 'model_offline'));
         else watchModel();
       }
@@ -370,7 +385,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       j.running.delete(slot.n);
       // Why a private file failed could itself be made to carry a private fact, so only the person sees it.
       const told: ErrorCode = j.mode === 'private' && code !== 'model_offline' ? 'withheld' : code;
-      if (code === 'model_offline') {
+      if (code === 'model_offline' || (code === 'needs_confirmation' && mustChoose())) {
+        if (code !== 'model_offline') core.onWaiting?.();
         log.append({ type: 'unit.retried', ...base, error_code: code });
         j.queue.unshift(u); setOnline(run.modelName, code); watchModel();
       } else if (u.tries === 0 && (code === 'bad_format' || code === 'model_error' || code === 'model_timeout')) {
@@ -468,7 +484,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     desk, levels: gate, preview, chat, copies, records, asks, folders, mail,
     get holding() { return numbers.inUse || copies.size > 0 || mail.holding() },
     about(id) { const s = sources.all().find(x => x.id === id), size = s && sources.peek(s); return { broad: s?.broad ?? false, left_out: s?.left_out ?? [], ...(size && { size }) } },
-    settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: unreadChars(home, cfg), ...(online === false && { model_off: true }) }),
+    settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: unreadChars(home, cfg), ...(online === false && !mustChoose() && { model_off: true }), ...(saves && { model_saves: mustChoose() ? 'ask' as const : 'agreed' as const }), ...(!readChoices(home).saved_seen && savedAt() && { saved_at: savedAt()! }) }),
+    async askModelAgain() { own.again(); asked = -Infinity; await askModel() },
 
     async listSources(c) {
       reload(); called(c, 'list_sources');
@@ -546,7 +563,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         }
         let context: number;
         try { context = (await use.model.probe()).context_tokens; setOnline(use.name) }
-        catch (e) { if (e instanceof LwError && e.code === 'model_offline') setOnline(use.name, e.code); throw e }
+        catch (e) { if (e instanceof LwError && e.code === 'model_offline') setOnline(use.name, e.code); if (mustChoose()) core.onWaiting?.(); throw e }
         // Private folders only. In an open one nobody would notice an answer that repeats them.
         const wishes = s.mode === 'private' ? readWishes(home) : [], empty = prompts(role, asked.text, '', shape?.one, wishText(wishes)), room = budget(context, empty.system + asked.text);
         if (room.text < 256) throw new LwError('too_large', 'The instruction is too long for this model.');
@@ -703,7 +720,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     async close() {
       if (closed) return;
       for (const j of jobs.values()) end(j, 'failed', server, 'server_restarted');
-      closed = true; preview.forget(); chat.clear(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); specialist.close(); gate.close(); records.close(); mail.close(); log.close();
+      closed = true; preview.forget(); chat.clear(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); specialist.close(); own.close(); gate.close(); records.close(); mail.close(); log.close();
     },
   };
   return core;

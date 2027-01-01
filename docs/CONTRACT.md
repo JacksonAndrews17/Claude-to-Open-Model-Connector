@@ -113,10 +113,15 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 Every answer goes to the approval desk ([`src/private`](../src/private)) before Claude can have it.
 
 - **The level in force** is the stricter of the settings file and what the person last confirmed in the Halfdoor app. A looser level in the file does nothing until confirmed. `bypass` in the file is ignored: it exists only in memory, with an end time.
-- **Waiting text** is held in memory, never on disk, in events or in errors. Released results of private jobs are also in memory, so a restart ends the job and Claude cannot fetch them again.
+- **Waiting text** is held in memory. Halfdoor never puts it on disk, in events or in errors. Released results of private jobs are also in memory, so a restart ends the job and Claude cannot fetch them again.
 - **Failures** say only `withheld`. The person sees the reason on the page.
 - **The app's page** is on `127.0.0.1` at a port chosen at start. `halfdoor review` opens it. Its address is never written down. The only caller that gets its port is a terminal the person said yes to.
 - **The table for big jobs.** Once a job has five or more short answers waiting, the page shows them as rows, flagged ones first. A row shows all of the text Claude would get. An answer that a row can't show in full stays a full card. A tick keeps the hash of the text in that row, and a row that changes loses its tick. The page sends the ticked hashes, and if one no longer matches, nothing is released. There is no "tick all".
+- **Ollama can save what it reads** ([what we know](../LIMITATIONS.md)). Before every send, Halfdoor asks the Ollama in the settings for the model's format. For any format but `gguf`, the text goes only to Halfdoor's own Ollama ([`own-ollama.ts`](../src/core/own-ollama.ts)).
+  - It is the installed program, started with `OLLAMA_KV_CACHE_DISK_SIZE=0`, no cloud models and no tidying of the shared model folder. It listens on `127.0.0.1` at a free port that it names itself.
+  - A small keeper process stops it when Halfdoor ends, also after a crash.
+  - Jobs, the privacy check, previews and the private chat all use it.
+  - If it can't be used, `start_job` fails with `needs_confirmation` and a running job waits, without a time limit. `model_saves` in the page's state is then `ask`. Only the person can agree, in the app. Claude can't.
 - **The model** must be on this computer, or on [the one other computer](#a-model-on-another-computer) the person agreed to.
 - **Anything read from a picture** (a photo, or a PDF page that pictures cover by half or more) is flagged `scanned` and waits for the person at every level, `bypass` and "send the rest" included. Code that could send file text to Claude must use `readAll()` in [`sources.ts`](../src/core/sources.ts) and honor `scanned`.
 

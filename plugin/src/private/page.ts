@@ -20,7 +20,7 @@ import type { AppInstaller } from './install.ts';
 import type { Asks } from './asks.ts';
 import { Change, changeChoices, readChoices, readWork, resetChoices } from './choices.ts';
 import type { Copies } from './copies.ts';
-import { changeStart, changeUnread, MOST_CHARS, startLevel, StartLevel } from './agreed.ts';
+import { changeStart, changeUnread, MOST_CHARS, startLevel, StartLevel, writeAgreed } from './agreed.ts';
 import { goneFromForm, settleForm } from './form.ts';
 import { createOther, otherInUse } from './other-computer.ts';
 import type { OtherDeps } from './other-computer.ts';
@@ -53,7 +53,8 @@ export interface PageOptions {
   home: string; desk: Desk; levels: Levels; copies: Copies; mail?: Mail; records: Records; preview?: Preview; chat?: Chat;
   /** Left out in tests of the other parts. */
   asks?: Asks; folders?: Folders; about?: (source: string) => Pick<PageFolder, 'broad' | 'left_out' | 'size'>;
-  settings: () => { model: string; model_off?: boolean; bypass_minutes: number; max_release_chars: number };
+  settings: () => { model: string; model_off?: boolean; model_saves?: 'ask' | 'agreed'; saved_at?: string; bypass_minutes: number; max_release_chars: number };
+  askModelAgain?: () => Promise<void>;
   /** The person's stop and start buttons. */
   stop: () => Promise<void>; resume: () => Promise<void>;
   /** Rules that keep Claude Code out of private folders. */
@@ -88,6 +89,7 @@ const Query = {
   plan: z.strictObject({ days: Days, kinds: z.preprocess(v => String(v).split(',').filter(Boolean), Kinds.min(1)) }),
 };
 const Body = {
+  'model-saves': z.strictObject({ agree: z.boolean(), confirm: z.boolean().default(false) }),
   'records-rule': z.strictObject({ mode: z.enum(['off', 'ask', 'auto']), keep_days: z.number().int().min(1).max(3650), kinds: Kinds, confirm: z.boolean().default(false) }),
   'records-delete': z.strictObject({ before: When, kinds: Kinds.min(1), confirm: z.boolean().default(false) }),
   approve: z.strictObject({ items: Items.min(1) }),
@@ -192,7 +194,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     return {
       ...(terminal && { terminal }), ...(early && { ended_early: early }), ...(pairing.on && { terminal_on: true as const }),
       ...(due && { records_due: due }),
-      server_time: new Date(now()).toISOString(), show, started: started ||= records.events().some(e => e.type === 'job.queued'), ...(wish && { show_first: wish }), ...(s.model_off && { model_off: true as const }), stopped: desk.stopped, model: s.model,
+      server_time: new Date(now()).toISOString(), show, started: started ||= records.events().some(e => e.type === 'job.queued'), ...(wish && { show_first: wish }), ...(s.model_off && { model_off: true as const }), ...(s.model_saves && { model_saves: s.model_saves }), ...(s.saved_at && { saved_at: s.saved_at }), stopped: desk.stopped, model: s.model,
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
       start_level: startLevel(o.home), presets: PRESETS, preset_note: PRESET_NOTE,
       app: { installed: app.installed(), can_install: app.canInstall() },
@@ -394,6 +396,13 @@ export async function startPage(o: PageOptions): Promise<Page> {
       case 'other-look': return send(res, 200, { ok: true, ...await other.look(read(Body['other-look']).address) });
       case 'other-use': { const b = read(Body['other-use']); await other.use(b.origin, b.name, b.confirm); o.chat?.clear(); break }
       case 'other-stop': other.stop(); break;
+      case 'model-saves': {
+        const b = read(Body['model-saves']);
+        if (b.agree && !b.confirm) throw new LwError('needs_confirmation', 'The model app would save your files\' text, so it needs your confirmation.');
+        writeAgreed(o.home, { saved: b.agree ? true : undefined });
+        break;
+      }
+      case 'model-again': await o.askModelAgain?.(); break;
       case 'form-folders': {
         if (!read(Body['form-folders']).keep) for (const id of goneFromForm(o.home)) need(o.folders).remove(id, { confirm: true });
         settleForm(o.home);

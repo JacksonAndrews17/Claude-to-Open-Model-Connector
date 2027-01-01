@@ -19,8 +19,8 @@ export type StartLevel = z.infer<typeof StartLevel>;
 /** `origin` is the one address agreed to, and `card` the hardware address of the computer that answered there then. */
 const Other = z.strictObject({ origin: z.url(), card: z.string().regex(/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/), before: z.strictObject({ base_url: z.url(), name: z.string() }).optional() });
 export type Other = z.infer<typeof Other>;
-const shape = { start_level: StartLevel, unread_chars: z.number().int().min(USUAL_CHARS).max(MOST_CHARS), other: Other };
-export interface Agreed { start_level?: StartLevel; unread_chars?: number; other?: Other }
+const shape = { start_level: StartLevel, unread_chars: z.number().int().min(USUAL_CHARS).max(MOST_CHARS), other: Other, saved: z.literal(true) };
+export interface Agreed { start_level?: StartLevel; unread_chars?: number; other?: Other; /** Ollama may save what it reads, because Halfdoor can't prevent it here. */ saved?: true }
 
 const path = (home: string) => join(home, 'agreed.json');
 /** Anything missing or damaged counts as never agreed. */
