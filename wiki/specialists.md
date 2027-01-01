@@ -108,6 +108,8 @@ On the same files with qwen3.5:4b and all checks on, 12 of 372 health details st
 | The same, files with health | 2% or less | 2% or less. The files already seen say this will be missed |
 | Questions about something else spoiled | 3 of 72 or fewer | 3 of 72 or fewer |
 
+**Result without a main model: the health mark was missed again.** 198 of 340 health details stayed readable (58.2%), against 280 (82.4%) with the code before this work. The other marks were met: no ordinary word hidden as health in the files without health, where 37 of 2,722 were before, 16 of 3,490 (0.5%) in the others, and 2 of 72 questions spoiled. Names, addresses and numbers: 37 of 378 readable, as before. What the rules learned from the first set did not carry over, so longer word lists are not the way to the mark.
+
 ## Other models tried
 
 All on the choosing files with the fixed rules, no main model. "Wrong" is ordinary words hidden by mistake. Each model was tried at several cut-offs and the best trade is shown.
