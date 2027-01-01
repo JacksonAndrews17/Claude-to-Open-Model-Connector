@@ -462,7 +462,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     desk, levels: gate, preview, chat, copies, records, asks, folders, mail,
     get holding() { return numbers.inUse || copies.size > 0 || mail.holding() },
     about(id) { const s = sources.all().find(x => x.id === id), size = s && sources.peek(s); return { broad: s?.broad ?? false, left_out: s?.left_out ?? [], ...(size && { size }) } },
-    settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: unreadChars(home, cfg) }),
+    settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: unreadChars(home, cfg), ...(online === false && { model_off: true }) }),
 
     async listSources(c) {
       reload(); called(c, 'list_sources');

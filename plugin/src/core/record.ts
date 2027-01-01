@@ -3,6 +3,7 @@
  * trimmed. Only the markers and the lists of names come from the stored text, and the record says
  * when that is gone.
  */
+import { labelWord } from '../private/types.ts';
 import { readFileSync } from 'node:fs';
 import type { Event, Mode } from '../contract/index.ts';
 import type { ClaudeRecord, JobSummary, RecordCounts, RecordJob } from '../private/types.ts';
@@ -23,7 +24,7 @@ export function readReceived(home: string): { raw: string; line?: ReceivedLine }
 }
 
 const none = (): RecordCounts => ({ answered: 0, failed: 0, approved: 0, edited: 0, rejected: 0, expired: 0, unseen: 0, bypassed: 0, sent: 0, chars: 0 });
-const MARKER = /\[(name|organisation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden)(?: \d+)?\]/g;
+const MARKER = /\[(name|organi[sz]ation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden)(?: \d+)?\]/g;
 
 /** What happened in one job, in a few numbers. `texts` is what was let through to Claude, as far as it is still known. */
 export function jobSummary(events: Event[], job: string, texts: unknown[]): JobSummary | undefined {
@@ -31,7 +32,7 @@ export function jobSummary(events: Event[], job: string, texts: unknown[]): JobS
   if (q?.type !== 'job.queued') return undefined;
   const count = (...types: Event['type'][]) => mine.filter(e => types.includes(e.type)).length;
   const labels = new Map<string, Set<string>>();
-  for (const [label, kind] of JSON.stringify(texts).matchAll(MARKER)) labels.set(kind!, (labels.get(kind!) ?? new Set()).add(label));
+  for (const [label, kind] of JSON.stringify(texts).matchAll(MARKER)) { const k = labelWord(kind!); labels.set(k, (labels.get(k) ?? new Set()).add(labelWord(label))) };
   return {
     job_id: job, label: q.label, source: q.source_id, mode: q.mode, read: count('unit.done'), failed: count('unit.failed'),
     sent: count('gate.approved', 'gate.edited'), edited: count('gate.edited'), kept: count('gate.rejected', 'gate.expired'), alone: count('gate.auto_released'),
@@ -79,7 +80,7 @@ export function buildRecord(events: Event[], home: string, ask: { from: string; 
     } else if (jobs.has(line.job_id)) {
       for (const r of line.results as { item_id?: string }[]) different.add(`${line.job_id}/${r.item_id ?? JSON.stringify(r)}`);
       kept.set(line.job_id, (kept.get(line.job_id) ?? 0) + line.chars);
-      for (const [, kind] of JSON.stringify(line.results).matchAll(MARKER)) markers[kind!] = (markers[kind!] ?? 0) + 1;
+      for (const [, kind] of JSON.stringify(line.results).matchAll(MARKER)) { const k = labelWord(kind!); markers[k] = (markers[k] ?? 0) + 1 }
     }
   }
 

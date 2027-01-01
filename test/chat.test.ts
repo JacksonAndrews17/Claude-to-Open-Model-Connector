@@ -110,7 +110,7 @@ test('a version is made from the hidden text, and is sent only as the person\u20
   const seen: NonNullable<Mind['seen']> = [], { core, ask, waiting } = await make(t, { kind: 'change', seen, change: a => a.split('. ').slice(0, 2).join('. ') }), { job_id, i, about } = await waiting();
   seen.length = 0;
   const v = (await ask({ text: 'shorter', about })).version!;
-  assert.equal(v.text, '[name 1] rents from [organisation 1]. The rent is £1,250 a month');
+  assert.equal(v.text, '[name 1] rents from [organization 1]. The rent is £1,250 a month');
   assert.ok(!seen.some(x => x.user.includes(TENANT)), 'the model that rewrites is not shown what was hidden');
   assert.equal(core.desk.results(job_id).length, 0);
   core.desk.edit(v.key, v.hash, v.text);
@@ -131,7 +131,7 @@ test('private words that a version brings in are hidden, and new ones are pointe
 
 test('leaving something out is done by Halfdoor, so the model can\u2019t forget to', async t => {
   const { ask, waiting } = await make(t, { kind: 'leave_out', pieces: ['£1,250', 'not in the answer'] }), { about } = await waiting();
-  assert.equal((await ask({ text: 'leave out the amounts', about })).version!.text, '[name 1] rents from [organisation 1]. The rent is [hidden] a month. The lease runs for twelve months.');
+  assert.equal((await ask({ text: 'leave out the amounts', about })).version!.text, '[name 1] rents from [organization 1]. The rent is [hidden] a month. The lease runs for twelve months.');
 });
 
 test('drop takes a whole sentence, marks a part, and never cuts a label', () => {

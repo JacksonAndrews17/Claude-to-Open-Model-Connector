@@ -28,7 +28,7 @@ for (const [shape, answer] of [['inside a sentence', SENTENCE], ['alone in a fie
         await o.submit({ source_text: FILE, answer: answer as never, model: redactorModel([]) });
         const [item] = o.desk.jobs()[0]!.items;
         assert.doesNotMatch(item!.text, LEAK);
-        assert.match(item!.text, /\[organisation \d+\]/);
+        assert.match(item!.text, /\[organization \d+\]/);
         if ('text' in answer) assert.match(item!.text, /who hire them on 21 days' notice/, 'the rest stays readable');
         o.desk.approve([{ key: item!.key, hash: item!.hash }]);
         assert.doesNotMatch(o.claudeSees(), LEAK);
@@ -49,7 +49,7 @@ test('a role in a parties clause gives a name away, however it is written', () =
 test('a name over two lines, or joined to another, is found', () => {
   const t = 'This letter sets out what was agreed last week by the Wexcombe Lantern\nSociety and its friends. Alderbrook Works and Birchley Guild agreed.';
   for (const w of ['Wexcombe Lantern Society', 'Alderbrook Works', 'Birchley Guild']) assert.ok(values(t).includes(w), w);
-  assert.match(createHider(patternSecrets(t)).hide(t), /\[organisation \d+\] and \[organisation \d+\] agreed/, 'two names get two labels');
+  assert.match(createHider(patternSecrets(t)).hide(t), /\[organization \d+\] and \[organization \d+\] agreed/, 'two names get two labels');
 });
 
 test('ordinary headings and defined terms stay readable', () => {
@@ -80,10 +80,10 @@ test('capitalised phrases the search left over are asked about again', async () 
 test('an ordinary word inside a name is hidden with the name and not everywhere', async () => {
   const text = 'Marmalade Delivery Agreement. The delivery is weekly. This agreement ends in May. Marmalade is sold.';
   const { secrets } = await modelSecrets(text, sorter({ 'Marmalade Delivery Agreement': 'organisation' }), 8192, signal);
-  assert.equal(createHider(secrets).hide(text), '[organisation 1]. The delivery is weekly. This agreement ends in May. [organisation 1] is sold.');
+  assert.equal(createHider(secrets).hide(text), '[organization 1]. The delivery is weekly. This agreement ends in May. [organization 1] is sold.');
   // The first search found it too, so nothing it hid before is shown now.
   const both = createHider([...secrets, { kind: 'organisation', value: 'Marmalade Delivery Agreement' }]);
-  assert.match(both.hide(text), /The \[organisation 1\] is weekly/);
+  assert.match(both.hide(text), /The \[organization 1\] is weekly/);
 });
 
 test('a second question that fails holds the answer', async () => {

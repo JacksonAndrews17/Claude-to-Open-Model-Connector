@@ -110,7 +110,7 @@
     ui.count.hidden = !count;
     setText(ui.count, count > 99 ? '99+' : String(count));
     ui.tabs.waiting.setAttribute('aria-label', count ? 'Review, ' + count + ' waiting for you' : 'Review');
-    setText(ui.status, state.stopped ? 'Stopped' : state.jobs.some((j) => j.running) ? 'Reading\u2026' : 'Ready');
+    setText(ui.status, state.stopped ? 'Stopped' : state.jobs.some((j) => j.running) ? state.model_off ? 'On hold' : 'Reading\u2026' : 'Ready');
     ui.stop.hidden = state.stopped;
     if (count !== lastCount) {
       const more = count > lastCount;

@@ -95,3 +95,16 @@ test('a folder whose form came back empty waits for the person, and keeping it k
   assert.equal((await s.post('/api/form-folders', { keep: true })).status, 200);
   assert.deepEqual([await gone(), o.levels.privacy('docs').words], [[], ['Bluefinch']]);
 });
+
+test('the app says when a job ended early or the model is away', async t => {
+  const o = await office(); t.after(() => o.close());
+  const s = await signIn(o), early = async () => (await s.get('/api/state')).json.ended_early;
+  const ev = (e: object) => o.events.push({ v: 1, seq: o.events.length + 1, ts: new Date(o.clock.t).toISOString(), ...e } as never);
+  const queued = (job_id: string) => ev({ type: 'job.queued', job_id, actor: { kind: 'claude' }, label: 'Rents', source_id: 'docs', mode: 'private', approval_level: 'ask_every', units: 1 });
+  queued('job_1'); assert.equal(await early(), undefined);
+  ev({ type: 'job.failed', job_id: 'job_1', actor: { kind: 'server' }, error_code: 'model_offline' });
+  assert.deepEqual(await early(), { label: 'Rents', model_off: true });
+  queued('job_2'); assert.equal(await early(), undefined, 'a newer job takes its place');
+  ev({ type: 'job.failed', job_id: 'job_2', actor: { kind: 'server' }, error_code: 'internal' });
+  o.clock.t += 2 * 3_600_000; assert.equal(await early(), undefined, 'old news');
+});

@@ -11,10 +11,11 @@ import { z } from 'zod';
 import { LwError } from '../contract/index.ts';
 import { replaceFile } from '../core/home.ts';
 import type { Secret } from './redact.ts';
+import { labelWord } from './types.ts';
 import type { Hidden, Kind } from './types.ts';
 
 const BLOCK = 100;
-const LABEL = /\[(?:name|organisation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden) \d+\]/g;
+const LABEL = /\[(?:name|organi[sz]ation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden) \d+\]/g;
 const Saved = z.record(z.string(), z.number().int().nonnegative());
 
 export interface Book {
@@ -61,7 +62,7 @@ export function createNumbers(home?: string): Numbers {
     const book: Book = {
       label(kind, key, value) {
         let e = byKey.get(key);
-        if (!e) { e = { label: `[${kind} ${take(kind)}]`, secret: { kind, value }, sent: false }; byKey.set(key, e); byLabel.set(e.label, e) }
+        if (!e) { e = { label: `[${labelWord(kind)} ${take(kind)}]`, secret: { kind, value }, sent: false }; byKey.set(key, e); byLabel.set(e.label, e) }
         return e.label;
       },
       file(rel) {
@@ -70,13 +71,13 @@ export function createNumbers(home?: string): Numbers {
         return f;
       },
       realFile: alias => [...files].find(([, f]) => f === alias)?.[0],
-      sent(text) { for (const [l] of text.matchAll(LABEL)) { const e = byLabel.get(l); if (e) e.sent = true } },
+      sent(text) { for (const [l] of text.matchAll(LABEL)) { const e = byLabel.get(labelWord(l)); if (e) e.sent = true } },
       fill(instruction) {
         const used = new Map<string, Hidden & { secret: Secret }>();
         const text = instruction.replace(LABEL, l => {
-          const e = byLabel.get(l);
+          const e = byLabel.get(labelWord(l));
           if (!e?.sent) throw new LwError('bad_input', 'The instruction has a label such as [name 3] that cannot be looked up. Labels belong to one folder and stop working when Halfdoor restarts. Use one from a recent result of this folder, or leave the square brackets out.');
-          used.set(l, { label: l, value: e.secret.value, secret: e.secret });
+          used.set(e.label, { label: e.label, value: e.secret.value, secret: e.secret });
           return e.secret.value;
         });
         return { text, used: [...used.values()] };

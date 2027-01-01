@@ -8,7 +8,7 @@
     const ICON = 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.500 4v-4H6a2 2 0 0 1-2-2z';
     const LOCK = 'M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z';
     const WHY = {
-      name: 'It looks like a person\u2019s name.', organisation: 'It looks like the name of a company or organization.', address: 'It looks like an address or a place.', email: 'It is an email address.',
+      name: 'It looks like a person\u2019s name.', organization: 'It looks like the name of a company or organization.', address: 'It looks like an address or a place.', email: 'It is an email address.',
       phone: 'It looks like a phone number.', link: 'It is a web link.', account: 'It looks like an account number.', id: 'It looks like an ID, a reference or a birth date.', number: 'It is a long number.',
       health: 'It looks like a health detail.', code: 'It looks like a password or code.', date: 'You chose to hide dates.', amount: 'You chose to hide amounts of money.', hidden: 'It is one of your own words to hide.', other: 'The model took it for something private.'
     };

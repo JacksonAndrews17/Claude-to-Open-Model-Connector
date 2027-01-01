@@ -6,6 +6,8 @@ import type { ApprovalLevel, DetailGroup, ErrorCode, Find, Mode, Privacy, Record
 import type { MailState } from '../mail/mail.ts';
 import type { TerminalAsk } from './pairing.ts';
 
+/** The word in a label such as [organization 2]. Text written by others may have the British spelling. */
+export const labelWord = (kind: string): string => kind.toLowerCase().replace('organisation', 'organization');
 export type Kind = 'name' | 'organisation' | 'address' | 'email' | 'phone' | 'account' | 'id' | 'number' | 'link' | 'health' | 'code' | 'other'
   // Found only when the person asked for them. `hidden` is one of the person's own words.
   | 'date' | 'amount' | 'hidden';
@@ -122,6 +124,8 @@ export interface PageState {
   /** The person's own words, hidden in every private folder. */
   everywhere: string[];
   /** How a folder that is added from now on starts. */ start_level: StartLevel;
+  /** The newest job failed as a whole. */ ended_early?: { label: string; model_off: boolean };
+  /** The model app is not answering, so a running job waits for it. */ model_off?: true;
   /** The model is not on this computer. Shown on every screen. `agreed`: private folders may use it. */
   other_computer?: { address: string; model: string; encrypted: boolean; agreed: boolean };
   /** Folders from the form in a Claude app, which came back empty. Claude can't use them until the person decides. */

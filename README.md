@@ -217,7 +217,7 @@ Still stuck? [Open an issue](https://github.com/JacksonAndrews17/Halfdoor/issues
 
 ## Update it
 
-Download the newest file and install it over the old one. Don't uninstall first. If you do, a folder you chose in the install form is taken out of Halfdoor, along with the privacy choices you made for it. Your files aren't touched, and you can add the folder again.
+Download the newest file and install it over the old one. Your folders and choices stay. If you once chose a folder in the install form and the form comes back empty, Halfdoor asks you whether to keep it.
 
 ## Remove it
 

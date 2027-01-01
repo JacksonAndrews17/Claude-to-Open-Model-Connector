@@ -1,6 +1,6 @@
   /* ---------- after a job: what happened, and doing it again ---------- */
 
-  const HID = { name: ['name', 'names'], organisation: ['company name', 'company names'], address: ['address', 'addresses'], email: ['email address', 'email addresses'], phone: ['phone number', 'phone numbers'], account: ['account number', 'account numbers'],
+  const HID = { name: ['name', 'names'], organization: ['company name', 'company names'], address: ['address', 'addresses'], email: ['email address', 'email addresses'], phone: ['phone number', 'phone numbers'], account: ['account number', 'account numbers'],
     id: ['ID number', 'ID numbers'], number: ['number', 'numbers'], link: ['link', 'links'], health: ['health detail', 'health details'], code: ['code', 'codes'], date: ['date', 'dates'], amount: ['amount', 'amounts'] };
   const count = (n, one, more) => number(n) + ' ' + (n === 1 ? one : more);
   const andList = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1));

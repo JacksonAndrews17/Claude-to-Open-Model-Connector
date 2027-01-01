@@ -182,7 +182,7 @@ An update of the Claude app can empty the form where a folder was chosen. Halfdo
 
 Claude gets labels such as `[name 3]` in place of hidden details, and can follow one person through many files without learning who it is.
 
-- **One detail, one label, per folder.** It stays the same across files and jobs. "Hana Abara" and "Ms Abara" can still get two labels, because two people can share a surname. Within one answer, part of a full name takes the full name's label.
+- **One detail, one label, per folder.** It stays the same across files and jobs. A title never makes a second label: "Ms Hana Abara" is "Hana Abara". "Ms Abara" joins them only when the same file names one person with that surname and no title speaks against it. Otherwise it gets its own label, because two people can share a surname. Within one answer, part of a full name takes the full name's label.
 - **Never used twice.** No two folders share a number. After a restart the counts go on from a higher number, so an old label never means someone new. Numbers can skip.
 - **Kept in memory only.** `numbers.json` holds how far each count has got and nothing about what a label stands for.
 - **In an instruction,** Claude may use a label it was sent from the same folder. The local model gets the real detail. That detail is then hidden in every answer of the job, even for a file that lacks it. Any other label is refused, with the same message whether it exists or not. The Halfdoor app shows what each label stood for.

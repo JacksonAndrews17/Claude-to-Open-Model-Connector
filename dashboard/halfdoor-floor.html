@@ -1336,7 +1336,7 @@ function workerView(id) {
     ${j ? `<p>Job: ${go(`job:${j.id}`, esc(j.label), 'text')}</p>` : ''}${f ? go(`file:${f.key}`, 'Follow this file', 'main') : w.state === 'failed' && past[0]?.state === 'failed' ? go(`file:${past[0].key}`, 'See why', 'main') : ''}
     ${past.length ? `<h3>Files it has read</h3>${tiles(past, 24)}` : ''}<p class="soft">A worker is one place in the line. All of them share the one model.</p>`];
 }
-const HIDE = { people: 'Names of people', organisations: 'Names of companies and organisations', contact: 'Addresses, emails, phone numbers and links', numbers: 'Account, ID and reference numbers, and dates of birth', health: 'Health details', dates: 'Dates', amounts: 'Amounts of money' };
+const HIDE = { people: 'Names of people', organisations: 'Names of companies and organizations', contact: 'Addresses, emails, phone numbers and links', numbers: 'Account, ID and reference numbers, and dates of birth', health: 'Health details', dates: 'Dates', amounts: 'Amounts of money' };
 const LEVEL_TEXT = {
   ask_every: ['Ask about every item', 'Every result waits for you.'], ask_per_job: ['Ask once per job', 'You review a whole job in one go.'],
   ask_if_flagged: ['Ask only if something is flagged', 'Results with no flag go to Claude unread. The checks miss things.'], auto: ['Release without asking', 'Nothing waits for you. The checks miss things.'], bypass: ['Bypass', 'Nothing is hidden, checked or held.'],

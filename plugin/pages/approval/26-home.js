@@ -58,14 +58,16 @@
       draw() {
         load();
         const n = flow.left(), jobs = state.jobs.filter((j) => j.running), fresh = !state.started, own = state.folders.length > 0, model = state.model !== 'no-model-chosen';
-        const now = JSON.stringify([n, jobs.map((j) => j.label), fresh, own, model, state.stopped, !!state.other_computer]);
+        const now = JSON.stringify([n, jobs.map((j) => j.label), fresh, own, model, state.stopped, !!state.other_computer, !!state.model_off, state.ended_early || null]);
         if (now === sig) return;
         sig = now;
-        setText(view.title, n ? (n === 1 ? '1 answer is' : n + ' answers are') + ' waiting for you' : state.stopped ? 'Everything is stopped' : jobs.length ? 'Working' : fresh ? 'Welcome to Halfdoor' : 'All quiet');
+        setText(view.title, n ? (n === 1 ? '1 answer is' : n + ' answers are') + ' waiting for you' : state.stopped ? 'Everything is stopped' : jobs.length && state.model_off ? 'On hold' : jobs.length ? 'Working' : fresh ? 'Welcome to Halfdoor' : state.ended_early ? 'A job stopped early' : 'All quiet');
         view.text.replaceChildren(...[n ? 'Claude can\u2019t see ' + (n === 1 ? 'it' : 'them') + ' until you send ' + (n === 1 ? 'it' : 'them') + '.'
           : state.stopped ? 'Nothing goes to Claude until you start again.'
+          : jobs.length && state.model_off ? (state.other_computer ? 'The model on your other computer is not answering. If it answers within a minute, the reading goes on by itself. Check that it is on and its model app is open.' : 'Your model is not answering. Open Ollama or LM Studio within a minute, and the reading goes on by itself.')
           : jobs.length ? [ModelWhere() + ' is reading for \u201c', bdi(jobs[0].label), '\u201d', jobs.length > 1 ? ' and ' + (jobs.length - 1) + ' more' : '', '.']
           : fresh ? (state.other_computer ? '' : 'Your files are read here, on this computer. ') + 'Claude gets only what you allow.'
+          : state.ended_early ? ['\u201c', bdi(state.ended_early.label), '\u201d did not finish' + (state.ended_early.model_off ? ', because your model stopped answering. Open its app, then' : '. You can') + ' ask Claude to try again.']
           : 'Nothing is waiting for you. Ask Claude when you need something from your files.'].flat().filter(Boolean));
         view.go.hidden = !n;
         view.start.replaceChildren(...(!fresh ? [] : [el('section', { class: 'card' },

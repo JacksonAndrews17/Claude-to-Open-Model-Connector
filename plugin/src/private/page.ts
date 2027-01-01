@@ -53,7 +53,7 @@ export interface PageOptions {
   home: string; desk: Desk; levels: Levels; copies: Copies; mail?: Mail; records: Records; preview?: Preview; chat?: Chat;
   /** Left out in tests of the other parts. */
   asks?: Asks; folders?: Folders; about?: (source: string) => Pick<PageFolder, 'broad' | 'left_out' | 'size'>;
-  settings: () => { model: string; bypass_minutes: number; max_release_chars: number };
+  settings: () => { model: string; model_off?: boolean; bypass_minutes: number; max_release_chars: number };
   /** The person's stop and start buttons. */
   stop: () => Promise<void>; resume: () => Promise<void>;
   /** Rules that keep Claude Code out of private folders. */
@@ -179,12 +179,20 @@ export async function startPage(o: PageOptions): Promise<Page> {
     return list;
   };
 
+  /** The newest job, if it ended early within the last hour. Nothing else would tell the person. */
+  const endedEarly = (): PageState['ended_early'] => {
+    const all = records.events(), e = all.findLast(x => x.type.startsWith('job.'));
+    if (e?.type !== 'job.failed' || now() - Date.parse(e.ts) > 3_600_000) return undefined;
+    const job = all.findLast(x => x.type === 'job.queued' && x.job_id === e.job_id);
+    return job?.type === 'job.queued' ? { label: job.label, model_off: e.error_code === 'model_offline' } : undefined;
+  };
+
   const state = async (): Promise<PageState> => {
-    const s = o.settings(), due = records.due(), away = otherInUse(o.home), terminal = pairing.waiting();
+    const s = o.settings(), due = records.due(), away = otherInUse(o.home), terminal = pairing.waiting(), early = endedEarly();
     return {
-      ...(terminal && { terminal }), ...(pairing.on && { terminal_on: true as const }),
+      ...(terminal && { terminal }), ...(early && { ended_early: early }), ...(pairing.on && { terminal_on: true as const }),
       ...(due && { records_due: due }),
-      server_time: new Date(now()).toISOString(), show, started: started ||= records.events().some(e => e.type === 'job.queued'), ...(wish && { show_first: wish }), stopped: desk.stopped, model: s.model,
+      server_time: new Date(now()).toISOString(), show, started: started ||= records.events().some(e => e.type === 'job.queued'), ...(wish && { show_first: wish }), ...(s.model_off && { model_off: true as const }), stopped: desk.stopped, model: s.model,
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
       start_level: startLevel(o.home), presets: PRESETS, preset_note: PRESET_NOTE,
       app: { installed: app.installed(), can_install: app.canInstall() },

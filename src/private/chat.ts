@@ -16,6 +16,7 @@ import type { Ask, KindOfAsk } from './chat-model.ts';
 import type { Desk } from './desk.ts';
 import { clean, KINDS, locate, modelSecrets, patternSecrets } from './redact.ts';
 import type { Secret } from './redact.ts';
+import { labelWord } from './types.ts';
 import type { ChatFound, ChatReply, ChatState, ChatTurn, PageItem } from './types.ts';
 import { MAX_WISHES, readWishes, tidyWish, writeWishes } from './wishes.ts';
 import type { Wish } from './wishes.ts';
@@ -150,8 +151,8 @@ export function createChat(o: {
   }
 
   function why(i: PageItem, question: string): ChatReply {
-    const asked = question.match(/\[?\b(name|organisation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden) (\d+)\b\]?/i);
-    const one = asked && i.hidden.filter(h => h.label === `[${asked[1]!.toLowerCase()} ${asked[2]}]`), q = flat(question);
+    const asked = question.match(/\[?\b(name|organi[sz]ation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden) (\d+)\b\]?/i);
+    const one = asked && i.hidden.filter(h => h.label === `[${labelWord(asked[1]!)} ${asked[2]}]`), q = flat(question);
     const named = i.hidden.filter(h => h.value.length > 2 && q.includes(flat(h.value)));
     const hidden = one?.length ? one : named.length ? named : i.hidden;
     if (!hidden.length) return { text: 'Nothing was hidden in this answer.' };
