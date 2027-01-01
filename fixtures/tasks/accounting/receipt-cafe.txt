@@ -1,0 +1,28 @@
+      THE COPPER SPOON CAFE (EXAMPLE)
+        hello@copperspoon.example.com
+
+      RECEIPT   No. 5521
+      Date: 18 February 2027
+      Served by: counter 2
+
+      Working lunch with client
+
+      2 x soup and bread        13.00
+      2 x sandwich              11.50
+      2 x coffee                 6.20
+
+      -------------------------------
+      TOTAL                   £30.70
+      PAID BY CARD            £30.70
+      -------------------------------
+
+      Please keep this receipt if you need
+      to claim the cost back from your
+      employer or add it to your records.
+      Card details are not shown.
+
+      Thank you for visiting.
+      Tables can be booked by email.
+      We are closed on the first Monday
+      of each month for cleaning and
+      staff training.

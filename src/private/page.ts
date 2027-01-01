@@ -18,6 +18,7 @@ import type { Copies } from './copies.ts';
 import type { Desk } from './desk.ts';
 import type { Folders } from './folders.ts';
 import type { Levels } from './levels.ts';
+import { applyPreset, PRESET_NOTE, PRESETS } from './presets.ts';
 import { MAX_TRIAL_WORDS } from './preview.ts';
 import type { Preview } from './preview.ts';
 import { otherRoutes } from './routes.ts';
@@ -72,6 +73,7 @@ const Body = {
     source, confirm: z.boolean().default(false),
     change: z.strictObject({ folder_name: Naming, file_names: Naming, hide: z.array(DetailGroup).max(20), words: z.array(PrivateWord).max(1000) }).partial(),
   }),
+  preset: z.strictObject({ source, preset: z.string().max(40) }),
   'mail-connect': z.strictObject({ provider: MailProvider, read: MailScope.shape.read.unwrap().optional(), keep: z.boolean().default(false), source: source.optional() }),
   'mail-choose': z.strictObject({
     source, confirm: z.boolean().default(false),
@@ -119,6 +121,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       ...(due && { records_due: due }),
       server_time: new Date(now()).toISOString(), stopped: desk.stopped, model: s.model,
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
+      presets: PRESETS, preset_note: PRESET_NOTE,
       jobs: desk.jobs(), copies: copies.list(), names_kept: desk.namesKept, asks: o.asks?.waiting() ?? [], everywhere: levels.everywhere(),
       folders: levels.folders().map(f => ({ ...f, broad: false, left_out: [], ...o.about?.(f.source), kind: f.path.startsWith('mail:') ? 'mail' as const : 'folder' as const, warnings: f.mode === 'private' && !f.path.startsWith('mail:') ? warnings(f.path) : [] })),
       ...(o.mail && { mail: await o.mail.state() }),
@@ -222,6 +225,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       case 'reject': desk.reject(read(Body.reject).key); break;
       case 'level': { const b = read(Body.level); levels.change(b.source, b.level, { confirm: b.confirm, ...(b.minutes !== undefined && { minutes: b.minutes }) }); break }
       case 'mode': { const b = read(Body.mode); levels.setMode(b.source, b.mode, { confirm: b.confirm }); break }
+      case 'preset': { const b = read(Body.preset); applyPreset(levels, b.source, b.preset); break }
       case 'privacy': {
         const b = read(Body.privacy);
         levels.changePrivacy(b.source, Object.fromEntries(Object.entries(b.change).filter(([, v]) => v !== undefined)), { confirm: b.confirm });

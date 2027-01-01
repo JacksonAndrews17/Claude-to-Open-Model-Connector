@@ -55,6 +55,7 @@ I want this to be the right setup, made simple. Private files stay on your own m
 - "Sort the guides in my open folder by topic, and tell me which ones look out of date."
 - "Summarize each letter in my private folder in two sentences, without names."
 - "Find the letters about late rent in my private folder, then list the dates in each." Halfdoor looks for the words first, and you pick which files the model reads.
+- "What ready-made tasks are there for bills?" There are 12, for legal, accounting, health and household paperwork. Each tells you what to check afterwards.
 - "Show me the workers." This opens the dashboard.
 
 ## Install
@@ -153,6 +154,8 @@ Small local models make mistakes. Our test asked for every short-notice clause i
 | `qwen3.5:9b` | 161 seconds, 4 at once | 38 of 40 | 0 of 39 | 2 |
 
 That makes it useful for a first pass that you or Claude then check, not for a final answer. [How we measured](wiki/stage-0.md#speed).
+
+**Ready-made tasks.** We tried all 12 with `qwen3.5:4b` on six short invented files each. Of 72 answers, 67 were fully right. We then reworded the five tasks that missed something or looked weak, and those five got all 30 right on the same files. Real paperwork is longer and messier, so expect worse. [The files and right answers](fixtures/tasks).
 
 ### How much does hiding miss?
 

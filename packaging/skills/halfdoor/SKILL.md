@@ -12,7 +12,7 @@ If you have no Halfdoor tools, such as `list_sources`, use the `halfdoor-setup` 
 ## Run a job
 
 1. Call `list_sources`. Use only folders that are `ready`.
-2. Call `start_job` with one clear instruction. Each worker sees one file and your text, nothing else. For facts, pass an `output_schema` that describes one finding.
+2. For legal, accounting, health or household paperwork, check `list_tasks` for a ready-made task that fits. Pass its `job` to `start_job`, and tell the user what its `check` says. Otherwise call `start_job` with one clear instruction. Each worker sees one file and your text, nothing else. For facts, pass an `output_schema` that describes one finding.
    - In a big folder, or when only some files matter, pass `find` with a few words the right files would contain, and other ways of saying them, such as `{ "words": ["lease", "rental agreement"] }`. The model is slow, so this can save hours.
    - In a private folder a search usually answers `needs_confirmation`, and so does every job in a folder marked `person_picks_files`. Tell the user to pick the files on the approval page and stop until they say they have, then call `start_job` again with the same `source` and `find`. You are not told what matched, so don't try other words to find out.
    - `still_searching` means call again with the same values.

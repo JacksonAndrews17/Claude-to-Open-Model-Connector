@@ -1,4 +1,5 @@
 /** What the approval page and the private-mode code agree on. Everything here stays on this computer. */
+import type { Preset } from './presets.ts';
 import type { ApprovalLevel, DetailGroup, ErrorCode, Find, Mode, Privacy, RecordKind, SourceKind } from '../contract/index.ts';
 import type { MailState } from '../mail/mail.ts';
 
@@ -101,6 +102,8 @@ export interface PageBrowse { path: string; parent?: string; folders: { name: st
 export interface PageState {
   server_time: string; stopped: boolean; model: string;
   approval: { bypass_minutes: number; max_release_chars: number };
+  /** Starting choices by kind of paperwork, and the sentence shown with them. */
+  presets: readonly Preset[]; preset_note: string;
   jobs: PageJob[]; folders: PageFolder[]; asks: PageAsk[]; copies: PageCopy[];
   /** The person's own words, hidden in every private folder. */
   everywhere: string[];
@@ -187,6 +190,7 @@ export interface ClaudeRecord {
  *   POST /api/mode          {source, mode, confirm}   -> {ok}      private to open needs confirm: true
  *   POST /api/privacy       {source, change, confirm} -> {ok}      change: any of folder_name, file_names, hide, words.
  *                                                             A list replaces the old one. Showing more needs confirm: true
+ *   POST /api/preset        {source, preset}          -> {ok}      adds a preset's hiding. Never shows more
  *   GET  /api/mail-folders?source=mail-1              -> {folders: {id, name}[]}   asks the mail service, so it can take a few seconds
  *   POST /api/mail-connect  {provider, read?, keep, source?} -> {ok}  opens the company's sign-in page. `source` signs in again. Watch `mail` in the state
  *   POST /api/mail-cancel   {}                        -> {ok}      gives up waiting for a sign-in, or clears its `problem`

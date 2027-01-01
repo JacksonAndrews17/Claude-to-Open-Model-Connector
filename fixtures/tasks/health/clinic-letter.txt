@@ -1,0 +1,22 @@
+Larkspur Example Clinic
+clinic@larkspur.example.com
+
+Letter date: 10 February 2027
+
+Dear patient (ref TEST-001),
+
+You were seen in the blood pressure clinic on 3 February 2027. Your reading was higher than we would like.
+
+Current medicines:
+Amlodipine 5 mg once a day. Please carry on taking this.
+We have started Ramipril 2.5 mg once a day.
+
+We have booked your follow-up appointment for 14 April 2027 with the clinic nurse.
+
+Please also arrange a blood test within 2 weeks at your usual practice. This is to check how your kidneys are coping with the new medicine. You will need to book it yourself.
+
+If you feel dizzy or faint, contact your practice.
+
+Yours sincerely,
+
+Clinic team
