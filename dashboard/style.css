@@ -78,7 +78,9 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;
 .cols ul,ol{margin:8px 0 0;padding-left:20px}.cols li,ol li{margin-bottom:8px;max-width:68ch}
 ol.steps{list-style:none;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px 32px;margin:18px 0 22px}.steps li{counter-increment:s}.steps li::before{content:counter(s);display:block;font:600 40px/1 "Barlow Semi Condensed",Barlow,sans-serif;margin-bottom:6px}
 .sub{margin-top:8px}
-@media(min-width:901px){.app{height:clamp(620px,calc(100svh - 72px),1000px)}}
+.own .hud{display:none}.own .head{justify-content:flex-start}.own .head h1{font-size:26px}.own #what{flex:1;max-width:none;color:var(--soft);font-size:15px}.own .head button{padding:8px 14px;font-size:15px}
+.own>.band,.own main>.band{padding-block:4px}.own .band:has(#log){padding-top:18px}.own summary{font-size:17px}.own details[open]{padding-bottom:20px}
+@media(min-width:901px){.app{height:clamp(620px,calc(100svh - 72px),1000px)}.own .app{height:max(560px,calc(100svh - 68px))}}
 @media(max-width:1000px){.key{grid-template-columns:repeat(3,minmax(0,1fr))}#board{grid-template-columns:1fr 1fr}}
 @media(max-width:900px){.floor{grid-template-columns:minmax(0,1fr)}.stage{height:clamp(330px,58svh,620px)}.flat .stage{height:auto}.side{overflow:visible;padding:16px 16px 28px}.fresh .side{order:-1}}
-@media(max-width:620px){#labels .idle span,#labels .waiting span{display:none}#labels button{padding:3px 6px;font-size:13px}#labels b{font-size:14px}#labels .call b{font-size:18px}.key{grid-template-columns:1fr 1fr}#board{grid-template-columns:minmax(0,1fr);padding:16px}#list li{grid-template-columns:88px 18px minmax(0,1fr)}.head h1{font-size:26px}.hud p{font-size:14px}}
+@media(max-width:620px){.own #what{order:3;flex:1 0 100%}.own .head{gap:4px 16px;justify-content:space-between}#labels .idle span,#labels .waiting span{display:none}#labels button{padding:3px 6px;font-size:13px}#labels b{font-size:14px}#labels .call b{font-size:18px}.key{grid-template-columns:1fr 1fr}#board{grid-template-columns:minmax(0,1fr);padding:16px}#list li{grid-template-columns:88px 18px minmax(0,1fr)}.head h1{font-size:26px}.hud p{font-size:14px}}

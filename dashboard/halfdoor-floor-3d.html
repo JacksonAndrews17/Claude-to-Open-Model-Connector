@@ -90,15 +90,17 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;
 .cols ul,ol{margin:8px 0 0;padding-left:20px}.cols li,ol li{margin-bottom:8px;max-width:68ch}
 ol.steps{list-style:none;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px 32px;margin:18px 0 22px}.steps li{counter-increment:s}.steps li::before{content:counter(s);display:block;font:600 40px/1 "Barlow Semi Condensed",Barlow,sans-serif;margin-bottom:6px}
 .sub{margin-top:8px}
-@media(min-width:901px){.app{height:clamp(620px,calc(100svh - 72px),1000px)}}
+.own .hud{display:none}.own .head{justify-content:flex-start}.own .head h1{font-size:26px}.own #what{flex:1;max-width:none;color:var(--soft);font-size:15px}.own .head button{padding:8px 14px;font-size:15px}
+.own>.band,.own main>.band{padding-block:4px}.own .band:has(#log){padding-top:18px}.own summary{font-size:17px}.own details[open]{padding-bottom:20px}
+@media(min-width:901px){.app{height:clamp(620px,calc(100svh - 72px),1000px)}.own .app{height:max(560px,calc(100svh - 68px))}}
 @media(max-width:1000px){.key{grid-template-columns:repeat(3,minmax(0,1fr))}#board{grid-template-columns:1fr 1fr}}
 @media(max-width:900px){.floor{grid-template-columns:minmax(0,1fr)}.stage{height:clamp(330px,58svh,620px)}.flat .stage{height:auto}.side{overflow:visible;padding:16px 16px 28px}.fresh .side{order:-1}}
-@media(max-width:620px){#labels .idle span,#labels .waiting span{display:none}#labels button{padding:3px 6px;font-size:13px}#labels b{font-size:14px}#labels .call b{font-size:18px}.key{grid-template-columns:1fr 1fr}#board{grid-template-columns:minmax(0,1fr);padding:16px}#list li{grid-template-columns:88px 18px minmax(0,1fr)}.head h1{font-size:26px}.hud p{font-size:14px}}
+@media(max-width:620px){.own #what{order:3;flex:1 0 100%}.own .head{gap:4px 16px;justify-content:space-between}#labels .idle span,#labels .waiting span{display:none}#labels button{padding:3px 6px;font-size:13px}#labels b{font-size:14px}#labels .call b{font-size:18px}.key{grid-template-columns:1fr 1fr}#board{grid-template-columns:minmax(0,1fr);padding:16px}#list li{grid-template-columns:88px 18px minmax(0,1fr)}.head h1{font-size:26px}.hud p{font-size:14px}}
 </style>
 </head>
 <body>
 <header class="band head"><h1><img class="mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB4bWxuczpjMnBhPSJodHRwOi8vYzJwYS5vcmcvbWFuaWZlc3QiPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iIzFkNmY5NCIvPgo8cGF0aCBkPSJNMTgyIDM0NFYzMjguMGE3NC4wIDc0LjAgMCAwIDEgMTQ4LjAgMFYzNDR6IiBmaWxsPSIjZmZkMjNmIi8+CjxwYXRoIGQ9Ik0xODIgMzUwaDE0OHYxMDZoLTE0OHoiIGZpbGw9IiMxMjIyMmMiLz4KPGNpcmNsZSBjeD0iMjk4IiBjeT0iMzk0IiByPSIxMiIgZmlsbD0iI2ZmZDIzZiIvPgo8cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMjQgNTZIMTg4VjIxNC45QTEzMi4wIDEzMi4wIDAgMCAxIDM4OCAzMjguMFY0NTZIMzI0VjM1NkgxODhWNDU2SDEyNHpNMTg4IDMzOEgzMjRWMzI4LjBBNjguMCA2OC4wIDAgMCAwIDE4OCAzMjguMHoiIGZpbGw9IiNmZmZmZmYiLz4KPG1ldGFkYXRhPjxjMnBhOm1hbmlmZXN0PkFBQVdnbXAxYldJQUFBQWVhblZ0WkdNeWNHRUFFUUFRZ0FBQXFnQTRtM0VEWXpKd1lRQUFBQlpjYW5WdFlnQUFBRWRxZFcxa1l6SnRZUUFSQUJDQUFBQ3FBRGliY1FOMWNtNDZZekp3WVRvM1pUazJZakUzT0MwM1pqVTVMVFEyTW1FdFlqWTNOUzAzTTJZMU5qRTFPV1ZrWWpZQUFBQURsMnAxYldJQUFBQXBhblZ0WkdNeVlYTUFFUUFRZ0FBQXFnQTRtM0VEWXpKd1lTNWhjM05sY25ScGIyNXpBQUFBQUx4cWRXMWlBQUFBUkdwMWJXUmpZbTl5QUJFQUVJQUFBS29BT0p0eEUyTXljR0V1YVc1bmNtVmthV1Z1ZEM1Mk13QUFBQUFZWXpKemFPL3E3bVdKZFhUOXEzalovR2xnY1FVQUFBQndZMkp2Y3FOcFpHTTZabTl5YldGMGJXbHRZV2RsTDNOMlp5dDRiV3hxYVc1emRHRnVZMlZKUkhnc2VHMXdPbWxwWkRvNE1tSmlaR0U0TlMwNU56YzFMVFEyT1dFdE9UZzFPQzFtWlRSaU5qWTFNR1JsTnpsc2NtVnNZWFJwYjI1emFHbHdhSEJoY21WdWRFOW1BQUFCNG1wMWJXSUFBQUJCYW5WdFpHTmliM0lBRVFBUWdBQUFxZ0E0bTNFVFl6SndZUzVoWTNScGIyNXpMbll5QUFBQUFCaGpNbk5vOGY2RWtaZVlsZEZUcUY0eGl4SmVTQUFBQVpsalltOXlvbWRoWTNScGIyNXpncUptWVdOMGFXOXVhMk15Y0dFdWIzQmxibVZrYW5CaGNtRnRaWFJsY25PaGEybHVaM0psWkdsbGJuUnpnYUpqZFhKc2VDMXpaV3htSTJwMWJXSm1QV015Y0dFdVlYTnpaWEowYVc5dWN5OWpNbkJoTG1sdVozSmxaR2xsYm5RdWRqTmthR0Z6YUZnZ2R1MXdQTDVqZFV4bHF0b2Z3MlEvc21zeUtDRnlvZm9pV09SbDZKQ0w4UCtrWm1GamRHbHZibmdkWTI5dExtRnVkR2h5YjNCcFl5NWpiR0YxWkdVdWNISnZkbWxrWldScWNHRnlZVzFsZEdWeWM2RjRIMk52YlM1aGJuUm9jbTl3YVdNdWIzSnBaMmx1TFdOdmJtWnBaR1Z1WTJWbmRXNXJibTkzYm10a1pYTmpjbWx3ZEdsdmJuaG1RMnhoZFdSbElIQnliM1pwWkdWa0lIUm9hWE1nWm1sc1pTQmhkQ0IwYUdVZ2NtVnhkV1Z6ZENCdlppQmhJSFZ6WlhJZ1lXNWtJRzFoZVNCb1lYWmxJR055WldGMFpXUWdiM0lnYlc5a2FXWnBaV1FnZEdobElHWnBiR1VnWTI5dWRHVnVkSE11YlhOdlpuUjNZWEpsUVdkbGJuU2haRzVoYldWbVEyeGhkV1JsY21Gc2JFRmpkR2x2Ym5OSmJtTnNkV1JsWlBVQUFBRElhblZ0WWdBQUFFQnFkVzFrWTJKdmNnQVJBQkNBQUFDcUFEaWJjUk5qTW5CaExtaGhjMmd1WkdGMFlRQUFBQUFZWXpKemFQWWtXZFpTSmp4OU5kZ2dVSlR4ejVvQUFBQ0FZMkp2Y3FWallXeG5abk5vWVRJMU5tTndZV1JNQUFBQUFBQUFBQUFBQUFBQVpHaGhjMmhZSUZlR0ZRc0dDQzl6T0RIcFVuNHUvbVUvdVA0N0hvckhCNkFaYWxlU0dLN0laRzVoYldWdWFuVnRZbVlnYldGdWFXWmxjM1JxWlhoamJIVnphVzl1YzRHaVpYTjBZWEowR1FJRlpteGxibWQwYUJrZUJBQUFBajVxZFcxaUFBQUFKMnAxYldSak1tTnNBQkVBRUlBQUFLb0FPSnR4QTJNeWNHRXVZMnhoYVcwdWRqSUFBQUFDRDJOaWIzS2xZMkZzWjJaemFHRXlOVFpwYzJsbmJtRjBkWEpsZUUxelpXeG1JMnAxYldKbVBTOWpNbkJoTDNWeWJqcGpNbkJoT2pkbE9UWmlNVGM0TFRkbU5Ua3RORFl5WVMxaU5qYzFMVGN6WmpVMk1UVTVaV1JpTmk5ak1uQmhMbk5wWjI1aGRIVnlaV3BwYm5OMFlXNWpaVWxFZUN4NGJYQTZhV2xrT2pRNE1tSmtPVEkwTFRRNE5HVXRORGt6WmkwNE56TXpMVGhpT0dVeE9XTmpaR1U0WTNKamNtVmhkR1ZrWDJGemMyVnlkR2x2Ym5PRG9tTjFjbXg0TFhObGJHWWphblZ0WW1ZOVl6SndZUzVoYzNObGNuUnBiMjV6TDJNeWNHRXVhVzVuY21Wa2FXVnVkQzUyTTJSb1lYTm9XQ0IyN1hBOHZtTjFUR1dxMmgvRFpEK3lheklvSVhLaCtpSlk1R1hva0l2dy82SmpkWEpzZUNwelpXeG1JMnAxYldKbVBXTXljR0V1WVhOelpYSjBhVzl1Y3k5ak1uQmhMbUZqZEdsdmJuTXVkakprYUdGemFGZ2dWUGh5cWhmU256UFhJQkZWdnlUNE9wNjdMUjU2NFg3SktleG5uaFJ0amlhaVkzVnliSGdwYzJWc1ppTnFkVzFpWmoxak1uQmhMbUZ6YzJWeWRHbHZibk12WXpKd1lTNW9ZWE5vTG1SaGRHRmthR0Z6YUZnZ0dKaHVTTUNJUC8zbHg1bys2UkF6TWowSURlbnU2Y3dmbWRXdmNXZExvckIwWTJ4aGFXMWZaMlZ1WlhKaGRHOXlYMmx1Wm0ralpHNWhiV1Z2UVc1MGFISnZjR2xqSUVacGJHVnpaM1psY25OcGIyNWxNUzR3TGpCcmMzQmxZMVpsY25OcGIyNWxNaTQwTGpBQUFCQTRhblZ0WWdBQUFDaHFkVzFrWXpKamN3QVJBQkNBQUFDcUFEaWJjUU5qTW5CaExuTnBaMjVoZEhWeVpRQUFBQkFJWTJKdmN0S0VXUUlTb2dFbUdDRlpBZ293Z2dJR01JSUJqYUFEQWdFQ0FoUkE1YUFLN3NJNTBMNjRnL29HUWdVOVoxVVRBREFLQmdncWhrak9QUVFEQXpCSk1SY3dGUVlEVlFRS0V3NUJiblJvY205d2FXTXNJRkJDUXpFdU1Dd0dBMVVFQXhNbFFXNTBhSEp2Y0dsaklFTnZiblJsYm5RZ1EzSmxaR1Z1ZEdsaGJITWdVbTl2ZENCRFFUQWVGdzB5TmpBNE1EY3hPRFF6TlRaYUZ3MHlPREE0TURZeE9UUXpOVFphTUVReEZ6QVZCZ05WQkFvVERrRnVkR2h5YjNCcFl5d2dVRUpETVNrd0p3WURWUVFERXlCQmJuUm9jbTl3YVdNZ1EyeGhkV1JsSUVOdmJuUmxiblFnVTJsbmJtbHVaekJaTUJNR0J5cUdTTTQ5QWdFR0NDcUdTTTQ5QXdFSEEwSUFCSmg2Q212TFVCZ0ZGTlUwdlVLbE9WdEU2ZGpkMTdMNVN1d1gwTGVtRmlzQk0zZGtkLzNjeWp4RkEzUW81UzQ2ZlgwL2loWTBWWjdtZmI5S0Y3MDN0NU9qV0RCV01BNEdBMVVkRHdFQi93UUVBd0lIZ0RBVkJnTlZIU1VFRGpBTUJnb3JCZ0VFQVlQb1hnSUJNQXdHQTFVZEV3RUIvd1FDTUFBd0h3WURWUjBqQkJnd0ZvQVV6bEhpQklGT1pGc2orT1BFejVvK25NSFhYTUl3Q2dZSUtvWkl6ajBFQXdNRFp3QXdaQUl3TVhNZEZKNEJldExMVlk3T1J1RTlub3FiYkFaT1puL2FBclh5VHdGQVpmS3JQenhGMnZQb0pOZjErVUNkZzFYR0FqQndYMXpkOVdHcVlrcW1MNVNGcXcxUXlTanIxekpmcEpNOSsxcmREd1NQTE1PUE9qS3VpWGpvVS9wVVVlRzlSd21oWTNCaFpGa05uZ0FBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQVBaWVFKRjQzTFo5Yks1VFMvb1NTaFJ4bWRqWEJDSEFVanR2K1pIRVh0Q2VyNkhSWFZQYnRSUCtJblBMdXBVQm95dFRnczZ0WVA2dnNmdlFGTzFFek5EZDRoYz08L2MycGE6bWFuaWZlc3Q+PC9tZXRhZGF0YT48L3N2Zz4K" alt="" width="36" height="36">Halfdoor floor</h1><div class="row" id="sources">
-  <button id="b-live" hidden>Live</button><button id="b-demo">Demo</button><button id="b-file">Open a saved log</button><input type="file" id="file" accept=".jsonl,.txt" hidden aria-label="Saved log file">
+  <button id="b-live" hidden>Live</button><button id="b-demo" hidden>Demo</button>
 </div></header>
 <main>
 <div class="app" id="app">
@@ -129,14 +131,14 @@ ol.steps{list-style:none;padding:0;counter-reset:s;display:grid;grid-template-co
   <div class="row" id="filters"><button data-k="all" aria-pressed="true">Everything</button><button data-k="claude" aria-pressed="false">Claude and approvals</button><button data-k="problem" aria-pressed="false">Problems</button></div>
   <ol id="list" tabindex="0" aria-label="History, newest first"></ol></details></section>
 </main>
-<section class="band"><h2>How to read the floor</h2>
+<section class="band"><details id="guide" open><summary>How to read the floor</summary>
   <div class="key" id="key"></div>
   <div class="cols">
     <div><h3>Workers share one model</h3><p class="sub">A worker is one place in the line, not a separate AI. Four workers means one local model answering up to four requests at once.</p></div>
     <div><h3>Every movement is a real event</h3><p class="sub">Each numbered sheet is one file. It moves only when something really happened to that file. If news stops, the page says how old its picture is.</p></div>
     <div><h3>Claude's desk shows only what passed through here</h3><p class="sub">The floor cannot see Claude thinking or using other tools. “Claude says” is Claude's own account and is not checked.</p></div>
   </div>
-</section>
+</details></section>
 <div data-public>
 <section class="band blue"><h2>Executive summary</h2>
   <p class="sub"><strong>Work with Claude privately. Claude only sees what you allow.</strong> Halfdoor is a free, open source tool. An AI model on your own computer reads your private files, and you decide what goes to Claude.</p>
@@ -158,8 +160,8 @@ ol.steps{list-style:none;padding:0;counter-reset:s;display:grid;grid-template-co
   <p class="sub"><strong>This is an early version.</strong> It has been tested on one Mac with Apple silicon, using Ollama. An earlier version installed in the Claude app there, and with five invented contracts only the answers we approved reached Claude. The newest features have passed automated tests only. Local models make mistakes: of 40 invented contracts, qwen3.5:9b got 38 fully right and qwen3.5:4b got 33, in one run each. The Windows version is experimental: it has passed automated tests, but nobody has tried it in the Claude app on a real Windows PC yet. Intel Macs and other models have not been tested, and nobody outside the project has reviewed Halfdoor. Use invented or public files only for now. GitHub has <a href="https://github.com/JacksonAndrews17/Halfdoor#what-has-been-tested">the full list of what was tested</a> and <a href="https://github.com/JacksonAndrews17/Halfdoor#remove-it">how to remove it</a>.</p>
   <ol class="steps"><li><strong>Get a local model.</strong> Install Ollama or LM Studio and leave it open. We tested with Ollama.</li><li><strong>Install Halfdoor.</strong> Download the file for your computer from the project page and open it.</li><li><strong>Open the setup page.</strong> Ask Claude: “Open the Halfdoor setup page.” It helps you get a model that suits your computer, practice on invented letters and add folders. On a Mac, a message may say “node” wants to access your files. That is Halfdoor.</li><li><strong>Block the other ways in.</strong> Claude can have other routes to a private folder. The <a href="https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md">private folder guide</a> closes them and ends with a test. Don’t skip it.</li><li><strong>Ask Claude.</strong> For example: “Use Halfdoor to summarize each file in my private folder.”</li></ol>
   <div class="row"><a class="btn main" href="https://github.com/JacksonAndrews17/Halfdoor#install">Install from GitHub</a></div>
-  <div class="cols"><div><h3>See your own floor</h3><p class="sub">Your copy of Halfdoor serves this same page on your own computer, with your real jobs. There you can follow each file and cancel or stop work. Approving and changing privacy settings happens on the separate approval page. This public page is a demo and cannot reach your computer.</p></div>
-  <div><h3>Open a saved log</h3><p class="sub">“Open a saved log” plays any events.jsonl file from the Halfdoor data folder. The file is read inside this page and is not uploaded.</p></div></div>
+  <div class="cols"><div><h3>See your own floor</h3><p class="sub">Your copy of Halfdoor serves this same page on your own computer, with your real jobs. There you can follow each file and cancel or stop work. Approving and changing privacy settings happens in the separate review window. This public page is a demo and cannot reach your computer.</p></div>
+  <div><h3>Open a saved log</h3><p class="sub">This plays a past run from the events.jsonl file in the Halfdoor data folder. The file is read inside this page and is not uploaded.</p><div class="row"><button id="b-file">Choose a file</button><input type="file" id="file" accept=".jsonl,.txt" hidden aria-label="Saved log file"></div></div></div>
 </section>
 <section class="band yellow"><h2>What it cannot protect</h2>
   <div class="cols"><ul><li><strong>Other routes to a folder.</strong> If Claude can open a folder another way, it can read the files there.</li><li><strong>Details that slip past redaction.</strong> Redaction helps you review. It does not make text anonymous. In early tests on invented files, health details were the most serious thing it let through, so read each item yourself before you release it.</li></ul>
@@ -5944,10 +5946,10 @@ const tile = f => `<button type="button" class="tile ${f.state}" data-go="file:$
 const tiles = (list, most = 60) => list.length ? `<div class="tiles">${list.slice(0, most).map(tile).join('')}${list.length > most ? `<span>and ${count(list.length - most)} more</span>` : ''}</div>` : '';
 const go = (id, text, cls = '') => `<button type="button" class="${cls}" data-go="${esc(id)}">${text}</button>`;
 const act = (what, text, cls = '', of = '') => `<button type="button" class="${cls}" data-do="${what}" data-of="${esc(of)}">${text}</button>`;
-const pageNote = 'Only you can approve, reject or change these settings, and only on the approval page.';
+const pageNote = 'Only you can approve, reject or change these settings, and only in the review window.';
 const canOpen = () => kind === 'live' && link?.openApproval && (!local || local.dataset.approval);
-/** `show` is what the approval page opens on. */
-const openButton = (text, show = '') => canOpen() ? `<div>${act('page', text, 'main', show)}<p class="soft">It opens as a new page and signs out an older one, so finish any edit there first.</p></div>` : '';
+/** `show` is what the review window opens on. */
+const openButton = (text, show = '', hot = false) => canOpen() ? `<div>${act('page', text, hot ? 'main hot' : 'main', show)}</div>` : '';
 
 /** The whole floor in one or two plain sentences. */
 function summary() {
@@ -5980,15 +5982,17 @@ function answerCard(j) {
   return `<div class="answer"><h3>Claude's answer</h3><p>${esc(a)}</p>${named.length ? `<p class="soft">Claude does not know the real names. You do: ${named.map(g => `${esc(g.alias)} is ${esc(g.name)}`).join(', ')}.</p>` : ''}</div>`;
 }
 
+const SAY = ['Practice with the made-up letters', 'Use Halfdoor to tell me what each letter in my folder asks for'];
+let copied = '';
 function home() {
   const f = floor, n = f.door.waiting, jobs = [...f.jobs.values()], now = active(), list = now.length ? now : jobs.slice(-1);
   if (kind === 'play' && !jobs.length) return ['You are in charge here', `<p>Pretend you asked Claude for help with some files. Local workers read them, and Claude only sees what you allow. Results from a private folder wait for you. Everything here is invented, and nothing leaves this page.</p><h3>What should Claude do?</h3>${ASKS()}`];
-  const says = f.desk.says;
+  if (kind === 'live' && contact !== null && !jobs.length && !f.stopped) return ['Ready when you are', `<p>You work in the chat with Claude. When it starts a job, you can watch it here.</p><h3>Try saying this to Claude</h3>${SAY.map(t => act('copy', `<b>${esc(t)}</b><span>${copied === t ? 'Copied. Paste it into the chat.' : 'Copy'}</span>`, 'ask', t)).join('')}`];
+  const says = f.desk.says, finished = !n && !now.length && !f.stopped && jobs.at(-1)?.status === 'done';
   return [n ? `${plural(n, 'result waits', 'results wait')} for you` : f.stopped ? 'Everything is stopped' : now.length ? (f.model.online === false ? 'On hold' : 'Working') : jobs.length ? ({ cancelled: 'Cancelled', failed: 'The job failed' }[jobs.at(-1).status] ?? 'All done') : 'Nothing is running',
-    `${n ? `<p>Claude cannot see ${n === 1 ? 'it' : 'them'} until you decide.</p>${go('door', kind === 'play' ? 'Review now' : 'Go to the approval door', 'main hot')}` : ''}<p>${summary()}</p>
+    `${n ? `<p>Claude cannot see ${n === 1 ? 'it' : 'them'} until you decide.</p>${openButton('Review', 'tab:waiting', true) || go('door', kind === 'play' ? 'Review now' : 'See what waits', 'main hot')}` : ''}<p>${kind === 'live' && finished ? 'Go back to Claude to see the answer.' : summary()}</p>
     ${f.stopped && kind === 'play' ? act('resume', 'Let work start again', 'main') : ''}${!now.length && jobs.length ? answerCard(jobs.at(-1)) : ''}
     ${list.map(jobCard).join('')}${says && !(kind === 'play' && (!now.length || says.at < Math.min(...filesOf(jobs.at(-1).id).map(x => x.steps[0]?.at ?? 0)))) ? `<p class="soft">Claude says: “${esc(says.text)}”</p>` : ''}
-    ${!jobs.length ? `<p>When you ask Claude to use Halfdoor, the job appears here. ${f.sources.size ? 'Click a folder to see its settings.' : ''}</p>` : ''}
     ${kind === 'play' && !now.length && !f.stopped ? `<h3>Try another request</h3>${ASKS()}` : ''}`];
 }
 
@@ -5997,7 +6001,7 @@ const marked = (parts, hide, out) => parts.map(p => {
   const hid = playHides(p, hide);
   return out ? (hid ? `<mark class="hid">[${esc(p.label)}]</mark>` : esc(p.text)) : hid ? `<mark class="own">${esc(p.text)}</mark>` : esc(p.text);
 }).join('');
-/** One result to decide on. Demo only: the real page for this is the approval page. */
+/** One result to decide on. Demo only: the real place for this is the review window. */
 function review(f) {
   const u = feed.file(f.key), hide = feed.privacy(jobOf(f).source).hide, j = jobOf(f);
   if (editing === f.key) return `<div class="paper out"><h3><label for="edit">Change what Claude will receive</label></h3><textarea id="edit" rows="5">${esc(u.sends)}</textarea></div><div class="row">${act('save', 'Send my version', 'main', f.key)}${act('unedit', 'Go back')}</div>`;
@@ -6021,7 +6025,7 @@ function doorView() {
   const tally = did.length ? `<ul class="tally">${did.map(([k, t]) => `<li>${sign(k)}${count(d[k])} ${t}</li>`).join('')}</ul>` : '';
   if (!n) return ['Nothing waits for you', `${lessonCard()}<p>Results from private folders stop at this door, so you can read them before Claude does.</p>${tally}${kind === 'play' && floor.charsToClaude ? go('desk', 'See what Claude received', 'main') : ''}`];
   if (kind === 'play') return [n === 1 ? 'Review this result' : `Review ${count(n)} results`, `${lessonCard()}${n > 1 ? tiles(list) : ''}<h3 class="sub" tabindex="-1">File ${list[0].index} of ${list[0].of}</h3>${review(list[0])}`];
-  return [`${plural(n, 'result waits', 'results wait')} for you`, `<p>Claude cannot see ${n === 1 ? 'it' : 'them'} until you decide. ${pageNote}</p>${openButton('Open the approval page', 'tab:waiting')}${kind === 'file' ? '<p class="soft">This is a saved log, so there is nothing to approve now.</p>' : canOpen() ? '' : '<p>Ask Claude: “Open the Halfdoor approval page.”</p>'}${tiles(list)}${tally}`];
+  return [`${plural(n, 'result waits', 'results wait')} for you`, `<p>Claude cannot see ${n === 1 ? 'it' : 'them'} until you decide. ${pageNote}</p>${openButton('Review', 'tab:waiting', true)}${kind === 'file' ? '<p class="soft">This is a saved log, so there is nothing to approve now.</p>' : canOpen() ? '' : '<p>Ask Claude: “Open the Halfdoor review window.”</p>'}${tiles(list)}${tally}`];
 }
 function fileView(key) {
   const f = floor.files.get(key);
@@ -6031,8 +6035,8 @@ function fileView(key) {
   const who = s => { const w = floor.workers.find(x => x.id === s.who); return s.state === 'reading' && w?.role ? `${workerName(w)} started reading` : STEP[s.state] ?? FILE[s.state][0]; };
   const steps = f.steps.map(s => `<li class="${s.state}">${sign(FILE[s.state][1])}<span>${esc(who(s))}</span><time>${time(s.at)}</time></li>`).join('') + (f.got && f.at === 'desk' ? `<li>${sign('claude')}<span>Claude collected it</span><time>${time(f.got)}</time></li>` : '');
   const sent = u?.sent !== undefined && f.at === 'desk' ? `<div class="paper out"><h3>Claude received</h3><p>${esc(u.sent)}</p></div>` : '';
-  return [`File ${f.index} of ${f.of}`, `<div class="row">${all[i - 1] ? go(`file:${all[i - 1].key}`, 'Previous') : ''}${all[i + 1] ? go(`file:${all[i + 1].key}`, 'Next') : ''}${go(`job:${f.jobId}`, 'Whole job')}</div>${lessonCard()}${names}<p class="state ${f.state}">${sign(FILE[f.state][1])}${FILE[f.state][0]}${f.state === 'failed' ? `. ${f.code === 'withheld' ? (kind === 'play' ? 'It is a photo with no text. Claude is told only that it failed.' : 'The reason is on the approval page.') : `The reason: ${esc(plainError(f.code))}.`}` : ''}${f.at === 'worker' && f.startedAt ? `, for <span data-since="${Number(f.startedAt)}"></span>` : ''}</p>
-    ${f.state === 'waiting' ? (u ? review(f) : `<p>${pageNote}</p>${openButton('Review this file', f.itemId ? `item:${f.jobId}/${f.itemId}` : `job:${f.jobId}`)}`) : ''}${sent}
+  return [`File ${f.index} of ${f.of}`, `<div class="row">${all[i - 1] ? go(`file:${all[i - 1].key}`, 'Previous') : ''}${all[i + 1] ? go(`file:${all[i + 1].key}`, 'Next') : ''}${go(`job:${f.jobId}`, 'Whole job')}</div>${lessonCard()}${names}<p class="state ${f.state}">${sign(FILE[f.state][1])}${FILE[f.state][0]}${f.state === 'failed' ? `. ${f.code === 'withheld' ? (kind === 'play' ? 'It is a photo with no text. Claude is told only that it failed.' : 'The reason is in Settings, in the review window.') : `The reason: ${esc(plainError(f.code))}.`}` : ''}${f.at === 'worker' && f.startedAt ? `, for <span data-since="${Number(f.startedAt)}"></span>` : ''}</p>
+    ${f.state === 'waiting' ? (u ? review(f) : `<p>${pageNote}</p>${openButton('Review', f.itemId ? `item:${f.jobId}/${f.itemId}` : `job:${f.jobId}`)}`) : ''}${sent}
     <h3>Its way so far</h3><ol class="steps2">${steps}</ol>`];
 }
 function jobView(id) {
@@ -6068,7 +6072,7 @@ function folderView(id) {
   const levels = kind === 'play' ? `<fieldset><legend>When should it ask you?</legend>${['ask_every', 'ask_per_job', 'ask_if_flagged', 'auto'].map(l => `<label class="opt"><input type="radio" name="level" value="${l}" data-of="${esc(id)}"${l === s.level ? ' checked' : ''}><span><b>${LEVEL_TEXT[l][0]}</b> ${LEVEL_TEXT[l][1]}</span></label>`).join('')}</fieldset>` : `<h3>When it asks you</h3><p>${at ? `<b>${at[0]}.</b> ${at[1]}` : 'Not known yet.'}</p>`;
   const list = !p ? '' : kind === 'play' ? `<fieldset><legend>What Claude can see: tick what to hide</legend>${[['file_names', 'File names', p.file_names === 'hidden'], ...['people', 'contact', 'numbers', 'health'].map(k => [k, HIDE[k], p.hide.includes(k)])].map(([k, t, on]) => `<label class="opt"><input type="checkbox" name="hide" value="${k}" data-of="${esc(id)}"${on ? ' checked' : ''}><span>${t}</span></label>`).join('')}<p class="soft">Hiding misses things, and most often health details.</p></fieldset>`
     : `<h3>What Claude can see</h3><ul class="hides">${[['This folder’s name', p.folder_name !== 'shown'], ['File names', p.file_names !== 'shown'], ...Object.entries(HIDE).map(([k, t]) => [t, p.hide.includes(k)])].map(([t, on]) => `<li>${sign(on ? 'door' : 'idle')}<span>${t}: <b>${on ? 'hidden' : 'shown'}</b></span></li>`).join('')}</ul><p class="soft">Hiding misses things.</p>`;
-  return [esc(id), `<p class="state">${sign('door')}Private folder</p>${kind === 'play' ? `<p>Change a setting, then run a job to see what difference it makes. In the real app you change these on the approval page.</p>${askFor}` : `<p>${pageNote}</p>`}${levels}${list}${kind === 'play' ? '' : openButton('Change these settings', `folder:${id}`)}${mine}`];
+  return [esc(id), `<p class="state">${sign('door')}Private folder</p>${kind === 'play' ? `<p>Change a setting, then run a job to see what difference it makes. In the real app you change these in Settings.</p>${askFor}` : `<p>${pageNote}</p>`}${levels}${list}${kind === 'play' ? '' : openButton('Change these settings', `folder:${id}`)}${mine}`];
 }
 /** What Claude has, in a few words. Says "nothing" only when that is certain. */
 function deskText() {
@@ -6088,14 +6092,14 @@ function namesCard() {
   if (!list.length) return whole && !floor.desk.asked ? '' : '<p class="soft">This page has not seen Claude ask for the list of folders.</p>';
   const say = { given: 'Claude has the names of files in it.', had: 'File names are hidden now, but Claude got them while the folder was open.', hidden: 'File names are hidden. Claude knows only how many files there are and their types.', unknown: 'Whether Claude has file names depends on this folder’s setting at the time.' };
   return `<h3>File names it has</h3><ul class="got">${list.map(s => `<li>${link(s)}<p>${say[s.names]}${s.folder ? ' It also has the folder’s real name.' : ''}</p></li>`).join('')}</ul>
-    <p class="soft">This goes by your settings now. If a private folder showed its names earlier, Claude may still have them. The names are not listed here, because other programs on this computer can read this page.${list.some(s => s.names === 'given' && floor.sources.get(s.id).mode === 'private') ? ' For private folders, the approval page lists them under “What Claude received”.' : ''}</p>`;
+    <p class="soft">This goes by your settings now. If a private folder showed its names earlier, Claude may still have them. The names are not listed here, because other programs on this computer can read this page.${list.some(s => s.names === 'given' && floor.sources.get(s.id).mode === 'private') ? ' For private folders, Settings lists them under “What Claude received”.' : ''}</p>`;
 }
 function deskView() {
   const f = floor, got = [...f.files.values()].filter(x => x.got).sort((a, b) => b.got - a.got), { asked, says } = f.desk;
   const each = kind === 'play' ? got.slice(0, 40).map(x => { const u = feed.file(x.key); return `<li>${go(`file:${x.key}`, esc(u.alias), 'text')}<p>${esc(u.sent)}</p></li>`; }).join('') : '';
   const last = [...f.jobs.values()].at(-1);
   return ['What Claude received', `<p><b class="num">${count(f.charsToClaude)}</b> characters of results${got.length ? `, from ${plural(got.length, 'file')}` : ''}. ${f.charsToClaude ? 'It did not get the files themselves.' : whole && !asked ? 'Nothing has reached Claude yet.' : 'No results have reached Claude yet.'}</p>
-    ${last ? answerCard(last) : ''}${each ? `<h3>Every word, newest first</h3><ul class="got">${each}</ul>` : tiles(got)}${namesCard()}${kind === 'live' && (got.length || namesGiven(f).some(s => s.names === 'given' && f.sources.get(s.id).mode === 'private')) ? `<p class="soft">The exact text of the results is on the approval page, under “What Claude received”.</p>${openButton('See the exact text', 'tab:received')}` : ''}
+    ${last ? answerCard(last) : ''}${each ? `<h3>Every word, newest first</h3><ul class="got">${each}</ul>` : tiles(got)}${namesCard()}${kind === 'live' && (got.length || namesGiven(f).some(s => s.names === 'given' && f.sources.get(s.id).mode === 'private')) ? `<p class="soft">The exact text of the results is in Settings, under “What Claude received”.</p>${openButton('See the exact text', 'tab:received')}` : ''}
     ${asked ? `<p class="soft">Last request: ${esc(asked.text)} ${time(asked.at)}</p>` : ''}${says && kind !== 'play' ? `<p class="soft">Claude says: “${esc(says.text)}”</p>` : ''}<p class="soft">This shows only what passed through Halfdoor. Anything typed into the chat reaches Claude too.</p>`];
 }
 function binView() {
@@ -6235,13 +6239,13 @@ function tick() {
     alerts.push(`<div class="band alert"><p>Checks are off for the folder ${esc(s.id)}. Its results go to Claude without your review.${left}</p></div>`);
   }
   if (sure === 'all') alerts.push(`<div class="band alert plain"><p>Stop everything? Every job is cancelled, and nothing that waits is sent.</p><div class="row">${act('stop', 'Yes, stop everything')}${act('unsure', 'Keep going')}</div></div>`);
-  if (floor.stopped) alerts.push(`<div class="band alert plain"><p>Everything is stopped. ${kind === 'live' ? 'To start again, use the approval page.' : 'No job runs until you let work start again.'}</p>${kind === 'play' ? act('resume', 'Start again') : canOpen() ? act('page', 'Open the approval page') : ''}</div>`);
+  if (floor.stopped) alerts.push(`<div class="band alert plain"><p>Everything is stopped. ${kind === 'live' ? 'To start again, open the review window.' : 'No job runs until you let work start again.'}</p>${kind === 'play' ? act('resume', 'Start again') : canOpen() ? act('page', 'Open the review window') : ''}</div>`);
   if (trouble || old) alerts.push(`<div class="band alert plain"><p>${esc(trouble?.message ?? 'No news from Halfdoor.')} ${contact ? `This is the floor as it was ${duration(Date.now() - contact)} ago.` : ''}${trouble?.retrying ? ' Trying again.' : ''}</p></div>`);
   put('alerts', alerts.join(''));
   $('plan').classList.toggle('stale', old || (!!trouble && kind === 'live'));
 
   const m = floor.model, model = m.name ? ` Local model: ${m.name}, ${m.online ? 'online' : 'offline'}.` : '';
-  if (kind === 'live') return say('what', contact === null ? (trouble ? 'Not connected to Halfdoor.' : 'Connecting to Halfdoor on this computer.') : trouble || old ? 'Not connected right now.' : `Live from this computer, updated ${duration(Date.now() - contact)} ago.${model}`);
+  if (kind === 'live') return say('what', contact === null ? (trouble ? 'Not connected to Halfdoor.' : 'Connecting to Halfdoor on this computer.') : trouble || old ? 'Not connected right now.' : `Live from your computer${Date.now() - contact < 10000 ? '' : `, updated ${duration(Date.now() - contact)} ago`}.`);
   if (kind === 'play') { say('what', 'Demo. The files, the model and Claude are all pretend.'); return say('b-pause', feed?.playing === false ? 'Continue' : 'Pause'); }
   say('what', `Playing a saved log from your computer.${model}`);
   if (!feed?.length) return;
@@ -6273,9 +6277,10 @@ const DO = {
   save(k) { const text = $('edit').value.trim(); if (text) decide(k, 'edited', text); },
   'ask-cancel'(id) { sure = id; draw(); }, 'ask-stop'() { sure = 'all'; draw(); }, unsure() { sure = null; draw(); },
   async cancel(id) { sure = null; if (kind === 'play') feed.cancel(id); else note = await link.cancel(id) ? 'Cancelled.' : 'That did not work. Check that Halfdoor is running.'; draw(); if (kind === 'live') feed.refresh(); },
-  async stop() { sure = null; if (kind === 'play') feed.stopAll(); else if (!await link.stopAll()) note = 'That did not work. Use the approval page to stop everything.'; draw(); if (kind === 'live') feed.refresh(); },
+  async stop() { sure = null; if (kind === 'play') feed.stopAll(); else if (!await link.stopAll()) note = 'That did not work. Open the review window to stop everything.'; draw(); if (kind === 'live') feed.refresh(); },
   resume() { feed.resume(); draw(); },
-  async page(show) { note = 'Opening the approval page in your browser.'; draw(); if (!await link.openApproval(show)) note = 'The approval page did not open. Check that Halfdoor is running, or ask Claude to open it.'; draw(); },
+  async copy(text) { try { await navigator.clipboard.writeText(text); copied = text; say('news', 'Copied. Paste it into the chat.'); } catch { note = 'Copying did not work here. Type it into the chat.'; } draw(); },
+  async page(show) { note = 'The review window is opening.'; draw(); if (!await link.openApproval(show)) note = 'The review window did not open. Check that Halfdoor is running, or ask Claude to open it.'; draw(); },
 };
 document.addEventListener('click', e => {
   const b = e.target.closest?.('[data-go],[data-do]');
@@ -6318,6 +6323,7 @@ press('filters', e => {
 setInterval(() => { if (kind === 'live' || kind === 'play') tick(); }, 1000);
 
 // --- The 3D view, when the page carries it and the browser can draw it. The simple view is always there.
+const past = { get() { try { return localStorage.getItem('halfdoor-live'); } catch { return null; } }, set(v) { try { localStorage.setItem('halfdoor-live', v); } catch { /* not kept */ } } };
 const keep = { get() { try { return localStorage.getItem('lw-view'); } catch { return null; } }, set(v) { try { localStorage.setItem('lw-view', v); } catch { /* not kept */ } } };
 const night = matchMedia('(prefers-color-scheme:dark)'), still = matchMedia('(prefers-reduced-motion:reduce)');
 const isDark = () => ({ dark: true, light: false })[document.documentElement.dataset.theme] ?? night.matches;
@@ -6367,24 +6373,29 @@ view(!scene || keep.get() === 'simple');
 
 if (local) {
   for (const e of document.querySelectorAll('[data-public]')) e.remove();
-  const start = () => live(localReader(), 1000, 5000);
-  $('b-live').hidden = false;
-  $('b-live').onclick = start;
-  start();
+  // The person's own floor shows their work and nothing else. The guide is folded away below it.
+  document.body.classList.add('own');
+  $('guide').open = false;
+  document.querySelector('.head').append($('what'), $('b-view').parentElement);
+  live(localReader(), 1000, 5000);
 } else {
   demo();
   // Only the page's owner, inside the Claude app, gets a connection. Everyone else keeps the demo.
   if ($('b-live')) window.claude?.use?.('mcp').then(mcp => {
     if (!mcp) return;
-    $('b-live').hidden = false;
-    $('b-live').onclick = async () => {
+    $('b-live').hidden = $('b-demo').hidden = false;
+    const connect = async () => {
       let reader;
       for (const name of SERVERS) {
         reader = claudeReader(mcp, name);
-        try { await reader.status(); break; } catch (e) { if (e.code !== 'server_not_connected') break; }
+        try { await reader.status(); past.set('1'); break; } catch (e) { if (e.code !== 'server_not_connected') break; }
       }
       live(reader, 30000);
     };
+    $('b-live').onclick = connect;
+    $('b-demo').addEventListener('click', () => past.set(''));
+    // Someone who chose their own floor last time gets it again. Nobody is asked for access just by opening the page.
+    if (past.get()) connect();
   }, () => {});
 }
 
