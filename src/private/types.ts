@@ -25,6 +25,8 @@ export interface PageItem {
   key: string;
   /** Real file name. Shown on the page only. */
   file: string;
+  /** Who a message is from, name and address. Shown to the person only, and never part of what Claude gets. */
+  sender?: string;
   /** What Claude calls the file: "file_012", or its real name if the person chose to show names. */
   alias: string;
   part?: string;

@@ -216,7 +216,7 @@ A source can be a Gmail or Outlook mailbox instead of a folder ([`src/mail`](../
 - **What may be read** is `mail` in the source: `provider`, `address`, `read` (`full` or `details`), `folders`, `days`, `most`, `only` and `never`. It must equal what the person confirmed on the page. If the settings file differs in any way, the source reports `needs_confirmation` and nothing is read.
 - **Asked again for every message,** so a narrower choice also stops a running job. `never` wins over `only` and looks at the sender and every recipient.
 - **Read only.** Every call to a mail service is a GET, to addresses fixed in the code ([`src/mail/apps.ts`](../src/mail/apps.ts)). Attachments are never fetched.
-- **Senders and recipients** go to the desk as `known` details, so they are hidden even if the model misses them.
+- **Senders and recipients** go to the desk as `known` details, so they are hidden even if the model misses them. The sender also goes to the page as `sender`, so the person sees who wrote. It is never in what Claude gets.
 - **Sign-in tokens** stay in memory, or encrypted in `mail-signin.json` if the person asks. They never appear in a tool result, error, event, page state or `daemon.log`.
 - **Errors:** `sign_in_needed` when the person has to sign in again, `mail_unavailable` when the service does not answer.
 - **Event:** `mail.changed` holds `source_id` and `change` (`connected`, `signed_in`, `signed_out`, `reading` or `disconnected`). Never the account or the choice.

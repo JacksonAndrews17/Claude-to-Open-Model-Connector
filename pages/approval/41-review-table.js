@@ -71,7 +71,8 @@
 
       function drawRow(t, row, item, list) {
         const card = row.card;
-        const name = plain(item.file) + (item.part ? ', ' + plain(item.part) : '');
+        const title = fileShown(state.jobs.find((j) => j.job_id === card.jobId)?.source, item.file);
+        const name = (item.sender ? plain(item.sender) + ', ' : '') + plain(title) + (item.part ? ', ' + plain(item.part) : '');
         row.box = el('input', { type: 'checkbox', 'aria-label': 'I read this. Send ' + name, on: {
           click: (e) => { if (justMoved()) { e.preventDefault(); say('The list just moved. Check the row, then tick it again.', true); } },
           change: () => { row.ticked = row.box.checked ? item.hash : null; mark(t, row); },
@@ -91,7 +92,8 @@
         const trs = [el('tr', null,
           el('td', { class: 'rt-tick', rowspan: lines }, el('label', null, row.box)),
           el('td', { class: 'rt-file', rowspan: lines },
-            el('h3', { class: 'rt-name', tabindex: '-1' }, bdi(item.file), item.part ? [' \u00b7 ', bdi(item.part)] : null),
+            el('h3', { class: 'rt-name', tabindex: '-1' }, bdi(title), item.part ? [' \u00b7 ', bdi(item.part)] : null),
+            item.sender ? el('span', { class: 'rt-sender small' }, 'From ', bdi(item.sender)) : null,
             item.hidden.length ? el('span', { class: 'muted small' }, item.hidden.length === 1 ? '1 detail hidden' : item.hidden.length + ' details hidden') : null,
             item.flags.some((f) => f !== 'private_detail') ? el('ul', { class: 'reasons', 'aria-label': 'Why this needs a look' }, item.flags.filter((f) => f !== 'private_detail').map((f) => el('li', null, SHORT[f]))) : null,
             notice),

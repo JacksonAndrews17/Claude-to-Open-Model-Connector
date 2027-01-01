@@ -113,7 +113,7 @@
     if (had) { const b = view.actions.querySelector('[data-fid="' + had + '"]'); if (b) b.focus({ preventScroll: true }); }
   }
 
-  const itemSig = (i) => JSON.stringify([i.hash, i.text, i.file, i.alias, i.part, i.structured, i.flags, i.hidden, i.left_visible]);
+  const itemSig = (i) => JSON.stringify([i.hash, i.text, i.file, i.sender, i.alias, i.part, i.structured, i.flags, i.hidden, i.left_visible]);
 
   function makeCard(jobId, item) {
     const card = { key: item.key, jobId, node: el('section', { class: 'item' }), sig: '', edit: false, source: null, gone: false };
@@ -208,7 +208,7 @@
       button('Edit', () => startEdit(card), { fid: 'edit' }), card.approve);
     const job = state.jobs.find((j) => j.job_id === card.jobId);
     card.node.replaceChildren(
-      el('p', { class: 'from' }, 'From ', el('b', null, bdi(fileShown(job && job.source, item.file))), item.part ? [', ', bdi(item.part)] : null),
+      el('p', { class: 'from' }, 'From ', item.sender ? [el('b', null, bdi(item.sender)), ': '] : null, el('b', null, bdi(fileShown(job && job.source, item.file))), item.part ? [', ', bdi(item.part)] : null),
       card.title, job ? el('p', { class: 'muted ask-line' }, 'Claude asked: ', bdi(job.instruction)) : '', card.notice, ...(reasons ? [reasons] : []), card.left, seen, hidden,
       el('p', { class: 'muted small' }, (item.flags.includes('free_text') && !item.structured ? 'The model wrote this in its own words. ' : '') + 'Hiding can miss things, so read all of it before you send it.'),
       compare, card.expiry, card.actions);
