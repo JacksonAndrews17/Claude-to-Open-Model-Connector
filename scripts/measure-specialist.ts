@@ -90,7 +90,7 @@ specialist.close();
 if (main) {
   interface Kept { main: string; path: string; secrets: Secret[]; complete: boolean; extra: string[]; firstMs: number; secondMs: number }
   const kept = new Map((v.keep && existsSync(v.keep) ? readFileSync(v.keep, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l) as Kept) : []).filter(k => k.main === v.main).map(k => [k.path, k]));
-  const context = Math.min(8192, (await main.probe()).context_tokens);
+  const context = files.every(f => kept.has(`${basename(f.set)}/${f.file}`)) ? 0 : Math.min(8192, (await main.probe()).context_tokens);
   for (const f of files) {
     const path = `${basename(f.set)}/${f.file}`;
     let reply = kept.get(path);
