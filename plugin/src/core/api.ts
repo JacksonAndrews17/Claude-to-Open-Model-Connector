@@ -22,6 +22,7 @@ export interface Core {
   listSources(c: Caller): Promise<ToolOutput<'list_sources'>>;
   startJob(c: Caller, i: ToolInput<'start_job'>, signal?: AbortSignal): Promise<ToolOutput<'start_job'>>;
   checkJob(c: Caller, i: ToolInput<'check_job'>, signal?: AbortSignal): Promise<ToolOutput<'check_job'>>;
+  listScores(): Promise<ToolOutput<'list_scores'>>;
   cancelJob(c: Caller, i: ToolInput<'cancel_job'>): Promise<ToolOutput<'cancel_job'>>;
   floorStatus(): Promise<ToolOutput<'floor_status'>>;
   floorEvents(i: ToolInput<'floor_events'>): Promise<ToolOutput<'floor_events'>>;
