@@ -11,6 +11,7 @@ import { createOwnOllama, ownEnv, savedByOllama } from '../src/core/own-ollama.t
 import type { OwnOllama } from '../src/core/own-ollama.ts';
 import { writeAgreed } from '../src/private/agreed.ts';
 import { TOOLS } from '../src/contract/index.ts';
+import type { SetupOptions } from './helpers.ts';
 import { finish, job, me, setup } from './helpers.ts';
 
 const alive = (pid: number) => { try { process.kill(pid, 0); return true } catch { return false } };
@@ -111,9 +112,9 @@ async function ollama(format?: string) {
   await new Promise<void>(done => s.listen(0, '127.0.0.1', done));
   return { texts, freed, loaded, origin: `http://127.0.0.1:${(s.address() as { port: number }).port}`, close: () => new Promise(done => { s.closeAllConnections(); s.close(done) }) };
 }
-async function withOllama(format: string | undefined, own: { at?: string }, run: (s: Awaited<ReturnType<typeof setup>>, usual: Awaited<ReturnType<typeof ollama>>) => Promise<void>, files?: Record<string, string>) {
+async function withOllama(format: string | undefined, own: { at?: string }, run: (s: Awaited<ReturnType<typeof setup>>, usual: Awaited<ReturnType<typeof ollama>>) => Promise<void>, more: SetupOptions = {}) {
   const usual = await ollama(format), fake: OwnOllama = { origin: async () => own.at, again() {}, close() {} };
-  const s = await setup({ ...(files && { files }), core: { own: fake, savedAt: () => undefined } });
+  const s = await setup({ ...more, core: { own: fake, savedAt: () => undefined } });
   s.writeConfig({ model: { base_url: `${usual.origin}/v1`, name: 'tiny', context_tokens: 8192 } });
   try { await run(s, usual) } finally { await s.close(); await usual.close() }
 }
@@ -200,5 +201,29 @@ for (const results_to of ['claude', 'person'] as const) test(`steps wait for the
     assert.equal(state(), 'done');
     assert.deepEqual(s.core.work.result(job_id).documents.map(d => d.doubts), [[]]);
     assert.ok(mine.texts.some(x => x.includes('You check'))); assert.deepEqual(usual.texts, []);
-  }, { 'a.md': 'One short file.' });
+  }, { files: { 'a.md': 'One short file.' } });
+});
+
+for (const trial of [undefined, 1]) test(`a private ${trial ? 'trial' : 'job'} waits for the choice too, and its file is read afterwards`, async t => {
+  const mine = await ollama('safetensors'), own: { at?: string } = { at: mine.origin };
+  t.after(() => mine.close());
+  await withOllama('safetensors', own, async (s, usual) => {
+    let called = 0;
+    s.core.onWaiting = () => { called++ };
+    const { job_id } = await s.core.startJob(me, { ...job, ...(trial && { trial }) });
+    own.at = undefined;
+    await sleep(900);
+    const look = () => s.core.checkJob(me, { job_id, after: 0, wait_seconds: 0 });
+    const now = await look();
+    assert.ok(['queued', 'running'].includes(now.status), now.status);
+    assert.equal(now.progress.failed, 0); assert.ok(called > 0);
+    assert.deepEqual(usual.texts, []); assert.deepEqual(mine.texts, []);
+    own.at = mine.origin;
+    for (let k = 0; k < 300 && (await look()).status !== 'waiting_approval'; k++) await sleep(20);
+    const then = await look();
+    assert.equal(then.status, 'waiting_approval'); assert.equal(then.progress.failed, 0);
+    assert.ok(mine.texts.length > 0); assert.deepEqual(usual.texts, []);
+    const why = (await s.core.floorEvents({ after: 0, limit: 200 } as never)).events.filter(e => e.type === 'unit.retried').map(e => e.error_code);
+    assert.ok(why.length > 0 && why.every(c => c === 'withheld'), String(why));
+  }, { files: { 'a.md': 'One short file.' }, mode: 'private' });
 });

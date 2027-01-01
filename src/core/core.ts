@@ -508,7 +508,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       const told: ErrorCode = j.mode === 'private' && code !== 'model_offline' ? 'withheld' : code;
       if (code === 'model_offline' || (code === 'needs_confirmation' && mustChoose())) {
         if (code !== 'model_offline') core.onWaiting?.();
-        log.append({ type: 'unit.retried', ...base, error_code: code });
+        log.append({ type: 'unit.retried', ...base, error_code: told });
         j.queue.unshift(u); setOnline(run.modelName, code); watchModel();
       } else if (u.tries === 0 && (code === 'bad_format' || code === 'model_error' || code === 'model_timeout')) {
         u.tries++;
