@@ -38,7 +38,7 @@ The check may say some scripts need a reviewer. That is expected: the plugin run
 |---|---|
 | Does it read or store personal data? | Yes. It reads files in folders the user chooses, and messages in a Gmail or Outlook mailbox if the user connects one. Both may hold personal data. Settings can include words the user asked to hide. Everything it stores is on the user's computer |
 | Does it send data to services beyond its connectors? | Only when the user asks for it. If they connect a mailbox, it signs in to Google or Microsoft and reads the messages they chose, with read-only permission. If they agree to download a model, it asks the Ollama app to fetch a model. If they agree to add the extra privacy check, it downloads a small model (about 87 MB) from this project's GitHub releases and refuses any file whose checksum doesn't match. No user data is part of either download. It sends file and message text to the model app on the same computer. If the user turns it on and confirms it, file text goes instead to a model app on one other computer on their home network, usually without encryption and before anything is hidden. For folders the user made open to Claude, naming that computer in the settings file is enough. Mail is never sent there. Released results go to Claude, and so do a private folder's real names if the user chooses to show them, and a mailbox's subject lines if they choose that |
-| How long is data kept? | Until the user deletes it, or sooner if they turn on automatic deletion of old records. Letters they save stay in their own folder. The developer receives no files, messages or results. If mailboxes are connected, Google shows the developer daily totals of sign-ins and requests, without names |
+| How long is data kept? | Until the user deletes it, or sooner if they turn on automatic deletion of old records. Letters, tables and documents they save stay in their own folder. The developer receives no files, messages or results. If mailboxes are connected, Google shows the developer daily totals of sign-ins and requests, without names |
 | Is it for people under 18? | No |
 
 Read the acknowledgements yourself before you accept them.
@@ -58,6 +58,7 @@ Paste this into the testing notes.
 > 7. In Halfdoor, open the folder under **Folders** and find "What Claude can see". Add a word to hide, or choose to show file names. Showing more asks you to confirm. Claude has no tool to change these.
 > 8. Ask: "Show me what Halfdoor is doing." The live view opens.
 > 9. Ask: "Give me the receipt for that job."
+> 10. Ask: "Turn the contracts in my private folder into a table of how each one ends. Try a few files first." Review those answers. Then ask for all of them. Claude gets one fixed message and no results. In Halfdoor, open **Jobs**, read the steps, press start, and save the table. It is a new file in `Halfdoor finished copies`.
 >
 > Optional: ask "Open the Halfdoor setup page." It can add rules to Claude Code's `settings.json` that block Claude from the private folder. It shows the lines first, writes them only when you press the button, and keeps a copy of the old file. Claude has no tool that does this.
 >
