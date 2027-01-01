@@ -100,6 +100,21 @@ The shapes are in [`work.ts`](../src/contract/work.ts). **Being built for 0.6.0:
 - **`redo` and `view: to_check`** are for open folders only.
 - **Scores** are a suggestion, never a lock. `list_scores` leaves out anything that rests on a private folder. It does not say so, but this page does.
 
+### Saving results
+
+[`src/files`](../src/files) turns a finished job into new files, when the person asks for it in the app. `createSaver` is the `Saver` of `work.ts`.
+
+- **What it makes:** a table (`.xlsx`, `.csv`), a document for each file or one document with everything (`.docx`, `.md`, `.txt`). Rows can also be written out as documents, and documents listed in a table.
+- **Where:** in `Halfdoor finished copies` inside the folder the job read, open or private. Jobs skip any folder with that name. More than one file gets a folder of its own inside it. In a whole home folder, drive or computer it goes in Documents, or at the top if Claude reads Documents.
+- **A mailbox** has no folder, so `save` takes the id of a private folder as its last argument.
+- **Refused:** private results in a folder that is open now, a place Claude reads, and shortcuts. Nothing is overwritten: a taken name becomes `name (2)`.
+- **All or nothing.** If one file can't be written, for example because the disk is full, the ones before it are removed again.
+- **Nothing goes missing quietly.** A table has the columns File and To check, and a row for each file that failed or gave nothing. Several documents come with one called `Files to check`, and one document starts with that list. A single document with no failed or empty file is saved as it is, without a list.
+- **Gaps** that a template could not fill stay as `{{name}}`, are marked yellow in Word, and are counted in `gaps`.
+- **No cell is a formula.** In Excel, text is stored as text. In CSV, text that starts like a formula gets a `'` in front, and line breaks become ` / `. Numbers stay numbers, negative ones too. Numbers with leading zeros or more than 15 digits stay text in Excel.
+- **Note about AI help:** follows `attribution.documents`. In Excel, `visible` adds a second sheet. A CSV file has no place for a note, so it gets none.
+- **No event, and nothing for Claude.** Errors are for the person's screen only.
+
 ## Setup in the chat
 
 [`src/guide/chat.ts`](../src/guide/chat.ts). `setup_status` changes nothing and says what is left. `set_up` does one step, after the person agrees to it.
