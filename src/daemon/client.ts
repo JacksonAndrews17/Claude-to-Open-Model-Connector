@@ -7,7 +7,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { LwError } from '../contract/index.ts';
-import type { ErrorCode, ToolInput, ToolOutput } from '../contract/index.ts';
+import type { ErrorCode, KeptJob, ToolInput, ToolOutput } from '../contract/index.ts';
 import type { Core } from '../core/api.ts';
 import type { Claim } from '../private/pairing.ts';
 import { ensureHome, replaceFile } from '../core/home.ts';
@@ -28,7 +28,7 @@ export const START_ERROR_FILE = 'daemon.error.json';
 const WAIT_MS = process.platform === 'win32' ? 30_000 : 10_000;
 const NO_START = 'The Halfdoor background helper did not start. Ask the person to quit this app completely, open it again and try once more. If that doesn\'t help, restarting the computer usually does.';
 /** Safe to send twice. The others may have been carried out before the connection dropped. */
-const REPEATABLE = new Set(['listSources', 'checkJob', 'listScores', 'floorStatus', 'floorEvents', 'setupStatus']);
+const REPEATABLE = new Set(['listSources', 'checkJob', 'listScores', 'listKept', 'floorStatus', 'floorEvents', 'setupStatus']);
 
 /**
  * The Node.js that runs the helper. Windows can't delete a program that is running, so a helper
@@ -80,6 +80,8 @@ export interface Client extends Core {
   /** Opens the setup page. Works before anything is set up. */
   openSetup(): Promise<void>;
   /** Setup from the chat. These work before anything is set up too. */
+  listKept(): Promise<KeptJob[]>;
+  keepJob(i: ToolInput<'keep_job'>): Promise<ToolOutput<'keep_job'>>;
   setupStatus(i: ToolInput<'setup_status'>): Promise<ToolOutput<'setup_status'>>;
   setUp(i: ToolInput<'set_up'>): Promise<ToolOutput<'set_up'>>;
 }
@@ -177,6 +179,8 @@ export function createClient(o: ConnectOptions): Client {
     listScores: () => call('listScores', {}),
     cancelJob: (c, i) => call('cancelJob', i, c),
     floorStatus: () => call('floorStatus', {}),
+    listKept: () => call('listKept', {}),
+    keepJob: i => call('keepJob', i),
     floorEvents: i => call('floorEvents', i),
     sayStep: (c, i) => call('sayStep', i, c),
     getReceipt: (c, i) => call('getReceipt', i, c),

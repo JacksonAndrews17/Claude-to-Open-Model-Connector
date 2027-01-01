@@ -14,6 +14,8 @@ import type { Core } from '../src/core/api.ts';
 import { newSocketPath, VERSION } from '../src/daemon/paths.ts';
 import { startDaemon } from '../src/daemon/server.ts';
 import type { Page } from '../src/private/page.ts';
+import { JOBS } from '../src/tasks/jobs.ts';
+import { createKeptJobs } from '../src/tasks/kept.ts';
 import type { Daemon } from '../src/daemon/server.ts';
 
 const CLI = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
@@ -54,6 +56,8 @@ const core: Core = {
   getReceipt: async () => ({ receipt: receipt as any, pr_text: 'text' }),
   fillNames: async () => ({ copy_id: 'copy_1', status: 'waiting_for_person', stand_ins: 1, note: 'x' }),
   stampCopy: async (_c, i) => ({ file: `${i.file} copy`, setting: 'properties', where: 'At the top.' }),
+  listScores: async () => ({ model: 'stub', scores: [] }),
+  kept: createKeptJobs({ home }),
   stopEverything: async () => {}, resume: async () => {}, busy: () => false, close: async () => {},
 };
 
@@ -124,6 +128,15 @@ for (const [era, mode] of [['modern', { pin: '2026-07-28' }], ['legacy', 'legacy
       const hidden = await failure('say_step', { text: 'hi' });
       assert.equal(hidden.error.code, 'internal');
       assert.doesNotMatch(hidden.error.message, /private detail/);
+
+      // A job is kept in the background process, and comes back ready for start_job.
+      const { steps, result } = JOBS[0]!, list = async (task?: string) => (await call('list_tasks', task ? { task } : {})).structuredContent as { tasks: { task: string; job?: object }[]; kept: { kept: string; job?: object }[] };
+      const { kept } = (await call('keep_job', { title: `Bills ${era}`, for_what: 'Each month', steps, result })).structuredContent as { kept: string };
+      const all = await list();
+      assert.ok(all.tasks.some(t => t.task === JOBS[0]!.id && !t.job) && all.kept.some(k => k.kept === kept && !k.job));
+      for (const job of [(await list(kept)).kept[0]!.job, (await list(JOBS[0]!.id)).tasks[0]!.job]) assert.ok(!(await call('start_job', { source: 'docs', ...job })).isError);
+      assert.equal((await failure('keep_job', { title: 'For [name 1]', for_what: '', steps, result })).error.code, 'bad_input');
+      assert.equal((await failure('list_tasks', { task: 'kept_99' })).error.code, 'bad_input');
 
       const stopped = new Promise<void>(r => { aborted = r });
       const stop = new AbortController();

@@ -77,7 +77,7 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 - `fill_names` takes a draft with labels such as `[name 3]` and holds it for the person. See [Finished copies](#finished-copies).
 - `stamp_copy` takes only a file already in the output folder and writes a new copy beside it.
 
-- **`list_tasks`** gives the [ready-made tasks](../src/tasks/tasks.ts): without `task` the list, with it the arguments for `start_job`. They are fixed text and give no extra access. Each is also an MCP prompt, so a person can pick it from a menu in apps that show prompts. Like `floor_status`, it is not logged.
+- **`list_tasks`** gives the ready-made [tasks](../src/tasks/tasks.ts) and [jobs with steps](../src/tasks/jobs.ts), and under `kept` the person's own [kept jobs](#kept-jobs). Without `task` it is the list, with it the arguments for `start_job`. None gives extra access, and a job that isn't listed is just as welcome. The ready-made ones are fixed text. Each is also an MCP prompt, so a person can pick it from a menu in apps that show prompts. Like `floor_status`, it is not logged.
 
 ## Jobs with steps
 
@@ -99,6 +99,16 @@ The shapes are in [`work.ts`](../src/contract/work.ts). **Being built for 0.6.0:
 - **Only the person starts** a full run of a private folder, in the app.
 - **`redo` and `view: to_check`** are for open folders only.
 - **Scores** are a suggestion, never a lock. `list_scores` leaves out anything that rests on a private folder. It does not say so, but this page does.
+
+### Kept jobs
+
+[`src/tasks/kept.ts`](../src/tasks/kept.ts), in `kept-jobs.json`. Up to 50, each only a title, a purpose, steps and the step that is the result.
+
+- **What is refused:** labels such as `[name 3]`, and file names. Halfdoor can't recognize every private detail in an instruction, so the person can read and remove kept jobs in the app.
+- **Two ways in.** The person keeps a job in the app, and there its words are also compared with the real names of the files in recent jobs. Claude uses `keep_job`, and there anything that looks like a file name is refused, but no real name is looked up. A refusal would otherwise tell Claude that a private folder has a file of that name.
+- **Claude can read every kept job,** so the app says so where the person keeps one. A step keeps the `helper` Claude asked for and never who the person chose instead (`toKeep`).
+- **An id is never used twice.** A file that can't be read is left as it is, and nothing is kept until it is fixed.
+- `keep_job` is not in the event log.
 
 ### Saving results
 
@@ -347,6 +357,7 @@ Only the Halfdoor app reaches these. Claude has no tool for them.
 | `choices.json` | How the app looks and behaves, as picked under Settings. Nothing about files |
 | `everywhere.json` | The person's own words to hide in every private folder |
 | `preferences.json` | How the person wants answers written, in their own words, and the private details found in those words |
+| `kept-jobs.json` | Jobs kept to use again: their steps and instructions. No folders, file names or answers |
 | `events.jsonl` | The event log |
 | `jobs/` | Results of open-folder jobs, with origin tags. Private results are never written here |
 | `roles/` | The person's own worker roles. Optional |

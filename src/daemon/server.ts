@@ -13,6 +13,7 @@ import type { Chat } from '../guide/chat.ts';
 import { createGuide } from '../guide/guide.ts';
 import { appInstalled, refreshApp } from '../private/install.ts';
 import { startPage } from '../private/page.ts';
+import { createKeptJobs } from '../tasks/kept.ts';
 import type { Page, PageOptions } from '../private/page.ts';
 import { readChoices } from '../private/choices.ts';
 import { createTray, makeTrayApp } from '../private/tray.ts';
@@ -38,6 +39,12 @@ const METHODS: Record<string, { tool?: ToolName; run: Run }> = {
   getReceipt: { tool: 'get_receipt', run: (core, c, p) => core.getReceipt(c, p) },
   stampCopy: { tool: 'stamp_copy', run: (core, c, p) => core.stampCopy(c, p) },
   fillNames: { tool: 'fill_names', run: (core, c, p) => core.fillNames(c, p) },
+  listKept: { run: async core => core.kept?.list() ?? [] },
+  keepJob: { tool: 'keep_job', run: async (core, _c, { result: step, save, ...job }) => {
+    if (!core.kept) throw new LwError('internal', 'Kept jobs are not available.');
+    const { id, title } = core.kept.keepForClaude({ ...job, output: { step, ...(save && { save }) } });
+    return { kept: id, title };
+  } },
   stopEverything: { run: async core => { await core.stopEverything(); return null } },
   resume: { run: async core => { await core.resume(); return null } },
 };
@@ -249,6 +256,7 @@ export async function runDaemon(o: {
   let core: Core | LocalCore | undefined, page: Pages | undefined, failure: string | undefined;
   try {
     core = await makeCore({ home, version });
+    core.kept ??= createKeptJobs({ home });
     if ('desk' in core) page = await serveWeb(core, home, o.openBrowser);
     // After an update, the app in the Applications folder or Start menu still points at the old copy.
     if (page) setImmediate(() => { try { refreshApp({ home }) } catch { console.error('the app could not be updated') } if (!o.openBrowser) void makeWindowApp(home).then(() => makeTrayApp(home)) });
