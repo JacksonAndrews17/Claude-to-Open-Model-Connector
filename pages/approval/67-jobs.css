@@ -32,7 +32,7 @@
 .jobs-open{min-height:0;padding:0;border:0;border-radius:4px;background:none;color:var(--accent);font-weight:600;text-align:left;overflow-wrap:anywhere}.jobs-open:hover{text-decoration:underline}.doubt .jobs-open{color:inherit;text-decoration:underline}
 .jobs-table .jobs-tick{min-width:0;width:3rem;padding:0}.jobs-table thead th:first-child:has(.sr){min-width:0}.jobs-tick label{display:flex;align-items:center;justify-content:center;min-height:2.75rem;cursor:pointer}
 .jobs-redo textarea,.card>textarea{min-height:0}.jobs-redo .decide{position:static;background:none;border:0;padding:.4rem 0 0}
-#view-work .field input[type=text]{width:100%}
+#view-work .field input[type=text],#view-work .field select{width:100%;max-width:none}
 .jobs-end{padding-top:5vh}
 .jobs-compare{display:flex;flex-wrap:wrap;gap:.3rem .8rem;align-items:center;margin:.3rem 0 .6rem}.jobs-compare label{font-weight:600}.jobs-compare select{flex:0 1 19rem;min-height:2.75rem;padding-inline:.6rem}
 @media (max-width:45.99rem){
@@ -45,3 +45,4 @@
   .jobs-table th,.jobs-table td{border:0;padding:.15rem 0;flex:1 1 100%;min-width:0;max-width:none}.jobs-table .num{text-align:left}.jobs-table .jobs-tick+th{flex:1 1 0}.jobs-table .jobs-tick{flex:0 0 2.6rem}.jobs-tick label{min-height:1.8rem;justify-content:flex-start}
   .jobs-table td:not(.jobs-check):not(.jobs-tick){display:grid;grid-template-columns:7rem 1fr;gap:.8rem}.jobs-table .rt-key{display:block;color:inherit;opacity:.8}
 }
+#view-work article>.row>.quiet:first-child:not(.back){margin-left:-.6rem}

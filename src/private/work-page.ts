@@ -7,7 +7,8 @@ import { lstatSync } from 'node:fs';
 import { basename, isAbsolute } from 'node:path';
 import { z } from 'zod';
 import { Helper, KeptJob, KeptJobId, LwError, MAX_TRIAL, Mark, SaveAs, StepId } from '../contract/index.ts';
-import type { KeptJobs, Saver, Work, WorkJob } from '../contract/index.ts';
+import type { KeptJobs, Work, WorkJob } from '../contract/index.ts';
+import type { FileSaver } from '../files/saver.ts';
 import type { PageKept, PageSaved, PageWork, PageWorkJob } from './types.ts';
 
 const job_id = z.string().max(40), unit_id = z.string().min(1).max(80);
@@ -18,7 +19,7 @@ const Body = {
   'work-redo': z.strictObject({ job_id, units: z.array(unit_id).min(1).max(2000), note: z.string().trim().min(1).max(2000) }),
   'work-edit': z.strictObject({ job_id, unit_id, n: z.number().int().min(0).max(100_000), change: z.union([z.strictObject({ values: z.record(z.string().max(200), z.unknown()) }), z.strictObject({ text: z.string().max(400_000) })]) }),
   'work-mark': z.strictObject({ job_id, unit_id, mark: Mark }),
-  'work-save': z.strictObject({ job_id, as: SaveAs, name: z.string().trim().min(1).max(200) }),
+  'work-save': z.strictObject({ job_id, as: SaveAs, name: z.string().trim().min(1).max(200), into: z.string().min(1).max(200).optional() }),
   'work-keep': z.strictObject({ job_id, title: z.string().trim().min(1).max(120), for_what: z.string().trim().max(500) }),
   'kept-remove': z.strictObject({ id: KeptJobId }),
   'work-folder': z.strictObject({ job_id }),
@@ -49,7 +50,7 @@ export interface WorkPage {
   post(name: string, raw: unknown): Promise<object> | undefined;
 }
 
-export function createWorkPage(o: { work: Work; saver?: Saver; kept?: KeptJobs; show?: (folder: string) => void }): WorkPage {
+export function createWorkPage(o: { work: Work; saver?: FileSaver; kept?: KeptJobs; show?: (folder: string) => void }): WorkPage {
   const { work, saver, kept, show = showFolder } = o;
   /** Results the person opened, and where each job was last saved. Gone with the process, like the results. */
   const seen = new Set<string>(), folders = new Map<string, string>();
@@ -80,7 +81,7 @@ export function createWorkPage(o: { work: Work; saver?: Saver; kept?: KeptJobs; 
         const b = read(Body[name]);
         if (!saver) throw new LwError('internal', 'Saving is not available here.');
         if (find(b.job_id).state === 'running') throw new LwError('bad_input', 'Halfdoor is still working on this. Save it when that is done.');
-        const s = await saver.save(work.result(b.job_id), b.as, b.name);
+        const s = await saver.save(work.result(b.job_id), b.as, b.name, b.into);
         folders.set(b.job_id, s.folder);
         work.saved(b.job_id);
         return { ok: true, saved: { ...s, where: basename(s.folder) } satisfies PageSaved };

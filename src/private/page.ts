@@ -8,7 +8,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { ApprovalLevel, DetailGroup, LwError, MailProvider, MailScope, Mode, Naming, PrivateWord, RecordKind, RECORD_KINDS } from '../contract/index.ts';
-import type { KeptJobs, Saver, Work } from '../contract/index.ts';
+import type { KeptJobs, Work } from '../contract/index.ts';
+import type { FileSaver } from '../files/saver.ts';
 import { receivedPath } from '../core/home.ts';
 import type { BlockPlan } from '../guide/block.ts';
 import { buildRecord, jobSummary } from '../core/record.ts';
@@ -53,7 +54,7 @@ const CODE_MS = 60_000, SEEN_MS = 10_000, REOPEN_MS = 3_000, ALIVE_MS = 4_000, M
 
 export interface PageOptions {
   home: string; desk: Desk; levels: Levels; copies: Copies; mail?: Mail; records: Records; preview?: Preview; chat?: Chat;
-  /** Jobs with steps, and making files of them. */ work?: Work; saver?: Saver; kept?: KeptJobs; /** For tests. */ showFolder?: (folder: string) => void;
+  /** Jobs with steps, and making files of them. */ work?: Work; saver?: FileSaver; kept?: KeptJobs; /** For tests. */ showFolder?: (folder: string) => void;
   /** Left out in tests of the other parts. */
   asks?: Asks; folders?: Folders; about?: (source: string) => Pick<PageFolder, 'broad' | 'left_out' | 'size'>;
   settings: () => { model: string; model_off?: boolean; bypass_minutes: number; max_release_chars: number };

@@ -28,6 +28,10 @@
     const local = () => (state.other_computer ? 'Model on your other computer' : 'Model on your computer');
     const who = (h) => (h === 'local' ? local() : WHO[h]);
     const folder = (j) => nameOf(j.source);
+    const isMail = (j) => state.folders.find((f) => f.source === j.source)?.kind === 'mail';
+    const things = (j, n) => count(n, isMail(j) ? 'message' : 'file', isMail(j) ? 'messages' : 'files');
+    /** Words that stay as they are when the rest of the screen speaks of messages. */
+    const fixed = (t) => el('bdi', null, t);
     const quiet = (j) => j.mode === 'private' && j.results_to === 'person';
     const outOf = (s) => { const n = Math.round(s.right * 10); return n >= 10 ? 'nearly always right' : n < 1 ? 'rarely right' : 'about ' + n + ' in 10 right'; };
     const waitingIn = (j) => (state.jobs.find((x) => x.job_id === j.job_id) || { items: [] }).items.length;
@@ -103,7 +107,7 @@
         (state.kept || []).length ? [el('h3', { class: 'day' }, 'Kept for next time'), el('div', { class: 'card lines' }, state.kept.map((k) => el('button', { type: 'button', class: 'line', 'data-fid': 'job-' + k.id, on: { click: () => openJob(k.id) } }, icon(KEEP), el('span', { class: 'grow' }, el('strong', null, bdi(k.title)), k.for_what ? el('span', { class: 'muted' }, bdi(k.for_what)) : null), icon(CHEVRON))))] : []]);
     }
     function line(j) {
-      const what = (j.trial ? 'Trial of ' : '') + filesText(j.files) + ' in ';
+      const what = (j.trial ? 'Trial of ' : '') + things(j, j.files) + ' in ';
       const how = j.state === 'running' ? number(j.done + j.failed) + ' of ' + number(j.files) + ' done' : j.state === 'stopped' ? 'Stopped early' : j.state === 'failed' ? 'Could not finish' : j.state === 'done' && j.doubtful ? count(j.doubtful, 'answer needs', 'answers need') + ' a look' : '';
       return [what, bdi(folder(j)), how ? ' \u00b7 ' + how : ''];
     }
@@ -115,7 +119,7 @@
     function drawJob(j) {
       // Nothing moves while the person types. It is drawn as soon as they leave the box.
       const typing = page.contains(document.activeElement) && /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox' && document.activeElement.type !== 'radio';
-      const sig = JSON.stringify([j, view, at, change, all, asking, problem, [...picked], saved, state.stopped, !!state.other_computer, !!state.model_off, waitingIn(j), dataSig, left0(j)]);
+      const sig = JSON.stringify([j, view, at, change, all, asking, problem, [...picked], saved, state.stopped, !!state.other_computer, !!state.model_off, waitingIn(j), isMail(j) && state.folders.map((f) => [f.source, f.mode]), dataSig, left0(j)]);
       if (sig === pageSig || (pageSig && typing)) return;
       // The state is a step ahead of the answers for a moment. They are on their way.
       if (data.job.state !== j.state) return;
@@ -135,7 +139,7 @@
       // One way back at a time, to the screen before this one.
       if (page.querySelector('[data-fid=up].back')) page.firstChild.remove();
       if (problem) { const p = el('p', { class: 'box bad', role: 'alert' }, safe(problem)), d = page.querySelector('.decide'); if (d) d.before(p); else page.append(p); }
-      if (state.folders.find((f) => f.source === j.source)?.kind === 'mail') mailReword(page);
+      if (isMail(j) && !['save', 'saved'].includes(view)) mailReword(page);
       for (const s of page.querySelectorAll('summary[data-fid]')) if (unfolded.has(s.dataset.fid)) s.parentElement.open = unfolded.get(s.dataset.fid);
       // What had the keyboard may be gone, such as the Stop button of a job that just ended.
       if (had && !page.contains(document.activeElement)) { const h = page.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
@@ -148,7 +152,7 @@
       const s = data.job.steps.find((x) => x.id === j.output), text = s && ((s.code && s.code.do === 'fill_template') || (!s.code && !s.output_schema && s.kind === 'write'));
       return text ? (s.over === 'all_together' ? 'A document' : 'A document for each file') : 'A table';
     }
-    const sees = (j) => (j.mode !== 'private' ? 'The answers, because this is an open folder' : quiet(j) ? 'Nothing from these files, and not how it goes' : 'Only the answers you send');
+    const sees = (j) => (j.mode !== 'private' ? 'The answers, because this is an open folder' : quiet(j) ? 'Nothing from ' + (isMail(j) ? 'your mail' : 'these files') + ', and not how it goes' : 'Only the answers you send');
 
     function plan(j) {
       const steps = data.job.steps, can = steps.some((s) => s.can.length > 1);
@@ -156,7 +160,7 @@
       return [
         el('h2', null, bdi(j.title)), el('p', { class: 'lead' }, 'Ready to start. This is what will happen.'),
         el('section', { class: 'card' },
-          el('dl', { class: 'facts jobs-facts' }, el('dt', null, 'Reads'), el('dd', null, filesText(j.files) + ' in ', bdi(folder(j))),
+          el('dl', { class: 'facts jobs-facts' }, el('dt', null, 'Reads'), el('dd', null, things(j, j.files) + ' in ', bdi(folder(j))),
             el('dt', null, 'You get'), el('dd', null, gives(j) + ', to check and save as new files'), el('dt', null, 'Claude sees'), el('dd', null, sees(j)),
             quiet(j) ? [el('dt', null, 'Remember'), el('dd', null, 'Save the results when it is done. Restarting the computer before that loses them.')] : null)),
         el('section', { class: 'card' }, el('div', { class: 'item-head' }, el('h3', null, steps.length === 1 ? 'The work' : 'The steps'),
@@ -395,7 +399,7 @@
         picking ? null : failures(j, true), empty(j),
         picking ? [el('div', { class: 'row' }, bad ? btn('Choose the ones with a warning', () => tickAll(us.filter((u) => u.doubts.length && !spent(j, u.id)).map((u) => u.id), true), { class: 'quiet', needs: '' }) : null, picked.size ? btn('Clear', () => tickAll([...picked], false), { class: 'quiet', needs: '' }) : null), redoForm(j, [...picked])]
           : [el('div', { class: 'decide jobs-save' }, us.length ? btn('Do some again\u2026', () => { picked = new Set(us.filter((u) => u.doubts.length && !spent(j, u.id)).map((u) => u.id)); asking = 'pick'; again('why'); }, { fid: 'pick', needs: busy || us.every((u) => spent(j, u.id)) ? 'never' : 'release' }) : el('span'),
-            btn(j.unsaved || !ended(j) ? 'Save as a new file' : 'Save again', () => go('save'), { class: 'primary', fid: 'save', needs: busy || !us.length || !data.save?.length ? 'never' : 'live' })),
+            btn(fixed(j.unsaved || !ended(j) ? 'Save as a new file' : 'Save again'), () => go('save'), { class: 'primary', fid: 'save', needs: busy || !us.length || !data.save?.length ? 'never' : 'live' })),
           el('p', { class: 'muted small' }, 'Your own files aren\u2019t changed.' + (j.unsaved && quiet(j) ? ' These results are only in memory until you save them.' : '')), asking === 'remove' ? removing(j) : el('div', { class: 'row' }, us.length ? btn('Keep this job for next time', () => go('keep'), { class: 'quiet', fid: 'keep' }) : null, removeRow(j))]];
     }
     function box1(j, u) {
@@ -442,19 +446,26 @@
       const name = el('input', { type: 'text', id: 'job-name', maxlength: '120', autocomplete: 'off', spellcheck: 'false', 'data-fid': 'name', on: { input: () => { form.name = name.value; } } });
       name.value = form.name;
       const named = !form.as.startsWith('document_each');
-      return [btn(toTable(), () => go('table'), { class: 'quiet back', fid: 'up', needs: '' }), el('h2', null, 'Save as a new file'), el('p', { class: 'lead' }, 'It goes in a folder of its own inside \u201c', bdi(folder(j)), '\u201d. Your own files aren\u2019t changed.'),
+      // A mailbox has no folder of its own, so the person picks one that Claude can't open.
+      const mail = isMail(j), places2 = mail ? state.folders.filter((f) => f.kind !== 'mail' && f.mode === 'private') : [];
+      if (mail && !places2.some((f) => f.source === form.into)) form.into = places2[0]?.source;
+      const into = mail && places2.length ? el('select', { id: 'job-into', 'data-fid': 'into', on: { change: () => { form.into = into.value; } } }, places2.map((f) => el('option', { value: f.source }, plain(nameOf(f.source))))) : null;
+      if (into) into.value = form.into;
+      return [btn(toTable(), () => go('table'), { class: 'quiet back', fid: 'up', needs: '' }), el('h2', null, 'Save as a new file'), el('p', { class: 'lead' }, mail ? 'It goes in a folder of yours. Your mail isn\u2019t changed.' : ['It goes inside \u201c', bdi(folder(j)), '\u201d. Your own files aren\u2019t changed.']),
+        mail && !into ? el('p', { class: 'box warn' }, 'Mail has no folder to save in. Add a folder first, then come back here. Your results stay until Halfdoor closes. ', btn('Add a folder', () => showTab('folders'), { needs: '' })) : null,
         el('section', { class: 'card' }, el('fieldset', null, el('legend', { class: 'sr' }, 'What to make'), el('div', { class: 'choices' }, ways.map((w) => {
           const id = style(w), b = el('input', { type: 'radio', name: 'save-as', 'data-fid': id, on: { change: () => { form.as = id; again(id); } } });
           b.checked = form.as === id;
           return el('label', { class: 'choice' + (b.checked ? ' on' : '') }, b, el('span', null, el('strong', null, STYLE[id][0]), el('span', { class: 'muted' }, STYLE[id][1])));
-        }))), named ? el('div', { class: 'field' }, el('label', { for: 'job-name' }, 'Name'), name) : null),
-        bad || r.failures.length || gaps ? el('p', { class: 'box warn' }, '\u26a0 ' + [bad ? count(bad, 'answer still needs', 'answers still need') + ' a look, and the file marks ' + (bad === 1 ? 'it' : 'them') + '.' : '', r.failures.length ? count(r.failures.length, 'file', 'files') + ' gave no answer, and the file names ' + (r.failures.length === 1 ? 'it' : 'them') + '.' : '', gaps ? count(gaps, 'gap is', 'gaps are') + ' left for you to fill in.' : ''].filter(Boolean).join(' ')) : null,
+        }))), named ? el('div', { class: 'field' }, el('label', { for: 'job-name' }, 'Name'), name) : null,
+          into ? el('div', { class: 'field' }, el('label', { for: 'job-into' }, 'Save in'), into) : null),
+        bad || r.failures.length || gaps ? el('p', { class: 'box warn' }, '\u26a0 ' + [bad ? count(bad, 'answer still needs', 'answers still need') + ' a look, and the file marks ' + (bad === 1 ? 'it' : 'them') + '.' : '', r.failures.length ? things(j, r.failures.length) + ' gave no answer, and the file names ' + (r.failures.length === 1 ? 'it' : 'them') + '.' : '', gaps ? count(gaps, 'gap is', 'gaps are') + ' left for you to fill in.' : ''].filter(Boolean).join(' ')) : null,
         el('div', { class: 'decide' }, btn('Cancel', () => go('table'), { needs: '' }), el('span'), btn('Save', async () => {
           const as = ways.find((w) => style(w) === form.as), title = form.name.trim();
           if (named && !title) { problem = 'Give it a name first.'; again('name'); return; }
-          const s = await tell('/api/work-save', { as, name: title || plain(j.title).slice(0, 80) }, 'Saved.', 120000);
+          const s = await tell('/api/work-save', { as, name: title || plain(j.title).slice(0, 80), ...(into && { into: form.into }) }, 'Saved.', 120000);
           if (s) { saved = s.saved; go('saved'); }
-        }, { class: 'primary', fid: 'save', needs: 'release' }))];
+        }, { class: 'primary', fid: 'save', needs: mail && !into ? 'never' : 'release' }))];
     }
 
     function afterSave(j) {
@@ -462,7 +473,7 @@
       return el('div', { class: 'end jobs-end' }, el('div', { class: 'tickmark', 'aria-hidden': 'true' }, '\u2713'), el('h2', null, 'Saved'),
         el('p', null, s.files.length === 1 ? ['\u201c', bdi(s.files[0]), '\u201d is'] : number(s.files.length) + ' new files are', ' in the folder \u201c', bdi(s.where), '\u201d.'),
         s.gaps ? el('p', { class: 'box warn' }, '\u26a0 ' + count(s.gaps, 'gap is', 'gaps are') + ' left to fill in. Look for the double curly brackets.') : null,
-        s.failed ? el('p', { class: 'muted' }, count(s.failed, 'file', 'files') + ' gave no answer. The saved file names ' + (s.failed === 1 ? 'it.' : 'them.')) : null,
+        s.failed ? el('p', { class: 'muted' }, things(j, s.failed) + ' gave no answer. The saved file names ' + (s.failed === 1 ? 'it.' : 'them.')) : null,
         el('div', { class: 'stack' }, btn('Open the folder', () => tell('/api/work-folder', {}), { class: 'primary big', fid: 'folder' }), btn('Save it another way', () => go('save'), { class: 'quiet', fid: 'other', needs: '' }), btn('Keep this job for next time', () => go('keep'), { class: 'quiet', fid: 'keep' }), btn(toTable().slice(2), () => go('table'), { class: 'quiet', fid: 'up', needs: '' })),
         j.mode === 'private' ? el('p', { class: 'muted small' }, 'Keep the saved file out of the chat. Dragging it in gives Claude the real details.') : null,
         el('details', { class: 'small' }, el('summary', null, 'Where exactly'), el('p', null, bdi(s.folder))));
@@ -501,7 +512,7 @@
 
     const removeRow = () => el('div', { class: 'row' }, btn('Remove this job\u2026', () => { asking = 'remove'; again('back'); }, { class: 'quiet stop', fid: 'remove' }));
     const removing = (j) => el('div', { class: 'box warn', role: 'group', 'aria-label': 'Confirm removing this job' }, el('p', null, el('strong', null, j.state === 'to_start' ? 'Remove this job without running it?' : 'Remove this job?')),
-      el('p', null, j.unsaved && ended(j) ? 'Its results are not saved, and they can\u2019t be brought back.' : j.state === 'to_start' ? 'Nothing has been read. You can ask Claude for it again.' : 'Files you saved stay where they are.'),
+      el('p', null, j.unsaved && ended(j) ? 'Its results are not saved, and they can\u2019t be brought back.' : j.state === 'to_start' ? 'Nothing has been read. You can ask Claude for it again.' : fixed('Files you saved stay where they are.')),
       el('div', { class: 'row' }, btn('Yes, remove it', async () => { if (await tell('/api/work-discard', { confirm: true }, 'Removed.')) { await poll(); openList(); } }, { class: 'no', fid: 'yes' }), btn('Keep it', () => { asking = ''; again('remove'); }, { needs: '', fid: 'back' })));
 
     return {
