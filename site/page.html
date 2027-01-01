@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Halfdoor: Claude with a model on your own computer</title>
-<meta name="description" content="A free, open source tool that lets Claude hand file reading to an AI model running on your own computer. Tested on one Mac so far.">
+<title>Halfdoor: Claude plans, your computer goes through the files</title>
+<meta name="description" content="Claude plans the work, and AI models on your own computer go through the files. Get more done, and keep private files private. Free and open source. Tested on one Mac so far.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Halfdoor: Claude with a model on your own computer">
-<meta property="og:description" content="A free, open source tool that lets Claude hand file reading to an AI model running on your own computer. Tested on one Mac so far.">
+<meta property="og:title" content="Halfdoor: Claude plans, your computer goes through the files">
+<meta property="og:description" content="Claude plans the work, and AI models on your own computer go through the files. Get more done, and keep private files private. Free and open source. Tested on one Mac so far.">
 <link rel="icon" href="data:,">
 <style>/*FONTS*/
 /*STYLE*/
@@ -22,10 +22,10 @@
 
 <main id="main" tabindex="-1">
 <div class="band yellow s-hero"><div class="s-pitch">
-  <h1>Get Claude's help while your computer reads the files</h1>
-  <p class="s-lead">Halfdoor is a free, open source tool that lets Claude hand file reading to an AI model running on your own computer.</p>
+  <h1>Claude plans the work. Your computer goes through the files.</h1>
+  <p class="s-lead">Halfdoor is a free, open source tool that lets Claude hand file work to AI models running on your own computer. You get through more, and private files stay on your machine: Claude sees only the text you release.</p>
   <div class="row"><a class="btn main" href="https://github.com/JacksonAndrews17/Halfdoor#install">Install</a><a class="btn" href="#floor">Try the demo</a></div>
-  <p class="s-status"><strong>This is an early version.</strong> It has been tested on one Mac with Apple silicon, using Ollama. It installed in the Claude app, and with five invented contracts only the answers we approved reached Claude. Local models make mistakes: of 40 invented contracts, qwen3.5:9b got 38 fully right and qwen3.5:4b got 33, in one run each. The Windows version is experimental: it has passed automated tests, but nobody has tried it in the Claude app on a real Windows PC yet. Intel Macs and other models have not been tested, and nobody outside the project has reviewed Halfdoor. Try it with invented files first. GitHub has <a href="https://github.com/JacksonAndrews17/Halfdoor#what-has-been-tested">the full list of what was tested</a> and <a href="https://github.com/JacksonAndrews17/Halfdoor#remove-it">how to remove it</a>.</p>
+  <p class="s-status"><strong>This is an early version.</strong> It has been tested on one Mac with Apple silicon, using Ollama. It installed in the Claude app, and with five invented contracts only the answers we approved reached Claude. Local models make mistakes: of 40 invented contracts, qwen3.5:9b got 38 fully right and qwen3.5:4b got 33, in one run each. The Windows version is experimental: it has passed automated tests, but nobody has tried it in the Claude app on a real Windows PC yet. Intel Macs and other models have not been tested, and nobody outside the project has reviewed Halfdoor. Use invented or public files only for now. GitHub has <a href="https://github.com/JacksonAndrews17/Halfdoor#what-has-been-tested">the full list of what was tested</a> and <a href="https://github.com/JacksonAndrews17/Halfdoor#remove-it">how to remove it</a>.</p>
 </div>
   <img src="hero.webp" width="1400" height="1050" alt="Three painted wooden figures working at benches. One raises a yellow flag. An approved sheet of paper floats above them.">
 </div>
@@ -39,12 +39,18 @@
 
 <section class="band" id="summary">
   <h2>Executive summary</h2>
-  <p class="sub">Halfdoor is for people and small firms who want AI help with their files and do not know how to set it up with care.</p>
+  <p class="sub">Halfdoor is for people who want Claude to take on more file work, and for people who have files they would not give to Claude. You do not need to be technical.</p>
+
+  <h3 class="s-h">Two reasons to use it</h3>
+  <div class="cols">
+    <div><h4>Get more done</h4><p class="sub">Some jobs are one question asked of every file in a folder: sort these, pull the dates out of those, summarize each one. Claude plans the job and hands it to local models, which go through the files, several at once if your computer can. Claude then works from their results instead of reading every file itself.</p><p class="sub">In our test, a small model went through 40 invented contracts in 84 seconds on one Mac and got 33 fully right, so check what matters.</p></div>
+    <div><h4>Keep private files private</h4><p class="sub">Put client files or personal records in a private folder. The local model reads them, and Claude gets only the text you release.</p><p class="sub">You can use it for either one, or both. It works on folders on your computer, so you don’t need to connect an email or cloud storage account to Claude.</p></div>
+  </div>
 
   <h3 class="s-h">How it works</h3>
   <ol class="steps">
     <li>You ask Claude for help, and Claude writes the instructions for the job.</li>
-    <li>The model on your computer reads the files and writes a result for each one.</li>
+    <li>Models on your computer go through the files and write a result for each one. Results from open folders go straight to Claude.</li>
     <li>For private folders, redaction blanks out details such as email addresses and account numbers, and your approval level decides what waits for you.</li>
     <li>Claude finishes the task with what it receives, and a log records what that was.</li>
   </ol>
