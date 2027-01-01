@@ -226,6 +226,8 @@ test('a later trial takes other files, and the person can run it on all of them'
   let id = '';
   for (let k = 0; k < 3; k++) { id = (await m.core.startJob(me, ask([COPY], { trial: 1, results_to: 'person' }))).job_id; await settled(m, id); files.add(m.core.work.result(id).rows[0]!.file!) }
   assert.equal(files.size, 3);
+  const keep = (title: string) => m.core.kept!.keep({ title, for_what: '', steps: Steps.parse([COPY]), output: { step: 'facts' } });
+  assert.throws(() => keep('Like ada.md'), code('bad_input')); assert.equal(keep('Bills').title, 'Bills');
   const all = await m.core.work.runAgain(id, 'all');
   await settled(m, all);
   assert.equal(m.core.work.result(all).rows.length, 3);

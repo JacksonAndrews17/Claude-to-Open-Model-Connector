@@ -75,6 +75,8 @@ export interface Engine extends Work {
   again(p: Plan, pieces: Piece[], note: string): void;
   /** The same job with its answers so far, as a new one that Claude can follow. */
   branch(p: Plan, id: string): Plan;
+  /** Real names of the files in every job held here. */
+  names(): string[];
   dropSource(source: string): void; clear(): void;
 }
 
@@ -282,6 +284,7 @@ export function createWork(o: WorkParts): Engine {
       return { ...p, id, pieces: p.pieces.map(copy), all: copy(p.all), marks: new Map(), state: 'running', saved: false };
     },
     dropSource(source) { for (const p of plans.values()) if (p.source === source) { o.halt(p); plans.delete(p.id) } },
+    names: () => [...new Set([...plans.values()].flatMap(p => [...p.pool, ...p.pieces.map(x => x.rel)]))],
     clear() { plans.clear() },
 
     // ----- For the window -----

@@ -43,6 +43,7 @@ import type { Secret } from '../private/redact.ts';
 import { listShape } from './schema.ts';
 import type { Shape } from './schema.ts';
 import { createMail } from '../mail/mail.ts';
+import { createKeptJobs } from '../tasks/kept.ts';
 import type { MailOptions } from '../mail/mail.ts';
 import { COPIES_FOLDER, createSources } from './sources.ts';
 import { UNCHOSEN } from '../setup.ts';
@@ -649,7 +650,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const stopLooking = () => { for (const s of scans.values()) s.cancelled = true; scans.clear() };
 
   const core: LocalCore = {
-    work, saver, desk, levels: gate, preview, chat, copies, records, asks, folders, mail,
+    work, saver, kept: createKeptJobs({ home, names: () => work.names() }), desk, levels: gate, preview, chat, copies, records, asks, folders, mail,
     get holding() { return numbers.inUse || copies.size > 0 || mail.holding() },
     about(id) { const s = sources.all().find(x => x.id === id), size = s && sources.peek(s); return { broad: s?.broad ?? false, left_out: s?.left_out ?? [], ...(size && { size }) } },
     settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: unreadChars(home, cfg), ...(online === false && { model_off: true }) }),
