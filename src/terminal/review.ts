@@ -97,6 +97,8 @@ function screen(call: Call, client: Client): Promise<string> {
   const { stdin, stdout } = process, color = !process.env.NO_COLOR;
   let ui = begin(), frame: Frame, source: { key: string; is: PageSource | string } | undefined;
   let elsewhere = 0, offset = 0, used = false, misses = 0, looks = 0, approved = 0, rejected = 0, open = false, over = false, timer: NodeJS.Timeout | undefined;
+  /** The last answer decided here, which stays in the list until the next look, and a decision that is on its way. */
+  let decided: string | undefined, sending: Promise<unknown> | undefined;
   const size = (): Size => ({ cols: stdout.columns || 80, rows: stdout.rows || 24 });
   let finish!: (text: string) => void;
   const closed = new Promise<string>(done => { finish = done });
@@ -113,14 +115,14 @@ function screen(call: Call, client: Client): Promise<string> {
     over = true;
     clearTimeout(timer);
     stdin.off('data', typed).pause(); stdout.off('resize', draw);
-    const text = ending(e, { approved, rejected, left: ui.items.length, elsewhere });
+    const items = ui.items, text = () => ending(e, { approved, rejected, left: items.filter(i => i.key !== decided).length, elsewhere });
     ui = begin(); source = undefined; forget();
     restore();
     for (const s of STOPS) process.off(s, stopped);
     process.off('uncaughtException', broke).off('unhandledRejection', broke).off('exit', restore);
-    const leave = () => { if (code !== undefined) { say(text); process.exit(code) } finish(text) };
+    const leave = () => { if (code !== undefined) { say(text()); process.exit(code) } finish(text()) };
     // Its token ends now and not in 15 minutes.
-    void Promise.race([call('POST', '/api/terminal-bye', {}), sleep(500)]).then(leave, leave);
+    void Promise.race([Promise.resolve(sending).catch(() => {}).then(() => call('POST', '/api/terminal-bye', {})), sleep(500)]).then(leave, leave);
   };
   const STOPS = ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGQUIT', 'SIGTSTP'] as const;
   const stopped = (s: NodeJS.Signals) => end('quit', s === 'SIGTSTP' ? undefined : 130);
@@ -175,7 +177,8 @@ function screen(call: Call, client: Client): Promise<string> {
     let notice = '';
     try {
       // The hash of what was drawn, so text that changed since can't go out.
-      await (todo === 'approve' ? call('POST', '/api/approve', { items: [{ key: i.key, hash: i.hash }] }) : call('POST', '/api/reject', { key: i.key }));
+      await (sending = todo === 'approve' ? call('POST', '/api/approve', { items: [{ key: i.key, hash: i.hash }] }) : call('POST', '/api/reject', { key: i.key }));
+      decided = i.key;
       if (todo === 'approve') { approved++; notice = 'Sent to Claude.' } else { rejected++; notice = 'Not sent.' }
     } catch (e) {
       if (e instanceof Lost) return end('lost');
