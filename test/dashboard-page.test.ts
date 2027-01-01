@@ -17,7 +17,7 @@ for (const which of Object.keys(PAGES) as (keyof typeof PAGES)[]) {
 
   test(`${which}: its scripts parse`, () => {
     const scripts = [...page.matchAll(/<script>([^]*?)<\/script>/g)].map(m => m[1]!);
-    assert.equal(scripts.length, ({ light: 1, full: 2, site: 2, privacy: 0 })[which]);
+    assert.equal(scripts.length, ({ light: 1, full: 2, chat: 1, site: 2, privacy: 0 })[which]);
     for (const s of scripts) assert.doesNotThrow(() => new Function(s));
   });
 }

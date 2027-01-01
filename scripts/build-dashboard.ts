@@ -11,6 +11,8 @@ export const PAGES = {
   light: at('dashboard/halfdoor-floor.html'),
   /** The same page with the 3D workshop. */
   full: at('dashboard/halfdoor-floor-3d.html'),
+  /** The card Claude shows in the chat (an MCP App). Small, with no fonts, demo or guide. */
+  chat: at('dashboard/halfdoor-floor-chat.html'),
   /** The landing page. */
   site: at('site/index.html'),
   /** The privacy policy, made from PRIVACY.md so there is one text to edit. */
@@ -55,11 +57,11 @@ export function markdown(md: string): string {
 export function buildPage(which: keyof typeof PAGES): string {
   const fonts = FONTS.map(([family, weight, file]) =>
     `@font-face{font-family:"${family}";font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${readFileSync(at(`dashboard/fonts/${file}.woff2`)).toString('base64')}) format("woff2")}`).join('\n');
-  const solid = which === 'full' || which === 'site', files = ['floor', 'sources', 'play', 'art', ...(solid ? ['scene'] : []), 'app'];
+  const solid = which === 'full' || which === 'site', files = which === 'chat' ? ['art', 'chat', 'chat-page'] : ['floor', 'sources', 'play', 'art', ...(solid ? ['scene'] : []), 'app'];
   const script = files.map(f => dash(`${f}.js`).replace(/^export /gm, '')).join('\n');
   const parts: Record<string, string> = {
     '/*FONTS*/': `/* Barlow, Copyright 2017 The Barlow Project Authors, SIL Open Font License 1.1 */\n${fonts}`,
-    '/*STYLE*/': dash('style.css'),
+    '/*STYLE*/': dash(which === 'chat' ? 'chat.css' : 'style.css'),
     '/*SITE*/': which === 'site' || which === 'privacy' ? text('site/site.css') : '',
     '<!--POLICY-->': which === 'privacy' ? markdown(text('PRIVACY.md')) : '',
     '<!--STAGE-->': dash('stage.html'),
@@ -67,7 +69,7 @@ export function buildPage(which: keyof typeof PAGES): string {
     '<!--SCRIPT-->': `${solid ? `<script>${three()}</script>\n` : ''}<script>{\n${script}\n}</script>`,
   };
   const icon = `data:image/svg+xml;base64,${readFileSync(at('dashboard/logo/halfdoor-icon.svg')).toString('base64')}`;
-  return Object.entries(parts).reduce((page, [mark, part]) => page.replace(mark, () => part), which === 'site' ? text('site/page.html') : which === 'privacy' ? text('site/privacy-page.html') : dash('page.html')).replaceAll('<!--ICON-->', icon);
+  return Object.entries(parts).reduce((page, [mark, part]) => page.replace(mark, () => part), which === 'site' ? text('site/page.html') : which === 'privacy' ? text('site/privacy-page.html') : dash(which === 'chat' ? 'chat.html' : 'page.html')).replaceAll('<!--ICON-->', icon);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) for (const k of Object.keys(PAGES) as (keyof typeof PAGES)[]) writeFileSync(PAGES[k], buildPage(k));
