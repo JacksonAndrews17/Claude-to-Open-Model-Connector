@@ -15,3 +15,6 @@ progress{width:100%;height:.6rem;accent-color:var(--accent)}
 @media (max-width:34rem){button.line.set{flex-wrap:wrap}button.set>.grow{flex:1 1 70%}button.set>.value{order:3;flex-basis:100%;max-width:none;text-align:left;margin-top:-.7rem;color:var(--accent)}.line.set:has(.seg,select){flex-wrap:wrap}.set:has(.seg,select)>.grow{flex-basis:100%}.set>select{max-width:100%;width:100%}.seg{width:100%}.seg button{flex:1;padding-inline:.4rem}}
 
 .gets{margin:.6rem 0 1rem}
+.gets:has(+.own){margin-bottom:.5rem}.own{margin:0 0 1rem}
+.part{scroll-margin-top:4rem}
+textarea.words{margin-top:.35rem}
