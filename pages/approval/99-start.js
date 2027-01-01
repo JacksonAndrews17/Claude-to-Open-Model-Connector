@@ -13,7 +13,7 @@
       connected = true;
       lastCount = -1; bypassSig = dueSig = '';
       cards.clear(); jobViews.clear(); folderViews.clear(); draftViews.clear(); pending.clear(); askViews.clear();
-      frame(/^(tab:(waiting|drafts)|item:|job:)/.test(wish) ? 'waiting' : wish === 'tab:app' ? 'app' : 'home');
+      frame(/^(tab:(waiting|drafts)|item:|job:)/.test(wish) ? 'waiting' : wish === 'tab:app' ? 'app' : /^(tab:work$|work:)/.test(wish) ? 'work' : 'home');
       first = wish || '';
       applyEnabled();
       poll();

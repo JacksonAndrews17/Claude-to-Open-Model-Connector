@@ -2,7 +2,7 @@
 import type { StartLevel } from './agreed.ts';
 import type { Choices, WorkChoices } from './choices.ts';
 import type { Preset } from './presets.ts';
-import type { ApprovalLevel, DetailGroup, ErrorCode, Find, Mode, Privacy, RecordKind, SourceKind } from '../contract/index.ts';
+import type { ApprovalLevel, DetailGroup, ErrorCode, Find, KeptJob, Mode, Privacy, RecordKind, SaveAs, Saved, SourceKind, WorkJob, WorkResult } from '../contract/index.ts';
 import type { MailState } from '../mail/mail.ts';
 import type { TerminalAsk } from './pairing.ts';
 
@@ -132,6 +132,7 @@ export interface PageState {
   form_gone?: string[];
   /** The real details behind stand-ins Claude was given are still in memory. */
   names_kept: boolean;
+  /** Jobs with steps, newest first. */ work?: PageWork[]; /** And those kept for next time. */ kept?: PageKept[];
   /** Mailboxes, which are in `folders` too. */
   mail?: MailState;
   /** A terminal window asks to show what waits. The person compares the number. */
@@ -141,6 +142,13 @@ export interface PageState {
   /** Old records wait for the person's yes. Only in "ask" mode, and not after "Not now". */
   records_due?: DeletePlan;
 }
+
+/** A job with steps in the list. Its steps and results come with GET /api/work. `needs`: it waits for the person. `units`: which piece of a trial is which file. */
+export type PageWork = Omit<WorkJob, 'steps'> & { needs: boolean; units?: { file: string; unit_id: string }[] };
+export interface PageWorkJob { job: WorkJob; result?: WorkResult; /** Ways to save it, the best first. */ save?: SaveAs[] }
+export type PageKept = Pick<KeptJob, 'id' | 'title' | 'for_what'>;
+/** `where` is the folder's own name. */
+export type PageSaved = Saved & { where: string };
 
 /** All a terminal gets: what waits, and how many other things wait that only the window can show. */
 export interface TerminalState { server_time: string; elsewhere: number; jobs: Pick<PageJob, 'job_id' | 'label' | 'running' | 'items'>[] }
@@ -285,6 +293,21 @@ export interface ClaudeRecord {
  *   GET  /api/files?source=docs&find=lease             -> {files: string[], total}   real names, first 200
  *   POST /api/preview       {source, file, part?, instruction?, words?} -> PagePreview   can take minutes. Closing the request stops it
  *   POST /api/preview-forget {}                       -> {ok}      drops the preview kept in memory
+ *   GET  /api/work?job=job_7                          -> PageWorkJob
+ *   GET  /api/work-source?job=job_7&unit=u3           -> {text, marks: {start, end}[]}
+ *   POST /api/work-assign   {job_id, step, who}       -> {ok}      before it starts. Claude is never told
+ *   POST /api/work-start    {job_id}                  -> {ok}      the only way a full run of a private folder begins
+ *   POST /api/work-again    {job_id, files}           -> {ok, job_id}   a new job: a trial on 1 to 5 other files, or "all"
+ *   POST /api/work-redo     {job_id, units, note}     -> {ok}      the note goes to the local model only
+ *   POST /api/work-edit     {job_id, unit_id, n, change: {values} or {text}} -> {ok}
+ *   POST /api/work-mark     {job_id, unit_id, mark}   -> {ok}      stays on this computer
+ *   POST /api/work-save     {job_id, as, name}        -> {ok, saved: PageSaved}   always new files
+ *   POST /api/work-folder   {job_id}                  -> {ok}      shows the folder it was last saved in
+ *   POST /api/work-keep     {job_id, title, for_what} -> {ok}      the steps, for next time. Claude can read these
+ *   POST /api/kept-remove   {id}                      -> {ok}
+ *   GET  /api/kept?job=kept_2                         -> KeptJob
+ *   POST /api/work-stop     {job_id}                  -> {ok}
+ *   POST /api/work-discard  {job_id, confirm}         -> {ok}      results that aren't saved need confirm: true
  *   POST /api/terminal-allow {id}                     -> {ok}      lets the terminal that is asking show what waits
  *   POST /api/terminal-deny {id}                      -> {ok}      and no other may ask for a minute
  *   POST /api/terminal-off  {}                        -> {ok}      disconnects it
