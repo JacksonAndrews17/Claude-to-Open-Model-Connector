@@ -1,0 +1,1177 @@
+[
+ {
+  "file": "01_boiler_letter.txt",
+  "question": "When is the boiler being replaced, and will I be without hot water?",
+  "look_for": [
+   "work dates",
+   "how long no heating or hot water"
+  ],
+  "needed": [
+   "Tuesday 17 November and Wednesday 18 November, between 8.30am and 4.30pm",
+   "There will be no heating or hot water on the first day and it should be restored by mid-afternoon on the second."
+  ],
+  "answer": "17 and 18 November, 8.30am to 4.30pm. No heating or hot water on the 17th; it should be back by mid-afternoon on the 18th."
+ },
+ {
+  "file": "01_boiler_letter.txt",
+  "question": "How much rent do I pay in December and do I need to change anything?",
+  "look_for": [
+   "reduced amount",
+   "standing order instruction"
+  ],
+  "needed": [
+   "the amount due on 1 December will be £890 instead of £975",
+   "Your standing order does not need to be cancelled: please amend the amount for that month only"
+  ],
+  "answer": "£890 instead of £975. Keep the standing order but amend the amount for December only."
+ },
+ {
+  "file": "01_boiler_letter.txt",
+  "question": "I sleep during the day. Can the engineer get in without me?",
+  "look_for": [
+   "management key option",
+   "deadline"
+  ],
+  "needed": [
+   "If you would prefer us to let the engineer in with our management set, please confirm this in writing by 12 November."
+  ],
+  "answer": "Yes, if you confirm in writing by 12 November that they may use the management keys."
+ },
+ {
+  "file": "02_school_trip_email.txt",
+  "question": "What do I still owe for the trip and by when?",
+  "look_for": [
+   "balance",
+   "due date",
+   "payment method"
+  ],
+  "needed": [
+   "The balance of €140 is due by Friday 25 September.",
+   "Payment is through the school app, not cash."
+  ],
+  "answer": "€140 by Friday 25 September, paid through the school app."
+ },
+ {
+  "file": "02_school_trip_email.txt",
+  "question": "What medical things do I need to send?",
+  "look_for": [
+   "form",
+   "inhalers",
+   "care plan"
+  ],
+  "needed": [
+   "Please send two inhalers, clearly labelled, one to stay with her and one with Ms Quilty.",
+   "If her care plan has changed since January, attach the new one."
+  ],
+  "answer": "A completed medical form, two labelled inhalers, and a new care plan if it has changed since January."
+ },
+ {
+  "file": "02_school_trip_email.txt",
+  "question": "What should my child pack, and what is banned?",
+  "look_for": [
+   "kit list",
+   "banned items"
+  ],
+  "needed": [
+   "waterproof jacket and trousers, two pairs of old runners (one pair will get wet), warm fleece, sleeping bag, pillowcase, torch and a refillable bottle",
+   "No phones, smart watches or sweets."
+  ],
+  "answer": "Waterproofs, two pairs of old runners, fleece, sleeping bag, pillowcase, torch and bottle, plus a packed lunch for day one. No phones, smart watches or sweets."
+ },
+ {
+  "file": "03_hospital_appointment.txt",
+  "question": "When are my appointments and how long will they take?",
+  "look_for": [
+   "dates and times",
+   "duration"
+  ],
+  "needed": [
+   "Echocardiogram: Thursday 29 October 2026 at 10.20am",
+   "Consultant clinic: Thursday 29 October 2026 at 11.45am",
+   "The two visits should take about two and a half hours in total."
+  ],
+  "answer": "Thursday 29 October: scan at 10.20am and clinic at 11.45am, about two and a half hours in all."
+ },
+ {
+  "file": "03_hospital_appointment.txt",
+  "question": "Should I stop my blood thinner before the scan?",
+  "look_for": [
+   "medicine advice"
+  ],
+  "needed": [
+   "Continue to take all your medicines as usual, including your apixaban. Do not stop it before the scan."
+  ],
+  "answer": "No. Keep taking all medicines, including apixaban."
+ },
+ {
+  "file": "03_hospital_appointment.txt",
+  "question": "How do I prepare on the day?",
+  "look_for": [
+   "food and drink",
+   "clothing"
+  ],
+  "needed": [
+   "Please avoid coffee and strong tea on the morning.",
+   "Wear a two-piece outfit",
+   "Do not apply body lotion to your chest."
+  ],
+  "answer": "Eat normally but no coffee or strong tea, wear a two-piece outfit and no lotion on the chest. Bring a medicines list."
+ },
+ {
+  "file": "04_offer_letter.txt",
+  "question": "What is the total pay package in this offer?",
+  "look_for": [
+   "salary",
+   "bonus",
+   "signing bonus"
+  ],
+  "needed": [
+   "Your base salary will be $74,500 per year",
+   "annual performance bonus with a target of 8% of base pay",
+   "one-time signing bonus of $2,500"
+  ],
+  "answer": "$74,500 base, 8% target bonus (prorated in 2026) and a $2,500 signing bonus."
+ },
+ {
+  "file": "04_offer_letter.txt",
+  "question": "Is there a non-compete or anything restricting me after I leave?",
+  "look_for": [
+   "restrictive terms"
+  ],
+  "needed": [
+   "It does not contain a non-compete clause, but it includes a twelve-month restriction on soliciting our customers."
+  ],
+  "answer": "No non-compete, but a twelve-month ban on soliciting the company's customers."
+ },
+ {
+  "file": "04_offer_letter.txt",
+  "question": "By when do I have to accept, and when would I start?",
+  "look_for": [
+   "deadline",
+   "start date"
+  ],
+  "needed": [
+   "by August 28, 2026",
+   "your first day will be Monday, September 14, 2026"
+  ],
+  "answer": "Accept by August 28, 2026; start Monday September 14, 2026."
+ },
+ {
+  "file": "05_home_insurance_claim.txt",
+  "question": "How much are they paying us and how was it worked out?",
+  "look_for": [
+   "items",
+   "excess",
+   "total"
+  ],
+  "needed": [
+   "Replacement of damaged roof sheeting and ridge capping on the garage: $4,860.00",
+   "Less your policy excess of $600.00, the total payable is $7,895.00."
+  ],
+  "answer": "$7,895 after the $600 excess: roof $4,860, ceiling $1,315, carpet $1,940 and tarpaulin $380."
+ },
+ {
+  "file": "05_home_insurance_claim.txt",
+  "question": "Why won't they pay for the fence?",
+  "look_for": [
+   "reason",
+   "policy section"
+  ],
+  "needed": [
+   "The assessor found that the posts had significant rot before the storm, and your policy excludes damage caused by wear, tear or gradual deterioration"
+  ],
+  "answer": "The posts were already rotten, and wear, tear and gradual deterioration are excluded (section 7.2)."
+ },
+ {
+  "file": "05_home_insurance_claim.txt",
+  "question": "What are my deadlines if I want to choose or dispute?",
+  "look_for": [
+   "choice date",
+   "review window"
+  ],
+  "needed": [
+   "Please tell us your choice by 13 March.",
+   "you can ask for an internal review within 60 days"
+  ],
+  "answer": "Choose builder or cash by 13 March; ask for an internal review within 60 days."
+ },
+ {
+  "file": "06_family_group_chat.txt",
+  "question": "Who is picking up our aunt from the airport and when does she land?",
+  "look_for": [
+   "person",
+   "date and time"
+  ],
+  "needed": [
+   "Auntie Ngozi lands on Tuesday 22nd, 6.40am, Terminal 2.",
+   "I'll do it. Send me the flight number"
+  ],
+  "answer": "Amara, Tuesday 22nd at 6.40am, Terminal 2, flight WB 418."
+ },
+ {
+  "file": "06_family_group_chat.txt",
+  "question": "What is each person bringing for Christmas lunch?",
+  "look_for": [
+   "dishes per person"
+  ],
+  "needed": [
+   "I do jollof and the goat. Amara puff puff and salad. Chidi drinks. Emeka the turkey"
+  ],
+  "answer": "Mum: jollof and goat; Amara: puff puff and salad; Chidi: drinks; Emeka: turkey, defrosting from the 22nd."
+ },
+ {
+  "file": "06_family_group_chat.txt",
+  "question": "Is there a food allergy I need to watch out for?",
+  "look_for": [
+   "allergen",
+   "who"
+  ],
+  "needed": [
+   "No groundnut anything. Tobi is still carrying the pen. Read labels"
+  ],
+  "answer": "Yes, Tobi cannot have groundnuts; check labels."
+ },
+ {
+  "file": "07_bank_statement.csv",
+  "question": "How much did I spend on groceries in October?",
+  "look_for": [
+   "supermarket transactions"
+  ],
+  "needed": [
+   "03/10/2026,Brightmart Superstore Holmsby,CARD,64.18",
+   "14/10/2026,Brightmart Superstore Holmsby,CARD,71.42",
+   "24/10/2026,Brightmart Superstore Holmsby,CARD,58.07"
+  ],
+  "answer": "£193.67 across three Brightmart payments (64.18, 71.42, 58.07)."
+ },
+ {
+  "file": "07_bank_statement.csv",
+  "question": "Did I end the month with more or less than I started?",
+  "look_for": [
+   "opening and closing balance"
+  ],
+  "needed": [
+   "Opening balance,£1204.37",
+   "Closing balance,£1472.18"
+  ],
+  "answer": "More: up £267.81, from £1,204.37 to £1,472.18."
+ },
+ {
+  "file": "07_bank_statement.csv",
+  "question": "Is there any change to the account fees I should know about?",
+  "look_for": [
+   "new fee",
+   "condition"
+  ],
+  "needed": [
+   "From 1 December 2026 the monthly account fee for this account changes from £0 to £2 unless at least £800 is paid in each month."
+  ],
+  "answer": "From 1 December a £2 monthly fee applies unless at least £800 is paid in each month."
+ },
+ {
+  "file": "08_residents_minutes.md",
+  "question": "Are the monthly fees going up?",
+  "look_for": [
+   "percentage",
+   "date",
+   "typical amount"
+  ],
+  "needed": [
+   "The board proposes a 6.5% increase in monthly fees from 1 January 2027. For a typical two-bedroom unit this is about $34 more per month.",
+   "**Vote:** 29 in favour, 7 against, 1 abstention. Carried."
+  ],
+  "answer": "Yes, 6.5% from 1 January 2027, about $34 a month for a two-bedroom. It passed 29 to 7."
+ },
+ {
+  "file": "08_residents_minutes.md",
+  "question": "When will I lose my parking space and what's the alternative?",
+  "look_for": [
+   "timing",
+   "duration",
+   "replacement"
+  ],
+  "needed": [
+   "Work would run from May to July 2027. Parking on level P1 will be unavailable for about three weeks",
+   "owners will be offered spaces at the Dockhand Street lot"
+  ],
+  "answer": "About three weeks on P1 between May and July 2027, with spaces offered at the Dockhand Street lot."
+ },
+ {
+  "file": "08_residents_minutes.md",
+  "question": "Was anything decided about short-term rentals?",
+  "look_for": [
+   "vote result",
+   "next step"
+  ],
+  "needed": [
+   "members voted 33 to 4 to ask the board to draft a rule banning rentals shorter than 90 days",
+   "The draft must be circulated 30 days before any vote."
+  ],
+  "answer": "The board will draft a ban on rentals under 90 days (33 to 4), circulated 30 days before a vote. Nothing is banned yet."
+ },
+ {
+  "file": "09_council_parking_notice.txt",
+  "question": "How much do I have to pay and by when?",
+  "look_for": [
+   "discounted amount",
+   "full amount",
+   "window"
+  ],
+  "needed": [
+   "we will accept the reduced amount of £35 if payment reaches us within 14 days of the date of this notice. After that the full charge of £70 applies.",
+   "Date of notice: 2 December 2026"
+  ],
+  "answer": "£35 if received within 14 days of 2 December 2026, otherwise £70."
+ },
+ {
+  "file": "09_council_parking_notice.txt",
+  "question": "Why did they reject my challenge?",
+  "look_for": [
+   "evidence",
+   "permit record"
+  ],
+  "needed": [
+   "They show the windscreen and dashboard clearly and no voucher is visible.",
+   "no voucher was activated for your vehicle on that date"
+  ],
+  "answer": "Photos show no voucher, and records show none was activated for the vehicle that day."
+ },
+ {
+  "file": "09_council_parking_notice.txt",
+  "question": "Can I still appeal, and what do I lose if I do?",
+  "look_for": [
+   "deadline",
+   "adjudicator",
+   "discount"
+  ],
+  "needed": [
+   "Appeal to the independent parking adjudicator within 28 days.",
+   "If you appeal, the discount is no longer available."
+  ],
+  "answer": "Yes, to the independent adjudicator within 28 days, but the £35 discount is lost."
+ },
+ {
+  "file": "10_vet_discharge.txt",
+  "question": "What medicines does the dog need and how much?",
+  "look_for": [
+   "drug doses and duration"
+  ],
+  "needed": [
+   "Meloxicam oral suspension: 3.6 mL once daily with food for 5 days, starting Thursday morning.",
+   "Amoxicillin-clavulanate 500 mg: one tablet twice daily for 7 days."
+  ],
+  "answer": "Meloxicam 3.6 mL once daily with food for 5 days from Thursday, and one 500 mg amoxicillin-clavulanate tablet twice daily for 7 days."
+ },
+ {
+  "file": "10_vet_discharge.txt",
+  "question": "When should I worry and call the vet?",
+  "look_for": [
+   "warning signs"
+  ],
+  "needed": [
+   "Ring us straight away if he vomits more than once, will not eat for a full day, has a swollen or painful belly, or if the wound is oozing, red or smells."
+  ],
+  "answer": "If he vomits more than once, won't eat for a day, has a swollen or painful belly, or the wound is red, oozing or smelly."
+ },
+ {
+  "file": "10_vet_discharge.txt",
+  "question": "How much is still to be paid on the bill?",
+  "look_for": [
+   "total",
+   "paid",
+   "balance",
+   "insurer"
+  ],
+  "needed": [
+   "Total: $3,482.60. Paid on discharge: $1,000.00. The balance of $2,482.60 is to be claimed",
+   "any shortfall is due within 30 days"
+  ],
+  "answer": "$2,482.60, claimed from pet insurance; any shortfall is due within 30 days."
+ },
+ {
+  "file": "11_tenancy_deposit_email.txt",
+  "question": "Which deductions are being disputed and for how much?",
+  "look_for": [
+   "disputed items",
+   "amounts"
+  ],
+  "needed": [
+   "We do not accept the R4 200 or the R850.",
+   "Please pay the disputed R5 050"
+  ],
+  "answer": "Repainting (R4 200) and the oven element (R850), R5 050 in total."
+ },
+ {
+  "file": "11_tenancy_deposit_email.txt",
+  "question": "What argument is made about the oven?",
+  "look_for": [
+   "earlier report",
+   "landlord response"
+  ],
+  "needed": [
+   "I reported the fault on 14 March by message and you replied that you would send someone. Nobody came."
+  ],
+  "answer": "The fault was reported on 14 March, the landlord promised someone and nobody came; screenshots exist."
+ },
+ {
+  "file": "11_tenancy_deposit_email.txt",
+  "question": "What happens if the landlord doesn't pay?",
+  "look_for": [
+   "deadline",
+   "next step"
+  ],
+  "needed": [
+   "by 24 July 2026",
+   "I will lodge a complaint with the provincial Rental Housing Tribunal"
+  ],
+  "answer": "If not heard by 24 July 2026, a complaint goes to the provincial Rental Housing Tribunal."
+ },
+ {
+  "file": "12_physio_plan.txt",
+  "question": "Which exercises do I do every day?",
+  "look_for": [
+   "daily exercise list"
+  ],
+  "needed": [
+   "Heel prop: lie with your heel on a rolled towel",
+   "Quad sets: tighten the thigh, hold 10 seconds, 15 times.",
+   "Heel slides: bend as far as comfortable, 20 times.",
+   "Calf stretch against the wall, 30 seconds each side, 3 times."
+  ],
+  "answer": "Twice a day: heel prop 3 minutes, quad sets 15 times, heel slides 20 times and calf stretch 3 times each side."
+ },
+ {
+  "file": "12_physio_plan.txt",
+  "question": "What if my knee swells up after exercising?",
+  "look_for": [
+   "adjustment",
+   "ice"
+  ],
+  "needed": [
+   "If the knee is more swollen the next morning, halve the number of sets and drop the step-ups for two days."
+  ],
+  "answer": "Halve the sets and drop step-ups for two days."
+ },
+ {
+  "file": "12_physio_plan.txt",
+  "question": "When can I start jogging?",
+  "look_for": [
+   "review date",
+   "criteria"
+  ],
+  "needed": [
+   "Review: Tuesday 1 September, 5.30pm. If you have full straightening, no swelling and can do 20 single-leg sit-to-stands to a high seat, we will start a walk-jog programme."
+  ],
+  "answer": "Possibly from the 1 September review, if the knee straightens fully, has no swelling and you can do 20 single-leg sit-to-stands."
+ },
+ {
+  "file": "13_car_loan_agreement.txt",
+  "question": "What will this loan cost me in total?",
+  "look_for": [
+   "monthly payment",
+   "total",
+   "interest"
+  ],
+  "needed": [
+   "Payment: $566.48 monthly",
+   "Total of payments: $33,988.80",
+   "Total cost of borrowing: $5,538.80"
+  ],
+  "answer": "$566.48 a month for 60 months, $33,988.80 in all, of which $5,538.80 is borrowing cost."
+ },
+ {
+  "file": "13_car_loan_agreement.txt",
+  "question": "Can I pay it off early?",
+  "look_for": [
+   "penalty",
+   "effect of extra payments"
+  ],
+  "needed": [
+   "You may pay off all or part of the loan at any time without penalty.",
+   "they do not reduce or skip your next monthly payment"
+  ],
+  "answer": "Yes, without penalty. Extra payments shorten the term but don't skip the next payment."
+ },
+ {
+  "file": "13_car_loan_agreement.txt",
+  "question": "What happens if I miss payments?",
+  "look_for": [
+   "late fee",
+   "default"
+  ],
+  "needed": [
+   "A fee of $35 applies to any payment not received within 10 days of its due date.",
+   "Two missed payments in a row put the loan in default"
+  ],
+  "answer": "$35 fee after 10 days; two missed payments in a row is default and the vehicle can be repossessed."
+ },
+ {
+  "file": "14_wedding_seating.csv",
+  "question": "Which guests have dietary needs the caterer must know about?",
+  "look_for": [
+   "allergy",
+   "diabetic",
+   "vegan"
+  ],
+  "needed": [
+   "Allergic to cashew - tell caterer",
+   "Father of bride - diabetic; sugar-free mishti",
+   "Maybe,Vegan"
+  ],
+  "answer": "Kabir Sethi has a cashew allergy, the bride's father is diabetic and needs sugar-free sweets, and Ananya Iyer is vegan (still a maybe)."
+ },
+ {
+  "file": "14_wedding_seating.csv",
+  "question": "When do I need to give final numbers and what is the cost per plate?",
+  "look_for": [
+   "deadline",
+   "prices"
+  ],
+  "needed": [
+   "Final numbers by 5 Feb; Rs 1450 per plate, kids Rs 700"
+  ],
+  "answer": "By 5 February; Rs 1450 per adult plate and Rs 700 per child."
+ },
+ {
+  "file": "14_wedding_seating.csv",
+  "question": "Are there any seating restrictions I should remember?",
+  "look_for": [
+   "who apart",
+   "special placement"
+  ],
+  "needed": [
+   "Do not seat Colonel Dutta next to Mr Ghosh",
+   "Groom's dad - hearing aid; seat away from speakers",
+   "Wheelchair - aisle seat"
+  ],
+  "answer": "Keep Colonel Dutta away from Mr Ghosh, seat the groom's father away from speakers, and give the bride's grandmother an aisle seat."
+ },
+ {
+  "file": "15_performance_review.md",
+  "question": "What rating did I get and what is my new salary?",
+  "look_for": [
+   "rating",
+   "salary",
+   "one-off"
+  ],
+  "needed": [
+   "Summary rating: Strong (4 out of 5)",
+   "Salary rises from £31,400 to £32,970 from 1 January 2027 (5%).",
+   "A one-off recognition payment of £500"
+  ],
+  "answer": "Strong, 4 out of 5. Salary goes to £32,970 from January, plus a £500 payment in December."
+ },
+ {
+  "file": "15_performance_review.md",
+  "question": "What do I need to improve?",
+  "look_for": [
+   "handover",
+   "escalation",
+   "logging hours"
+  ],
+  "needed": [
+   "Handover notes are often brief",
+   "Please log all hours and raise staffing problems with me early."
+  ],
+  "answer": "Fuller handover notes, logging all hours and escalating staffing gaps early."
+ },
+ {
+  "file": "15_performance_review.md",
+  "question": "Which of last year's targets did I miss?",
+  "look_for": [
+   "missed objective"
+  ],
+  "needed": [
+   "| Reduce damaged-goods write-offs | down 15% | down 11% |"
+  ],
+  "answer": "Only the write-off reduction: 11% against a 15% target."
+ },
+ {
+  "file": "16_utility_arrears.txt",
+  "question": "How much would I pay each month under the plan?",
+  "look_for": [
+   "usage amount",
+   "arrears amount",
+   "total"
+  ],
+  "needed": [
+   "Total monthly payment: £117.11, taken on the 5th of each month, starting 5 February 2026.",
+   "You also pay £16.11 a month towards the arrears over 24 months."
+  ],
+  "answer": "£117.11 (£101 usage plus £16.11 arrears) on the 5th, from 5 February 2026."
+ },
+ {
+  "file": "16_utility_arrears.txt",
+  "question": "Can they cut off my electricity?",
+  "look_for": [
+   "protection",
+   "reason"
+  ],
+  "needed": [
+   "we have added you to our Priority Services Register, which means we will not disconnect your supply"
+  ],
+  "answer": "No, you have been added to the Priority Services Register and will not be disconnected."
+ },
+ {
+  "file": "16_utility_arrears.txt",
+  "question": "Is there any extra help I can get?",
+  "look_for": [
+   "grant",
+   "benefits check",
+   "rebate"
+  ],
+  "needed": [
+   "Our hardship fund offers grants of up to £750. Apply by 31 March 2026",
+   "A free benefits check is available"
+  ],
+  "answer": "A hardship grant up to £750 (apply by 31 March), a free benefits check on Wednesdays and possibly a winter rebate."
+ },
+ {
+  "file": "17_reference_letter.txt",
+  "question": "What concrete achievements does the reference mention?",
+  "look_for": [
+   "attendance growth",
+   "handling a crisis"
+  ],
+  "needed": [
+   "By the following spring we were averaging twenty-eight children an afternoon.",
+   "arranged a bed through the county warming shelter"
+  ],
+  "answer": "Grew the after-school hour from about six to 28 children and calmly de-escalated an agitated man, arranging him a shelter bed."
+ },
+ {
+  "file": "17_reference_letter.txt",
+  "question": "Does the letter explain the gap in the college record?",
+  "look_for": [
+   "reason",
+   "length"
+  ],
+  "needed": [
+   "he left college at twenty to care for his mother through a long illness, and returned four years later"
+  ],
+  "answer": "Yes: he left at twenty to care for his mother and returned four years later."
+ },
+ {
+  "file": "17_reference_letter.txt",
+  "question": "Does the referee mention any weaknesses?",
+  "look_for": [
+   "reservation"
+  ],
+  "needed": [
+   "Isaiah takes on too much and is slow to say no."
+  ],
+  "answer": "He takes on too much and is slow to say no, and is working on it."
+ },
+ {
+  "file": "18_sports_club_notice.txt",
+  "question": "How much is membership and what happens if I'm late?",
+  "look_for": [
+   "rates",
+   "deadlines",
+   "consequence"
+  ],
+  "needed": [
+   "senior €85, junior €45, family (two adults and up to three children) €180",
+   "Anyone not renewed by 15 April cannot be insured and will not be allowed to train."
+  ],
+  "answer": "Senior €85, junior €45, family €180, due 31 March; not renewed by 15 April means no training."
+ },
+ {
+  "file": "18_sports_club_notice.txt",
+  "question": "When do the juniors train?",
+  "look_for": [
+   "day",
+   "time",
+   "place"
+  ],
+  "needed": [
+   "Juniors (8-12): Tuesday 6.00-7.00pm, club field behind Gorria Community Centre"
+  ],
+  "answer": "Tuesdays 6 to 7pm on the club field behind Gorria Community Centre, from 6 April."
+ },
+ {
+  "file": "18_sports_club_notice.txt",
+  "question": "When is the 10K and what help is needed?",
+  "look_for": [
+   "date",
+   "marshals",
+   "closures"
+  ],
+  "needed": [
+   "Sunday 17 May. We need thirty marshals.",
+   "Road closures run from 9.30am to 12.30pm"
+  ],
+  "answer": "Sunday 17 May; thirty marshals are needed, with roads closed 9.30am to 12.30pm."
+ },
+ {
+  "file": "19_will_instructions.txt",
+  "question": "How is the estate to be divided?",
+  "look_for": [
+   "cottage",
+   "grandchildren",
+   "charity",
+   "items"
+  ],
+  "needed": [
+   "The cottage to be sold and the proceeds split equally between Helen and Martin.",
+   "£5,000 to each grandchild, held until age 21.",
+   "£2,000 to St Aldhelm's Hospice"
+  ],
+  "answer": "Cottage sold and split between the two children, £5,000 to each grandchild at 21, £2,000 to the hospice, plus specific gifts of ring, clock, piano and dog."
+ },
+ {
+  "file": "19_will_instructions.txt",
+  "question": "What questions should be raised with the solicitor?",
+  "look_for": [
+   "power of attorney",
+   "lifetime gifts",
+   "cost"
+  ],
+  "needed": [
+   "Should I set up a lasting power of attorney now?",
+   "Is it better to give money to the grandchildren now?",
+   "What will this cost?"
+  ],
+  "answer": "Whether to set up a lasting power of attorney now, whether to give grandchildren money now, and the cost."
+ },
+ {
+  "file": "19_will_instructions.txt",
+  "question": "What needs to be brought to the appointment and when is it?",
+  "look_for": [
+   "date and time",
+   "documents"
+  ],
+  "needed": [
+   "Appointment Friday 19 June at 2.15pm. Bring passport and a recent council tax bill."
+  ],
+  "answer": "Friday 19 June at 2.15pm with passport and a recent council tax bill."
+ },
+ {
+  "file": "20_incident_report.txt",
+  "question": "What happened and what injury resulted?",
+  "look_for": [
+   "cause",
+   "injury"
+  ],
+  "needed": [
+   "was hanging from the middle bar of the climbing frame and swinging when his grip slipped",
+   "buckle fracture of the left wrist"
+  ],
+  "answer": "He slipped from the climbing frame bar, landed on his left arm and had a buckle fracture of the left wrist."
+ },
+ {
+  "file": "20_incident_report.txt",
+  "question": "What first aid was given and was any medicine used?",
+  "look_for": [
+   "treatment",
+   "medicine"
+  ],
+  "needed": [
+   "Ms Bell supported the arm in a sling and applied a wrapped ice pack for ten minutes. No medicine was given."
+  ],
+  "answer": "A sling and ice for ten minutes; no medicine."
+ },
+ {
+  "file": "20_incident_report.txt",
+  "question": "What follow-up actions are outstanding or done?",
+  "look_for": [
+   "inspection",
+   "lunchtime",
+   "care plan"
+  ],
+  "needed": [
+   "Completed 19 March: no defects found.",
+   "Class teacher to arrange an indoor lunchtime option",
+   "Office to update the care plan"
+  ],
+  "answer": "The frame inspection is done with no defects; an indoor lunchtime option and care plan update are listed to do."
+ },
+ {
+  "file": "21_immigration_checklist.md",
+  "question": "What documents are still missing?",
+  "look_for": [
+   "unchecked items"
+  ],
+  "needed": [
+   "- [ ] Letter from the bakery confirming salary",
+   "- [ ] Payslips, last six months.",
+   "- [ ] Police certificate from Brazil.",
+   "- [ ] Health examination.",
+   "- [ ] Health insurance certificate",
+   "- [ ] Evidence of address"
+  ],
+  "answer": "Bakery letter, payslips (August), police certificate with translation, health exam, health insurance and proof of address."
+ },
+ {
+  "file": "21_immigration_checklist.md",
+  "question": "What are the key deadlines?",
+  "look_for": [
+   "to agent",
+   "lodge",
+   "permit expiry"
+  ],
+  "needed": [
+   "Devika wants everything by **16 October** so she can lodge by 30 October",
+   "**Permit expires:** 30 November 2026"
+  ],
+  "answer": "Documents to the agent by 16 October, lodge by 30 October, permit expires 30 November."
+ },
+ {
+  "file": "21_immigration_checklist.md",
+  "question": "Can I travel overseas while the application is pending?",
+  "look_for": [
+   "bridging visa warning"
+  ],
+  "needed": [
+   "Do not travel outside the country after lodging without asking Devika first. A bridging visa does not automatically let you come back"
+  ],
+  "answer": "Not without checking with the agent; a bridging visa may not let you return."
+ },
+ {
+  "file": "22_neighbour_dispute.txt",
+  "question": "What exactly is the neighbour asking us to do?",
+  "look_for": [
+   "height",
+   "frequency",
+   "timing"
+  ],
+  "needed": [
+   "reduced to about two and a half metres and then trimmed once a year",
+   "The work should really be done before March"
+  ],
+  "answer": "Cut the leylandii to about 2.5 m, trim yearly, ideally in autumn and before March."
+ },
+ {
+  "file": "22_neighbour_dispute.txt",
+  "question": "What would it cost us?",
+  "look_for": [
+   "quotes",
+   "share"
+  ],
+  "needed": [
+   "Greenacre Tree Care would do it for £420 including taking away the cuttings",
+   "would charge £300 but leaves the waste",
+   "I am happy to pay half of either."
+  ],
+  "answer": "Half of £420 (£210) with waste removal, or half of £300 (£150) without."
+ },
+ {
+  "file": "22_neighbour_dispute.txt",
+  "question": "Are they threatening to go to the council?",
+  "look_for": [
+   "tone on council"
+  ],
+  "needed": [
+   "I would far rather we sorted it out ourselves.",
+   "they charge a fee of several hundred pounds and it tends to sour things between neighbours"
+  ],
+  "answer": "No; it is mentioned but they prefer to settle it between neighbours."
+ },
+ {
+  "file": "23_freelance_invoice.txt",
+  "question": "How much is due and when?",
+  "look_for": [
+   "total",
+   "date"
+  ],
+  "needed": [
+   "TOTAL DUE | £3,310.00",
+   "Payment due: 30 October 2026"
+  ],
+  "answer": "£3,310 by 30 October 2026."
+ },
+ {
+  "file": "23_freelance_invoice.txt",
+  "question": "Can we use the characters on merchandise?",
+  "look_for": [
+   "licence scope"
+  ],
+  "needed": [
+   "Merchandise, animation and use of the characters outside the book are not included and need a separate agreement."
+  ],
+  "answer": "No, that needs a separate agreement."
+ },
+ {
+  "file": "23_freelance_invoice.txt",
+  "question": "How long is the link to the files available?",
+  "look_for": [
+   "expiry"
+  ],
+  "needed": [
+   "the link stays live until 31 December"
+  ],
+  "answer": "Until 31 December."
+ },
+ {
+  "file": "24_benefits_decision.txt",
+  "question": "What will my share of the rent be and why did it change?",
+  "look_for": [
+   "new and old share",
+   "reason"
+  ],
+  "needed": [
+   "Your share: $888 (currently $815)",
+   "your reported wages rose by $2,900 since last year"
+  ],
+  "answer": "$888 from January 2027, up from $815, because reported wages rose by $2,900."
+ },
+ {
+  "file": "24_benefits_decision.txt",
+  "question": "When is the inspection and what do I need to do?",
+  "look_for": [
+   "date",
+   "conditions"
+  ],
+  "needed": [
+   "Tuesday, November 10, between 9 a.m. and noon. An adult must be present. Smoke detectors must be working."
+  ],
+  "answer": "Tuesday 10 November, 9 to noon, with an adult home and working smoke detectors."
+ },
+ {
+  "file": "24_benefits_decision.txt",
+  "question": "How do I appeal this?",
+  "look_for": [
+   "hearing request",
+   "time limit",
+   "help"
+  ],
+  "needed": [
+   "You may request an informal hearing in writing within 14 days of the date of this notice.",
+   "Free help is available from Keystone Valley Legal Aid"
+  ],
+  "answer": "Request an informal hearing in writing within 14 days of 5 October; free legal aid is available."
+ },
+ {
+  "file": "25_chat_moving_house.txt",
+  "question": "What still needs to be told about our new address?",
+  "look_for": [
+   "list of bodies"
+  ],
+  "needed": [
+   "council tax, water, broadband, GP, car logbook, bank. what else",
+   "Ozzy's school.",
+   "the diabetes clinic have our old address"
+  ],
+  "answer": "Council tax, water, broadband, GP, car logbook, bank, the school and the diabetes clinic. The post redirect is done."
+ },
+ {
+  "file": "25_chat_moving_house.txt",
+  "question": "What's the latest day we can change the removal booking without losing the deposit?",
+  "look_for": [
+   "policy",
+   "date"
+  ],
+  "needed": [
+   "free to change up to 7 days before. after that we lose it",
+   "so decision day is the 25th"
+  ],
+  "answer": "25 April, seven days before the 2 May move; otherwise the £100 deposit is lost."
+ },
+ {
+  "file": "25_chat_moving_house.txt",
+  "question": "When will we have internet at the new place?",
+  "look_for": [
+   "install date",
+   "stopgap"
+  ],
+  "needed": [
+   "broadband man can't come till 8th May btw",
+   "I'll hotspot."
+  ],
+  "answer": "Not until 8 May; they will use a phone hotspot."
+ },
+ {
+  "file": "26_gp_referral.txt",
+  "question": "Why am I being referred and how urgent is it?",
+  "look_for": [
+   "lesion changes",
+   "timeframe"
+  ],
+  "needed": [
+   "a mole which had been stable for years has darkened and grown over about four months",
+   "I would be grateful for an appointment within two weeks given the features above."
+  ],
+  "answer": "A mole that has darkened, grown and bled; an appointment within two weeks is requested."
+ },
+ {
+  "file": "26_gp_referral.txt",
+  "question": "Is there anything the surgeon needs to know before cutting it out?",
+  "look_for": [
+   "blood thinner",
+   "allergy"
+  ],
+  "needed": [
+   "Please note the warfarin if excision is planned.",
+   "Allergies: penicillin (rash)."
+  ],
+  "answer": "The patient takes warfarin (INR 2.4 on 10 June) and is allergic to penicillin."
+ },
+ {
+  "file": "26_gp_referral.txt",
+  "question": "Are there any timing or travel constraints?",
+  "look_for": [
+   "distance",
+   "unavailable dates"
+  ],
+  "needed": [
+   "He lives about 140 km from your rooms",
+   "He is not available during shearing, 3 to 21 August"
+  ],
+  "answer": "He lives 140 km away, would like a same-day visit and procedure, and is unavailable 3 to 21 August."
+ },
+ {
+  "file": "27_book_club.md",
+  "question": "What are we reading in March and where?",
+  "look_for": [
+   "book",
+   "date",
+   "place"
+  ],
+  "needed": [
+   "| March | 9th | Night Trains | Colette | The Copper Kettle cafe, back room |"
+  ],
+  "answer": "Night Trains on 9 March in the back room of The Copper Kettle cafe, hosted by Colette."
+ },
+ {
+  "file": "27_book_club.md",
+  "question": "How much do I owe and how can I pay?",
+  "look_for": [
+   "amount",
+   "deadline",
+   "method"
+  ],
+  "needed": [
+   "Please send me £5 each by the end of January, either cash or to 00-48-27 / 31806652."
+  ],
+  "answer": "£5 by the end of January, cash or bank transfer."
+ },
+ {
+  "file": "27_book_club.md",
+  "question": "What food or access needs should a host think about?",
+  "look_for": [
+   "stairs",
+   "coeliac",
+   "dog"
+  ],
+  "needed": [
+   "Colette can't manage stairs since her hip operation",
+   "Deepak is coeliac, so label anything with wheat."
+  ],
+  "answer": "Say if there are steps (Colette), label anything with wheat (Deepak is coeliac) and mention pets."
+ },
+ {
+  "file": "28_funeral_quote.txt",
+  "question": "What is the total cost and what is due now?",
+  "look_for": [
+   "total",
+   "deposit",
+   "balance timing"
+  ],
+  "needed": [
+   "Total including GST: $8,981.60",
+   "A deposit of $2,000 is requested today",
+   "The balance is due within 14 days after the cremation."
+  ],
+  "answer": "$8,981.60 including GST; $2,000 deposit today and the rest within 14 days after the cremation."
+ },
+ {
+  "file": "28_funeral_quote.txt",
+  "question": "What isn't included in the estimate?",
+  "look_for": [
+   "exclusions"
+  ],
+  "needed": [
+   "food and drinks (your family is arranging this), newspaper obituary (about $350 if required), and the niche itself"
+  ],
+  "answer": "Food and drinks, a newspaper obituary (about $350) and the niche."
+ },
+ {
+  "file": "28_funeral_quote.txt",
+  "question": "What documents do they need from me?",
+  "look_for": [
+   "document list"
+  ],
+  "needed": [
+   "Your NRIC",
+   "The digital death certificate",
+   "A recent photograph for the portrait"
+  ],
+  "answer": "Your and your father's NRIC, the digital death certificate and a recent photo."
+ },
+ {
+  "file": "29_volunteer_rota.csv",
+  "question": "Which shifts still need someone?",
+  "look_for": [
+   "unfilled slots"
+  ],
+  "needed": [
+   "13/03/2027,11:00-13:00,Front table,UNFILLED",
+   "20/03/2027,13:00-14:00,Pack down,UNFILLED"
+  ],
+  "answer": "The second front table place on 13 March (11:00-13:00) and pack down on 20 March (13:00-14:00)."
+ },
+ {
+  "file": "29_volunteer_rota.csv",
+  "question": "What are the rules on out-of-date food?",
+  "look_for": [
+   "use-by",
+   "best-before"
+  ],
+  "needed": [
+   "Reject anything past its use-by date. Best-before items are fine up to one month over for tins and dried goods."
+  ],
+  "answer": "Nothing past use-by; tins and dried goods may be up to a month past best-before."
+ },
+ {
+  "file": "29_volunteer_rota.csv",
+  "question": "What do I do if I can't make my shift?",
+  "look_for": [
+   "notice",
+   "how"
+  ],
+  "needed": [
+   "Text if you can't make your shift (24h notice please)"
+  ],
+  "answer": "Text the coordinator with 24 hours' notice."
+ },
+ {
+  "file": "30_student_email.txt",
+  "question": "What extension is being asked for and why?",
+  "look_for": [
+   "new date",
+   "reasons"
+  ],
+  "needed": [
+   "Could I have three weeks, to Friday 29 May?",
+   "my flatmate and I had a kitchen fire",
+   "I have also started having panic attacks again"
+  ],
+  "answer": "Three weeks to 29 May, because of a kitchen fire that injured the writing hand and destroyed annotated transcripts, plus renewed panic attacks."
+ },
+ {
+  "file": "30_student_email.txt",
+  "question": "What does the supervisor need to do and by when?",
+  "look_for": [
+   "supporting statement",
+   "deadline"
+  ],
+  "needed": [
+   "it asks for a supporting statement from my supervisor",
+   "The panel meets on Wednesday 13 May and needs everything by the Monday before."
+  ],
+  "answer": "Write a supporting statement so it reaches the panel by Monday 11 May."
+ },
+ {
+  "file": "30_student_email.txt",
+  "question": "How much of the dissertation is done?",
+  "look_for": [
+   "finished chapters",
+   "remaining"
+  ],
+  "needed": [
+   "the literature review and methods chapters are drafted (about 5,000 words)",
+   "Findings and discussion are not yet written."
+  ],
+  "answer": "Literature review and methods drafted (about 5,000 words); coding needs redoing and findings and discussion are unwritten."
+ }
+]

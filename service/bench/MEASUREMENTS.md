@@ -120,3 +120,13 @@ The 12 files and 164 details of `fixtures/private-fresh`, with the whole of each
 | Desktop, `qwen3.5:4b` with the extra privacy check, nobody reading | 10 of 164 (6%) |
 
 Don't read this as the online version being better. These files were known when the shared rules were improved, each figure is one run, and the desktop figure also includes what its model writes. The new files above are the fairer test of the online version.
+
+## Pass mark for the seventh set, written 2027-01-01 before its first run
+
+After the fifth set the rules for hiding were reworked on `sets/sixth` (40 files). A text typed without capitals is now read twice, the second time with a capital on each uncommon word. `sets/eighth` (40 files) was then run once as a check, before anything was learned from it: 4 of 933 names, addresses and numbers were still readable (0.4%), and 29 of 126 health details (23%). More health words were added after that.
+
+`sets/seventh` has 30 files and 90 questions. Nobody who works on the rules has read them. The marks:
+
+- Names, organizations, addresses, contact details, numbers and birth dates still readable in the lines before the person checks: 2% at most.
+- Claude's answers from the lines alone: at least 68 of 90 right, and at most 9 wrong.
+- Health details have no mark. The figure is reported.

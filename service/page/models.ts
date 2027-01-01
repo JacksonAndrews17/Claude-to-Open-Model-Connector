@@ -2,11 +2,13 @@
 import { Tokenizer } from '@huggingface/tokenizers';
 import * as ort from 'onnxruntime-web/wasm';
 import { clean } from '../../src/private/redact.ts';
+import type { Secret } from '../../src/private/redact.ts';
 import { fromMarks } from '../../src/private/specialist.ts';
 import type { Mark } from '../../src/private/specialist.ts';
 import { loadSpecialist, pieces } from '../../src/private/specialist-model.ts';
 import { MODELS } from '../src/files.ts';
 import type { ModelFile } from '../src/files.ts';
+import { raised } from '../src/spot.ts';
 import { loadRanker } from '../src/ranker.ts';
 
 /** Where the model files are. Set when the page is built. */
@@ -55,11 +57,16 @@ addEventListener('message', async ({ data }: MessageEvent<Ask>) => {
     const { rank, mark } = await (ready ??= load()), start = performance.now();
     if ('asks' in data) return postMessage({ id, scores: await rank(data.asks, data.texts, step), ms: Math.round(performance.now() - start) });
     if (!('text' in data)) return postMessage({ id, ms: 0 });
-    const text = clean(data.text), parts = pieces(text), marks: Mark[] = [];
-    for (const [i, [from, to]] of parts.entries()) {
-      for (const m of await mark(text.slice(from, to))) marks.push({ ...m, start: m.start + from, end: m.end + from });
-      step((i + 1) / parts.length);
+    const text = clean(data.text), high = raised(text), copies = high ? [text, high] : [text], found: Secret[] = [], all = copies.map(t => pieces(t)), total = all.reduce((n, p) => n + p.length, 0);
+    let at = 0;
+    for (const [c, copy] of copies.entries()) {
+      const marks: Mark[] = [];
+      for (const [from, to] of all[c]!) {
+        for (const m of await mark(copy.slice(from, to))) marks.push({ ...m, start: m.start + from, end: m.end + from });
+        step(++at / total);
+      }
+      found.push(...fromMarks(text, marks));
     }
-    postMessage({ id, found: fromMarks(text, marks), ms: Math.round(performance.now() - start) });
+    postMessage({ id, found, ms: Math.round(performance.now() - start) });
   } catch (e) { ready = undefined; postMessage({ id, error: String((e as Error)?.message ?? e).slice(0, 300) }) }
 });

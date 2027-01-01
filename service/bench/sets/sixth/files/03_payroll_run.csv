@@ -1,0 +1,25 @@
+emp_no,surname,first_name,middle_initial,ppsn,date_of_birth,role,gross_monthly_eur,tax_eur,net_eur,iban,town,notes
+BK-001,Ní Bhriain,Aoife,M,0000001AA,14/02/1991,Head Baker,3200.00,512.00,2688.00,IE00DEMO00000000000001,Kilbrack,
+BK-002,Walsh,Declan,,0000002BB,30/09/1984,Delivery Driver,2650.00,371.00,2279.00,IE00DEMO00000000000002,Drumsallagh,penalty points query
+BK-003,Kowalczyk,Zofia,A,0000003CC,02/06/1999,Counter Assistant,2100.00,252.00,1848.00,IE00DEMO00000000000003,Kilbrack,
+BK-004,OKONKWO,CHIDI,,0000004DD,19/11/1995,Pastry Chef,2900.00,435.00,2465.00,IE00DEMO00000000000004,Carrigmore Quay,new IBAN from Nov
+BK-005,Byrne,Will,J,0000005EE,08/01/2007,Apprentice,1600.00,96.00,1504.00,IE00DEMO00000000000005,Kilbrack,student - summer contract extended
+BK-006,Fitzgerald,Siobhán,,0000006FF,23/03/1972,Bookkeeper (part time),1450.00,130.50,1319.50,IE00DEMO00000000000006,Drumsallagh,
+BK-007,De Souza,Renata,C,0000007GG,11/12/1988,Barista,2050.00,246.00,1804.00,IE00DEMO00000000000007,Carrigmore Quay,on maternity leave from 14 Dec
+
+Employer,Millstone & Crumb Bakery Ltd
+Employer registration,0000000TH
+Unit,"Unit 5, Harbour Road, Kilbrack, Co. Wexford, Y00 X0X0"
+Pay date,27/11/2026
+Prepared by,S. Fitzgerald
+Approved by,Aoife Ní Bhriain
+Queries to,accounts@millstonecrumb.example.ie
+Phone,053 000 0192
+
+Notes for accountant:
+Declan says the points are from the van, not his own car - check with insurer.
+Will turns 20 in January, confirm rate.
+Renata's leave forms are in the blue folder; Siobhán to file.
+Total gross for run: 15950.00
+Total net for run: 13907.50
+Also please note the bank holiday premium for 26 October was missed for two of the counter team and should be added to the next run. The revenue receipts are saved in the shared drive under November, and the accountant can ignore the draft file dated the 20th.

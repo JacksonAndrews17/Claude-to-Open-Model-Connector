@@ -1,0 +1,24 @@
+=== #mod-only channel export — Pixel Hollow community server ===
+
+[2026-11-27 21:04] vex: we need to talk about the user "grimbo_77"
+[2026-11-27 21:05] LunaByte: again?
+[2026-11-27 21:05] vex: he posted mossy's real name and school in general. deleted it but it was up 6 mins
+[2026-11-27 21:06] mossy: im shaking tbh
+[2026-11-27 21:06] mossy: he put "ellis pratchford year 11 at wrenfield high" and a pic of my road
+[2026-11-27 21:07] OldManTofu: ban. now. dont discuss.
+[2026-11-27 21:07] vex: done. ip logged, 203.0.113.44
+[2026-11-27 21:09] LunaByte: mossy have you told an adult
+[2026-11-27 21:10] mossy: no
+[2026-11-27 21:10] LunaByte: please tell one. tonight
+[2026-11-27 21:12] OldManTofu: im an adult and im telling you the same. your mum or a teacher. screenshot everything first
+[2026-11-27 21:15] vex: screenshots saved. his account was made with grim.b@example.net
+[2026-11-27 21:16] mossy: i think its callum from my old clan. he's the only one i ever told where i lived
+[2026-11-27 21:18] LunaByte: dont post his name around either mossy, we dont know
+[2026-11-27 21:20] mossy: ok. told my mum. she's ringing the school monday and the police non emergency now
+[2026-11-27 21:31] OldManTofu: good. for the report: im the server owner, Graham Ruddock, they can email me graham@pixelhollow.example.gg
+[2026-11-27 21:33] vex: do we make an announcement
+[2026-11-27 21:34] OldManTofu: short one. no names. "a member was removed for sharing personal info". invite link gets reset, old one was https://chat.example.gg/invite/h0ll0w
+[2026-11-28 08:02] mossy: police gave a reference, CR-00-41172-26
+[2026-11-28 08:05] LunaByte: how are you
+[2026-11-28 08:06] mossy: tired. mum says no voice chat this week
+[2026-11-28 08:09] vex: fair. we'll hold your spot in saturday's build

@@ -1,0 +1,37 @@
+REDWOOD  VALLEY  CREDIT  UNI0N
+1200 Orchard Pkwy , Cedar Flats, OR 97999
+Member Services (541) 555-0107
+
+STATEMENT 0F ACC0UNT            Page 1 of 2
+Period: 11/01/2026 - 11/30/2026
+
+MEMBER: TYLER J  MCALLISTER
+        JUNE R  MCALLISTER
+        4418 SW Juniper Loop Apt 12
+        Cedar Flats 0R 97999
+
+Member No. 000482913      Share Draft x7741
+
+DATE    DESCRIPTI0N                          AM0UNT     BALANCE
+11/01   Beginning balance                              2,214.07
+11/02   DIRECT DEP CEDAR FLATS SCH0OL DIST  +1,988.40  4,202.47
+11/03   ACH RENT - J KOVACS PR0PERTIES      -1,450.00  2,752.47
+11/05   P0S GR0CERY 0UTLET #22                -86.19  2,666.28
+11/09   CHECK #1042                          -120.00  2,546.28
+11/10   ACH CEDAR FLATS PEDIATRIC DENTAL      -64.00  2,482.28
+11/14   ZELLE T0 MAMA L0U                    -200.00  2,282.28
+11/17   DIRECT DEP CEDAR FLATS SCH0OL DIST  +1,988.40  4,270.68
+11/19   ATM WD  MAIN & 4TH                   -100.00  4,170.68
+11/22   P0S BRIGHT BEGINNINGS PRESCH00L      -610.00  3,560.68
+11/24   ACH RIVERBEND M0T0R L0AN #RB-33019   -312.55  3,248.13
+11/28   DEP  M0BILE  - from R MCALLISTER     +50.00   3,298.13
+11/30   Dividend                               +0.41  3,298.54
+
+Ending balance 3,298.54
+
+Fees this period: 0.00
+YTD overdraft fees: 35.00
+
+N0TICE: June, your certificate (CD-0091) matures 12/15/2026. Visit your branch on Orchard Pkwy or call Dana Whitfield at (541) 555-0108, dwhitfield@redwoodvalley.example.org, to renew.
+
+Please review promptly. Report errors within 60 days in writing to the address above.

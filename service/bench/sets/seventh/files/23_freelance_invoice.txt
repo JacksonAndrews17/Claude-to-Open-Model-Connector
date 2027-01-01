@@ -1,0 +1,46 @@
+INVOICE
+
+From:
+Yusuf Demirkan Illustration
+Studio 6, The Old Dairy, 31 Foundry Row, Nethercote, NC1 5BQ
+yusuf@demirkanillustration.example.com | 07700 900803
+UTR: 00000 41927
+
+Bill to:
+Puddleduck Press Ltd
+Attn: Caroline Ng, Art Director
+9 Quill Yard, Nethercote NC4 8DA
+accounts@puddleduckpress.example.com
+
+Invoice number: YD-2026-058
+Invoice date: 30 September 2026
+Purchase order: PDP-4471
+Payment due: 30 October 2026
+
+Project: "The Lighthouse Who Couldn't Sleep" (picture book)
+
+Description | Amount
+Final artwork, 14 double-page spreads at £260 | £3,640.00
+Cover illustration, front and back | £750.00
+Endpapers, two-colour pattern | £180.00
+Additional revision round, spreads 5 and 9 (requested 12 August) | £240.00
+Less advance paid on invoice YD-2026-031 | -£1,500.00
+
+Subtotal | £3,310.00
+VAT: not registered | £0.00
+TOTAL DUE | £3,310.00
+
+Payment details
+Account name: Y Demirkan
+Sort code: 00-72-44
+Account: 50913862
+Please quote the invoice number.
+
+Licence
+On receipt of full payment, Puddleduck Press receives an exclusive licence to reproduce the artwork in the book and in its direct promotion, worldwide, in all languages, for ten years from publication. Merchandise, animation and use of the characters outside the book are not included and need a separate agreement. Original drawings remain my property. Credit should read "Illustrated by Yusuf Demirkan" on the cover and title page.
+
+Late payment
+Interest may be charged on overdue business invoices at 8% above the base rate, plus a fixed compensation sum of £70 for a debt of this size.
+
+Note
+Caroline, thank you for a lovely project. The high-resolution files are in the shared folder at https://files.demirkanillustration.example.com/s/lhx-92kd and the link stays live until 31 December. I will be away from 5 to 16 October with limited email, so please send any colour queries before then. Print proofs can be posted to the studio.
