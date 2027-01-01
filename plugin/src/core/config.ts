@@ -4,9 +4,11 @@ import { isIPv4 } from 'node:net';
 import { homedir, userInfo } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { LwError } from '../contract/common.ts';
+import type { Mode } from '../contract/common.ts';
 import { Config } from '../contract/config.ts';
 import type { SourceConfig } from '../contract/config.ts';
 import { configPath, replaceFile } from './home.ts';
+import { looksSecret } from './protected.ts';
 
 const FULL = process.platform === 'win32' ? ', such as C:/Users/you/Contracts' : ' starting with /';
 
@@ -24,46 +26,53 @@ export function realish(path: string): string {
   }
 }
 
-// Only ever used to refuse, so ignoring case where the disk usually does is safe.
+// Only ever used to refuse or to leave out, so ignoring case where the disk usually does is safe.
 const fold = (p: string) => process.platform === 'linux' ? p : p.normalize('NFC').toLowerCase();
 
 const idOf = (p: string) => {
   try { const s = statSync(p, { bigint: true }); return `${s.dev}:${s.ino}`; } catch { return undefined; }
 };
 
-/** True when `inner` is `outer` or sits inside it, by name or by the folders actually on disk. */
-export function within(outer: string, inner: string): boolean {
-  const a = realish(outer);
-  let b = realish(inner);
-  const rel = relative(fold(a), fold(b));
-  if (rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel)) return true;
-  const target = idOf(a);
-  if (!target) return false;
-  for (;;) {
-    if (idOf(b) === target) return true;
-    if (dirname(b) === b) return false;
-    b = dirname(b);
-  }
+/** A folder's real path, and the identity on disk of it and of every folder above it. */
+export interface Spot { real: string; /** Its own, if it exists. */ id: string | undefined; above: Set<string> }
+export function spot(path: string, known = new Map<string, string | undefined>()): Spot {
+  const real = realish(path), above = new Set<string>();
+  const id = (p: string) => { if (!known.has(p)) known.set(p, idOf(p)); return known.get(p); };
+  for (let p = real; ; p = dirname(p)) { const i = id(p); if (i) above.add(i); if (dirname(p) === p) break; }
+  return { real, id: id(real), above };
 }
+/** True when `inner` is `outer` or sits inside it, by name or by the folders actually on disk. */
+export function holds(outer: Spot, inner: Spot): boolean {
+  const rel = relative(fold(outer.real), fold(inner.real));
+  return (rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel)) || (outer.id !== undefined && inner.above.has(outer.id));
+}
+/** Looks each folder up once, for comparing many of them. */
+export function spotter(): (path: string) => Spot {
+  const known = new Map<string, string | undefined>(), spots = new Map<string, Spot>();
+  return path => { let s = spots.get(path); if (!s) spots.set(path, s = spot(path, known)); return s; };
+}
+export const within = (outer: string, inner: string) => holds(spot(outer), spot(inner));
+export const overlaps = (a: string, b: string) => { const x = spot(a), y = spot(b); return holds(x, y) || holds(y, x); };
 
-export const overlaps = (a: string, b: string) => within(a, b) || within(b, a);
+/** A whole home folder, drive or computer. It can only be private, leaves out system places, and the person picks the files for each job. */
+export function isBroad(path: string): boolean {
+  const s = spot(path);
+  if (dirname(s.real) === s.real || [homedir(), userInfo().homedir].some(h => holds(s, spot(h)))) return true;
+  // A Mac shows other disks, and shared network folders, directly inside /Volumes.
+  return process.platform === 'darwin' && fold(dirname(s.real)) === '/volumes';
+}
 
 /** The real path of a source. A mailbox has none, so its own name stands in. */
 export const rootOf = (s: SourceConfig): string => s.mail ? s.path : realpathSync.native(s.path);
 
-/** Why a folder may not be a source, or undefined. */
-export function folderProblem(path: string, home: string, output?: string): string | undefined {
-  // On Windows there can be a whole disk that the home folder isn't on.
-  const whole = realish(path);
-  if (dirname(whole) === whole || [homedir(), userInfo().homedir].some(h => within(path, h))) {
-    return 'is your whole home folder or your whole disk. Choose one folder inside it';
-  }
-  // A Mac shows other disks, and shared network folders, directly inside /Volumes.
-  if (process.platform === 'darwin' && [whole, dirname(whole)].some(p => fold(p) === '/volumes')) {
-    return 'is a whole drive, or the list of drives. Choose one folder inside a drive';
-  }
-  if (overlaps(path, home)) return 'overlaps the Halfdoor data folder. Choose a different folder';
-  if (output !== undefined && overlaps(path, output)) return 'overlaps the output folder. Keep the two apart';
+/** Why a folder may not be a source, or undefined. A private one may hold the data or output folder, which are then left out. */
+export function folderProblem(path: string, home: string, output?: string, mode: Mode = 'private'): string | undefined {
+  const s = spot(path), data = spot(home), out = output === undefined ? undefined : spot(output);
+  if (process.platform === 'darwin' && fold(s.real) === '/volumes') return 'is the list of drives. Choose one drive, or the whole computer';
+  if (mode === 'open' && isBroad(path)) return 'is your whole home folder, a whole drive or the whole computer, which can only be private. Choose one folder inside it';
+  if (s.real.split(sep).some(part => looksSecret(part, true))) return 'looks like a place for passwords or keys, which Halfdoor never reads. Choose a different folder';
+  if (holds(data, s) || (mode === 'open' && holds(s, data))) return 'overlaps the Halfdoor data folder. Choose a different folder';
+  if (out && (holds(out, s) || (mode === 'open' && holds(s, out)))) return 'overlaps the output folder. Keep the two apart';
   return undefined;
 }
 
@@ -114,7 +123,7 @@ export function loadConfig(home: string): Config {
 
   const output = config.output_folder;
   if (output !== undefined && !isAbsolute(output)) throw invalid(`In the settings, "output_folder" must be a full path${FULL}.`);
-  const seen = new Set<string>();
+  const seen = new Set<string>(), find = spotter(), spots: Spot[] = [], folders: SourceConfig[] = [];
   for (const [n, s] of config.sources.entries()) {
     const name = `In the settings, the folder "${s.id}" ("sources.${n}.path")`;
     if (seen.has(s.id)) throw invalid(`In the settings, two folders have the id "${s.id}". Give each folder its own id.`);
@@ -125,10 +134,15 @@ export function loadConfig(home: string): Config {
     }
     if (!isAbsolute(s.path)) throw invalid(`${name} must be a full path${FULL}.`);
     try {
-      const problem = folderProblem(s.path, home, output);
+      const problem = folderProblem(s.path, home, output, s.mode);
       if (problem) throw invalid(`${name} ${problem}.`);
-      const other = config.sources.slice(0, n).find(o => !o.mail && overlaps(o.path, s.path));
-      if (other) throw invalid(`${name} overlaps the folder "${other.id}". Folders must not be the same or inside one another.`);
+      const at = find(s.path);
+      const clash = spots.findIndex((o, k) => {
+        const inO = holds(o, at), inAt = holds(at, o);
+        return (inO && inAt) || (inO && folders[k]!.mode === 'open') || (inAt && s.mode === 'open');
+      });
+      if (clash >= 0) throw invalid(`${name} overlaps the folder "${folders[clash]!.id}". Two folders must not be the same, and only a private folder may hold another one.`);
+      spots.push(at); folders.push(s);
     } catch (e) {
       if (e instanceof LwError) throw e;
       throw invalid(`${name} could not be checked. Make sure your account can open it.`);

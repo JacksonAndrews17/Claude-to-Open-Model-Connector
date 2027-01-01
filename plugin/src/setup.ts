@@ -8,7 +8,8 @@ import { isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { LwError } from './contract/index.ts';
 import type { Config } from './contract/index.ts';
-import { folderProblem, loadConfig, overlaps } from './core/config.ts';
+import { folderProblem, holds, loadConfig, spotter } from './core/config.ts';
+import { readConfirmed } from './core/confirm.ts';
 import { configPath, ensureHome, replaceFile } from './core/home.ts';
 
 const APPS = [['Ollama', 'http://127.0.0.1:11434/v1'], ['LM Studio', 'http://127.0.0.1:1234/v1']] as const;
@@ -52,17 +53,43 @@ function save(home: string, d: Draft): Config {
   }
 }
 
-/** Adds a private folder. Its id says nothing about it, because Claude sees ids and a folder's name can hold a client's. */
-function addFolder(d: Draft, home: string, path: string): boolean {
+/**
+ * Adds a private folder. Its id says nothing about it, because Claude sees ids and a folder's name can hold a client's.
+ * False when it is there already. `own` adds a folder inside another one too, so it can have its own settings.
+ */
+function addFolder(d: Draft, home: string, path: string, own = false): string | false {
   let real: string;
   try { real = realpathSync.native(path) } catch { throw new LwError('path_blocked', 'That folder does not exist or cannot be opened.') }
-  if (d.sources.some(s => { if (s.path.startsWith('mail:')) return false; try { return overlaps(s.path, real) } catch { return false } })) return false;
+  const at = spotter(), me = at(real);
+  for (const s of d.sources) {
+    if (s.path.startsWith('mail:')) continue;
+    const o = at(s.path), covered = holds(o, me), around = holds(me, o);
+    if (covered && (around || !own)) return false;
+    if (covered && s.mode === 'open') throw new LwError('path_blocked', 'That folder is inside an open folder. Make the open one private first.');
+  }
   const problem = folderProblem(real, home, d.output_folder);
   if (problem) throw new LwError('path_blocked', `That folder ${problem}.`);
+  // A number a removed folder had is not used again while anything is still remembered about it.
   let n = 1;
-  while (d.sources.some(s => s.id === `private-${n}`)) n++;
+  const taken = new Set([...d.sources.map(s => s.id), ...readConfirmed(home).map(c => c.source_id)]);
+  while (taken.has(`private-${n}`)) n++;
   d.sources.push({ id: `private-${n}`, path: real, mode: 'private', approval_level: 'ask_every' });
-  return true;
+  return `private-${n}`;
+}
+
+/** For the approval page: all of these folders, or none if one can't be used. Returns the new ids. */
+export function addFolders(home: string, paths: string[]): string[] {
+  const d = draft(home);
+  if (!d) throw new LwError('config_invalid', 'Halfdoor is not set up yet.');
+  const ids = paths.flatMap(p => addFolder(d, home, p, true) || []);
+  if (ids.length) save(home, d);
+  return ids;
+}
+export function removeFolder(home: string, id: string): void {
+  const d = draft(home);
+  if (!d) return;
+  d.sources = d.sources.filter(s => s.id !== id);
+  save(home, d);
 }
 
 /**

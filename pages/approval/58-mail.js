@@ -75,6 +75,9 @@
     out.splice(0, out.length, ...box.childNodes);
   }
 
+  const mailTitle = (f) => { const a = mailAccount(f); return [a.name + ': ', bdi(a.address)]; };
+  const mailNeeds = (f) => { const b = state.mail?.boxes.find((x) => x.source === f.source); return !b || !b.chosen || !b.signed_in; };
+
   function mailJobFacts(f) {
     const a = mailAccount(f);
     return [el('dt', null, 'Mailbox'), el('dd', null, bdi(a.address), ' (' + a.name + ')')];

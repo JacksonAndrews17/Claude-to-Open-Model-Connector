@@ -72,6 +72,9 @@ export const Event = z.discriminatedUnion('type', [
 
   /** The person connected a mailbox, changed what may be read in it, or disconnected it. Never says whose, or what changed. */
   ev('mail.changed', { actor: Person, source_id: SourceId, change: z.enum(['connected', 'signed_in', 'signed_out', 'reading', 'disconnected']) }),
+  /** The person added or removed a folder on the approval page. Its name and place are not here. */
+  ev('folder.added', { actor: Person, source_id: SourceId }),
+  ev('folder.removed', { actor: Person, source_id: SourceId }),
   // A draft waiting to get its real details back, on this computer. Never its title, size or place.
   ev('copy.waiting', { source_id: SourceId, copy_id: CopyId, actor: Server }),
   ev('copy.saved', { source_id: SourceId, copy_id: CopyId, actor: Person }),

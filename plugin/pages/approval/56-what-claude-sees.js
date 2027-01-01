@@ -75,47 +75,60 @@
 
   function wordsEditor(view, f, p, redraw, choose) {
     const words = f.privacy.words;
+    return wordsBox({ view, words, max: 200, name: 'folder ' + f.source, removing: p && p.key[0] === 'words' ? p.key[1] : null,
+      add: (more) => savePrivacy(f, { words: [...words, ...more] }, false, more.length === 1 ? 'Word added.' : more.length + ' words added.'),
+      ask: (w, fid) => choose({ kind: 'privacy', key: ['words', w], fid }, 'back'), confirm: () => privacyConfirm(f, p, redraw) });
+  }
+
+  /** A list of words with a box to add more, one per line. */
+  function wordsBox(o) {
+    const { view, words } = o;
+    view.words = o;
     // The box and its message are made once, so typing survives every redraw.
     if (!view.wordInput) {
       const id = 'word-' + (++uid);
       view.wordError = el('p', { class: 'box bad', role: 'alert', id: id + '-error', hidden: true });
-      view.wordInput = el('input', { id, type: 'text', autocomplete: 'off', spellcheck: 'false', 'data-fid': 'pv-word', 'aria-describedby': id + '-help ' + id + '-error', on: {
-        input: () => { view.wordError.hidden = true; },
-        keydown: (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addWord(view); } }
+      view.wordInput = el('textarea', { id, class: 'words', rows: '3', autocomplete: 'off', spellcheck: 'false', 'data-fid': 'pv-word', 'aria-describedby': id + '-help ' + id + '-error', on: {
+        input: () => { view.wordError.hidden = true; }
       } });
     }
     const id = view.wordInput.id;
-    const add = button('Add', () => addWord(view), { fid: 'pv-add' });
-    add.setAttribute('aria-label', 'Add the word for folder ' + plain(f.source));
+    const add = button('Add to the list', () => addWords(view), { fid: 'pv-add' });
+    add.setAttribute('aria-label', 'Add to the list for ' + plain(o.name));
     return [
-      el('p', { class: 'muted', id: id + '-help' }, 'Hide these words wherever they appear, such as a client\'s name or a project\'s code name. Matching ignores capitals and spacing. It does not catch misspellings or nicknames. The list is kept, readable, in Halfdoor\'s settings on this computer.'),
-      words.length ? el('ul', { class: 'levels' }, words.map((w, i) => {
+      el('p', { class: 'muted', id: id + '-help' }, 'Such as a client\'s name or a project\'s code name. Matching ignores capitals and spacing. It does not catch misspellings or nicknames. The list is kept, readable, in Halfdoor\'s settings on this computer.'),
+      words.length ? el('ul', { class: words.length > 8 ? 'levels long' : 'levels' }, words.map((w, i) => {
         const fid = 'pv-w-' + i;
-        const remove = button('Remove\u2026', () => choose({ kind: 'privacy', key: ['words', w], fid }, 'back'), { fid });
+        const remove = button('Remove\u2026', () => o.ask(w, fid), { fid });
         remove.setAttribute('aria-label', 'Remove the word ' + plain(w));
-        return [el('li', null, el('div', null, bdi(w)), remove),
-          p && p.key[0] === 'words' && p.key[1] === w ? el('li', null, privacyConfirm(f, p, redraw)) : null];
+        return [el('li', null, el('div', null, bdi(w)), remove), o.removing === w ? el('li', null, o.confirm(w)) : null];
       })) : null,
-      el('div', { class: 'row' }, el('label', { for: id }, 'Word or phrase to hide'), view.wordInput, add),
-      view.wordError
+      el('label', { for: id }, 'Words or phrases to hide, one on each line'), view.wordInput,
+      el('p', { class: 'muted' }, 'For numbers with a set pattern, use # for each digit, at least two together: INV-#### hides INV-0042. End with * to hide every word that starts the same: Blue* hides Bluefinch.'),
+      view.wordError, el('div', { class: 'row' }, add)
     ];
   }
 
-  async function addWord(view) {
-    const f = view.folder;
-    const input = view.wordInput;
-    const words = f.privacy.words;
-    const word = input.value.trim();
-    const wrong = (word.normalize('NFKC').match(/[\p{L}\p{N}]/gu) || []).length < 2 ? 'Enter a word with at least 2 letters or numbers.'
-      : word.length > 100 ? 'That is too long. Use 100 characters or fewer.'
-      : words.some((w) => sameWord(w) === sameWord(word)) ? 'That word is already in the list.'
-      : words.length >= 200 ? 'The list is full (200 words). Remove one first.'
-      : !connected ? 'Not connected. The word was not saved.' : '';
+  async function addWords(view) {
+    const o = view.words, input = view.wordInput, typed = input.value;
+    const count = (w, re) => (w.normalize('NFKC').match(re) || []).join('').length;
+    const have = new Set(o.words.map(sameWord)), more = [];
+    let wrong = '';
+    for (const line of typed.split('\n')) {
+      const w = line.trim();
+      if (!w || have.has(sameWord(w))) continue;
+      if (count(w, /[\p{L}\p{N}]/gu) < 2 && count(w, /#{2,}/g) < 3) wrong = wrong || '\u201c' + w + '\u201d is too short. Use at least 2 letters or numbers.';
+      else if (w.length > 100) wrong = wrong || 'A line is too long. Use 100 characters or fewer.';
+      have.add(sameWord(w)); more.push(w);
+    }
+    if (!wrong) wrong = !typed.trim() ? 'Type a word first.' : !more.length ? 'That is already in the list.'
+      : o.words.length + more.length > o.max ? 'That would be ' + (o.words.length + more.length) + ' words. The list can hold ' + o.max + '.'
+      : !connected ? 'Not connected. Nothing was saved.' : '';
     view.wordError.textContent = wrong;
     view.wordError.hidden = !wrong;
     if (wrong) { input.focus(); return; }
-    if (await savePrivacy(f, { words: [...words, word] }, false, 'Word added.')) { if (input.value.trim() === word) input.value = ''; }
-    else if (input.isConnected) { view.wordError.textContent = 'The word was not saved. It is still in the box.'; view.wordError.hidden = false; }
+    if (await o.add(more)) { if (input.value === typed) input.value = ''; }
+    else if (input.isConnected) { view.wordError.textContent = 'This was not saved. It is still in the box.'; view.wordError.hidden = false; }
   }
 
   function privacyConfirm(f, p, redraw) {

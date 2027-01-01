@@ -68,6 +68,8 @@ export interface MailOptions {
   home: string; now?: () => Date; emit: (e: NewEvent) => void;
   /** The person's own registrations, from the settings. */
   apps: () => Config['mail_apps'];
+  /** A mailbox was disconnected, so nothing about it should stay in memory. */
+  onRemoved?: (source: string) => void;
   hosts?: Hosts; keeper?: Keeper; openBrowser?: (url: string) => void;
 }
 
@@ -230,7 +232,7 @@ export function createMail(o: MailOptions): Mail {
     let n = 1;
     while (sources.some(x => x.id === `mail-${n}`)) n++;
     const id = `mail-${n}`;
-    forgetSource(home, id);
+    forgetSource(home, { source_id: id, real_path: path });
     // No folders yet and nothing confirmed, so nothing can be read until the person chooses.
     editConfig(home, raw => { raw.sources.push({ id, path, mode: 'private', approval_level: 'ask_every', mail: MailScope.parse({ provider: p.provider, address: t.address, read }) }) });
     emit({ type: 'mail.changed', actor: person, source_id: id, change: 'connected' });
@@ -317,8 +319,9 @@ export function createMail(o: MailOptions): Mail {
       const s = find(source), t = await session(s.path).catch(() => undefined);
       forget(s.path);
       editConfig(home, raw => { raw.sources = raw.sources.filter(x => x.id !== source) });
-      forgetSource(home, source);
+      forgetSource(home, { source_id: source, real_path: s.path });
       emit({ type: 'mail.changed', actor: person, source_id: source, change: 'disconnected' });
+      o.onRemoved?.(source);
       if (t) await revoke(t.provider, hosts, t.refresh ?? t.access);
     },
     holding() { fresh(); return !!pending || [...sessions.values()].some(s => !s.keep) },

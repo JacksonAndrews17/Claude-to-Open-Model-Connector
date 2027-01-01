@@ -30,13 +30,17 @@ const span = (f: Folded, start: number, end: number) => ({ start: f.from[start]!
 
 // These scripts put no spaces between words, so there is no word edge to ask for.
 const UNSPACED = /[\p{scx=Han}\p{scx=Hira}\p{scx=Kana}\p{scx=Thai}\p{scx=Lao}\p{scx=Khmr}\p{scx=Mymr}]/u;
-interface Word { key: string; anywhere: boolean }
+interface Word { key: string; anywhere: boolean; /** For a word with ## or a * at the end. Matches at the exact place it is tried. */ shape?: RegExp; open?: boolean }
 
 function prepare(list: string[]): Word[] {
   const out = new Map<string, Word>();
   for (const w of list) {
-    const key = (fold(w).s.match(/[\p{L}\p{N}]/gu) ?? []).join('');
-    if (key) out.set(key, { key, anywhere: UNSPACED.test(key) || [...key.normalize('NFC')].length >= 6 });
+    const s = fold(w).s.trim(), open = /[\p{L}\p{N}#]\*$/u.test(s), parts = s.match(/#{2,}|[\p{L}\p{N}]/gu) ?? [];
+    const key = parts.join('');
+    if (key && (open || key.includes('#'))) {
+      const shape = parts.map(p => p[0] === '#' ? `\\p{N}{${p.length}}` : p).join('');
+      out.set(`${key}*${open}`, { key, anywhere: false, shape: new RegExp(shape, 'gu'), open });
+    } else if (key) out.set(key, { key, anywhere: UNSPACED.test(key) || [...key.normalize('NFC')].length >= 6 });
   }
   return [...out.values()];
 }
@@ -56,7 +60,21 @@ function findWords(f: Folded, words: Word[], out: Extra[]) {
   }
   /** Is there a word edge just before position n of q? */
   const edge = (n: number) => n <= 0 || n >= q.length || gaps[n]! > 0 || UNSPACED.test(q[n]!) || UNSPACED.test(q[n - 1]!);
-  for (const { key, anywhere } of words) {
+  for (const { key, anywhere, shape, open } of words) {
+    if (shape) {
+      shape.lastIndex = 0;
+      for (let m = shape.exec(q); m; m = shape.exec(q)) {
+        const j = m.index;
+        // The next place to try is one further on, because this one may not start or end at a word edge.
+        shape.lastIndex = j + 1;
+        let end = j + m[0].length;
+        if (!edge(j) || breaks[end - 1] !== breaks[j]) continue;
+        if (open) while (!edge(end)) end++;
+        else if (!edge(end)) continue;
+        out.push({ ...span(f, at[j]!, at[end - 1]! + 1), kind: 'hidden', key: q.slice(j, end) });
+      }
+      continue;
+    }
     for (let j = q.indexOf(key), next = 0; j >= 0; j = q.indexOf(key, next)) {
       let end = j + key.length;
       next = j + 1;

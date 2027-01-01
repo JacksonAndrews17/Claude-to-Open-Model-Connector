@@ -1,8 +1,14 @@
 import { z } from 'zod';
 import { ApprovalLevel, DetailGroup, HIDDEN_BY_DEFAULT, Mode, Naming, SourceId } from './common.ts';
 
-/** One of the person's own words to hide. Two letters or digits at least, or it could never be matched. */
-export const PrivateWord = z.string().trim().max(100).refine(w => (w.normalize('NFKC').match(/[\p{L}\p{N}]/gu)?.length ?? 0) >= 2, 'needs at least two letters or numbers');
+/**
+ * One of the person's own words or phrases to hide. Two or more # in a row stand for that many digits, and
+ * a * at the end for the rest of the word. Needs two letters or digits, or three #, or it would match too much.
+ */
+export const PrivateWord = z.string().trim().max(100).refine(w => {
+  const s = w.normalize('NFKC'), count = (re: RegExp) => s.match(re)?.join('').length ?? 0;
+  return count(/[\p{L}\p{N}]/gu) >= 2 || count(/#{2,}/g) >= 3;
+}, 'needs at least two letters or numbers');
 
 /** What Claude may see of a private folder. Showing more takes effect only once the person confirms it on the local page. */
 export const Privacy = z.strictObject({
@@ -68,6 +74,8 @@ export const Config = z.strictObject({
     allow_local_network: z.boolean().default(false),
   }),
   sources: z.array(SourceConfig).default([]),
+  /** The person's own words to hide in every private folder. */
+  words_everywhere: z.array(PrivateWord).max(1000).default([]),
   approval: z.strictObject({
     expires_minutes: z.number().int().min(1).max(1440).default(60),
     max_release_chars: z.number().int().min(100).max(60_000).default(4000),

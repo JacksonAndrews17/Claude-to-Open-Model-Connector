@@ -10,12 +10,15 @@ import { loadConfig } from './core/config.ts';
 import { configPath } from './core/home.ts';
 import { createModelClient } from './core/model.ts';
 import { createSources } from './core/sources.ts';
-import { denies, denyRules, desktopFolders } from './private/routes.ts';
+import type { Scans } from './core/sources.ts';
+import { BROAD_FIX, denies, denyRules, desktopFolders } from './private/routes.ts';
 
 type Level = 'OK' | 'PROBLEM' | 'WARNING' | 'NOTE';
 type Say = (level: Level, text: string) => void;
 
 const why = (e: unknown) => e instanceof LwError ? e.message : 'Something unexpected went wrong.';
+/** A whole drive can take minutes to look through. */
+const LOOK_MS = 10_000;
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} seconds`;
 
 export async function runDoctor(home: string): Promise<number> {
@@ -40,7 +43,7 @@ export async function runDoctor(home: string): Promise<number> {
 }
 
 async function checkFolders(config: Config, home: string, say: Say): Promise<ReadySource[]> {
-  const sources = createSources(config, home);
+  const scans: Scans = new Map(), sources = createSources(config, home, scans);
   const all = sources.all();
   if (!all.length) say('WARNING', 'No folders are set up. Add one under "sources" in the settings file.');
   for (const s of all) {
@@ -49,17 +52,18 @@ async function checkFolders(config: Config, home: string, say: Say): Promise<Rea
       continue;
     }
     const name = `Folder "${s.id}" (${s.root})`;
-    let files: number;
-    try { files = (await sources.list(s.id)).files.length }
+    let files: string;
+    try { const l = await sources.list(s.id, LOOK_MS); files = `${l.files.length.toLocaleString('en')}${l.counting || l.cut ? ' or more' : ''} readable files` }
     catch {
-      say('PROBLEM', `${name}: cannot be used. Check that it exists, that your account can open it, and that it is not your whole home folder or the Halfdoor data folder.`);
+      say('PROBLEM', `${name}: cannot be used. Check that it exists, that your account can open it, and that it is not inside the Halfdoor data folder.`);
       continue;
     }
     if (s.not_ready_reason === 'needs_confirmation') say('PROBLEM', `${name}: needs your confirmation. Do that on the approval page, or run: ${command(`confirm ${s.id}`)}`);
     else if (!s.ready) say('PROBLEM', `${name}: is in a place Halfdoor will not read. Choose a different folder.`);
-    else if (s.mode === 'private') say('OK', `${name}: ready and private, ${files} readable files. Claude gets only what its approval level releases.`);
-    else say('OK', `${name}: ready, ${files} readable files.`);
+    else if (s.mode === 'private') say('OK', `${name}: ready and private, ${files}.${s.broad ? ' You pick the files for each job.' : ''} Claude gets only what its approval level releases.`);
+    else say('OK', `${name}: ready, ${files}.`);
   }
+  for (const x of scans.values()) x.cancelled = true;
   return all;
 }
 
@@ -144,8 +148,8 @@ function checkClaude(folders: ReadySource[], say: Say): void {
   }
   for (const s of secret) {
     if (Array.isArray(rules) && rules.some(r => typeof r === 'string' && denies(r, s.root, homedir(), process.platform))) continue;
-    let fix: string;
-    try { fix = `In ~/.claude/settings.json, add ${denyRules(s.root).map(r => JSON.stringify(r)).join(', ')} to the "deny" list under "permissions".` } catch (e) { fix = (e as Error).message }
+    let fix = BROAD_FIX;
+    if (!s.broad) try { fix = `In ~/.claude/settings.json, add ${denyRules(s.root).map(r => JSON.stringify(r)).join(', ')} to the "deny" list under "permissions".` } catch (e) { fix = (e as Error).message }
     say('WARNING', `Claude Code can still open the private folder "${s.id}" by itself. ${fix}`);
   }
 

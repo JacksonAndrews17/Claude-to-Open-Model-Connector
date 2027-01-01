@@ -2,7 +2,7 @@
 
 Not built, and not promised.
 
-- **Choose which files or subfolders a job may read.** A job would see only what its task needs.
+- **Choose the files for a job in any private folder.** People already pick them for a whole drive, and when names are hidden and Claude looks for certain files.
 - **Delete the received log after a set number of days.** It holds released text until someone removes it.
 - **Hide file counts and types.** They can hint at what a folder holds.
 - **Starting presets such as "legal" or "health".** Fewer choices to get right at setup.

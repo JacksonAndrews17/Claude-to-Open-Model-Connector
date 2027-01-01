@@ -99,6 +99,8 @@ Don't use Claude Code on Windows with a private folder. The protection that keep
 
 You can install both. They share the same folders, jobs and dashboard.
 
+To add more folders later, a whole drive or the whole computer, use the **Folders** tab of the approval page. [How that works](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#add-more-folders-a-drive-or-the-whole-computer).
+
 ### 3. Block the other ways into a private folder
 
 Follow [Setting up a private folder](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md). It takes about ten minutes and ends with a test you can do yourself. **Don't skip it.**
@@ -114,7 +116,7 @@ A page opens in your browser with the exact text waiting to go to Claude. Approv
 - **Approval page.** It opens when something is waiting. You can also ask Claude to open it. Claude can't press anything on it for you.
 - **Stop everything.** The red button on the approval page stops every job and holds all text you haven't released.
 - **Approval levels.** Each private folder starts at "ask every time". Only you can loosen it, on that page. [What each level does](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#the-five-approval-levels).
-- **What Claude can see.** For each private folder you choose whether names are shown, which kinds of detail are hidden, and your own words to hide. Names, contact details, account numbers and health details start hidden, and dates and amounts start shown. Hiding helps you review. It misses things. [Choose what Claude can see](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#choose-what-claude-can-see).
+- **What Claude can see.** For each private folder you choose whether names are shown, which kinds of detail are hidden, and your own words to hide, in one folder or in all of them. Hidden details get a number, such as `[name 3]`, so Claude can still follow who is who. Names, contact details, account numbers and health details start hidden, and dates and amounts start shown. Hiding helps you review. It misses things. [Choose what Claude can see](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#choose-what-claude-can-see).
 - **Preview a file.** Pick a file in a private folder and see it with its details hidden, or see the answer to a question as Claude would get it. Try out words to hide. No job runs and Claude gets nothing. [How to preview](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#preview-a-file).
 - **Letters with the real names in.** Claude can write with stand-ins such as `[name 1]`. Your computer fills in the real details, you check the draft on the approval page, and it saves a Word or text file in your private folder. Claude never gets the filled version.
 - **See what Claude received.** The approval page lists it, word for word.

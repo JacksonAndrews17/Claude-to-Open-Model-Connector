@@ -26,6 +26,18 @@ export function readConfirmed(home: string): Confirmation[] {
 
 const sameMail = (a: MailScope, b: MailScope) => JSON.stringify(MailScope.parse(a)) === JSON.stringify(MailScope.parse(b));
 
+const write = (home: string, all: Confirmation[]) => {
+  const tmp = `${confirmedPath(home)}.${randomUUID()}.tmp`;
+  try { writeFileSync(tmp, JSON.stringify(all, null, 2), { mode: 0o600, flag: 'wx' }); replaceFile(tmp, confirmedPath(home)) }
+  finally { rmSync(tmp, { force: true }) }
+};
+
+/** Drops what was agreed for a folder the person removed themselves. */
+export function forgetSource(home: string, match: { source_id?: string; real_path?: string }): void {
+  const all = readConfirmed(home), rest = all.filter(c => c.source_id !== match.source_id && c.real_path !== match.real_path);
+  if (rest.length !== all.length) write(home, rest);
+}
+
 /** Only an open folder waits. A mailbox waits too, until what may be read is exactly what the person chose. A private one runs at the strictest level the person agreed to (see private/levels.ts). */
 export function needsConfirmation(src: SourceConfig, realPath: string, home: string = homeDir()): boolean {
   if (src.mail) return !readConfirmed(home).some(c => c.source_id === src.id && c.real_path === realPath && c.mail && sameMail(c.mail, src.mail!));
@@ -50,19 +62,4 @@ export function confirmSource(home: string, src: SourceConfig, realPath: string,
     { source_id: src.id, real_path: realPath, mode: src.mode, approval_level: src.approval_level, confirmed_at: now.toISOString(), ...(privacy && { privacy }), ...(agreedMail && { mail: agreedMail }) },
   ];
   write(home, all);
-}
-
-/** A disconnected mailbox leaves nothing behind, so connecting it again starts from the strictest settings. */
-export function forgetSource(home: string, id: string): void {
-  write(home, readConfirmed(home).filter(x => x.source_id !== id));
-}
-
-function write(home: string, all: Confirmation[]): void {
-  const tmp = `${confirmedPath(home)}.${randomUUID()}.tmp`;
-  try {
-    writeFileSync(tmp, JSON.stringify(all, null, 2), { mode: 0o600, flag: 'wx' });
-    replaceFile(tmp, confirmedPath(home));
-  } finally {
-    rmSync(tmp, { force: true });
-  }
 }

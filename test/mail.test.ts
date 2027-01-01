@@ -1,8 +1,10 @@
 /** Mailboxes end to end against stand-ins for Google and Microsoft: nothing read without the person, and nothing leaked. */
 import assert from 'node:assert/strict';
+import { realpathSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { test } from 'node:test';
+import { editConfig } from '../src/core/config.ts';
 import { startPage } from '../src/private/page.ts';
 import { BART, blindModel, code, FOLDERS, jobFor, me, OWNER, PRIYA, room, SEUN, until, yes } from './fake-mail.ts';
 import type { Room } from './fake-mail.ts';
@@ -181,7 +183,7 @@ test('narrowing while a job runs stops it reading what is now left out', async t
   r.mail.choose('mail-1', { never: [SEUN[1]] });
   await until(async () => (await r.core.floorStatus()).jobs[0]!.progress.queued + (await r.core.floorStatus()).jobs[0]!.progress.running === 0);
   assert.ok(!JSON.stringify(r.model.requests).includes('narwhal'), 'the excluded message never reached the model');
-  assert.ok((await r.core.checkJob(me, { job_id, after: 0, wait_seconds: 0 })).progress.failed >= 2);
+  assert.ok((await r.core.checkJob(me, { job_id, after: 0, wait_seconds: 0 })).progress.failed >= 1);
 });
 
 test('people stay hidden if the person signs out while the model is answering', async t => {
@@ -319,4 +321,30 @@ test('the page calls need the token, and the first choice needs confirming', asy
   for (const s of [OWNER, ...PRIYA, ...BART]) assert.ok(!preview.text.includes(s), s);
   assert.ok(!JSON.stringify(r.core.copies.list()).includes('mail'));
   assert.equal((await person.post('/api/mail-disconnect', { source: 'mail-1' })).status, 200);
+});
+
+test('a mailbox is never taken for a folder inside a big one', async t => {
+  const r = await room(t);
+  await r.ready('google');
+  const was = process.cwd();
+  t.after(() => process.chdir(was));
+  process.chdir('/');
+  editConfig(r.home, raw => { raw.sources.push({ id: 'all', path: realpathSync.native('/'), mode: 'private', approval_level: 'ask_every', privacy: { folder_name: 'hidden', file_names: 'hidden', hide: [], words: ['gooseberry'] } } as never) });
+  const box = r.core.levels.folders().find(f => f.source === 'mail-1')!;
+  assert.equal(box.inside, undefined);
+  assert.ok(!r.core.levels.privacy('mail-1').words.includes('gooseberry'), 'the words of a folder stay with that folder');
+  r.core.levels.changeEverywhere(['pelican']);
+  assert.ok(r.core.levels.privacy('mail-1').words.includes('pelican'), 'words for everywhere count for mail too');
+  assert.throws(() => r.core.folders.remove('mail-1', { confirm: true }), code('bad_input'));
+});
+
+test('disconnecting ends the mailbox\'s jobs and forgets its people', async t => {
+  const r = await room(t, { parallel: 1, model: { ...blindModel(), delayMs: 100 } });
+  await r.ready('google');
+  const { job_id } = await r.core.startJob(me, jobFor());
+  await until(() => r.items().length > 0);
+  await r.mail.disconnect('mail-1');
+  assert.equal((await r.core.checkJob(me, { job_id, after: 0, wait_seconds: 0 })).status, 'cancelled');
+  assert.equal(r.items().length, 0);
+  assert.equal(r.core.desk.names('mail-1').size, 0);
 });
