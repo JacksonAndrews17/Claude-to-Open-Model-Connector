@@ -94,7 +94,7 @@ After the change (fixed rules for organizations, then a second question about le
 | Files | Details planted | Got through |
 |---|---|---|
 | 12 new short files with many kinds of organization name | 214, of which 135 organization names | 0 |
-| The 6 agreements among them, each made longer (590 to 730 words) with standard clauses | 93, of which 61 organization names | 0 |
+| The 6 agreements among them, each made longer (590 to 730 words) with standard clauses | 96, of which 61 organization names | 0 |
 
 - A helper that had not seen the rules wrote the files. They are in `fixtures/organisations-fresh`, so don't tune on them.
 - The check could not finish on one of the 12 files. Halfdoor holds such a file for the person at every level.
