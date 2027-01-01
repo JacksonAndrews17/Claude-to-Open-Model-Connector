@@ -169,6 +169,7 @@ a.s-name{color:inherit;text-decoration:none}
 <h2 id="what-it-stores">What it stores</h2>
 <p>All of it is on your computer, in the <code>.halfdoor</code> folder in your home folder, readable only by your account:</p>
 <ul><li>your settings, including folder paths, the address of any mailbox you connected, what may be read in it, and any words you asked to have hidden, in plain text</li><li>a log of activity, without file names or contents</li><li>a copy of the text Claude received, including any folder and file names you chose to show</li><li>results from open folders</li><li>receipts</li><li>your mailbox sign-in, encrypted, if you chose to stay signed in</li><li>a technical log</li></ul>
+<p>If you use the setup page to block Claude Code, it adds the paths of your private folders to Claude Code's own settings file and keeps a copy of the old file beside it. Claude Code may be able to read those paths.</p>
 <p>Letters you choose to save, with the real details filled in, go in your own private folder and stay there until you delete them.</p>
 <p>Apart from those, it does not store private text that was never released. Your model app may keep its own logs, so check its settings.</p>
 <h2 id="how-long-it-is-kept">How long it is kept</h2>
@@ -176,6 +177,7 @@ a.s-name{color:inherit;text-decoration:none}
 <p>To erase everything, disconnect any mailbox first, because deleting the folder does not withdraw the permission at Google or Microsoft or remove the key your system holds for a kept sign-in. Then stop your jobs, close the Claude app and delete the <code>.halfdoor</code> folder. Uninstalling the plugin or extension does not delete it. The steps are under <a href="https://github.com/JacksonAndrews17/Halfdoor/blob/main/README.md#remove-it">Remove it</a>.</p>
 <h2 id="who-else-gets-it">Who else gets it</h2>
 <ul><li><strong>Anthropic</strong> receives what the Claude app receives, under <a href="https://www.anthropic.com/legal/privacy">its privacy policy</a>.</li><li><strong>Your model app</strong> receives the files' text. Halfdoor refuses models it can recognize as cloud models. It cannot tell if another app quietly sends requests elsewhere.</li><li><strong>Google or Microsoft</strong>, if you connect a mailbox, sees that Halfdoor signed in and which messages it asked for. It gets no answers and nothing from your folders.</li><li><strong>A model on another computer</strong> is used only if you turn that on, and never for private folders or mailboxes.</li><li><strong>Nobody else.</strong> There are no analytics, no advertising and no sale of data. Nothing is used by us to train a model.</li></ul>
+<p>If you press Download on the setup page, Halfdoor asks Ollama on your computer to fetch a model, and Ollama contacts its own servers. Your files are not part of that.</p>
 <p>Installing from GitHub or npm shares the usual connection details with those services.</p>
 <h2 id="children">Children</h2>
 <p>Halfdoor is not intended for people under 18.</p>

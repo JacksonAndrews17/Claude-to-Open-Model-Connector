@@ -14,7 +14,8 @@ const HELP = `Halfdoor lets Claude hand work to a model running on this computer
 
 Type one of these words at the end of: ${how('').trim()}
 
-  setup             Choose your model and a private folder
+  setup             Open the setup page: model, practice, folders
+  setup terminal    The same choices as questions in this window
   status            Show what is running
   stop              Stop every job and allow no new ones
   resume            Allow jobs again after a stop
@@ -96,7 +97,11 @@ const [command = process.stdin.isTTY ? 'help' : 'mcp', argument] = process.argv.
 try {
   if (command === 'mcp') await mcp();
   else if (command === 'daemon') await daemon();
-  else if (command === 'setup') await runSetup(home, say);
+  else if (command === 'setup' && argument === 'terminal') await runSetup(home, say);
+  else if (command === 'setup') {
+    await client().openSetup();
+    say('The setup page should now be open in your browser.');
+  }
   else if (command === 'status') await status();
   else if (command === 'stop') {
     await client().stopEverything();

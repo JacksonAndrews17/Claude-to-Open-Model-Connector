@@ -35,7 +35,8 @@ const gate = { ...job, item: Item };
 export const Event = z.discriminatedUnion('type', [
   // Job. `skipped` counts files the server could not queue, such as unsupported types.
   ev('job.queued', {
-    ...job, actor: Claude, source_id: SourceId, role: RoleId, label: z.string().max(120),
+    // The person, for the practice job on the setup page.
+    ...job, actor: z.discriminatedUnion('kind', [Claude, Person]), source_id: SourceId, role: RoleId, label: z.string().max(120),
     units: Count, skipped: Count, approval_level: ApprovalLevel.optional(),
   }),
   ev('job.started', { ...job, actor: Server }),

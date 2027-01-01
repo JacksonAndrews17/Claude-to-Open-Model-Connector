@@ -56,11 +56,12 @@ I want this to be the right setup, made simple. Private files stay on your own m
 
 You need about 20 minutes, most of it downloading. So far it has been tested with a real model on one Mac with an M-series chip. The Windows version is experimental. [What we have and haven't tested](#what-has-been-tested).
 
-### 1. Get a local model
+### 1. Get a local model app
 
 1. Install [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) and open it.
-2. Download a model in it. With 16 GB of memory, `qwen3.5:4b` is the safe choice. `qwen3.5:9b` made fewer mistakes in our test, but is slower and used about 10 GB of memory on its own.
-3. Leave the app open.
+2. Leave the app open.
+
+With Ollama, Halfdoor's setup page can download a model for you in step 3. In LM Studio, download one yourself. With 16 GB of memory, `qwen3.5:4b` is the safe choice. `qwen3.5:9b` made fewer mistakes in our test, but is slower and used about 10 GB of memory on its own.
 
 ### 2. Install Halfdoor
 
@@ -102,11 +103,19 @@ Don't use Claude Code on Windows with a private folder. The protection that keep
 
 You can install both. They share the same folders, jobs and dashboard.
 
-To add more folders later, a whole drive or the whole computer, use the **Folders** tab of the approval page. [How that works](docs/PRIVATE-FOLDERS.md#add-more-folders-a-drive-or-the-whole-computer).
+### 3. Open the setup page
 
-### 3. Block the other ways into a private folder
+Ask Claude: "Open the Halfdoor setup page." A page opens in your browser and takes you through five steps:
 
-Follow [Setting up a private folder](docs/PRIVATE-FOLDERS.md). It takes about ten minutes and ends with a test you can do yourself. **Don't skip it.**
+1. Get a model that suits your computer's memory.
+2. Try it on three invented letters, and decide what Claude would get.
+3. Add your folders, a whole drive or the whole computer. You can also do this later, on the **Folders** tab of the approval page. [How that works](docs/PRIVATE-FOLDERS.md#add-more-folders-a-drive-or-the-whole-computer).
+4. Block Claude Code's direct way into your private folders, with one click. It shows you the change first and keeps a copy of your old settings.
+5. See what to ask Claude.
+
+You can skip steps and come back to them. The setup page is new. It has been tested with a stand-in model only.
+
+**Step 4 doesn't cover everything.** Follow the rest of [Setting up a private folder](docs/PRIVATE-FOLDERS.md), which ends with a test you can do yourself. **Don't skip it.**
 
 ### 4. Try it
 
@@ -181,8 +190,8 @@ When it would help with your next step, Claude may mention another plugin or con
 | What you see | What to do |
 |---|---|
 | Claude says it can't find Halfdoor | Restart the Claude app. In chat you need the `.mcpb` file, because chat ignores the local part of plugins |
-| "Halfdoor is not set up yet" | Choose a folder in its settings, then restart the Claude app |
-| The model isn't answering | Open Ollama or LM Studio, and check that a model is downloaded. Then restart the Claude app |
+| "Halfdoor is not set up yet" | Ask Claude to open the Halfdoor setup page |
+| The model isn't answering | Open Ollama or LM Studio, and check that a model is downloaded. The setup page shows which one is in use |
 | Your folder can't be read on a Mac | You may have chosen Don't Allow when macOS asked about "node". Turn it on in System Settings, Privacy & Security, Files & Folders |
 | A scan or photo fails | It may be too faint, handwritten, or a type Halfdoor can't read, such as HEIC or TIFF. Save it as a PDF, PNG or JPEG |
 | A job seems stuck | Look at the approval page. It may be waiting for you |
@@ -204,8 +213,9 @@ Your own documents are never touched.
 ## What it runs, sends and stores
 
 - **Runs:** a small server for each Claude app, and one shared background helper. The helper stops after 15 minutes with nothing running or waiting for you, or a few seconds after its files are removed. Everything except plain text is read in a separate locked-down process, scans included.
-- **Sends:** requests to the model app at the address in your settings, which is on this computer unless you change it. Released results go to Claude. If you connect a mailbox, it reads mail from Google or Microsoft. There is no other network traffic, no account, no analytics and no automatic updates.
+- **Sends:** requests to the model app at the address in your settings, which is on this computer unless you change it. Released results go to Claude. If you press Download on the setup page, it asks Ollama to fetch that model from Ollama's servers. If you connect a mailbox, it reads mail from Google or Microsoft. There is no other network traffic, no account, no analytics and no automatic updates.
 - **Stores:** settings (including any words you asked to hide, in plain text), an activity log, the text Claude received, and receipts, in `.halfdoor`.
+- **Changes outside its own folder, only when you press the button for it:** the setup page can add rules to Claude Code's settings file, and can create and remove a folder of invented letters called `Halfdoor practice` in your home folder.
 - **Downloads once:** the Claude Code plugin fetches the packages listed in its lock file from npm when you install it.
 
 Full details are in the [privacy policy](PRIVACY.md).

@@ -15,7 +15,7 @@ import { configPath, ensureHome, replaceFile } from './core/home.ts';
 const APPS = [['Ollama', 'http://127.0.0.1:11434/v1'], ['LM Studio', 'http://127.0.0.1:1234/v1']] as const;
 /** Ollama names cloud models like this. Embedding models cannot answer questions. */
 const UNUSABLE = /(:|-)cloud$|embed|rerank/i;
-const UNCHOSEN = 'no-model-chosen';
+export const UNCHOSEN = 'no-model-chosen';
 
 export interface Found { app: string; base_url: string; models: string[] }
 
@@ -92,6 +92,29 @@ export function removeFolder(home: string, id: string): void {
   save(home, d);
 }
 
+/** Enough settings for the helper to start, so the setup page can open on a new computer. */
+export function starter(home: string): void {
+  if (!existsSync(configPath(home))) save(home, { model: { base_url: APPS[0][1], name: UNCHOSEN }, sources: [] });
+}
+
+/* For the setup page. Each keeps everything else in the file as it is. */
+
+export function chooseModel(home: string, base_url: string, name: string): void {
+  const d = draft(home)!, { context_tokens, ...rest } = d.model;
+  // A size written for another model may not fit this one.
+  save(home, { ...d, model: { ...rest, ...(d.model.name === name && context_tokens !== undefined && { context_tokens }), base_url, name } });
+}
+
+export function addPractice(home: string, id: string, path: string): void {
+  const d = draft(home)!, real = realpathSync.native(path);
+  if (d.sources.some(s => s.id === id && s.path === real)) return;
+  const sources = d.sources.filter(s => s.id !== id);
+  // Inside a private folder is fine: the inner one keeps its own settings.
+  const at = spotter(), me = at(real);
+  if (sources.some(s => { const o = at(s.path); return holds(me, o) || (s.mode === 'open' && holds(o, me)) })) throw new LwError('path_blocked', 'One of your open folders already includes the practice folder, so the practice can\'t run as private. You can skip this step.');
+  save(home, { ...d, sources: [...sources, { id, path: real, mode: 'private', approval_level: 'ask_every' }] });
+}
+
 /**
  * What the form in a Claude app said last time, so a change there can be told from a change in the
  * file. Claude Desktop and Claude Code each have their own form, and one must not undo the other.
@@ -153,7 +176,7 @@ export async function applyForm(home: string, args: string[], find = findModels)
   for (const p of problems) console.error(`A folder chosen in the Claude app was not added. ${p}`);
 }
 
-/** `halfdoor setup`: a few questions in a terminal. */
+/** `halfdoor setup terminal`: a few questions, for a computer without a browser. */
 export async function runSetup(home: string, say: (text: string) => void): Promise<void> {
   if (!process.stdin.isTTY || !process.stdout.isTTY) throw new LwError('needs_confirmation', 'Setup asks you questions, so open a terminal window and run it there yourself.');
   const ask = createInterface({ input: process.stdin, output: process.stdout });

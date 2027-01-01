@@ -5,6 +5,8 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { test } from 'node:test';
 import { editConfig } from '../src/core/config.ts';
+import { createGuide } from '../src/guide/guide.ts';
+import type { GuideState } from '../src/guide/guide.ts';
 import { startPage } from '../src/private/page.ts';
 import { BART, blindModel, code, FOLDERS, jobFor, me, OWNER, PRIYA, room, SEUN, until, yes } from './fake-mail.ts';
 import type { Room } from './fake-mail.ts';
@@ -362,4 +364,18 @@ test('words are looked for inside messages, the person picks, and a file type do
   assert.equal(r.model.requests.length, 0, 'the model has read nothing');
   assert.equal(await r.core.asks.pick(id, [''], true), 1);
   assert.equal((await job).units, 1);
+});
+
+test('the setup page lists folders only, so it never writes a rule for a mailbox', async t => {
+  const r = await room(t), urls: string[] = [];
+  await r.ready('google');
+  const server = createServer((req, res) => { if (!guide.handle(req, res)) res.writeHead(404).end() });
+  await new Promise<void>(ok => server.listen(0, '127.0.0.1', ok));
+  const { port } = server.address() as AddressInfo;
+  const guide = createGuide({ home: r.home, core: r.core, port: () => port, userHome: r.home, apps: [], openApproval() {}, openFloor() {}, openBrowser: u => { urls.push(u) } });
+  t.after(() => { guide.close(); server.close(); server.closeAllConnections() });
+  guide.open();
+  const { token } = (await call(port, 'POST', '/setup/api/session', { code: urls[0]!.split('#')[1] })).json as { token: string };
+  const s = (await call(port, 'GET', '/setup/api/state', undefined, { 'x-lw-token': token })).json as GuideState;
+  assert.deepEqual([s.folders, s.block.rules], [[], []]);
 });
