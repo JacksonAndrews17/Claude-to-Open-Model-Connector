@@ -11,4 +11,6 @@
 
 **Windows.** All tests pass on a GitHub Windows machine. There, the Windows desktop file starts, runs a private job up to the approval page, opens that page in a browser, and can be deleted while its helper runs. A second account could not read the data folder or reach the helper. The plugin starts and runs the same job there. That used a stand-in model and no Claude app. Not yet tried: a real PC, the Claude app or Claude Code on Windows, or a real model there.
 
+**Scores for local models, for 0.6.0.** Built: a first guess for any model, a short check of 100 made-up tasks, our own figures and the person's marks, shown in Settings. Tested with a stand-in model only. Before the check was used on any model, a helper that had seen only the questions answered all 100, and every answer was marked right. Not yet tried: a real model, LM Studio, and whether the score predicts how well real jobs go.
+
 Run the tests with `npm install` and `npm test`. Node 22.18 or newer.

@@ -10,7 +10,7 @@
     const LEAD = { main: 'Halfdoor works well without changing anything here.', advanced: 'For when you want it exactly your way.' };
     const DEFAULTS = { look: 'auto', home: '3d', waiting: 'open', front: false, key_send: 'enter', key_reject: 'off', length: 'as_asked' };
     const CMD = MAC ? '\u2318' : 'Ctrl+', KEYS = MAC ? { enter: 'Return', shift: 'Shift ', back: 'Delete' } : { enter: 'Enter', shift: 'Shift+', back: 'Backspace' };
-    let page = 'main', data = null, models = null, rule = null, asking = false, words = '', view = null, timer = 0, seq = 0, trouble = '';
+    let page = 'main', data = null, models = null, rule = null, asking = false, words = '', view = null, timer = 0, seq = 0, trouble = '', scores = null, scoreTimer = 0, scoreSeq = 0;
     /** A looser choice that waits for a yes, and what is going on with another computer. */
     let loosen = null, far = { typed: '', found: null, model: '', error: '', busy: false, sure: false };
 
@@ -58,7 +58,7 @@
     const go = (to, value) => ({ to, value });
 
     /* What is on the two pages */
-    const minutes = (m) => (m < 60 ? m + ' minutes' : m === 60 ? '1 hour' : m % 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m / 60 + ' hours');
+    const minutes = (m) => (m === 1 ? '1 minute' : m < 60 ? m + ' minutes' : m === 60 ? '1 hour' : m % 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m / 60 + ' hours');
     const seconds = (s) => (s === 290 ? 'Almost 5 minutes' : s % 60 ? s + ' seconds' : s === 60 ? '1 minute' : s / 60 + ' minutes');
     const secret = () => state.folders.filter((f) => f.mode === 'private');
     const checks = () => { const list = secret(), l = new Set(list.map((f) => f.level)); return !list.length ? LEVEL_NAME.ask_every : l.size === 1 ? LEVEL_NAME[[...l][0]] : 'Different for each folder'; };
@@ -72,7 +72,7 @@
             ['hide', '', 'Names, addresses, numbers' + (n ? ' and ' + (n === 1 ? '1 word' : number(n) + ' words') + ' of your own' : ', and any words you add'), go('hiding'), 'What is hidden from Claude', 'redact words']]],
           ['This computer', [
             ['parallel', '', 'Balanced leaves room for your other programs', () => few('parallel', [[1, 'Light'], [2, 'Balanced'], [4, 'Full']]), 'How much power Halfdoor may use', 'speed slow fast'],
-            ['model', chosen ? '' : 'Choose one', chosen ? (state.other_computer ? 'On another computer at home' : 'On this computer, not on the internet') : 'Halfdoor needs one to read your files', go('models'), 'The model that reads your files', 'download ollama lm studio another computer network']]],
+            ['model', chosen ? '' : 'Choose one', chosen ? (state.other_computer ? 'On another computer at home' : 'On this computer, not on the internet') : 'Halfdoor needs one to read your files', go('models'), 'The model that reads your files', 'download ollama lm studio another computer network score confidence check test']]],
           ['The app', [
             ['waiting', '', '', () => many('waiting', [['open', 'Open the window'], data.can.icon ? ['icon', 'Only show the icon at the top'] : null, ['nothing', 'Do nothing']].filter(Boolean)), 'When an answer waits for you', 'notify popup icon menu bar tray'],
             ['look', '', '', () => few('look', [['auto', 'Like my computer'], ['light', 'Light'], ['dark', 'Dark']]), 'Appearance', 'theme color dark mode'],
@@ -118,7 +118,7 @@
     const offerOf = (app, name) => (app === 'Ollama' && models.offers.find((o) => o.name === name || o.name + ':latest' === name)) || null;
     const UNTESTED = 'We haven\u2019t tested how well this one finds private details.';
     const tested = (app, name) => app === 'Ollama' && models.hiding_tested.includes(name);
-    async function choose(path, body, done) { if (await act('model', path, body, done)) await loadModels(); }
+    async function choose(path, body, done) { if (await act('model', path, body, done)) { scores = null; await Promise.all([loadModels(), loadScores()]); } }
     function modelsPage() {
       if (!models) return [el('div', { class: 'card' }, trouble ? [el('p', null, safe(trouble)), button('Try again', loadModels)] : el('p', { class: 'muted' }, 'Looking for models on this computer\u2026'))];
       const d = models.download, going = d && d.state === 'running', here = models.apps.flatMap((a) => a.models.map((name) => [a.app, name]));
@@ -133,10 +133,54 @@
         d && d.state === 'failed' ? el('p', { class: 'box bad', role: 'alert' }, 'The download did not finish. ', d.message ? safe(d.message) : '') : null,
         el('section', null, el('h3', { class: 'day' }, 'On this computer'), el('div', { class: 'card lines' }, here.length ? here.map(([app, name]) => line(offerOf(app, name)?.tier || name, [(offerOf(app, name) ? plain(name) + ', in ' : 'In ') + plain(app), tested(app, name) ? '' : UNTESTED], isChosen(app, name) ? inUse() : button('Use this one', () => choose('/api/model', { app, name }, 'Halfdoor uses this model from now on.'), { fid: 'm-' + app + name })))
           : line('None found', 'Open Ollama or LM Studio, or ask Claude: \u201cSet up Halfdoor for me.\u201d', button('Look again', loadModels, { fid: 'm-look' })))),
+        scorePart(),
         offers.length ? el('section', null, el('h3', { class: 'day' }, 'Good ones to add'), el('div', { class: 'card lines' }, offers.map((o) => line(o.tier, [o.name + (o.suggested ? ', suggested for this computer' : ''), [o.about, ' ', o.gb + ' GB to download.', o.fits ? '' : ' Too large for this computer.'].join(''), tested('Ollama', o.name) ? '' : UNTESTED],
           o.fits && !going ? button('Download', () => choose('/api/model-get', { name: o.name }, 'The download has started.'), { fid: 'm-get' + o.name }) : null)))) : null,
         el('p', { class: 'muted' }, 'This computer has ' + models.memory_gb + ' GB of memory. A larger model makes fewer mistakes and is slower. The models above run on this computer.'),
         farPart()];
+    }
+    /* How well the model is likely to do */
+    const WORK = { copy: ['Copying details', 'Names, dates and amounts, as they stand in a file'], sort: ['Sorting', 'Putting files or messages into groups'], judge: ['Weighing things up', 'Questions that take some thought'], write: ['Writing', 'Letters, summaries and notes'], check: ['Checking answers', 'Saying whether an answer is right'] };
+    const SUGGEST = { good: 'Suggested', check_more: 'Check its answers', better_elsewhere: 'Claude may do this better', not_tried: 'Not tried yet' };
+    const basisOf = (s, note) => [
+      s.basis === 'guess' ? (scores.billions ? 'A first guess from its size' : 'A first guess, and its size isn\u2019t known') : s.basis === 'short_check' ? 'Short check, ' + s.tasks + ' small made-up tasks' : s.basis === 'tested_by_us' ? 'Tested by Halfdoor on ' + note.on : number(s.tasks) + ' answers you marked',
+      note.marked ? 'You marked ' + (note.marked === 1 ? '1 answer' : number(note.marked) + ' answers') + '. From 10, yours count instead.' : '',
+      s.kind === 'write' && s.basis === 'short_check' ? 'This checks facts and length, not how well it reads.' : ''].filter(Boolean);
+    const spell = (m) => (m.from === m.to ? 'about ' + minutes(m.to) : m.to < 60 ? 'about ' + m.from + ' to ' + m.to + ' minutes' : 'up to ' + Math.ceil(m.to / 60) + ' hours');
+    function scorePart() {
+      const s = scores;
+      if (!s) return null;
+      const c = s.check, going = c && c.state === 'running', pct = (v) => Math.round(v * 100) + '%';
+      const row = (k) => {
+        const guess = k.basis === 'guess', note = s.notes[k.kind] || {}, ten = Math.round(k.right * 10), about = ten === 10 ? 'Nearly always right' : ten === 0 ? 'Almost never right' : 'About ' + ten + ' in 10 right';
+        const bar = el('span', { class: 'likely', 'aria-hidden': 'true' }, el('i'), el('b'));
+        bar.children[0].style.left = pct(k.low); bar.children[0].style.width = pct(k.high - k.low); bar.children[1].style.left = pct(k.right);
+        return el('li', { class: 'line set score' }, el('span', { class: 'grow' }, el('strong', null, WORK[k.kind][0]), el('span', { class: 'muted' }, WORK[k.kind][1]), basisOf(k, note).map((t) => el('span', { class: 'muted small' }, t))),
+          el('span', { class: 'say' }, bar, guess ? null : el('span', null, about, el('span', { class: 'sr' }, ', likely between ' + pct(k.low) + ' and ' + pct(k.high))), el('span', { class: k.suggestion === 'good' || guess ? 'hint' : 'hint warn' }, SUGGEST[k.suggestion])));
+      };
+      const press = async (path, done, next) => { const ok = await act('scores', path, {}, done); await loadScores(ok ? next : ''); };
+      const time = s.minutes ? (s.checked ? 'Last time it took ' : 'It usually takes ') + spell(s.minutes) + (s.checked ? '.' : ' for a model this size, and longer on a computer without a graphics card.') : 'It can take from a few minutes to an hour or more.';
+      return el('section', null, el('h3', { class: 'day' }, 'How well this model is likely to do'),
+        el('p', { class: 'muted' }, 'The mark is our best estimate. The wider the band, the less sure we are. These are suggestions, and you can give it any work.'),
+        s.changed && !going ? el('p', { class: 'box warn' }, 'This model was changed since you checked it, so the old results don\u2019t count any more.') : null,
+        el('ul', { class: 'card lines scores' }, s.scores.map(row)),
+        going ? el('div', { class: 'card' }, el('p', null, el('strong', null, c.waiting ? 'The check is waiting' : 'Checking: ' + WORK[c.kind][0].toLowerCase())),
+          el('progress', { max: c.of, value: c.done, 'aria-label': 'Short check' }),
+          el('p', { class: 'muted' }, c.waiting ? 'Your own work goes first. The check carries on by itself.' : c.done + ' of ' + c.of + ' tasks' + (c.minutes_left ? ', about ' + minutes(c.minutes_left) + ' left' : '') + '. You can leave this screen.'),
+          button('Stop the check', () => press('/api/scores-stop', 'Stopped.', 's-run'), { class: 'quiet', fid: 's-stop' }))
+        : el('div', { class: 'card' }, c && c.state === 'failed' ? el('p', { class: 'box bad', role: 'alert' }, 'The check did not finish. ', c.why ? safe(c.why) : '') : null,
+          c && c.state === 'stopped' ? el('p', { class: 'muted' }, 'You stopped the last check. Kinds of work it had finished are kept.') : null,
+          el('p', null, 'The short check gives the model 100 small made-up tasks. None of your files are used. ', time),
+          el('p', { class: 'muted' }, 'Your own work goes first, and you can stop it at any time. ' + (s.notices === 'yes' ? 'If this model changes later, Halfdoor checks it again by itself.' : s.notices === 'partly' ? 'If its size or format changes later, Halfdoor checks it again by itself. This model app doesn\u2019t report smaller changes, so run it again after an update.' : 'This model app doesn\u2019t say when a model changes, so run it again after an update.')),
+          button(s.checked ? 'Run the short check again' : 'Run the short check', () => press('/api/scores-check', 'The check has started.', 's-stop'), { fid: 's-run' })),
+        s.marks ? el('p', { class: 'muted' }, 'The answers you marked are kept on this computer as counts, without any text. Claude never gets counts from private folders. ', button('Forget my marks', () => press('/api/scores-forget', 'Forgotten.', 's-run'), { class: 'quiet', fid: 's-forget' })) : null);
+    }
+    async function loadScores(fid) {
+      clearTimeout(scoreTimer);
+      const gen = generation, mine = ++scoreSeq, r = await ask('GET', '/api/scores');
+      if (gen !== generation || mine !== scoreSeq) return;
+      if (r.data) scores = r.data.scores || null;
+      if (page === 'models' && tab === 'settings') { const had = document.activeElement && document.activeElement.getAttribute('data-fid'); paint(fid || (had === 's-stop' && !(scores && scores.check && scores.check.state === 'running') ? 's-run' : undefined)); if (scores && scores.check && scores.check.state === 'running') scoreTimer = setTimeout(loadScores, 2000); }
     }
     /** A model on another computer in the person's home: look, choose, then say yes. */
     function farPart() {
@@ -199,7 +243,7 @@
         return;
       }
       view.list.dataset.v = '';
-      if (page === 'models') { const sig = JSON.stringify([models, trouble, state.other_computer || null]); if (fid || view.list.dataset.m !== sig || !view.list.childElementCount) { view.list.dataset.m = sig; swap(view.list, modelsPage(), fid); } return; }
+      if (page === 'models') { const sig = JSON.stringify([models, scores, trouble, state.other_computer || null]); if (fid || view.list.dataset.m !== sig || !view.list.childElementCount) { view.list.dataset.m = sig; swap(view.list, modelsPage(), fid); } return; }
       delete view.list.dataset.m;
       if (page === 'pause') { const sig = JSON.stringify(secret().map((f) => [f.source, f.level])); if (view.list.dataset.p !== sig) { view.list.dataset.p = sig; swap(view.list, pausePage()); } return; }
       view.list.replaceChildren();
@@ -232,7 +276,7 @@
     function shown() {
       load();
       if (page === 'main') ask('GET', '/api/records').then((r) => { if (r.data) { rule = r.data.rule; paint(); } });
-      if (page === 'models') loadModels();
+      if (page === 'models') { loadModels(); loadScores(); }
       if (page === 'guard') loadGuard();
       paint();
     }
@@ -250,7 +294,7 @@
         view = { fixed, title: el('h2', { tabindex: '-1' }), lead: el('p', { class: 'lead muted' }), list: el('div'), back: button([el('span', { 'aria-hidden': 'true' }, '\u2039 '), el('span')], () => open(PARENT[page]), { class: 'quiet back', needs: '' }),
           find: el('input', { type: 'text', class: 'find', placeholder: 'Find a setting', 'aria-label': 'Find a setting', autocomplete: 'off', spellcheck: 'false', on: { input: () => { words = view.find.value; paint(); } } }),
           foot: el('p', { class: 'muted' }, 'Only you can change these, not Claude. If you let Claude control your screen or browser it could press these buttons too, so close this window first.') };
-        data = models = rule = null; page = 'main'; worn = ''; pinned = false;
+        data = models = rule = scores = null; page = 'main'; worn = ''; pinned = false;
         u.panels.settings.append(view.back, view.title, view.lead, view.find, ...Object.values(fixed), view.list, view.foot);
         load();
       },
