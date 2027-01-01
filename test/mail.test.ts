@@ -270,8 +270,11 @@ for (const provider of BOTH) {
     assert.match(await problem({ admin: true }), /administrator/);
 
     Object.assign(r.fake.options, { admin: false, wrongStateFirst: true });
+    // The stand-in notes an answer a moment after the app has it.
+    await until(() => r.fake.callbacks.length === 3);
     r.fake.callbacks.length = 0;
     await r.connect(provider);
+    await until(() => r.fake.callbacks.length >= 2);
     assert.deepEqual(r.fake.callbacks, [404, 200], 'a wrong state is ignored');
     const back = new URL(r.fake.opened.at(-1)!).searchParams.get('redirect_uri')!;
     await assert.rejects(fetch(back), 'the callback server is closed');
