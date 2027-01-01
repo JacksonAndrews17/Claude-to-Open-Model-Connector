@@ -5,6 +5,9 @@ const PATTERNS: [RegExp, string][] = [
   [/\b\d{3}-\d{2}-\d{4}\b/g, '[id number]'],
   [/\b(?:\d[ -]?){12,18}\d\b/g, '[account]'],
   [/(?<![\p{L}\p{N}])(?:\+\d{1,3}[ .-]?)?(?:\(\d{2,4}\)[ .-]?)?\d{2,6}(?:[ .-]\d{2,6}){1,3}(?![\p{L}\p{N}])/gu, '[phone]'],
+  // A short one, such as "(555) 0142". An amount in brackets before another number looks similar, so money, decimals and, unless a word for a phone comes first, years are left alone.
+  [/(?<![\p{L}(.,])(?<![\p{N}$£€¥-] ?)\([2-9]\d{2}\)[ .-]?(?!(?:19|20)\d{2}(?!\d))\d{4}(?![\p{L}\p{N}]|[.,]\d| ?[%$£€¥])/gu, '[phone]'],
+  [/(?<=(?<!\p{L})(?:tel|telephone|phone|mobile|cell|landline|fax|call|ring|text)\b[^\p{N}\n]{0,12})\([2-9]\d{2}\)[ .-]?\d{4}(?![\p{L}\p{N}]|[.,]\d)/giu, '[phone]'],
   [/\b\d{7,}\b/g, '[number]'],
 ];
 const looksLikeDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) || /^\d{1,2}[.-]\d{1,2}[.-]\d{2,4}$/.test(s);
