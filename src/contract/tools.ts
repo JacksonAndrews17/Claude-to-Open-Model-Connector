@@ -30,6 +30,17 @@ export const ResultItem = z.strictObject({
 });
 export type ResultItem = z.infer<typeof ResultItem>;
 
+/** A search that picks the files for a job. Two letters or digits at least in each word, or it would match almost everything. */
+export const Find = z.strictObject({
+  words: z.array(z.string().trim().max(100).refine(w => (w.normalize('NFKC').match(/[\p{L}\p{N}]/gu)?.length ?? 0) >= 2, 'needs at least two letters or numbers'))
+    .min(1).max(20).describe('Words or short phrases. Capitals and accents are ignored. "contract" also finds "contracts". Add other ways of saying it, such as "invoice" and "bill".'),
+  match: z.enum(['any', 'all']).default('any'),
+  look_in: z.enum(['text_and_names', 'names']).default('text_and_names').describe('names is much faster in a very large folder.'),
+  file_types: z.array(z.string().regex(/^[a-z0-9]{1,10}$/)).min(1).max(20).optional().describe('Such as ["pdf", "docx"]. Left out, every type workers can read.'),
+  max_files: z.number().int().min(1).max(MAX_UNITS).default(200).describe('The best matches are kept.'),
+});
+export type Find = z.infer<typeof Find>;
+
 const FailedUnit = z.strictObject({ unit_id: UnitId, file: z.string(), error_code: ErrorCode });
 
 const read = { readOnlyHint: true, openWorldHint: false } as const;
