@@ -1,0 +1,19 @@
+PATHOLOGY REPORT (EXAMPLE LABORATORY)
+results@lab.example.com
+
+Patient ref: TEST-003
+Sample taken: 5 March 2027
+Report date: 8 March 2027
+
+Test                      Result      Usual range
+Haemoglobin               138 g/L     120 - 160
+White cell count          6.1         4.0 - 11.0
+Platelets                 250         150 - 400
+Sodium                    140 mmol/L  133 - 146
+Potassium                 4.2 mmol/L  3.5 - 5.3
+Creatinine                70 umol/L   45 - 90
+Fasting glucose           5.0 mmol/L  3.9 - 5.5
+
+Comment: All results are within the usual range. No further action is needed on these results.
+
+This report is for the requesting clinician. Results should be read together with the patient's history.

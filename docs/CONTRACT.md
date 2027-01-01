@@ -70,6 +70,8 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 - `fill_names` takes a draft with labels such as `[name 3]` and holds it for the person. See [Finished copies](#finished-copies).
 - `stamp_copy` takes only a file already in the output folder and writes a new copy beside it.
 
+- **`list_tasks`** gives the [ready-made tasks](../src/tasks/tasks.ts): without `task` the list, with it the arguments for `start_job`. They are fixed text and give no extra access. Each is also an MCP prompt, so a person can pick it from a menu in apps that show prompts. Like `floor_status`, it is not logged.
+
 ## Finding files first
 
 `start_job` takes an optional `find`: words, `any` or `all` of them, in names only or in the text too, which file types, and the most files to use. Halfdoor looks for the words with plain matching before the model reads anything ([`find.ts`](../src/core/find.ts)).
@@ -153,6 +155,15 @@ Each private source has `privacy`: `folder_name` and `file_names` (`hidden` or `
 - **Open, then private again** resets names to hidden and adds back the standard five kinds. Words are kept.
 - **Event:** `gate.privacy_changed` holds `source_id` and `setting` (`folder_name`, `file_names` or `hide`). A change to the own words counts as `hide`. `folder.added` and `folder.removed` hold only `source_id`.
 - **Event:** `gate.mode_changed` holds `source_id` and `mode`, the new one (`open` or `private`). The actor is `person` for a switch on the approval page, and `server` when an edit to the settings file made an open folder private. An edit can never make a folder open by itself.
+
+### Presets
+
+Starting choices for law, accounting, health and home paperwork ([`src/private/presets.ts`](../src/private/presets.ts)), on the approval page.
+
+- A preset only adds hiding. It hides both names again, adds its kinds of detail, keeps the person's words and leaves the approval level alone. So it needs no confirmation.
+- Use `applyPreset(levels, source, id)`. It goes through the same check as any other change, and logs the same events.
+- Nothing records which preset was used. The choices themselves are what counts.
+- Wherever presets are offered, show `PRESET_NOTE`: a preset does not make a folder comply with any law or professional rule.
 
 ### Previews
 

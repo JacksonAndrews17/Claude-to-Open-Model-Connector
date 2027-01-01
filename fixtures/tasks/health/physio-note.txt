@@ -1,0 +1,19 @@
+PHYSIOTHERAPY CARE PLAN
+
+Patient ref: TEST-005
+Date of note: 16 March 2027
+
+Problem: stiff right shoulder.
+
+Today we went through three gentle exercises and the patient managed all of them. Pain was lower than at the first session on 2 March 2027.
+
+Medicines: the patient says the GP gave a prescription for Naproxen 250 mg twice a day last month. The patient stopped taking it on 9 March because it upset their stomach.
+
+Plan:
+- Do the exercises at home, morning and evening.
+- Next physiotherapy session booked for 30 March 2027.
+- Re-assess range of movement at that session.
+
+Goal: reach a top shelf without pain.
+
+Therapist: C. Placeholder, physio@therapy.example.com

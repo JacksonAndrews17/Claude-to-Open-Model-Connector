@@ -374,6 +374,7 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
     const asks = ['What folders can Halfdoor use?',
       'Use Halfdoor to summarize each file in my private folder in two sentences.',
       'Have the local workers pull the dates and deadlines out of every file, then put them in one timeline for me.',
+      'What ready-made tasks does Halfdoor have for bills, invoices, contracts or health letters?',
       'Show me the workers.'];
     return [el('h2', { tabindex: '-1' }, missing.some((m) => m[0] === 'model' || m[0] === 'folders') ? 'Almost there' : 'You\'re ready'),
       missing.length ? el('ul', { class: 'list' }, missing.map(([id, text]) => el('li', { class: 'ask' }, text, button('go-' + id, 'Go there', () => go(id))))) : null,

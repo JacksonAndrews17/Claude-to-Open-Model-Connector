@@ -144,6 +144,8 @@ Longer answers stay below the table in full. To go back to one answer at a time,
 
 ## Choose what Claude can see
 
+**Not sure where to start?** In the Folders tab, open the folder and choose a preset: law, accounting, health or home paperwork. A preset only adds hiding, and suggests words of your own to add. It is a starting point. It does not make a folder comply with any law or professional rule.
+
 Each private folder has its own choices. Change them on the approval page: open the **Folders** tab and find **What Claude can see**.
 
 | Setting | Starts as | What changing it reveals |
