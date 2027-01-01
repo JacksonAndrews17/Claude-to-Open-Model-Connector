@@ -110,12 +110,23 @@ export function createModelClient(config: Config, before?: () => Promise<void>, 
     return size(lm?.loaded_context_length) ?? 4096;
   }
 
+  /** Two copies of a model can be more than the memory holds. So before Halfdoor's own Ollama loads it, the ordinary one lets go of its copy. That finishes what it is answering, and loads it again when it is next asked. */
+  async function makeRoom(mine: string, signal: AbortSignal): Promise<void> {
+    const has = async (at: string) => asList(asObject((await request(`${at}/api/ps`, undefined, signal)).json)?.models).find(m => [name, `${name}:latest`].includes(String(m.name)));
+    try {
+      if (await has(mine)) return;
+      const other = await has(origin);
+      if (other) await request(`${origin}/api/generate`, { model: other.name, keep_alive: 0 }, signal);
+    } catch (e) { if (signal.aborted) throw e /* else there is only less room */ }
+  }
+
   return {
     async chat({ system, user, schema, max_tokens, signal }): Promise<ModelReply> {
       // Checked before every send: a model name can be pointed somewhere else at any time.
       const at = await place(signal);
       if (!at.installed) throw broken();
       await before?.();
+      if (at.origin !== origin) await makeRoom(at.origin, signal);
       const res = await request(`${at.base}/chat/completions`, {
         model: name,
         messages: [{ role: 'system', content: system }, { role: 'user', content: user }],

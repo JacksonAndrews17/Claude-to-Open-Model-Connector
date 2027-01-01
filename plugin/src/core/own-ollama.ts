@@ -32,8 +32,8 @@ export function ollamaProgram(platform: NodeJS.Platform = process.platform, user
 }
 
 /** Of the person's own Ollama settings only these are passed on. The rest could open it to the network or make it write down what it reads. */
-const PASSED = ['OLLAMA_MODELS', 'OLLAMA_CONTEXT_LENGTH', 'OLLAMA_NUM_PARALLEL', 'OLLAMA_FLASH_ATTENTION', 'OLLAMA_KV_CACHE_TYPE', 'OLLAMA_GPU_OVERHEAD', 'OLLAMA_LLM_LIBRARY', 'OLLAMA_LOAD_TIMEOUT'];
-export function ownEnv(from: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+const PASSED = ['OLLAMA_MODELS', 'OLLAMA_CONTEXT_LENGTH', 'OLLAMA_FLASH_ATTENTION', 'OLLAMA_KV_CACHE_TYPE', 'OLLAMA_GPU_OVERHEAD', 'OLLAMA_LLM_LIBRARY', 'OLLAMA_LOAD_TIMEOUT'];
+export function ownEnv(from: NodeJS.ProcessEnv, atOnce = 2): NodeJS.ProcessEnv {
   const kept = Object.entries(from).filter(([k]) => PASSED.includes(k.toUpperCase()) || !/^(OLLAMA_|NODE_)/i.test(k));
   return {
     ...Object.fromEntries(kept), ...KEEP_NOTHING,
@@ -42,10 +42,14 @@ export function ownEnv(from: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
     OLLAMA_NO_CLOUD: '1',
     // It shares the folder of models with the person's own Ollama, which may be downloading. Tidying there is not its job.
     OLLAMA_NOPRUNE: '1',
+    // As many as Halfdoor asks at a time. By itself Ollama may take one, which took 40% longer in our test and no less memory.
+    OLLAMA_NUM_PARALLEL: String(atOnce),
+    // Gives the memory back soon after the work, like the extra check does.
+    OLLAMA_KEEP_ALIVE: '2m',
   };
 }
 
-export interface OwnOptions { program?: () => string | undefined; env?: NodeJS.ProcessEnv; startMs?: number; againMs?: number }
+export interface OwnOptions { /** How many questions come at a time. */ atOnce?: () => number; program?: () => string | undefined; env?: NodeJS.ProcessEnv; startMs?: number; againMs?: number }
 
 export function createOwnOllama(o: OwnOptions = {}): OwnOllama {
   const { program = ollamaProgram, startMs = 30_000, againMs = 60_000 } = o;
@@ -53,7 +57,7 @@ export function createOwnOllama(o: OwnOptions = {}): OwnOllama {
 
   function start(file: string) {
     const ext = import.meta.url.endsWith('.ts') ? 'ts' : 'js', script = fileURLToPath(new URL(`./own-ollama-keeper.${ext}`, import.meta.url));
-    const keeper = spawn(process.execPath, ['--no-warnings', script, file], { env: ownEnv(o.env ?? process.env), stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+    const keeper = spawn(process.execPath, ['--no-warnings', script, file], { env: ownEnv(o.env ?? process.env, o.atOnce?.()), stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
     let pid = 0, over = false, tell!: (origin?: string) => void;
     const origin = new Promise<string | undefined>(done => { tell = done });
     const end = () => {

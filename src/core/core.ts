@@ -95,7 +95,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
 
   const scans: Scans = new Map(), numbers = createNumbers(home);
   let cfg!: Config, sources!: Sources, model!: ModelClient, levels: Levels | undefined, stamp = '';
-  const own = o.own ?? createOwnOllama(), savedAt = o.savedAt ?? savedByOllama;
+  const own = o.own ?? createOwnOllama({ atOnce: () => cfg.model.max_parallel }), savedAt = o.savedAt ?? savedByOllama;
   /** The model app here would save what it reads, and Halfdoor's own copy of it can't be used. */
   let saves = false;
   const mustChoose = () => saves && !readAgreed(home).saved;

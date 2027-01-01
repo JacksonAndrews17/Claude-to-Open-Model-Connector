@@ -119,6 +119,7 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 - **The table for big jobs.** Once a job has five or more short answers waiting, the page shows them as rows, flagged ones first. A row shows all of the text Claude would get. An answer that a row can't show in full stays a full card. A tick keeps the hash of the text in that row, and a row that changes loses its tick. The page sends the ticked hashes, and if one no longer matches, nothing is released. There is no "tick all".
 - **Ollama can save what it reads** ([what we know](../LIMITATIONS.md)). Before every send, Halfdoor asks the Ollama in the settings for the model's format. For any format but `gguf`, the text goes only to Halfdoor's own Ollama ([`own-ollama.ts`](../src/core/own-ollama.ts)).
   - It is the installed program, started with `OLLAMA_KV_CACHE_DISK_SIZE=0`, no cloud models and no tidying of the shared model folder. It listens on `127.0.0.1` at a free port that it names itself.
+  - It takes as many questions at a time as `max_parallel`, and lets go of the model after 2 quiet minutes. Before it loads the model, the ordinary Ollama is asked to let go of its copy.
   - A small keeper process stops it when Halfdoor ends, also after a crash.
   - Jobs, the privacy check, previews and the private chat all use it.
   - If it can't be used, `start_job` fails with `needs_confirmation` and a running job waits, without a time limit. `model_saves` in the page's state is then `ask`. Only the person can agree, in the app. Claude can't.

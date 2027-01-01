@@ -31,7 +31,7 @@ const temp = () => mkdtempSync(join(tmpdir(), 'lw-own-'));
 
 test('only harmless settings of the person reach it, and it listens here and saves nothing', () => {
   const env = ownEnv({ PATH: '/bin', OLLAMA_HOST: '0.0.0.0', OLLAMA_DEBUG: '1', OLLAMA_DEBUG_LOG_REQUESTS: '1', ollama_kv_cache_disk_size: '10GiB', OLLAMA_MODELS: '/m', NODE_OPTIONS: '--inspect' });
-  assert.deepEqual(env, { PATH: '/bin', OLLAMA_MODELS: '/m', OLLAMA_KV_CACHE_DISK_SIZE: '0', OLLAMA_HOST: '127.0.0.1:0', OLLAMA_NO_CLOUD: '1', OLLAMA_NOPRUNE: '1' });
+  assert.deepEqual(env, { PATH: '/bin', OLLAMA_MODELS: '/m', OLLAMA_KV_CACHE_DISK_SIZE: '0', OLLAMA_HOST: '127.0.0.1:0', OLLAMA_NO_CLOUD: '1', OLLAMA_NOPRUNE: '1', OLLAMA_NUM_PARALLEL: '2', OLLAMA_KEEP_ALIVE: '2m' });
 });
 
 test('it starts once, says where it is, and is gone after closing', unix, async () => {
@@ -96,18 +96,19 @@ test('saved texts are found only where there are some', () => {
 
 /** An Ollama with one model in the given format. Counts the texts it was sent. */
 async function ollama(format?: string) {
-  const texts: string[] = [];
+  const texts: string[] = [], freed: string[] = [], loaded = { now: false };
   const s = createServer((q, r) => {
     let body = '';
     q.on('data', d => { body += d }).on('end', () => {
       const path = q.url!;
-      if (path === '/v1/chat/completions') texts.push(body);
-      r.end(JSON.stringify(path === '/api/version' ? { version: '9' } : path === '/api/show' ? { details: { ...(format && { format }) } } : path === '/v1/models' ? { data: [] }
+      if (path === '/v1/chat/completions') { texts.push(body); loaded.now = true }
+      if (path === '/api/generate') { freed.push(body); loaded.now = false }
+      r.end(JSON.stringify(path === '/api/version' ? { version: '9' } : path === '/api/show' ? { details: { ...(format && { format }) } } : path === '/v1/models' ? { data: [] } : path === '/api/ps' ? { models: loaded.now ? [{ name: 'tiny:latest' }] : [] }
         : path === '/v1/chat/completions' ? { choices: [{ message: { content: 'Fine.' }, finish_reason: 'stop' }] } : {}));
     });
   });
   await new Promise<void>(done => s.listen(0, '127.0.0.1', done));
-  return { texts, origin: `http://127.0.0.1:${(s.address() as { port: number }).port}`, close: () => new Promise(done => { s.closeAllConnections(); s.close(done) }) };
+  return { texts, freed, loaded, origin: `http://127.0.0.1:${(s.address() as { port: number }).port}`, close: () => new Promise(done => { s.closeAllConnections(); s.close(done) }) };
 }
 async function withOllama(format: string | undefined, own: { at?: string }, run: (s: Awaited<ReturnType<typeof setup>>, usual: Awaited<ReturnType<typeof ollama>>) => Promise<void>) {
   const usual = await ollama(format), fake: OwnOllama = { origin: async () => own.at, again() {}, close() {} };
@@ -116,14 +117,14 @@ async function withOllama(format: string | undefined, own: { at?: string }, run:
   try { await run(s, usual) } finally { await s.close(); await usual.close() }
 }
 
-test('a model whose text Ollama would save is only asked through Halfdoor\'s own copy', async () => {
+test('a model whose text Ollama would save is only asked through Halfdoor\'s own copy', async t => {
   const mine = await ollama('safetensors');
+  t.after(() => mine.close());
   await withOllama('safetensors', { at: mine.origin }, async (s, usual) => {
     const r = await finish(s.core, (await s.core.startJob(me, job)).job_id);
     assert.equal(r.status, 'done');
     assert.equal(mine.texts.length, 3); assert.deepEqual(usual.texts, []);
   });
-  await mine.close();
 });
 
 test('a model whose text is not saved is asked where it always was', async () => {
@@ -147,8 +148,9 @@ test('without its own copy nothing is sent until the person agrees', async () =>
   });
 });
 
-test('a running job waits when the copy goes away, for as long as the choice takes', async () => {
+test('a running job waits when the copy goes away, for as long as the choice takes', async t => {
   const mine = await ollama('safetensors'), own: { at?: string } = { at: mine.origin };
+  t.after(() => mine.close());
   await withOllama('safetensors', own, async (s, usual) => {
     const probe = s.core.startJob.bind(s.core), { job_id } = await probe(me, job);
     own.at = undefined;
@@ -160,5 +162,23 @@ test('a running job waits when the copy goes away, for as long as the choice tak
     assert.equal((await finish(s.core, job_id)).status, 'done');
     assert.deepEqual(usual.texts, []);
   });
-  await mine.close();
+});
+
+test('the ordinary Ollama lets go of its copy only when Halfdoor is about to load one', async t => {
+  const mine = await ollama('safetensors');
+  t.after(() => mine.close());
+  await withOllama('safetensors', { at: mine.origin }, async (s, usual) => {
+    usual.loaded.now = true;
+    await s.core.floorStatus();
+    assert.deepEqual(usual.freed, []);
+    const one = { ...job, files: ['a.md'] };
+    await finish(s.core, (await s.core.startJob(me, one)).job_id);
+    const n = usual.freed.length; // Two files at a time can each ask.
+    assert.ok(n > 0);
+    for (const b of usual.freed) assert.deepEqual(JSON.parse(b), { model: 'tiny:latest', keep_alive: 0 });
+    // Loaded again by the person: it is left alone while Halfdoor has its own.
+    usual.loaded.now = true;
+    await finish(s.core, (await s.core.startJob(me, one)).job_id);
+    assert.equal(usual.freed.length, n); assert.deepEqual(mine.freed, []);
+  });
 });
