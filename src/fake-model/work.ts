@@ -84,7 +84,7 @@ export function standInWork(): Work {
     }],
     ['job_1', {
       job_id: 'job_1', source: 'docs', mode: 'private', title: 'Write a reminder for each late bill', model: 'fake-model', columns: [], rows: [], failures: [], empty: [],
-      documents: [{ unit_id: 'u1', file: 'dale.docx', title: 'dale', text: 'Dear Robin Dale,\n\nYou still owe 75. Please pay by {{day}}.', gaps: ['day'], quotes: ['Robin Dale'], doubts: [{ step: 'letter', code: 'gap', why: 'The day is not in the file.' }] }],
+      documents: [{ unit_id: 'u1', n: 0, file: 'dale.docx', title: 'dale', text: 'Dear Robin Dale,\n\nYou still owe 75. Please pay by {{day}}.', gaps: ['day'], quotes: ['Robin Dale'], doubts: [{ step: 'letter', code: 'gap', why: 'The day is not in the file.' }] }],
     }],
   ]);
   const job = (id: string) => { const j = jobs.find(x => x.job_id === id); if (!j) throw new LwError('unknown_job', 'That job is not here any more.'); return j };
@@ -106,10 +106,10 @@ export function standInWork(): Work {
       return job_id;
     },
     redo(id, units) { const j = job(id); for (const u of units) { if ((j.rounds[u] ?? 0) >= j.most_rounds) throw new LwError('bad_input', 'This was done again as often as it is likely to help.'); j.rounds[u] = (j.rounds[u] ?? 0) + 1 } },
-    edit(id, unit, change) {
+    edit(id, unit, n, change) {
       const r = result(id);
-      if ('text' in change) { const d = r.documents.find(x => x.unit_id === unit); if (d) Object.assign(d, { text: change.text, edited: true }) }
-      else { const w = r.rows.find(x => x.unit_id === unit && x.n === change.n); if (w) Object.assign(w, { values: { ...w.values, ...change.values }, edited: true }) }
+      if ('text' in change) { const d = r.documents.find(x => x.unit_id === unit && x.n === n); if (d) Object.assign(d, { text: change.text, edited: true }) }
+      else { const w = r.rows.find(x => x.unit_id === unit && x.n === n); if (w) Object.assign(w, { values: { ...w.values, ...change.values }, edited: true }) }
     },
     mark(id, unit, mark: Mark) { job(id).marked[unit] = mark },
     saved(id) { job(id).unsaved = false },

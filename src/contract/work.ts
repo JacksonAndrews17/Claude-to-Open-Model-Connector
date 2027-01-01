@@ -166,12 +166,12 @@ export type KeptJob = z.infer<typeof KeptJob>;
 export interface Doubt { step: string; code: 'check_failed' | 'not_checked' | 'not_in_file' | 'unreadable_value' | 'gap' | 'scanned' | 'cut_up'; why: string }
 export interface WorkColumn { key: string; title: string; /** From the step's schema, where that says. */ type?: 'text' | 'number' | 'date' | 'yes_no' }
 interface Made {
-  /** Names this answer in `Work`. */ unit_id: string;
+  /** The file's piece of the job. One file can give several answers, such as a letter for each row in it. */ unit_id: string; /** Which of them, from 0. */ n: number;
   /** Real name. Missing when it comes from all files together. */ file?: string;
   /** Words that stand in the file, to mark there. */ quotes: string[];
   doubts: Doubt[]; /** The person changed it. */ edited?: true;
 }
-export interface WorkRow extends Made { /** Where it stands among the rows of its unit, from 0. */ n: number; values: Record<string, unknown> }
+export interface WorkRow extends Made { values: Record<string, unknown> }
 /** `gaps` are those a template could not fill. They stand in the text as {{name}}. */
 export interface WorkDocument extends Made { title: string; text: string; gaps: string[] }
 
@@ -247,7 +247,7 @@ export interface Work {
   /** A new job with the same steps: a trial on other files, or every file. */
   runAgain(job_id: string, files: number | 'all'): Promise<string>;
   redo(job_id: string, units: string[], note: string): void;
-  edit(job_id: string, unit_id: string, change: { n: number; values: Record<string, unknown> } | { text: string }): void;
+  edit(job_id: string, unit_id: string, n: number, change: { values: Record<string, unknown> } | { text: string }): void;
   mark(job_id: string, unit_id: string, mark: Mark): void;
   /** After saving, so that the window stops warning. */
   saved(job_id: string): void;
