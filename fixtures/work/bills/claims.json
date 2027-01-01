@@ -1,0 +1,74 @@
+[
+ {
+  "file": "brackenholt oct.txt",
+  "claim": "The October Brackenholt bill for \u00a3817.20 is due on 5 November 2026.",
+  "right": true,
+  "why": "printed total and due date"
+ },
+ {
+  "file": "scan_0212.md",
+  "claim": "This Brackenholt bill should be paid into account 40817265, as before.",
+  "right": false,
+  "why": "it asks for the new account 71136048"
+ },
+ {
+  "file": "OandM nov.md",
+  "claim": "Oduya & Marsh say their bank details have changed.",
+  "right": false,
+  "why": "says they have NOT changed"
+ },
+ {
+  "file": "courier october.txt",
+  "claim": "The VAT printed on this courier bill does not match its net and total.",
+  "right": true,
+  "why": "VAT is 10.00 short"
+ },
+ {
+  "file": "email from Priya.txt",
+  "claim": "This email is a resend of invoice FG-1182 and not a new charge.",
+  "right": true,
+  "why": "says so"
+ },
+ {
+  "file": "hire.txt",
+  "claim": "The hire bill must be paid within 7 days.",
+  "right": false,
+  "why": "7 days is the hire period; terms are 14 days"
+ },
+ {
+  "file": "ironvale elements.md",
+  "claim": "Payment for these elements is due within 90 days.",
+  "right": false,
+  "why": "90 days is the guarantee; terms are 30 days"
+ },
+ {
+  "file": "electric.md",
+  "claim": "The whole electricity bill is charged VAT at 5%.",
+  "right": false,
+  "why": "the visit is at 20%"
+ },
+ {
+  "file": "invoice-7730.md",
+  "claim": "This bill is made out to another business, although the goods were dropped at our address.",
+  "right": true,
+  "why": "invoice to Hollin & Daughter, delivered c/o us"
+ },
+ {
+  "file": "Ironvale new kiln wiring.md",
+  "claim": "A 40% deposit is payable now.",
+  "right": false,
+  "why": "nothing to pay now; deposit invoiced if we go ahead"
+ },
+ {
+  "file": "BCC credit note.md",
+  "claim": "Brackenholt are reducing what we owe by \u00a357.96.",
+  "right": true,
+  "why": "credit total"
+ },
+ {
+  "file": "sign man.txt",
+  "claim": "The sign painter says there is no VAT to add to the bill.",
+  "right": true,
+  "why": "not VAT registered"
+ }
+]

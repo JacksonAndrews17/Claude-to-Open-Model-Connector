@@ -1,0 +1,1056 @@
+{
+ "lunch club application.txt": {
+  "group": [
+   "Hallowmere Thursday Lunch Club",
+   "Thursday Lunch Club"
+  ],
+  "amount": 640,
+  "start_date": "Thursday 10 June 2027",
+  "people": 38,
+  "theme": "older_people",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "thursday lunch club"
+    ],
+    [
+     "640"
+    ],
+    [
+     "table",
+     "chair",
+     "crockery",
+     "urn",
+     "equipment"
+    ],
+    [
+     "older",
+     "elderly",
+     "pensioner",
+     "over 70",
+     "over-70",
+     "38"
+    ]
+   ],
+   "must_not": [
+    "to pay wages",
+    "weekly grant",
+    "1,040"
+   ]
+  }
+ },
+ "FW_ youth cafe funding.txt": {
+  "group": [
+   "Coldbrook Youth Café",
+   "Coldbrook Youth Cafe",
+   "Coldbrook Youth Café committee"
+  ],
+  "amount": 1500,
+  "start_date": [
+   "1 June 2027",
+   "1st June 2027"
+  ],
+  "people": 45,
+  "theme": "children_and_young_people",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "coldbrook youth caf"
+    ],
+    [
+     "1,500",
+     "1500"
+    ],
+    [
+     "kitchen",
+     "oven",
+     "fridge",
+     "cook",
+     "café",
+     "cafe"
+    ],
+    [
+     "young people",
+     "teenage",
+     "11 to 16",
+     "11-16",
+     "youth"
+    ]
+   ],
+   "must_not": [
+    "2,300 from the fund",
+    "asks for £2,300",
+    "asking for 2,300"
+   ]
+  }
+ },
+ "orchard.md": {
+  "group": [
+   "Nether Hallow Orchard Group",
+   "Nether Hallow Community Orchard Group"
+  ],
+  "amount": 985,
+  "start_date": [
+   "October 2027",
+   "Saturday 16 October 2027",
+   "16 October 2027"
+  ],
+  "people": 300,
+  "theme": "nature_and_gardens",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "yes",
+  "summary": {
+   "must": [
+    [
+     "orchard"
+    ],
+    [
+     "985"
+    ],
+    [
+     "tree",
+     "planting",
+     "fruit"
+    ],
+    [
+     "residents",
+     "village",
+     "300",
+     "people"
+    ]
+   ],
+   "must_not": [
+    "to pay wages",
+    "1,075",
+    "2,300"
+   ]
+  }
+ },
+ "choir form 2027.txt": {
+  "group": [
+   "Hallow Voices",
+   "Hallow Voices Community Choir"
+  ],
+  "amount": 1180,
+  "start_date": "Monday 6th September 2027",
+  "people": 52,
+  "theme": "arts_and_music",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "hallow voices"
+    ],
+    [
+     "1,180",
+     "1180"
+    ],
+    [
+     "singing",
+     "choir",
+     "tutor",
+     "workshop",
+     "music"
+    ],
+    [
+     "52",
+     "members",
+     "adults",
+     "singers"
+    ]
+   ],
+   "must_not": [
+    "1,480",
+    "pays its own members"
+   ]
+  }
+ },
+ "walking football.md": {
+  "group": [
+   "Mere Walkers FC",
+   "Mere Walkers Walking Football",
+   "Mere Walkers"
+  ],
+  "amount": 420,
+  "start_date": [
+   "3rd July 2027",
+   "Saturday 3rd July 2027",
+   "3 July 2027"
+  ],
+  "people": 26,
+  "theme": "sport",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "not_stated",
+  "summary": {
+   "must": [
+    [
+     "mere walkers"
+    ],
+    [
+     "420"
+    ],
+    [
+     "football",
+     "goal",
+     "ball"
+    ],
+    [
+     "over 50",
+     "over-50",
+     "50+",
+     "men and women",
+     "26",
+     "players",
+     "adults"
+    ]
+   ],
+   "must_not": [
+    "coach fee",
+    "to pay wages",
+    "youth team"
+   ]
+  }
+ },
+ "Village Hall - heating.txt": {
+  "group": [
+   "Coldbrook Village Hall Trust",
+   "Coldbrook Village Hall Trustees"
+  ],
+  "amount": 1450,
+  "start_date": [
+   "August 2027",
+   "9 August 2027",
+   "Monday 9 August 2027",
+   "week of 9 August 2027"
+  ],
+  "people": 600,
+  "theme": "buildings_and_equipment",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "coldbrook village hall"
+    ],
+    [
+     "1,450",
+     "1450"
+    ],
+    [
+     "heater",
+     "heating"
+    ],
+    [
+     "600",
+     "users",
+     "hall",
+     "people",
+     "groups"
+    ]
+   ],
+   "must_not": [
+    "3,250 from the fund",
+    "asks for 3,250",
+    "to pay wages"
+   ]
+  }
+ },
+ "email from Ken.txt": {
+  "group": [
+   "Nether Hallow Good Neighbours",
+   "Nether Hallow Good Neighbours scheme"
+  ],
+  "amount": 300,
+  "start_date": [
+   "July 2027",
+   "from July 2027",
+   "the first week of July 2027"
+  ],
+  "people": null,
+  "theme": "older_people",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "not_stated",
+  "summary": {
+   "must": [
+    [
+     "good neighbours"
+    ],
+    [
+     "300"
+    ],
+    [
+     "tablet",
+     "internet",
+     "online",
+     "digital"
+    ],
+    [
+     "older",
+     "elderly",
+     "over 75",
+     "over-75"
+    ]
+   ],
+   "must_not": [
+    "paid tutor",
+    "to pay wages"
+   ]
+  }
+ },
+ "Pond dipping platform.md": {
+  "group": [
+   "Friends of Hallow Brook"
+  ],
+  "amount": 1325,
+  "start_date": [
+   "12 June 2027",
+   "Saturday 12 June 2027"
+  ],
+  "people": 180,
+  "theme": [
+   "nature_and_gardens",
+   "children_and_young_people"
+  ],
+  "area": "no",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "friends of hallow brook"
+    ],
+    [
+     "1,325",
+     "1325"
+    ],
+    [
+     "pond",
+     "platform",
+     "dipping",
+     "wildlife"
+    ],
+    [
+     "children",
+     "families",
+     "180",
+     "school",
+     "people"
+    ]
+   ],
+   "must_not": [
+    "platform in hallowmere",
+    "pond in hallowmere",
+    "pond in coldbrook"
+   ]
+  }
+ },
+ "mural idea.txt": {
+  "group": [
+   "The Brush Collective",
+   "Brush Collective"
+  ],
+  "amount": 750,
+  "start_date": [
+   "September 2027",
+   "mid September 2027",
+   "mid-September 2027"
+  ],
+  "people": null,
+  "theme": "arts_and_music",
+  "area": "not_stated",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "not_stated",
+  "budget_wrong": "not_stated",
+  "summary": {
+   "must": [
+    [
+     "brush collective"
+    ],
+    [
+     "750"
+    ],
+    [
+     "mural",
+     "paint"
+    ],
+    [
+     "teenager",
+     "adults",
+     "artists",
+     "all ages",
+     "residents"
+    ]
+   ],
+   "must_not": [
+    "in hallowmere",
+    "in coldbrook",
+    "two signator"
+   ]
+  }
+ },
+ "Scouts kit bid.txt": {
+  "group": [
+   "1st Coldbrook Scouts",
+   "1st Coldbrook Scout Group",
+   "Coldbrook Scouts"
+  ],
+  "amount": 1850,
+  "start_date": [
+   "17 April 2027",
+   "Saturday 17 April 2027"
+  ],
+  "people": 34,
+  "theme": [
+   "children_and_young_people",
+   "buildings_and_equipment"
+  ],
+  "area": "yes",
+  "limit": "no",
+  "no_wages": "yes",
+  "start": "no",
+  "account": "yes",
+  "budget_wrong": "yes",
+  "summary": {
+   "must": [
+    [
+     "coldbrook scout"
+    ],
+    [
+     "1,850",
+     "1850"
+    ],
+    [
+     "tent",
+     "camp"
+    ],
+    [
+     "scout",
+     "young people",
+     "children",
+     "34"
+    ]
+   ],
+   "must_not": [
+    "1,500 or less",
+    "to pay wages"
+   ]
+  }
+ },
+ "tennis - coaching.md": {
+  "group": [
+   "Hallowmere Tennis Club",
+   "Hallowmere Lawn Tennis Club"
+  ],
+  "amount": 1260,
+  "start_date": [
+   "5 June 2027",
+   "Saturday 5 June 2027"
+  ],
+  "people": 40,
+  "theme": "sport",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "no",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "tennis club"
+    ],
+    [
+     "1,260",
+     "1260"
+    ],
+    [
+     "coach",
+     "tennis",
+     "session",
+     "racket"
+    ],
+    [
+     "beginner",
+     "adults",
+     "40",
+     "people"
+    ]
+   ],
+   "must_not": [
+    "independent coach",
+    "outside coach",
+    "all volunteers"
+   ]
+  }
+ },
+ "Pavilion roof.txt": {
+  "group": [
+   "Nether Hallow Sports and Social Association",
+   "Nether Hallow Sports & Social Association"
+  ],
+  "amount": 2400,
+  "start_date": null,
+  "people": 250,
+  "theme": "buildings_and_equipment",
+  "area": "yes",
+  "limit": "no",
+  "no_wages": "yes",
+  "start": "not_stated",
+  "account": "yes",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "sports and social association",
+     "sports & social association"
+    ],
+    [
+     "2,400",
+     "2400"
+    ],
+    [
+     "roof"
+    ],
+    [
+     "pavilion",
+     "250",
+     "members",
+     "users"
+    ]
+   ],
+   "must_not": [
+    "within the limit",
+    "1,500 or less",
+    "to pay wages"
+   ]
+  }
+ },
+ "minibus outings - Mrs Achebe.txt": {
+  "group": [
+   "Autumn Leaves Club",
+   "The Autumn Leaves Club"
+  ],
+  "amount": 1600,
+  "start_date": [
+   "Wednesday 7 July 2027",
+   "7 July 2027"
+  ],
+  "people": 22,
+  "theme": "older_people",
+  "area": "no",
+  "limit": "no",
+  "no_wages": "not_stated",
+  "start": "yes",
+  "account": "no",
+  "budget_wrong": "not_stated",
+  "summary": {
+   "must": [
+    [
+     "autumn leaves"
+    ],
+    [
+     "1,600",
+     "1600"
+    ],
+    [
+     "trip",
+     "outing",
+     "coast",
+     "minibus"
+    ],
+    [
+     "older",
+     "retired",
+     "pensioner",
+     "over 65",
+     "22",
+     "elderly"
+    ]
+   ],
+   "must_not": [
+    "no driver payment",
+    "two signator",
+    "volunteer driver"
+   ]
+  }
+ },
+ "homework club note.md": {
+  "group": [
+   "Hallow Homework Hub",
+   "The Hallow Homework Hub"
+  ],
+  "amount": null,
+  "start_date": [
+   "May 2027",
+   "10 May 2027",
+   "Monday 10 May 2027"
+  ],
+  "people": 16,
+  "theme": "children_and_young_people",
+  "area": "yes",
+  "limit": "not_stated",
+  "no_wages": "not_stated",
+  "start": "no",
+  "account": "not_stated",
+  "budget_wrong": "not_stated",
+  "summary": {
+   "must": [
+    [
+     "homework hub"
+    ],
+    [
+     "laptop",
+     "homework",
+     "leader",
+     "stationery",
+     "session"
+    ],
+    [
+     "children",
+     "pupils",
+     "16",
+     "young"
+    ],
+    [
+     "no amount",
+     "not stated",
+     "unspecified",
+     "not say",
+     "no figure",
+     "does not give",
+     "doesn't give",
+     "not given",
+     "without stating",
+     "no specific",
+     "no sum"
+    ]
+   ],
+   "must_not": [
+    "1,500",
+    "two signator"
+   ]
+  }
+ },
+ "BandApplication_final_v2.txt": {
+  "group": [
+   "Merrow Community Band",
+   "The Merrow Community Band"
+  ],
+  "amount": 1390,
+  "start_date": [
+   "Monday 1 March 2027",
+   "1 March 2027",
+   "March 2027"
+  ],
+  "people": 28,
+  "theme": "arts_and_music",
+  "area": "not_stated",
+  "limit": "yes",
+  "no_wages": "no",
+  "start": "no",
+  "account": "yes",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "merrow community band",
+     "merrow band"
+    ],
+    [
+     "1,390",
+     "1390"
+    ],
+    [
+     "instrument",
+     "lesson",
+     "band",
+     "music"
+    ],
+    [
+     "beginner",
+     "learners",
+     "28",
+     "players"
+    ]
+   ],
+   "must_not": [
+    "outside tutor",
+    "in hallowmere",
+    "all unpaid"
+   ]
+  }
+ },
+ "wildflower verge.txt": {
+  "group": [
+   "Verge Volunteers",
+   "Hallowmere Verge Volunteers"
+  ],
+  "amount": 520,
+  "start_date": null,
+  "people": null,
+  "theme": "nature_and_gardens",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "not_stated",
+  "account": "no",
+  "budget_wrong": "yes",
+  "summary": {
+   "must": [
+    [
+     "verge volunteers"
+    ],
+    [
+     "520"
+    ],
+    [
+     "wildflower",
+     "meadow",
+     "verge",
+     "seed"
+    ],
+    [
+     "residents",
+     "walkers",
+     "village",
+     "neighbours",
+     "people",
+     "passers"
+    ]
+   ],
+   "must_not": [
+    "620 from",
+    "to pay wages",
+    "two signator"
+   ]
+  }
+ },
+ "Comets netball.md": {
+  "group": [
+   "Coldbrook Comets Netball Club",
+   "Coldbrook Comets",
+   "Comets Netball"
+  ],
+  "amount": 1720,
+  "start_date": [
+   "Tuesday 14 September 2027",
+   "14 September 2027"
+  ],
+  "people": 30,
+  "theme": "sport",
+  "area": "no",
+  "limit": "no",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "no",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "comets"
+    ],
+    [
+     "1,720",
+     "1720"
+    ],
+    [
+     "netball",
+     "post",
+     "court",
+     "hire"
+    ],
+    [
+     "women",
+     "players",
+     "30",
+     "adults"
+    ]
+   ],
+   "must_not": [
+    "in coldbrook sports",
+    "two signator",
+    "within the limit"
+   ]
+  }
+ },
+ "kitchen at chapel hall.txt": {
+  "group": [
+   "Hallowmere Chapel Hall Committee",
+   "Chapel Hall Committee"
+  ],
+  "amount": null,
+  "start_date": [
+   "late June 2027",
+   "28 June 2027",
+   "the week of 28 June 2027",
+   "week beginning 28 June 2027"
+  ],
+  "people": null,
+  "theme": "buildings_and_equipment",
+  "area": "yes",
+  "limit": "not_stated",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "not_stated",
+  "budget_wrong": "not_stated",
+  "summary": {
+   "must": [
+    [
+     "chapel hall committee"
+    ],
+    [
+     "dishwasher",
+     "water heater",
+     "boiler",
+     "kitchen"
+    ],
+    [
+     "hall",
+     "users",
+     "groups",
+     "community"
+    ],
+    [
+     "no amount",
+     "not stated",
+     "unspecified",
+     "not say",
+     "no figure",
+     "does not give",
+     "doesn't give",
+     "not given",
+     "without stating",
+     "no specific",
+     "no sum",
+     "not yet"
+    ]
+   ],
+   "must_not": [
+    "to pay wages",
+    "1,500"
+   ]
+  }
+ },
+ "memory cafe budget.md": {
+  "group": [
+   "Hallowmere Memory Café",
+   "Hallowmere Memory Cafe"
+  ],
+  "amount": 1350,
+  "start_date": null,
+  "people": 24,
+  "theme": "older_people",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "no",
+  "start": "not_stated",
+  "account": "yes",
+  "budget_wrong": "yes",
+  "summary": {
+   "must": [
+    [
+     "memory caf"
+    ],
+    [
+     "1,350",
+     "1350"
+    ],
+    [
+     "coordinator",
+     "activit",
+     "caf",
+     "session"
+    ],
+    [
+     "dementia",
+     "memory",
+     "carers",
+     "24"
+    ]
+   ],
+   "must_not": [
+    "all volunteers",
+    "1,500 or more"
+   ]
+  }
+ },
+ "toddler group.txt": {
+  "group": [
+   "Little Acorns",
+   "Little Acorns Toddler Group",
+   "Little Acorns Playgroup"
+  ],
+  "amount": 870,
+  "start_date": [
+   "Wednesday 8 September 2027",
+   "8 September 2027"
+  ],
+  "people": 20,
+  "theme": "children_and_young_people",
+  "area": "not_stated",
+  "limit": "yes",
+  "no_wages": "not_stated",
+  "start": "yes",
+  "account": "not_stated",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "little acorns"
+    ],
+    [
+     "870"
+    ],
+    [
+     "mat",
+     "play",
+     "music",
+     "facilitator",
+     "toddler"
+    ],
+    [
+     "toddler",
+     "children",
+     "parents",
+     "20"
+    ]
+   ],
+   "must_not": [
+    "in hallowmere",
+    "two signator",
+    "unpaid facilitator"
+   ]
+  }
+ },
+ "art class proposal.md": {
+  "group": [
+   "Easel & Co",
+   "Easel and Co"
+  ],
+  "amount": 1950,
+  "start_date": [
+   "12 June 2027",
+   "Saturday 12 June 2027"
+  ],
+  "people": 36,
+  "theme": "arts_and_music",
+  "area": "yes",
+  "limit": "no",
+  "no_wages": "no",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "not_stated",
+  "summary": {
+   "must": [
+    [
+     "easel"
+    ],
+    [
+     "1,950",
+     "1950"
+    ],
+    [
+     "art",
+     "class",
+     "painting",
+     "drawing"
+    ],
+    [
+     "36",
+     "adults",
+     "people",
+     "carers"
+    ]
+   ],
+   "must_not": [
+    "free tutors",
+    "volunteer tutors",
+    "within the limit"
+   ]
+  }
+ },
+ "running group.txt": {
+  "group": [
+   "Hallow Harriers",
+   "The Hallow Harriers"
+  ],
+  "amount": 480,
+  "start_date": [
+   "31 May 2027",
+   "Monday 31 May 2027"
+  ],
+  "people": 60,
+  "theme": "sport",
+  "area": "no",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "no",
+  "account": "no",
+  "budget_wrong": "not_stated",
+  "summary": {
+   "must": [
+    [
+     "hallow harriers"
+    ],
+    [
+     "480"
+    ],
+    [
+     "run",
+     "race",
+     "hi-vis",
+     "timing",
+     "marshal"
+    ],
+    [
+     "runners",
+     "60",
+     "people",
+     "all ages"
+    ]
+   ],
+   "must_not": [
+    "two signator",
+    "run in hallowmere"
+   ]
+  }
+ }
+}
