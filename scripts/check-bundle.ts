@@ -6,10 +6,11 @@
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { startFakeModel } from '../src/fake-model/server.ts';
@@ -22,6 +23,8 @@ const start: { command: string; args: string[] } = existsSync(join(dir, 'manifes
 const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'lw-bundle-'))), home = join(base, 'data'), docs = join(base, 'Invented clients');
 mkdirSync(home); mkdirSync(docs);
 for (const n of [1, 2, 3]) writeFileSync(join(docs, `Zanzibarova ${n}.md`), `Client: Mira Zanzibarova. Notice is ${n * 10} days.`);
+// Shows that the installed copy has everything it needs to read a picture.
+cpSync(fileURLToPath(new URL('../fixtures/scans/photo-upside-down.jpg', import.meta.url)), join(docs, 'Zanzibarova 4.jpg'));
 const fake = await startFakeModel();
 // The form can only name a model, so its address is written first, as a returning user's would be.
 writeFileSync(join(home, 'config.json'), JSON.stringify({ model: { base_url: fake.url, name: 'fake-model', context_tokens: 8192 }, sources: [] }));
@@ -40,16 +43,16 @@ const call = async (name: string, input: object = {}): Promise<any> => {
 };
 const { sources } = await call('list_sources');
 console.log(`First answer after ${took()}`);
-assert.deepEqual(sources.map((s: any) => [s.source, s.mode, s.ready, s.files]), [['private-1', 'private', true, 3]]);
+assert.deepEqual(sources.map((s: any) => [s.source, s.mode, s.ready, s.files]), [['private-1', 'private', true, 4]]);
 const { job_id } = await call('start_job', { source: 'private-1', label: 'Notice periods', instruction: 'Say what the notice period is.', role: 'reader', split: 'per_file' });
 let seen = '', waiting = 0;
-for (let i = 0; i < 30 && waiting < 3; i++) {
+for (let i = 0; i < 30 && waiting < 4; i++) {
   const r = await call('check_job', { job_id, after: 0, wait_seconds: 1 });
   seen += JSON.stringify(r); waiting = r.progress.waiting_approval;
 }
-assert.equal(waiting, 3, 'all three answers wait for the person');
+assert.equal(waiting, 4, 'all four answers wait for the person');
 assert.doesNotMatch(seen, /zanzibarova|invented clients/i);
-console.log(`Three private answers waiting for approval after ${took()}`);
+console.log(`Four private answers waiting for approval after ${took()}`);
 
 if (process.argv.includes('--browser')) {
   const list = () => process.platform === 'win32'

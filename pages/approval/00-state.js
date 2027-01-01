@@ -7,14 +7,14 @@
     ask_every: 'Every item waits for you. The computer tries to hide private details first but misses some, so you are the real check.',
     ask_per_job: 'You review a whole job in one list. The same details can be missed, so read every item.',
     ask_if_flagged: 'Only flagged items wait. This trusts the hiding to catch everything, and it won\'t: what it misses goes to Claude unread.',
-    auto: 'Nothing waits for you. This trusts the hiding to catch everything, and it won\'t.',
-    bypass: 'No protection: nothing is hidden, checked or held. Use it only with invented files.'
+    auto: 'Nothing waits for you, except answers from scans and very long ones. This trusts the hiding to catch everything, and it won\'t.',
+    bypass: 'No protection: nothing is hidden or checked, and only answers from scans are held. Use it only with invented files.'
   };
   const STOPS_CHECKING = {
     ask_per_job: 'Items will no longer be shown one at a time as they arrive. You review them together, and one button can approve them all.',
     ask_if_flagged: 'Items with no flag will go to Claude without you reading them. The checks miss things.',
     auto: 'You will no longer review anything, including items with warnings. Only the automatic hiding stands between your files and Claude, and it misses things.',
-    bypass: 'Nothing will be hidden, checked or held. Claude receives full results until the time runs out. Folder and file names follow the setting below. Use this only with invented files.'
+    bypass: 'Nothing will be hidden, checked or held. Claude receives full results until the time runs out. Only answers from scans still wait for you. Folder and file names follow the setting below. Use this only with invented files.'
   };
   const OPEN_WARNING = 'Claude will receive real file names and full results from this folder. Nothing will be hidden or held for you.';
   const REASONS = {
@@ -22,6 +22,7 @@
     free_text: 'Has free writing where a short answer was expected',
     left_visible: 'Has a kind of detail you chose not to hide',
     checker_failed: 'A second check says the file does not support this answer',
+    scanned: 'Read from a scan or picture. Letters can be misread, so a name may be spelled wrong and not hidden',
     too_long: 'Longer than the size limit',
     check_incomplete: 'A check could not run, so nothing is known about this'
   };
