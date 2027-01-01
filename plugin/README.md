@@ -70,10 +70,13 @@ It takes about 20 minutes, most of it downloading. You don't need to type any co
 
 ### 1. Download Halfdoor
 
+<!-- Before a release: put the links from packaging/README.md back in this table and remove the note. -->
+**The new version isn't out yet.** These steps are for it, and the downloads will appear here. The older [version 0.3.0](https://github.com/JacksonAndrews17/Halfdoor/releases/tag/v0.3.0) works differently and has [known problems](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md) with hiding organization names, so we suggest waiting. In [Claude Code](#claude-code) you can use the new version now.
+
 | Your computer | Download |
 |---|---|
-| **Mac** | [Halfdoor for Mac](https://github.com/JacksonAndrews17/Halfdoor/releases/latest/download/Halfdoor-Mac.mcpb) |
-| **Windows** (experimental) | [Halfdoor for Windows](https://github.com/JacksonAndrews17/Halfdoor/releases/latest/download/Halfdoor-Windows.mcpb) |
+| **Mac** | Coming soon |
+| **Windows** (experimental) | Coming soon |
 
 You also need the [Claude app](https://claude.ai/download) on the same computer. To use Halfdoor in Claude Code, see [Claude Code](#claude-code) below.
 
