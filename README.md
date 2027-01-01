@@ -14,7 +14,7 @@ Free and open source. An independent project, not made or endorsed by Anthropic.
 
 **Keep private files private.** Put client files or personal records in a private folder. The local model reads them, and Claude gets only the text you release.
 
-You can use it for either one, or both. It works on folders on your computer, so you don't need to connect an email or cloud storage account to Claude.
+You can use it for either one, or both. It works on folders on your computer, so you don't need to connect an email or cloud storage account to Claude. If you want answers from your mail too, you can [connect Gmail or Outlook](docs/MAIL.md) to Halfdoor, read-only. That part is waiting for approval from Google and Microsoft.
 
 ## Why I'm building this
 
@@ -118,6 +118,7 @@ A page opens in your browser with the exact text waiting to go to Claude. Approv
 - **Approval levels.** Each private folder starts at "ask every time". Only you can loosen it, on that page. [What each level does](docs/PRIVATE-FOLDERS.md#the-five-approval-levels).
 - **What Claude can see.** For each private folder you choose whether names are shown, which kinds of detail are hidden, and your own words to hide, in one folder or in all of them. Hidden details get a number, such as `[name 3]`, so Claude can still follow who is who. Names, contact details, account numbers and health details start hidden, and dates and amounts start shown. Hiding helps you review. It misses things. [Choose what Claude can see](docs/PRIVATE-FOLDERS.md#choose-what-claude-can-see).
 - **Preview a file.** Pick a file in a private folder and see it with its details hidden, or see the answer to a question as Claude would get it. Try out words to hide. No job runs and Claude gets nothing. [How to preview](docs/PRIVATE-FOLDERS.md#preview-a-file).
+- **Mail.** Choose which folders, people and dates your local model may read in Gmail or Outlook, and review what Claude gets, as with a private folder. Halfdoor can't send, change or delete mail. [Connecting a mailbox](docs/MAIL.md).
 - **Letters with the real names in.** Claude can write with stand-ins such as `[name 1]`. Your computer fills in the real details, you check the draft on the approval page, and it saves a Word or text file in your private folder. Claude never gets the filled version.
 - **See what Claude received.** The approval page lists it, word for word.
 - **Dashboard.** A picture of who is doing what. Click a file, worker or folder to see more, cancel a job, or stop everything. It holds counts and times, never file names or contents. Approving happens only on the approval page.
@@ -198,7 +199,7 @@ Your own documents are never touched.
 ## What it runs, sends and stores
 
 - **Runs:** a small server for each Claude app, and one shared background helper. The helper stops after 15 minutes with nothing running or waiting for you, or a few seconds after its files are removed. Word and PDF files are read in a separate locked-down process.
-- **Sends:** requests to the model app at the address in your settings, which is on this computer unless you change it. Released results go to Claude. There is no other network traffic, no account, no analytics and no automatic updates.
+- **Sends:** requests to the model app at the address in your settings, which is on this computer unless you change it. Released results go to Claude. If you connect a mailbox, it reads mail from Google or Microsoft. There is no other network traffic, no account, no analytics and no automatic updates.
 - **Stores:** settings (including any words you asked to hide, in plain text), an activity log, the text Claude received, and receipts, in `.halfdoor`.
 - **Downloads once:** the Claude Code plugin fetches the packages listed in its lock file from npm when you install it.
 

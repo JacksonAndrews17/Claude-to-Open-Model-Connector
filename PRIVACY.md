@@ -9,23 +9,41 @@ Halfdoor, in effect from 31 December 2026.
 | What | Where it goes |
 |---|---|
 | Files in the folders you choose | Read on your computer and sent to the model app at the address in your settings. By default that is on the same computer |
+| Messages in a mailbox, only if you connect one | Fetched from Google or Microsoft straight to your computer, and read by the model app there. See [Mailboxes](#mailboxes) |
 | Results from an open folder, with file names | To the Claude app you are using |
-| Results from a private folder | Held in memory until released under the approval level you chose, then sent to the Claude app |
+| Results from a private folder or a mailbox | Held in memory until released under the approval level you chose, then sent to the Claude app |
 | Names of private folders and files | Stand-ins go to the Claude app. Real names go only if you choose to show them |
 | Activity: job names, counts, sizes, times | To the Claude app when it asks, and to the dashboard on your computer |
 | What you type to Claude | To Anthropic, as with any chat. Halfdoor receives only the instructions Claude passes on |
 
 Automatic redaction misses things. It helps you review. It does not make text anonymous. See [LIMITATIONS.md](LIMITATIONS.md).
 
+## Mailboxes
+
+You can connect a Gmail or Outlook mailbox. Nothing is connected unless you do it, and nothing is read until you choose what may be.
+
+- **Services contacted.** For Gmail: `accounts.google.com`, `oauth2.googleapis.com` and `gmail.googleapis.com`. For Outlook: `login.microsoftonline.com` and `graph.microsoft.com`. Your computer talks to them directly. Nothing passes through us.
+- **Permission asked for.** One of two, which you choose. Whole messages: Google's `gmail.readonly` or Microsoft's `Mail.Read`. Only sender, recipients, date and subject: `gmail.metadata` or `Mail.ReadBasic`. For Outlook it also asks for your basic profile and to stay connected. It cannot send, change or delete mail.
+- **What is read.** Messages in the folders, dates and senders you chose, when a job or a preview needs them. Attachments are never opened.
+- **What is saved.** The mailbox's address and your choices, until you disconnect it. Messages are held in memory and not saved. An answer you release is saved as text Claude received, like any other.
+- **Your sign-in.** Kept in memory until Halfdoor restarts or 8 hours pass without use. If you choose to stay signed in, it is encrypted in the `.halfdoor` folder with a key held by your operating system. It never goes to Claude or a log.
+- **What Claude gets.** Answers released under your approval level, counts, and subject lines only if you choose to show them. It never gets the mailbox's address from Halfdoor, and has no way to search the mailbox through it.
+- **Disconnecting.** The Disconnect button deletes the sign-in and your choices. For Gmail it also asks Google to withdraw the permission. For Outlook you do that in your Microsoft account. [How](docs/MAIL.md#disconnect).
+
+Halfdoor's use and transfer of information received from Google APIs to any other app will adhere to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements. The use of information received from Google Workspace scopes will adhere to the [Google User Data Policy](https://developers.google.com/workspace/workspace-api-user-data-developer-policy), including the Limited Use requirements.
+
+Data from Google Workspace APIs is not used to develop, improve or train AI or machine learning models by Halfdoor or its makers. What Anthropic may do with text you release depends on your Claude plan and its privacy settings. Before you connect a mailbox, turn off the setting that lets your chats improve Claude.
+
 ## What it stores
 
 All of it is on your computer, in the `.halfdoor` folder in your home folder, readable only by your account:
 
-- your settings, including folder paths and any words you asked to have hidden, in plain text
+- your settings, including folder paths, the address of any mailbox you connected, what may be read in it, and any words you asked to have hidden, in plain text
 - a log of activity, without file names or contents
 - a copy of the text Claude received, including any folder and file names you chose to show
 - results from open folders
 - receipts
+- your mailbox sign-in, encrypted, if you chose to stay signed in
 - a technical log
 
 Letters you choose to save, with the real details filled in, go in your own private folder and stay there until you delete them.
@@ -40,7 +58,8 @@ Until you delete it. Nothing is deleted automatically. To erase everything, stop
 
 - **Anthropic** receives what the Claude app receives, under [its privacy policy](https://www.anthropic.com/legal/privacy).
 - **Your model app** receives the files' text. Halfdoor refuses models it can recognize as cloud models. It cannot tell if another app quietly sends requests elsewhere.
-- **A model on another computer** is used only if you turn that on, and never for private folders.
+- **Google or Microsoft**, if you connect a mailbox, sees that Halfdoor signed in and which messages it asked for. It gets no answers and nothing from your folders.
+- **A model on another computer** is used only if you turn that on, and never for private folders or mailboxes.
 - **Nobody else.** There are no analytics, no advertising and no sale of data. Nothing is used to train a model.
 
 Installing from GitHub or npm shares the usual connection details with those services.

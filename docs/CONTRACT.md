@@ -154,6 +154,21 @@ The approval page can show the person what Claude would get from one file ([`src
 
 An `open` folder needs the person's confirmation before it can be used, because another program could edit the settings file. Until then it reports `needs_confirmation`.
 
+### Mailboxes
+
+A source can be a Gmail or Outlook mailbox instead of a folder ([`src/mail`](../src/mail)). `list_sources` says which in `kind` (`folder` or `mail`). A message counts as a file.
+
+- **Always private.** `open`, `bypass` and showing its address are refused.
+- **What may be read** is `mail` in the source: `provider`, `address`, `read` (`full` or `details`), `folders`, `days`, `most`, `only` and `never`. It must equal what the person confirmed on the page. If the settings file differs in any way, the source reports `needs_confirmation` and nothing is read.
+- **Asked again for every message,** so a narrower choice also stops a running job. `never` wins over `only` and looks at the sender and every recipient.
+- **Read only.** Every call to a mail service is a GET, to addresses fixed in the code ([`src/mail/apps.ts`](../src/mail/apps.ts)). Attachments are never fetched.
+- **Senders and recipients** go to the desk as `known` details, so they are hidden even if the model misses them.
+- **Sign-in tokens** stay in memory, or encrypted in `mail-signin.json` if the person asks. They never appear in a tool result, error, event, page state or `daemon.log`.
+- **Errors:** `sign_in_needed` when the person has to sign in again, `mail_unavailable` when the service does not answer.
+- **Event:** `mail.changed` holds `source_id` and `change` (`connected`, `signed_in`, `signed_out`, `reading` or `disconnected`). Never the account or the choice.
+- **Disconnecting** cancels the mailbox's jobs and forgets its labels, because its id can be used again.
+- **No finished copies.** There is no folder to save one in.
+
 ## Data folder
 
 `~/.halfdoor`, or `HALFDOOR_HOME`. Readable only by the person's own account.
@@ -162,6 +177,7 @@ An `open` folder needs the person's confirmation before it can be used, because 
 |---|---|
 | `config.json` | Settings, including each private folder's own words to hide |
 | `confirmed.json` | Folders, modes and privacy choices the person confirmed, own words included |
+| `mail-signin.json` | Mailbox sign-ins the person chose to keep, encrypted. Names no account |
 | `everywhere.json` | The person's own words to hide in every private folder |
 | `events.jsonl` | The event log |
 | `jobs/` | Results of open-folder jobs, with origin tags. Private results are never written here |

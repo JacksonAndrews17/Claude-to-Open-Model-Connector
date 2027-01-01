@@ -70,3 +70,9 @@
 | 2026-12-31 | Every pull request runs the tests on Windows and Linux, and starts the Windows desktop file | Nobody on the project has a Windows computer at hand |
 | 2027-01-01 | A preview runs the same hiding code as a real answer, and leaves no event | Two copies of the code could disagree. An event would tell Claude when someone is checking a file |
 | 2027-01-01 | Words tried in a preview are not saved until the person keeps them, and can only add hiding | Trying a word should be safe, and should not change real answers |
+| 2027-01-01 | Mail is read through Halfdoor's own read-only sign-in, as one more private source | The same review, hiding and limits as files. Claude gets no search and no address |
+| 2027-01-01 | What may be read in a mailbox must equal what the person confirmed, or nothing is read | Claude Code can edit the settings file, so an edit must never widen it |
+| 2027-01-01 | A mail sign-in is forgotten on restart unless the person asks to keep it | A kept one can be read by any program running as the same person |
+| 2027-01-01 | Senders and recipients are hidden without asking the model | The headers already say who they are |
+| 2027-01-01 | Attachments are not read | They would need their own choice and their own warning |
+| 2027-01-01 | The website for Google's review should use a domain the owner has | Google asks for one, and a `github.io` address was refused in a recent report |

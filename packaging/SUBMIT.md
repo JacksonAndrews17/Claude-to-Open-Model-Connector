@@ -32,8 +32,8 @@ The check may say some scripts need a reviewer. That is expected: the plugin run
 
 | Question | Answer |
 |---|---|
-| Does it read or store personal data? | Yes. It reads files in folders the user chooses, which may hold personal data. Settings can include words the user asked to hide. Everything it stores is on the user's computer |
-| Does it send data to services beyond its connectors? | No. It sends file text to the model app at the address in the user's settings, by default on the same computer. Released results go to Claude, and so do a private folder's real names if the user chooses to show them |
+| Does it read or store personal data? | Yes. It reads files in folders the user chooses, and messages in a Gmail or Outlook mailbox if the user connects one. Both may hold personal data. Settings can include words the user asked to hide. Everything it stores is on the user's computer |
+| Does it send data to services beyond its connectors? | Only if the user connects a mailbox. Then it signs in to Google or Microsoft and reads the messages the user chose, with read-only permission. It sends file and message text to the model app at the address in the user's settings, by default on the same computer. Released results go to Claude, and so do a private folder's real names if the user chooses to show them |
 | How long is data kept? | Until the user deletes the `.halfdoor` folder. The developer receives and keeps nothing |
 | Is it for people under 18? | No |
 
