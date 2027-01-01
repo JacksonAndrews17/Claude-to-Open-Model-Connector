@@ -540,6 +540,9 @@ function describe(event, state) {
     case 'claude.step': return `Claude says: "${event.text}"`;
     case 'receipt.created': return `A receipt was saved for job "${label}".`;
     case 'file.stamped': return 'A copy of a file was made with a note that AI helped.';
+    case 'records.deleted': return `Halfdoor deleted old records of its own${event.actor.kind === 'person' ? ', as you asked' : ', by the rule you set'}: ${event.counts.received + event.counts.results + event.counts.receipts} in all. Your files were not touched.`;
+    case 'records.rule_changed': return event.mode === 'off' ? 'You chose to keep old records.'
+      : `You chose to ${event.mode === 'ask' ? 'be asked about deleting' : 'automatically delete'} Halfdoor's own records older than ${event.keep_days} ${event.keep_days === 1 ? 'day' : 'days'}.`;
     case 'model.online': return `The local model "${event.model}" is ready with ${event.max_parallel} ${event.max_parallel === 1 ? 'worker' : 'workers'}.`;
     case 'model.offline': return `The local model "${event.model}" stopped responding: ${plainError(event.error_code)}.`;
     case 'server.started': return 'The local server started.';

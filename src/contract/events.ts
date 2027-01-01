@@ -8,7 +8,7 @@
  */
 import { z } from 'zod';
 import {
-  ApprovalLevel, CONTRACT_VERSION, Count, ErrorCode, ItemId, JobId, Mode, ReceiptId, RoleId, SourceId, UnitId,
+  ApprovalLevel, CONTRACT_VERSION, Count, ErrorCode, ItemId, JobId, Mode, ReceiptId, RecordKind, RoleId, SourceId, UnitId,
 } from './common.ts';
 
 const model = z.string().max(200);
@@ -79,6 +79,12 @@ export const Event = z.discriminatedUnion('type', [
   // Records.
   ev('receipt.created', { actor: Server, job_id: JobId, receipt_id: ReceiptId }),
   ev('file.stamped', { actor: Server, receipt_id: ReceiptId, setting: z.enum(['visible', 'properties', 'log_only']), format: z.string().max(16) }),
+  /** Halfdoor's own old records were deleted, or the rule for that changed. Counts only. `before` is the cut-off. */
+  ev('records.deleted', {
+    actor: z.discriminatedUnion('kind', [Person, Server]), before: z.iso.datetime(), kinds: z.array(RecordKind).max(3),
+    counts: z.strictObject({ received: Count, results: Count, receipts: Count }),
+  }),
+  ev('records.rule_changed', { actor: Person, mode: z.enum(['off', 'ask', 'auto']), keep_days: z.number().int().min(1).max(3650), kinds: z.array(RecordKind).max(3) }),
 
   // System. `server.*` and `floor.*` are additions to the brief: without them a reader
   // cannot tell why running units vanished, or that everything is on hold.

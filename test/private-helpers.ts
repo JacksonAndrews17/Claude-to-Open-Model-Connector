@@ -8,6 +8,7 @@ import type { ModelClient } from '../src/core/api.ts';
 import { createDesk } from '../src/private/desk.ts';
 import type { Answer } from '../src/private/desk.ts';
 import { createLevels } from '../src/private/levels.ts';
+import { createRecords } from '../src/core/records.ts';
 import { startPage } from '../src/private/page.ts';
 
 /** Whether any file under a folder holds the words. */
@@ -44,8 +45,9 @@ export async function office(o: { level?: ApprovalLevel; confirm?: boolean } = {
   start();
   if (o.level) levels.change('docs', o.level, { confirm: true });
   const urls: string[] = [];
+  const records = createRecords({ home, now, onDeleted() {}, log: { append: e => { emit(e); return events.at(-1)! }, read: () => ({ events, last_seq: events.length, more: false }), lastSeq: 0, close() {} } });
   const page = await startPage({
-    home, now: () => clock.t, routes: () => [], openBrowser: u => { urls.push(u) },
+    home, records, now: () => clock.t, routes: () => [], openBrowser: u => { urls.push(u) },
     desk: new Proxy({} as typeof desk, { get: (_, k) => { const v = Reflect.get(desk, k); return typeof v === 'function' ? v.bind(desk) : v } }),
     levels: new Proxy({} as typeof levels, { get: (_, k) => Reflect.get(levels, k) }),
     settings: () => ({ model: 'fake-model', bypass_minutes: 30, max_release_chars: 4000 }),
@@ -66,7 +68,7 @@ export async function office(o: { level?: ApprovalLevel; confirm?: boolean } = {
     restart() { desk.close(); levels.close(); start() },
     /** Everything Claude can reach: released results and the event log. */
     claudeSees: () => JSON.stringify([desk.results('job_1'), events]),
-    async close() { await page.close(); desk.close(); levels.close(); rmSync(base, { recursive: true, force: true }) },
+    async close() { records.close(); await page.close(); desk.close(); levels.close(); rmSync(base, { recursive: true, force: true }) },
   };
 }
 export type Office = Awaited<ReturnType<typeof office>>;

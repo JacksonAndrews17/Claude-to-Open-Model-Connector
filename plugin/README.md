@@ -115,7 +115,8 @@ A page opens in your browser with the exact text waiting to go to Claude. Approv
 - **Stop everything.** The red button on the approval page stops every job and holds all text you haven't released.
 - **Approval levels.** Each private folder starts at "ask every time". Only you can loosen it, on that page. [What each level does](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#the-five-approval-levels).
 - **What Claude can see.** For each private folder you choose whether names are shown, which kinds of detail are hidden, and your own words to hide. Names, contact details, account numbers and health details start hidden, and dates and amounts start shown. Hiding helps you review. It misses things. [Choose what Claude can see](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#choose-what-claude-can-see).
-- **See what Claude received.** The approval page lists it, word for word.
+- **See what Claude received.** The approval page lists it, word for word. It can also make a one-page record to print or save as a PDF, for a client or manager. The record shows what was sent, not that it was safe to send.
+- **Delete old records.** Halfdoor keeps its copies until you choose otherwise. On the same page you can delete them, be asked when they get old, or have them deleted after a number of days you pick. Your own files are never touched.
 - **Dashboard.** A picture of who is doing what. Click a file, worker or folder to see more, cancel a job, or stop everything. It holds counts and times, never file names or contents. Approving happens only on the approval page.
 
 Everything Halfdoor saves is in a folder called `.halfdoor` in your home folder. Delete that folder to erase it all.

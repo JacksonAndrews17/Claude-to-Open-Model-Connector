@@ -41,7 +41,8 @@
       u.folderList);
 
     u.received = el('div');
-    u.panels.received.append(el('h2', null, 'What Claude received'),
+    u.due = el('div');
+    u.panels.received.append(el('h2', null, 'What Claude received'), recordSection(), deleteSection(),
       el('p', { class: 'muted' }, 'The exact text that left, newest first (up to 200 entries).'),
       el('div', { class: 'row' }, button('Refresh', loadReceived)), u.received);
 
@@ -52,7 +53,7 @@
       el('header', null,
         el('div', { class: 'wrap bar' }, el('div', { class: 'brand' }, el('h1', null, 'Halfdoor'), u.model), u.stop),
         list),
-      u.offline, u.stopped, u.bypass,
+      u.offline, u.stopped, u.bypass, u.due,
       el('main', { class: 'wrap' }, Object.values(u.panels)),
       u.toast);
     showTab('waiting');
@@ -66,7 +67,7 @@
       ui.tabs[key].tabIndex = on ? 0 : -1;
       ui.panels[key].hidden = !on;
     }
-    if (id === 'received') loadReceived();
+    if (id === 'received') { loadReceived(); if (ui.records.open) ui.loadRecords(); }
     if (id === 'waiting') for (const c of cards.values()) scrollToQuote(c);
   }
 
@@ -75,6 +76,8 @@
     ui.stopped.hidden = !state.stopped;
     if (ui.model.dataset.v !== state.model) { ui.model.dataset.v = state.model; ui.model.replaceChildren('Review before it leaves. Model on this computer: ', bdi(state.model)); }
     renderBypass();
+    renderDue();
+    ui.fillFolders();
     renderJobs();
     renderFolders();
     const count = state.jobs.reduce((n, j) => n + j.items.length, 0);

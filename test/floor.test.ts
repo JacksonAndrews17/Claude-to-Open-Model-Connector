@@ -95,6 +95,8 @@ test('every event type has a sentence or is deliberately silent', () => {
     at(1, 'floor.stopped', { actor: person }), at(1, 'floor.resumed', { actor: person }),
     ...['folder_name', 'file_names', 'hide'].map(setting => at(1, 'gate.privacy_changed', { actor: person, source_id: 'contracts', setting })),
     ...['open', 'private'].map(mode => at(1, 'gate.mode_changed', { actor: person, source_id: 'contracts', mode })),
+    ...[person, server].map(actor => at(1, 'records.deleted', { actor, before: '2027-01-01T00:00:00Z', kinds: ['received'], counts: { received: 2, results: 0, receipts: 0 } })),
+    ...['off', 'ask', 'auto'].map(mode => at(1, 'records.rule_changed', { actor: person, mode, keep_days: 30, kinds: ['received'] })),
     at(1, 'file.stamped', { actor: server, receipt_id: 'rcpt_1', setting: 'visible', format: 'pdf' }),
   ].map(e => Event.parse(e));
   const silent = (e: any) => e.type === 'unit.queued' || e.type === 'job.started'

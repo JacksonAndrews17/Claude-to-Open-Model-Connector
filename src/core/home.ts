@@ -11,6 +11,9 @@ export const confirmedPath = (home: string) => join(home, 'confirmed.json');
 export const eventsPath = (home: string) => join(home, 'events.jsonl');
 export const receivedPath = (home: string) => join(home, 'received.jsonl');
 export const receiptsDir = (home: string) => join(home, 'receipts');
+export const jobsDir = (home: string) => join(home, 'jobs');
+/** When to delete old records. Only the approval page writes it. */
+export const recordsRulePath = (home: string) => join(home, 'records.json');
 export const socketPath = (home: string) => join(home, 'run.sock');
 export const lockPath = (home: string) => join(home, 'daemon.lock');
 
