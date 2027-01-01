@@ -54,6 +54,8 @@ You can choose to stay signed in. The sign-in is then encrypted on your computer
 
 On the mailbox's card, choose **Disconnect**. Halfdoor signs out, deletes the kept sign-in and forgets your choices. Claude keeps what it already received.
 
+Disconnect before you remove Halfdoor or delete the `.halfdoor` folder. Do it too before you connect the same Gmail account again with the smaller permission, or Google may keep listing the wider one.
+
 To withdraw the permission at the company as well:
 
 - Google: [connections to your Google Account](https://myaccount.google.com/connections). Halfdoor asks Google to cancel the permission when you disconnect, so it is usually gone already.

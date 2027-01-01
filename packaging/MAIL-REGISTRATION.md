@@ -60,9 +60,9 @@ Google says restricted permissions take about six weeks. They may also need a ye
 
 ### Answers about AI and where data goes
 
-> Messages are fetched from Google straight to the user's computer and read there by an AI model running on the same computer. Halfdoor refuses to use a model elsewhere for mail. The developer has no server and receives nothing.
+> Messages are fetched from Google straight to the user's computer and read there by an AI model running on the same computer. For mail, Halfdoor only uses a model at an address on the user's own computer, and refuses models it can recognize as running elsewhere. The developer has no server and never receives messages.
 >
-> The user may release an answer to Claude, the AI assistant made by Anthropic that they are already using. By default, each answer is shown to the user first and nothing leaves without their approval. Names, addresses and other details are hidden before that. The user can choose a level that releases some answers without asking, after a confirmation that says so. Claude cannot change these choices, search the mailbox or call Google's API.
+> The user may release an answer to Claude, the AI assistant made by Anthropic that they are already using. By default, each answer is shown to the user first and nothing leaves without their approval. Before that, Halfdoor tries to hide names, addresses and other details. It can miss some, which is why the user reads each answer first. The user can choose a level that releases some answers without asking, after a confirmation that says so. Claude cannot change these choices, search the mailbox or call Google's API.
 >
 > Halfdoor does not use Google Workspace data to develop, improve or train any AI or machine learning model.
 >

@@ -1,8 +1,8 @@
 # Privacy policy
 
-Halfdoor, in effect from 31 December 2026.
+Halfdoor, in effect from 1 January 2027.
 
-**The short version:** Halfdoor runs on your computer. The people who make it receive nothing: no files, no usage data, no error reports. Text you release goes to Claude, and from then on Anthropic's terms apply to it.
+**The short version:** Halfdoor runs on your computer. The people who make it receive no files, no messages and no error reports. If you connect a mailbox, Google and Microsoft can show them totals, such as how many people signed in. Text you release goes to Claude, and from then on Anthropic's terms apply to it.
 
 ## What it handles
 
@@ -28,7 +28,8 @@ You can connect a Gmail or Outlook mailbox. Nothing is connected unless you do i
 - **What is saved.** The mailbox's address and your choices, until you disconnect it. Messages are held in memory and not saved. An answer you release is saved as text Claude received, like any other.
 - **Your sign-in.** Kept in memory until Halfdoor restarts or 8 hours pass without use. If you choose to stay signed in, it is encrypted in the `.halfdoor` folder with a key held by your operating system. It never goes to Claude or a log.
 - **What Claude gets.** Answers released under your approval level, counts, and subject lines only if you choose to show them. It never gets the mailbox's address from Halfdoor, and has no way to search the mailbox through it.
-- **Disconnecting.** The Disconnect button deletes the sign-in and your choices. For Gmail it also asks Google to withdraw the permission. For Outlook you do that in your Microsoft account. [How](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/MAIL.md#disconnect).
+- **What the makers see.** Halfdoor is registered with Google and Microsoft by the person who maintains it. Google shows that person daily totals: how many people signed in, how many requests were made and how many failed. It doesn't say who you are or what was read. Microsoft's pages don't spell out what it shows. We don't collect anything ourselves.
+- **Disconnecting.** The Disconnect button deletes the sign-in and your choices. For Gmail it also asks Google to withdraw the permission. For Outlook you do that in your Microsoft account. If you connect the same Gmail account again with the smaller permission, Google may still list the wider one, so disconnect first. [How](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/MAIL.md#disconnect).
 
 Halfdoor's use and transfer of information received from Google APIs to any other app will adhere to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements. The use of information received from Google Workspace scopes will adhere to the [Google User Data Policy](https://developers.google.com/workspace/workspace-api-user-data-developer-policy), including the Limited Use requirements.
 
@@ -54,7 +55,7 @@ Apart from those, it does not store private text that was never released. Your m
 
 Until you delete it. On the approval page you can have Halfdoor delete old copies of what Claude received, results from open folders and receipts: when you press the button, after asking you, or automatically after a number of days you choose. Automatic deletion is off unless you turn it on, and runs only while Halfdoor is running. The activity log and your settings stay. Deleting here does not delete anything from Claude or from backups of your computer.
 
-To erase everything, stop your jobs, close the Claude app and delete the `.halfdoor` folder. Uninstalling the plugin or extension does not delete it. The steps are under [Remove it](https://github.com/JacksonAndrews17/Halfdoor/blob/main/README.md#remove-it).
+To erase everything, disconnect any mailbox first, because deleting the folder does not withdraw the permission at Google or Microsoft or remove the key your system holds for a kept sign-in. Then stop your jobs, close the Claude app and delete the `.halfdoor` folder. Uninstalling the plugin or extension does not delete it. The steps are under [Remove it](https://github.com/JacksonAndrews17/Halfdoor/blob/main/README.md#remove-it).
 
 ## Who else gets it
 
@@ -62,7 +63,7 @@ To erase everything, stop your jobs, close the Claude app and delete the `.halfd
 - **Your model app** receives the files' text. Halfdoor refuses models it can recognize as cloud models. It cannot tell if another app quietly sends requests elsewhere.
 - **Google or Microsoft**, if you connect a mailbox, sees that Halfdoor signed in and which messages it asked for. It gets no answers and nothing from your folders.
 - **A model on another computer** is used only if you turn that on, and never for private folders or mailboxes.
-- **Nobody else.** There are no analytics, no advertising and no sale of data. Nothing is used to train a model.
+- **Nobody else.** There are no analytics, no advertising and no sale of data. Nothing is used by us to train a model.
 
 Installing from GitHub or npm shares the usual connection details with those services.
 

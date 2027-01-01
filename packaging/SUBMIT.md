@@ -33,8 +33,8 @@ The check may say some scripts need a reviewer. That is expected: the plugin run
 | Question | Answer |
 |---|---|
 | Does it read or store personal data? | Yes. It reads files in folders the user chooses, and messages in a Gmail or Outlook mailbox if the user connects one. Both may hold personal data. Settings can include words the user asked to hide. Everything it stores is on the user's computer |
-| Does it send data to services beyond its connectors? | Only if the user connects a mailbox. Then it signs in to Google or Microsoft and reads the messages the user chose, with read-only permission. It sends file and message text to the model app at the address in the user's settings, by default on the same computer. Released results go to Claude, and so do a private folder's real names if the user chooses to show them |
-| How long is data kept? | Until the user deletes the `.halfdoor` folder. The developer receives and keeps nothing |
+| Does it send data to services beyond its connectors? | Only if the user connects a mailbox. Then it signs in to Google or Microsoft and reads the messages the user chose, with read-only permission. It sends file and message text to the model app at the address in the user's settings, by default on the same computer. Released results go to Claude, and so do a private folder's real names if the user chooses to show them, and a mailbox's subject lines if they choose that |
+| How long is data kept? | Until the user deletes it, or sooner if they turn on automatic deletion of old records. Letters they save stay in their own folder. The developer receives no files, messages or results. If mailboxes are connected, Google shows the developer daily totals of sign-ins and requests, without names |
 | Is it for people under 18? | No |
 
 Read the acknowledgements yourself before you accept them.
@@ -54,6 +54,8 @@ Paste this into the testing notes.
 > 7. On the approval page, open the Folders tab and find "What Claude can see". Add a word to hide, or choose to show file names. Showing more asks you to confirm. Claude has no tool to change these.
 > 8. Ask: "Show me the workers." The dashboard opens.
 > 9. Ask: "Give me the receipt for that job."
+>
+> Connecting Gmail or Outlook is switched off until Halfdoor is registered with Google and Microsoft, so there is nothing to test there yet.
 >
 > `npm install` and `npm test` in the repository run every automated test without a model.
 
