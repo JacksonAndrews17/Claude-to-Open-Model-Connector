@@ -58,3 +58,8 @@
 | 2027-01-01 | Claude may put a label in an instruction, and the local model gets the real detail | Claude can ask about one person across files and never learn who it is |
 | 2027-01-01 | The approval page's script is kept in parts under `pages/approval/`, joined when the page is served | Several features add to it at once |
 | 2026-12-31 | Every pull request runs the tests on Windows and Linux, and starts the Windows desktop file | Nobody on the project has a Windows computer at hand |
+| 2027-01-01 | Setup is its own page with its own one-time code, apart from the approval page | A mistake in one can't release text from the other |
+| 2027-01-01 | The setup page downloads only models on a short list in the code | A page that could make Ollama fetch any name would be a way in |
+| 2027-01-01 | The practice job is started by the person and its results never go to Claude | It shows real approving with nothing at stake. The log says a person started it |
+| 2027-01-01 | The Claude Code rules are written only on a click, after showing them, with a backup of the old file | Editing that file by hand was the hardest step, and it belongs to another program |
+| 2027-01-01 | No Claude Code rule is written for a whole home folder | Claude Code could then not open any project there |

@@ -65,7 +65,7 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
   message is generic and names no file.
 - **`list_sources`** gives a private folder's `file_names` and `hidden_details`, plus `folder_name` and `names` only when the person chose to show them. It never says whether there is a word list.
 - **There is no approve tool and no tool that loosens a setting.**
-- `open_page` opens the dashboard or the approval page on the person's screen. Claude gets no address.
+- `open_page` opens the dashboard, the approval page or the setup page on the person's screen. Claude gets no address.
 - `stamp_copy` takes only a file already in the output folder and writes a new copy beside it.
 
 ## Status of a private job

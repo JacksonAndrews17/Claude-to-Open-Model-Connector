@@ -22,6 +22,7 @@ import type { Role } from './roles.ts';
 import { listShape } from './schema.ts';
 import type { Shape } from './schema.ts';
 import { createSources } from './sources.ts';
+import { UNCHOSEN } from '../setup.ts';
 import { budget, split, tokens } from './split.ts';
 
 type Local = Extract<Actor, { kind: 'local' }>;
@@ -273,7 +274,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     if (!j) throw new LwError('unknown_job', `There is no job called ${id}.`);
     return j;
   };
-  const called = (c: Caller, tool: ToolName, job_id?: string) =>
+  const called = (c: Caller, tool: ToolName, job_id?: string) => c.person ? undefined :
     log.append({ type: 'claude.called', actor: claude(c), tool, ...(job_id && jobs.has(job_id) && { job_id }) });
 
   /** Open results survive a restart. A folder that is no longer open and confirmed stops handing them out. */
@@ -361,6 +362,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       try {
         reload();
         if (stopped) throw new LwError('floor_stopped', 'The person pressed Stop everything. Only they can start work again.');
+        if (cfg.model.name === UNCHOSEN) throw new LwError('model_offline', 'No local model is chosen yet. The person can choose one on the setup page, which open_page can open for them.');
         const s = sources.get(i.source);
         if (s.mode === 'private' && !['127.0.0.1', 'localhost', '[::1]'].includes(checkModelUrl(cfg.model).hostname)) {
           throw new LwError('private_mode_unavailable', 'Private folders only use a model on this computer, and the settings point to another one. Nothing was read.');
@@ -403,7 +405,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         jobs.set(id, j);
         if (s.mode === 'private') desk.open({ job_id: id, label, instruction: i.instruction, source: s.id, named: asked.used.map(u => u.secret), stands_for: asked.used.map(({ label, value }) => ({ label, value })) });
         called(c, 'start_job', id); logged = true;
-        log.append({ type: 'job.queued', job_id: id, mode: s.mode, actor: claude(c), source_id: s.id, role: role.id, label, units: units.length, skipped, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }) });
+        log.append({ type: 'job.queued', job_id: id, mode: s.mode, actor: c.person ? { kind: 'person' } : claude(c), source_id: s.id, role: role.id, label, units: units.length, skipped, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }) });
         for (const u of units) log.append({ type: 'unit.queued', job_id: id, mode: s.mode, actor: server, unit: { id: u.id, index: u.index, of: units.length } });
         pump();
         return { job_id: id, units: units.length, skipped, mode: s.mode };

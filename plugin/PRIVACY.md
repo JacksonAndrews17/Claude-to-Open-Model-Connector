@@ -28,6 +28,8 @@ All of it is on your computer, in the `.halfdoor` folder in your home folder, re
 - receipts
 - a technical log
 
+If you use the setup page to block Claude Code, it adds the paths of your private folders to Claude Code's own settings file and keeps a copy of the old file beside it. Claude Code may be able to read those paths.
+
 It does not store private text that was never released. Your model app may keep its own logs, so check its settings.
 
 ## How long it is kept
@@ -40,6 +42,8 @@ Until you delete it. Nothing is deleted automatically. To erase everything, stop
 - **Your model app** receives the files' text. Halfdoor refuses models it can recognize as cloud models. It cannot tell if another app quietly sends requests elsewhere.
 - **A model on another computer** is used only if you turn that on, and never for private folders.
 - **Nobody else.** There are no analytics, no advertising and no sale of data. Nothing is used to train a model.
+
+If you press Download on the setup page, Halfdoor asks Ollama on your computer to fetch a model, and Ollama contacts its own servers. Your files are not part of that.
 
 Installing from GitHub or npm shares the usual connection details with those services.
 

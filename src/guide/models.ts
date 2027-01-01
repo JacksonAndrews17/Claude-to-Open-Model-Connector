@@ -43,7 +43,7 @@ export function createPuller(): Puller {
       rest = lines.pop()!;
       for (const l of lines) ok = read(l) || ok;
     }
-    if (!(read(rest) || ok)) throw new LwError('model_error', 'The download stopped before it finished. Press Download to carry on.');
+    if (!(read(rest) || ok)) throw new LwError('model_error', 'The download stopped before it finished. Press Download to try again.');
   }
 
   return {
@@ -56,7 +56,7 @@ export function createPuller(): Puller {
       const stop = abort = new AbortController();
       run(mine, origin, stop.signal).then(() => { mine.state = 'done'; finished() }).catch((e: unknown) => {
         mine.state = stop.signal.aborted ? 'cancelled' : 'failed';
-        if (mine.state === 'failed') mine.message = e instanceof LwError ? e.message : 'Ollama stopped answering. Open it, then press Download to carry on.';
+        if (mine.state === 'failed') mine.message = e instanceof LwError ? e.message : 'Ollama stopped answering. Open it, then press Download to try again.';
       });
     },
     cancel() { abort?.abort() },

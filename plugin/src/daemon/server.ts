@@ -9,6 +9,7 @@ import { LwError, TOOLS } from '../contract/index.ts';
 import type { ToolName } from '../contract/index.ts';
 import type { Caller, Core, LocalCore } from '../core/api.ts';
 import { floorRoutes } from '../dashboard/serve.ts';
+import { createGuide } from '../guide/guide.ts';
 import { startPage } from '../private/page.ts';
 import type { Page, PageOptions } from '../private/page.ts';
 import { ensureHome } from '../core/home.ts';
@@ -65,7 +66,10 @@ const answering = (socketPath: string) => new Promise<boolean>(done => {
     .on('error', () => done(false)).end();
 });
 
-export async function startDaemon(o: { core: Core; socketPath: string; version: string; idleMs?: number; page?: Page }): Promise<Daemon> {
+/** The local pages. `busy` is true while the setup page is in use. */
+export type Pages = Page & { openSetup?(): void; busy?(): boolean };
+
+export async function startDaemon(o: { core: Core; socketPath: string; version: string; idleMs?: number; page?: Pages }): Promise<Daemon> {
   const { core, socketPath, version, page, idleMs = 15 * 60_000 } = o;
   const pipe = process.platform === 'win32';
   if (!pipe) {
@@ -87,10 +91,11 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
     res.on('close', () => { if (!res.writableFinished) abort.abort() });
     try {
       const asked = Rpc.safeParse(await body(req));
-      if (asked.success && ['openApproval', 'showApproval', 'openFloor'].includes(asked.data.method)) {
+      if (asked.success && ['openApproval', 'showApproval', 'openFloor', 'openSetup'].includes(asked.data.method)) {
         if (!page) throw new LwError('internal', 'The local pages are not running.');
         // On the person's screen. The address is not in the answer.
-        if (asked.data.method === 'openFloor') page.openFloor();
+        if (asked.data.method === 'openSetup') page.openSetup?.();
+        else if (asked.data.method === 'openFloor') page.openFloor();
         else if (asked.data.method === 'showApproval') page.nudge();
         else page.open();
         return send(res, 200, { ok: true, result: null });
@@ -126,14 +131,14 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
     else if (req.method === 'POST' && req.url === '/rpc') void rpc(req, res);
     else if (req.method === 'POST' && req.url === '/shutdown') {
       // Used to swap in a newer version. Refused while there is work, so nothing is lost.
-      const stop = !core.busy() && calls.size === 0;
+      const stop = !core.busy() && !page?.busy?.() && calls.size === 0;
       send(res, 200, { ok: true, result: { stopping: stop } });
       if (stop) res.on('close', () => void close());
     } else send(res, 404, { ok: false, error: { code: 'bad_input', message: 'Unknown request.' } });
   });
 
   const timer = setInterval(() => {
-    if (calls.size === 0 && !core.busy() && Date.now() - lastCall >= (core.holding ? idleMs * 16 : idleMs)) void close();
+    if (calls.size === 0 && !core.busy() && !page?.busy?.() && Date.now() - lastCall >= (core.holding ? idleMs * 16 : idleMs)) void close();
   }, Math.max(10, Math.min(1000, idleMs / 4)));
 
   function close(): Promise<void> {
@@ -155,14 +160,18 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
 }
 
 /** The one web server on this computer: the approval page, and room for the dashboard. */
-async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions['openBrowser']): Promise<Page> {
-  const page = await startPage({
+async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions['openBrowser']): Promise<Pages> {
+  const guide = createGuide({
+    home, core, port: () => page.port, openApproval: show => page.open(show), openFloor: () => page.openFloor(), ...(openBrowser && { openBrowser }),
+  });
+  const floor = floorRoutes({ core, openApproval: show => page.open(show) });
+  const page: Page = await startPage({
     home, desk: core.desk, levels: core.levels, settings: core.settings, stop: core.stopEverything, resume: core.resume,
     ...(openBrowser && { openBrowser }),
-    also: floorRoutes({ core, openApproval: show => page.open(show) }),
+    also: (req, res) => guide.handle(req, res) || floor(req, res),
   });
   core.onWaiting = () => page.nudge();
-  return page;
+  return { ...page, openSetup: guide.open, busy: guide.busy, close: () => { guide.close(); return page.close() } };
 }
 
 /**
@@ -201,7 +210,7 @@ export async function runDaemon(o: {
   const release = acquireLock(home);
   if (!release) return;
   const report = join(home, START_ERROR_FILE);
-  let core: Core | LocalCore | undefined, page: Page | undefined;
+  let core: Core | LocalCore | undefined, page: Pages | undefined;
   try {
     core = await makeCore({ home, version });
     if ('desk' in core) page = await serveWeb(core, home, o.openBrowser);

@@ -14,7 +14,7 @@ import { configPath, ensureHome, replaceFile } from './core/home.ts';
 const APPS = [['Ollama', 'http://127.0.0.1:11434/v1'], ['LM Studio', 'http://127.0.0.1:1234/v1']] as const;
 /** Ollama names cloud models like this. Embedding models cannot answer questions. */
 const UNUSABLE = /(:|-)cloud$|embed|rerank/i;
-const UNCHOSEN = 'no-model-chosen';
+export const UNCHOSEN = 'no-model-chosen';
 
 export interface Found { app: string; base_url: string; models: string[] }
 
@@ -63,6 +63,32 @@ function addFolder(d: Draft, home: string, path: string): boolean {
   while (d.sources.some(s => s.id === `private-${n}`)) n++;
   d.sources.push({ id: `private-${n}`, path: real, mode: 'private', approval_level: 'ask_every' });
   return true;
+}
+
+/** Enough settings for the helper to start, so the setup page can open on a new computer. */
+export function starter(home: string): void {
+  if (!existsSync(configPath(home))) save(home, { model: { base_url: APPS[0][1], name: UNCHOSEN }, sources: [] });
+}
+
+/* For the setup page. Each keeps everything else in the file as it is. */
+
+export function chooseModel(home: string, base_url: string, name: string): void {
+  const d = draft(home)!, { context_tokens, ...rest } = d.model;
+  // A size written for another model may not fit this one.
+  save(home, { ...d, model: { ...rest, ...(d.model.name === name && context_tokens !== undefined && { context_tokens }), base_url, name } });
+}
+
+export function addPractice(home: string, id: string, path: string): void {
+  const d = draft(home)!, real = realpathSync.native(path);
+  if (d.sources.some(s => s.id === id && s.path === real)) return;
+  const sources = d.sources.filter(s => s.id !== id);
+  if (sources.some(s => overlaps(s.path, real))) throw new LwError('path_blocked', 'One of your folders already includes the practice folder, so the practice can\'t run separately. You can skip this step.');
+  save(home, { ...d, sources: [...sources, { id, path: real, mode: 'private', approval_level: 'ask_every' }] });
+}
+
+export function dropSource(home: string, id: string): void {
+  const d = draft(home)!;
+  if (d.sources.some(s => s.id === id)) save(home, { ...d, sources: d.sources.filter(s => s.id !== id) });
 }
 
 /**
@@ -126,7 +152,7 @@ export async function applyForm(home: string, args: string[], find = findModels)
   for (const p of problems) console.error(`A folder chosen in the Claude app was not added. ${p}`);
 }
 
-/** `halfdoor setup`: a few questions in a terminal. */
+/** `halfdoor setup terminal`: a few questions, for a computer without a browser. */
 export async function runSetup(home: string, say: (text: string) => void): Promise<void> {
   if (!process.stdin.isTTY || !process.stdout.isTTY) throw new LwError('needs_confirmation', 'Setup asks you questions, so open a terminal window and run it there yourself.');
   const ask = createInterface({ input: process.stdin, output: process.stdout });
