@@ -19,3 +19,11 @@ Small models that do one job for Halfdoor and always run, whichever main model t
 | Size | 200 MB or less, so it can come inside the install file with nothing to download |
 | License | Allows free and commercial use, for the model and as far as known its training data |
 | Runs in | onnxruntime-web, so the desktop version and the web page use the same file, with no native code |
+
+## Chosen, written before the final files were run
+
+- **Model.** GLiNER PII Edge v1.0 by Knowledgator (Apache 2.0), revision `ac1f99e7bb9fd595cc04bec15e608072971a3c0b`, rebuilt by [`scripts/specialist-model.py`](../scripts/specialist-model.py) into `details.onnx`: 83,652,716 bytes, SHA-256 `74ddd69e2a244f104de23b04a1629cbb77169217e028b6a4dbca88517508fb6d`.
+- **Looks for.** name, first name, organization, location address, location city, account number, passport number, dob, condition, drug, medical process, username.
+- **Cut-offs.** 0.3, or 0.5 for health, or 0.65 when a name is all everyday words in small letters or a number has no digit.
+- **On the choosing files** (36 files, 450 main details): 11 still readable (2.4%), against 186 (41.3%) with the fixed rules alone. Ordinary words hidden by mistake: 127 of 7,499, which is 112 more than the fixed rules (1.49%, right at the mark). Dates: 2 of 31, both by the fixed rules. Health: 19 of 33 still readable.
+
