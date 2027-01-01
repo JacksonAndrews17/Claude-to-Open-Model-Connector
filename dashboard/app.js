@@ -2,6 +2,8 @@
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+/** A folder's short name as people write it: client-letters becomes Client letters. */
+const folderName = id => { const t = String(id).replace(/[-_]+/g, ' ').trim(); return esc(t[0]?.toUpperCase() + t.slice(1)); };
 const count = n => n.toLocaleString('en-US');
 const plural = (n, one, many = one + 's') => `${count(n)} ${n === 1 ? one : many}`;
 const time = ms => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -90,10 +92,10 @@ const tile = f => `<button type="button" class="tile ${f.state}" data-go="file:$
 const tiles = (list, most = 60) => list.length ? `<div class="tiles">${list.slice(0, most).map(tile).join('')}${list.length > most ? `<span>and ${count(list.length - most)} more</span>` : ''}</div>` : '';
 const go = (id, text, cls = '') => `<button type="button" class="${cls}" data-go="${esc(id)}">${text}</button>`;
 const act = (what, text, cls = '', of = '') => `<button type="button" class="${cls}" data-do="${what}" data-of="${esc(of)}">${text}</button>`;
-const pageNote = 'Only you can approve, reject or change these settings, and only on the approval page.';
+const pageNote = 'Only you can approve, reject or change these settings, and only in the review window.';
 const canOpen = () => kind === 'live' && link?.openApproval && (!local || local.dataset.approval);
-/** `show` is what the approval page opens on. */
-const openButton = (text, show = '') => canOpen() ? `<div>${act('page', text, 'main', show)}<p class="soft">It opens as a new page and signs out an older one, so finish any edit there first.</p></div>` : '';
+/** `show` is what the review window opens on. */
+const openButton = (text, show = '', hot = false) => canOpen() ? `<div>${act('page', text, hot ? 'main hot' : 'main', show)}</div>` : '';
 
 /** The whole floor in one or two plain sentences. */
 function summary() {
@@ -114,7 +116,7 @@ const ASKS = () => `<div class="asks">${Object.entries(PLAY_JOBS).map(([k, j]) =
 function coach() {
   if (kind !== 'play' || !floor.jobs.size) return '';
   const n = floor.door.waiting, last = [...floor.jobs.values()].at(-1), answer = feed.job(last.id)?.answer;
-  const text = n ? (chosen === 'door' || chosen?.startsWith('file:') ? '' : 'A result is at the red door. Click the door to decide what Claude gets.')
+  const text = n ? (chosen === 'door' || chosen?.startsWith('file:') ? '' : 'A result is at the door. Click the door to decide what Claude gets.')
     : answer ? (tried.has('desk') || chosen === 'door' ? '' : 'Claude has what it needs. Click Claude to see every word it received.')
       : !chosen && !tried.size ? 'Click a worker or a numbered sheet to see what is happening to it.' : '';
   return text ? `<p class="coach">${sign('working')}<span>${text}</span></p>` : '';
@@ -126,15 +128,17 @@ function answerCard(j) {
   return `<div class="answer"><h3>Claude's answer</h3><p>${esc(a)}</p>${named.length ? `<p class="soft">Claude does not know the real names. You do: ${named.map(g => `${esc(g.alias)} is ${esc(g.name)}`).join(', ')}.</p>` : ''}</div>`;
 }
 
+const SAY = ['Practice with the made-up letters', 'Use Halfdoor to tell me what each letter in my folder asks for'];
+let copied = '';
 function home() {
   const f = floor, n = f.door.waiting, jobs = [...f.jobs.values()], now = active(), list = now.length ? now : jobs.slice(-1);
   if (kind === 'play' && !jobs.length) return ['You are in charge here', `<p>Pretend you asked Claude for help with some files. Local workers read them, and Claude only sees what you allow. Results from a private folder wait for you. Everything here is invented, and nothing leaves this page.</p><h3>What should Claude do?</h3>${ASKS()}`];
-  const says = f.desk.says;
+  if (kind === 'live' && contact !== null && !jobs.length && !f.stopped) return ['Ready when you are', `<p>You work in the chat with Claude. When it starts a job, you can watch it here.</p><h3>Try saying this to Claude</h3>${SAY.map(t => act('copy', `<b>${esc(t)}</b><span>${copied === t ? 'Copied. Paste it into the chat.' : 'Copy'}</span>`, 'ask', t)).join('')}`];
+  const says = f.desk.says, finished = !n && !now.length && !f.stopped && jobs.at(-1)?.status === 'done';
   return [n ? `${plural(n, 'result waits', 'results wait')} for you` : f.stopped ? 'Everything is stopped' : now.length ? (f.model.online === false ? 'On hold' : 'Working') : jobs.length ? ({ cancelled: 'Cancelled', failed: 'The job failed' }[jobs.at(-1).status] ?? 'All done') : 'Nothing is running',
-    `${n ? `<p>Claude cannot see ${n === 1 ? 'it' : 'them'} until you decide.</p>${go('door', kind === 'play' ? 'Review now' : 'Go to the approval door', 'main hot')}` : ''}<p>${summary()}</p>
+    `${n ? `<p>Claude cannot see ${n === 1 ? 'it' : 'them'} until you decide.</p>${openButton('Review', 'tab:waiting', true) || go('door', kind === 'play' ? 'Review now' : 'See what waits', 'main hot')}` : ''}<p>${kind === 'live' && finished ? 'Go back to Claude to see the answer.' : summary()}</p>
     ${f.stopped && kind === 'play' ? act('resume', 'Let work start again', 'main') : ''}${!now.length && jobs.length ? answerCard(jobs.at(-1)) : ''}
     ${list.map(jobCard).join('')}${says && !(kind === 'play' && (!now.length || says.at < Math.min(...filesOf(jobs.at(-1).id).map(x => x.steps[0]?.at ?? 0)))) ? `<p class="soft">Claude says: “${esc(says.text)}”</p>` : ''}
-    ${!jobs.length ? `<p>When you ask Claude to use Halfdoor, the job appears here. ${f.sources.size ? 'Click a folder to see its settings.' : ''}</p>` : ''}
     ${kind === 'play' && !now.length && !f.stopped ? `<h3>Try another request</h3>${ASKS()}` : ''}`];
 }
 
@@ -143,7 +147,7 @@ const marked = (parts, hide, out) => parts.map(p => {
   const hid = playHides(p, hide);
   return out ? (hid ? `<mark class="hid">[${esc(p.label)}]</mark>` : esc(p.text)) : hid ? `<mark class="own">${esc(p.text)}</mark>` : esc(p.text);
 }).join('');
-/** One result to decide on. Demo only: the real page for this is the approval page. */
+/** One result to decide on. Demo only: the real place for this is the review window. */
 function review(f) {
   const u = feed.file(f.key), hide = feed.privacy(jobOf(f).source).hide, j = jobOf(f);
   if (editing === f.key) return `<div class="paper out"><h3><label for="edit">Change what Claude will receive</label></h3><textarea id="edit" rows="5">${esc(u.sends)}</textarea></div><div class="row">${act('save', 'Send my version', 'main', f.key)}${act('unedit', 'Go back')}</div>`;
@@ -151,7 +155,7 @@ function review(f) {
   return `<div class="paper out"><h3>Claude will receive exactly this</h3><p>${esc(u.sends).replace(/\[(?:name|address|email|phone|account) \d+\]/g, m => `<mark class="hid">${m}</mark>`)}</p></div>
     <div class="paper"><h3>Your file: ${esc(u.doc.name)}</h3><p>${marked(playParts(u.doc.text), hide)}</p>${playParts(u.doc.text).some(p => p.kind === 'hidden' && playHides(p, hide)) ? '<p class="soft"><mark class="own">Marked</mark> details were found and are kept from Claude.</p>' : ''}</div>
     ${u.flags.length ? `<ul class="flags">${u.flags.map(x => `<li>${sign('problem')}${esc(x)}</li>`).join('')}</ul>` : `<p class="soft">The checks see no problem in what Claude will receive. They miss things, so read it yourself before you approve.</p>`}
-    ${late ? '<p>This folder asks once per job. You can decide when every file has been read.</p>' : `<div class="row decide">${act('approve', `${sign('approved')}Approve`, 'yes', f.key)}${act('edit', 'Edit', '', f.key)}${act('reject', `${sign('rejected')}Reject`, 'no', f.key)}</div>`}`;
+    ${late ? '<p>This folder asks once per job. You can decide when every file has been read.</p>' : `<div class="row decide">${act('reject', 'Reject', 'no', f.key)}${act('edit', 'Edit', '', f.key)}${act('approve', 'Approve', 'yes', f.key)}</div>`}`;
 }
 /** After a decision, says plainly if the checks had missed something. */
 function learn(f, how, text) {
@@ -167,7 +171,7 @@ function doorView() {
   const tally = did.length ? `<ul class="tally">${did.map(([k, t]) => `<li>${sign(k)}${count(d[k])} ${t}</li>`).join('')}</ul>` : '';
   if (!n) return ['Nothing waits for you', `${lessonCard()}<p>Results from private folders stop at this door, so you can read them before Claude does.</p>${tally}${kind === 'play' && floor.charsToClaude ? go('desk', 'See what Claude received', 'main') : ''}`];
   if (kind === 'play') return [n === 1 ? 'Review this result' : `Review ${count(n)} results`, `${lessonCard()}${n > 1 ? tiles(list) : ''}<h3 class="sub" tabindex="-1">File ${list[0].index} of ${list[0].of}</h3>${review(list[0])}`];
-  return [`${plural(n, 'result waits', 'results wait')} for you`, `<p>Claude cannot see ${n === 1 ? 'it' : 'them'} until you decide. ${pageNote}</p>${openButton('Open the approval page', 'tab:waiting')}${kind === 'file' ? '<p class="soft">This is a saved log, so there is nothing to approve now.</p>' : canOpen() ? '' : '<p>Ask Claude: “Open the Halfdoor approval page.”</p>'}${tiles(list)}${tally}`];
+  return [`${plural(n, 'result waits', 'results wait')} for you`, `<p>Claude cannot see ${n === 1 ? 'it' : 'them'} until you decide. ${pageNote}</p>${openButton('Review', 'tab:waiting', true)}${kind === 'file' ? '<p class="soft">This is a saved log, so there is nothing to approve now.</p>' : canOpen() ? '' : '<p>Ask Claude: “Open the Halfdoor review window.”</p>'}${tiles(list)}${tally}`];
 }
 function fileView(key) {
   const f = floor.files.get(key);
@@ -177,8 +181,8 @@ function fileView(key) {
   const who = s => { const w = floor.workers.find(x => x.id === s.who); return s.state === 'reading' && w?.role ? `${workerName(w)} started reading` : STEP[s.state] ?? FILE[s.state][0]; };
   const steps = f.steps.map(s => `<li class="${s.state}">${sign(FILE[s.state][1])}<span>${esc(who(s))}</span><time>${time(s.at)}</time></li>`).join('') + (f.got && f.at === 'desk' ? `<li>${sign('claude')}<span>Claude collected it</span><time>${time(f.got)}</time></li>` : '');
   const sent = u?.sent !== undefined && f.at === 'desk' ? `<div class="paper out"><h3>Claude received</h3><p>${esc(u.sent)}</p></div>` : '';
-  return [`File ${f.index} of ${f.of}`, `<div class="row">${all[i - 1] ? go(`file:${all[i - 1].key}`, 'Previous') : ''}${all[i + 1] ? go(`file:${all[i + 1].key}`, 'Next') : ''}${go(`job:${f.jobId}`, 'Whole job')}</div>${lessonCard()}${names}<p class="state ${f.state}">${sign(FILE[f.state][1])}${FILE[f.state][0]}${f.state === 'failed' ? `. ${f.code === 'withheld' ? (kind === 'play' ? 'It is a photo with no text. Claude is told only that it failed.' : 'The reason is on the approval page.') : `The reason: ${esc(plainError(f.code))}.`}` : ''}${f.at === 'worker' && f.startedAt ? `, for <span data-since="${Number(f.startedAt)}"></span>` : ''}</p>
-    ${f.state === 'waiting' ? (u ? review(f) : `<p>${pageNote}</p>${openButton('Review this file', f.itemId ? `item:${f.jobId}/${f.itemId}` : `job:${f.jobId}`)}`) : ''}${sent}
+  return [`File ${f.index} of ${f.of}`, `<div class="row">${all[i - 1] ? go(`file:${all[i - 1].key}`, 'Previous') : ''}${all[i + 1] ? go(`file:${all[i + 1].key}`, 'Next') : ''}${go(`job:${f.jobId}`, 'Whole job')}</div>${lessonCard()}${names}<p class="state ${f.state}">${sign(FILE[f.state][1])}${FILE[f.state][0]}${f.state === 'failed' ? `. ${f.code === 'withheld' ? (kind === 'play' ? 'It is a photo with no text. Claude is told only that it failed.' : 'The reason is in Settings, in the review window.') : `The reason: ${esc(plainError(f.code))}.`}` : ''}${f.at === 'worker' && f.startedAt ? `, for <span data-since="${Number(f.startedAt)}"></span>` : ''}</p>
+    ${f.state === 'waiting' ? (u ? review(f) : `<p>${pageNote}</p>${openButton('Review', f.itemId ? `item:${f.jobId}/${f.itemId}` : `job:${f.jobId}`)}`) : ''}${sent}
     <h3>Its way so far</h3><ol class="steps2">${steps}</ol>`];
 }
 function jobView(id) {
@@ -186,7 +190,7 @@ function jobView(id) {
   if (!j) return null;
   const mine = filesOf(id), on = LIVE_JOB.includes(j.status), can = on && (kind === 'play' || link?.cancel), groups = [['waiting', 'Waiting for you'], ['worker', 'Being read'], ['folder', 'In line'], ['desk', 'With Claude'], ['bin', 'Not sent to Claude']];
   const of = k => mine.filter(f => k === 'waiting' ? f.state === 'waiting' : k === 'desk' ? ['desk', 'hatch'].includes(f.at) || f.state === 'checking' : k === 'bin' ? f.at === 'bin' || f.state === 'cancelled' : f.at === k);
-  return [esc(j.label), `<p>${{ done: 'Finished.', failed: 'It failed.', cancelled: 'It was cancelled.', waiting_approval: 'Every file has been read. It waits for you.' }[j.status] ?? `${j.done + j.failed} of ${j.units} files read.`} From the ${j.mode === 'private' ? 'private' : 'open'} folder ${go(`folder:${j.source}`, esc(j.source), 'text')}.</p>
+  return [esc(j.label), `<p>${{ done: 'Finished.', failed: 'It failed.', cancelled: 'It was cancelled.', waiting_approval: 'Every file has been read. It waits for you.' }[j.status] ?? `${j.done + j.failed} of ${j.units} files read.`} From the ${j.mode === 'private' ? 'private' : 'open'} folder ${go(`folder:${j.source}`, folderName(j.source), 'text')}.</p>
     ${kind === 'play' ? `<p class="soft">Claude asked: “${esc(feed.job(id).kind.ask)}”</p>` : ''}${answerCard(j)}
     ${groups.map(([k, t]) => { const l = of(k); return l.length ? `<h3>${t}: ${l.length}</h3>${tiles(l)}` : ''; }).join('')}${mine.length < j.units ? `<p class="soft">${plural(j.units - mine.length, 'file is', 'files are')} from before this page's history, so only the counts are known.</p>` : ''}
     ${!can ? (on && kind === 'live' ? '<p class="soft">To stop only this job, ask Claude to cancel it.</p>' : '') : sure === id ? `<div class="sure"><p>Cancel this job? Files that are not finished will not be read, and results that wait are dropped.</p><div class="row">${act('cancel', 'Yes, cancel it', 'stop', id)}${act('unsure', 'Keep going')}</div></div>` : act('ask-cancel', 'Cancel this job', '', id)}`];
@@ -209,12 +213,12 @@ function folderView(id) {
   if (!s) return null;
   const jobs = [...floor.jobs.values()].filter(j => j.source === id).reverse(), mine = jobs.length ? `<h3>Jobs from this folder</h3>${jobs.slice(0, 5).map(jobCard).join('')}` : '';
   const askFor = kind === 'play' && !active().some(j => j.source === id) && !floor.stopped ? (([k, j]) => act('ask', `Run “${esc(j.label)}”`, 'main', k))(Object.entries(PLAY_JOBS).find(([, j]) => j.folder === id)) : '';
-  if (s.mode === 'open') return [esc(id), `<p class="state">${sign('auto')}Open folder</p><p>Claude sees the real file names and gets every result directly. Use open folders only for files anyone may read.</p>${askFor}${mine}`];
+  if (s.mode === 'open') return [folderName(id), `<p class="state">${sign('auto')}Open folder</p><p>Claude sees the real file names and gets every result directly. Use open folders only for files anyone may read.</p>${askFor}${mine}`];
   const p = kind === 'play' ? feed.privacy(id) : s.privacy, at = s.level && LEVEL_TEXT[s.level];
   const levels = kind === 'play' ? `<fieldset><legend>When should it ask you?</legend>${['ask_every', 'ask_per_job', 'ask_if_flagged', 'auto'].map(l => `<label class="opt"><input type="radio" name="level" value="${l}" data-of="${esc(id)}"${l === s.level ? ' checked' : ''}><span><b>${LEVEL_TEXT[l][0]}</b> ${LEVEL_TEXT[l][1]}</span></label>`).join('')}</fieldset>` : `<h3>When it asks you</h3><p>${at ? `<b>${at[0]}.</b> ${at[1]}` : 'Not known yet.'}</p>`;
   const list = !p ? '' : kind === 'play' ? `<fieldset><legend>What Claude can see: tick what to hide</legend>${[['file_names', 'File names', p.file_names === 'hidden'], ...['people', 'contact', 'numbers', 'health'].map(k => [k, HIDE[k], p.hide.includes(k)])].map(([k, t, on]) => `<label class="opt"><input type="checkbox" name="hide" value="${k}" data-of="${esc(id)}"${on ? ' checked' : ''}><span>${t}</span></label>`).join('')}<p class="soft">Hiding misses things, and most often health details.</p></fieldset>`
     : `<h3>What Claude can see</h3><ul class="hides">${[['This folder’s name', p.folder_name !== 'shown'], ['File names', p.file_names !== 'shown'], ...Object.entries(HIDE).map(([k, t]) => [t, p.hide.includes(k)])].map(([t, on]) => `<li>${sign(on ? 'door' : 'idle')}<span>${t}: <b>${on ? 'hidden' : 'shown'}</b></span></li>`).join('')}</ul><p class="soft">Hiding misses things.</p>`;
-  return [esc(id), `<p class="state">${sign('door')}Private folder</p>${kind === 'play' ? `<p>Change a setting, then run a job to see what difference it makes. In the real app you change these on the approval page.</p>${askFor}` : `<p>${pageNote}</p>`}${levels}${list}${kind === 'play' ? '' : openButton('Change these settings', `folder:${id}`)}${mine}`];
+  return [folderName(id), `<p class="state">${sign('door')}Private folder</p>${kind === 'play' ? `<p>Change a setting, then run a job to see what difference it makes. In the real app you change these in Settings.</p>${askFor}` : `<p>${pageNote}</p>`}${levels}${list}${kind === 'play' ? '' : openButton('Change these settings', `folder:${id}`)}${mine}`];
 }
 /** What Claude has, in a few words. Says "nothing" only when that is certain. */
 function deskText() {
@@ -224,7 +228,7 @@ function deskText() {
   return has.length ? `has ${has.join(' and ')}` : whole && !f.desk.asked ? 'has nothing yet' : 'has no results yet';
 }
 function namesCard() {
-  const link = s => go(`folder:${s.id}`, esc(s.id), 'text');
+  const link = s => go(`folder:${s.id}`, folderName(s.id), 'text');
   if (kind === 'play') {
     const list = [...floor.sources.values()].map(s => [s, feed.names(s.id)]);
     if (!floor.desk.listed) return '';
@@ -234,14 +238,14 @@ function namesCard() {
   if (!list.length) return whole && !floor.desk.asked ? '' : '<p class="soft">This page has not seen Claude ask for the list of folders.</p>';
   const say = { given: 'Claude has the names of files in it.', had: 'File names are hidden now, but Claude got them while the folder was open.', hidden: 'File names are hidden. Claude knows only how many files there are and their types.', unknown: 'Whether Claude has file names depends on this folder’s setting at the time.' };
   return `<h3>File names it has</h3><ul class="got">${list.map(s => `<li>${link(s)}<p>${say[s.names]}${s.folder ? ' It also has the folder’s real name.' : ''}</p></li>`).join('')}</ul>
-    <p class="soft">This goes by your settings now. If a private folder showed its names earlier, Claude may still have them. The names are not listed here, because other programs on this computer can read this page.${list.some(s => s.names === 'given' && floor.sources.get(s.id).mode === 'private') ? ' For private folders, the approval page lists them under “What Claude received”.' : ''}</p>`;
+    <p class="soft">This goes by your settings now. If a private folder showed its names earlier, Claude may still have them. The names are not listed here, because other programs on this computer can read this page.${list.some(s => s.names === 'given' && floor.sources.get(s.id).mode === 'private') ? ' For private folders, Settings lists them under “What Claude received”.' : ''}</p>`;
 }
 function deskView() {
   const f = floor, got = [...f.files.values()].filter(x => x.got).sort((a, b) => b.got - a.got), { asked, says } = f.desk;
   const each = kind === 'play' ? got.slice(0, 40).map(x => { const u = feed.file(x.key); return `<li>${go(`file:${x.key}`, esc(u.alias), 'text')}<p>${esc(u.sent)}</p></li>`; }).join('') : '';
   const last = [...f.jobs.values()].at(-1);
   return ['What Claude received', `<p><b class="num">${count(f.charsToClaude)}</b> characters of results${got.length ? `, from ${plural(got.length, 'file')}` : ''}. ${f.charsToClaude ? 'It did not get the files themselves.' : whole && !asked ? 'Nothing has reached Claude yet.' : 'No results have reached Claude yet.'}</p>
-    ${last ? answerCard(last) : ''}${each ? `<h3>Every word, newest first</h3><ul class="got">${each}</ul>` : tiles(got)}${namesCard()}${kind === 'live' && (got.length || namesGiven(f).some(s => s.names === 'given' && f.sources.get(s.id).mode === 'private')) ? `<p class="soft">The exact text of the results is on the approval page, under “What Claude received”.</p>${openButton('See the exact text', 'tab:received')}` : ''}
+    ${last ? answerCard(last) : ''}${each ? `<h3>Every word, newest first</h3><ul class="got">${each}</ul>` : tiles(got)}${namesCard()}${kind === 'live' && (got.length || namesGiven(f).some(s => s.names === 'given' && f.sources.get(s.id).mode === 'private')) ? `<p class="soft">The exact text of the results is in Settings, under “What Claude received”.</p>${openButton('See the exact text', 'tab:received')}` : ''}
     ${asked ? `<p class="soft">Last request: ${esc(asked.text)} ${time(asked.at)}</p>` : ''}${says && kind !== 'play' ? `<p class="soft">Claude says: “${esc(says.text)}”</p>` : ''}<p class="soft">This shows only what passed through Halfdoor. Anything typed into the chat reaches Claude too.</p>`];
 }
 function binView() {
@@ -296,7 +300,7 @@ const PLACES = ['desk', 'door', 'hatch', 'bin'];
 function drawLabels() {
   const f = floor, n = f.door.waiting, bin = [...f.files.values()].filter(x => x.at === 'bin').length;
   const list = [
-    ...[...f.sources.values()].slice(0, 6).map(s => { const q = [...f.files.values()].filter(x => x.at === 'folder' && jobOf(x)?.source === s.id).length; return [`folder:${s.id}`, s.id, s.level === 'bypass' ? 'Checks are off' : q ? `${plural(q, 'file')} in line` : s.mode === 'private' ? 'Private' : 'Open', `${s.mode}${s.level === 'bypass' ? ' call' : ''}`, s.mode === 'private' ? 'door' : 'auto']; }),
+    ...[...f.sources.values()].slice(0, 6).map(s => { const q = [...f.files.values()].filter(x => x.at === 'folder' && jobOf(x)?.source === s.id).length; return [`folder:${s.id}`, folderName(s.id), s.level === 'bypass' ? 'Checks are off' : q ? `${plural(q, 'file')} in line` : s.mode === 'private' ? 'Private' : 'Open', `${s.mode}${s.level === 'bypass' ? ' call' : ''}`, s.mode === 'private' ? 'door' : 'auto']; }),
     ...f.workers.map(w => [w.id, w.role ? workerName(w) : `Worker ${w.num}`, w.unit ? `File ${w.unit.index}` : { failed: !active().length ? 'Free' : w.last ? `File ${w.last.index} failed` : 'Failed', waiting: 'Free', idle: 'Free' }[w.state] ?? STATES[w.state] ?? '', w.state, w.unit || w.state === 'failed' || w.state === 'offline' ? w.state : '']),
     ['door', n ? `${count(n)} for you` : 'Approval door', n ? 'Review' : 'Nothing waits', n ? 'call' : '', n ? 'waiting' : ''],
     ['bin', 'Not sent', bin ? count(bin) : 'Empty'], ['hatch', 'Open hatch', 'No approval'],
@@ -343,7 +347,7 @@ function hover(id) {
 /** The simple view: the same floor as four columns. */
 function drawBoard(list) {
   const f = floor, col = (title, body) => `<section><h2>${title}</h2>${body}</section>`, at = p => list.filter(x => x.at === p);
-  put('board', col('Folders', [...f.sources.values()].map(s => `<div class="slot">${go(`folder:${s.id}`, `${sign(s.mode === 'private' ? 'door' : 'auto')}${esc(s.id)}`)}${tiles(at('folder').filter(x => jobOf(x)?.source === s.id), 12)}</div>`).join(''))
+  put('board', col('Folders', [...f.sources.values()].map(s => `<div class="slot">${go(`folder:${s.id}`, `${sign(s.mode === 'private' ? 'door' : 'auto')}${folderName(s.id)}`)}${tiles(at('folder').filter(x => jobOf(x)?.source === s.id), 12)}</div>`).join(''))
     + col('Workers', f.workers.map(w => `<div class="slot who">${workerArt(w.role, w.state).replace(/peg\d+/g, 'p' + esc(w.id))}<div>${go(w.id, `${esc(w.role ? workerName(w) : `Worker ${w.num}`)}`)}${tiles(at('worker').filter(x => x.workerId === w.id))}</div></div>`).join(''))
     + col('Door', `<div class="slot">${go('door', `${sign('waiting')}${f.door.waiting ? `${count(f.door.waiting)} for you` : 'Nothing waits'}`, f.door.waiting ? 'hot main' : '')}${tiles(at('door'), 12)}</div><div class="slot">${go('hatch', `${sign('auto')}Open hatch`)}${tiles(at('hatch'), 12)}</div><div class="slot">${go('bin', `${sign('rejected')}Not sent${at('bin').length ? `: ${at('bin').length}` : ''}`)}${tiles(at('bin'), 12)}</div>`)
     + col('Claude', `<div class="slot">${go('desk', `${sign('claude')}Claude ${deskText()}`)}${tiles(at('desk'), 24)}</div>`));
@@ -378,16 +382,16 @@ function tick() {
   for (const e of document.querySelectorAll('[data-since]')) { const s = duration(Math.max(0, t - e.dataset.since)); if (e.textContent !== s) e.textContent = s; }
   for (const s of floor.sources.values()) if (s.level === 'bypass') {
     const left = s.bypassEndsAt === null ? '' : s.bypassEndsAt > t ? ` ${duration(s.bypassEndsAt - t)} left.` : ' The time is up, waiting for the server to confirm.';
-    alerts.push(`<div class="band alert"><p>Checks are off for the folder ${esc(s.id)}. Its results go to Claude without your review.${left}</p></div>`);
+    alerts.push(`<div class="band alert"><p>Checks are off for the folder ${folderName(s.id)}. Its results go to Claude without your review.${left}</p></div>`);
   }
   if (sure === 'all') alerts.push(`<div class="band alert plain"><p>Stop everything? Every job is cancelled, and nothing that waits is sent.</p><div class="row">${act('stop', 'Yes, stop everything')}${act('unsure', 'Keep going')}</div></div>`);
-  if (floor.stopped) alerts.push(`<div class="band alert plain"><p>Everything is stopped. ${kind === 'live' ? 'To start again, use the approval page.' : 'No job runs until you let work start again.'}</p>${kind === 'play' ? act('resume', 'Start again') : canOpen() ? act('page', 'Open the approval page') : ''}</div>`);
-  if (trouble || old) alerts.push(`<div class="band alert plain"><p>${esc(trouble?.message ?? 'No news from Halfdoor.')} ${contact ? `This is the floor as it was ${duration(Date.now() - contact)} ago.` : ''}${trouble?.retrying ? ' Trying again.' : ''}</p></div>`);
+  if (floor.stopped) alerts.push(`<div class="band alert plain"><p>Everything is stopped. ${kind === 'live' ? 'To start again, open the review window.' : 'No job runs until you let work start again.'}</p>${kind === 'play' ? act('resume', 'Start again') : canOpen() ? act('page', 'Open the review window') : ''}</div>`);
+  if (trouble || old) alerts.push(`<div class="band alert plain"><p>${esc(trouble?.message ?? 'No news from Halfdoor.')} ${contact ? `This is how it was ${duration(Date.now() - contact)} ago.` : ''}${trouble?.retrying ? ' Trying again.' : ''}</p></div>`);
   put('alerts', alerts.join(''));
   $('plan').classList.toggle('stale', old || (!!trouble && kind === 'live'));
 
   const m = floor.model, model = m.name ? ` Local model: ${m.name}, ${m.online ? 'online' : 'offline'}.` : '';
-  if (kind === 'live') return say('what', contact === null ? (trouble ? 'Not connected to Halfdoor.' : 'Connecting to Halfdoor on this computer.') : trouble || old ? 'Not connected right now.' : `Live from this computer, updated ${duration(Date.now() - contact)} ago.${model}`);
+  if (kind === 'live') return say('what', contact === null ? (trouble ? 'Not connected to Halfdoor.' : 'Connecting to Halfdoor on this computer.') : trouble || old ? 'Not connected right now.' : `Live from your computer${Date.now() - contact < 10000 ? '' : `, updated ${duration(Date.now() - contact)} ago`}.`);
   if (kind === 'play') { say('what', 'Demo. The files, the model and Claude are all pretend.'); return say('b-pause', feed?.playing === false ? 'Continue' : 'Pause'); }
   say('what', `Playing a saved log from your computer.${model}`);
   if (!feed?.length) return;
@@ -408,7 +412,7 @@ function decide(key, how, text) {
   }
   held = false;
   draw();
-  // From here one Tab reaches Approve, and nothing is approved by a second press of the same key.
+  // From here Tab reaches the buttons, and nothing is approved by a second press of the same key.
   ($('panel').querySelector('.sub') ?? $('panel')).focus({ preventScroll: true });
   bring();
 }
@@ -419,9 +423,10 @@ const DO = {
   save(k) { const text = $('edit').value.trim(); if (text) decide(k, 'edited', text); },
   'ask-cancel'(id) { sure = id; draw(); }, 'ask-stop'() { sure = 'all'; draw(); }, unsure() { sure = null; draw(); },
   async cancel(id) { sure = null; if (kind === 'play') feed.cancel(id); else note = await link.cancel(id) ? 'Cancelled.' : 'That did not work. Check that Halfdoor is running.'; draw(); if (kind === 'live') feed.refresh(); },
-  async stop() { sure = null; if (kind === 'play') feed.stopAll(); else if (!await link.stopAll()) note = 'That did not work. Use the approval page to stop everything.'; draw(); if (kind === 'live') feed.refresh(); },
+  async stop() { sure = null; if (kind === 'play') feed.stopAll(); else if (!await link.stopAll()) note = 'That did not work. Open the review window to stop everything.'; draw(); if (kind === 'live') feed.refresh(); },
   resume() { feed.resume(); draw(); },
-  async page(show) { note = 'Opening the approval page in your browser.'; draw(); if (!await link.openApproval(show)) note = 'The approval page did not open. Check that Halfdoor is running, or ask Claude to open it.'; draw(); },
+  async copy(text) { try { await navigator.clipboard.writeText(text); copied = text; say('news', 'Copied. Paste it into the chat.'); } catch { note = 'Copying did not work here. Type it into the chat.'; } draw(); },
+  async page(show) { note = 'The review window is opening.'; draw(); if (!await link.openApproval(show)) note = 'The review window did not open. Check that Halfdoor is running, or ask Claude to open it.'; draw(); },
 };
 document.addEventListener('click', e => {
   const b = e.target.closest?.('[data-go],[data-do]');
@@ -464,6 +469,7 @@ press('filters', e => {
 setInterval(() => { if (kind === 'live' || kind === 'play') tick(); }, 1000);
 
 // --- The 3D view, when the page carries it and the browser can draw it. The simple view is always there.
+const past = { get() { try { return localStorage.getItem('halfdoor-live'); } catch { return null; } }, set(v) { try { localStorage.setItem('halfdoor-live', v); } catch { /* not kept */ } } };
 const keep = { get() { try { return localStorage.getItem('lw-view'); } catch { return null; } }, set(v) { try { localStorage.setItem('lw-view', v); } catch { /* not kept */ } } };
 const night = matchMedia('(prefers-color-scheme:dark)'), still = matchMedia('(prefers-reduced-motion:reduce)');
 const isDark = () => ({ dark: true, light: false })[document.documentElement.dataset.theme] ?? night.matches;
@@ -513,23 +519,30 @@ view(!scene || keep.get() === 'simple');
 
 if (local) {
   for (const e of document.querySelectorAll('[data-public]')) e.remove();
-  const start = () => live(localReader(), 1000, 5000);
-  $('b-live').hidden = false;
-  $('b-live').onclick = start;
-  start();
+  // The person's own floor shows their work and nothing else. The guide is folded away below it.
+  document.body.classList.add('own');
+  // The Halfdoor app opens this page as its own window.
+  if (new URLSearchParams(location.search).get('in') === 'app') document.title = 'Live view';
+  $('guide').open = false;
+  document.querySelector('.head').append($('what'), $('b-view').parentElement);
+  live(localReader(), 1000, 5000);
 } else {
   demo();
   // Only the page's owner, inside the Claude app, gets a connection. Everyone else keeps the demo.
   if ($('b-live')) window.claude?.use?.('mcp').then(mcp => {
     if (!mcp) return;
-    $('b-live').hidden = false;
-    $('b-live').onclick = async () => {
+    $('b-live').hidden = $('b-demo').hidden = false;
+    const connect = async () => {
       let reader;
       for (const name of SERVERS) {
         reader = claudeReader(mcp, name);
-        try { await reader.status(); break; } catch (e) { if (e.code !== 'server_not_connected') break; }
+        try { await reader.status(); past.set('1'); break; } catch (e) { if (e.code !== 'server_not_connected') break; }
       }
       live(reader, 30000);
     };
+    $('b-live').onclick = connect;
+    $('b-demo').addEventListener('click', () => past.set(''));
+    // Someone who chose their own floor last time gets it again. Nobody is asked for access just by opening the page.
+    if (past.get()) connect();
   }, () => {});
 }
