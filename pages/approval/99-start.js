@@ -7,11 +7,11 @@
     if (!once) { gate('nocode'); return; }
     const gen = ++generation;
     try {
-      const res = await call('POST', '/api/session', { code: once });
+      const res = await call('POST', '/api/session', { code: once, front: shell.fronts });
       if (gen !== generation) return;
       token = res.token;
       connected = true;
-      lastCount = lastDrafts = -1; bypassSig = dueSig = '';
+      lastCount = -1; bypassSig = dueSig = '';
       cards.clear(); jobViews.clear(); folderViews.clear(); draftViews.clear(); pending.clear(); askViews.clear();
       frame();
       first = wish || '';

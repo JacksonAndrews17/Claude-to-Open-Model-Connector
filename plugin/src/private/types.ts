@@ -2,6 +2,7 @@
 import type { Preset } from './presets.ts';
 import type { ApprovalLevel, DetailGroup, ErrorCode, Find, Mode, Privacy, RecordKind, SourceKind } from '../contract/index.ts';
 import type { MailState } from '../mail/mail.ts';
+import type { TerminalAsk } from './pairing.ts';
 
 export type Kind = 'name' | 'organisation' | 'address' | 'email' | 'phone' | 'account' | 'id' | 'number' | 'link' | 'health' | 'code' | 'other'
   // Found only when the person asked for them. `hidden` is one of the person's own words.
@@ -24,6 +25,8 @@ export interface PageItem {
   key: string;
   /** Real file name. Shown on the page only. */
   file: string;
+  /** Who a message is from, name and address. Shown to the person only, and never part of what Claude gets. */
+  sender?: string;
   /** What Claude calls the file: "file_012", or its real name if the person chose to show names. */
   alias: string;
   part?: string;
@@ -46,7 +49,7 @@ export interface PageJob {
   stands_for: Hidden[];
   /** More results may still arrive. */
   running: boolean;
-  /** The person pressed "Approve the rest of this job". */
+  /** The person pressed "Send the rest of this job without asking". */
   rest_approved: boolean;
   released: number; withheld: number; items: PageItem[];
   /** Files that gave no answer. Claude is told only that they failed. */
@@ -101,9 +104,15 @@ export interface PageBrowse { path: string; parent?: string; folders: { name: st
 
 export interface PageState {
   server_time: string; stopped: boolean; model: string;
+  /** Goes up when the person asks for the window while it is already open. */
+  show: number;
+  /** Where the floor asked the open window to go. Same values as SHOW in page.ts. */
+  show_first?: string;
   approval: { bypass_minutes: number; max_release_chars: number };
   /** Starting choices by kind of paperwork, and the sentence shown with them. */
   presets: readonly Preset[]; preset_note: string;
+  /** Whether Halfdoor is among this computer's apps, and whether it can add itself. */
+  app: { installed: boolean; can_install: boolean };
   jobs: PageJob[]; folders: PageFolder[]; asks: PageAsk[]; copies: PageCopy[];
   /** The person's own words, hidden in every private folder. */
   everywhere: string[];
@@ -111,9 +120,16 @@ export interface PageState {
   names_kept: boolean;
   /** Mailboxes, which are in `folders` too. */
   mail?: MailState;
+  /** A terminal window asks to show what waits. The person compares the number. */
+  terminal?: TerminalAsk;
+  /** A terminal is connected now. */
+  terminal_on?: true;
   /** Old records wait for the person's yes. Only in "ask" mode, and not after "Not now". */
   records_due?: DeletePlan;
 }
+
+/** All a terminal gets: what waits, and how many other things wait that only the window can show. */
+export interface TerminalState { server_time: string; elsewhere: number; jobs: Pick<PageJob, 'job_id' | 'label' | 'running' | 'items'>[] }
 
 export interface PageSource { text: string; marks: { start: number; end: number; kind: 'private' | 'quoted' }[] }
 
@@ -136,7 +152,7 @@ export interface PagePreview {
 }
 
 /** One line of received.jsonl: what Claude actually got. */
-export interface Received { ts: string; /** Missing when Claude listed the folders and was shown names. */ job_id?: string; mode: Mode; chars: number; results: unknown[] }
+export interface Received { ts: string; /** Missing when Claude listed the folders and was shown names. */ job_id?: string; mode: Mode; chars: number; results: unknown[]; /** What the job was called and where it read, if the log still says. */ label?: string; source?: string; /** The person's own names for the files Claude knows by a stand-in, as far as they are still in memory. */ names?: Record<string, string>; /** What the labels in these answers stand for, as far as that is still in memory. */ stands_for?: Hidden[]; /** Ids of the answers that went without the person reading them. */ unseen?: string[] }
 
 /** When old records go. `off` deletes nothing. `ask` waits for a yes on the page. `auto` does not. */
 export interface DeleteRule { mode: 'off' | 'ask' | 'auto'; keep_days: number; kinds: RecordKind[] }
@@ -220,6 +236,21 @@ export interface ClaudeRecord {
  *   GET  /api/files?source=docs&find=lease             -> {files: string[], total}   real names, first 200
  *   POST /api/preview       {source, file, part?, instruction?, words?} -> PagePreview   can take minutes. Closing the request stops it
  *   POST /api/preview-forget {}                       -> {ok}      drops the preview kept in memory
+ *   POST /api/terminal-allow {id}                     -> {ok}      lets the terminal that is asking show what waits
+ *   POST /api/terminal-deny {id}                      -> {ok}      and no other may ask for a minute
+ *   POST /api/terminal-off  {}                        -> {ok}      disconnects it
+ *   GET  /api/guard                                   -> BlockPlan  the rules that keep Claude Code out of private folders
+ *   POST /api/guard         {sandbox}                 -> {ok}      adds them
+ *   POST /api/live-view     {}                        -> {ok}      opens the live view in its own window
  *   POST /api/stop          {}                        -> {ok}
  *   POST /api/resume        {}                        -> {ok}
+ *   POST /api/app-install   {}                        -> {ok, where}  adds Halfdoor to this computer's apps. `where` is a sentence saying where
+ *   POST /api/app-remove    {}                        -> {ok}  takes it out again. Only what Halfdoor made
+ *
+ * A connected terminal (`halfdoor review --here`) has a token of its own, good for these and nothing else:
+ *   GET  /api/state?used=                             -> TerminalState   `used` when a key was pressed since the last time
+ *   GET  /api/source?item=job_7/item_12               -> PageSource
+ *   POST /api/approve       {items: [{key, hash}]}    -> {ok}      exactly one
+ *   POST /api/reject        {key}                     -> {ok}
+ *   POST /api/terminal-bye  {}                        -> {ok}      its token stops working
  */

@@ -29,6 +29,15 @@ const ENDS = { 'job.done': 'done', 'job.failed': 'failed', 'job.cancelled': 'can
 /** @param {string} role */
 export function roleName(role) { return ROLES[role] ?? (role ? role[0].toUpperCase() + role.slice(1).replaceAll('-', ' ') : 'Worker'); }
 /** @param {string} level */
+/** A folder's short name as people write it: client-letters becomes Client letters, and private-2 becomes Private folder 2. */
+export function folderWords(id) {
+  const own = /^private-(\d+)$/.exec(id);
+  if (own) return own[1] === '1' ? 'Private folder' : `Private folder ${own[1]}`;
+  const t = String(id).replace(/[-_]+/g, ' ').trim();
+  return (t[0] ?? '').toUpperCase() + t.slice(1);
+}
+/** The name Halfdoor uses until someone picks a model. */
+export function unchosen(model) { return model === 'no-model-chosen'; }
 export function levelName(level) { return LEVELS[level] ?? 'Unknown level'; }
 /** @param {string} code */
 export function plainError(code) { return ERRORS[code] ?? 'something went wrong'; }
@@ -358,23 +367,23 @@ export function describe(event, state) {
     case 'unit.retried': return `${who} is trying file ${unit.index} again: ${plainError(event.error_code)}.`;
     case 'unit.failed': return `${who} could not finish file ${unit.index}: ${plainError(event.error_code)}.`;
     case 'gate.waiting': return `The result for ${file} is waiting for your approval.`;
-    case 'gate.approved': return `You approved the result for ${file}. Claude can now read it (${chars(item.chars)}).`;
+    case 'gate.approved': return `You sent the result for ${file}. Claude can now read it (${chars(item.chars)}).`;
     case 'gate.edited': return `You edited the result for ${file}. Claude can now read your version (${chars(item.chars)}).`;
-    case 'gate.rejected': return `You rejected the result for ${file}. It was not sent to Claude.`;
+    case 'gate.rejected': return `You didn’t send the result for ${file} to Claude.`;
     case 'gate.expired': return `The result for ${file} expired before a decision. It was NOT sent to Claude.`;
     case 'gate.auto_released': return `Result for ${file} was released automatically.`;
     case 'gate.level_changed': {
-      const name = `folder "${event.source_id}"`;
+      const name = `the folder “${folderWords(event.source_id)}”`;
       if (event.to !== 'bypass') return `Approval setting for ${name} is now: ${levelName(event.to)}.`;
       const left = event.ends_at ? ` for ${duration(Date.parse(event.ends_at) - Date.parse(event.ts))}` : '';
       return `Checks are OFF for ${name}${left}. Results go to Claude without your approval.`;
     }
     case 'gate.mode_changed': return event.mode === 'open'
-      ? `You made folder "${event.source_id}" open. Claude gets its results and real file names without your approval.`
-      : `${event.actor.kind === 'person' ? 'You' : 'An edit to the settings file'} made folder "${event.source_id}" private. New results wait for your approval.`;
-    case 'gate.privacy_changed': return `You changed ${{ folder_name: 'whether Claude sees the real folder name', file_names: 'whether Claude sees the real file names' }[event.setting] ?? 'what is hidden in answers'} for folder "${event.source_id}".`;
-    case 'folder.added': return `You gave the local model more to read, in folder "${event.source_id}".`;
-    case 'folder.removed': return `You removed folder "${event.source_id}" from Halfdoor. Your files were not touched.`;
+      ? `You made the folder “${folderWords(event.source_id)}” open. Claude gets its results and real file names without your approval.`
+      : `${event.actor.kind === 'person' ? 'You' : 'An edit to the settings file'} made the folder “${folderWords(event.source_id)}” private. New results wait for your approval.`;
+    case 'gate.privacy_changed': return `You changed ${{ folder_name: 'whether Claude sees the real folder name', file_names: 'whether Claude sees the real file names' }[event.setting] ?? 'what is hidden in answers'} for the folder “${folderWords(event.source_id)}”.`;
+    case 'folder.added': return `You gave the local model more to read, in the folder “${folderWords(event.source_id)}”.`;
+    case 'folder.removed': return `You removed the folder “${folderWords(event.source_id)}” from Halfdoor. Your files were not touched.`;
     case 'claude.called': return event.tool === 'start_job' || event.tool === 'check_job' ? null : ASKED[event.tool] ?? 'Claude made a request.';
     case 'claude.received': return `Claude received ${chars(event.chars)} from job "${label}".`;
     case 'claude.step': return `Claude says: "${event.text}"`;
@@ -384,15 +393,15 @@ export function describe(event, state) {
       signed_out: `You signed out of mailbox "${event.source_id}". Halfdoor can no longer read it.`, reading: `You changed what Halfdoor may read in mailbox "${event.source_id}".`,
       disconnected: `You disconnected mailbox "${event.source_id}".`,
     }[event.change];
-    case 'copy.waiting': return `A draft for folder "${event.source_id}" is waiting for you to check it with the real details filled in.`;
+    case 'copy.waiting': return `A draft for the folder “${folderWords(event.source_id)}” is waiting for you to check it with the real details filled in.`;
     case 'copy.saved': return 'You saved a draft with the real details filled in. Claude did not get that version.';
     case 'copy.discarded': return event.actor.kind === 'person' ? 'You discarded a draft.' : 'A waiting draft was dropped after a day.';
     case 'file.stamped': return 'A copy of a file was made with a note that AI helped.';
     case 'records.deleted': return `Halfdoor deleted old records of its own${event.actor.kind === 'person' ? ', as you asked' : ', by the rule you set'}: ${event.counts.received + event.counts.results + event.counts.receipts} in all. Your files were not touched.`;
     case 'records.rule_changed': return event.mode === 'off' ? 'You chose to keep old records.'
       : `You chose to ${event.mode === 'ask' ? 'be asked about deleting' : 'automatically delete'} Halfdoor's own records older than ${event.keep_days} ${event.keep_days === 1 ? 'day' : 'days'}.`;
-    case 'model.online': return `The local model "${event.model}" is ready with ${event.max_parallel} ${event.max_parallel === 1 ? 'worker' : 'workers'}.`;
-    case 'model.offline': return `The local model "${event.model}" stopped responding: ${plainError(event.error_code)}.`;
+    case 'model.online': return `The model on your computer is ready with ${event.max_parallel} ${event.max_parallel === 1 ? 'worker' : 'workers'}.`;
+    case 'model.offline': return unchosen(event.model) ? 'No model chosen yet.' : 'The model on your computer stopped responding.';
     case 'server.started': return 'The local server started.';
     case 'floor.stopped': return 'You stopped all work.';
     case 'floor.resumed': return 'You let work start again.';

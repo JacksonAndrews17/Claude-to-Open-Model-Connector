@@ -7,84 +7,88 @@
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iIzFkNmY5NCIvPjxwYXRoIGQ9Ik0xODIgMzQ0VjMyOGE3NCA3NCAwIDAgMSAxNDggMFYzNDR6IiBmaWxsPSIjZmZkMjNmIi8+PHBhdGggZD0iTTE4MiAzNTBoMTQ4djEwNmgtMTQ4eiIgZmlsbD0iIzEyMjIyYyIvPjxjaXJjbGUgY3g9IjI5OCIgY3k9IjM5NCIgcj0iMTIiIGZpbGw9IiNmZmQyM2YiLz48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMjQgNTZIMTg4VjIxNC45QTEzMiAxMzIgMCAwIDEgMzg4IDMyOFY0NTZIMzI0VjM1NkgxODhWNDU2SDEyNHpNMTg4IDMzOEgzMjRWMzI4QTY4IDY4IDAgMCAwIDE4OCAzMjh6IiBmaWxsPSIjZmZmIi8+PC9zdmc+">
 <title>Set up Halfdoor</title>
 <style nonce="__NONCE__">
-/* Colors are the approval page's, so the two read as one tool. */
+/* The same look as the Halfdoor app: docs/STYLE.md. */
 :root{
   color-scheme:light dark;
-  --paper:#fff;--well:#f3f7f9;--ink:#12222c;--soft:#4a5b66;--line:#d3dde2;--edge:#7b8d98;
-  --accent:#1f6b4b;--on-accent:#fff;--warn-bg:#ffe9a3;--warn-ink:#3a2c00;--bad-bg:#fde0d7;--bad-ink:#7a1e06;
-  --link:#0f5878;--focus:#0f5878;--floor:#1d6d92;--on-floor:#fff;--office:#ffd23f;--on-office:#12222c;
+  --paper:#f4f7f8;--card:#fff;--well:#f4f7f8;--ink:#12222c;--soft:#566873;--line:#e0e7ea;--edge:#8596a0;
+  --accent:#1d6f94;--accent-hi:#165a79;--on-accent:#fff;--accent-bg:#e6f1f6;--warn-bg:#fff1c9;--warn-ink:#4a3700;--bad-bg:#fde5dd;--bad-ink:#7a1e06;
+  --tick:#12222c;--sun:#ffd23f;--lift:0 1px 2px #12222c14,0 6px 20px #12222c0f;
 }
 @media (prefers-color-scheme:dark){:root{
-  --paper:#0b171e;--well:#12232d;--ink:#eef4f7;--soft:#a9bac4;--line:#2b3e49;--edge:#7f939e;
-  --accent:#8fd9b6;--on-accent:#06210f;--warn-bg:#4a3a0c;--warn-ink:#ffeaa8;--bad-bg:#4a1d10;--bad-ink:#ffd9cc;
-  --link:#8fd0ee;--focus:#8fd0ee;--floor:#123f55;--office:#d8a62b;
+  --paper:#0b171e;--card:#13242e;--well:#0e1c24;--ink:#eef4f7;--soft:#a9bac4;--line:#253944;--edge:#71848f;
+  --accent:#8fd0ee;--accent-hi:#b0dff5;--on-accent:#0b171e;--accent-bg:#16303d;--warn-bg:#3d310f;--warn-ink:#ffeaa8;--bad-bg:#4a1d10;--bad-ink:#ffd9cc;
+  --tick:#253944;--lift:none;
 }}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
 [hidden]{display:none!important}
-h1,h2,h3{font-weight:700;letter-spacing:-.01em;line-height:1.2;margin:0}
-h1{font-size:1.3rem}h2{font-size:1.8rem}h3{font-size:1.1rem;margin-top:1.6rem}
+h1,h2,h3{font-weight:650;letter-spacing:-.011em;line-height:1.25;margin:0}
+h1{font-size:1.15rem}h2{font-size:1.55rem;letter-spacing:-.02em}h3{font-size:1.1rem;margin-top:1.6rem}
 h2:focus{outline:0}
-p{margin:.6rem 0;max-width:62ch}
-a{color:var(--link)}
-.app{display:grid;grid-template-columns:19rem minmax(0,1fr);min-height:100vh}
-.rail{background:var(--floor);color:var(--on-floor);padding:1.6rem 1.2rem}
-.brand{display:flex;gap:.8rem;align-items:center;margin-bottom:1.6rem}
-.brand svg{width:44px;height:44px;flex:none}
-.rail ol{list-style:none;margin:0;padding:0;display:grid;gap:.3rem}
-.rail button{width:100%;display:grid;grid-template-columns:2rem 1fr;gap:.7rem;align-items:center;text-align:left;background:none;border:2px solid transparent;color:inherit;padding:.55rem .6rem;font-weight:600}
-.rail button small{display:block;font-weight:400;font-size:.88rem}
-.rail button[aria-current]{background:var(--paper);color:var(--ink)}
-.num{width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;border:2px solid currentColor;font-weight:700;line-height:1}
-.done .num{background:var(--office);border-color:var(--office);color:var(--on-office)}
-main{padding:2.4rem clamp(1rem,5vw,4rem) 4rem;max-width:58rem}
-button,.btn{font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:.5rem 1.1rem;cursor:pointer;min-height:2.75rem;display:inline-flex;align-items:center;text-decoration:none}
-button:hover:not(:disabled),.btn:hover{text-decoration:underline;text-underline-offset:3px}
+p{margin:.5rem 0;max-width:62ch}
+h2+p{color:var(--soft)}
+a{color:var(--accent)}
+.app{display:grid;grid-template-columns:16.5rem minmax(0,1fr);min-height:100vh}
+.rail{background:var(--card);border-right:1px solid var(--line);padding:1.1rem .8rem}
+.brand{display:flex;gap:.6rem;align-items:center;padding:.1rem .5rem 1.1rem}
+.brand svg{width:1.75rem;height:1.75rem;flex:none}
+.rail ol{list-style:none;margin:0;padding:0;display:grid;gap:.2rem}
+.rail button{width:100%;display:grid;grid-template-columns:1.75rem 1fr;gap:.7rem;align-items:center;text-align:left;background:none;border-color:transparent;padding:.5rem .6rem;font-weight:600}
+.rail button small{display:block;font-weight:400;font-size:.85rem;color:var(--soft)}
+.rail button:hover:not(:disabled){background:var(--line);border-color:transparent}
+.rail button[aria-current]{background:var(--accent-bg);color:var(--accent)}
+.num{width:1.75rem;height:1.75rem;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--edge);font-size:.9rem;font-weight:650;line-height:1}
+[aria-current] .num{border-color:currentColor}
+.done .num{background:var(--tick);border-color:var(--tick);color:var(--sun)}
+main{padding:1.8rem 2rem 3rem;max-width:48rem}
+button,.btn{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:.5rem 1rem;cursor:pointer;min-height:2.75rem;display:inline-flex;align-items:center;text-decoration:none}
+button:hover:not(:disabled),.btn:hover{border-color:var(--ink)}
 button:disabled{opacity:.5;cursor:not-allowed}
-.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
-.rail :focus-visible{outline-color:var(--office)}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin:1rem 0}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.primary:hover:not(:disabled){background:var(--accent-hi);border-color:var(--accent-hi)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:1rem 0}
 .muted{color:var(--soft);font-size:.95rem}
-.box{padding:.8rem 1rem;border-radius:4px;margin:1rem 0;max-width:46rem}
+.box{padding:.8rem 1rem;border-radius:10px;margin:1rem 0}
 .box p:first-child{margin-top:0}.box p:last-child{margin-bottom:0}
-.info{background:var(--well)}.warn{background:var(--warn-bg);color:var(--warn-ink)}.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.info{background:var(--accent-bg)}.warn{background:var(--warn-bg);color:var(--warn-ink)}.bad{background:var(--bad-bg);color:var(--bad-ink)}
 .warn a,.bad a{color:inherit}
-.good{background:var(--well);box-shadow:inset 6px 0 0 var(--accent);padding-left:1.4rem}
-.choices{border:0;margin:1rem 0;padding:0;max-width:46rem}
-.choices legend{font-weight:700;padding:0 0 .4rem}
-.choice{display:grid;grid-template-columns:1.5rem 1fr;gap:.8rem;padding:.8rem .6rem;border-top:1px solid var(--line);cursor:pointer}
-.choice:last-of-type{border-bottom:1px solid var(--line)}
-.choice:has(input:checked){background:var(--well)}
-.choice input,.tick input{width:1.25rem;height:1.25rem;margin:.2rem 0 0;accent-color:var(--link)}
+.good{background:var(--card);box-shadow:var(--lift);position:relative;padding-left:3.1rem}
+.good::before{content:"\2713";position:absolute;left:1rem;top:.85rem;width:1.4rem;height:1.4rem;border-radius:50%;background:var(--tick);color:var(--sun);display:grid;place-items:center;font-size:.85rem;font-weight:700}
+.choices{border:0;margin:1rem 0;padding:0;display:grid;gap:.6rem}
+.choices legend{font-weight:650;padding:0 0 .6rem}
+.choice{display:grid;grid-template-columns:1.25rem 1fr;gap:.8rem;padding:.8rem 1rem;background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.choice:hover{border-color:var(--edge)}
+.choice:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.choice input,.tick input{width:1.2rem;height:1.2rem;margin:.15rem 0 0;accent-color:var(--accent)}
 .choice b{margin-right:.5rem}
-.tick{display:grid;grid-template-columns:1.5rem 1fr;gap:.8rem;margin:1rem 0;max-width:46rem;cursor:pointer}
-.badge{display:inline-block;border:1.5px solid currentColor;border-radius:999px;padding:0 .6rem;font-size:.85rem;font-weight:700}
-progress{width:100%;max-width:46rem;height:1.1rem;accent-color:var(--accent)}
-ul.list{list-style:none;padding:0;margin:1rem 0;max-width:46rem}
-ul.list>li{border-top:1px solid var(--line);padding:.7rem 0}
-ul.list>li:last-child{border-bottom:1px solid var(--line)}
-pre{background:var(--well);padding:.8rem 1rem;border-radius:4px;white-space:pre-wrap;font:.9rem/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-width:46rem}
-ul.picks{list-style:none;padding:0;margin:.5rem 0;border:1px solid var(--line);border-radius:4px;max-height:20rem;max-width:46rem;overflow:auto}
+.tick{display:grid;grid-template-columns:1.25rem 1fr;gap:.8rem;margin:1rem 0;cursor:pointer}
+.badge{display:inline-block;background:var(--accent-bg);color:var(--accent);border-radius:99px;padding:.05rem .6rem;font-size:.85rem;font-weight:650}
+progress{width:100%;height:.8rem;accent-color:var(--accent)}
+ul.list{list-style:none;padding:.2rem 1rem;margin:1rem 0;background:var(--card);border-radius:14px;box-shadow:var(--lift)}
+ul.list>li{border-top:1px solid var(--line);padding:.75rem 0}
+ul.list>li:first-child{border-top:0}
+ul.lines{margin:.5rem 0;padding-left:1.2rem;font-size:.9rem;color:var(--soft)}
+ul.picks{list-style:none;padding:0;margin:.5rem 0;background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:20rem;overflow:auto}
 .picks li{display:flex;gap:.7rem;align-items:center;padding:.3rem .7rem;border-top:1px solid var(--line)}
 .picks li:first-child{border-top:0}
 .picks label{display:flex;gap:.7rem;align-items:center;flex:1 1 auto;min-width:0;min-height:2.5rem;cursor:pointer}
-.picks input{width:1.25rem;height:1.25rem;flex:none;accent-color:var(--link)}
+.picks input{width:1.25rem;height:1.25rem;flex:none;accent-color:var(--accent)}
 .picks button{padding:.2rem .7rem;min-height:2.2rem}
 summary{cursor:pointer;padding:.4rem 0;font-weight:600}
 .ask{display:flex;gap:1rem;justify-content:space-between;align-items:center}
 .ask button{flex:none}
-.nav{display:flex;flex-wrap:wrap;gap:.7rem;border-top:2px solid var(--line);margin-top:2.4rem;padding-top:1.2rem}
+.nav{display:flex;flex-wrap:wrap;gap:.7rem;border-top:1px solid var(--line);margin-top:2.4rem;padding-top:1.2rem}
 .banner{padding:.7rem 1rem;font-weight:600;grid-column:1/-1}
 .gate{max-width:36rem;margin:12vh auto;padding:1.5rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (max-width:52rem){
   .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
-  .rail{padding:.8rem 1rem}.brand{margin-bottom:.6rem}.brand svg{width:32px;height:32px}
+  .rail{padding:.6rem .8rem;border-right:0;border-bottom:1px solid var(--line)}.brand{margin-bottom:.6rem}
   .rail ol{grid-template-columns:repeat(5,1fr)}.rail button{grid-template-columns:1fr;justify-items:center;padding:.35rem}
   .rail button>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  main{padding-top:1.4rem}h2{font-size:1.5rem}.ask{flex-direction:column;align-items:flex-start;gap:.4rem}
+  main{padding:1.2rem 1rem 2.5rem}.brand svg{width:1.5rem;height:1.5rem}.ask{flex-direction:column;align-items:flex-start;gap:.4rem}
 }
 </style>
 </head>
@@ -174,7 +178,7 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
     if (id === 'block') return blockDone();
     return false;
   }
-  const place = (path) => path === '/' ? 'This whole computer' : path;
+  const folderName = (path) => path.split(/[\\/]/).filter(Boolean).pop() || 'This whole computer';
   const secret = () => state.folders.filter((f) => f.private);
   function blockDone() {
     const b = state.block;
@@ -201,7 +205,7 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
     const status = el('p', { role: 'status' });
     const again = el('button', { type: 'button', class: 'primary', on: { click: async () => {
       try { await call('POST', 'reopen', {}); status.textContent = 'A fresh page should now open. You can close this one.'; }
-      catch (e) { status.textContent = e.status ? e.message : 'Could not reach Halfdoor. Ask Claude to open the setup page again.'; }
+      catch (e) { status.textContent = e.status ? e.message : 'Could not reach Halfdoor. Ask Claude to open Halfdoor setup again.'; }
     } } }, 'Open a fresh page');
     const h = el('h2', { tabindex: '-1' }, title);
     root.replaceChildren(el('main', { class: 'gate' }, h, p('Each link to this page works once, for your safety. Nothing you already did is lost.'), el('div', { class: 'row' }, again), status));
@@ -210,6 +214,7 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
 
   /* ---------- steps ---------- */
 
+  const sizeName = (name) => ({ '2b': 'Small', '4b': 'Medium', '9b': 'Large' })[name.split(':').pop()] || name;
   const gb = (n) => (n / 1e9).toFixed(1) + ' GB';
 
   function model() {
@@ -230,7 +235,7 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
     }
     if (ollama) {
       if (d && d.state === 'running') {
-        out.push(el('h3', null, 'Downloading ' + d.name),
+        out.push(el('h3', null, 'Downloading the model'),
           el('progress', d.total ? { max: d.total, value: d.done, 'aria-label': 'Download' } : { 'aria-label': 'Download' }),
           p(d.total ? gb(d.done) + ' of ' + gb(d.total) + ' so far' : 'Starting\u2026'),
           p('You can keep working. If you close this page, the download carries on for as long as Ollama stays open.'),
@@ -244,14 +249,14 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
         el('legend', null, 'This computer has ' + s.memory_gb + ' GB of memory' + (s.free_gb === undefined ? '' : ' and ' + s.free_gb + ' GB of free space')),
         s.offers.map((o) => el('label', { class: 'choice' },
           el('input', { type: 'radio', name: 'offer', 'data-id': 'o-' + o.name, checked: o === choice, on: { change: () => { picked = o.name; draw(); } } }),
-          el('span', null, el('b', null, o.name), o.suggested ? el('span', { class: 'badge' }, 'Suggested') : null,
-            el('br'), el('span', { class: 'muted' }, o.about + ' ' + (o.installed ? 'Already downloaded.' : o.gb + ' GB to download.') + (o.fits ? '' : ' Probably too large for this computer.')))))));
+          el('span', null, el('b', null, sizeName(o.name)), o.suggested ? el('span', { class: 'badge' }, 'Suggested') : null,
+            el('br'), el('span', { class: 'muted' }, 'Qwen ' + o.name.split(':').pop().toUpperCase() + '. ' + o.about + ' ' + (o.installed ? 'Already downloaded.' : o.gb + ' GB to download.') + (o.fits ? '' : ' Probably too large for this computer.')))))));
       const tight = !choice.installed && s.free_gb !== undefined && s.free_gb < choice.gb + 2;
       if (tight) out.push(box('warn', p('There isn\'t enough free space for this one. Free some up first, or choose a smaller model.')));
       const using = s.model && s.model.ready && s.model.app === 'Ollama' && s.model.name === choice.name;
       out.push(el('div', { class: 'row' }, using ? el('span', { class: 'badge' }, '\u2713 In use')
-        : choice.installed ? button('use', 'Use ' + choice.name, () => act('model', { app: 'Ollama', name: choice.name }, 'Model chosen.'), { class: 'primary' })
-        : button('get', 'Download ' + choice.name, () => act('download', { name: choice.name }, 'Download started.'), { class: 'primary', off: tight })));
+        : choice.installed ? button('use', 'Use this one', () => act('model', { app: 'Ollama', name: choice.name }, 'Model chosen.'), { class: 'primary' })
+        : button('get', 'Download it', () => act('download', { name: choice.name }, 'Download started.'), { class: 'primary', off: tight })));
       if (s.platform !== 'mac') out.push(p(el('span', { class: 'muted' }, 'On a PC without a suitable graphics card, models run much more slowly.')));
     }
     const mine = s.apps.flatMap((a) => a.models.map((m) => ({ app: a.app, name: m }))).filter((m) => !(m.app === 'Ollama' && s.offers.some((o) => o.name === m.name)));
@@ -269,14 +274,14 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
       out.push(box('warn', p('This needs a model that is answering.')), el('div', { class: 'row' }, button('tomodel', 'Go to step 1', () => go('model'))));
       return out;
     }
-    if (s.stopped) { out.push(box('warn', p('Everything is stopped. Press \u201cStart again\u201d on the approval page, then come back.')), el('div', { class: 'row' }, button('review', 'Open the approval page', () => act('open', { page: 'waiting' })))); return out; }
+    if (s.stopped) { out.push(box('warn', p('Everything is stopped. Press \u201cStart again\u201d in Halfdoor, then come back.')), el('div', { class: 'row' }, button('review', 'Open Halfdoor', () => act('open', { page: 'waiting' })))); return out; }
     if (j && j.running) out.push(box('info', p(el('b', null, 'The model is reading.'), ' ' + (j.files - j.failed - j.sent - j.held - j.waiting) + ' of ' + count(j.files, 'letter') + ' to go. The first one can take a minute while the model starts.')));
     else if (j && !j.ended) out.push(box('good', p(el('b', null, count(j.waiting, 'answer is', 'answers are') + ' waiting for you.')),
-      p('The approval page opens by itself. Each answer shows the exact words Claude would get next to the letter, with private details hidden. Look for anything that was missed, then approve, edit or reject it.')),
-      el('div', { class: 'row' }, button('review', 'Open the approval page', () => act('open', { page: 'waiting' }), { class: 'primary' })));
+      p('The review window opens by itself. Each answer shows the exact words Claude would get, with private details hidden. Look for anything that was missed, then press Send to Claude, Edit or Don\'t send.')),
+      el('div', { class: 'row' }, button('review', 'Open Halfdoor', () => act('open', { page: 'waiting' }), { class: 'primary' })));
     else if (j && j.sent + j.held === 0) out.push(box('bad', p('The model couldn\'t answer for any of the letters. Check that its app is open, then try again. If it happens twice, choose another model in step 1.')));
     else if (j) out.push(box('good', p(el('b', null, 'That\'s how it works.'), ' You let ' + j.sent + ' of ' + count(j.files, 'answer') + ' through' + (j.held ? ' and held back ' + j.held : '') + (j.failed ? '. ' + j.failed + ' failed' : '') + '.'),
-      p('Claude didn\'t ask for this job, so nothing has been sent. In a real one, Claude gets what you approve and nothing else from the job\'s text.'),
+      p('Claude didn\'t ask for this job, so nothing has been sent. In a real one, Claude gets what you send and nothing else from the files.'),
       j.seconds ? p('Reading ' + count(j.files, 'short letter') + ' took about ' + count(j.seconds, 'second') + ' here.') : null));
     else if (s.practice.done) out.push(box('good', p('You\'ve done this step.')));
     if (!j || j.ended) out.push(el('div', { class: 'row' },
@@ -311,12 +316,12 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
     const row = (key, c, added, extra) => el('li', null, added ? el('label', null, el('span', { class: 'badge' }, '\u2713 Added'), el('bdi', null, c.name))
       : el('label', null, el('input', { type: 'checkbox', 'data-id': 'pick-' + key, checked: a.chosen.has(key), on: { change: (e) => { if (e.target.checked) a.chosen.set(key, c); else a.chosen.delete(key); a.confirm = false; error = ''; draw(); } } }), el('bdi', null, c.name)), extra);
     if (a.confirm) return [el('h3', null, 'Let the local model read this much?'),
-      box('warn', p('The model on this computer may read documents anywhere in it: text, Word, PDF, Excel and CSV files, and saved emails. Claude can\'t. You pick the files for every job, and nothing goes to Claude until you approve it.'),
+      box('warn', p('The model on this computer may read documents anywhere in it: text, Word, PDF, Excel and CSV files, and saved emails. Claude can\'t. You pick the files for every job, and nothing goes to Claude until you send it.'),
         p('Left out: system files, app data, hidden files, other people\'s accounts, and anything named like a password or key. A password written inside an ordinary document is not noticed.'),
         p('Your computer may ask you to allow access to places such as Desktop and Documents. The name it shows may be \u201cnode\u201d.')),
       el('div', { class: 'row' }, button('sure', 'Yes, add it', () => addChosen(true), { class: 'primary' }), button('unsure', 'Go back', () => { a.confirm = false; draw(); }))];
     return [el('h3', null, 'Usual places'),
-      a.places ? el('ul', { class: 'picks', 'data-id': 'usual', 'data-scroll': true }, a.places.map((x) => row('place:' + x.label, { name: x.label, paths: x.paths, broad: x.broad }, x.added))) : p('Looking\u2026'),
+      a.places ? el('ul', { class: 'picks', 'data-id': 'usual', 'data-scroll': true }, [...a.places].sort((x, y) => x.broad - y.broad).map((x) => row('place:' + x.label, { name: x.label, paths: x.paths, broad: x.broad }, x.added))) : p('Looking\u2026'),
       b ? [el('h3', null, 'Or find a folder'), p('In ', el('bdi', null, b.path)),
         b.parent ? el('div', { class: 'row' }, button('up', '\u2191 Up one folder', () => look(b.parent))) : null,
         b.folders.length ? el('ul', { class: 'picks', 'data-id': 'found', 'data-scroll': true }, b.folders.map((d) => { const o = button('in-' + d.path, 'Open', () => look(d.path)); o.setAttribute('aria-label', 'Open ' + d.name); return row(d.path, { name: d.name, paths: [d.path], broad: false }, d.added, o); })) : p('No folders in here.'),
@@ -329,14 +334,14 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
   function folders() {
     const s = state;
     return [el('h2', { tabindex: '-1' }, 'Add the folders it may read'),
-      p('Halfdoor reads only the folders you add. Each one starts private: every piece of text waits for your approval before Claude gets it.'),
+      p('Halfdoor reads only the folders you add. Each one starts private: you check every answer before Claude gets it.'),
       box('warn', p(el('b', null, 'Early version.'), ' Use invented or public files for now. ', link(DOCS + 'LIMITATIONS.md', 'What it can\'t protect'))),
-      s.folders.length ? el('ul', { class: 'list' }, s.folders.map((f) => el('li', null, el('b', null, place(f.path)), el('br'),
-        el('span', { class: 'muted' }, f.private ? 'Private. Claude calls it \u201c' + f.source + '\u201d.' : 'Open. Claude gets file names and results without asking you.')))) : p('No folders yet.'),
+      s.folders.length ? el('ul', { class: 'list' }, s.folders.map((f) => el('li', null, el('b', null, el('bdi', null, folderName(f.path))), el('br'),
+        el('span', { class: 'muted' }, f.private ? 'Private. You check every answer, unless you chose otherwise.' : 'Open. Claude gets file names and results without asking you.')))) : p('No folders yet.'),
       adder.open ? pickFolders() : el('div', { class: 'row' }, button('choose', s.folders.length ? 'Add more' : 'Choose what to add', () => { adder.open = true; draw(); look(); }, { class: s.folders.length ? '' : 'primary' }),
         s.folders.length ? button('change', 'Change or remove', () => act('open', { page: 'folders' })) : null),
-      el('h3', null, 'Not everything needs approving'),
-      p('If you mainly want Claude to hand over bulk work, such as sorting public documents, you can make a folder open on the Folders and mail tab of the approval page. Claude then gets results from it directly, without waiting for you. Don\'t do that for anything confidential.'),
+      el('h3', null, 'Not everything needs checking'),
+      p('If you mainly want Claude to hand over bulk work, such as sorting public documents, you can make a folder open: in Halfdoor, choose the folder, then Advanced. Claude then gets results from it directly, without waiting for you. Don\'t do that for anything confidential.'),
       s.platform === 'windows' ? box('info', p('Windows often copies Desktop and Documents to OneDrive, which stores them online. To keep files on this computer only, use a folder outside them.')) : null];
   }
 
@@ -346,10 +351,10 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
     if (!secretNow.length) { out.push(box('info', p('You have no private folders yet, so there is nothing to block.')), el('div', { class: 'row' }, button('tofolders', 'Go to step 3', () => go('folders')))); return out; }
     if (!b.found) out.push(box('info', p('Claude Code doesn\'t seem to be used on this computer. If you never use it, you can skip this step. Adding the rules now does no harm.')));
     if (b.problem) out.push(box('bad', p(b.problem), p(link(GUIDE, 'Open the written guide'))));
-    for (const c of b.cannot) out.push(box('warn', p(el('b', null, place(c.path))), p(c.why)));
+    for (const c of b.cannot) out.push(box('warn', p(el('b', null, el('bdi', null, folderName(c.path)))), p(c.why)));
     const canSandbox = b.sandbox === 'off';
     if (!b.problem && (b.rules.length || canSandbox)) {
-      if (b.rules.length) out.push(el('h3', null, 'This will be added'), p('It goes in the Claude Code settings file on this computer. Your other settings stay, and a copy of the old file is kept beside it.'), el('pre', null, b.rules.join('\n')));
+      if (b.rules.length) out.push(el('h3', null, 'This will be added'), p('It goes in the Claude Code settings file on this computer. Your other settings stay, and a copy of the old file is kept beside it.'), el('details', { 'data-id': 'rules' }, el('summary', null, 'See the exact lines'), el('ul', { class: 'lines' }, b.rules.map((r) => el('li', null, r)))));
       if (canSandbox) out.push(el('label', { class: 'tick' }, el('input', { type: 'checkbox', 'data-id': 'sandbox', checked: sandbox, on: { change: (e) => { sandbox = e.target.checked; draw(); } } }),
         el('span', null, el('b', null, 'Also limit the commands Claude Code runs'), el('br'), el('span', { class: 'muted' }, 'In our test, the rule alone didn\'t stop a short script from reading the file. This turns on Claude Code\'s sandbox for all your projects. Commands that save files outside the project they run in may then fail.'))));
       out.push(el('div', { class: 'row' }, button('block', b.rules.length ? 'Add to Claude Code' : 'Turn on the sandbox', () => act('block', { sandbox: canSandbox && sandbox }, 'Added to Claude Code.'), { class: 'primary', off: !b.rules.length && !sandbox })));
@@ -360,7 +365,7 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
     out.push(el('h3', null, 'Check these yourself'), el('ul', { class: 'list' },
       el('li', null, 'In the Claude app, open Settings, then Extensions, and turn off any that can read your files.'),
       el('li', null, 'Don\'t attach a private folder or its files to a chat.'),
-      el('li', null, 'Don\'t let Claude control your browser or screen while the approval page is open.')),
+      el('li', null, 'Don\'t let Claude control your browser or screen while Halfdoor is open.')),
       p(link(GUIDE, 'The full guide, with a test you can do')));
     return out;
   }
@@ -373,16 +378,16 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
     else if (secret().length && !blockDone()) missing.push(['block', s.block.sandbox === 'unavailable' && !s.block.rules.length ? 'Read the note about Claude Code on Windows' : 'Look at the Claude Code step']);
     const asks = ['What folders can Halfdoor use?',
       'Use Halfdoor to summarize each file in my private folder in two sentences.',
-      'Have the local workers pull the dates and deadlines out of every file, then put them in one timeline for me.',
+      'Use Halfdoor to pull the dates and deadlines out of every file, then put them in one timeline for me.',
       'What ready-made tasks does Halfdoor have for bills, invoices, contracts or health letters?',
-      'Show me the workers.'];
+      'Show me what Halfdoor is doing.'];
     return [el('h2', { tabindex: '-1' }, missing.some((m) => m[0] === 'model' || m[0] === 'folders') ? 'Almost there' : 'You\'re ready'),
       missing.length ? el('ul', { class: 'list' }, missing.map(([id, text]) => el('li', { class: 'ask' }, text, button('go-' + id, 'Go there', () => go(id))))) : null,
       el('h3', null, 'Things to ask Claude'),
       el('ul', { class: 'list' }, asks.map((a, i) => el('li', { class: 'ask' }, el('span', null, a), button('c-' + i, 'Copy', () => navigator.clipboard.writeText(a).then(() => say('Copied.'), () => say('Could not copy.')) )))),
-      p('When a private job has something for Claude, the approval page opens. Keep your model app open while you work.'),
-      el('div', { class: 'row' }, button('floor', 'See the workers', () => act('open', { page: 'dashboard' })), button('review', 'Open the approval page', () => act('open', { page: 'waiting' })), s.practice.added ? button('tidy', 'Remove the practice folder', () => act('remove-practice', {}, 'Practice folder removed.')) : null),
-      p(el('span', { class: 'muted' }, 'To come back here, ask Claude to open the Halfdoor setup page.'))];
+      p('When a private job has something for Claude, the review window opens. Keep your model app open while you work.'),
+      el('div', { class: 'row' }, button('floor', 'Open Live view', () => act('open', { page: 'dashboard' })), button('review', 'Open Halfdoor', () => act('open', { page: 'waiting' })), s.practice.added ? button('tidy', 'Remove the practice folder', () => act('remove-practice', {}, 'Practice folder removed.')) : null),
+      p(el('span', { class: 'muted' }, 'To come back here, ask Claude to open Halfdoor setup.'))];
   }
 
   const VIEWS = { model, practice, folders, block, finish };
@@ -405,7 +410,7 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
     const nav = el('div', { class: 'nav' }, at ? button('back', 'Back', () => go(STEPS[at - 1][0])) : null,
       next ? button('next', (isDone(step) ? 'Next: ' : 'Skip to: ') + next[1].toLowerCase(), () => go(next[0]), { class: isDone(step) ? 'primary' : '' }) : null);
     root.replaceChildren(el('div', { class: 'app' },
-      rail, el('main', null, lost ? el('div', { class: 'box bad', role: 'alert' }, p('Halfdoor isn\'t answering. If you closed the Claude app, open it and ask Claude to open the setup page again.')) : null,
+      rail, el('main', null, lost ? el('div', { class: 'box bad', role: 'alert' }, p('Halfdoor isn\'t answering. If you closed the Claude app, open it and ask Claude to open Halfdoor setup again.')) : null,
         error ? el('div', { class: 'box bad', role: 'alert' }, p(error)) : null, VIEWS[step](), nav)));
     for (const d of root.querySelectorAll('details')) if (open.has(d.getAttribute('data-id'))) d.open = open.get(d.getAttribute('data-id'));
     for (const d of root.querySelectorAll('[data-scroll]')) d.scrollTop = scrolled.get(d.getAttribute('data-id')) || 0;

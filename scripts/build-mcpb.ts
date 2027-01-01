@@ -1,7 +1,7 @@
 /**
- * Builds the file people install in the Claude desktop app, one for each kind of computer.
+ * Builds the files people install in the Claude desktop app: one for every Mac, and one for Windows.
  * It carries its own Node.js, because the app's built-in one cannot start the helper processes.
- * Run: npm run build:mcpb            (both Macs and Windows)
+ * Run: npm run build:mcpb            (Mac and Windows)
  *      npm run build:mcpb -- linux-x64   (only for testing the bundle on Linux)
  * The files go to build/.
  */
@@ -14,12 +14,28 @@ import { ROOT } from './build-plugin.ts';
 
 const NODE = 'v24.24.0';
 /** From nodejs.org/dist/v24.24.0/SHASUMS256.txt. A download that does not match is refused. */
-const TARGETS: Record<string, { file: string; sha256: string; platform: string }> = {
-  'mac-apple-silicon': { file: `node-${NODE}-darwin-arm64.tar.gz`, sha256: 'a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14', platform: 'darwin' },
-  'mac-intel': { file: `node-${NODE}-darwin-x64.tar.gz`, sha256: '584e8ea7a28ae61bd74d550c23883026b6febf7c0def35588a0ff62128875272', platform: 'darwin' },
+const NODES: Record<string, { file: string; sha256: string }> = {
+  'mac-arm64': { file: `node-${NODE}-darwin-arm64.tar.gz`, sha256: 'a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14' },
+  'mac-x64': { file: `node-${NODE}-darwin-x64.tar.gz`, sha256: '584e8ea7a28ae61bd74d550c23883026b6febf7c0def35588a0ff62128875272' },
   // Windows on ARM runs this one too, so there is only one file to choose.
-  'windows': { file: `node-${NODE}-win-x64.zip`, sha256: '97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc', platform: 'win32' },
+  'windows': { file: `node-${NODE}-win-x64.zip`, sha256: '97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc' },
 };
+/** The names stay the same in every version, so a download link always gets the newest file. */
+const TARGETS: Record<string, { name: string; platform: string }> = {
+  mac: { name: 'Halfdoor-Mac.mcpb', platform: 'darwin' },
+  windows: { name: 'Halfdoor-Windows.mcpb', platform: 'win32' },
+  'linux-x64': { name: 'Halfdoor-Linux-test.mcpb', platform: 'linux' },
+};
+/** People shouldn't have to know which chip their Mac has, so the Mac file carries both and this picks one. */
+const MAC_START = `#!/bin/sh
+# Starts Halfdoor with the copy of Node.js that fits this Mac's chip.
+here=$(cd "$(dirname "$0")" && pwd)
+chip=x64
+if [ "$(uname -m)" = arm64 ] || [ "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ]; then chip=arm64; fi
+node="$here/runtime/$chip/node"
+[ -x "$node" ] || chmod +x "$node"
+exec "$node" "$here/dist/cli.js" "$@"
+`;
 const MCPB = '@anthropic-ai/mcpb@2.1.2';
 const BUILD = join(ROOT, 'build');
 const onWindows = process.platform === 'win32';
@@ -54,14 +70,10 @@ function common(dir: string): void {
   }
 }
 
-async function runtime(dir: string, target: string): Promise<void> {
-  mkdirSync(join(dir, 'runtime'), { recursive: true });
-  const out = join(dir, 'runtime', TARGETS[target]?.platform === 'win32' ? 'node.exe' : 'node');
-  if (target === 'linux-x64') {
-    cpSync(process.execPath, out, { dereference: true });
-    return;
-  }
-  const t = TARGETS[target]!, cache = join(BUILD, 'downloads'), tar = join(cache, t.file);
+/** Puts one published copy of Node.js, and its license, in a folder. */
+async function node(out: string, which: string): Promise<void> {
+  mkdirSync(out, { recursive: true });
+  const t = NODES[which]!, cache = join(BUILD, 'downloads'), tar = join(cache, t.file);
   mkdirSync(cache, { recursive: true });
   if (!existsSync(tar)) {
     const res = await fetch(`https://nodejs.org/dist/${NODE}/${t.file}`);
@@ -70,35 +82,49 @@ async function runtime(dir: string, target: string): Promise<void> {
   }
   if (createHash('sha256').update(readFileSync(tar)).digest('hex') !== t.sha256) { rmSync(tar); throw new Error(`${t.file} is not the file nodejs.org published.`) }
   const top = t.file.replace(/\.(tar\.gz|zip)$/, '');
-  if (t.platform === 'win32') {
+  if (which === 'windows') {
     const files = [`${top}/LICENSE`, `${top}/node.exe`];
-    if (onWindows) run(join(process.env.SystemRoot!, 'System32', 'tar.exe'), ['-xf', tar, '-C', join(dir, 'runtime'), '--strip-components=1', ...files]);
-    else run('unzip', ['-q', '-o', '-j', tar, ...files, '-d', join(dir, 'runtime')]);
+    if (onWindows) run(join(process.env.SystemRoot!, 'System32', 'tar.exe'), ['-xf', tar, '-C', out, '--strip-components=1', ...files]);
+    else run('unzip', ['-q', '-o', '-j', tar, ...files, '-d', out]);
     return;
   }
-  run('tar', ['-xzf', tar, '-C', join(dir, 'runtime'), '--strip-components=1', `${top}/LICENSE`]);
-  run('tar', ['-xzf', tar, '-C', join(dir, 'runtime'), '--strip-components=2', `${top}/bin/node`]);
-  chmodSync(out, 0o755);
+  run('tar', ['-xzf', tar, '-C', out, '--strip-components=1', `${top}/LICENSE`]);
+  run('tar', ['-xzf', tar, '-C', out, '--strip-components=2', `${top}/bin/node`]);
+  chmodSync(join(out, 'node'), 0o755);
 }
 
-const targets = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(TARGETS);
-for (const t of targets) if (t !== 'linux-x64' && !TARGETS[t]) throw new Error(`Unknown computer "${t}". Use: ${Object.keys(TARGETS).join(', ')}`);
+async function runtime(dir: string, target: string): Promise<void> {
+  const out = join(dir, 'runtime');
+  if (target === 'windows') return node(out, 'windows');
+  if (target === 'mac') {
+    for (const chip of ['arm64', 'x64']) await node(join(out, chip), `mac-${chip}`);
+  } else {
+    mkdirSync(join(out, 'x64'), { recursive: true });
+    cpSync(process.execPath, join(out, 'x64', 'node'), { dereference: true });
+  }
+  writeFileSync(join(dir, 'start.sh'), MAC_START, { mode: 0o755 });
+}
+
+const targets = process.argv.slice(2).length ? process.argv.slice(2) : ['mac', 'windows'];
+for (const t of targets) if (!TARGETS[t]) throw new Error(`Unknown computer "${t}". Use: ${Object.keys(TARGETS).join(', ')}`);
 const shared = join(BUILD, 'common');
 rmSync(shared, { recursive: true, force: true });
 common(shared);
 for (const t of targets) {
-  const dir = join(BUILD, t), file = join(BUILD, `halfdoor-${pkg.version}-${t}.mcpb`);
+  const dir = join(BUILD, t), { name, platform } = TARGETS[t]!, file = join(BUILD, name);
   rmSync(dir, { recursive: true, force: true });
   cpSync(shared, dir, { recursive: true, verbatimSymlinks: true });
   await runtime(dir, t);
   const manifest = JSON.parse(readFileSync(join(ROOT, 'packaging', 'manifest.json'), 'utf8'));
   manifest.version = pkg.version;
-  if (TARGETS[t]?.platform === 'win32') {
-    manifest.server.entry_point += '.exe';
-    manifest.server.mcp_config.command += '.exe';
+  if (platform !== 'win32') {
+    const { mcp_config } = manifest.server;
+    manifest.server.entry_point = 'start.sh';
+    mcp_config.command = '/bin/sh';
+    mcp_config.args[0] = '${__dirname}/start.sh';
   }
   manifest.tools = Object.entries(TOOLS).map(([name, tool]) => ({ name, description: tool.description }));
-  manifest.compatibility = { platforms: [TARGETS[t]?.platform ?? 'linux'] };
+  manifest.compatibility = { platforms: [platform] };
   writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   run('npx', ['--yes', MCPB, 'validate', join(dir, 'manifest.json')]);
   run('npx', ['--yes', MCPB, 'pack', dir, file]);

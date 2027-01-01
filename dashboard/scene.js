@@ -6,7 +6,7 @@ const SCENE_LIGHT = { ground: '#2378a0', lines: '#4f9dc0', office: '#ffcb2e', ba
 const SCENE_DARK = { ground: '#12435b', lines: '#235f7b', office: '#b98312', back: '#8f6f2c', wall: '#40525e', edge: '#050c10', sky: .4, sun: 1.0, env: .3 };
 const BENCH_W = 2.5, GAP_X = 3.05, GAP_Z = 3.3, SHEET_W = .56, SHEET_D = .74;
 
-export function createScene(canvas, { dark = false, reduced = () => false, onframe = () => {} } = {}) {
+export function createScene(canvas, { dark = false, reduced = () => false, onframe = () => {}, zooms = true } = {}) {
   const T = globalThis.THREE;
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.shadowMap.enabled = true;
@@ -311,6 +311,7 @@ export function createScene(canvas, { dark = false, reduced = () => false, onfra
   }
   let aimed = null;
   function lookAt(v, k) {
+    if (!zooms) return;
     const to = v ? { ...flat(v), k } : { ...zoom, k: 1 }, from = { ...zoom }, mine = aimed = {};
     if (Math.abs(to.x - from.x) + Math.abs(to.y - from.y) + Math.abs(to.k - from.k) < .01) return;
     tween(650, q => { if (aimed !== mine) return; const e = ease(q); zoom = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, k: from.k + (to.k - from.k) * e }; aim(); }, () => { if (aimed === mine) { zoom = to; aim(); } });

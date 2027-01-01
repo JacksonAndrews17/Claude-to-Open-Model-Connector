@@ -105,3 +105,11 @@
 | 2027-01-01 | Lengths of time are dropped by code when a job asks for calendar dates only | The model returned "29 days" although the instruction ruled periods out |
 | 2027-01-01 | Short plain numbers are hidden when a label such as "Patient ID" or "Claim no" comes before them | The fixed patterns only caught numbers of seven digits or more |
 | 2027-01-01 | The system's key store is tried only when the person opens a mailbox sign-in, never to draw the approval page | It can be slow or ask for a password, and someone who never connects mail should not meet it |
+| 2027-01-01 | Unreleased text is never shown inside Claude. Checking happens in Halfdoor's own window | What a tool returns to an app in the chat is kept in the conversation, so it would reach Claude's servers |
+| 2027-01-01 | The window is drawn by what the computer already has: WebKit through `osascript` on a Mac, Edge or Chrome in app mode elsewhere, and the browser as the fallback | Nothing to download, sign or update, and the code stays readable |
+| 2027-01-01 | "Install" makes a small starter on this computer, only on a click | The app then opens without Claude, and removing it is one button |
+| 2027-01-01 | The buttons say "Send to Claude", "Edit" and "Don't send" | "Approve" doesn't say what will happen. Specific labels are standard advice from GOV.UK and the Nielsen Norman Group |
+| 2027-01-01 | Each answer lists what Claude can still read, next to what was hidden | Seeing only what was hidden makes an answer look safer than it is |
+| 2027-01-01 | The everyday choices are four. Pausing protection is under Advanced, with an end time | People stop reading prompts that come too often, so checking less has to be a clear, honest choice and not a workaround |
+| 2027-01-01 | There is no stored overall level. "All folders" changes each one, and a new folder starts careful | A folder added later must never start loose because of an old choice |
+| 2027-01-01 | Reviewing in a terminal needs a yes in the window, and uses a token that can do less | Claude Code can run the same command |

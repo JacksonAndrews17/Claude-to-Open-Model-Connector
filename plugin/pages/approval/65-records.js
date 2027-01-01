@@ -78,12 +78,12 @@
       if (sig === folderSig) return;
       folderSig = sig;
       const chosen = folder.value;
-      folder.replaceChildren(option('', 'All folders'), ...state.folders.map((f) => option(f.source, f.source)));
+      folder.replaceChildren(option('', 'All folders'), ...state.folders.map((f) => option(f.source, folderName(f))));
       folder.value = chosen;
       if (folder.value !== chosen) { folder.value = ''; reset(); }
     };
     u.dropRecord = drop;
-    return el('details', { class: 'entry section' }, el('summary', null, 'Make a one-page record'),
+    return el('details', { class: 'card section' }, el('summary', null, 'Make a one-page record to show someone'),
       el('p', { class: 'muted' }, 'A summary of what Claude received, to show a client or manager.'),
       el('div', { class: 'fields' }, field('From', from), field('To', to), field('Folder', folder), field('Job', job),
         field('Prepared for (optional)', prepared), field('Note (optional)', note)),
@@ -101,11 +101,11 @@
       kinds[name] = (kinds[name] || 0) + n;
     }
     const marked = Object.entries(kinds).filter((k) => k[1] > 0).map(([k, n]) => plain(k) + ' ' + n).join(', ');
-    const columns = ['Job', 'Folder', 'Kind', 'When', 'Answers sent', 'Characters', 'Approved', 'Not sent'];
+    const columns = ['Job', 'Folder', 'Kind', 'When', 'Answers sent', 'Characters', 'Sent by you', 'Not sent'];
     const row = (cells) => el('tr', null, cells.map((c, i) => el('td', { 'data-h': columns[i] }, c)));
     const counts = (j) => [j.sent, j.chars, j.approved + j.edited, j.rejected + j.expired];
     const rows = d.jobs.slice(0, 12).map((j) => row([
-      el('span', { class: 'clamp' }, bdi(j.label || j.job_id)), el('span', { class: 'clamp' }, bdi(j.source)),
+      el('span', { class: 'clamp' }, bdi(j.label || j.job_id)), el('span', { class: 'clamp' }, bdi(nameOf(j.source))),
       el('span', { class: 'clamp' }, j.mode === 'open' ? 'Open: not reviewed' : LEVEL_NAME[j.level] || 'Private'), clock(j.first), ...counts(j)]));
     const more = d.jobs.slice(12);
     if (more.length) {
@@ -117,15 +117,15 @@
       facts([
         ['Period', dayOf(d.from) + ' to ' + dayOf(d.to)],
         ['Made', new Date(d.made_at).toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })],
-        ['Folder', d.source ? bdi(d.source) : 'All folders'],
+        ['Folder', d.source ? bdi(nameOf(d.source)) : 'All folders'],
         ['Job', d.job_id ? bdi(d.jobs[0]?.label || jobName || d.job_id) : 'All jobs'],
         ['Local model', d.models.length ? bdi(d.models.join(', ')) : 'Not recorded']]),
       d.jobs.length || named ? [
         t.bypassed > 0 ? el('p', { class: 'off' }, 'Released with protection off: ' + t.bypassed) : null,
         facts([
           ['Answers Claude received', t.sent + ', counting repeats'], ['Characters', t.chars],
-          ['Approved by a person', t.approved], ['Edited, then approved', t.edited],
-          ['Rejected or expired, so not sent', t.rejected + t.expired],
+          ['Sent by a person', t.approved], ['Edited, then sent', t.edited],
+          ['Turned down or expired, so not sent', t.rejected + t.expired],
           ['Released by a rule without a person reading it', t.unseen], ['Pieces that failed', t.failed]]),
         named ? el('p', null, 'Lists of real names were shown ' + d.names.times + (d.names.times === 1 ? ' time' : ' times') + ', with ' + d.names.names + (d.names.names === 1 ? ' name' : ' names') + ' in all.') : null,
         marked ? el('p', null, 'Details replaced by a marker in the text: ' + marked) : null,
@@ -252,7 +252,7 @@
         [7, 30, 90, 365].map((n) => { const b = button(String(n), () => { days.value = n; edited(); }, { needs: '' }); b.setAttribute('aria-label', 'Keep for ' + n + ' days'); return b; })),
       el('fieldset', null, el('legend', { class: 'q' }, 'What to delete'), kinds.map((k) => k.node)));
     const summary = el('summary', null, 'Delete old records');
-    u.records = el('details', { class: 'entry section' }, summary,
+    u.records = el('details', { class: 'card section' }, summary,
       el('p', null, 'Halfdoor keeps a copy of what Claude received until you delete it. Nothing is deleted unless you choose it here. Your own files are never touched.'),
       el('p', null, 'This deletes copies on this computer only. It does not delete anything from Claude, or from backups.'),
       el('p', null, 'The activity log stays. It holds job names, counts and times, never file contents.'),
@@ -275,8 +275,8 @@
     const sig = due ? JSON.stringify([dayOf(due.before), due.kinds, due.counts]) : '';
     if (sig === dueSig) return;
     dueSig = sig;
-    ui.due.replaceChildren(...(due ? [el('div', { class: 'banner' }, el('div', { class: 'wrap' },
+    ui.due.replaceChildren(...(due ? [el('div', { class: 'banner' },
       el('span', null, 'Records older than ' + dayOf(due.before) + ' are ready to delete: ' + listed(due.counts, due.kinds) + '.'),
       button('Look and decide', () => { showTab('received'); ui.decide(state.records_due); }),
-      button('Not now', () => act('later', '/api/records-later', {}, 'This page will ask again later.'))))] : []));
+      button('Not now', () => act('later', '/api/records-later', {}, 'Halfdoor will ask again later.')))] : []));
   }

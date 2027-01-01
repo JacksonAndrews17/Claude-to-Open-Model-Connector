@@ -61,18 +61,19 @@
       }
 
       function cell(x, key) {
-        const name = el('span', { class: 'rt-key' }, safe(key));
+        const name = el('span', { class: 'rt-key' }, fieldName(key));
         if (!Object.hasOwn(x, key)) return el('td', null, name, el('span', { class: 'rt-none' }, 'not given'));
         const v = x[key];
-        if (v === null) return el('td', null, name, el('span', { class: 'rt-none' }, 'empty (null)'));
-        if (v === '') return el('td', null, name, el('span', { class: 'rt-none' }, 'empty text'));
+        if (v === null) return el('td', null, name, el('span', { class: 'rt-none' }, 'empty'));
+        if (v === '') return el('td', null, name, el('span', { class: 'rt-none' }, 'empty'));
         return el('td', null, name, el('span', { class: 'rt-v' }, outgoing(String(v))));
       }
 
       function drawRow(t, row, item, list) {
         const card = row.card;
-        const name = plain(item.file) + (item.part ? ', ' + plain(item.part) : '');
-        row.box = el('input', { type: 'checkbox', 'aria-label': 'I read this. Approve ' + name, on: {
+        const title = fileShown(state.jobs.find((j) => j.job_id === card.jobId)?.source, item.file);
+        const name = (item.sender ? plain(item.sender) + ', ' : '') + plain(title) + (item.part ? ', ' + plain(item.part) : '');
+        row.box = el('input', { type: 'checkbox', 'aria-label': 'I read this. Send ' + name, on: {
           click: (e) => { if (justMoved()) { e.preventDefault(); say('The list just moved. Check the row, then tick it again.', true); } },
           change: () => { row.ticked = row.box.checked ? item.hash : null; mark(t, row); },
           keydown: (e) => {
@@ -86,20 +87,21 @@
         row.toggle = button('', () => open(t, row, !row.open), { needs: '' });
         const lines = Math.max(1, list.length), cols = Math.max(1, t.columns.length);
         const first = list.length ? t.columns.length ? t.columns.map((k) => cell(list[0], k)) : [el('td', null, el('span', { class: 'rt-none' }, 'empty'))]
-          : [el('td', { colspan: cols }, el('span', { class: 'rt-none' }, 'Nothing found (an empty list)'))];
+          : [el('td', { colspan: cols }, el('span', { class: 'rt-none' }, 'Nothing found'))];
         const notice = row.changed ? el('p', { class: 'box warn', role: 'alert' }, 'This just changed. Read it again before you decide.') : null;
         const trs = [el('tr', null,
           el('td', { class: 'rt-tick', rowspan: lines }, el('label', null, row.box)),
           el('td', { class: 'rt-file', rowspan: lines },
-            el('h3', { class: 'rt-name', tabindex: '-1' }, bdi(item.file), item.part ? [' \u00b7 ', bdi(item.part)] : null),
-            el('span', { class: 'muted' }, 'Claude sees: ', bdi(item.alias)),
-            item.flags.length ? el('ul', { class: 'reasons', 'aria-label': 'Why this needs a look' }, item.flags.map((f) => el('li', null, '\u26a0 ' + SHORT[f]))) : null,
+            el('h3', { class: 'rt-name', tabindex: '-1' }, bdi(title), item.part ? [' \u00b7 ', bdi(item.part)] : null),
+            item.sender ? el('span', { class: 'rt-sender small' }, 'From ', bdi(item.sender)) : null,
+            item.hidden.length ? el('span', { class: 'muted small' }, item.hidden.length === 1 ? '1 detail hidden' : item.hidden.length + ' details hidden') : null,
+            item.flags.some((f) => f !== 'private_detail') ? el('ul', { class: 'reasons', 'aria-label': 'Why this needs a look' }, item.flags.filter((f) => f !== 'private_detail').map((f) => el('li', null, SHORT[f]))) : null,
             notice),
           first,
           el('td', { class: 'rt-act', rowspan: lines }, el('div', { class: 'row' }, row.toggle,
-            button('Reject', () => {
+            button('Don\u2019t send', async () => {
               if (justMoved()) { say('The list just moved. Check the row, then press again.', true); return; }
-              act(card.key, '/api/reject', { key: card.key }, 'Rejected. It will not be sent.');
+              if (await act(card.key, '/api/reject', { key: card.key }, 'Not sent.')) flow.tally(false);
             }))))];
         for (const x of list.slice(1)) trs.push(el('tr', null, t.columns.length ? t.columns.map((k) => cell(x, k)) : el('td', null, el('span', { class: 'rt-none' }, 'empty'))));
         for (const tr of [...row.node.rows]) if (tr !== row.more) tr.remove();
@@ -135,7 +137,7 @@
         const soonest = t.order.map((k) => t.rows.get(k)).filter((r) => !r.card.gone).map((r) => r.item.expires_at).sort()[0];
         const words = ticks.length + ' of ' + t.rows.size + ' ticked.' + (soonest ? ' The first of these expires ' + left(soonest) + '.' : '') + ' Anything you leave is not sent.';
         if (t.barText.textContent !== words) t.barText.textContent = words;
-        t.send.textContent = ticks.length ? 'Approve the ' + ticks.length + ' ticked' : 'Approve ticked rows';
+        t.send.textContent = ticks.length ? 'Send the ' + ticks.length + ' ticked to Claude' : 'Send ticked rows to Claude';
         for (const b of [t.send, t.clear]) b.toggleAttribute('data-off', !ticks.length);
         applyEnabled();
       }
@@ -145,16 +147,16 @@
         if (!ticks.length) return;
         if (ticks.some((r) => r.card.edit)) { say('Save or cancel your edit first.', true); return; }
         // The hash was taken when the row was ticked, so a row that changed since is refused.
-        await act('job' + t.job, '/api/approve', { items: ticks.map((r) => ({ key: r.card.key, hash: r.ticked })) }, 'Approved ' + ticks.length + '.');
+        if (await act('job' + t.job, '/api/approve', { items: ticks.map((r) => ({ key: r.card.key, hash: r.ticked })) }, 'Sent ' + ticks.length + ' to Claude.')) flow.tally(true, ticks.length);
       }
 
       function start(view, job) {
         const t = view.rt = { job, columns: [], rows: new Map(), order: [], full: false, sig: '' };
-        t.intro = el('div', { class: 'row' });
+        t.intro = el('div', { class: 'rt-intro' });
         t.head = el('tr');
         t.thead = el('thead', null, t.head);
         const group = (title) => { const s = el('strong'), n = el('span', { class: 'muted' }, title); return { s, node: el('tbody', { class: 'rt-group' }, el('tr', null, el('th', { scope: 'rowgroup' }, s, n))) }; };
-        t.flagged = group('The checks found something here or could not finish.');
+        t.flagged = group('Private details were found and hidden here, or a check raised something.');
         t.clean = group('That does not prove they are safe to send, so read these too.');
         t.table = el('table', null, t.thead);
         t.barText = el('p');
@@ -172,13 +174,14 @@
         if (sig === t.introSig) return;
         t.introSig = sig;
         const had = t.intro.contains(document.activeElement);
-        const swap = button(t.full ? 'Show short answers in a table' : 'Show every item in full', () => {
+        const swap = button(t.full ? 'Show them in a table' : 'One at a time instead', () => {
           if ([...t.rows.values()].some((r) => r.card.edit)) { say('Save or cancel your edit first.', true); return; }
           t.full = !t.full;
           renderJobs();
+          flow.draw();
           applyEnabled();
-        }, { needs: '' });
-        t.intro.replaceChildren(...(t.full ? [] : [el('p', null, 'Each row shows everything Claude would get for that file. Read a row, then tick it. Open a row to compare it with the file or edit it.' + (rest ? ' ' + rest + (rest === 1 ? ' longer answer is' : ' longer answers are') + ' shown in full below the table.' : ''))]), swap);
+        }, { class: 'quiet', needs: '' });
+        t.intro.replaceChildren(...(t.full ? [] : [el('p', null, 'Read a row, then tick it. Each one shows everything Claude would get. Open a row to compare or edit it.' + (rest ? ' ' + rest + (rest === 1 ? ' longer answer is' : ' longer answers are') + ' shown in full below the table.' : ''))]), swap);
         if (had) swap.focus({ preventScroll: true });
       }
 
@@ -202,13 +205,13 @@
           shut(row.card);
           const item = j.items.find((i) => i.key === key);
           // It becomes a card again. If the text changed on the way, say so.
-          if (item) { buildCard(row.card, item, itemSig(item)); if (itemSig(item) !== row.sig) { showNotice(row.card, 'This item just changed. Read it again before you decide.'); moved(1300); } }
+          if (item) { buildCard(row.card, item, itemSig(item)); if (itemSig(item) !== row.sig) { showNotice(row.card, 'This answer just changed. Read it again before you decide.'); moved(1300); } }
         }
 
         if (!t.full && t.columns.length !== p.columns.length || !t.head.childElementCount) {
           t.columns = p.columns;
           t.head.replaceChildren(el('th', { scope: 'col', class: 'c-tick' }, 'Tick'), el('th', { scope: 'col', class: 'c-file' }, 'File'),
-            ...(t.columns.length ? t.columns.map((k) => el('th', { scope: 'col' }, safe(k))) : [el('th', { scope: 'col' }, 'Answer')]), el('th', { scope: 'col', class: 'c-act' }, el('span', { class: 'sr' }, 'Actions')));
+            ...(t.columns.length ? t.columns.map((k) => el('th', { scope: 'col' }, fieldName(k))) : [el('th', { scope: 'col' }, 'Answer')]), el('th', { scope: 'col', class: 'c-act' }, el('span', { class: 'sr' }, 'Actions')));
           for (const g of [t.flagged, t.clean]) g.node.rows[0].firstChild.colSpan = Math.max(1, t.columns.length) + 3;
           t.shape = (t.shape || 0) + 1;
         }
@@ -248,8 +251,8 @@
         if (t.order.some((k, i) => order[i] !== k)) moved(0);
         t.order = order;
         const flagged = sorted.filter((r) => r.item.flags.length), clean = sorted.filter((r) => !r.item.flags.length);
-        setText(t.flagged.s, 'Look at these first: ' + flagged.length + ' flagged');
-        setText(t.clean.s, clean.length + ' with nothing flagged');
+        setText(t.flagged.s, 'Look at these first (' + flagged.length + ')');
+        setText(t.clean.s, 'Nothing found in these (' + clean.length + ')');
         arrange(t.table, [t.thead, ...(flagged.length ? [t.flagged.node, ...flagged.map((r) => r.node)] : []), ...(clean.length ? [t.clean.node, ...clean.map((r) => r.node)] : [])]);
         t.table.hidden = t.bar.hidden = !sorted.length;
         t.intro.hidden = !p.rows.length;

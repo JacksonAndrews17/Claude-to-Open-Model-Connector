@@ -64,3 +64,7 @@ Any program running on the same computer can read the local page, and can stop o
 3. Open the artifact and use Share to choose who can see it.
 
 Other people always see the demo. The live connection works only for the owner.
+
+## On the app's Home screen
+
+The Halfdoor app shows this page in a sandboxed frame at `/floor?in=home`. Then only the scene is drawn. The frame cannot fetch or reach the app's page. It sends `{halfdoor: 1, id, read}` to the app and gets `{halfdoor: 1, id, data}` back. It also sends `{halfdoor: 1, ready: '3d' | 'simple'}` once, after the first picture, and `{halfdoor: 1, open}` when a click leads to one of the app's screens. Without 3D it shows the same four stops as the card in the chat.

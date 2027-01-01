@@ -8,6 +8,7 @@ import type { ModelClient } from '../src/core/api.ts';
 import { createCopies } from '../src/private/copies.ts';
 import { createDesk } from '../src/private/desk.ts';
 import type { Answer } from '../src/private/desk.ts';
+import { createNumbers } from '../src/private/numbers.ts';
 import { createLevels } from '../src/private/levels.ts';
 import { createRecords } from '../src/core/records.ts';
 import { startPage } from '../src/private/page.ts';
@@ -43,9 +44,10 @@ export async function office(o: { level?: ApprovalLevel; confirm?: boolean } = {
   const events: Event[] = [];
   const emit = (e: NewEvent) => { events.push(Event.parse({ v: 1, seq: events.length + 1, ts: now().toISOString(), ...e })) };
   let levels!: ReturnType<typeof createLevels>, desk!: ReturnType<typeof createDesk>, copies!: ReturnType<typeof createCopies>;
+  const numbers = createNumbers();
   const start = () => {
     levels = createLevels({ home, emit, now, onChange: s => desk.levelChanged(s) });
-    desk = createDesk({ levels, emit, now, expiresMinutes: () => 60, maxChars: () => 4000 });
+    desk = createDesk({ levels, numbers, emit, now, expiresMinutes: () => 60, maxChars: () => 4000 });
     copies = createCopies({ names: s => desk.names(s), root: () => docs, config: () => Config.parse(JSON.parse(readFileSync(join(home, 'config.json'), 'utf8'))), emit, now });
     desk.open({ job_id: 'job_1', label: 'Test', instruction: 'List the facts', source: 'docs' });
   };
@@ -70,7 +72,7 @@ export async function office(o: { level?: ApprovalLevel; confirm?: boolean } = {
     };
   };
   return {
-    home, docs, other, clock, events, writeConfig, page, urls, answer,
+    home, docs, other, numbers, clock, events, writeConfig, page, urls, answer,
     get levels() { return levels }, get desk() { return desk }, get copies() { return copies },
     submit: async (a: Partial<Answer> & Pick<Answer, 'answer'>) => { (await desk.review(answer(a)))() },
     restart() { desk.close(); levels.close(); start() },

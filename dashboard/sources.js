@@ -190,6 +190,25 @@ export function localReader(base = '') {
   };
 }
 
+/** For the Home screen of the Halfdoor app, which shows this page in a closed-off frame. The frame cannot fetch, so it asks the app. */
+export function frameReader(win) {
+  const waiting = new Map();
+  let last = 0;
+  win.addEventListener('message', e => {
+    if (e.source !== win.parent || e.data?.halfdoor !== 1 || !waiting.has(e.data.id)) return;
+    const { done, fail, timer } = waiting.get(e.data.id);
+    waiting.delete(e.data.id);
+    clearTimeout(timer);
+    if (e.data.failed || !e.data.data) fail(lwError(lwAway)); else done(e.data.data);
+  });
+  const ask = what => new Promise((done, fail) => {
+    const id = ++last;
+    waiting.set(id, { done, fail, timer: setTimeout(() => { waiting.delete(id); fail(lwError(lwAway)); }, 10000) });
+    win.parent.postMessage({ halfdoor: 1, id, ...what }, '*');
+  });
+  return { status: () => ask({ read: 'status' }), events: (after, limit) => ask({ read: 'events', after, limit }) };
+}
+
 export function claudeReader(mcp, server) {
   const refused = 'You chose not to let this page show your live view.';
   const plain = e => {
