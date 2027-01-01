@@ -43,7 +43,7 @@ Anyone who can read the chat can use the link and session in it for as long as t
 
 ## What it can't stop
 
-- **Missed details.** Hiding is a guess made by rules and small models. It misses some, most often health details and descriptions. On the last four sets of invented documents, each used before anyone had tuned on it, 0 of 335, 2 of 511, 4 of 241 and 11 of 287 names, addresses and numbers in the picked lines were missed. Health details are much weaker: 103 of 171 were missed on the last of those sets, where many were worded indirectly. Real documents can do worse. Reading before sending is the real protection.
+- **Missed details.** Hiding is a guess made by rules and small models. It misses some, most often health details and descriptions. On the last five sets of invented documents, each used before anyone had tuned on it, 0 of 335, 2 of 511, 4 of 241, 11 of 287 and 19 of 443 names, addresses and numbers in the picked lines were missed. Health details are much weaker: 103 of 171 were missed on a set where many were worded indirectly, and 8 of 42 on the last one. Real documents can do worse. Reading before sending is the real protection.
 - **Us.** We serve the page, so a dishonest or hacked Halfdoor could serve a different one. The source is public, but a browser can't prove that it got that source. The same goes for whoever controls the domain or the host. Someone who can't accept that should use the desktop version.
 - **Us, at the moment of collection.** The key passes through our server when Claude collects the text. We don't record it, and that is a promise, not something the design prevents.
 - **The rest of the computer.** A harmful browser extension or program can read any page, this one too.

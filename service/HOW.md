@@ -18,7 +18,7 @@ When Claude writes back with labels in its reply, paste the reply into the page 
 
 ## What it can't do
 
-- **It can miss private details.** Read everything before you send it. Health details, and descriptions that point to one person, are the most likely to be missed. In our last test on 30 invented documents, 11 of 287 names, addresses and numbers in the picked lines (about 1 in 26) were still readable before anyone checked. In the three tests before it, it was 6 of 1,087. Health details are much weaker: in the last test, which had many worded indirectly, such as "can't manage buttons", 6 in 10 were still readable.
+- **It can miss private details.** Read everything before you send it. Health details, and descriptions that point to one person, are the most likely to be missed. In our last two tests on new invented documents, 30 of 730 names, addresses and numbers in the picked lines (about 1 in 24) were still readable before anyone checked. Most were first names that are also ordinary words, initials, and homes described in words, such as "the corner house". In the three tests before those, with easier documents, it was 6 of 1,087. Health details are much weaker: in a test with many worded indirectly, such as "can't manage buttons", 6 in 10 were still readable.
 - **It can miss a line.** Everything needed was picked for 83 of 90 questions in that test, and Claude answered 77 of them fully and correctly. Claude can't know about a line it didn't get. Check anything important in the document itself.
 - **The first visit is a 111 MB download.** Your browser keeps it. After that a one-page letter takes about 2 seconds on a recent laptop, and longer documents take longer.
 - **It works best in English.** Other languages haven't been tested.

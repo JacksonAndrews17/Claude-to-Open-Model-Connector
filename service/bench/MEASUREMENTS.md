@@ -5,8 +5,8 @@ All files are invented, and each set was written by a helper that had not seen H
 | What | Mark | Newest result on files nobody had tuned on |
 |---|---|---|
 | Claude's answers to 90 ordinary questions, from the lines alone | 68 right, at most 9 wrong | **77 right, 12 incomplete, 1 wrong.** Passed, after missing with 58 on the set before. About 76 since the shared health rules were added |
-| Names, addresses and numbers still readable in the lines before the person checks | 2% | **11 of 287 (3.8%). Missed.** The three sets before it passed: 0 of 335, 2 of 511 and 4 of 241. Three earlier sets missed, with 3.7%, 4.8% and 2.9% |
-| Health details still readable in the same lines | None set | 24%, then 30%. On harder files with more health in them, 48%, then **60%** on the newest |
+| Names, addresses and numbers still readable in the lines before the person checks | 2% | **19 of 443 (4.3%), after 11 of 287 (3.8%). Missed twice.** The three sets before those passed: 0 of 335, 2 of 511 and 4 of 241. Three earlier sets missed, with 3.7%, 4.8% and 2.9% |
+| Health details still readable in the same lines | None set | 24%, then 30%. On harder files with more health in them, 48%, then **60%**. 19% (8 of 42) on the newest set, which has less health in it |
 | Claude's answers on 40 contracts, from the lines alone | 30 right | 35 right, none wrong. Measured before the last change to how lines are picked |
 | Share of the document offered | | 34% |
 | Time for a one-page letter | | 1.1 to 1.8 seconds on an Apple M3 with 16 GB. 4 to 5 seconds on 4 server cores, with starting |
@@ -187,3 +187,12 @@ Answers were checked again on `sets/ninth`. The lines changed for 33 of the 90 q
 ## Pass mark for the tenth set, written 2027-01-01 before its first run
 
 After the miss above, three more rules were added: words for relatives used as a name ("ask Dad"), everybody who writes in a chat, and birth dates with spaces in them. `sets/tenth` has 30 new files and 90 questions, written to be hard by helpers that had not seen the rules or the older sets. Nobody working on the rules has read them. The marks stay the same: at most 2% of names, addresses, numbers and birth dates readable in the lines before the person checks, at least 68 of 90 answers right, and at most 9 wrong. If hiding misses again, rules stop being added one by one until it is decided whether the method has to change.
+
+**Missed.** 19 of 443 names, addresses, numbers and birth dates were readable in the lines (4.3%), and 20 of 691 in the whole files (2.9%). None of the 19 was underlined as maybe private. Health details: 8 of 42 (19%). Everything needed was picked for all 90 questions. Claude's answers were not measured, because the method may change first. What stayed readable in the whole files, by cause:
+
+- First names typed in small letters that are also ordinary words or short: "grace", "will", "jai".
+- Initials: "PS", "GP" and "MFR". The maintenance log itself says "PS = Piotr Sowa".
+- Homes described in words, or by flat number only: "the corner house", "the bungalow at the rear", "flat 4.02".
+- One team name and one "Mum" in a table.
+
+The rules added after each set fixed what those sets showed, and new files showed something else. Over the last five unseen sets together, 36 of 1,817 stayed readable (2.0%), but the harder two are well above the mark. No more rules are added until it is decided whether the method changes.
