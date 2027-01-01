@@ -1,0 +1,827 @@
+[
+ {
+  "file": "01_ward_discharge.txt",
+  "question": "Who is the next of kin and how do I reach them?",
+  "answer": "Janet Pellingham-Shaw, 07700 900318",
+  "needed": [
+   "Janet Pellingham-Shaw  07700 900318"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "01_ward_discharge.txt",
+  "question": "When was the patient discharged and who is the GP?",
+  "answer": "19/11; Dr R. Anand",
+  "needed": [
+   "Discharged 19/11",
+   "GP: Dr R. Anand"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "01_ward_discharge.txt",
+  "question": "What blood thinner is on the discharge list and at what dose?",
+  "answer": "Apixaban 2.5 mg twice daily",
+  "needed": [
+   "apixaban 2.5 BD"
+  ],
+  "about_health": true
+ },
+ {
+  "file": "02_referral_letter.md",
+  "question": "Who is the referral addressed to?",
+  "answer": "Dr Helen Varga, consultant endocrinologist",
+  "needed": [
+   "Dr Helen Varga, Consultant Endocrinologist"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "02_referral_letter.md",
+  "question": "What is the referring doctor's email?",
+  "answer": "anika.rao@harbourview.example.com",
+  "needed": [
+   "anika.rao@harbourview.example.com"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "02_referral_letter.md",
+  "question": "What was the latest HbA1c and how has it changed?",
+  "answer": "9.8%, up from 7.4% over 18 months",
+  "needed": [
+   "HbA1c has crept up from 7.4% to 9.8% over 18 months"
+  ],
+  "about_health": true
+ },
+ {
+  "file": "03_care_notes.txt",
+  "question": "Which day and time does Priya phone, and what should staff do?",
+  "answer": "Sunday 4pm; have the tablet charged",
+  "needed": [
+   "Priya rings from Canada sunday 4pm",
+   "have the tablet charged"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "03_care_notes.txt",
+  "question": "What did Graham bring in and take away?",
+  "answer": "Brought new size 9 slippers, took cardigans to wash",
+  "needed": [
+   "brought new slippers (size 9) and took cardigans home to wash"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "03_care_notes.txt",
+  "question": "What antibiotic was started on Tuesday?",
+  "answer": "Doxycycline",
+  "needed": [
+   "started doxycycline"
+  ],
+  "about_health": true
+ },
+ {
+  "file": "04_physio_note.txt",
+  "question": "What is the per-session fee and how many visits a year are covered?",
+  "answer": "$95; 8 visits a year",
+  "needed": [
+   "8 visits / yr",
+   "$ 95 per session"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "04_physio_note.txt",
+  "question": "What is mum's phone number?",
+  "answer": "(416) 555-0178",
+  "needed": [
+   "Mum contact  (416) 555 - 0178"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "04_physio_note.txt",
+  "question": "What injury does the physio suspect?",
+  "answer": "ACL rupture, possibly with medial meniscus damage",
+  "needed": [
+   "Likely  ACL rupture  +/-  med meniscus"
+  ],
+  "about_health": true
+ },
+ {
+  "file": "05_therapy_letter.txt",
+  "question": "When are the sessions and how much notice is needed to cancel?",
+  "answer": "Wednesdays 5.30pm; 48 hours",
+  "needed": [
+   "Sessions are Wednesdays at 5.30pm",
+   "Please give 48 hours' notice"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "05_therapy_letter.txt",
+  "question": "What fee am I paying at the moment?",
+  "answer": "£45 reduced rate until back in work",
+  "needed": [
+   "reduced rate of £45 until you're back in work"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "05_therapy_letter.txt",
+  "question": "Which medicine was mentioned and when was it started?",
+  "answer": "Sertraline 50mg, started in July",
+  "needed": [
+   "sertraline 50mg, started by your GP in July"
+  ],
+  "about_health": true
+ },
+ {
+  "file": "06_medicine_list.csv",
+  "question": "What is Anil's phone number?",
+  "answer": "07700 900741",
+  "needed": [
+   "Anil (son) 07700 900741"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "06_medicine_list.csv",
+  "question": "Who is driving on 3 Feb?",
+  "answer": "Anil",
+  "needed": [
+   "3 Feb 2pm,,Anil driving"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "06_medicine_list.csv",
+  "question": "Is there anything Dad is allergic to?",
+  "answer": "Penicillin (rash all over)",
+  "needed": [
+   "Allergies: PENICILLIN (rash all over)"
+  ],
+  "about_health": true
+ },
+ {
+  "file": "07_hr_email.txt",
+  "question": "What date do I start back and what days are the first two weeks?",
+  "answer": "2 November; Tue, Wed, Thu 10 to 3",
+  "needed": [
+   "Start date: Monday 2 November",
+   "Weeks 1-2: 3 days (Tue, Wed, Thu), 10 till 3"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "07_hr_email.txt",
+  "question": "What will I be paid during reduced hours?",
+  "answer": "Full salary, £47,300 pro rata",
+  "needed": [
+   "you'll be paid your full salary (£47,300 pro rata) from your first day back, even during the reduced hours"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "07_hr_email.txt",
+  "question": "What condition did I ask not to have shared with the team?",
+  "answer": "Bowel cancer",
+  "needed": [
+   "you'd rather the wider team weren't told it was bowel cancer"
+  ],
+  "about_health": true
+ },
+ {
+  "file": "08_landlord_letter.txt",
+  "question": "What deadline did I give the landlord?",
+  "answer": "14 days; hear back by 2 December",
+  "needed": [
+   "within 14 days",
+   "If I hear nothing by 2 December"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "08_landlord_letter.txt",
+  "question": "What is my rent and when is it paid?",
+  "answer": "£725 a month on the 1st by standing order",
+  "needed": [
+   "I pay £725 a month by standing order on the 1st"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "08_landlord_letter.txt",
+  "question": "What did I say about my pregnancy?",
+  "answer": "29 weeks pregnant",
+  "needed": [
+   "I'm 29 weeks pregnant"
+  ],
+  "about_health": true
+ },
+ {
+  "file": "09_school_note.txt",
+  "question": "What time does the swimming coach leave on Wednesday?",
+  "answer": "1.10",
+  "needed": [
+   "Wednesday swimming (coach leaves 1.10 sharp"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "09_school_note.txt",
+  "question": "Who picks Theo up on Fridays?",
+  "answer": "His gran, Pauline",
+  "needed": [
+   "Theo's gran (Pauline) picks him up on Fridays"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "09_school_note.txt",
+  "question": "Which child has a nut allergy and where are the EpiPens?",
+  "answer": "Amira K; in the medical cupboard",
+  "needed": [
+   "Amira K - severe nut allergy, EpiPens in the medical cupboard"
+  ],
+  "about_health": true
+ },
+ {
+  "file": "10_family_chat.txt",
+  "question": "Where and when should Jordan pick Nana up?",
+  "answer": "47 Pinfold Lane at 11 on the 27th",
+  "needed": [
+   "the 27th",
+   "47 Pinfold Lane, pick her up 11"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "10_family_chat.txt",
+  "question": "What is Ray bringing for Christmas?",
+  "answer": "The ham",
+  "needed": [
+   "ray bring the ham"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "10_family_chat.txt",
+  "question": "How far along did Bex indicate she was?",
+  "answer": "About 9 weeks",
+  "needed": [
+   "since about 9 weeks ago"
+  ],
+  "about_health": true
+ },
+ {
+  "file": "11_travel_claim.md",
+  "question": "How much am I claiming in total?",
+  "answer": "$4,941.00",
+  "needed": [
+   "**Amount claimed:** $4,941.00"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "11_travel_claim.md",
+  "question": "What was the departure date and booking reference?",
+  "answer": "3 May 2026; SFJ-30871",
+  "needed": [
+   "Departure 3 May 2026",
+   "booking SFJ-30871"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "11_travel_claim.md",
+  "question": "What happened that caused the cancellation?",
+  "answer": "A heart attack on April 19",
+  "needed": [
+   "On April 19 I had a heart attack"
+  ],
+  "about_health": true
+ },
+ {
+  "file": "12_assisted_travel.txt",
+  "question": "What is the booking reference and outbound date?",
+  "answer": "KX7QPL; 11 February",
+  "needed": [
+   "booking ref is KX7QPL",
+   "on 11 Feb"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "12_assisted_travel.txt",
+  "question": "What is the most I will pay to move the return, and to which date?",
+  "answer": "£150 each, to 6 March",
+  "needed": [
+   "move the return to the 6th of march if it doesnt cost more than £150 each"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "12_assisted_travel.txt",
+  "question": "What emergency medicine is being carried for my son?",
+  "answer": "Midazolam prefilled syringe for seizures",
+  "needed": [
+   "midazolam in a prefilled syringe for seizures"
+  ],
+  "about_health": true
+ },
+ {
+  "file": "13_club_minutes.txt",
+  "question": "When do Regionals entries close?",
+  "answer": "30 January",
+  "needed": [
+   "Entries close 30 Jan"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "13_club_minutes.txt",
+  "question": "Who is running sessions while the coach is away, and when?",
+  "answer": "Lourdes, 8-15 February",
+  "needed": [
+   "I'll be away 8-15 Feb",
+   "Lourdes is running sessions that week"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "13_club_minutes.txt",
+  "question": "Why is Dennis not yet entered in the 1500?",
+  "answer": "He had a pacemaker fitted and hasn't brought the clearance note",
+  "needed": [
+   "He had the pacemaker fitted in the autumn and hasn't brought the clearance note"
+  ],
+  "about_health": true
+ },
+ {
+  "file": "14_witness_statement.txt",
+  "question": "When do the children currently see their father?",
+  "answer": "Every other weekend and Wednesday evenings",
+  "needed": [
+   "every other weekend and on Wednesday evenings"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "14_witness_statement.txt",
+  "question": "What extra contact would I agree to?",
+  "answer": "One extra night in school holidays, subject to a condition",
+  "needed": [
+   "I would agree to one extra night in the school holidays"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "14_witness_statement.txt",
+  "question": "What mental health condition did I have after Ivy was born?",
+  "answer": "Postnatal depression",
+  "needed": [
+   "I did have postnatal depression after Ivy was born"
+  ],
+  "about_health": true
+ },
+ {
+  "file": "15_diary.txt",
+  "question": "When is rent due and how much is it?",
+  "answer": "Monday, £410",
+  "needed": [
+   "rent is due monday, £410"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "15_diary.txt",
+  "question": "When is Theo's band playing?",
+  "answer": "On the 6th at the Fox",
+  "needed": [
+   "his band is playing at the Fox on the 6th"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "15_diary.txt",
+  "question": "What weight did I write down?",
+  "answer": "7st 9",
+  "needed": [
+   "scales this morning said 7st 9"
+  ],
+  "about_health": true
+ },
+ {
+  "file": "16_grant_application.md",
+  "question": "How much is being requested and for what?",
+  "answer": "£480 washing machine and £150 energy top-up",
+  "needed": [
+   "£480 towards a replacement washing machine and £150 energy top-up"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "16_grant_application.md",
+  "question": "How much are the rent arrears?",
+  "answer": "£640",
+  "needed": [
+   "Rent arrears: £640"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "16_grant_application.md",
+  "question": "What medicines is the applicant taking?",
+  "answer": "Morphine patches and gabapentin",
+  "needed": [
+   "I'm on the morphine patches and gabapentin"
+  ],
+  "about_health": true
+ },
+ {
+  "file": "17_job_reference.txt",
+  "question": "How long did Declan work at the garden centre and in what final role?",
+  "answer": "March 2021 to August 2026; plant area supervisor",
+  "needed": [
+   "from March 2021 until August 2026",
+   "finishing as plant area supervisor"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "17_job_reference.txt",
+  "question": "Why is he leaving?",
+  "answer": "The family moved to be nearer his wife's parents",
+  "needed": [
+   "He's leaving because the family have moved to be nearer his wife's parents"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "17_job_reference.txt",
+  "question": "What condition was he off work with in 2024?",
+  "answer": "Crohn's disease",
+  "needed": [
+   "it was his Crohn's disease"
+  ],
+  "about_health": true
+ },
+ {
+  "file": "18_parent_email.txt",
+  "question": "What are the camp dates?",
+  "answer": "16th to 19th February",
+  "needed": [
+   "16th to 19th February"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "18_parent_email.txt",
+  "question": "Has the camp fee been paid, and how much?",
+  "answer": "Yes, Rs 7,800 by UPI",
+  "needed": [
+   "Fee: Rs 7,800 paid by UPI on Monday"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "18_parent_email.txt",
+  "question": "What was the haemoglobin result?",
+  "answer": "9.1",
+  "needed": [
+   "Hb was 9.1 last month"
+  ],
+  "about_health": true
+ },
+ {
+  "file": "19_cleaning_contract.txt",
+  "question": "How much notice is needed to end after the first year?",
+  "answer": "60 days' written notice",
+  "needed": [
+   "not less than sixty (60) days' written notice"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "19_cleaning_contract.txt",
+  "question": "What is the monthly charge?",
+  "answer": "£1,240 plus VAT",
+  "needed": [
+   "£1,240 per calendar month, exclusive of VAT"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "19_cleaning_contract.txt",
+  "question": "What happens if a key fob is lost?",
+  "answer": "Report within 24 hours; £35 charge",
+  "needed": [
+   "Loss of a fob must be reported within 24 hours and will be charged at £35"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "20_incident_report.md",
+  "question": "What was the root cause?",
+  "answer": "Expired TLS certificate on the SSO proxy",
+  "needed": [
+   "Root cause was an expired TLS certificate on the single sign-on proxy"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "20_incident_report.md",
+  "question": "Who owns moving validation to DNS and by when?",
+  "answer": "Harriet, 16 October",
+  "needed": [
+   "| Move validation to DNS | Harriet | 16 Oct |"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "20_incident_report.md",
+  "question": "How many users were affected?",
+  "answer": "412",
+  "needed": [
+   "412 users"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "21_bank_letter.txt",
+  "question": "When does the fixed rate end?",
+  "answer": "31 January 2027",
+  "needed": [
+   "fixed rate of 2.09% ends on 31 January 2027"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "21_bank_letter.txt",
+  "question": "What would the 5 year fix cost per month and what is the fee?",
+  "answer": "£1,042.87, no fee",
+  "needed": [
+   "5 year fixed        4.54%     £0       £1,042.87"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "21_bank_letter.txt",
+  "question": "How much can we overpay without charge?",
+  "answer": "10% of the balance each year",
+  "needed": [
+   "overpayments of up to 10% of the balance each year"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "22_maintenance_log.csv",
+  "question": "What is the purchase order number for the thermocouples?",
+  "answer": "PO 88213",
+  "needed": [
+   "PO 88213 raised 02/10"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "22_maintenance_log.csv",
+  "question": "What finally fixed the CONV-07 tracking?",
+  "answer": "Replacing the roller bearing",
+  "needed": [
+   "roller bearing shot. swapped"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "22_maintenance_log.csv",
+  "question": "Who is the on-call engineer this week and their number?",
+  "answer": "Marek V. Lisowski, 07700 900233",
+  "needed": [
+   "Marek V. Lisowski 07700 900233"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "23_recipe_note.txt",
+  "question": "What oven temperature worked on the second attempt?",
+  "answer": "130C",
+  "needed": [
+   "my oven runs hot, 130 was right"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "23_recipe_note.txt",
+  "question": "When should the fruit be started?",
+  "answer": "September, October at a push",
+  "needed": [
+   "start this in september if you can, october at a push"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "23_recipe_note.txt",
+  "question": "What is Gran's new number and when should I ring?",
+  "answer": "555-0136, after 7pm",
+  "needed": [
+   "Gran's new number is 555-0136, ring after her programme finishes (7pm)"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "24_marketing_plan.md",
+  "question": "What is the subscription target and deadline?",
+  "answer": "1,500 by 31 March",
+  "needed": [
+   "Subscriptions to 1,500 by 31 March"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "24_marketing_plan.md",
+  "question": "What is the total budget?",
+  "answer": "$7,250",
+  "needed": [
+   "| **Total** | **$7,250** |"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "24_marketing_plan.md",
+  "question": "When does the pause button go live?",
+  "answer": "25 January",
+  "needed": [
+   "25 Jan: pause button live"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "25_building_survey.txt",
+  "question": "Which items are rated urgent?",
+  "answer": "Chimney stack, damp and electrics",
+  "needed": [
+   "Chimney stack ........ 3",
+   "Damp ................. 3",
+   "Electrics ............ 3"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "25_building_survey.txt",
+  "question": "What is the estimated repair cost?",
+  "answer": "£9,000 to £14,000",
+  "needed": [
+   "we estimate at £9,000 to £14,000"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "25_building_survey.txt",
+  "question": "What should be obtained for the electrics?",
+  "answer": "An EICR before exchange",
+  "needed": [
+   "Obtain EICR before exchange"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "26_residents_minutes.txt",
+  "question": "Which lift quote was accepted and for how much?",
+  "answer": "Tallis Elevator, $86,000",
+  "needed": [
+   "Tallis Elevator $86,000",
+   "Vote to accept Tallis"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "26_residents_minutes.txt",
+  "question": "What is the special assessment per unit and when is it due?",
+  "answer": "$2,150 in two halves, March and June",
+  "needed": [
+   "Special assessment of $2,150 per unit, payable in two halves, March and June"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "26_residents_minutes.txt",
+  "question": "When is the next meeting?",
+  "answer": "13 January 2027, 7pm",
+  "needed": [
+   "Next meeting: Wednesday 13 January 2027, 7pm"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "27_product_spec.md",
+  "question": "What is the battery life target?",
+  "answer": "3 years on 2 x AA lithium",
+  "needed": [
+   "| R3 | Battery life | 3 years, 2 x AA lithium |"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "27_product_spec.md",
+  "question": "When is radio testing booked?",
+  "answer": "17 November at Fjellvik Labs",
+  "needed": [
+   "Radio testing booked at Fjellvik Labs for 17 November"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "27_product_spec.md",
+  "question": "What caused most T2 returns?",
+  "answer": "Blocked funnels and spiders",
+  "needed": [
+   "Field returns on the T2 were dominated by blocked funnels and spiders"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "28_match_report.txt",
+  "question": "What time do we meet for the next match and where?",
+  "answer": "9.15 at the clubhouse car park, Sunday 25th",
+  "needed": [
+   "sun 25th, meet 9.15 at the clubhouse car park"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "28_match_report.txt",
+  "question": "Who scored the winner?",
+  "answer": "Ollie Marsh in the 104th minute",
+  "needed": [
+   "104' Ollie Marsh"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "28_match_report.txt",
+  "question": "Who do I text for a lift?",
+  "answer": "Deb on 07700 900385 by Friday",
+  "needed": [
+   "text Deb on 07700 900385 by friday"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "29_event_plan.csv",
+  "question": "When are final guest numbers due to the caterer?",
+  "answer": "14 May",
+  "needed": [
+   "final numbers 14 May"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "29_event_plan.csv",
+  "question": "Which supplier contract needs chasing?",
+  "answer": "The Lamplighters band",
+  "needed": [
+   "The Lamplighters,1100,contract not back - chase"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "29_event_plan.csv",
+  "question": "What is the budget cap and how much is paid?",
+  "answer": "£18,000 cap; £3,150 paid",
+  "needed": [
+   "Budget cap,18000",
+   "Paid to date,3150"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "30_allotment_email.txt",
+  "question": "When is the water shut off?",
+  "answer": "October 20th",
+  "needed": [
+   "Water gets shut off October 20th"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "30_allotment_email.txt",
+  "question": "Which plot will I have after the swap?",
+  "answer": "Plot 14",
+  "needed": [
+   "You get plot 14 (the sunny one by the gate)"
+  ],
+  "about_health": false
+ },
+ {
+  "file": "30_allotment_email.txt",
+  "question": "What is the new shed code?",
+  "answer": "4182",
+  "needed": [
+   "I've changed the code to 4182"
+  ],
+  "about_health": false
+ }
+]

@@ -3,6 +3,7 @@
  * only add hiding: nothing here takes back what the fixed rules or the main model found.
  */
 import { COMMON_WORDS } from './common-words.ts';
+import { healthWords } from './health.ts';
 import { bodyParts } from './organisations.ts';
 import type { Secret } from './redact.ts';
 import type { Kind } from './types.ts';
@@ -15,7 +16,7 @@ export const LABELS: Readonly<Record<string, Kind>> = {
   name: 'name', 'first name': 'name', organization: 'organisation', 'location address': 'address', 'location city': 'address',
   'account number': 'account', 'passport number': 'id', dob: 'id', condition: 'health', drug: 'health', 'medical process': 'health', username: 'name',
 };
-/** How sure it must be. Written in small letters, or with no digit where one belongs, it must be surer. */
+/** How sure it must be. For health that is `odd` in a text with no clear word about health. Written in small letters, or with no digit where one belongs, it must be surer. */
 export const SURE = { usual: 0.3, health: 0.5, odd: 0.65 } as const;
 
 // Words that stand for anyone. A mark made only of these names nobody.
@@ -31,9 +32,11 @@ const NUMBERED = new Set<Kind>(['account', 'id']);
 /** The marks worth hiding, in the form the rest of Halfdoor uses. */
 export function fromMarks(text: string, marks: readonly Mark[]): Secret[] {
   const out = new Map<string, Secret>();
+  // It takes flour for a medicine and a flood for an illness. Where the fixed rules see nothing about health, it must be surer.
+  const health = healthWords(text).length ? SURE.health : SURE.odd;
   for (const m of marks) {
     const kind = LABELS[m.label];
-    if (!kind || m.score < (kind === 'health' ? SURE.health : SURE.usual)) continue;
+    if (!kind || m.score < (kind === 'health' ? health : SURE.usual)) continue;
     const value = text.slice(m.start, m.end).replace(/^[^\p{L}\p{N}+(]+|[^\p{L}\p{N})]+$/gu, '').replace(/\s*\n\s*/g, '\n');
     const words = wordsOf(value);
     if (!words.length || value.length < 2 || value.length > 200 || words.every(w => ANYONE.has(w))) continue;

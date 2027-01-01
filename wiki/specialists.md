@@ -73,6 +73,59 @@ The specialist reads each file first and is closed before the main model starts,
 
 **Speed and memory on that Mac.** 1.2 seconds for 3,000 characters, which passes the 2 second mark. At most 1.02 million KB of memory, which is about the 1 GB mark and not clearly under it. It is stopped after two minutes without work.
 
+## Health words, pass mark written 2027-01-01 before the run
+
+Health was the weakest part, so the fixed rules now look for it too ([`health.ts`](../src/private/health.ts)): medicines, illnesses, treatments, aids, test results, and ways of saying it without naming an illness. Clear words are always hidden. Words with an everyday meaning too, such as "surgery", "scan" or "alcohol", are hidden only in a text that also has a clear one. In a text with no clear word, the small model must be surer before something counts as health, because it took flour for a medicine and a flood for an illness.
+
+The rules were chosen on files seen before: the online version's sets one to six and eight, `fixtures/private` and `fixtures/contracts`. There, 24 of 448 health details stay readable. That figure is too good, because the rules were fitted to those files.
+
+The final figure comes from `fixtures/health-fresh`: 30 invented files, 18 with health in them and 12 without, 372 health details and 90 questions. A helper wrote them without seeing any of the rules, and whoever wrote the rules had not read them. One run, rules and specialist, no main model:
+
+| What | Pass |
+|---|---|
+| Health details still readable | 25% or less. The online version's list left 23 to 29% on files it had not seen |
+| Ordinary words hidden as health, in files with no health in them | 0.3% or less |
+| The same, in files with health in them | 2% or less |
+| Questions about something else, where a passage needed for the answer loses words to this | 3 of 72 or fewer |
+| Names, addresses and numbers still readable | No more than before the change |
+
+**Result, one run: the health mark was missed.** 202 of 372 health details stayed readable (54.3%), against 303 (81.5%) before the change. The other marks were met: no ordinary word hidden as health in the files without health, 17 of 3,530 (0.5%) in the others, 1 of 72 questions spoiled, and 20 of 359 names, addresses and numbers readable, as before.
+
+### A second question to the main model
+
+Missed details were mostly everyday wording, such as "couldn't do the buttons", which no word list can hold. So when the fixed rules find a health word, the main model is now asked a second time, only about health. The rules also gained shorthand and phrases from these 30 files, so the files no longer count as unseen.
+
+On the same files with qwen3.5:4b and all checks on, 12 of 372 health details stayed readable, and 102 without the second question. It also hid 519 of 3,530 ordinary words in the health files (14.7%) and spoiled 4 of 72 questions. Its finds about fees, forms and contact lines are now left out. Trying a broader version of that rule on the saved answers gave 13 of 372, 485 words (13.7%) and 2 questions. A limit on the length of a find hid fewer words but left up to 46 details readable, so there is none.
+
+### Second set, pass mark written 2027-01-01 before the run
+
+`fixtures/health-fresh-2`: 30 more invented files by a helper who saw none of the rules, 340 health details, 72 questions about other things. Nobody who wrote the rules has read them. One run.
+
+| What | Fixed rules and small model | With qwen3.5:4b too |
+|---|---|---|
+| Health details still readable | 25% or less | 10% or less |
+| Ordinary words hidden as health, files with no health | 0.3% or less | 0.3% or less |
+| The same, files with health | 2% or less | 2% or less. The files already seen say this will be missed |
+| Questions about something else spoiled | 3 of 72 or fewer | 3 of 72 or fewer |
+
+**Result without a main model: the health mark was missed again.** 198 of 340 health details stayed readable (58.2%), against 280 (82.4%) with the code before this work. The other marks were met: no ordinary word hidden as health in the files without health, where 37 of 2,722 were before, 16 of 3,490 (0.5%) in the others, and 2 of 72 questions spoiled. Names, addresses and numbers: 37 of 378 readable, as before. What the rules learned from the first set did not carry over, so longer word lists are not the way to the mark.
+
+**Result with qwen3.5:4b: just missed.** One run on a Mac (M3, 16 GB):
+
+| What | Mark | Result |
+|---|---|---|
+| Health details still readable | 10% | 37 of 340 (10.9%). Without the second question, 147 (43.2%) |
+| Ordinary words hidden as health, files with no health | 0.3% | 7 of 2,722 (0.3%), one sentence about a swollen laptop battery |
+| The same, files with health | 2% | 399 of 3,490 (11.4%), missed as expected. Without the second question, 65 (1.9%) |
+| Questions about something else spoiled | 3 of 72 | 3 |
+| Names, addresses and numbers still readable | | 9 of 378 (2.4%), with or without the second question |
+
+What stayed readable was mostly indirect: "dropped nearly a stone", "after each cycle", "had one in April". The words hidden by mistake mostly stand beside a health detail, in files that are about health. We kept the second question, because it finds three in four of the details that would otherwise get through, and hiding too much is the safer mistake.
+
+The second question was asked for 17 of the 30 files and added 17 seconds to each, on top of 24 seconds a file. Files with no health word in them take no longer. These are times on Ollama's own settings; the run on the first set used heavier ones, with 20 seconds added to 28.
+
+Both sets are now used up as unseen files. Afterwards "can't reach agreement" stopped counting as health, which changed nothing in either set without a main model.
+
 ## Other models tried
 
 All on the choosing files with the fixed rules, no main model. "Wrong" is ordinary words hidden by mistake. Each model was tried at several cut-offs and the best trade is shown.

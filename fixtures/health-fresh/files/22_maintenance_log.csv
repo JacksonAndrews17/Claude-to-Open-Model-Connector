@@ -1,0 +1,21 @@
+Site,Riverside Bottling Plant - Line 2,,,,
+Logged by,initials,,,,
+Date,Time,Asset,Fault / work,Action,By
+01/10/2026,06:12,FILLER-02,infeed starwheel jamming every 20 min,re-timed starwheel; replaced worn guide rail,TK
+01/10/2026,14:40,CONV-07,belt tracking off to operator side,adjusted tail roller 2 turns,TK
+02/10/2026,03:05,CAPPER-02,torque low on head 4 (1.1 Nm vs 1.8 spec),clutch pads replaced; retorqued,RAO
+02/10/2026,09:30,LABELLER,glue temp alarm,thermocouple loose - reseated. order spare p/n TC-J-150,MVL
+03/10/2026,11:15,COMP-01,oil temp 96C high,cooler fins blocked w/ dust; blown out. now 78C,MVL
+05/10/2026,07:00,FILLER-02,PM 500 hr,"seals kit 16 valves, lube chart done, CIP verified",TK/RAO
+06/10/2026,22:48,PALLETISER,light curtain fault E-31,lens cleaned; bracket bent by forklift. bracket replaced,JS
+07/10/2026,13:20,PUMP-CIP,mech seal weeping,temp fix - tightened gland. SEAL ON ORDER 5 day lead,JS
+09/10/2026,02:15,CONV-07,belt tracking AGAIN,roller bearing shot. swapped. pls stop just adjusting it,RAO
+12/10/2026,10:05,PUMP-CIP,fit new mech seal,done. no leak at 3 bar after 30 min,JS
+13/10/2026,16:30,BOILER,annual insurance inspection,passed; 2 advisories (lagging / sight glass guard),ext. Pennant Engineering
+14/10/2026,08:00,AIR DRYER,dew point creeping up,desiccant due - quote requested from Aldgate Pneumatics (£2,180),MVL
+,,,,,
+Open items,,,,,
+TC-J-150 thermocouple x2 - PO 88213 raised 02/10,,,,,
+Boiler sight glass guard - due before 13/11,,,,,
+Forklift route past palletiser - raise at Monday mtg with Gareth (shift mgr),,,,,
+Engineer on call w/c 12/10: Marek V. Lisowski 07700 900233,,,,,
