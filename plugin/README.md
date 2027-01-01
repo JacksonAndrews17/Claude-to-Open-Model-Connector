@@ -175,13 +175,14 @@ We have since fixed one cause, dates of birth in tables, and have not measured a
 |---|---|
 | Version 0.1.0 of the desktop file in the Claude app, on one Mac with an M-series chip and `qwen3.5:4b` | Version 0.3.0 in the Claude app, and Macs with an Intel chip |
 | Version 0.3.0 of the desktop file on that Mac, with the same model and a test script in place of the Claude app. It ran a private job, the setup page's practice, a file search and two ready-made tasks | Installing it without choosing a model first |
+| Version 0.3.0 from start to finish by a person, with `qwen3.5:4b` and five invented agreements. Claude received only the released answers, but one of five summaries showed two organization names that should have been hidden. [Known problems](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md) | Real agreements, or a larger model on this version |
 | A private job on five invented contracts. Four answers were approved and one rejected, and Claude received only the four | Real files, and large private folders |
 | An ordinary chat in the Claude app finding the folder, with no names shown | A whole job run from an ordinary chat |
 | Installing the plugin in Claude Code on Linux with a stand-in model, and on a Mac with `qwen3.5:4b`. A test script asked for the job | Claude itself running a job through the plugin, or the plugin in Cowork |
 | Choosing what Claude can see, in automated tests with a stand-in model | The same choices in the Claude app on a Mac |
 | On Windows, in automated tests with a stand-in model: the desktop file unpacked and run up to approval, and the plugin | A real Windows PC, the Claude app on Windows, or a real model there |
 | Reading a scanned PDF, a picture of a letter, an Excel file and a saved email with `qwen3.5:4b`, all made on a computer | Real scans and photos |
-| Previews, filled-in letters, the record of what Claude received and adding a whole drive, in automated tests with invented files and a stand-in model | Any of these in the Claude app on a Mac or PC |
+| Previews, filled-in letters and adding a whole drive, in automated tests with invented files and a stand-in model | Any of these in the Claude app on a Mac or PC |
 | The 12 ready-made tasks, with `qwen3.5:4b` on short invented files, outside the Claude app | Ready-made tasks on real paperwork, on long files, or from the Claude app's own menu |
 | Gmail and Outlook, in automated tests with stand-in services and invented messages | A real mailbox |
 | | Someone who isn't technical installing it from this page |
