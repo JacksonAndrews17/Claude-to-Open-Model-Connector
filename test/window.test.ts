@@ -157,6 +157,20 @@ test('the browser opens with a new address when nobody signs in, and not when so
   assert.deepEqual(early.opened, ['http://127.0.0.1:5000/#code2'], 'once');
 });
 
+test('a window waits for its own program to be made, and opens once', async () => {
+  for (const ends of ['made', 'failed', 'cancelled'] as const) {
+    const m = shellOn('darwin'), { promise, resolve, reject } = Promise.withResolvers<void>();
+    const cancel = openOr({ ...m.shell, soon: () => promise }, () => URL_);
+    await sleep(20);
+    assert.equal(m.started.length, 0, 'not before it is ready');
+    if (ends === 'cancelled') cancel();
+    if (ends === 'failed') reject(new Error('no')); else resolve();
+    await sleep(20);
+    assert.equal(m.started.length, ends === 'cancelled' ? 0 : 1, ends);
+    cancel();
+  }
+});
+
 test('the page falls back to the browser with a new code, and offers to install itself', async t => {
   const home = folder(t), windows: string[] = [], opened: string[] = [];
   const shell: Shell = { open: u => { windows.push(u); return () => {} }, browser: u => opened.push(u) };

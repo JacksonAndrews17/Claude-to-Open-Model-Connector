@@ -55,6 +55,8 @@ test('a folder whose form in the Claude app came back empty starts nothing until
     const at = loadConfig(s.home).sources.find(x => x.id === job.source)!.path;
     writeForm(formPath(s.home, 'desktop'), { folders: [at], model: '', output: '', added: [at], ask: true });
     await assert.rejects(s.core.startJob(me, job), code('needs_confirmation'));
+    const waiting = (await s.core.listSources(me)).sources[0]!;
+    assert.deepEqual([waiting.ready, waiting.not_ready_reason], [false, 'needs_confirmation'], 'Claude is told before it tries');
     settleForm(s.home);
     await finish(s.core, (await s.core.startJob(me, job)).job_id);
   } finally { await s.close() }

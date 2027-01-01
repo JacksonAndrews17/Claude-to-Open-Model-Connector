@@ -35,6 +35,8 @@ export interface Shell {
    */
   open(url: string, failed: () => void | false, quiet?: boolean): (() => void) | false;
   browser(url: string): void;
+  /** Set while the window's own program is being made, for example just after an update. It is worth a short wait. */
+  soon?: () => Promise<unknown> | undefined;
 }
 
 export interface ShellDeps {
@@ -109,9 +111,15 @@ export function createShell(d: ShellDeps = {}): Shell {
 /** For a caller that brings its own opener, as the tests do. */
 export const browserOnly = (open: (url: string) => void): Shell => ({ open: () => false, browser: open });
 
-export const appShell = createShell();
+let making: Promise<boolean> | undefined;
+export const appShell: Shell = { ...createShell(), soon: () => making };
 /** Makes the Mac window an app of its own, for the next time it opens. Does nothing elsewhere. */
-export const makeWindowApp = (home?: string): Promise<boolean> => makeMacProgram(MAC_SCRIPT, iconPath(), home === undefined ? {} : { home });
+export function makeWindowApp(home?: string): Promise<boolean> {
+  const mine = making = makeMacProgram(MAC_SCRIPT, iconPath(), home === undefined ? {} : { home }).finally(() => { if (making === mine) making = undefined });
+  return mine;
+}
+/** Longest wait for that program. After it, the window opens without it. */
+const MAKE_MS = 3_000;
 
 /**
  * Opens a page that signs in with a code from its address. If nobody signed in within `ms`, or the window failed,
@@ -128,10 +136,20 @@ export function openOr(shell: Shell, address: () => string, ms = WAIT_MS, quiet 
     shell.browser(address());
     return;
   };
-  const url = address();
-  stop = shell.open(url, give, quiet);
-  if (stop) timer = setTimeout(give, ms).unref();
-  else { cancel(); shell.browser(url) }
+  const go = () => {
+    if (!waiting) return;
+    clearTimeout(timer);
+    const url = address();
+    stop = shell.open(url, give, quiet);
+    if (stop) timer = setTimeout(give, ms).unref();
+    else { cancel(); shell.browser(url) }
+  };
+  const soon = shell.soon?.();
+  if (!soon) { go(); return cancel }
+  let gone = false;
+  const once = () => { if (!gone) { gone = true; go() } };
+  timer = setTimeout(once, MAKE_MS);
+  soon.then(once, once);
   return cancel;
 }
 
