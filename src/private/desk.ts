@@ -62,7 +62,7 @@ export interface Desk {
   names(source: string): ReadonlyMap<string, StandIn>;
   readonly namesKept: boolean;
   /** Labels Claude already has stop working everywhere, instructions included. */
-  forgetNames(): void;
+  forgetNames(source?: string): void;
   stop(): void; resume(): void; close(): void;
   approve(items: { key: string; hash: string }[]): void;
   approveRest(job_id: string, items: { key: string; hash: string }[]): void;
@@ -276,7 +276,11 @@ export function createDesk(o: {
     levelChanged(source) { for (const j of jobs.values()) if (j.source === source) j.rest = false },
     names: source => keys.get(source)?.all() ?? new Map(),
     get namesKept() { return [...keys.values()].some(k => k.all().size) },
-    forgetNames() { for (const s of [...keys.keys(), ...[...jobs.values()].map(j => j.source)]) numbers.forget(s); keys.clear() },
+    forgetNames(source) {
+      if (source !== undefined) { numbers.forget(source); keys.delete(source); return }
+      for (const s of [...keys.keys(), ...[...jobs.values()].map(j => j.source)]) numbers.forget(s);
+      keys.clear();
+    },
     stop() { stopped = true; for (const id of jobs.keys()) desk.drop(id) },
     resume() { stopped = false },
     close() { closed = true; clearInterval(timer); jobs.clear() },

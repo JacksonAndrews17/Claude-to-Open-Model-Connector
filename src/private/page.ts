@@ -12,13 +12,15 @@ import { ApprovalLevel, DetailGroup, LwError, Mode, Naming, PrivateWord, RecordK
 import { receivedPath } from '../core/home.ts';
 import { buildRecord } from '../core/record.ts';
 import type { Records } from '../core/records.ts';
+import type { Asks } from './asks.ts';
 import type { Copies } from './copies.ts';
 import type { Desk } from './desk.ts';
+import type { Folders } from './folders.ts';
 import type { Levels } from './levels.ts';
 import { MAX_TRIAL_WORDS } from './preview.ts';
 import type { Preview } from './preview.ts';
 import { otherRoutes } from './routes.ts';
-import type { PageState, Received } from './types.ts';
+import type { PageFolder, PageState, Received } from './types.ts';
 
 const PAGES = fileURLToPath(new URL('../../pages/', import.meta.url));
 /** The page's script and some of its styles are kept in parts, joined in the order of their names. The scripts share one scope. */
@@ -30,6 +32,8 @@ const CODE_MS = 60_000, SEEN_MS = 10_000, REOPEN_MS = 3_000, MAX_BODY = 1_000_00
 
 export interface PageOptions {
   home: string; desk: Desk; levels: Levels; copies: Copies; records: Records; preview?: Preview;
+  /** Left out in tests of the other parts. */
+  asks?: Asks; folders?: Folders; about?: (source: string) => Pick<PageFolder, 'broad' | 'left_out' | 'size'>;
   settings: () => { model: string; bypass_minutes: number; max_release_chars: number };
   /** The person's stop and start buttons. */
   stop: () => Promise<void>; resume: () => Promise<void>;
@@ -75,6 +79,12 @@ const Body = {
     source, confirm: z.boolean().default(false),
     change: z.strictObject({ folder_name: Naming, file_names: Naming, hide: z.array(DetailGroup).max(20), words: z.array(PrivateWord).max(1000) }).partial(),
   }),
+  everywhere: z.strictObject({ words: z.array(PrivateWord).max(1000), confirm: z.boolean().default(false) }),
+  'folder-add': z.strictObject({ paths: z.array(z.string().min(1).max(4096)).min(1).max(200), confirm: z.boolean().default(false) }),
+  'folder-remove': z.strictObject({ source, confirm: z.boolean().default(false) }),
+  'folder-include': z.strictObject({ source, path: z.string().max(4096), confirm: z.boolean().default(false) }),
+  pick: z.strictObject({ id: z.string().max(40), paths: z.array(z.string().max(4096)).min(1).max(2000), matching: z.boolean().default(false) }),
+  'pick-none': z.strictObject({ id: z.string().max(40) }),
   'copy-save': z.strictObject({ copy_id: z.string().max(40), values: z.record(z.string().max(80), z.string().max(1000)), text: z.string().optional(), name: z.string().max(400), folder: z.string().max(400) }),
   'copy-discard': z.strictObject({ copy_id: z.string().max(40) }),
   preview: z.strictObject({
@@ -110,7 +120,8 @@ export async function startPage(o: PageOptions): Promise<Page> {
       ...(due && { records_due: due }),
       server_time: new Date(now()).toISOString(), stopped: desk.stopped, model: s.model,
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
-      jobs: desk.jobs(), copies: copies.list(), names_kept: desk.namesKept, folders: levels.folders().map(f => ({ ...f, warnings: f.mode === 'private' ? warnings(f.path) : [] })),
+      jobs: desk.jobs(), copies: copies.list(), names_kept: desk.namesKept, asks: o.asks?.waiting() ?? [], everywhere: levels.everywhere(),
+      folders: levels.folders().map(f => ({ ...f, broad: false, left_out: [], ...o.about?.(f.source), warnings: f.mode === 'private' ? warnings(f.path) : [] })),
     };
   };
   const received = (): Received[] => {
@@ -183,6 +194,10 @@ export async function startPage(o: PageOptions): Promise<Page> {
       const query = Object.fromEntries(url.searchParams);
       if (name === 'state') return send(res, 200, state());
       if (name === 'source') return send(res, 200, desk.source(url.searchParams.get('item') ?? ''));
+      const ask = (k: string) => url.searchParams.get(k) ?? '';
+      if (name === 'places' && o.folders) return send(res, 200, { places: await o.folders.places() });
+      if (name === 'browse' && o.folders) return send(res, 200, await o.folders.browse(ask('path') || undefined));
+      if (name === 'pick' && o.asks) return send(res, 200, await o.asks.look(ask('id'), ask('at')));
       if (name === 'files' && o.preview) return send(res, 200, await o.preview.files(url.searchParams.get('source') ?? '', url.searchParams.get('find') ?? ''));
       if (name === 'received') return send(res, 200, { entries: received() });
       if (name === 'record') return send(res, 200, buildRecord(records.events(), o.home, checked(Query.record, query), new Date(now())));
@@ -192,7 +207,14 @@ export async function startPage(o: PageOptions): Promise<Page> {
     }
     const raw = await body(req);
     const read = <T>(s: z.ZodType<T>): T => checked(s, raw);
+    const need = <T>(x: T | undefined): T => { if (!x) throw new LwError('internal', 'This is not available here.'); return x };
     switch (name) {
+      case 'everywhere': { const b = read(Body.everywhere); levels.changeEverywhere(b.words, { confirm: b.confirm }); break }
+      case 'folder-add': { const b = read(Body['folder-add']); return send(res, 200, { ok: true, added: need(o.folders).add(b.paths, { confirm: b.confirm }) }) }
+      case 'folder-remove': { const b = read(Body['folder-remove']); need(o.folders).remove(b.source, { confirm: b.confirm }); break }
+      case 'folder-include': { const b = read(Body['folder-include']); need(o.folders).include(b.source, b.path, { confirm: b.confirm }); break }
+      case 'pick': { const b = read(Body.pick); return send(res, 200, { ok: true, files: await need(o.asks).pick(b.id, b.paths, b.matching) }) }
+      case 'pick-none': need(o.asks).none(read(Body['pick-none']).id); break;
       case 'approve': desk.approve(read(Body.approve).items); break;
       case 'approve-rest': { const b = read(Body['approve-rest']); desk.approveRest(b.job_id, b.items); break }
       case 'edit': { const b = read(Body.edit); desk.edit(b.key, b.hash, b.text); break }

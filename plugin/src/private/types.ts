@@ -75,14 +75,32 @@ export interface PageFolder {
   privacy: Privacy;
   /** The settings file asks to show Claude more than the person confirmed. That has no effect. */
   privacy_file_looser: boolean;
+  /** A whole home folder, drive or computer. */
+  broad: boolean;
+  /** The id of the folder this one sits inside. This one keeps its own settings. */
+  inside?: string;
+  /** Private folders inside this one that vanished from the settings file. They stay closed until the person includes them. */
+  left_out: string[];
+  /** Missing until someone looked through the folder. */
+  size?: { files: number; counting: boolean; /** Folders the system would not open. */ unopened: number; cut: boolean };
   /** Other ways Claude may be able to open this folder. */
   warnings: string[];
 }
 
+/** Claude asked for a job, and the person has to pick the files first. */
+export interface PageAsk { id: string; source: string; path: string; label: string; instruction: string; stands_for: Hidden[]; /** What Claude looked for in names. */ match: string[]; most: number }
+/** One folder while picking files. Paths are relative to the source, with "/" between parts. */
+export interface PagePick { at: string; counting: boolean; total: number; matching: number; folders: { path: string; files: number; matching: number }[]; files: { path: string; matching: boolean }[]; more: number }
+/** A place on this computer that can be added, for the page. */
+export interface PagePlace { label: string; paths: string[]; broad: boolean; added: boolean }
+export interface PageBrowse { path: string; parent?: string; folders: { name: string; path: string; added: boolean }[]; more: number }
+
 export interface PageState {
   server_time: string; stopped: boolean; model: string;
   approval: { bypass_minutes: number; max_release_chars: number };
-  jobs: PageJob[]; folders: PageFolder[]; copies: PageCopy[];
+  jobs: PageJob[]; folders: PageFolder[]; asks: PageAsk[]; copies: PageCopy[];
+  /** The person's own words, hidden in every private folder. */
+  everywhere: string[];
   /** The real details behind stand-ins Claude was given are still in memory. */
   names_kept: boolean;
   /** Old records wait for the person's yes. Only in "ask" mode, and not after "Not now". */
@@ -170,6 +188,15 @@ export interface ClaudeRecord {
  *   POST /api/records-rule   {mode, keep_days, kinds, confirm} -> {ok}   `auto` that deletes more than before needs confirm: true
  *   POST /api/records-delete {before, kinds, confirm} -> {ok}      always needs confirm: true
  *   POST /api/records-later {}                        -> {ok}      in "ask" mode, asks again in a week
+ *   POST /api/everywhere    {words, confirm}         -> {ok}      replaces the list. Removing a word needs confirm: true
+ *   GET  /api/places                                  -> {places: PagePlace[]}   usual places and drives
+ *   GET  /api/browse?path=                            -> PageBrowse   folders inside one folder. No path: the home folder
+ *   POST /api/folder-add    {paths, confirm}          -> {ok, added}  private, asking about every item. Broad ones need confirm: true
+ *   POST /api/folder-remove {source, confirm}         -> {ok}      always needs confirm: true. No file is deleted
+ *   POST /api/folder-include {source, path, confirm}  -> {ok}      a left-out folder joins the one around it. Needs confirm: true
+ *   GET  /api/pick?id=&at=                            -> PagePick  files for a job that waits for a choice
+ *   POST /api/pick          {id, paths, matching?}    -> {ok, files}  paths of folders or files. matching: only files that match
+ *   POST /api/pick-none     {id}                      -> {ok}      turns the job down
  *   POST /api/copy-save     {copy_id, values: {label: value}, text?, name, folder} -> {ok, saved}   saved is the full path
  *   POST /api/copy-discard  {copy_id}                 -> {ok}
  *   POST /api/forget-names  {}                        -> {ok}      forgets what every stand-in stood for, and drops waiting drafts

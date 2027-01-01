@@ -97,6 +97,7 @@ test('every event type has a sentence or is deliberately silent', () => {
     ...['open', 'private'].map(mode => at(1, 'gate.mode_changed', { actor: person, source_id: 'contracts', mode })),
     ...[person, server].map(actor => at(1, 'records.deleted', { actor, before: '2027-01-01T00:00:00Z', kinds: ['received'], counts: { received: 2, results: 0, receipts: 0 } })),
     ...['off', 'ask', 'auto'].map(mode => at(1, 'records.rule_changed', { actor: person, mode, keep_days: 30, kinds: ['received'] })),
+    ...['folder.added', 'folder.removed'].map(type => at(1, type, { actor: person, source_id: 'private-2' })),
     at(1, 'copy.waiting', { actor: server, source_id: 'contracts', copy_id: 'copy_1' }),
     ...[person, server].map(actor => at(1, 'copy.discarded', { actor, source_id: 'contracts', copy_id: 'copy_1' })),
     at(1, 'copy.saved', { actor: person, source_id: 'contracts', copy_id: 'copy_1' }),

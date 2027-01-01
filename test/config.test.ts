@@ -60,27 +60,36 @@ test('refuses duplicate ids and overlapping folders', () => {
   const a = dir('a'), inner = dir('a', 'inner'), b = dir('b');
   refused({ model, sources: [{ id: 'x', path: a }, { id: 'x', path: b }] }, /two folders have the id/);
   refused(withSources(a, a), /overlaps the folder/);
-  refused(withSources(a, inner), /overlaps the folder/);
-  refused(withSources(inner, a), /overlaps the folder/);
   symlinkSync(inner, join(tmp, 'alias'));
-  refused(withSources(a, join(tmp, 'alias')), /overlaps the folder/);
-  refused(withSources(a, join(tmp, 'alias', 'not-yet')), /overlaps the folder/);
+  const open = (outer: string, outerMode: string, in_: string) => [{ id: 'x', path: outer, mode: outerMode }, { id: 'y', path: in_ }];
+  for (const p of [inner, join(tmp, 'alias'), join(tmp, 'alias', 'not-yet')]) {
+    // Only a private folder may hold another one, in either order and by any name.
+    assert.equal(load(withSources(a, p)).sources.length, 2); load(withSources(p, a));
+    refused({ model, sources: open(a, 'open', p) }, /overlaps the folder/);
+    refused({ model, sources: open(a, 'open', p).reverse() }, /overlaps the folder/);
+  }
+  load({ model, sources: [{ id: 'x', path: a }, { id: 'y', path: inner, mode: 'open' }] });
   refused(withSources('relative/path'), /full path/);
 });
 
 test('refuses case tricks', { skip: process.platform !== 'darwin' }, () => {
   const a = dir('Cased'), inner = dir('Cased', 'inner');
-  refused(withSources(a, inner.replace('Cased', 'CASED')), /overlaps the folder/);
+  refused(withSources(a, a.replace('Cased', 'CASED')), /overlaps the folder/);
+  refused({ model, sources: [{ id: 'x', path: a, mode: 'open' }, { id: 'y', path: inner.replace('Cased', 'CASED') }] }, /overlaps the folder/);
   refused(withSources(data.replace(/data$/, 'DATA')), /data folder/);
-  refused(withSources(homedir().toUpperCase()), /home folder/);
+  refused({ model, sources: [{ id: 'x', path: homedir().toUpperCase(), mode: 'open' }] }, /home folder/);
 });
 
-test('refuses the output folder, data folder, home folder and root', () => {
+test('a whole home folder or disk, and one around our own folders, can only be private', () => {
   const a = dir('o', 'src');
-  for (const output_folder of [a, join(a, 'out'), join(tmp, 'o')]) refused({ ...withSources(a), output_folder }, /output folder/);
+  const opened = (p: string) => ({ model, sources: [{ id: 'x', path: p, mode: 'open' }] });
+  for (const output_folder of [a, join(tmp, 'o')]) refused({ ...withSources(a), output_folder }, /output folder/);
+  refused({ ...opened(a), output_folder: join(a, 'out') }, /output folder/); load({ ...withSources(a), output_folder: join(a, 'out') });
   refused({ ...withSources(a), output_folder: 'out' }, /full path/);
-  for (const p of [data, join(data, 'receipts'), tmp]) refused(withSources(p), /data folder/);
-  for (const p of ['/', homedir(), join(homedir(), '..')]) refused(withSources(p), /home folder/);
+  for (const p of [data, join(data, 'receipts')]) refused(withSources(p), /data folder/);
+  refused(opened(tmp), /data folder/); load(withSources(tmp));
+  for (const p of ['/', homedir(), join(homedir(), '..')]) { refused(opened(p), /home folder/); load(withSources(p)) }
+  for (const p of ['Passwords', '.ssh/Keychains', 'Recovery codes']) refused(withSources(dir('o', p)), /passwords or keys/);
 });
 
 test('model address rules', () => {

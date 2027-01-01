@@ -4785,6 +4785,8 @@ function describe(event, state) {
       ? `You made folder "${event.source_id}" open. Claude gets its results and real file names without your approval.`
       : `${event.actor.kind === 'person' ? 'You' : 'An edit to the settings file'} made folder "${event.source_id}" private. New results wait for your approval.`;
     case 'gate.privacy_changed': return `You changed ${{ folder_name: 'whether Claude sees the real folder name', file_names: 'whether Claude sees the real file names' }[event.setting] ?? 'what is hidden in answers'} for folder "${event.source_id}".`;
+    case 'folder.added': return `You gave the local model more to read, in folder "${event.source_id}".`;
+    case 'folder.removed': return `You removed folder "${event.source_id}" from Halfdoor. Your files were not touched.`;
     case 'claude.called': return event.tool === 'start_job' || event.tool === 'check_job' ? null : ASKED[event.tool] ?? 'Claude made a request.';
     case 'claude.received': return `Claude received ${chars(event.chars)} from job "${label}".`;
     case 'claude.step': return `Claude says: "${event.text}"`;
