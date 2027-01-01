@@ -159,7 +159,7 @@ The smallest model Halfdoor offers, `qwen3.5:2b`, got 21 and 20 of the 40 right 
 
 That makes it useful for a first pass that you or Claude then check, not for a final answer. [How we measured](wiki/stage-0.md#speed).
 
-**Ready-made tasks.** We tried 12 of the 13 with `qwen3.5:4b` on six short invented files each. Of 72 answers, 67 were fully right. We then reworded the five tasks that missed something or looked weak, and those five got all 30 right on the same files. Real paperwork is longer and messier, so expect worse. In a private folder, hiding can also swallow a due date or amount. [What we saw](LIMITATIONS.md). [The files and right answers](fixtures/tasks).
+**Ready-made tasks.** We tried 12 of the 13 with `qwen3.5:4b` on six short invented files each. Of 72 answers, 67 were fully right. We then reworded the five tasks that missed something or looked weak, and those five got all 30 right on the same files. Real paperwork is longer and messier, so expect worse. In a private folder, hiding can still swallow a detail you need. [What we saw](LIMITATIONS.md). [The files and right answers](fixtures/tasks).
 
 ### How much does hiding miss?
 
