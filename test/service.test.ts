@@ -169,6 +169,14 @@ test('text typed without capitals, places, and codes are hidden', () => {
   assert.match(out('The tenant must pay by Monday. The Engineer comes on Tue.'), /tenant.*Monday.*Engineer.*Tue/);
 });
 
+test('initials in a log and both sides of a match are hidden', () => {
+  const out = (t: string) => result(pieces(prepare(t), { groups: new Set(['names', 'contact', 'numbers', 'health']), words: [], shown: new Set() }));
+  const log = out('04/10 0715 TB  Routine walk round.\n11/10 1400 TB/KW  Changed both belts.\nAsk KW for the key.');
+  assert.doesNotMatch(log, /TB|KW/); assert.match(log, /walk round/);
+  const match = out('Old Station     3  -  5   Green Lane\nThe pitch at Old Station is closed on Monday.\nNext week: Bridge End v Old Station.');
+  assert.doesNotMatch(match, /Old Station|Bridge End/); assert.match(match, /closed on Monday/);
+});
+
 test('a question about health is noticed, and others are not', () => {
   assert.ok(aboutHealth(['What medicines does the dog need?']));
   assert.ok(!aboutHealth(['How much is the rent?', 'notice period']));

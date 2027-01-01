@@ -115,7 +115,15 @@ export function loose(text: string): { start: number; end: number; kind: Kind }[
   add(/(?<![\p{L}\p{N}])(?:[Nn]o|[Nn]umber)\.? ?\d{1,4}[a-z]?(?![\p{L}\p{N}%]|[.,:]\d| (?:of|more|longer|hours?|days?|weeks?|minutes?)(?!\p{L}))/gu, 'address');
   return out;
 }
-export const spot = (text: string): Secret[] => [...tables(text), ...[STREET, SMALL_STREET].flatMap(re => [...text.matchAll(re)].map(m => ({ kind: 'address' as const, value: m[0] }))), ...[...text.matchAll(PLACE)].map(m => ({ kind: 'organisation' as const, value: m[0] })), ...NUMBERS.flatMap(([re, kind]) => [...text.matchAll(re)].map(m => ({ kind, value: m[0].trim() }))), ...smallNames(text)];
+/** Who wrote each entry of a log, as in "12/10 0900 MR  Pulled strainer" or "DK/MR". Two entries or more must look like that. */
+const LOG = /^[ \t]*\d{1,4}[./-]\d{1,2}(?:[./-]\d{2,4})?,?[ \t]+(?:\d{1,2}[:.]?\d{2}(?:[ \t]?[ap]m)?,?[ \t]+)(\p{Lu}{2,3}(?:\/\p{Lu}{2,3})*)[ \t]{1,}(?=\p{L})/gmu;
+/** Both sides of a match, as in "Marsh Lane v Copperfield" or "Old Station  3 - 5  Hartswell". A side is often an ordinary word or a place. */
+const SIDE = "\\p{Lu}[\\p{L}'’.&-]+(?: \\p{Lu}[\\p{L}'’.&-]+){0,3}", MATCHES = [new RegExp(`(?<![\\p{L}\\p{N}])(${SIDE}) (?:v|vs)\\.? (${SIDE})`, 'gu'), new RegExp(`^[ \\t]*(${SIDE})[ \\t]+\\d{1,3}[ \\t]*[-–][ \\t]*\\d{1,3}[ \\t]+(${SIDE})[ \\t]*$`, 'gmu')];
+const turns = (text: string): Secret[] => {
+  const log = [...text.matchAll(LOG)].map(m => m[1]!);
+  return [...(log.length > 1 ? log.flatMap(w => w.split('/')).map(value => ({ kind: 'name' as const, value })) : []), ...MATCHES.flatMap(re => [...text.matchAll(re)].flatMap(m => [m[1]!, m[2]!])).map(value => ({ kind: 'organisation' as const, value }))];
+};
+export const spot = (text: string): Secret[] => [...tables(text), ...[STREET, SMALL_STREET].flatMap(re => [...text.matchAll(re)].map(m => ({ kind: 'address' as const, value: m[0] }))), ...[...text.matchAll(PLACE)].map(m => ({ kind: 'organisation' as const, value: m[0] })), ...NUMBERS.flatMap(([re, kind]) => [...text.matchAll(re)].map(m => ({ kind, value: m[0].trim() }))), ...smallNames(text), ...turns(text)];
 
 /** Letters that stand for a person whose name is in the file, as in "signed: NC". */
 export const initials = (text: string, names: readonly Secret[]): Secret[] => {

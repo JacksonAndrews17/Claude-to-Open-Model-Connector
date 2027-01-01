@@ -4,9 +4,9 @@ All files are invented, and each set was written by a helper that had not seen H
 
 | What | Mark | Newest result on files nobody had tuned on |
 |---|---|---|
-| Claude's answers to 90 ordinary questions, from the lines alone | 68 right, at most 9 wrong | **77 right, 12 incomplete, 1 wrong.** Passed, after missing with 58 on the set before |
-| Names, addresses and numbers still readable in the lines before the person checks | 2% | 0 of 335, then **2 of 511 (0.4%)**. Passed twice, after missing three times with 3.7%, 4.8% and 2.9% |
-| Health details still readable in the same lines | None set | 24%, then 30%. On 30 harder files with more health in them, **48%** |
+| Claude's answers to 90 ordinary questions, from the lines alone | 68 right, at most 9 wrong | **77 right, 12 incomplete, 1 wrong.** Passed, after missing with 58 on the set before. About 76 since the shared health rules were added |
+| Names, addresses and numbers still readable in the lines before the person checks | 2% | **11 of 287 (3.8%). Missed.** The three sets before it passed: 0 of 335, 2 of 511 and 4 of 241. Three earlier sets missed, with 3.7%, 4.8% and 2.9% |
+| Health details still readable in the same lines | None set | 24%, then 30%. On harder files with more health in them, 48%, then **60%** on the newest |
 | Claude's answers on 40 contracts, from the lines alone | 30 right | 35 right, none wrong. Measured before the last change to how lines are picked |
 | Share of the document offered | | 34% |
 | Time for a one-page letter | | 1.1 to 1.8 seconds on an Apple M3 with 16 GB. 4 to 5 seconds on 4 server cores, with starting |
@@ -166,3 +166,20 @@ Apple M3, 16 GB, Chrome 159 without a window, five one-page files from `sets/fir
 | Each file | 1.1 to 1.5 s | 1.0 to 1.8 s |
 
 A real first visit also downloads 111 MB. Safari and Firefox have not been measured.
+
+## One list of health words for both versions, 2027-01-01
+
+The online version now uses the health rules in `src/private/health.ts`, and its own list is gone. `fixtures/health-fresh-2` has 30 files, 340 health details and 90 questions. Nobody working on the online version had read them. Each version was run on them once:
+
+| In the lines offered | Own list | Shared rules |
+|---|---|---|
+| Health details readable | 112 of 172 (65%) | 103 of 171 (60%) |
+| Names, addresses, numbers and birth dates readable | 11 of 287 (3.8%) | 11 of 287 (3.8%) |
+| Health details readable in the whole files | 197 of 340 (58%) | 176 of 340 (52%) |
+| Everything needed was picked | 84 of 90 | 84 of 90 |
+
+The shared rules help less here than on files already seen, where health details readable in the lines fell from 14 of 46 to 9 on `sets/ninth` and from 61 of 127 to 50 of 136 on `fixtures/health-fresh`.
+
+The 2% mark for names, addresses and numbers was missed. The 11 were "Mum" and "Dad" as senders in a family chat (5), two clubs named with everyday words, "Old Station" and "Bridge End" (4), and the initials MR in a maintenance log (2). Rules for the two sides of a match and for initials in a log were added afterwards. With them, 5 of 287 stay readable, all of them "Mum" or "Dad", but those files are now seen. No other set got worse.
+
+Answers were checked again on `sets/ninth`. The lines changed for 33 of the 90 questions, so Claude (Haiku) answered those again, and another Claude judged the old and new answers mixed together, without knowing which was which. Old: 29 right, 4 incomplete. New: 27 right, 6 incomplete. None were wrong. One was lost to hiding ("no heavy lifting over 10 kg") and one was gained. The other two left out something that the lines did hold. So the total is about 76 of 90, still above the mark of 68.
