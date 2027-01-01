@@ -9,7 +9,7 @@ import { LwError } from '../src/contract/index.ts';
 import { createNumbers } from '../src/private/numbers.ts';
 import { createHider } from '../src/private/redact.ts';
 import { job, me, setup } from './helpers.ts';
-import { office, onDisk, redactorModel } from './private-helpers.ts';
+import { office, onDisk, redactorModel, sortPhrases } from './private-helpers.ts';
 
 const bad = (e: unknown) => e instanceof LwError && e.code === 'bad_input';
 const A = 'Hana Zanzibarova', B = 'Tomas Quillfeather';
@@ -60,6 +60,7 @@ test('through the engine: Claude uses a label in a second job, and the name goes
   const seen: string[] = [];
   const s = await setup({ mode: 'private', confirm: false, parallel: 1, files: { 'a.md': `Tenant ${A}.`, 'b.md': 'Nobody.' }, model: { answer: r => {
     if (r.system.startsWith('You mark')) return JSON.stringify({ found: r.user.includes(A) ? [{ kind: 'name', text: A }] : [] });
+    if (r.system.startsWith('You sort')) return sortPhrases(r.user);
     seen.push(JSON.stringify(r)); return `I looked for ${A}`;
   } } });
   t.after(() => s.close());

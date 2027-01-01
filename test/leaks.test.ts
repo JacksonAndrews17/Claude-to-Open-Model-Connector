@@ -17,7 +17,7 @@ import { createCore } from '../src/core/core.ts';
 import type { AnswerRequest } from '../src/fake-model/server.ts';
 import { job, me, setup } from './helpers.ts';
 import type { SetupOptions } from './helpers.ts';
-import { call, onDisk } from './private-helpers.ts';
+import { call, onDisk, sortPhrases } from './private-helpers.ts';
 
 const SECRETS = ['Zanzibarova', 'mira.z@example.test', '020 7946 0958', 'Quorndale', 'GB00TEST00001234567890'];
 const NAME = 'Letter to Fennimore-Vask.md', files = {
@@ -33,6 +33,7 @@ const copier = (o: { redactor?: () => boolean } = {}) => ({ system, user, schema
     if (o.redactor?.() === false) return 'I cannot';
     return JSON.stringify({ found: ['Mira Zanzibarova', 'Zanzibarova', 'Quorndale Holdings'].filter(n => user.includes(n)).map(n => ({ kind: 'name', text: n })) });
   }
+  if (system.startsWith('You sort')) return o.redactor?.() === false ? 'I cannot' : sortPhrases(user);
   if (system.startsWith('You check')) return '{"supported":true}';
   return schema ? JSON.stringify({ items: [{ all: text(user) }] }) : text(user);
 };

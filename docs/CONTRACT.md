@@ -58,6 +58,9 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 - **`output_schema` describes one finding.** Each file returns a list of them, which may be
   empty. A file with no matching clause gives `items: []`, so the model is never forced to
   invent one.
+- **Calendar dates only.** A text field marked `"format": "date"` drops a finding whose date is only a length of
+  time, such as "29 days". The same happens to a field called `date` when the instruction itself says to leave periods
+  or durations out. Anything that could be a date is kept. No other `format` is accepted.
 - **Results are untrusted.** Each page carries a fixed `note` saying so, because file text
   can hold instructions aimed at Claude.
 - **Page size** is 60,000 characters, to stay under Claude Code's default limit.
@@ -188,6 +191,14 @@ Each private source has `privacy`: `folder_name` and `file_names` (`hidden` or `
 - **Open, then private again** resets names to hidden and adds back the standard five kinds. Words are kept.
 - **Event:** `gate.privacy_changed` holds `source_id` and `setting` (`folder_name`, `file_names` or `hide`). A change to the own words counts as `hide`. `folder.added` and `folder.removed` hold only `source_id`.
 - **Event:** `gate.mode_changed` holds `source_id` and `mode`, the new one (`open` or `private`). The actor is `person` for a switch in the Halfdoor app, and `server` when an edit to the settings file made an open folder private. An edit can never make a folder open by itself.
+
+### How details are found
+
+Three searches run over the file and again over the answer, and anything one of them finds is hidden ([`redact.ts`](../src/private/redact.ts)).
+
+1. **Fixed rules:** contact details and numbers by their form, and organizations by how they are written ([`organisations.ts`](../src/private/organisations.ts)): a capitalised name ending in a word such as Holdings or Society, or anything a contract gives a role, such as "(the Supplier)".
+2. **The model reads the text** and lists private details. Now and then a small model answers that there are none, even for an agreement that names both parties.
+3. **The model sorts what is left.** Every capitalised phrase the first two did not catch goes to it as a short list, and it must say for each one whether it is a name. If that question fails, the answer is marked `check_incomplete` and waits for the person.
 
 ### Presets
 

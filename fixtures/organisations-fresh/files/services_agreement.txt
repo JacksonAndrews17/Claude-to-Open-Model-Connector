@@ -1,0 +1,29 @@
+SERVICES AGREEMENT
+
+This Agreement is made on 2 September 2026 between Wrenfield Primary PTA (the "Client") and bluebarrow digital (the "Contractor"), a studio run from 3 Tallow Court, Nether Wick, ZZ6 4RE.
+
+1. SERVICES
+The Contractor will rebuild the Client's website and ticketing page (the "Services"). Payments will be processed through Tillywink. Hosting will be with Cloudberry & Co. Photographs from the summer fair are licensed from Mirth of May, and the Client confirms it may use them.
+
+2. FEES
+The fee is £2,400, invoiced in two halves. Each invoice is due within 21 days. The PTA's treasurer will pay from the account held at the Greywether Building Society.
+
+3. TIMETABLE
+Work begins on 14 September 2026. A first draft is due within six weeks. The Client has 10 days to comment. The site must be live before the Lantern Guild of Nether Wick holds its festival.
+
+4. INTELLECTUAL PROPERTY
+On full payment the Deliverables belong to the Client. bluebarrow may show them in its portfolio. The Contractor's earlier code stays its own.
+
+5. DATA PROTECTION
+Pupil names are never to be stored. The Contractor will follow guidance issued by Wrenfield's data officer and by the Association of Parent Volunteers.
+
+6. TERMINATION
+Either party may terminate on 30 days' notice. Warranty support runs for three months after launch.
+
+For the Client: Ottoline Brassey, Chair
+ottoline.brassey@wrenfieldpta.example
+
+For the Contractor: Kasimir Eland
+kas@bluebarrow.example / 020 7946 0583
+
+Reference: WPTA-WEB-26-09

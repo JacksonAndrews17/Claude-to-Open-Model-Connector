@@ -9,7 +9,7 @@ import type { Privacy } from '../src/contract/index.ts';
 import { confirmSource, readConfirmed } from '../src/core/confirm.ts';
 import { looser, safeName, STANDARD, strictest } from '../src/private/rules.ts';
 import { job, me, setup } from './helpers.ts';
-import { office, redactorModel, signIn } from './private-helpers.ts';
+import { office, redactorModel, signIn, sortPhrases } from './private-helpers.ts';
 
 const code = (c: string) => (e: unknown) => e instanceof LwError && e.code === c;
 const yes = { confirm: true };
@@ -164,7 +164,7 @@ test('names show only while chosen, are hidden like text, and stop when hidden a
 
 test('through the engine: names go only to Claude, are recorded as received, and words go nowhere', async t => {
   const NAME = 'Letter Fennimore.md', files = { [NAME]: 'Fennimore. Bluefinch.', 'Vask.md': 'bad' };
-  const s = await setup({ files, mode: 'private', confirm: false, parallel: 1, model: { answer: r => r.system.startsWith('You mark') ? '{"found":[]}' : r.user.includes('bad') ? '' : 'Bluefinch' } });
+  const s = await setup({ files, mode: 'private', confirm: false, parallel: 1, model: { answer: r => r.system.startsWith('You mark') ? '{"found":[]}' : r.system.startsWith('You sort') ? sortPhrases(r.user) : r.user.includes('bad') ? '' : 'Bluefinch' } });
   t.after(() => s.close());
   const received = () => { try { return readFileSync(join(s.home, 'received.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l)) } catch { return [] } };
   const list = async () => { const r = await s.core.listSources(me); TOOLS.list_sources.output.parse(r); return r.sources[0]! };

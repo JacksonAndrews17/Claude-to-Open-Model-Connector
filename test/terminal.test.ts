@@ -17,7 +17,7 @@ import type { Item, View } from '../src/terminal/layout.ts';
 import { ending, unfit } from '../src/terminal/review.ts';
 import { bare, paint, visible, width } from '../src/terminal/text.ts';
 import { job, me, setup } from './helpers.ts';
-import { call, office, onDisk, redactorModel, signIn } from './private-helpers.ts';
+import { call, office, onDisk, redactorModel, signIn, sortPhrases } from './private-helpers.ts';
 
 const SECRET = 'Zanzibarova', text = `Tenant: Mira ${SECRET}. Rent is due monthly.`;
 const facts = { answer: { items: [{ fact: `${SECRET} pays monthly` }] }, source_text: text, model: redactorModel([`Mira ${SECRET}`]) };
@@ -269,7 +269,7 @@ const hasPty = process.platform !== 'win32' && spawnSync('python3', ['-c', 'impo
 
 test('in a real terminal: private text is only ever on the second screen, and the socket gives none of it away', { skip: !hasPty && 'needs python3' }, async t => {
   const files = Object.fromEntries([1, 2, 3, 4].map(n => [`Letter ${n} Fennimore.md`, `Client ${SECRET} number ${n}. Notice is 14 days.`]));
-  const x = await setup({ files, mode: 'private', confirm: false, model: { answer: r => r.system.startsWith('You mark') ? '{"found":[]}' : r.system.startsWith('You check') ? '{"supported":true}' : `Found ${SECRET} in it` } });
+  const x = await setup({ files, mode: 'private', confirm: false, model: { answer: r => r.system.startsWith('You mark') ? '{"found":[]}' : r.system.startsWith('You sort') ? sortPhrases(r.user) : r.system.startsWith('You check') ? '{"supported":true}' : `Found ${SECRET} in it` } });
   await x.core.close();
   const urls: string[] = [], running = runDaemon({ home: x.home, makeCore: createCore, openBrowser: u => { urls.push(u) } });
   const c = createClient({ home: x.home, version: VERSION, spawn: () => {} });

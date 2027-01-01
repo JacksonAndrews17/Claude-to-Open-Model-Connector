@@ -18,6 +18,7 @@ import type { Core, LocalCore } from '../src/core/api.ts';
 import { loadConfig } from '../src/core/config.ts';
 import { createCore } from '../src/core/core.ts';
 import { startFakeModel } from '../src/fake-model/server.ts';
+import { sortPhrases } from './private-helpers.ts';
 import type { FakeModelOptions } from '../src/fake-model/server.ts';
 import { PERMISSION } from '../src/mail/apps.ts';
 import type { Hosts } from '../src/mail/apps.ts';
@@ -237,7 +238,7 @@ export async function until(what: () => unknown, ms = 5000) {
 
 /** Answers the private-detail search with nothing, so only what Halfdoor knows itself is hidden, and answers a job with `say`. */
 export const blindModel = (say: (user: string) => string = u => u): FakeModelOptions => ({
-  answer: ({ system, user }) => system.startsWith('You mark') ? '{"found":[]}' : system.startsWith('You check') ? '{"supported":true}' : say(user),
+  answer: ({ system, user }) => system.startsWith('You mark') ? '{"found":[]}' : system.startsWith('You sort') ? sortPhrases(user) : system.startsWith('You check') ? '{"supported":true}' : say(user),
 });
 
 export async function room(t: TestContext, o: { model?: FakeModelOptions; parallel?: number; /** In place of the key store held in memory. */ keys?: KeyStore } = {}) {

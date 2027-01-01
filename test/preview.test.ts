@@ -10,7 +10,7 @@ import type { AnswerRequest } from '../src/fake-model/server.ts';
 import { startPage } from '../src/private/page.ts';
 import { job, me, setup } from './helpers.ts';
 import type { SetupOptions } from './helpers.ts';
-import { call, onDisk } from './private-helpers.ts';
+import { call, onDisk, sortPhrases } from './private-helpers.ts';
 
 const PERSON = 'Mira Zanzibarova', FILE = 'Zanzibarova lease.md';
 const TEXT = `Tenant: ${PERSON}, mira@zanz.example. Rent is £1,250 from 12 March 2026. Project Bluefinch.`;
@@ -18,7 +18,7 @@ const ANSWER = `${PERSON} rents for £1,250 under Project Bluefinch.`;
 const code = (c: string) => (e: unknown) => e instanceof LwError && e.code === c;
 const on = () => new AbortController().signal;
 /** Finds the one name, and answers any task with the same sentence. */
-const answer = ({ system, user }: AnswerRequest) => system.startsWith('You mark') ? JSON.stringify({ found: user.includes(PERSON) ? [{ kind: 'name', text: PERSON }] : [] }) : ANSWER;
+const answer = ({ system, user }: AnswerRequest) => system.startsWith('You mark') ? JSON.stringify({ found: user.includes(PERSON) ? [{ kind: 'name', text: PERSON }] : [] }) : system.startsWith('You sort') ? sortPhrases(user) : ANSWER;
 
 async function make(t: TestContext, o: SetupOptions = {}) {
   const s = await setup({ mode: 'private', files: { 'a.md': 'Nothing here.', [FILE]: TEXT }, model: { answer }, ...o });

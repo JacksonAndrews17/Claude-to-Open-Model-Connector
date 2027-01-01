@@ -480,7 +480,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
           : 'The person needs to confirm this folder first. They do that in the Halfdoor app, which open_page can open for them.');
         const role = loadRoles(home).get(i.role);
         if (!role) throw new LwError('unknown_role', `There is no role called ${i.role}. Roles: ${[...loadRoles(home).keys()].join(', ')}.`);
-        const shape = i.output_schema && listShape(i.output_schema);
+        const shape = i.output_schema && listShape(i.output_schema, i.instruction);
         const use = { model, name: cfg.model.name }, hush = s.mode === 'private' ? visible(s.id) : undefined;
         // Real details go back in for the local model. What it answers is hidden again.
         const asked = s.mode === 'private' ? numbers.of(s.id).fill(i.instruction) : { text: i.instruction, used: [] };

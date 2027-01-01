@@ -3,6 +3,7 @@
  *   node scripts/measure-redaction.ts --model qwen3.5:4b [--files 24] [--parallel 1] [--url http://127.0.0.1:11434/v1] [--misses] [--set private-fresh]
  *
  * The Redactor was improved using the `private` set. `private-fresh` was written afterwards and is the fairer test.
+ * `organisations-fresh` holds many kinds of organization name, written by a helper that had not seen the rules. Never tune on either fresh set.
  *
  * Level 4 (auto): the hardest case, a worker that copies out the whole file.
  * Level 3 (ask_if_flagged): each line sent as its own short answer. Only lines with nothing hidden go

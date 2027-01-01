@@ -1,0 +1,30 @@
+MUTUAL NON-DISCLOSURE AGREEMENT
+
+Date: 3 February 2026
+
+Parties:
+(a) HOLLOWFERN ROBOTICS LLP, 8 Gantry Walk, Castlemere, ZZ1 9XB ("Hollowfern"); and
+(b) The Copper Kettle Collective, 41 Dyers Lane, Castlemere, ZZ3 2FA (the "Collective").
+
+1. Purpose
+The parties wish to discuss an automated tea-blending line (the "Purpose"). Hollowfern's engineers will need access to the Collective's blending ratios. The Collective will see drawings prepared with help from Sprocket & Lime.
+
+2. Confidential Information
+Confidential Information means anything marked or obviously private, including supplier terms with the Orchard of Small Mercies and test results from ZQL. It does not include information already public.
+
+3. Obligations
+Each Receiving Party shall use Confidential Information only for the Purpose and shall not pass it to any third party, in particular gearloaf or anyone connected with Marchbank Tea, without prior written consent. Advisers at Fennimore Legal may see it on a need-to-know basis.
+
+4. Duration
+This Agreement lasts for eighteen months from the Effective Date. The duties in clause 3 survive for five years after that. Any breach must be notified within 48 hours of discovery. All materials must be returned within 14 days of a written request.
+
+5. General
+No licence is granted. The Effective Date is the date above, save that disclosures made from 20 January 2026 are also covered.
+
+Signed for HOLLOWFERN ROBOTICS LLP
+Name: Tobiah Quennell
+Email: tobiah.quennell@hollowfern.example
+
+Signed for The Copper Kettle Collective
+Name: Marisela Oduya
+Telephone: 01632 960418
