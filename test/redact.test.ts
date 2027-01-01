@@ -26,6 +26,11 @@ test('one birth date heading hides every date in the list, and other files keep 
   assert.equal(hide('Renewal is due 05/06/2027.'), 'Renewal is due 05/06/2027.');
 });
 
+test('a short phone number with its code in brackets is hidden, and numbers that only look like one are not', () => {
+  for (const t of ['Her nephew is on (555) 0142 after nine.', '| Brask | (555) 0118 |', '(555)-0142', '(555)0142', 'Landline (555) 2026 if needed']) assert.match(hide(t), /\[phone 1\]/, t);
+  for (const t of ['A loss of (250) 1,200', '-(250) 1200', '£(250) 1200', '(250) £1200', 'We had (300) 2026 budget lines', 'in (2024) 1500 people', 'rows (12) 1400', 'vol. 12 (300) 1201', '45(300) 1201', '(250) 12000', '(250) | 1200', '(150) 1200', '(250) 1200 %', '(250) 1200kg']) assert.equal(hide(t), t);
+});
+
 test('a phone number goes whole, and a company the model called a name is labelled as one', () => {
   assert.equal(hide('Call +44 7700 900123 or (555) 010-0118 (or +1 (555) 010-0119).'), 'Call [phone 1] or [phone 2] (or [phone 3]).');
   assert.equal(hide('Call us (07700 900123).'), 'Call us ([phone 1]).');
