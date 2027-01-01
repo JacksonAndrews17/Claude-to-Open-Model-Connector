@@ -12,7 +12,10 @@ import { receivedPath } from '../core/home.ts';
 import { buildRecord } from '../core/record.ts';
 import type { Records } from '../core/records.ts';
 import type { Mail } from '../mail/mail.ts';
-import { openWindow } from './window.ts';
+import { appShell, browserOnly, openOr } from './window.ts';
+import type { Shell } from './window.ts';
+import { appFor } from './install.ts';
+import type { AppInstaller } from './install.ts';
 import type { Asks } from './asks.ts';
 import type { Copies } from './copies.ts';
 import type { Desk } from './desk.ts';
@@ -40,13 +43,16 @@ export interface PageOptions {
   /** The person's stop and start buttons. */
   stop: () => Promise<void>; resume: () => Promise<void>;
   openBrowser?: (url: string) => void; now?: () => number;
+  /** Left out: Halfdoor's own window, or only `openBrowser` when that is given. `fallbackMs` is how long a window has to sign in. */
+  shell?: Shell; fallbackMs?: number;
+  app?: AppInstaller;
   routes?: (path: string) => string[];
   /** Other pages on the same local server, such as the dashboard. Returns true if it answered. It gets no access to this page's token. */
   also?: (req: IncomingMessage, res: ServerResponse) => boolean;
 }
 /** What the page shows first: `tab:folders`, `folder:<source>`, `job:<job_id>` or `item:<job_id>/<item_id>`. Only the person's own floor sets it, never Claude. */
-export const SHOW = /^(?:tab:(?:waiting|drafts|folders|mail|privacy|received)|folder:[a-z0-9][a-z0-9_-]{0,63}|job:job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
-export interface Page { port: number; /** Opens the page in the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Shows the open window, at `show` if given, or opens one. */ bring(show?: string): void; /** Opens the dashboard, which needs no code because it only shows counts. */ openFloor(): void; /** Opens it unless one is already up. `front` then asks that one to come to the front. */ nudge(front?: boolean): void; close(): Promise<void> }
+export const SHOW = /^(?:tab:(?:waiting|drafts|folders|mail|privacy|received|app)|folder:[a-z0-9][a-z0-9_-]{0,63}|job:job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
+export interface Page { port: number; /** Opens the page in Halfdoor's window, or else the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Shows the open window, at `show` if given, or opens one. */ bring(show?: string): void; /** Opens the dashboard, which needs no code because it only shows counts. */ openFloor(): void; /** Opens it unless one is already up. `front` then asks that one to come to the front. */ nudge(front?: boolean): void; close(): Promise<void> }
 
 const secret = () => randomBytes(32).toString('base64url');
 const same = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y) };
@@ -96,18 +102,26 @@ const Body = {
 };
 
 export async function startPage(o: PageOptions): Promise<Page> {
-  const { desk, levels, copies, records, now = Date.now, openBrowser = openWindow, routes = otherRoutes } = o;
+  const { desk, levels, copies, records, now = Date.now, routes = otherRoutes, app = appFor(o.home) } = o;
+  const shell = o.shell ?? (o.openBrowser ? browserOnly(o.openBrowser) : appShell);
+  let signedIn = () => { /* nothing was opened yet */ };
   const html = approvalHtml();
   let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, opened = 0, port = 0, show = 1, wish = '', canFront = false, editing = false;
   const warned = new Map<string, { at: number; list: string[] }>();
 
   const open = (first?: string) => {
-    code = { value: secret(), until: now() + CODE_MS };
-    opened = now();
-    // After the #, so the browser never sends it in a request. It works once and not for long.
-    openBrowser(`http://127.0.0.1:${port}/#${code.value}${first && SHOW.test(first) ? `&show=${first}` : ''}`);
+    signedIn(); // An older address stops mattering once there is a newer one.
+    signedIn = openOr(shell, () => {
+      code = { value: secret(), until: now() + CODE_MS };
+      opened = now();
+      // After the #, so the browser never sends it in a request. It works once and not for long.
+      return `http://127.0.0.1:${port}/#${code.value}${first && SHOW.test(first) ? `&show=${first}` : ''}`;
+    }, o.fallbackMs);
   };
-  const openFloor = () => openBrowser(`http://127.0.0.1:${port}/floor?in=app`);
+  const openFloor = () => {
+    const url = `http://127.0.0.1:${port}/floor?in=app`;
+    if (!shell.open(url, () => shell.browser(url))) shell.browser(url);
+  };
   const warnings = (path: string) => {
     const w = warned.get(path);
     if (w && now() - w.at < 30_000) return w.list;
@@ -123,6 +137,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       server_time: new Date(now()).toISOString(), show, ...(wish && { show_first: wish }), stopped: desk.stopped, model: s.model,
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
       presets: PRESETS, preset_note: PRESET_NOTE,
+      app: { installed: app.installed(), can_install: app.canInstall() },
       jobs: desk.jobs(), copies: copies.list(), names_kept: desk.namesKept, asks: o.asks?.waiting() ?? [], everywhere: levels.everywhere(),
       folders: levels.folders().map(f => ({ ...f, broad: false, left_out: [], ...o.about?.(f.source), kind: f.path.startsWith('mail:') ? 'mail' as const : 'folder' as const, warnings: f.mode === 'private' && !f.path.startsWith('mail:') ? warnings(f.path) : [] })),
       ...(o.mail && { mail: await o.mail.state() }),
@@ -175,6 +190,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       const c = code;
       if (!given.success || !c || now() > c.until || !same(given.data.code, c.value)) return refuse(res, 403, 'This link was already used or is too old.');
       code = undefined;
+      signedIn();
       o.preview?.forget();
       token = secret(); // Any page opened earlier stops working.
       seen = now();
@@ -182,7 +198,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       return send(res, 200, { token });
     }
     if (post && name === 'reopen') {
-      if (now() - opened < REOPEN_MS) return refuse(res, 429, 'A page was just opened. Look for it in your browser.');
+      if (now() - opened < REOPEN_MS) return refuse(res, 429, 'A page was just opened. Look for the Halfdoor window.');
       open();
       return send(res, 200, { ok: true });
     }
@@ -257,6 +273,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       }
       case 'preview-forget': o.preview?.forget(); break;
       case 'live-view': openFloor(); break;
+      case 'app-install': return send(res, 200, { ok: true, where: app.install() });
       case 'stop': await o.stop(); break;
       case 'resume': await o.resume(); break;
       default: return refuse(res, 404, 'There is nothing here.');
@@ -291,6 +308,6 @@ export async function startPage(o: PageOptions): Promise<Page> {
       // A window that is still starting has an unused code. Once it signed in, only whether it is still there counts.
       if (!code || now() - opened > CODE_MS) open();
     },
-    close: () => new Promise(ok => { token = code = undefined; server.close(() => ok()); server.closeAllConnections() }),
+    close: () => new Promise(ok => { signedIn(); token = code = undefined; server.close(() => ok()); server.closeAllConnections() }),
   };
 }

@@ -10,6 +10,7 @@ import type { ToolName } from '../contract/index.ts';
 import type { Caller, Core, LocalCore } from '../core/api.ts';
 import { floorRoutes } from '../dashboard/serve.ts';
 import { createGuide } from '../guide/guide.ts';
+import { appInstalled, refreshApp } from '../private/install.ts';
 import { startPage } from '../private/page.ts';
 import type { Page, PageOptions } from '../private/page.ts';
 import { ensureHome } from '../core/home.ts';
@@ -68,7 +69,7 @@ const answering = (socketPath: string) => new Promise<boolean>(done => {
 });
 
 /** The local pages. `busy` is true while the setup page is in use. */
-export type Pages = Page & { openSetup?(): void; busy?(): boolean };
+export type Pages = Page & { openSetup?(): void; busy?(): boolean; /** Shows the page's offer to add Halfdoor to the computer's apps. */ openInstall?(): void; installed?(): boolean };
 
 export async function startDaemon(o: { core: Core; socketPath: string; version: string; idleMs?: number; page?: Pages }): Promise<Daemon> {
   const { core, socketPath, version, page, idleMs = 15 * 60_000 } = o;
@@ -172,7 +173,7 @@ async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions[
     also: (req, res) => guide.handle(req, res) || floor(req, res),
   });
   core.onWaiting = () => page.nudge();
-  return { ...page, openSetup: guide.open, busy: guide.busy, close: () => { guide.close(); return page.close() } };
+  return { ...page, openInstall: () => page.bring('tab:app'), installed: () => appInstalled({ home }), openSetup: guide.open, busy: guide.busy, close: () => { guide.close(); return page.close() } };
 }
 
 /**
@@ -215,6 +216,8 @@ export async function runDaemon(o: {
   try {
     core = await makeCore({ home, version });
     if ('desk' in core) page = await serveWeb(core, home, o.openBrowser);
+    // After an update, the app in the Applications folder or Start menu still points at the old copy.
+    if (page) setImmediate(() => { try { refreshApp({ home }) } catch { console.error('the app could not be updated') } });
     const daemon = await startDaemon({ core, ...(page && { page }), socketPath: newSocketPath(home), version, ...(idleMs !== undefined && { idleMs }) });
     rmSync(report, { force: true });
     const end = () => void daemon.close();

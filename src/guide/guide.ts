@@ -13,7 +13,7 @@ import { LwError } from '../contract/index.ts';
 import type { LocalCore } from '../core/api.ts';
 import { loadConfig } from '../core/config.ts';
 import { createModelClient } from '../core/model.ts';
-import { openInBrowser } from '../private/browser.ts';
+import { appShell, browserOnly, openOr } from '../private/window.ts';
 import { otherRoutes } from '../private/routes.ts';
 import { addPractice, chooseModel, findModels, removeFolder, UNCHOSEN } from '../setup.ts';
 import type { Found } from '../setup.ts';
@@ -65,7 +65,9 @@ const same = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.fr
 const has = (f: Found, name: string) => f.models.find(m => m === name || m === `${name}:latest`);
 
 export function createGuide(o: GuideOptions): Guide {
-  const { home, core, now = Date.now, openBrowser = openInBrowser } = o;
+  const { home, core, now = Date.now } = o;
+  const shell = o.openBrowser ? browserOnly(o.openBrowser) : appShell;
+  let signedIn = () => { /* nothing was opened yet */ };
   const userHome = o.userHome ?? homedir(), practiceDir = practicePath(userHome), donePath = join(home, 'setup.json');
   const memory = o.memoryGb ?? totalmem() / GB, pull = createPuller();
   const html = readFileSync(PAGE, 'utf8');
@@ -74,9 +76,12 @@ export function createGuide(o: GuideOptions): Guide {
   let found: { at: number; list: Promise<Found[]> } | undefined;
 
   const open = () => {
-    code = { value: secret(), until: now() + CODE_MS };
-    opened = now();
-    openBrowser(`http://127.0.0.1:${o.port()}/setup#${code.value}`);
+    signedIn();
+    signedIn = openOr(shell, () => {
+      code = { value: secret(), until: now() + CODE_MS };
+      opened = now();
+      return `http://127.0.0.1:${o.port()}/setup#${code.value}`;
+    });
   };
   /** The model apps are asked at most every two seconds, however often the page asks. */
   const apps = (fresh = false) => {
@@ -196,7 +201,7 @@ export function createGuide(o: GuideOptions): Guide {
     if (post && name === 'session') {
       const given = Body.session.safeParse(await body(req)), c = code;
       if (!given.success || !c || now() > c.until || !same(given.data.code, c.value)) return refuse(res, 403, 'This link was already used or is too old.');
-      code = undefined; token = secret(); seen = now();
+      code = undefined; token = secret(); seen = now(); signedIn();
       return send(res, 200, { token });
     }
     if (post && name === 'reopen') {
@@ -222,7 +227,7 @@ export function createGuide(o: GuideOptions): Guide {
   return {
     open,
     busy: () => pull.busy() || now() - seen < SEEN_MS * 6,
-    close() { pull.cancel(); token = code = undefined },
+    close() { pull.cancel(); signedIn(); token = code = undefined },
     handle(req, res) {
       const path = (req.url ?? '').split('?')[0]!;
       if (path !== '/setup' && !path.startsWith('/setup/api/')) return false;

@@ -108,6 +108,8 @@ export interface PageState {
   approval: { bypass_minutes: number; max_release_chars: number };
   /** Starting choices by kind of paperwork, and the sentence shown with them. */
   presets: readonly Preset[]; preset_note: string;
+  /** Whether Halfdoor is among this computer's apps, and whether it can add itself. */
+  app: { installed: boolean; can_install: boolean };
   jobs: PageJob[]; folders: PageFolder[]; asks: PageAsk[]; copies: PageCopy[];
   /** The person's own words, hidden in every private folder. */
   everywhere: string[];
@@ -226,4 +228,5 @@ export interface ClaudeRecord {
  *   POST /api/preview-forget {}                       -> {ok}      drops the preview kept in memory
  *   POST /api/stop          {}                        -> {ok}
  *   POST /api/resume        {}                        -> {ok}
+ *   POST /api/app-install   {}                        -> {ok, where}  adds Halfdoor to this computer's apps. `where` is a sentence saying where
  */

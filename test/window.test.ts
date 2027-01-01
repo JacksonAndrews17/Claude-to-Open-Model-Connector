@@ -1,0 +1,302 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawn } from 'node:child_process';
+import type { ChildProcess, SpawnOptions } from 'node:child_process';
+import { EventEmitter } from 'node:events';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join, win32 } from 'node:path';
+import { test } from 'node:test';
+import type { TestContext } from 'node:test';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { appInstalled, appleString, appletSource, icoFromPng, installApp, refreshApp, removeApp } from '../src/private/install.ts';
+import type { InstallDeps } from '../src/private/install.ts';
+import { SHOW, startPage } from '../src/private/page.ts';
+import type { PageOptions } from '../src/private/page.ts';
+import { createShell, openOr } from '../src/private/window.ts';
+import type { Shell, ShellDeps } from '../src/private/window.ts';
+import { call } from './private-helpers.ts';
+
+const folder = (t: TestContext) => {
+  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), 'lw-window-')));
+  // A temp folder that Windows still holds on to is not a failure of what was tested.
+  t.after(() => { try { rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }) } catch { /* left for the system to clear */ } });
+  return dir;
+};
+
+/** Stands in for the window program: records how it was started and ends only when told to. */
+function fakeSpawn() {
+  const started: { command: string; args: string[]; options: SpawnOptions; stdin: string; child: EventEmitter & { exitCode: number | null; killed: boolean } }[] = [];
+  const spawnIt = (command: string, args: string[], options: SpawnOptions) => {
+    const run = { command, args, options, stdin: '', child: undefined as never } as (typeof started)[number];
+    run.child = Object.assign(new EventEmitter(), {
+      exitCode: null, killed: false, unref() {}, kill() { run.child.killed = true; return true },
+      stdin: Object.assign(new EventEmitter(), { end: (text: string) => { run.stdin = text } }),
+    });
+    started.push(run);
+    return run.child as unknown as ChildProcess;
+  };
+  return { started, spawn: spawnIt };
+}
+function shellOn(platform: NodeJS.Platform, o: ShellDeps & { has?: (p: string) => boolean } = {}) {
+  const fake = fakeSpawn(), opened: string[] = [];
+  const shell = createShell({ platform, env: {}, home: () => '/h', exists: o.has ?? (() => true), spawn: fake.spawn, browser: u => opened.push(u), ...o });
+  return { ...fake, shell, opened };
+}
+const URL_ = 'http://127.0.0.1:5000/#secretcode';
+
+test('on a Mac the address goes in on stdin and never in the arguments', () => {
+  const m = shellOn('darwin');
+  for (const [path, width, height] of [['/#secretcode', 580, 780], ['/setup#secretcode', 1000, 800], ['/floor?in=app', 1200, 820]] as const) {
+    assert.ok(m.shell.open(`http://127.0.0.1:5000${path}`, () => assert.fail()));
+    const run = m.started.at(-1)!, given = JSON.parse(run.stdin);
+    assert.deepEqual([run.command, run.args.slice(0, 2)], ['/usr/bin/osascript', ['-l', 'JavaScript']]);
+    assert.match(run.args[2]!, /pages[\\/]window[\\/]mac\.js$/);
+    assert.doesNotMatch(run.args.join(' '), /secretcode|127\.0\.0\.1/);
+    assert.deepEqual([given.url, given.width, given.height], [`http://127.0.0.1:5000${path}`, width, height]);
+    assert.equal(run.options.detached, true);
+  }
+});
+
+test('Windows takes Edge, then Chrome, from their fixed places, in app mode with a profile of its own', () => {
+  const edge = win32.join('D:\\PF86', 'Microsoft\\Edge\\Application\\msedge.exe');
+  const chrome = win32.join('C:\\Program Files', 'Google\\Chrome\\Application\\chrome.exe');
+  for (const [installed, want] of [[[edge, chrome], edge], [[chrome], chrome]] as const) {
+    const w = shellOn('win32', { env: { 'ProgramFiles(x86)': 'D:\\PF86' }, has: p => (installed as readonly string[]).includes(p) });
+    assert.ok(w.shell.open(URL_, () => assert.fail()));
+    const run = w.started[0]!;
+    assert.equal(run.command, want);
+    assert.deepEqual(run.args, [`--app=${URL_}`, `--user-data-dir=${join('/h', 'window')}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-sync', '--window-size=580,780']);
+    assert.equal(run.options.windowsHide, undefined, 'hiding would hide the window itself');
+  }
+});
+
+test('Linux takes Chrome or Chromium, and there is no window without one, a screen, or when the person asks for the browser', () => {
+  const l = shellOn('linux', { env: { DISPLAY: ':0' }, has: p => p === '/usr/bin/chromium' });
+  assert.ok(l.shell.open(URL_, () => {}));
+  assert.equal(l.started[0]!.command, '/usr/bin/chromium');
+  for (const none of [shellOn('linux', { env: { DISPLAY: ':0' }, has: () => false }), shellOn('linux', { env: {} }), shellOn('win32', { has: () => false }), shellOn('darwin', { env: { HALFDOOR_WINDOW: 'browser' } }), shellOn('darwin', { has: () => false })]) {
+    assert.equal(none.shell.open(URL_, () => {}), false);
+    assert.equal(none.started.length, 0);
+  }
+  assert.equal(shellOn('darwin').shell.open('https://example.com/', () => {}), false, 'only Halfdoor\'s own pages');
+});
+
+test('a window that stops at once with an error is reported, and not tried again', () => {
+  const m = shellOn('darwin');
+  let failed = 0;
+  m.shell.open(URL_, () => failed++);
+  m.started[0]!.child.emit('exit', 1);
+  assert.equal(failed, 1);
+  assert.equal(m.shell.open(URL_, () => failed++), false);
+  const clean = shellOn('darwin');
+  clean.shell.open(URL_, () => assert.fail());
+  clean.started[0]!.child.emit('exit', 0);
+  assert.ok(clean.shell.open(URL_, () => {}), 'ending normally is fine');
+  const throws = shellOn('darwin', { spawn: () => { throw new Error('no') } });
+  assert.equal(throws.shell.open(URL_, () => {}), false);
+});
+
+test('the browser opens with a new address when nobody signs in, and not when somebody did', async () => {
+  for (const signsIn of [false, true]) {
+    const m = shellOn('darwin');
+    let n = 0;
+    const signedIn = openOr(m.shell, () => `http://127.0.0.1:5000/#code${++n}`, 20);
+    if (signsIn) signedIn();
+    await sleep(60);
+    assert.deepEqual(m.opened, signsIn ? [] : ['http://127.0.0.1:5000/#code2']);
+    assert.equal(m.started[0]!.child.killed, !signsIn);
+  }
+  const early = shellOn('darwin');
+  let n = 0;
+  openOr(early.shell, () => `http://127.0.0.1:5000/#code${++n}`, 20);
+  early.started[0]!.child.emit('exit', 1);
+  await sleep(60);
+  assert.deepEqual(early.opened, ['http://127.0.0.1:5000/#code2'], 'once');
+});
+
+test('the page falls back to the browser with a new code, and offers to install itself', async t => {
+  const home = folder(t), windows: string[] = [], opened: string[] = [];
+  const shell: Shell = { open: u => { windows.push(u); return () => {} }, browser: u => opened.push(u) };
+  let installed = false;
+  const page = await startPage({
+    home, shell, fallbackMs: 300, routes: () => [],
+    app: { installed: () => installed, canInstall: () => true, install: () => { installed = true; return 'It is here.' } },
+  } as Partial<PageOptions> as PageOptions);
+  t.after(() => page.close());
+  const signIn = (url: string) => call(page.port, 'POST', '/api/session', { code: url.split('#')[1]!.split('&')[0] });
+
+  page.open('tab:app');
+  assert.match(windows[0]!, /&show=tab:app$/);
+  await sleep(600);
+  assert.equal(opened.length, 1);
+  assert.notEqual(opened[0], windows[0]);
+  assert.equal((await signIn(windows[0]!)).status, 403, 'the first code is no longer good');
+  assert.equal((await signIn(opened[0]!)).status, 200);
+
+  page.open();
+  const r = await signIn(windows[1]!);
+  await sleep(600);
+  assert.equal(opened.length, 1, 'signed in, so no browser');
+  const made = await call(page.port, 'POST', '/api/app-install', {}, { 'x-lw-token': r.json.token });
+  assert.deepEqual(made.json, { ok: true, where: 'It is here.' });
+  assert.ok(installed && SHOW.test('tab:app'));
+});
+
+const AWKWARD = 'a b\'s "q" $x `y` 100% é日';
+
+test('Linux gets a desktop entry that survives awkward paths, and only Halfdoor\'s own is replaced or deleted', t => {
+  const base = folder(t), script = join(base, 'cli.ts');
+  writeFileSync(script, '');
+  const node = `/opt/${AWKWARD}\\z/node`;
+  const d: InstallDeps = { platform: 'linux', env: {}, userHome: join(base, 'user'), home: join(base, 'data'), node, script };
+  const file = join(base, 'user', '.local', 'share', 'applications', 'halfdoor.desktop');
+  assert.equal(appInstalled(d), false);
+  assert.match(installApp(d), /apps/);
+  const exec = /^Exec=env (.*) review$/m.exec(readFileSync(file, 'utf8'))![1]!;
+  // Undone the way a desktop reads it: first the value's own escapes, then the quotes of each argument.
+  const value = exec.replace(/\\\\/g, '\\').replace(/%%/g, '%');
+  const args = [...value.matchAll(/"((?:\\.|[^"\\])*)"/g)].map(m => m[1]!.replace(/\\(.)/g, '$1'));
+  assert.deepEqual(args, [`HALFDOOR_HOME=${d.home}`, node, script]);
+
+  assert.equal(refreshApp(d), false, 'nothing moved');
+  assert.equal(refreshApp({ ...d, node: '/new/node' }), true);
+  assert.match(readFileSync(file, 'utf8'), /\/new\/node/);
+  assert.ok(appInstalled(d));
+  removeApp(d);
+  assert.ok(!existsSync(file) && !existsSync(join(d.home!, 'app.json')));
+
+  writeFileSync(file, '[Desktop Entry]\nName=Halfdoor\n');
+  assert.throws(() => installApp(d), /did not make/);
+  removeApp(d);
+  assert.equal(readFileSync(file, 'utf8'), '[Desktop Entry]\nName=Halfdoor\n');
+});
+
+test('Windows passes every value to PowerShell as a variable, never inside the script', t => {
+  const base = folder(t), script = join(base, 'cli.ts');
+  writeFileSync(script, '');
+  const runs: { command: string; args: string[]; env: NodeJS.ProcessEnv }[] = [];
+  const d: InstallDeps = {
+    platform: 'win32', env: { APPDATA: join(base, 'Roaming') }, userHome: base, home: join(base, 'data'), node: `C:\\${AWKWARD}\\node.exe`, script,
+    run: (command, args, env) => { runs.push({ command, args, env: env! }); writeFileSync(env!.HD_LINK!, Buffer.from(env!.HD_MARK!, 'utf16le')) },
+  };
+  assert.match(installApp(d), /Start menu/);
+  const [run] = runs;
+  assert.match(run!.command, /powershell\.exe$/);
+  assert.deepEqual(run!.args.slice(0, 3), ['-NoProfile', '-NonInteractive', '-EncodedCommand']);
+  const text = Buffer.from(run!.args[3]!, 'base64').toString('utf16le');
+  assert.ok(!text.includes(base) && !text.includes('node.exe') && text.includes('$env:HD_NODE'));
+  assert.deepEqual([run!.env.HD_NODE, run!.env.HD_ARGS], [d.node, `"${script}" review`]);
+  const ico = readFileSync(run!.env.HD_ICON!);
+  assert.deepEqual([ico.readUInt16LE(2), ico.readUInt16LE(4), ico.readUInt32LE(18), ico.subarray(23, 26).toString()], [1, 1, 22, 'PNG']);
+  assert.equal(icoFromPng(Buffer.from('x')).length, 23);
+  assert.ok(appInstalled(d));
+});
+
+test('the Mac app is built with safely written paths, and a foreign one is left alone', t => {
+  assert.equal(appleString('a "b" \\c'), '"a \\"b\\" \\\\c"');
+  assert.equal(appleString('é日'), '(string id {233, 26085})');
+  const source = appletSource('/n/node', `/p/${AWKWARD}/cli.js`, '/h');
+  assert.ok(/^[\x00-\x7f]*$/.test(source));
+  assert.match(source, /quoted form of nodePath & " " & quoted form of scriptPath & " review/);
+  assert.match(source, /isn't on this computer any more, or it has moved\. Open Claude and ask it to open Halfdoor\./);
+
+  const base = folder(t), script = join(base, 'cli.ts'), app = join(base, 'Applications', 'Halfdoor.app');
+  writeFileSync(script, '');
+  const ran: string[] = [];
+  const d: InstallDeps = {
+    platform: 'darwin', env: {}, userHome: base, home: join(base, 'data'), node: '/n/node', script,
+    run: (command, args) => { ran.push(command); if (command === '/usr/bin/osacompile') mkdirSync(join(args[1]!, 'Contents'), { recursive: true }) },
+  };
+  mkdirSync(app, { recursive: true });
+  assert.throws(() => installApp(d), /did not make/);
+  assert.equal(ran.length, 0);
+  rmSync(app, { recursive: true });
+  installApp(d);
+  installApp(d);
+  assert.ok(appInstalled(d) && ran.includes('/usr/libexec/PlistBuddy'));
+});
+
+/* ---------- the real thing, on the systems that have it ---------- */
+
+async function server(t: TestContext, page: string) {
+  const seen: string[] = [];
+  const s = createServer((req, res) => {
+    seen.push(req.url!);
+    res.writeHead(200, { 'content-type': 'text/html' });
+    res.end(page);
+  });
+  await new Promise<void>(ok => s.listen(0, '127.0.0.1', ok));
+  t.after(() => { s.closeAllConnections(); s.close() });
+  return { port: (s.address() as AddressInfo).port, seen };
+}
+
+test('the Mac window loads the page, runs its script and closes when asked', { skip: process.platform !== 'darwin', timeout: 28_000 }, async t => {
+  const web = await server(t, `<!doctype html><script>
+    const tell = m => window.webkit.messageHandlers.halfdoor.postMessage(m);
+    fetch('/from-script').then(() => { tell('size 900 700'); tell('front'); setTimeout(() => tell('close'), 300) });
+  </script>`);
+  let child: ChildProcess | undefined, errors = '';
+  const shell = createShell({
+    env: {},
+    spawn: (command, args, options) => {
+      child = spawn(command, args, { ...options, stdio: ['pipe', 'ignore', 'pipe'] });
+      child.stderr!.on('data', d => { errors += d });
+      return child;
+    },
+  });
+  t.after(() => { child?.kill() });
+  assert.ok(shell.open(`http://127.0.0.1:${web.port}/`, () => {}));
+  const code = await new Promise(done => child!.on('close', done));
+  assert.equal(code, 0, errors);
+  assert.deepEqual(web.seen.filter(u => u !== '/favicon.ico'), ['/', '/from-script']);
+});
+
+test('the Mac app really builds, and runs the command with awkward paths intact', { skip: process.platform !== 'darwin', timeout: 28_000 }, t => {
+  const base = folder(t), dir = join(base, AWKWARD), script = join(dir, 'cli.mjs'), out = join(base, 'ran.json');
+  mkdirSync(dir);
+  writeFileSync(script, `import { writeFileSync } from 'node:fs'; writeFileSync(${JSON.stringify(out)}, JSON.stringify([process.env.HALFDOOR_HOME, process.argv.slice(2)]));`);
+  const d: InstallDeps = { userHome: join(base, 'user'), home: join(dir, 'data'), script };
+  installApp(d);
+  installApp(d);
+  const inside = join(base, 'user', 'Applications', 'Halfdoor.app', 'Contents');
+  assert.equal(execFileSync('/usr/libexec/PlistBuddy', ['-c', 'Print :LSUIElement', join(inside, 'Info.plist')], { encoding: 'utf8' }).trim(), 'true');
+  assert.ok(existsSync(join(inside, 'Resources', 'applet.icns')));
+  execFileSync('/usr/bin/osascript', [join(inside, 'Resources', 'Scripts', 'main.scpt')], { timeout: 20_000 });
+  assert.deepEqual(JSON.parse(readFileSync(out, 'utf8')), [d.home, ['review']]);
+});
+
+test('the Start menu shortcut is really made', { skip: process.platform !== 'win32', timeout: 28_000 }, t => {
+  const base = folder(t), script = join(base, "it's é here.ts");
+  writeFileSync(script, '');
+  const d: InstallDeps = { env: { ...process.env, APPDATA: join(base, 'Roaming') }, userHome: base, home: join(base, 'data'), script };
+  installApp(d);
+  installApp(d);
+  const link = join(base, 'Roaming', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Halfdoor.lnk');
+  const read = execFileSync(join(process.env.SystemRoot!, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'), [
+    '-NoProfile', '-NonInteractive', '-Command', '$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:HD_LINK); Write-Output $s.Arguments $s.WindowStyle',
+  ], { env: { ...process.env, HD_LINK: link }, encoding: 'utf8' });
+  assert.match(read, /here\.ts" review\s+7/);
+  removeApp(d);
+  assert.ok(!existsSync(link));
+});
+
+const edge = process.platform === 'win32' && [process.env['ProgramFiles(x86)'], process.env.ProgramFiles].some(r => r && existsSync(join(r, 'Microsoft', 'Edge', 'Application', 'msedge.exe')));
+
+test('Edge really opens the page in app mode', { skip: !edge, timeout: 28_000 }, async t => {
+  const web = await server(t, '<!doctype html><title>Halfdoor test</title>'), base = folder(t);
+  let child: ChildProcess | undefined;
+  const shell = createShell({ home: () => base, spawn: (command, args, options) => child = spawn(command, args, options) });
+  try {
+    assert.ok(shell.open(`http://127.0.0.1:${web.port}/`, () => {}));
+    for (let i = 0; i < 100 && !web.seen.includes('/'); i++) await sleep(200);
+    assert.ok(web.seen.includes('/'));
+  } finally {
+    // Only what this test started. Edge may start itself again as another process, so its own profile folder is what marks it.
+    execFileSync(join(process.env.SystemRoot!, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'), ['-NoProfile', '-NonInteractive', '-Command',
+      "Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'msedge.exe' -and $_.CommandLine -and $_.CommandLine.Contains($env:HD_BASE) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }",
+    ], { env: { ...process.env, HD_BASE: base } });
+    child?.kill();
+  }
+});
