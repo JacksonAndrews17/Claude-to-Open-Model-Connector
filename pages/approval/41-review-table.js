@@ -252,7 +252,7 @@
         t.order = order;
         const flagged = sorted.filter((r) => r.item.flags.length), clean = sorted.filter((r) => !r.item.flags.length);
         setText(t.flagged.s, 'Look at these first (' + flagged.length + ')');
-        setText(t.clean.s, 'Nothing found in these (' + clean.length + ')');
+        setText(t.clean.s, 'No private details found in these (' + clean.length + ')');
         arrange(t.table, [t.thead, ...(flagged.length ? [t.flagged.node, ...flagged.map((r) => r.node)] : []), ...(clean.length ? [t.clean.node, ...clean.map((r) => r.node)] : [])]);
         t.table.hidden = t.bar.hidden = !sorted.length;
         t.intro.hidden = !p.rows.length;

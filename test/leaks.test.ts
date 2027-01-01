@@ -191,7 +191,7 @@ test('the real background process: page opens by itself, approval there is what 
   const id = (await see(c.startJob(me, { ...job, instruction: 'Everything' }))).job_id;
   for (let i = 0; i < 300 && (await see(c.checkJob(me, { job_id: id, after: 0, wait_seconds: 0 }))).status !== 'waiting_approval'; i++) await new Promise(r => setTimeout(r, 10));
   assert.equal(urls.length, 1, 'opened once');
-  const port = Number(new URL(urls[0]!).port), token = (await call(port, 'POST', '/api/session', { code: urls[0]!.split('#')[1] })).json.token;
+  const port = Number(new URL(urls[0]!).port), token = (await call(port, 'POST', '/api/session', { code: urls[0]!.split(/[#&]/)[1] })).json.token;
   const state = (await call(port, 'GET', '/api/state', undefined, { 'x-lw-token': token })).json;
   const items = state.jobs[0].items.map((i: { key: string; hash: string }) => ({ key: i.key, hash: i.hash }));
   assert.equal((await call(port, 'POST', '/api/approve', { items }, { 'x-lw-token': token })).status, 200);
@@ -202,14 +202,14 @@ test('the real background process: page opens by itself, approval there is what 
   await c.openApproval();
   assert.equal(urls.length, 2);
   await c.openFloor();
-  assert.equal(urls.pop(), `http://127.0.0.1:${port}/floor?in=app`, 'the dashboard needs no code');
+  assert.match(urls[2]!, /&show=tab:home$/, 'the floor is the Home screen');
   assert.equal((await call(port, 'GET', '/floor/status')).status, 200);
   await c.showApproval(); // What open_page does. A browser tab can't be brought forward, so a new page takes over.
-  assert.equal(urls.length, 3);
-  await c.openFloor();
+  assert.equal(urls.length, 4);
+  assert.ok(!urls[3]!.includes('show='), 'nothing waits, so nothing is picked');
   const all = JSON.stringify(seen);
   none(all);
-  for (const u of urls.slice(0, 3)) assert.ok(!all.includes(u.split('#')[1]!) && !onDisk(x.home, u.split('#')[1]!));
+  for (const u of urls) assert.ok(!all.includes(u.split(/[#&]/)[1]!) && !onDisk(x.home, u.split(/[#&]/)[1]!));
   assert.ok(!onDisk(x.home, token) && readdirSync(x.home).includes('received.jsonl') && !readFileSync(join(x.home, 'received.jsonl'), 'utf8').includes('Zanzibarova'));
   assert.equal((await call(port, 'GET', '/api/received', undefined, { 'x-lw-token': token })).status, 200);
 });

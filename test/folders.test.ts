@@ -207,7 +207,7 @@ test('on the page: adding, picking and words, each asking before it shows or giv
   assert.equal((await call(page.port, 'GET', '/api/places')).status, 401);
   assert.equal((await call(page.port, 'POST', '/api/folder-add', { paths: [p.user], confirm: true })).status, 401);
   page.open();
-  const h = { 'x-lw-token': (await call(page.port, 'POST', '/api/session', { code: urls[0]!.split('#')[1] })).json.token };
+  const h = { 'x-lw-token': (await call(page.port, 'POST', '/api/session', { code: urls[0]!.split(/[#&]/)[1] })).json.token };
   const get = async (x: string) => (await call(page.port, 'GET', x, undefined, h)).json, post = (x: string, b: object) => call(page.port, 'POST', x, b, h);
 
   const places = (await get('/api/places')).places as { label: string; broad: boolean }[];
