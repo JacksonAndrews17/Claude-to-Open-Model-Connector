@@ -321,7 +321,11 @@ export function createScene(canvas, { dark = false, reduced = () => false, onfra
   const tweens = new Set();
   let asked = false;
   const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
-  function wake() { if (!asked) { asked = true; requestAnimationFrame(render); } }
+  /** The first picture waits until the graphics card is ready for it, so the page around it doesn't freeze. */
+  let warm = false, warmed;
+  const first = new Promise(done => { warmed = done; });
+  function warmUp() { Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 4000))]).catch(() => {}).then(() => { warm = true; wake(); warmed(); }); }
+  function wake() { if (warm && !asked) { asked = true; requestAnimationFrame(render); } }
   function render(t) {
     asked = false;
     for (const w of tweens) {
@@ -501,5 +505,6 @@ export function createScene(canvas, { dark = false, reduced = () => false, onfra
   }
   canvas.addEventListener('webglcontextrestored', wake);
   setTheme(dark);
-  return { show, choose, hover, resize, setTheme, where, pick, portrait, wake, turn(by) { yaw = Math.max(-.6, Math.min(.6, yaw + by)); frame(); }, face() { yaw = 0; frame(); }, get turned() { return yaw !== 0; }, get moving() { return tweens.size; } };
+  warmUp();
+  return { first, show, choose, hover, resize, setTheme, where, pick, portrait, wake, turn(by) { yaw = Math.max(-.6, Math.min(.6, yaw + by)); frame(); }, face() { yaw = 0; frame(); }, get turned() { return yaw !== 0; }, get moving() { return tweens.size; } };
 }

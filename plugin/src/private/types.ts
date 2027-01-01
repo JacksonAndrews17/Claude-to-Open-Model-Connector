@@ -183,7 +183,9 @@ export interface RecordJob extends RecordCounts { job_id: string; label: string;
 /** The one-page record. Counts come from the activity log, so they survive deleting the text. */
 export interface ClaudeRecord {
   made_at: string; from: string; to: string; source?: string; job_id?: string;
-  /** Newest first. */ jobs: RecordJob[]; totals: RecordCounts; models: string[];
+  /** Newest first. */ jobs: RecordJob[]; totals: RecordCounts;
+  /** Answers Claude received, each counted once. Only from text Halfdoor still has. */ different: number;
+  models: string[];
   /** Real folder and file names Claude was shown in lists of private folders. Missing when one job was asked for. */
   names?: { times: number; names: number };
   /** How often each marker, such as "[name 1]", stands in the text Claude received. Only from text still kept. */
