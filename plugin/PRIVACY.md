@@ -41,6 +41,7 @@ All of it is on your computer, in the `.halfdoor` folder in your home folder, re
 
 - your settings, including folder paths, the address of any mailbox you connected, what may be read in it, and any words you asked to have hidden, in plain text
 - your preferences for how answers are written, if you saved any, in plain text
+- jobs you kept to use again, in plain text. Claude can read these
 - a log of activity, without file names or contents
 - a copy of the text Claude received, including any folder and file names you chose to show
 - results from open folders

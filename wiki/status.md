@@ -9,6 +9,8 @@
 | 4. Private mode | Built. Every leak test in the brief passes on a fake model. On a real 4B model on a Mac, 18 of 164 planted details got past redaction at `auto`, and 10 with the extra privacy check. The 11 we published before came from older code on Linux. See [the measurement](stage-0.md#what-gets-past-redaction). Also built: per-folder [choices of what Claude can see](../docs/PRIVATE-FOLDERS.md#choose-what-claude-can-see) |
 | 5. Share it | Built: plugin, desktop file, document notes, README, privacy policy and [submission answers](../packaging/SUBMIT.md). The desktop file works in the Claude app on one Mac, including approve and reject. The plugin installs cleanly in Claude Code on Linux with a stand-in model. See [what has been tested](../README.md#what-has-been-tested) |
 
+**0.6.0, being built.** Jobs with several steps: eight ready-made ones, kept jobs and Claude's guidance are in. Eight fresh Claude sessions turned eight different requests (flat repairs, research abstracts, school reports, food bank deliveries, a legal chronology, builders' quotes, a counsellor's notes, job applications) into steps `start_job` accepts, with stand-in answers and no model.
+
 **Windows.** All tests pass on a GitHub Windows machine. There, the Windows desktop file starts, runs a private job up to the approval page, opens that page in a browser, and can be deleted while its helper runs. A second account could not read the data folder or reach the helper. The plugin starts and runs the same job there. That used a stand-in model and no Claude app. Not yet tried: a real PC, the Claude app or Claude Code on Windows, or a real model there.
 
 Run the tests with `npm install` and `npm test`. Node 22.18 or newer.

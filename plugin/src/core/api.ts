@@ -14,6 +14,7 @@ import type { FileSaver } from '../files/saver.ts';
 import type { Mail } from '../mail/mail.ts';
 import type { Records } from './records.ts';
 import type { Chat } from '../private/chat.ts';
+import type { KeptStore } from '../tasks/kept.ts';
 import type { Preview } from '../private/preview.ts';
 
 /** Which Claude app is calling, from the MCP handshake. Such as "claude-code". */
@@ -32,6 +33,8 @@ export interface Core {
   stampCopy(c: Caller, i: ToolInput<'stamp_copy'>): Promise<ToolOutput<'stamp_copy'>>;
   /** Holds a draft for the person to fill in and save. */
   fillNames(c: Caller, i: ToolInput<'fill_names'>): Promise<ToolOutput<'fill_names'>>;
+  /** Jobs kept for next time. Missing in tests that don't need them. */
+  kept?: KeptStore;
   /** The person's stop button. Cancels every job and refuses new ones until resume(). */
   stopEverything(): Promise<void>;
   resume(): Promise<void>;
