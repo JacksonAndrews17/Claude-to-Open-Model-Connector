@@ -42,6 +42,7 @@ import type { Role } from './roles.ts';
 import type { Secret } from '../private/redact.ts';
 import { listShape } from './schema.ts';
 import type { Shape } from './schema.ts';
+import { createScores } from '../scores/scores.ts';
 import { createMail } from '../mail/mail.ts';
 import { createKeptJobs } from '../tasks/kept.ts';
 import type { MailOptions } from '../mail/mail.ts';
@@ -96,7 +97,7 @@ export interface CoreOptions {
   other?: OtherDeps;
   /** How long start_job waits for the person to pick files, and for a big folder to be looked through. */
   pickWaitMs?: number;
-  /** How well each model does each kind of work. */
+  /** For tests: fixed scores. */
   scores?: Scores;
 }
 
@@ -153,7 +154,11 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       return { sources, model };
     },
   });
-  const scores: Scores = o.scores ?? { forPerson: () => [], forClaude: () => [], mark() {} };
+  const scores = Object.assign(createScores({
+    home, now, stopped: () => stopped || closed,
+    use() { reload(); return cfg.model.name === UNCHOSEN ? undefined : { model, name: cfg.model.name, origin: new URL(cfg.model.base_url).origin } },
+    needed: () => unseen.active || preview.running || chat.running || [...jobs.values()].some(j => !ENDED.has(j.status) && (j.queue.length > 0 || j.running.size > 0)),
+  }), o.scores);
   /** Files already used in a trial of each folder, so that the next one takes others. */
   const tried = new Map<string, Set<string>>();
   function pickFiles(source: string, pool: string[], n: number): string[] {
@@ -209,8 +214,6 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       unseen.add({ plan, pieces, run: { root: plan.root, model: use, modelName: name, context, wishes, length } });
     },
   });
-  /** Scores are read from a file, so they are as they were the last time this was called. */
-  const refreshScores = async () => { await (scores as { refresh?: () => Promise<unknown> }).refresh?.() };
   function checkRoom(p: Plan, context: number, wishes: string) {
     for (const s of work.planned(p)) if (s.who === 'local' && !fits({ ...s, asked: p.asked.get(s.id)!, ...(p.shapes.has(s.id) && { shape: p.shapes.get(s.id)! }) }, { context, wishes })) throw new LwError('too_large', `The instruction of step "${s.id}" is too long for this model.`);
   }
@@ -650,7 +653,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const stopLooking = () => { for (const s of scans.values()) s.cancelled = true; scans.clear() };
 
   const core: LocalCore = {
-    work, saver, kept: createKeptJobs({ home, names: () => work.names() }), desk, levels: gate, preview, chat, copies, records, asks, folders, mail,
+    work, saver, kept: createKeptJobs({ home, names: () => work.names() }), desk, levels: gate, preview, chat, scores, copies, records, asks, folders, mail,
     get holding() { return numbers.inUse || copies.size > 0 || mail.holding() },
     about(id) { const s = sources.all().find(x => x.id === id), size = s && sources.peek(s); return { broad: s?.broad ?? false, left_out: s?.left_out ?? [], ...(size && { size }) } },
     settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: unreadChars(home, cfg), ...(online === false && { model_off: true }) }),
@@ -770,7 +773,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         if (i.trial) files = pickFiles(s.id, pool, i.trial);
         const units: Unit[] = [], book = numbers.of(s.id);
         if (steps) {
-          await refreshScores();
+          await scores.refresh();
           const id = nextId(), plan: Plan = {
             id, source: s.id, root: s.root, mode: s.mode, title: label, ...(i.trial && { trial: files.length }), results_to: to, steps, ...(i.result && { wanted: i.result }), seen, pool, state: 'to_start', model: use.name,
             asked: new Map(steps.flatMap(x => x.instruction ? [[x.id, s.mode === 'private' ? book.fill(x.instruction).text : x.instruction]] : [])),
@@ -856,7 +859,10 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
 
     async listScores() {
       reload();
-      return { model: cfg.model.name, scores: (await refreshScores(), scores.forClaude(cfg.model.name)) };
+      const { name } = cfg.model;
+      if (name === UNCHOSEN) return { model: name, scores: [] };
+      await scores.refresh();
+      return { model: name, scores: scores.forClaude(name) };
     },
 
     async cancelJob(c, i) {
@@ -937,7 +943,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     cancelForPerson(id) { if (kept.has(id)) return; end(getJob(id), 'cancelled', { kind: 'person' }) },
 
     async stopEverything() {
-      preview.forget(); chat.stop();
+      preview.forget(); chat.stop(); scores.stop();
       if (!stopped) { stopped = true; copies.clear(); desk.stop(); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); log.append({ type: 'floor.stopped', actor: { kind: 'person' } }) }
       for (const j of jobs.values()) end(j, 'cancelled', { kind: 'person' });
       unseen.stop();
@@ -945,11 +951,11 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     async resume() {
       if (stopped) { stopped = false; desk.resume(); log.append({ type: 'floor.resumed', actor: { kind: 'person' } }) }
     },
-    busy: () => Date.now() < keepUntil || unseen.active || preview.running || chat.running || [...jobs.values()].some(j => !ENDED.has(j.status)) || asks.waiting().length > 0 || (sweepSearches(), searches.size > 0),
+    busy: () => Date.now() < keepUntil || unseen.active || preview.running || chat.running || scores.running || [...jobs.values()].some(j => !ENDED.has(j.status)) || asks.waiting().length > 0 || (sweepSearches(), searches.size > 0),
     async close() {
       if (closed) return;
       for (const j of jobs.values()) end(j, 'failed', server, 'server_restarted');
-      closed = true; unseen.close(); work.clear(); preview.forget(); chat.clear(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); specialist.close(); gate.close(); records.close(); mail.close(); log.close();
+      closed = true; scores.close(); unseen.close(); work.clear(); preview.forget(); chat.clear(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); specialist.close(); gate.close(); records.close(); mail.close(); log.close();
     },
   };
   return core;

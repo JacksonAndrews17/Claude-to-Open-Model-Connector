@@ -16,7 +16,8 @@ export interface Input {
   /** What was wrong the last time, from whoever looked at it, and the answer it is about. */ note?: string; last?: string;
 }
 
-const KIND: Record<WorkKind, string> = {
+/** What the model is told for each kind of work. Scores are only about these words, so the short check has to use them too. */
+export const KIND: Readonly<Record<WorkKind, string>> = {
   copy: 'You find what the task asks for and write it down exactly as it stands. Copy names, numbers and wording as they appear. Report only what you were given. If nothing fits, return an empty list or say "Nothing found".',
   sort: 'You put what you are given into the group the task asks for. Use only the groups the task lists. If none fits, say so instead of guessing.',
   judge: 'You answer a question about what you are given. Base every part of the answer on it, and say so if it does not hold the answer.',
