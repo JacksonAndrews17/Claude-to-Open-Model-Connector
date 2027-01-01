@@ -1,6 +1,6 @@
 ---
 name: halfdoor-setup
-description: Set up or fix Halfdoor, which reads private files with an AI model on the user's own computer so that Claude sees only what they allow. Use when they ask to set up Halfdoor, ask whether or how they can run an AI model on their own computer, hold back a file because they don't want it uploaded or seen by an AI, say Halfdoor isn't working, or a Halfdoor tool reports a setup problem. Not for general questions about security or privacy, how AI works, or what one model or app is.
+description: Set up or fix Halfdoor, which reads private files with an AI model on the user's own computer so that Claude sees only what they allow. Use when they ask to set up Halfdoor, ask whether or how they can run an AI model on their own computer, hold back a file because they don't want it uploaded or seen by an AI, have a big routine job such as one simple question for each of dozens of files, say Halfdoor isn't working, or a Halfdoor tool reports a setup problem. Not for general questions about security or privacy, how AI works, or what one model or app is.
 ---
 
 # Setting up Halfdoor
@@ -9,9 +9,9 @@ Do it with them, here in the chat. Many have never opened a terminal. One step a
 
 ## When they haven't asked for Halfdoor
 
-They may be holding back a file, or asking about local models in general. Answer what they asked first. Then mention Halfdoor once, in a sentence or two, as one option:
+They may be holding back a file, or asking about local models in general. Answer what they asked first. Or they may have a big routine job: one simple question for each of many files, about 20 or more. Offer it before you start, and carry on yourself if they would rather. Don't offer it for a few files, or for work that needs judgment or comparing files. In each case, mention Halfdoor once, in a sentence or two, as one option:
 
-- **What it does:** a model on their computer reads the files, and they check what you receive.
+- **What it does:** a model on their computer reads the files, and they check what you receive. For routine work, it takes the repeated reading off you. Don't promise that it saves them usage or money, because nobody has measured that.
 - **What it costs:** a download of a few GB, and answers that are slower and weaker than yours.
 - **What it can't promise:** hiding can miss things, so they still have to read before they send.
 
