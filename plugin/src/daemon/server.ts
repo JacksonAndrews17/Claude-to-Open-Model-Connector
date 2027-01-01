@@ -30,6 +30,7 @@ const METHODS: Record<string, { tool?: ToolName; run: Run }> = {
   sayStep: { tool: 'say_step', run: (core, c, p) => core.sayStep(c, p) },
   getReceipt: { tool: 'get_receipt', run: (core, c, p) => core.getReceipt(c, p) },
   stampCopy: { tool: 'stamp_copy', run: (core, c, p) => core.stampCopy(c, p) },
+  fillNames: { tool: 'fill_names', run: (core, c, p) => core.fillNames(c, p) },
   stopEverything: { run: async core => { await core.stopEverything(); return null } },
   resume: { run: async core => { await core.resume(); return null } },
 };
@@ -157,7 +158,7 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
 /** The one web server on this computer: the approval page, and room for the dashboard. */
 async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions['openBrowser']): Promise<Page> {
   const page = await startPage({
-    home, desk: core.desk, levels: core.levels, settings: core.settings, stop: core.stopEverything, resume: core.resume,
+    home, desk: core.desk, levels: core.levels, copies: core.copies, settings: core.settings, stop: core.stopEverything, resume: core.resume,
     ...(openBrowser && { openBrowser }),
     also: floorRoutes({ core, openApproval: show => page.open(show) }),
   });

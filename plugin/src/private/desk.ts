@@ -13,8 +13,10 @@ import { createNumbers } from './numbers.ts';
 import type { Numbers } from './numbers.ts';
 import { clean, createHider, hideIn, locate, modelSecrets, patternSecrets, shownKind } from './redact.ts';
 import type { Secret } from './redact.ts';
+import { createKey } from './key.ts';
+import type { Key } from './key.ts';
 import { groupOf, hiding, hides, safeName, samePrivacy } from './rules.ts';
-import type { Flag, Hidden, PageItem, PageJob, PageSource } from './types.ts';
+import type { Flag, Hidden, PageItem, PageJob, PageSource, StandIn } from './types.ts';
 
 /** The most text released without a person, whatever the settings file says. */
 export const MAX_UNSEEN_CHARS = 4000;
@@ -46,6 +48,11 @@ export interface Desk {
   drop(job_id: string): void;
   /** The person changed this folder's level, so an earlier "approve the rest" no longer applies. */
   levelChanged(source: string): void;
+  /** What each stand-in in this folder's released text stands for. */
+  names(source: string): ReadonlyMap<string, StandIn>;
+  readonly namesKept: boolean;
+  /** Labels Claude already has stop working everywhere, instructions included. */
+  forgetNames(): void;
   stop(): void; resume(): void; close(): void;
   approve(items: { key: string; hash: string }[]): void;
   approveRest(job_id: string, items: { key: string; hash: string }[]): void;
@@ -72,6 +79,8 @@ export function createDesk(o: {
 }): Desk {
   const { levels, emit, now = () => new Date(), numbers = createNumbers() } = o;
   const jobs = new Map<string, Job>();
+  /** What the released stand-ins of each folder stand for. In memory only. */
+  const keys = new Map<string, Key>();
   let stopped = false, closed = false;
   const time = () => now().getTime();
 
@@ -116,6 +125,11 @@ export function createDesk(o: {
       ...(i.structured ? { items: JSON.parse(text) as Record<string, unknown>[] } : { text }),
     };
     j.released.push({ result: r, alias: i.alias }); j.waiting.delete(i.key);
+    // Text that left in the clear has no stand-ins. Anything that looks like one came from the file.
+    if (levels.of(j.source) !== 'bypass') {
+      const key = keys.get(j.source) ?? createKey();
+      keys.set(j.source, key); key.learn(text, i.hidden, i.secrets);
+    }
     numbers.of(j.source).sent(text);
     return r;
   }
@@ -225,6 +239,9 @@ export function createDesk(o: {
     },
     drop(id) { const j = jobs.get(id); if (j) { j.withheld += j.waiting.size; j.waiting.clear(); j.running = false } },
     levelChanged(source) { for (const j of jobs.values()) if (j.source === source) j.rest = false },
+    names: source => keys.get(source)?.all() ?? new Map(),
+    get namesKept() { return [...keys.values()].some(k => k.all().size) },
+    forgetNames() { for (const s of [...keys.keys(), ...[...jobs.values()].map(j => j.source)]) numbers.forget(s); keys.clear() },
     stop() { stopped = true; for (const id of jobs.keys()) desk.drop(id) },
     resume() { stopped = false },
     close() { closed = true; clearInterval(timer); jobs.clear() },

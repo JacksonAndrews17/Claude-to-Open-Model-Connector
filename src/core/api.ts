@@ -3,6 +3,7 @@
  * Every method throws LwError for an expected failure.
  */
 import type { Config, Event, NewEvent, ToolInput, ToolOutput } from '../contract/index.ts';
+import type { Copies } from '../private/copies.ts';
 import type { Desk } from '../private/desk.ts';
 import type { Levels } from '../private/levels.ts';
 
@@ -19,6 +20,8 @@ export interface Core {
   sayStep(c: Caller, i: ToolInput<'say_step'>): Promise<ToolOutput<'say_step'>>;
   getReceipt(c: Caller, i: ToolInput<'get_receipt'>): Promise<ToolOutput<'get_receipt'>>;
   stampCopy(c: Caller, i: ToolInput<'stamp_copy'>): Promise<ToolOutput<'stamp_copy'>>;
+  /** Holds a draft for the person to fill in and save. */
+  fillNames(c: Caller, i: ToolInput<'fill_names'>): Promise<ToolOutput<'fill_names'>>;
   /** The person's stop button. Cancels every job and refuses new ones until resume(). */
   stopEverything(): Promise<void>;
   resume(): Promise<void>;
@@ -31,7 +34,7 @@ export interface Core {
 
 /** The core itself, in the background process. The page and the web server need more than Claude's tools do. */
 export interface LocalCore extends Core {
-  desk: Desk; levels: Levels;
+  desk: Desk; levels: Levels; copies: Copies;
   settings(): { model: string; bypass_minutes: number; max_release_chars: number };
   /** The person cancels one job from the local dashboard. Logged as theirs, not Claude's. */
   cancelForPerson(jobId: string): void;

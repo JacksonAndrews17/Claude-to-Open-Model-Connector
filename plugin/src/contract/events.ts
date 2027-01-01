@@ -8,7 +8,7 @@
  */
 import { z } from 'zod';
 import {
-  ApprovalLevel, CONTRACT_VERSION, Count, ErrorCode, ItemId, JobId, Mode, ReceiptId, RoleId, SourceId, UnitId,
+  ApprovalLevel, CONTRACT_VERSION, CopyId, Count, ErrorCode, ItemId, JobId, Mode, ReceiptId, RoleId, SourceId, UnitId,
 } from './common.ts';
 
 const model = z.string().max(200);
@@ -69,6 +69,11 @@ export const Event = z.discriminatedUnion('type', [
 
   /** A folder was made open or private. `mode` is the new one. The server is the actor when an edit to the settings file did it, which can only make a folder private. */
   ev('gate.mode_changed', { actor: z.discriminatedUnion('kind', [Person, Server]), source_id: SourceId, mode: Mode }),
+
+  // A draft waiting to get its real details back, on this computer. Never its title, size or place.
+  ev('copy.waiting', { source_id: SourceId, copy_id: CopyId, actor: Server }),
+  ev('copy.saved', { source_id: SourceId, copy_id: CopyId, actor: Person }),
+  ev('copy.discarded', { source_id: SourceId, copy_id: CopyId, actor: z.discriminatedUnion('kind', [Person, Server]) }),
 
   // Claude. Only what this server saw. `floor_status` and `floor_events` are never logged,
   // because a dashboard polling them would fill the log with its own reads.
