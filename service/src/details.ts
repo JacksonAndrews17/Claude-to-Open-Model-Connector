@@ -5,6 +5,8 @@
 import { finder } from '../../src/private/extras.ts';
 import { clean, locate, patternSecrets, shownKind } from '../../src/private/redact.ts';
 import type { Secret } from '../../src/private/redact.ts';
+import { inSmallLetters, spot, unusual } from './spot.ts';
+import { labelWord } from '../../src/private/types.ts';
 import type { Kind } from '../../src/private/types.ts';
 
 export const GROUPS = { names: 'Names', contact: 'Contact details', numbers: 'Numbers and references', health: 'Health', dates: 'Dates', amounts: 'Amounts' } as const;
@@ -40,18 +42,26 @@ export function guessNames(text: string): { names: Secret[]; maybe: string[] } {
     const before = text.slice(Math.max(0, m.index - 3), m.index), after = text.slice(m.index + m[0].length), starts = m.index === 0 || /[.!?:;\n"“(•*#|-]\s*$/.test(before);
     const line = text.slice(text.lastIndexOf('\n', m.index - 1) + 1).split('\n', 1)[0]!, heading = !/\p{Ll}/u.test(line) || /^#/.test(line);
     while (parts.length && (plain(parts[0]!) || (starts && parts.length > 1 && small.has(parts[0]!.toLowerCase())))) parts = parts.slice(1);
-    while (parts.length && (plain(parts.at(-1)!) || /^\p{Ll}|^&$/u.test(parts.at(-1)!))) parts.pop();
-    const value = parts.join(' '), one = parts.length === 1;
+    while (parts.length && (plain(parts.at(-1)!.replace(/['’]s$/, '')) || /^\p{Ll}|^&$/u.test(parts.at(-1)!))) parts.pop();
+    const value = parts.join(' ').replace(/['’]s$/, ''), one = parts.length === 1;
     if (value.replace(/[^\p{L}]/gu, '').length < 2 || (one && small.has(value.toLowerCase()))) continue;
     // Alone on its line, as in a signature or "Hana,".
     const alone = one && line.replace(/,\s*$/, '').trim() === value && !heading;
-    if (heading || (one && starts && parts[0] === m[0] && !alone) || (starts && /^[ \t]*:/.test(after))) maybe.add(value); else names.add(value);
+    // Short capitals are nearly always ordinary, as in PIN or ACAS, so they are only pointed out.
+    if (one && !alone && /^\p{Lu}{2,5}$/u.test(value)) maybe.add(value);
+    else if ((heading || (one && starts && parts[0] === m[0] && !alone) || (starts && /^[ \t]*:/.test(after))) && !(parts.some(unusual) && !/^[ \t]*:/.test(after))) maybe.add(value); else names.add(value);
   }
   return { names: [...names].map(value => ({ kind: 'name', value })), maybe: [...maybe].filter(v => !names.has(v)) };
 }
 
-// Short on purpose, and the page says that health details can slip through.
-const HEALTH = /(?<!\p{L})(?:\p{L}{4,}(?:itis|aemia|emia|osis|oma)|asthma\p{L}*|cancer|diabet\p{L}+|dementia|depress(?:ion|ed)|anxiety|autis\p{L}+|adhd|hiv|stroke|epilep\p{L}+|migraines?|pregnan\p{L}+|miscarriage|surgery|operation|chemotherapy|dialysis|disab\p{L}+|wheelchair|walking frame|insulin|warfarin|antidepressants?|medication|diagnos\p{L}+|counselling|counseling|therapy|ptsd|post-traumatic|stress disorder|addiction|drinking|sick leave|had a fall|heart (?:attack|failure|condition)|fibrillation|infection)(?!\p{L})/giu;
+// Common words for health. The page says that health details can slip through, because no list or small model is good at them.
+const HEALTH = new RegExp(`(?<!\\p{L})(?:${[
+  '\\p{L}{4,}(?:itis|aemia|emia|osis|oma|plegia|pathy|algia)', 'asthma\\p{L}*', 'cancer', 'tumou?rs?', 'diabet\\p{L}+', 'dementia', "alzheimer['’]?s", "parkinson['’]?s", 'depress(?:ion|ed)', 'anxiety', 'autis\\p{L}+', 'adhd', 'hiv', 'stroke', 'epilep\\p{L}+', 'seizures?', 'migraines?',
+  'dyslex\\p{L}+', 'dysprax\\p{L}+', 'coeliac', 'celiac', 'allerg(?:y|ies|ic)(?: to \\p{L}+)?', 'eczema', 'arrhythmia', 'angina', 'blood pressure', 'cholesterol', 'kidneys?', 'chest (?:pains?|tightness)', 'breathless\\p{L}*', 'fatigue', 'incontinen\\p{L}+', 'pressure sores?', 'amput\\p{L}+', 'fractur\\p{L}+', 'concussion',
+  'pregnan\\p{L}+', 'miscarriage', 'fertility', 'ivf', 'maternity', 'expecting (?:their|her|our|a) (?:\\p{L}+ )?(?:child|baby)', 'surgery', 'operation', '(?:hip|knee) replacement', 'biopsy', 'chemotherapy', 'radiotherapy', 'dialysis', 'transplant', 'physiotherap\\p{L}+', 'mri', 'ct scan', 'x-?rays?', '(?:the|a|her|his|my) scan', 'a? ?lump', 'dentist',
+  'disab\\p{L}+', 'wheelchair', 'walking (?:frame|stick|aid)s?', 'walks with a \\p{L}+', 'white stick', 'hearing aids?', 'crutches', 'inhalers?', 'tablets', 'medication', 'prescri\\p{L}+', 'antidepressants?', 'painkillers?', 'insulin', 'morphine', 'warfarin', 'aspirin', 'ibuprofen', 'paracetamol', '\\p{L}{3,}(?:pril|sartan|statin|olol|cillin|mycin|xaban|formin|azepam|oxetine|prazole|codone)',
+  'diagnos\\p{L}+', 'counsell?(?:ing|or)', 'therap(?:y|ist)', 'ptsd', 'post-traumatic', 'stress disorder', 'burn-?out', 'mental health', 'self-harm\\p{L}*', 'suicid\\p{L}+', 'addict\\p{L}+', 'drinking', 'ex-?smoker', 'units a week', 'rehab\\p{L}*', 'sick(?:ness)? (?:leave|days?|note|absence)', '(?:had a|after the|history of) falls?', 'heart (?:attack|failure|condition)', 'fibrillation', 'infection', '(?:hospital|clinic) appointments?', '(?:eye|breast|memory|fertility|sexual health) clinic', 'minor injur\\p{L}+(?: unit)?', 'lost \\d+ ?kg', '\\d+(?:\\.\\d+)? ?kg',
+].join('|')})(?!\\p{L})`, 'giu');
 const MORE_PHONES = /\(\d{3,5}\)[ .-]?\d{3,8}(?:[ .-]?\d{2,4})?(?!\d)/g;
 
 const words = (s: string) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -60,14 +70,17 @@ const LOOKALIKE = /\[(\p{L}+ \d+)\]/gu;
 
 export function prepare(raw: string): string { return clean(raw).replace(LOOKALIKE, '($1)') }
 
-/** What the fixed rules and the name rules find in a whole file. The file says more about a name than a short answer does, so this is then looked for in the answer. */
-export const gather = (text: string): Secret[] => [...patternSecrets(text), ...[...text.matchAll(MORE_PHONES)].map(m => ({ kind: 'phone' as const, value: m[0] })), ...guessNames(text).names];
+/** What the rules find in a whole file. The file says more about a name than a few lines do, so this is then looked for in the lines. */
+export function gather(text: string): Secret[] {
+  const names = guessNames(text).names;
+  return [...patternSecrets(text), ...[...text.matchAll(MORE_PHONES)].map(m => ({ kind: 'phone' as const, value: m[0] })), ...names, ...spot(text), ...inSmallLetters(names)];
+}
 
 /** Splits text into plain pieces and private details. `text` must come from prepare(). */
 export function pieces(text: string, { groups, words: own, shown, found = [] }: Choices): Piece[] {
   const secrets = new Map<string, Secret>();
   const guess = guessNames(text);
-  for (const s of [...found, ...gather(text)].sort((a, b) => b.value.length - a.value.length)) {
+  for (const s of [...found, ...gather(text)].map(d => d.kind === 'name' ? { ...d, value: d.value.replace(/['’]s$/, '') } : d).sort((a, b) => b.value.length - a.value.length)) {
     const key = words(s.value).join(' ');
     if (key && !secrets.has(key)) secrets.set(key, s);
   }
@@ -108,7 +121,7 @@ export function pieces(text: string, { groups, words: own, shown, found = [] }: 
   for (const p of merged) {
     rest(p.start);
     let label = labels.get(p.key);
-    if (!label) { const n = (count.get(p.kind) ?? 0) + 1; count.set(p.kind, n); labels.set(p.key, label = `[${p.kind} ${n}]`) }
+    if (!label) { const n = (count.get(p.kind) ?? 0) + 1; count.set(p.kind, n); labels.set(p.key, label = `[${labelWord(p.kind)} ${n}]`) }
     out.push({ text: text.slice(p.start, p.end), key: p.key, label, hidden: !shown.has(p.key) });
     at = p.end;
   }
@@ -122,6 +135,6 @@ export const result = (list: readonly Piece[]): string => list.map(p => p.hidden
 export function fillBack(answer: string, list: readonly Piece[]): { text: string; missing: string[] } {
   const real = new Map<string, string>(), missing = new Set<string>();
   for (const p of list) if (p.hidden && p.text.length > (real.get(p.label!) ?? '').length) real.set(p.label!, p.text);
-  const text = answer.replace(/\[(?:name|organisation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden) \d+\]/g, l => { const r = real.get(l); if (r === undefined) missing.add(l); return r ?? l });
+  const text = answer.replace(/\[(?:name|organi[sz]ation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden) \d+\]/g, l => { const r = real.get(l); if (r === undefined) missing.add(l); return r ?? l });
   return { text, missing: [...missing] };
 }

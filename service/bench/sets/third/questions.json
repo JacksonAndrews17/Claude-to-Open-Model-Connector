@@ -1,0 +1,786 @@
+[
+ {
+  "file": "01_services_agreement.txt",
+  "question": "How much notice is needed to end the agreement after the first period?",
+  "look_for": [
+   "notice to end the agreement",
+   "initial period length"
+  ],
+  "needed": [
+   "ninety (90) days' written notice"
+  ],
+  "answer": "After the initial 12 months, either party must give at least 90 days' written notice."
+ },
+ {
+  "file": "01_services_agreement.txt",
+  "question": "If the client is late sending its paperwork and then pays an invoice late, what are the consequences of each?",
+  "look_for": [
+   "late upload by the client",
+   "interest on late payment",
+   "when invoices are due"
+  ],
+  "needed": [
+   "payable within 21 days. Late sums bear interest at 4% a year",
+   "If the Client uploads late the Consultant's dates move by the same number of",
+   "days and no penalty applies."
+  ],
+  "answer": "A late upload just shifts the consultant's dates by the same number of days with no penalty, while a late payment (after 21 days) bears interest at 4% a year above base rate."
+ },
+ {
+  "file": "01_services_agreement.txt",
+  "question": "Can either side hire the other's employees?",
+  "look_for": [
+   "non-solicitation of staff",
+   "how long the restriction lasts"
+  ],
+  "needed": [
+   "Neither party shall offer employment to the other's staff",
+   "Agreement or for six months after it ends."
+  ],
+  "answer": "No, not during the agreement or for six months after it ends."
+ },
+ {
+  "file": "02_email_thread.txt",
+  "question": "What date was agreed for the first stage of the fitting, and what is the earliest start time?",
+  "look_for": [
+   "agreed date for first fix",
+   "earliest arrival time"
+  ],
+  "needed": [
+   "Fine, Thursday the 3rd it is.",
+   "Could do Thurs",
+   "8.30 earliest."
+  ],
+  "answer": "Thursday 3 December, starting no earlier than 8.30."
+ },
+ {
+  "file": "02_email_thread.txt",
+  "question": "What needs to happen before the wood is ordered, and how long will it take to arrive?",
+  "look_for": [
+   "deposit received before ordering",
+   "lead time for the timber"
+  ],
+  "needed": [
+   "If it isn't in, we don't order the oak.",
+   "the yard is still 5 weeks."
+  ],
+  "answer": "The deposit must be confirmed as received; the lead time from the yard is then 5 weeks."
+ },
+ {
+  "file": "02_email_thread.txt",
+  "question": "What finish and timber species has the customer chosen?",
+  "look_for": [
+   "type of oak",
+   "surface finish"
+  ],
+  "needed": [
+   "American white oak, not European, and a matt oil rather than varnish."
+  ],
+  "answer": "American white oak with a matt oil finish."
+ },
+ {
+  "file": "03_chat_export.txt",
+  "question": "What time is kick-off on Sunday and when should people arrive?",
+  "look_for": [
+   "kickoff time",
+   "meet time"
+  ],
+  "needed": [
+   "kickoff sunday is 10.30",
+   "meet 9.45. ref is confirmed"
+  ],
+  "answer": "Kick-off is 10.30 and players should meet at 9.45."
+ },
+ {
+  "file": "03_chat_export.txt",
+  "question": "How much is the pitch booking now, and what happens if it isn't paid in time?",
+  "look_for": [
+   "pitch fee amount",
+   "payment deadline"
+  ],
+  "needed": [
+   "council want 265 by friday or we lose the 10.30 slot"
+  ],
+  "answer": "It is 265, due by Friday, or the 10.30 slot is lost."
+ },
+ {
+  "file": "03_chat_export.txt",
+  "question": "Is there any request about when messages should be sent?",
+  "look_for": [
+   "no messages late in the evening"
+  ],
+  "needed": [
+   "also can we not message after 9"
+  ],
+  "answer": "Yes, no messages after 9 in the evening."
+ },
+ {
+  "file": "04_customers.csv",
+  "question": "Which customer should not be booked until they have paid?",
+  "look_for": [
+   "do not book until paid",
+   "reminder sent"
+  ],
+  "needed": [
+   "2nd reminder sent 4 Dec. do not book until paid"
+  ],
+  "answer": "The customer with the baby grand, who has had a second reminder."
+ },
+ {
+  "file": "04_customers.csv",
+  "question": "Are there any times of day to avoid when tuning or calling, and for which kinds of customer?",
+  "look_for": [
+   "no tuning during certain hours",
+   "ring before a certain time",
+   "preferred time of day"
+  ],
+  "needed": [
+   "ring before 11 (busy lunches)",
+   "no tuning during afternoon singing (2-3pm)",
+   "upright (Welmar),2026-03-14,0.00,prefers mornings"
+  ],
+  "answer": "The tearoom should be rung before 11, the care home should not be tuned 2-3pm, and one private customer prefers mornings."
+ },
+ {
+  "file": "04_customers.csv",
+  "question": "Is there an entry that might be recorded twice?",
+  "look_for": [
+   "possible duplicate record",
+   "second instrument"
+  ],
+  "needed": [
+   "DUPLICATE? check. new one in the garden room, humidity bad"
+  ],
+  "answer": "Yes, the last row may duplicate an earlier customer, though it notes a second piano in the garden room."
+ },
+ {
+  "file": "05_meeting_notes.txt",
+  "question": "What did the committee decide about the leaking water pipe, and when will the supply be off?",
+  "look_for": [
+   "cost to replace the valve",
+   "water shut off date"
+  ],
+  "needed": [
+   "AGREED go ahead.",
+   "Water to be shut off from Sat 14 Nov until"
+  ],
+  "answer": "They approved replacing the valve for £185, with water off from Saturday 14 November until the work is done."
+ },
+ {
+  "file": "05_meeting_notes.txt",
+  "question": "What changes is the council proposing to the new lease, and what will the committee ask for?",
+  "look_for": [
+   "new lease terms",
+   "rent review frequency",
+   "polytunnel exclusion"
+  ],
+  "needed": [
+   "10 year lease but want the rent reviewed every 3 years instead of 5",
+   "permanent structures without written consent.",
+   "for the polytunnel to be excluded."
+  ],
+  "answer": "A 10-year lease with rent reviews every 3 years and no new permanent structures without consent; the committee will ask for the polytunnel to be excluded."
+ },
+ {
+  "file": "05_meeting_notes.txt",
+  "question": "How will big plots be handled when they become vacant?",
+  "look_for": [
+   "dividing vacant plots",
+   "vote result"
+  ],
+  "needed": [
+   "splitting full plots into",
+   "Carried 4-1 (Fr. Declan against,"
+  ],
+  "answer": "Full plots will be split into halves, carried 4-1."
+ },
+ {
+  "file": "06_payslip.txt",
+  "question": "When is open enrolment closing and which benefit will not carry over automatically?",
+  "look_for": [
+   "open enrollment deadline",
+   "account that drops to zero"
+  ],
+  "needed": [
+   "Open enrollment closes 12/04/2026.",
+   "EXCEPT the flexible spending account, which drops to zero."
+  ],
+  "answer": "It closes on 4 December 2026; the flexible spending account does not roll over."
+ },
+ {
+  "file": "06_payslip.txt",
+  "question": "How many overtime hours were worked this period and at what multiple of the normal rate?",
+  "look_for": [
+   "overtime hours",
+   "overtime rate",
+   "regular rate"
+  ],
+  "needed": [
+   "Regular              23.40      72.00",
+   "Overtime             35.10       9.50"
+  ],
+  "answer": "9.5 hours, paid at one and a half times the regular rate."
+ },
+ {
+  "file": "06_payslip.txt",
+  "question": "Will all unused holiday be kept into next year?",
+  "look_for": [
+   "vacation carry over limit",
+   "vacation balance"
+  ],
+  "needed": [
+   "Vacation over 40 hours will not carry into 2027.",
+   "Vacation        96.0     72.0    24.0"
+  ],
+  "answer": "Only up to 40 hours carry over; the current balance of 24 hours is within that."
+ },
+ {
+  "file": "07_hospital_letter.txt",
+  "question": "What new medicines are being started and at what doses?",
+  "look_for": [
+   "blood thinner dose",
+   "heart rate medicine dose"
+  ],
+  "needed": [
+   "Start apixaban 5mg twice daily",
+   "Start bisoprolol 2.5mg once daily."
+  ],
+  "answer": "A blood thinner at 5mg twice daily and a beta blocker at 2.5mg once daily."
+ },
+ {
+  "file": "07_hospital_letter.txt",
+  "question": "What should the family doctor do in the coming weeks?",
+  "look_for": [
+   "blood tests to check",
+   "increase the dose if heart rate high"
+  ],
+  "needed": [
+   "Please check U&Es, thyroid function and liver function in the next fortnight.",
+   "up-titrate to 5mg after 4 weeks if",
+   "heart rate stays above 80 and he is not dizzy."
+  ],
+  "answer": "Check kidney, thyroid and liver blood tests within two weeks, and after 4 weeks raise the beta blocker to 5mg if heart rate stays above 80 without dizziness."
+ },
+ {
+  "file": "07_hospital_letter.txt",
+  "question": "Is the patient still allowed behind the wheel?",
+  "look_for": [
+   "may continue to drive",
+   "stop driving the minibus"
+  ],
+  "needed": [
+   "may continue to drive unless an episode",
+   "until he has checked the rules for that licence with the"
+  ],
+  "answer": "Yes for an ordinary car unless an episode affects control or causes faintness, but not a minibus until the licensing rules are checked."
+ },
+ {
+  "file": "08_tenancy_dispute.txt",
+  "question": "How much of the proposed deduction is the tenant disputing?",
+  "look_for": [
+   "amount asking to be returned",
+   "amount proposed to be kept"
+  ],
+  "needed": [
+   "and I am asking for £665 of the £735 back."
+  ],
+  "answer": "They dispute £665 of the £735."
+ },
+ {
+  "file": "08_tenancy_dispute.txt",
+  "question": "What evidence is there that the carpet damage was not the tenant's fault?",
+  "look_for": [
+   "leak reported dates",
+   "contractor attendance",
+   "check-in inventory condition"
+  ],
+  "needed": [
+   "stain you photographed is directly under the window that leaked.",
+   "the leak on 14 January, 2 March and again on 19 September",
+   "did not attend until 6 October.",
+   "recorded as \"worn, some marks\" on the check-in inventory"
+  ],
+  "answer": "The leak above the stain was reported three times before anyone attended in October, and the inventory already showed the carpet as worn and marked."
+ },
+ {
+  "file": "08_tenancy_dispute.txt",
+  "question": "By when must the matter be taken to the scheme's adjudicators?",
+  "look_for": [
+   "dispute resolution deadline"
+  ],
+  "needed": [
+   "The deadline for that is 31 January 2027."
+  ],
+  "answer": "By 31 January 2027."
+ },
+ {
+  "file": "09_school_report.txt",
+  "question": "What is the attendance figure and how does it compare with the target?",
+  "look_for": [
+   "attendance percentage",
+   "school target"
+  ],
+  "needed": [
+   "Attendance: 88.4%   (school target 96%)"
+  ],
+  "answer": "88.4%, below the school target of 96% (the spring target is above 93%)."
+ },
+ {
+  "file": "09_school_report.txt",
+  "question": "In which subjects is the pupil struggling, and what help is offered?",
+  "look_for": [
+   "maths gaps and catch-up",
+   "French speaking and homework"
+  ],
+  "needed": [
+   "Gaps from missed lessons, particularly ratio and negative numbers.",
+   "group catch-up is offered Tuesdays 3.15-4.00",
+   "reluctant to speak aloud. Homework missing 4 times."
+  ],
+  "answer": "Maths, where there are gaps and a Tuesday catch-up group is offered, and French, with reluctance to speak and missing homework."
+ },
+ {
+  "file": "09_school_report.txt",
+  "question": "Can the child take part in sport at the moment?",
+  "look_for": [
+   "contact sport excused",
+   "swimming"
+  ],
+  "needed": [
+   "Excused contact sport until the spring review.",
+   "Swimming is encouraged"
+  ],
+  "answer": "Not contact sport until the spring review, but swimming is encouraged."
+ },
+ {
+  "file": "10_bank_statement.txt",
+  "question": "What charge will change next year and what replaces it?",
+  "look_for": [
+   "overdraft fee replaced by interest",
+   "date of change"
+  ],
+  "needed": [
+   "From 1 February 2027 the unarranged",
+   "overdraft fee is being replaced by interest at 39.9% EAR."
+  ],
+  "answer": "From 1 February 2027 the unarranged overdraft fee is replaced by interest at 39.9% EAR."
+ },
+ {
+  "file": "10_bank_statement.txt",
+  "question": "How much went on betting in the month?",
+  "look_for": [
+   "online betting card payments"
+  ],
+  "needed": [
+   "14 Nov  CARD 4471 BETSPRING ONLINE                   50.00",
+   "15 Nov  CARD 4471 BETSPRING ONLINE                  120.00",
+   "15 Nov  CARD 4471 BETSPRING ONLINE                  200.00",
+   "26 Nov  CARD 4471 BETSPRING ONLINE                  300.00"
+  ],
+  "answer": "670 pounds across four payments."
+ },
+ {
+  "file": "10_bank_statement.txt",
+  "question": "Did the account holder spend more than came in, and did they go into the red?",
+  "look_for": [
+   "total paid out and in",
+   "negative balance",
+   "overdraft limit"
+  ],
+  "needed": [
+   "Total paid out: 2,275.24        Total paid in: 1,910.24",
+   "RENT HERON 12               795.00             -330.60",
+   "Your arranged overdraft limit is £0."
+  ],
+  "answer": "Yes, spending exceeded income by 365 pounds, and the balance went negative in early November with no arranged overdraft."
+ },
+ {
+  "file": "11_cv.txt",
+  "question": "How soon could this candidate start, and do they have the right to work?",
+  "look_for": [
+   "notice period",
+   "work rights"
+  ],
+  "needed": [
+   "Notice period: 3 months.",
+   "Full UK work rights (settled status)."
+  ],
+  "answer": "They have a three month notice period and full UK work rights through settled status."
+ },
+ {
+  "file": "11_cv.txt",
+  "question": "Which certificates need renewing or have expired?",
+  "look_for": [
+   "site safety certificate expiry",
+   "first aid lapsed"
+  ],
+  "needed": [
+   "SMSTS - expires August 2027",
+   "First aid at work - LAPSED, renewal booked February"
+  ],
+  "answer": "First aid has lapsed (renewal booked for February) and SMSTS expires in August 2027."
+ },
+ {
+  "file": "11_cv.txt",
+  "question": "What shows this person's record on quality and safety?",
+  "look_for": [
+   "snags reduced at handover",
+   "reportable injuries"
+  ],
+  "needed": [
+   "snag lists at handover down from an average of 31 per flat to 9",
+   "Zero RIDDOR reportable injuries across 190,000 hours"
+  ],
+  "answer": "Snags per flat fell from 31 to 9 and there were no reportable injuries across 190,000 hours."
+ },
+ {
+  "file": "12_will.txt",
+  "question": "Under what condition does one of the beneficiaries receive their share of the remainder?",
+  "look_for": [
+   "share held on trust",
+   "free of dependency period",
+   "age when paid"
+  ],
+  "needed": [
+   "to be held on trust until he has completed",
+   "twelve months free of alcohol dependency",
+   "to be paid to him at the age of forty"
+  ],
+  "answer": "The share is held in trust until 12 months free of dependency in the trustees' opinion, and is paid at age forty in any event."
+ },
+ {
+  "file": "12_will.txt",
+  "question": "Is anyone deliberately left out, and why?",
+  "look_for": [
+   "no provision made",
+   "earlier gift towards a house"
+  ],
+  "needed": [
+   "I have deliberately made no provision for my stepson",
+   "him £40,000 in 2016 towards his house."
+  ],
+  "answer": "Yes, a stepchild, having been given a large sum towards a house in 2016; further reasons are in a separate letter."
+ },
+ {
+  "file": "12_will.txt",
+  "question": "What happens to the dog?",
+  "look_for": [
+   "gift of the dog",
+   "money for upkeep"
+  ],
+  "needed": [
+   "I give my dog Biscuit to Mrs Ibekwe together with £1,500 for his keep."
+  ],
+  "answer": "It goes to the person who has been caring for the testator, with money for its keep."
+ },
+ {
+  "file": "13_insurance_claim.txt",
+  "question": "How much is the excess on this claim?",
+  "look_for": [
+   "escape of water excess"
+  ],
+  "needed": [
+   "Excess: £350 escape of water"
+  ],
+  "answer": "£350, the higher escape of water excess."
+ },
+ {
+  "file": "13_insurance_claim.txt",
+  "question": "What is covered for somewhere else to stay, and what has been approved?",
+  "look_for": [
+   "alternative accommodation limit",
+   "weeks authorised"
+  ],
+  "needed": [
+   "Alternative accommodation: up to £20,000.",
+   "authorised for up to 3 weeks, 2 bed, within school run."
+  ],
+  "answer": "The limit is £20,000, and up to 3 weeks in a two-bed property near the school has been authorised."
+ },
+ {
+  "file": "13_insurance_claim.txt",
+  "question": "What must the policyholders hang on to, and when will someone come to look?",
+  "look_for": [
+   "keep damaged items",
+   "loss adjuster visit"
+  ],
+  "needed": [
+   "PH to keep damaged",
+   "items and the failed hose. Do NOT dispose.",
+   "to visit 9 Dec 10am."
+  ],
+  "answer": "They must keep the damaged items and failed hose; the loss adjuster visits on 9 December at 10am."
+ },
+ {
+  "file": "14_invoice.txt",
+  "question": "How quickly must this bill be paid, and is any extra charge still to come?",
+  "look_for": [
+   "payment terms",
+   "admin fee for direct claims"
+  ],
+  "needed": [
+   "Payment due within 14 days.",
+   "A £15 admin fee applies to direct claims and will",
+   "be added once the claim is settled."
+  ],
+  "answer": "Within 14 days; a £15 admin fee for the direct insurance claim will be added once it is settled."
+ },
+ {
+  "file": "14_invoice.txt",
+  "question": "What is wrong with the pet and what follow-up is needed?",
+  "look_for": [
+   "kidney disease stage",
+   "recheck bloods timing",
+   "not eating"
+  ],
+  "needed": [
+   "chronic kidney disease, IRIS stage 3.",
+   "bloods and blood pressure in 2 weeks.",
+   "Phone us if she has not eaten for 24 hours."
+  ],
+  "answer": "Stage 3 chronic kidney disease; recheck bloods and blood pressure in 2 weeks and phone if she does not eat for 24 hours."
+ },
+ {
+  "file": "14_invoice.txt",
+  "question": "If the insurance company won't pay the full amount, who is liable?",
+  "look_for": [
+   "insurer declines or part pays"
+  ],
+  "needed": [
+   "If your insurer declines or part-pays, the balance",
+   "remains your responsibility."
+  ],
+  "answer": "The pet's owner remains responsible for the balance."
+ },
+ {
+  "file": "15_court_letter.txt",
+  "question": "When is the hearing and how will it be held?",
+  "look_for": [
+   "hearing date and time",
+   "video hearing"
+  ],
+  "needed": [
+   "on Monday 8 February 2027 at 2.00 pm",
+   "The hearing will be by video."
+  ],
+  "answer": "Monday 8 February 2027 at 2pm, by video."
+ },
+ {
+  "file": "15_court_letter.txt",
+  "question": "What are the deadlines for each side's written evidence?",
+  "look_for": [
+   "defendant witness statement deadline",
+   "claimant reply deadline"
+  ],
+  "needed": [
+   "relied on, by 4.00 pm on 18 January 2027.",
+   "statement in reply by 4.00 pm on 1 February 2027."
+  ],
+  "answer": "The defendant's statement is due by 4pm on 18 January 2027 and the claimant's reply by 4pm on 1 February 2027."
+ },
+ {
+  "file": "15_court_letter.txt",
+  "question": "Can the creditor collect on the ruling in the meantime?",
+  "look_for": [
+   "enforcement stayed"
+  ],
+  "needed": [
+   "Enforcement of the judgment is stayed until the hearing."
+  ],
+  "answer": "No, enforcement is stayed until the hearing."
+ },
+ {
+  "file": "16_care_plan.txt",
+  "question": "Are there any drug allergies and how should tablets be given?",
+  "look_for": [
+   "allergy",
+   "do not crush tablets",
+   "refusing medication"
+  ],
+  "needed": [
+   "bruising only. PENICILLIN ALLERGY.",
+   "do NOT crush tablets.",
+   "Refusals: wait 20 minutes and offer"
+  ],
+  "answer": "Penicillin allergy; tablets are prompted and observed, never crushed, and a refusal is offered once more after 20 minutes, then recorded and reported."
+ },
+ {
+  "file": "16_care_plan.txt",
+  "question": "What should a carer do if the client is not at home?",
+  "look_for": [
+   "who to ring if missing",
+   "where she usually goes"
+  ],
+  "needed": [
+   "not home, ring Perry then 999; she usually heads for the slipway"
+  ],
+  "answer": "Ring the next of kin, then 999; they usually head for the slipway."
+ },
+ {
+  "file": "16_care_plan.txt",
+  "question": "How much should the client be drinking each day, and was that being met recently?",
+  "look_for": [
+   "daily fluid target",
+   "daily note about drinking"
+  ],
+  "needed": [
+   "target 1.5L fluid a day",
+   "Drank very little, approx 600ml by lunch."
+  ],
+  "answer": "The target is 1.5 litres; a recent note records only about 600ml by lunch."
+ },
+ {
+  "file": "17_job_reference.txt",
+  "question": "How long did the candidate work there and in what roles?",
+  "look_for": [
+   "dates employed",
+   "promoted to senior"
+  ],
+  "needed": [
+   "from April 2021 until they left us on",
+   "30 September 2026.",
+   "They joined as a mid-level designer and were promoted to senior"
+  ],
+  "answer": "From April 2021 to 30 September 2026, joining at mid level and promoted to senior within eighteen months."
+ },
+ {
+  "file": "17_job_reference.txt",
+  "question": "What weakness or gap does the referee point out?",
+  "look_for": [
+   "no formal line management",
+   "support needed in a lead role"
+  ],
+  "needed": [
+   "They have not had formal line management responsibility",
+   "need support with the harder parts"
+  ],
+  "answer": "No formal line management experience, so support would be needed with things like performance conversations."
+ },
+ {
+  "file": "17_job_reference.txt",
+  "question": "Would the former manager hire them back?",
+  "look_for": [
+   "would employ again"
+  ],
+  "needed": [
+   "I would employ them again without hesitation."
+  ],
+  "answer": "Yes, without hesitation."
+ },
+ {
+  "file": "18_visa_letter.txt",
+  "question": "When does the current permission to stay run out, and when do they aim to apply?",
+  "look_for": [
+   "leave expiry date",
+   "target submission date"
+  ],
+  "needed": [
+   "current leave expires on 19 March 2027.",
+   "our target is Friday 19 February 2027."
+  ],
+  "answer": "It expires on 19 March 2027; the target submission date is 19 February 2027."
+ },
+ {
+  "file": "18_visa_letter.txt",
+  "question": "What income level do they have to meet, and why is it not the figure for new applicants?",
+  "look_for": [
+   "financial requirement threshold",
+   "in force when first granted"
+  ],
+  "needed": [
+   "threshold which applies to you is the one in force when",
+   "granted, £18,600, so you meet it"
+  ],
+  "answer": "£18,600, because the threshold in force when the visa was first granted still applies on this route."
+ },
+ {
+  "file": "18_visa_letter.txt",
+  "question": "Does a past police matter need to be mentioned?",
+  "look_for": [
+   "caution must be declared"
+  ],
+  "needed": [
+   "It must be declared.",
+   "failing to declare it very"
+  ],
+  "answer": "Yes; a single caution is unlikely to cause refusal but not declaring it very likely would."
+ },
+ {
+  "file": "19_custody_email.txt",
+  "question": "What swap is being proposed for the holidays, and by when is an answer needed?",
+  "look_for": [
+   "Christmas swap dates",
+   "reply deadline"
+  ],
+  "needed": [
+   "you have them 27th to 31st instead, and I have Christmas Day",
+   "Please answer about Christmas by the 11th"
+  ],
+  "answer": "The other parent would have the children 27th to 31st instead so the writer can have Christmas Day; answer needed by the 11th."
+ },
+ {
+  "file": "19_custody_email.txt",
+  "question": "When is the medical appointment and what does the writer insist on?",
+  "look_for": [
+   "paediatrician appointment date",
+   "both parents attend"
+  ],
+  "needed": [
+   "it's 13 January at 9.15",
+   "anything without you there."
+  ],
+  "answer": "13 January at 9.15; the writer will not agree to anything unless the other parent attends."
+ },
+ {
+  "file": "19_custody_email.txt",
+  "question": "Has child support been paid in full lately?",
+  "look_for": [
+   "maintenance short",
+   "months affected"
+  ],
+  "needed": [
+   "October and November maintenance came in short, £310 instead of £455"
+  ],
+  "answer": "No, October and November were both underpaid."
+ },
+ {
+  "file": "20_board_notes.txt",
+  "question": "When is cash expected to be tightest and what was approved to deal with it?",
+  "look_for": [
+   "forecast low point",
+   "overdraft increase"
+  ],
+  "needed": [
+   "Forecast low point is late February",
+   "raised from £20k to £50k. APPROVED"
+  ],
+  "answer": "Late February; the board approved applying to raise the overdraft facility."
+ },
+ {
+  "file": "20_board_notes.txt",
+  "question": "When do the new prices take effect for shops and for trade buyers?",
+  "look_for": [
+   "price rise percentage",
+   "retail date",
+   "wholesale date"
+  ],
+  "needed": [
+   "7% across retail from 1 February.",
+   "takes effect 1 March."
+  ],
+  "answer": "The 7% rise applies to retail from 1 February and to wholesale from 1 March."
+ },
+ {
+  "file": "20_board_notes.txt",
+  "question": "Was anyone hurt in the workplace incident, and what is being changed?",
+  "look_for": [
+   "near miss wax overheated",
+   "weekly cut-out checks"
+  ],
+  "needed": [
+   "thermostat cut-out had been bypassed. Nobody hurt.",
+   "weekly and logged."
+  ],
+  "answer": "Nobody was hurt; thermostat cut-outs will be checked weekly and logged."
+ }
+]

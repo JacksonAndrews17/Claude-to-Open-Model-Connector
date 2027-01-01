@@ -10,7 +10,7 @@ import { serve } from '../service/serve.ts';
 import { fromLink, LINK_MINUTES, lock, matchCode, newSession, parts, toLink, unlock, validId } from '../service/src/box.ts';
 import { fillBack, gather, pieces, prepare, result } from '../service/src/details.ts';
 import type { Choices } from '../service/src/details.ts';
-import { copied, notesPrompt, PART, readNotes, split } from '../service/src/prompt.ts';
+import { around, choose, EACH, join as sent, MOST_LINES, toLines, topRow } from '../service/src/lines.ts';
 import { createService } from '../service/src/server.ts';
 import { memoryStore } from '../service/src/store.ts';
 
@@ -105,30 +105,33 @@ test('the page builds with a strict policy', async () => {
     const { origin, close } = await serve({ dir });
     try {
       const r = await fetch(origin), policy = r.headers.get('content-security-policy')!;
-      assert.match(policy, /default-src 'none'/); assert.match(policy, /connect-src 'self' https:\/\/huggingface\.co https:\/\/\*\.hf\.co;/);
+      assert.match(policy, /default-src 'none'/); assert.match(policy, /connect-src 'self';/);
       assert.equal((await fetch(`${origin}/privacy`)).status, 200);
       assert.equal((await fetch(`${origin}/..%2f..%2fetc%2fpasswd`)).status, 404);
     } finally { await close() }
   } finally { rmSync(dir, { recursive: true, force: true }) }
 });
 
-test('a document is read in small parts and nothing is lost between them', () => {
-  const doc = Array.from({ length: 60 }, (_, i) => `${i + 1}. Clause ${i + 1} says something about the blue gate and who paints it. ${'It goes on. '.repeat(i % 7)}`).join('\n\n'), parts = split(doc);
-  assert.ok(parts.length > 2 && parts.every(p => p.length <= PART + 2));
-  assert.equal(parts.join('').replace(/\s/g, ''), doc.replace(/\s/g, ''));
-  assert.ok(split('x'.repeat(10_000)).length >= 4);
-  assert.deepEqual(split(' \n '), []);
-  // Offered a way out while taking notes, the small model takes it every time.
-  assert.doesNotMatch(notesPrompt('Q', 'D'), /none|nothing found/i);
+test('a document is split into lines without changing a word', () => {
+  const doc = 'Dear Sir,\n\nThis line of the letter was wrapped by the program that wrote it, and goes\non here. It has two sentences.\n\n7. Notice. Either party may leave.\n8. Payment. Within 30 days.\n\n09:14 mum: ring me\n09:15 dad: ok';
+  const lines = toLines(doc);
+  assert.deepEqual(lines, ['Dear Sir,', 'This line of the letter was wrapped by the program that wrote it, and goes on here. It has two sentences.', '7. Notice. Either party may leave.', '8. Payment. Within 30 days.', '09:14 mum: ring me', '09:15 dad: ok']);
+  const long = `Mr. Hale wrote to us. ${'The gate is blue and the fence is not. '.repeat(20)}`, parts = toLines(long);
+  assert.equal(parts[0], 'Mr. Hale wrote to us.'); assert.equal(parts.length, 21);
+  for (const d of [doc, long]) assert.equal(toLines(d).join('').replace(/\s/g, ''), d.replace(/\s/g, ''));
+  assert.deepEqual(toLines(' \n ---- \n'), []);
 });
 
-test('notes are read a line at a time, and a line the document does not say is marked', () => {
-  assert.deepEqual(readNotes('- 7. Notice. Either party may leave.\n  On 14 days notice.\n\n* Clause 9: Pay.\n- 7. Notice. Either party may leave.'), ['7. Notice. Either party may leave. On 14 days notice.', 'Clause 9: Pay.', '7. Notice. Either party may leave.']);
-  const doc = '7. Notice. Either party may leave on fourteen (14)\ndays\u2019 notice.\n\n8. Payment. Within 30 days.';
-  assert.ok(copied("Clause 7: Either party may leave on fourteen (14) days' notice.", doc));
-  assert.ok(copied('7. Notice. Either party may leave on fourteen (14) days\u2019 notice.', doc));
-  assert.ok(!copied('Clause 7: Either party may leave on 40 days notice.', doc));
-  assert.ok(!copied('Clause 8: Payment. Within 3 days.', doc));
+test('every thing asked gets its best line first, and what is sent is in order with gaps marked', () => {
+  const scores = [[9, 8, 7, 0, 0, 0], [0, 0, 0, 1, 5, 2]];
+  assert.deepEqual(choose(scores, 1), [0, 4]);
+  assert.deepEqual(choose(scores, 3, 3), [0, 1, 4]);
+  assert.ok(choose(Array.from({ length: 7 }, (_, n) => Array.from({ length: 90 }, (_, i) => (i * (n + 3)) % 89))).length <= MOST_LINES && EACH > 0);
+  const lines = ['a', 'b', 'c', 'd'];
+  assert.equal(sent(lines, [0, 1, 3]), 'a\nb\n[…]\nd');
+  assert.equal(around(lines, 0), 'a b'); assert.equal(around(lines, 2), 'b c d');
+  assert.equal(topRow(['Customers', 'name,town,owes', 'A,B,1', 'C,D,2'], 3), 1);
+  assert.equal(topRow(['Dear all, yes, and, no', 'plain'], 1), undefined);
 });
 
 test('the online version type-checks', () => {

@@ -1,10 +1,10 @@
 /** Looks after the worker that runs the small models. Everything runs in this browser. */
 import { around, choose, toLines, topRow } from '../src/lines.ts';
+import { TOTAL } from '../src/files.ts';
 import type { Secret } from '../../src/private/redact.ts';
 
-type Note = { id?: number; loaded?: number; done?: number; error?: string; scores?: number[][]; ms?: number };
+type Note = { id?: number; loaded?: number; done?: number; error?: string; scores?: number[][]; found?: Secret[]; ms?: number };
 export class Stopped extends Error {}
-const BYTES = 24e6;
 
 export class Helper {
   /** How far the start has got, from 0 to 1, and whether it is the first download. */
@@ -14,10 +14,10 @@ export class Helper {
   async kept(): Promise<boolean> { try { return localStorage.getItem('model') === 'kept' && (await caches.keys()).length > 0 } catch { return false } }
   #ask(message: object, step?: (done: number) => void): Promise<Note> {
     if (!this.#worker) {
-      const w = this.#worker = new Worker('/ranker.js', { type: 'module' });
+      const w = this.#worker = new Worker('/models.js', { type: 'module' });
       w.onerror = e => this.#fail(new Error(e.message || 'The worker stopped.'));
       w.onmessage = ({ data }: MessageEvent<Note>) => {
-        if (data.loaded !== undefined) this.onload(Math.min(.99, data.loaded / BYTES), this.#first);
+        if (data.loaded !== undefined) this.onload(Math.min(.99, data.loaded / TOTAL), this.#first);
         if (data.id === undefined) return;
         const wait = this.#waits.get(data.id);
         if (data.done !== undefined) return wait?.step?.(data.done);
@@ -32,7 +32,7 @@ export class Helper {
   async start(): Promise<void> {
     this.#first = !await this.kept();
     void navigator.storage?.persist?.();
-    await this.#ask({ asks: ['Ready?'], texts: ['Yes.'] });
+    await this.#ask({ start: true });
     try { localStorage.setItem('model', 'kept') } catch {}
   }
   /** Splits a document into lines and picks the ones that bear on what is asked. */
@@ -43,7 +43,7 @@ export class Helper {
     for (const i of [...picked]) { const top = topRow(lines, i); if (top !== undefined) picked.add(top) }
     return { lines, picked: [...picked].sort((a, b) => a - b) };
   }
-  /** The small models that look for private details plug in here. Until one is chosen, only the fixed rules run. */
-  async find(_text: string): Promise<Secret[]> { return [] }
+  /** Private details the second small model finds. The fixed rules add theirs later. */
+  async find(text: string, step?: (done: number) => void): Promise<Secret[]> { return text.trim() ? (await this.#ask({ text }, step)).found! : [] }
   stop(): void { this.#fail(new Stopped()) }
 }

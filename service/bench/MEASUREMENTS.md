@@ -66,3 +66,15 @@ Speed and memory on WebGPU. Other browsers than Chromium. Specialist models for 
 | OpenMed/OpenMed-PII-SuperClinical-Small-44M-v1 | Private details, health text | Apache 2.0, trained on nvidia/Nemotron-PII | 566 MB, needs converting |
 | fastino/gliner2-privacy-filter-PII-multi | Private details | Apache 2.0, synthetic data | 1.2 GB, needs converting |
 | urchade/gliner_multi_pii-v1 | Private details | Apache 2.0 | 1.2 GB, needs converting |
+
+## Second pass mark, written 2027-01-01 20:20 UTC before the final run
+
+The method changed: a 23 MB model now picks the lines and an 84 MB model finds private details. Rules and settings were chosen on `sets/first`, `sets/second` and practice contracts, and are fixed from here. `sets/third` (20 files, 543 details, 60 questions, written by a helper that had not seen how the tool works) is run once.
+
+| What | Pass |
+|---|---|
+| Claude's answers on the 40 test contracts, from the lines alone | At least 30 right, at most 8 wrong additions (unchanged) |
+| Claude's answers to the 60 questions in `sets/third`, from the lines alone | At least 45 right, at most 6 wrong. Saying that something is missing counts as not right, and not as wrong |
+| Names, addresses, numbers and other identifying details readable in the lines that would be sent, if the person changes nothing | 2% or less (unchanged) |
+| Health details readable in the same lines | No worse than the desktop version (unchanged) |
+| Time for a two-page document | 20 seconds or less on a 16 GB laptop (unchanged) |

@@ -1,0 +1,462 @@
+[
+ {
+  "file": "bank_complaint.txt",
+  "question": "What reference number was given when the fraud was reported by phone?",
+  "look_for": [
+   "reference number given when the fraud was reported by phone",
+   "phone call fraud report reference or case number",
+   "crime or incident reference number from the telephone report"
+  ],
+  "needed": [
+   "was given reference FR-88-20417"
+  ]
+ },
+ {
+  "file": "bank_complaint.txt",
+  "question": "What does the complainant want the bank to do, and what happens if it doesn't reply in time?",
+  "look_for": [
+   "what the complainant wants the bank to do",
+   "deadline for the bank to reply and consequences if it does not",
+   "complaint resolution request and response time limit"
+  ],
+  "needed": [
+   "I want the £1,241.50 refunded, the £35 charge covered",
+   "written confirmation that nothing has gone on my credit file",
+   "within eight weeks of the 3rd I'll go to the ombudsman"
+  ]
+ },
+ {
+  "file": "bank_complaint.txt",
+  "question": "What knock-on money troubles has the stolen cash caused?",
+  "look_for": [
+   "financial difficulties caused by the stolen money",
+   "debts, bills or arrears resulting from the theft",
+   "knock-on effects of the lost cash on finances"
+  ],
+  "needed": [
+   "my mortgage payment to Bramley & Coe bounced",
+   "I was charged £35",
+   "borrow from my sister Anu to cover nursery fees"
+  ]
+ },
+ {
+  "file": "chat_log.txt",
+  "question": "What time is the scan appointment?",
+  "look_for": [
+   "time of the scan appointment",
+   "scan appointment time and date"
+  ],
+  "needed": [
+   "the breast clinic at st aldhelms, 8.45"
+  ]
+ },
+ {
+  "file": "chat_log.txt",
+  "question": "Where and when does the person need to be collected for the scan, and on what date is it?",
+  "look_for": [
+   "pick-up location and time for collection to the scan",
+   "collection arrangements for the hospital scan",
+   "date of the scan appointment"
+  ],
+  "needed": [
+   "pick me up from 29 fennel road not mums",
+   "i need the 18th off for a scan",
+   "the breast clinic at st aldhelms, 8.45"
+  ]
+ },
+ {
+  "file": "chat_log.txt",
+  "question": "Why does the person want to keep the reason for their absence from their manager?",
+  "look_for": [
+   "reason for absence kept confidential from manager",
+   "why the employee does not want the manager told the reason for absence",
+   "privacy of medical reason for time off from line manager"
+  ],
+  "needed": [
+   "he tells dee everything and dee tells all of greenbank motors"
+  ]
+ },
+ {
+  "file": "cv.md",
+  "question": "What university degree does the applicant hold?",
+  "look_for": [
+   "university degree held by the applicant",
+   "qualifications and degree subject",
+   "education and degree obtained"
+  ],
+  "needed": [
+   "BEng Civil Engineering, University of Westhaven, 2022"
+  ]
+ },
+ {
+  "file": "cv.md",
+  "question": "What site and design experience does the applicant have, and what kind of role do they want next?",
+  "look_for": [
+   "site and design experience of the applicant",
+   "previous construction or site work and design projects",
+   "next role or career goal the applicant wants"
+  ],
+  "needed": [
+   "Setting out and as-built surveys on a 64-unit housing scheme",
+   "Drainage design and CAD drawings",
+   "Looking for a role with a route to chartership"
+  ]
+ },
+ {
+  "file": "cv.md",
+  "question": "Does the applicant mention any learning disability, and does it get in the way of their job?",
+  "look_for": [
+   "learning disability mentioned by the applicant",
+   "dyslexia or other learning difficulty and its effect on work",
+   "disability affecting job performance"
+  ],
+  "needed": [
+   "I am dyslexic and use text-to-speech software",
+   "it has never affected site work"
+  ]
+ },
+ {
+  "file": "doctor_letter.txt",
+  "question": "Which medicine is the patient said to be allergic to?",
+  "look_for": [
+   "medicine the patient is allergic to",
+   "drug allergy or adverse reaction to medication",
+   "allergic reaction to a medicine"
+  ],
+  "needed": [
+   "He reports an allergy to penicillin"
+  ]
+ },
+ {
+  "file": "doctor_letter.txt",
+  "question": "What symptoms led to the referral, and what has the doctor already started the patient on?",
+  "look_for": [
+   "symptoms that led to the referral",
+   "reason for referral and presenting complaints",
+   "medication or treatment the doctor started"
+  ],
+  "needed": [
+   "three episodes of chest tightness on exertion over the past six weeks",
+   "I have started him on aspirin 75mg and given him a GTN spray"
+  ]
+ },
+ {
+  "file": "doctor_letter.txt",
+  "question": "Is there any history of heart trouble in the family?",
+  "look_for": [
+   "family history of heart disease",
+   "heart problems in relatives",
+   "cardiac history of parents or siblings"
+  ],
+  "needed": [
+   "his brother died of a heart attack at 61"
+  ]
+ },
+ {
+  "file": "hr_thread.txt",
+  "question": "What time is the proposed meeting on Thursday?",
+  "look_for": [
+   "time of the proposed meeting on Thursday",
+   "Thursday meeting time and date",
+   "meeting arranged for Thursday at a given time"
+  ],
+  "needed": [
+   "I'll book a private room for Thursday at 10"
+  ]
+ },
+ {
+  "file": "hr_thread.txt",
+  "question": "What problems with the employee's work are raised, and what explanation is offered?",
+  "look_for": [
+   "performance concerns raised about the employee's work",
+   "issues or mistakes with the employee's work",
+   "explanation offered for the work problems",
+   "reasons given for the poor performance"
+  ],
+  "needed": [
+   "She's been late nine times since September",
+   "two invoices went out wrong",
+   "she's having IVF treatment and the clinic appointments are early morning"
+  ]
+ },
+ {
+  "file": "hr_thread.txt",
+  "question": "Instead of disciplining the staff member, what is it suggested the company do?",
+  "look_for": [
+   "alternative to disciplinary action suggested for the staff member",
+   "support, training or other action instead of discipline",
+   "suggestion to the company instead of disciplining"
+  ],
+  "needed": [
+   "I think we need an occupational health referral, not a warning",
+   "we could try a 9.30 start until March"
+  ]
+ },
+ {
+  "file": "insurance_claim.txt",
+  "question": "What is the claim reference number?",
+  "look_for": [
+   "claim reference number",
+   "insurance claim or case reference"
+  ],
+  "needed": [
+   "Claim reference: CLM 2026/11872"
+  ]
+ },
+ {
+  "file": "insurance_claim.txt",
+  "question": "What are the repair quotes, and who gave them?",
+  "look_for": [
+   "repair quotes or estimates for the damage",
+   "cost estimate for repairs and the contractor or firm that gave it",
+   "quotation for the work from a named tradesperson"
+  ],
+  "needed": [
+   "Gaz Turnbull of Turnbull Electrical",
+   "His quote is £860",
+   "The ceiling and floor quote from Redfern Interiors is £4,315"
+  ]
+ },
+ {
+  "file": "insurance_claim.txt",
+  "question": "Why can't the claimant live in the house at the moment, given their disability?",
+  "look_for": [
+   "why the claimant cannot live in the house at present",
+   "disability needs making the home unsuitable or inaccessible",
+   "reason the property is unsuitable because of the disability"
+  ],
+  "needed": [
+   "I use a wheelchair and cannot get past the damaged floor in the hall"
+  ]
+ },
+ {
+  "file": "intake_note.md",
+  "question": "Which insurer provides the client's legal expenses cover?",
+  "look_for": [
+   "legal expenses insurer",
+   "insurer providing legal expenses cover",
+   "company that underwrites the legal expenses insurance policy"
+  ],
+  "needed": [
+   "Has legal expenses cover on home insurance with Merrow Insurance"
+  ]
+ },
+ {
+  "file": "intake_note.md",
+  "question": "Why was the client fired, and what do they say the real reason was?",
+  "look_for": [
+   "reason the client was dismissed",
+   "stated reason for dismissal",
+   "true or actual reason for the dismissal claimed by the client"
+  ],
+  "needed": [
+   "Dismissed 19 November for alleged gross misconduct (stock discrepancy)",
+   "she raised concerns about out-of-date chicken being relabelled"
+  ]
+ },
+ {
+  "file": "intake_note.md",
+  "question": "What is the deadline for starting the tribunal process, and what should be sent or asked for next?",
+  "look_for": [
+   "deadline for starting the employment tribunal claim",
+   "time limit to bring the tribunal claim",
+   "next step to send or request, such as a questionnaire or documents"
+  ],
+  "needed": [
+   "ACAS early conciliation must start before 18 February",
+   "Send engagement letter; request copy of contract, disciplinary minutes and payslips"
+  ]
+ },
+ {
+  "file": "invoice_query.txt",
+  "question": "How much was the deposit and when was it paid?",
+  "look_for": [
+   "amount of the deposit",
+   "when the deposit was paid",
+   "deposit paid on a given date"
+  ],
+  "needed": [
+   "We paid the deposit of £800 by bank transfer on 12 September"
+  ]
+ },
+ {
+  "file": "invoice_query.txt",
+  "question": "Why is the bill disputed, and what should the corrected one say?",
+  "look_for": [
+   "reason the bill is disputed",
+   "errors or incorrect charges on the bill",
+   "what the corrected bill should state"
+  ],
+  "needed": [
+   "The difference seems to be a second site visit",
+   "your fitter turned up on the wrong day, when we were shut",
+   "the new invoice should be made out to the latter"
+  ]
+ },
+ {
+  "file": "invoice_query.txt",
+  "question": "Who should be contacted if this isn't settled before the sender goes in for their operation?",
+  "look_for": [
+   "who to contact if the matter is not resolved before the operation",
+   "contact person for an unresolved issue before surgery",
+   "name or department to contact before the operation date"
+  ],
+  "needed": [
+   "please deal with Nadia at nadia@example.org or on 020 7946 0129",
+   "I'm off from the 14th for a hip replacement"
+  ]
+ },
+ {
+  "file": "landlord_letter.txt",
+  "question": "How much is the monthly rent?",
+  "look_for": [
+   "monthly rent amount",
+   "rent payable each month",
+   "rent per month"
+  ],
+  "needed": [
+   "I pay £1,150 a month on the first"
+  ]
+ },
+ {
+  "file": "landlord_letter.txt",
+  "question": "What does the letter ask the landlord's agent to do, by when, and what happens otherwise?",
+  "look_for": [
+   "what the landlord's agent is asked to do",
+   "deadline for the agent's action",
+   "consequence if the agent does not act, such as legal action or escalation"
+  ],
+  "needed": [
+   "Please arrange an inspection within 14 days",
+   "I will contact the council's environmental health team"
+  ]
+ },
+ {
+  "file": "landlord_letter.txt",
+  "question": "How is the mould affecting the child's health?",
+  "look_for": [
+   "effect of mould on the child's health",
+   "health problems caused by damp or mould",
+   "child's respiratory or medical symptoms from the mould"
+  ],
+  "needed": [
+   "My daughter Ines has asthma and has been sleeping on the sofa",
+   "the mould is very likely making it worse"
+  ]
+ },
+ {
+  "file": "performance_review.md",
+  "question": "What will the new salary be and from when?",
+  "look_for": [
+   "new salary amount",
+   "salary increase and the date it takes effect",
+   "pay rise or new pay from a given date"
+  ],
+  "needed": [
+   "Salary moves from £46,500 to £51,000 from 1 January"
+  ]
+ },
+ {
+  "file": "performance_review.md",
+  "question": "Which targets were hit and which was missed?",
+  "look_for": [
+   "targets that were met",
+   "target or goal that was missed",
+   "performance against each sales or work target"
+  ],
+  "needed": [
+   "| Revenue £420k | £468k – exceeded |",
+   "| Mentor one junior | Met (Jordan) |",
+   "| Timesheets on time | Not met |"
+  ]
+ },
+ {
+  "file": "performance_review.md",
+  "question": "What does the employee hope to be promoted to, and what home-working arrangement do they want to keep?",
+  "look_for": [
+   "role the employee hopes to be promoted to",
+   "promotion or job title the employee wants",
+   "home working or remote working arrangement the employee wants to keep"
+  ],
+  "needed": [
+   "considered for the account director role when Bev retires",
+   "I'd also like to keep Fridays from home"
+  ]
+ },
+ {
+  "file": "school_letter.txt",
+  "question": "When is the meeting the school is asking for?",
+  "look_for": [
+   "meeting the school has asked for",
+   "date and time of the school meeting",
+   "when the parents are asked to attend a meeting"
+  ],
+  "needed": [
+   "meet you both on Tuesday 24 November at 3.45pm"
+  ]
+ },
+ {
+  "file": "school_letter.txt",
+  "question": "What happened, and has the child been suspended or expelled?",
+  "look_for": [
+   "what happened in the incident involving the child",
+   "whether the child has been suspended",
+   "whether the child has been expelled or excluded"
+  ],
+  "needed": [
+   "Théo was involved in an altercation with another pupil",
+   "Théo has not been excluded"
+  ]
+ },
+ {
+  "file": "school_letter.txt",
+  "question": "How should the parents reply to say they are coming?",
+  "look_for": [
+   "how to reply to confirm attendance",
+   "reply method or RSVP for the meeting",
+   "response needed to say the parents will attend"
+  ],
+  "needed": [
+   "confirm you can attend by emailing the office or telephoning Bernie",
+   "Office: 020 7946 0554 | office@ashcombeprimary.example.org"
+  ]
+ },
+ {
+  "file": "will_summary.md",
+  "question": "Who gets the engagement ring?",
+  "look_for": [
+   "who receives the engagement ring",
+   "ownership or inheritance of the engagement ring",
+   "ring left to a named person"
+  ],
+  "needed": [
+   "Her engagement ring to Marisol"
+  ]
+ },
+ {
+  "file": "will_summary.md",
+  "question": "How will the house money be divided, and are there any strings on one child's portion?",
+  "look_for": [
+   "how the proceeds of the house are divided",
+   "share of the estate or house money for each child",
+   "conditions or trust on one child's share"
+  ],
+  "needed": [
+   "40% Siobhan, 40% Declan (son), 20% divided equally between the grandchildren",
+   "share is to be paid in two halves, a year apart"
+  ]
+ },
+ {
+  "file": "will_summary.md",
+  "question": "Can the person who made the will still alter it?",
+  "look_for": [
+   "whether the testator can still change or revoke the will",
+   "ability to alter, amend or revoke the will",
+   "changing the will after it is made"
+  ],
+  "needed": [
+   "Mum now has early vascular dementia",
+   "no changes can be made without a capacity assessment"
+  ]
+ }
+]

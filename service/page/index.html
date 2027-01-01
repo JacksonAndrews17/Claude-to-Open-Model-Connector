@@ -20,7 +20,7 @@
 
   <section id="start">
     <h1>Work with Claude privately</h1>
-    <p class="lead">A small model in this browser reads your document and picks out the lines Claude needs. You check them. Claude only gets what you send.</p>
+    <p class="lead">Your document stays in this browser. Halfdoor finds the lines Claude needs and hides private details. You check them, and Claude only gets what you send.</p>
     <p class="small" id="belongs" hidden>This page belongs to the chat that shows code <b></b>. If you didn't get the link from your own chat with Claude, close this page.</p>
     <div class="card">
       <label for="question">What Claude would like to know</label>
@@ -38,12 +38,12 @@
         <div class="row end"><button id="use-paste" type="button" disabled>Continue</button></div>
       </details>
     </div>
-    <p class="small" id="first">The first time, your browser downloads the model (1.5 GB) and keeps it. After that it starts in seconds.</p>
+    <p class="small" id="first">The first time, your browser downloads what it needs (111 MB) and keeps it. After that it starts in seconds.</p>
   </section>
 
   <section id="cannot" hidden>
     <div class="card center">
-      <h1 id="cannot-title" tabindex="-1">This browser can't run the private reader</h1>
+      <h1 id="cannot-title" tabindex="-1">Halfdoor couldn't read it here</h1>
       <p id="cannot-text"></p>
       <div class="row middle"><a class="button main" href="https://halfdoor.app">Get Halfdoor for your computer</a><button id="retry" type="button">Try again</button></div>
     </div>
@@ -64,12 +64,12 @@
     <div class="columns">
       <div>
         <div class="card sheet">
-          <div class="row"><h2>Claude will receive exactly this</h2><button id="edit" type="button">Edit</button></div>
+          <div class="row"><h2>Claude will receive exactly this</h2></div>
           <div id="text" role="group" aria-label="What Claude will get"></div>
-          <div id="editing" hidden><label for="draft">Your changes</label><textarea id="draft" rows="8"></textarea><div class="row end"><button id="save" type="button">Done editing</button></div></div>
+          <p id="none" hidden>No lines are chosen. Open your document below and tap the lines Claude may see.</p>
           <p class="small" id="tally"></p>
         </div>
-        <details class="card"><summary>Look at your document</summary><p class="small">Only you see this.</p><div id="source"></div></details>
+        <details class="card" id="whole"><summary>Add or take out lines</summary><p class="small">This is your whole document. Only you see it. Tap a line to add it or take it out.</p><div id="source"></div></details>
       </div>
       <aside class="card">
         <h2>Hide</h2>
@@ -81,7 +81,7 @@
         <ul id="words" aria-label="Words you chose to hide"></ul>
       </aside>
     </div>
-    <p class="caution"><b>Read it before you send it.</b> Hiding can miss things, above all health details and descriptions that give someone away. The model can also leave out a line that matters.</p>
+    <p class="caution"><b>Read it before you send it.</b> Hiding can miss things, above all health details and descriptions that give someone away. Halfdoor can also leave out a line that matters.</p>
     <div class="row actions">
       <button id="back" type="button">Don't send</button>
       <button class="main wide" id="send" type="button">Send to Claude</button>

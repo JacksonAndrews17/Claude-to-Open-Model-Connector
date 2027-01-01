@@ -11,7 +11,7 @@ import { memoryStore } from './src/store.ts';
 import type { Store } from './src/store.ts';
 import { toNode } from './src/node.ts';
 
-const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
+const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.json': 'application/json' };
 export async function serve({ port = 0, store = memoryStore() as Store, dir = OUT, extra }: { port?: number; store?: Store; dir?: string; extra?: (r: Request) => Promise<Response | undefined> } = {}) {
   let service!: (r: Request) => Promise<Response>;
   const server = createServer(toNode(async request => {

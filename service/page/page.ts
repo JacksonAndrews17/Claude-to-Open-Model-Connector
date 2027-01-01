@@ -1,8 +1,9 @@
 import { fromLink, lock, matchCode, MAX_CHARS, parts } from '../src/box.ts';
 import { fillBack, gather, GROUPS, pieces, prepare, result } from '../src/details.ts';
+import { join, NOTHING } from '../src/lines.ts';
 import type { Group, Piece } from '../src/details.ts';
 import type { Secret } from '../../src/private/redact.ts';
-import { NOTHING } from '../src/prompt.ts';
+import { TOTAL } from '../src/files.ts';
 import { read, Say } from './files.ts';
 import { Helper, Stopped } from './helper.ts';
 
@@ -14,10 +15,11 @@ const SCREENS = ['start', 'cannot', 'work', 'review', 'done'] as const;
 
 /** From the link Claude gave. Without it the page still works, and the person copies the answer instead. */
 const link = fromLink(location.hash), session = link?.session;
-/** About 25 pages. A browser would need many minutes for more. */
-const MOST = 75_000;
-const helper = new Helper();
-let docs: string[] = [], text = '', list: Piece[] = [], found: Secret[] = [], sent: Piece[] = [], run = 0;
+/** About 60 pages. More would keep a small laptop busy for minutes. */
+const MOST = 180_000;
+const helper = new Helper(), MB = Math.round(TOTAL / 1e6);
+/** Each document as its lines, and which of them go to Claude. */
+let docs: { lines: string[]; picked: Set<number> }[] = [], text = '', list: Piece[] = [], found: Secret[] = [], sent: Piece[] = [], run = 0;
 let groups = new Set<Group>(['names', 'contact', 'numbers', 'health']), words: string[] = [], shown = new Set<string>();
 
 function notice(message = '') { $('notice').textContent = message; $('notice').hidden = !message; if (message) $('notice').scrollIntoView({ block: 'nearest' }) }
@@ -28,7 +30,6 @@ function screen(name: typeof SCREENS[number]) {
 }
 
 // ---------- Opening and reading ----------
-const label = (i: number) => docs.length > 1 ? `Document ${i + 1}` : 'your document';
 async function openFiles(files: readonly File[]) {
   if (!files.length) return;
   notice(); button('choose').disabled = true;
@@ -41,45 +42,51 @@ async function openFiles(files: readonly File[]) {
 async function answer(raw: string[]) {
   const question = box('question').value.trim();
   if (question.length < 3) { notice('Write what you want to know first.'); box('question').focus(); return }
-  docs = raw.map(d => prepare(d).trim()).filter(Boolean);
-  const size = docs.reduce((n, d) => n + d.length, 0);
-  if (!size) return notice('There is no text in that.');
+  const clean = raw.map(d => prepare(d).trim()).filter(Boolean), size = clean.reduce((n, d) => n + d.length, 0);
+  if (!size) return notice('There is no text in that. If it is a scan, Halfdoor for your computer can read it.');
   if (size > MOST) return notice('That is too much for a browser. Open fewer pages, or use Halfdoor for your computer, which reads whole folders.');
   const mine = ++run, bar = $<HTMLProgressElement>('bar'), state = (title: string, words: string, value: number) => { if (mine === run) { if ($('work-title').textContent !== title) $('work-title').textContent = title; $('work-text').textContent = words; bar.value = value } };
-  screen('work'); state('Getting ready', 'Starting the model in your browser.', 0);
-  helper.onload = (done, first) => state(first ? 'Downloading the model' : 'Getting ready', first ? `${Math.round(done * 100)}% of 1.5 GB. Your browser keeps it, so this happens once. Keep this page open.` : 'Starting the model in your browser.', done * 100);
+  // What Claude wants to find counts only while its question is unchanged.
+  const asks = [question, ...(link && question === link.question ? link.look : [])];
+  screen('work'); state('Getting ready', 'Starting in your browser.', 0);
+  helper.onload = (done, first) => state(first ? 'Setting up your browser' : 'Getting ready', first ? `${Math.round(done * 100)}% of ${MB} MB. Your browser keeps it, so this happens once.` : 'Starting in your browser.', done * 100);
   try {
-    const out: string[] = []; let own = 0;
     await helper.start();
     let before = 0;
-    for (const [i, d] of docs.entries()) {
-      const a = await helper.ask(question, d, (done, of) => state('Reading', `The model in your browser is reading ${label(i)}. Nothing has been sent.`, 95 * (before + d.length * (done + .3) / of) / size));
+    const next: typeof docs = [], secrets: Secret[] = [];
+    for (const d of clean) {
+      const at = (part: number) => 100 * (before + d.length * part) / size;
+      const { lines, picked } = await helper.pick(asks, d, done => state('Finding the lines that matter', 'Your document stays in this browser.', at(.4 * done)));
+      const more = await helper.find(d, done => state('Hiding private details', 'Your document stays in this browser.', at(.4 + .6 * done)));
       if (mine !== run) return;
-      before += d.length; own += a.filter(n => n.own).length;
-      const text = a.map(n => `- ${n.text}`).join('\n') || NOTHING;
-      // Names of files can be private too, so Claude gets numbers.
-      out.push(docs.length === 1 ? text : `Document ${i + 1}:\n${text}`);
+      next.push({ lines, picked: new Set(picked) }); secrets.push(...gather(d), ...more); before += d.length;
     }
-    state('Hiding private details', 'Looking for names, contact details and other things to hide.', 95);
-    found = docs.flatMap(gather);
-    for (const d of docs) found.push(...await helper.find(d));
-    if (mine !== run) return;
-    text = prepare(out.join('\n\n') || 'Nothing found.').trim(); shown = new Set();
-    $('asked').textContent = question; $('source').textContent = docs.map((d, i) => docs.length > 1 ? `Document ${i + 1}\n\n${d}` : d).join('\n\n\n');
-    edit(false); screen('review'); draw();
-    if (own) notice(`${count(own, 'line')} may not be word for word from your document. Check ${own === 1 ? 'it' : 'them'} before you send.`);
+    docs = next; found = secrets; shown = new Set();
+    $('asked').textContent = question;
+    screen('review'); choice(); draw();
   } catch (e) {
     if (mine !== run || e instanceof Stopped) return;
-    console.warn(e); cannot(e instanceof Error && e.message === 'no-gpu');
+    console.warn(e); cannot(e instanceof Error ? e.message : '');
   }
 }
-function cannot(gpu: boolean) {
-  $('cannot-text').textContent = gpu ? 'It needs a recent Chrome, Edge or Safari on a computer with working graphics. Your document was not sent anywhere.' : 'It stopped, most likely because there was not enough free memory. Closing other tabs can help. Your document was not sent anywhere.';
+function cannot(why: string) {
+  $('cannot-text').textContent = why === 'download' ? 'Part of Halfdoor could not be downloaded. Check your connection and try again. Your document was not sent anywhere.' : why === 'wrong-file' ? 'A downloaded part was not the one we tested, so this page refused it. Try again later. Your document was not sent anywhere.' : 'It stopped, most likely because there was not enough free memory. Closing other tabs can help. Your document was not sent anywhere.';
   screen('cannot');
 }
 
+// ---------- Choosing lines ----------
+/** The whole document, one line to a row. A tap adds a line or takes it out. */
+function choice() {
+  $('source').replaceChildren(...docs.flatMap((d, i) => [
+    ...(docs.length > 1 ? [make('h3', {}, `Document ${i + 1}`)] : []),
+    ...d.lines.map((line, n) => { const b: HTMLButtonElement = make('button', { type: 'button', className: 'line', ariaPressed: String(d.picked.has(n)), onclick: () => { if (!d.picked.delete(n)) d.picked.add(n); b.ariaPressed = String(d.picked.has(n)); draw() } }, line); return b }),
+  ]));
+}
+const chosen = () => docs.map((d, i) => { const t = join(d.lines, [...d.picked].sort((a, b) => a - b)); return docs.length > 1 ? `Document ${i + 1}:\n${t || NOTHING}` : t }).join('\n\n');
+
 // ---------- Checking ----------
 function draw() {
+  text = docs.some(d => d.picked.size) ? chosen() : '';
   list = pieces(text, { groups, words, shown, found });
   $('text').replaceChildren(...list.map(p => {
     if (p.key) return make('button', { type: 'button', className: p.hidden ? 'label' : 'seen', title: p.hidden ? `Hidden: ${p.text}. Tap to show it to Claude.` : 'Claude will see this. Tap to hide it.', onclick: () => { if (shown.has(p.key!)) shown.delete(p.key!); else shown.add(p.key!); draw() } }, p.hidden ? p.label! : p.text);
@@ -87,12 +94,12 @@ function draw() {
     return document.createTextNode(p.text);
   }));
   const hidden = new Set(list.filter(p => p.hidden).map(p => p.label)).size, maybe = new Set(list.filter(p => p.maybe).map(p => p.text)).size;
-  $('tally').textContent = `${hidden ? `${count(hidden, 'detail')} hidden. Tap a label to show it.` : 'Nothing is hidden.'}${maybe ? ` Tap an underlined word to hide it.` : ''} Select any words to hide them.`;
+  button('send').disabled = !text; $('none').hidden = !!text;
+  $('tally').textContent = !text ? '' : `${hidden ? `${count(hidden, 'detail')} hidden. Tap a label to show it.` : 'Nothing is hidden.'}${maybe ? ` Tap an underlined word to hide it.` : ''} Select any words to hide them.`;
   $('groups').replaceChildren(...(Object.keys(GROUPS) as Group[]).map(g => make('label', { className: 'switch' }, make('input', { type: 'checkbox', checked: groups.has(g), onchange: () => { if (groups.has(g)) groups.delete(g); else groups.add(g); draw() } }), GROUPS[g])));
   $('words').replaceChildren(...words.map(w => make('li', {}, make('button', { type: 'button', title: 'Stop hiding this', ariaLabel: `Stop hiding ${w}`, onclick: () => { words = words.filter(x => x !== w); draw() } }, `${w} ×`))));
 }
 function hide(what: string) { const w = what.trim().replace(/\s+/g, ' '); if (w && !words.includes(w)) words.push(w); draw() }
-function edit(on: boolean) { $('editing').hidden = !on; $('text').hidden = on; button('edit').hidden = on; button('send').disabled = on; if (on) { box('draft').value = text; box('draft').focus() } }
 
 // ---------- Sending ----------
 const api = () => `/api/text/${parts(session!).id}`;
@@ -100,7 +107,7 @@ const problem = async (r: Response) => ((await r.json().catch(() => ({}))) as { 
 async function send() {
   const out = result(list);
   if (!out.trim()) return notice('There is nothing to send.');
-  if (session && out.length > MAX_CHARS) return notice('That is too long to send. Press Edit and make it shorter.');
+  if (session && out.length > MAX_CHARS) return notice('That is too long to send. Take out some lines.');
   button('send').disabled = true;
   try {
     if (session) {
@@ -114,7 +121,7 @@ async function send() {
       $('done-text').textContent = 'Nothing was sent from this page.';
     }
     sent = list; $('undo').hidden = !session; screen('done'); fill();
-  } catch { notice(session ? "It couldn't be sent. Check your connection and try again." : "It couldn't be copied. Select the text and copy it yourself.") } finally { button('send').disabled = false }
+  } catch { notice(session ? "It couldn't be sent. Check your connection and try again." : "It couldn't be copied. Select the text and copy it yourself.") } finally { button('send').disabled = !text }
 }
 async function undo() {
   try { const r = await fetch(api(), { method: 'DELETE' }); if (!r.ok) return notice(await problem(r)) } catch { return notice("It couldn't be taken back. Check your connection and try again.") }
@@ -125,7 +132,7 @@ function fill() {
   $('filled').hidden = !reply.trim(); $('filled-text').textContent = out;
   $('filled-note').textContent = missing.length ? `Not in your answer, so left as they are: ${missing.join(', ')}` : '';
 }
-function reset() { run++; docs = []; text = ''; list = []; found = []; words = []; shown = new Set(); box('paste').value = ''; button('use-paste').disabled = true; $('source').textContent = ''; screen('start') }
+function reset() { run++; docs = []; text = ''; list = []; found = []; words = []; shown = new Set(); box('paste').value = ''; button('use-paste').disabled = true; $('source').replaceChildren(); screen('start') }
 
 // ---------- Wiring ----------
 button('choose').onclick = () => $('files').click();
@@ -138,8 +145,6 @@ box('paste').oninput = () => { button('use-paste').disabled = !box('paste').valu
 button('use-paste').onclick = () => void answer([box('paste').value]);
 button('stop').onclick = () => { helper.stop(); reset() };
 button('retry').onclick = () => reset();
-button('edit').onclick = () => edit(true);
-button('save').onclick = () => { text = prepare(box('draft').value).trim(); edit(false); draw() };
 $('add').onsubmit = e => { e.preventDefault(); hide($<HTMLInputElement>('word').value); $<HTMLInputElement>('word').value = '' };
 button('back').onclick = reset;
 button('send').onclick = () => void send();
@@ -163,9 +168,8 @@ document.addEventListener('selectionchange', () => {
 
 if (link) { box('question').value = link.question; void matchCode(link.session).then(c => { for (const id of ['code', 'belongs']) { $(id).hidden = false; $(id).querySelector('b')!.textContent = c } }) }
 else {
-  button('send').textContent = 'Copy these lines'; document.querySelector('label[for=question]')!.textContent = 'What do you want to know?';
+  button('send').textContent = 'Copy these lines'; $('review-title').textContent = 'Copy these lines for Claude?'; document.querySelector('label[for=question]')!.textContent = 'What do you want to know?';
   if (location.hash.length > 1) notice('This link is not complete. Ask Claude for a new one, or carry on here and copy the lines yourself.');
 }
-void helper.canRun().then(ok => { if (!ok) cannot(true) });
 void helper.kept().then(yes => { $('first').hidden = yes });
 addEventListener('hashchange', () => location.reload());

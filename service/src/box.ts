@@ -14,12 +14,15 @@ export const ID = /^([\w-]{16})-([0-9a-z]{6,9})-([\w-]{22})$/;
 export const LINK_MINUTES = 60, KEEP_MINUTES = 10;
 /** The most text one link can carry. An answer is short, so this is far more than one needs and too little for a whole file of any size. */
 export const MAX_CHARS = 12_000;
-/** The question Claude asks goes in the link too, after the session. */
-export const MAX_QUESTION = 1500;
-export const toLink = (session: string, question: string): string => `#${session}~${b64(utf8.encode(question))}`;
-export function fromLink(hash: string): { session: string; question: string } | undefined {
-  const [session = '', question = ''] = hash.replace(/^#/, '').split('~');
-  try { return SESSION.test(session) ? { session, question: new TextDecoder().decode(bytes(question)).slice(0, MAX_QUESTION) } : undefined } catch { return undefined }
+/** What Claude asks goes in the link too, after the session: the question, and the separate things to look for. */
+export const MAX_QUESTION = 1000, MAX_LOOK = 6, MAX_THING = 160;
+export const toLink = (session: string, question: string, look: readonly string[] = []): string => `#${session}~${b64(utf8.encode(JSON.stringify([question, ...look])))}`;
+export function fromLink(hash: string): { session: string; question: string; look: string[] } | undefined {
+  const [session = '', asked = ''] = hash.replace(/^#/, '').split('~');
+  try {
+    const [question, ...look] = (JSON.parse(new TextDecoder().decode(bytes(asked))) as unknown[]).map(String);
+    return SESSION.test(session) && question ? { session, question: question.slice(0, MAX_QUESTION), look: look.slice(0, MAX_LOOK).map(l => l.slice(0, MAX_THING)) } : undefined;
+  } catch { return undefined }
 }
 
 async function sign(secret: string, body: string): Promise<string> {

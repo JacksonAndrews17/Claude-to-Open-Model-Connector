@@ -1,0 +1,68 @@
+/**
+ * Measures the two small models the page uses, without a browser: node bench/measure.ts first|second|third|contracts [save.json]
+ * It runs the page's own code. Lines: is every passage the question needs among the lines picked? Details: what is still
+ * readable in the whole document, and in the lines that would be sent, if the person changes nothing.
+ *
+ * What the models said is kept in build/bench, so a change to the rules can be measured again in seconds. Four copies
+ * with PART=0/4 to PART=3/4 fill it faster.
+ */
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { Tokenizer } from '@huggingface/tokenizers';
+import * as ort from 'onnxruntime-web/wasm';
+import { makeContracts } from '../../src/fake-model/contracts.ts';
+import type { Secret } from '../../src/private/redact.ts';
+import { fromMarks } from '../../src/private/specialist.ts';
+import { loadSpecialist, pieces as parts } from '../../src/private/specialist-model.ts';
+import { FILES } from '../build.ts';
+import { gather, pieces, prepare, result } from '../src/details.ts';
+import { MODELS } from '../src/files.ts';
+import { around, choose, join, toLines, topRow } from '../src/lines.ts';
+import { loadRanker } from '../src/ranker.ts';
+
+const [set = 'first', save] = process.argv.slice(2), at = (p: string) => new URL(p, import.meta.url), file = (f: { name: string }) => readFileSync(`${FILES}${f.name}`), words = (f: { name: string }) => new Tokenizer(JSON.parse(file(f).toString('utf8')), {});
+ort.env.wasm.numThreads = 1; ort.env.logLevel = 'error';
+const store = new URL('../../build/bench/', import.meta.url), timing: Record<string, number> = {};
+mkdirSync(store, { recursive: true });
+async function kept<T>(kind: string, input: unknown, work: () => Promise<T>): Promise<T> {
+  const f = new URL(`${kind}-${createHash('sha256').update(JSON.stringify(input)).digest('hex').slice(0, 24)}.json`, store);
+  if (!existsSync(f)) { const t = performance.now(), value = await work(); writeFileSync(f, JSON.stringify({ value, ms: performance.now() - t })) }
+  const { value, ms } = JSON.parse(readFileSync(f, 'utf8')) as { value: T; ms: number };
+  timing[kind] = (timing[kind] ?? 0) + ms;
+  return value;
+}
+const rank = await loadRanker(ort, file(MODELS.ranker), words(MODELS.rankerWords)), mark = await loadSpecialist(ort, file(MODELS.details), words(MODELS.detailsWords));
+interface Ask { file: string; question: string; look_for: string[]; needed: string[] }
+interface Known { file: string; secrets: { kind: string; value: string }[] }
+const contracts = set === 'contracts' ? makeContracts(40) : undefined;
+const asks: Ask[] = contracts ? contracts.map(c => ({ file: c.name, question: 'Which clauses let a party terminate or cancel the agreement with less than 30 days notice? Give the clause number and the notice period in days.', look_for: ['a party may terminate the agreement on notice', 'number of days notice to cancel or end the agreement'], needed: [] })) : JSON.parse(readFileSync(at(`sets/${set}/questions.json`), 'utf8'));
+const [part, of] = (process.env.PART ?? '0/1').split('/').map(Number) as [number, number], names = [...new Set(asks.map(a => a.file))].filter((_, i) => i % of === part), mine = asks.filter(a => names.includes(a.file));
+const read = (f: string) => prepare(contracts ? contracts.find(c => c.name === f)!.text : readFileSync(at(`sets/${set}/files/${f}`), 'utf8')).trim();
+const flat = (t: string) => ` ${t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+const groups = new Set(['names', 'contact', 'numbers', 'health'] as const), known: Known[] = contracts ? [] : JSON.parse(readFileSync(at(`sets/${set}/secrets.json`), 'utf8'));
+const IDENTITY = new Set(['name', 'organisation', 'address', 'email', 'phone', 'account', 'id', 'dob']);
+
+const found = new Map<string, Secret[]>(), count: Record<string, [left: number, all: number]> = {}, left: string[] = [];
+const add = (k: string, bad: boolean) => { const c = count[k] ??= [0, 0]; c[1]++; if (bad) c[0]++ };
+const show = (value: string, text: string, out: string) => flat(text).includes(flat(value)) ? flat(out).includes(flat(value)) : undefined;
+let chars = 0;
+for (const f of names) {
+  const text = read(f), marks = await kept('find', text, async () => { const all = []; for (const [a, b] of parts(text)) for (const m of await mark(text.slice(a, b))) all.push({ ...m, start: m.start + a, end: m.end + a }); return all });
+  chars += text.length;
+  found.set(f, [...gather(text), ...fromMarks(text, marks)]);
+  const out = result(pieces(text, { groups, words: [], shown: new Set(), found: found.get(f)! }));
+  for (const s of known.find(k => k.file === f)?.secrets ?? []) { const r = show(s.value, text, out); if (r !== undefined) { const k = IDENTITY.has(s.kind) ? 'identity' : s.kind; add(`document ${k}`, r); if (r) left.push(`${f}: ${s.kind} ${s.value}`) } }
+}
+let whole = 0, share = 0, lines = 0; const sent: object[] = [], missed: string[] = [];
+for (const a of mine) {
+  const text = read(a.file), all = toLines(text), want = [a.question, ...a.look_for], near = all.map((_, i) => around(all, i)), picked = new Set(choose(await kept('pick', [want, near], () => rank(want, near))));
+  for (const i of [...picked]) { const top = topRow(all, i); if (top !== undefined) picked.add(top) }
+  const plain = join(all, [...picked].sort((x, y) => x - y)), out = result(pieces(plain, { groups, words: [], shown: new Set(), found: found.get(a.file)! })), miss = a.needed.filter(n => !flat(plain).includes(flat(n)));
+  if (!miss.length) whole++; else missed.push(`${a.file}: ${a.question} | ${miss.join(' | ')}`);
+  share += plain.length / text.length; lines += picked.size; sent.push({ ...a, lines: out });
+  for (const s of known.find(k => k.file === a.file)?.secrets ?? []) { const r = show(s.value, plain, out); if (r !== undefined) add(`sent ${IDENTITY.has(s.kind) ? 'identity' : s.kind}`, r) }
+}
+console.log(`${set}: everything needed was picked for ${whole} of ${mine.length} questions. ${(lines / mine.length).toFixed(1)} lines, ${Math.round(100 * share / mine.length)}% of the document on average.`);
+console.log('Still readable:', Object.entries(count).map(([k, [l, n]]) => `${k} ${l} of ${n} (${(100 * l / n).toFixed(1)}%)`).join(', '));
+console.log(`One core: ${Math.round(timing.pick! / mine.length)} ms to pick, ${Math.round(timing.find! / chars * 3000)} ms a page to find details.`);
+if (save) writeFileSync(save, JSON.stringify({ sent, missed, left }, null, 1));
