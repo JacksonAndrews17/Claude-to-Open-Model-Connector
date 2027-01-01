@@ -182,7 +182,7 @@ Each private folder has its own choices. In Halfdoor, open the folder and find *
 | Addresses, emails, phones and links | Hidden | Those contact details and links |
 | Account, ID and reference numbers | Hidden | Those numbers, including dates of birth |
 | Health | Hidden | Health details |
-| Dates | Shown | Turning this on hides dates. Lone years and weekday names are not caught |
+| Dates | Shown, except birth dates and some past dates that nothing in the file explains | Turning this on hides dates. Lone years and weekday names are not caught |
 | Amounts of money | Shown | Turning this on hides amounts. Written-out amounts such as "two thousand pounds" are not caught, and a plain number equal to an amount in the file may be hidden too |
 | Your own words | None | A list you write, hidden wherever a word appears. Press **Add your own words to hide** at the top of the folder's page. Removing a word lets Claude see it |
 

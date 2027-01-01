@@ -7,6 +7,7 @@ import { LwError } from '../contract/index.ts';
 import type { ModelClient } from '../core/api.ts';
 import { findPatterns } from '../core/patterns.ts';
 import { split, tokens } from '../core/split.ts';
+import { TASKS } from '../tasks/tasks.ts';
 import type { Extra } from './extras.ts';
 import { BODY_ENDING, namePhrases, namedBodies } from './organisations.ts';
 import type { Phrase } from './organisations.ts';
@@ -43,6 +44,17 @@ const EXTRA: [RegExp, Kind][] = [
 // A list of birth dates often says "DOB" only once, in its heading, so there every full date is hidden.
 const BIRTH = /(?<!\p{L})(?:birth|birthday|dob|d\.o\.b|geburtsdatum|nacimiento|naissance)(?!\p{L})/iu;
 const DATE = /(?<![\p{L}\p{N}])(?:\d{1,2}[./-]\d{1,2}[./-](?:\d{4}|\d{2})|\d{4}-\d{2}-\d{2}|\d{1,2}(?:st|nd|rd|th)? \p{Lu}\p{L}{2,9},? \d{4}|\p{Lu}\p{L}{2,9} \d{1,2},? \d{4})(?![\p{L}\p{N}])/gu;
+/** What comes just before a payment or sending date, such as "payable by" or "Invoice date:". */
+const PAYMENT = /(?<!\p{L})(?:pay|payable|payment|paid|due|owing|owed|invoice|bill|statement|sent|issued|date)(?:[ \t]*[:,*|]|[ \t]+(?:by|on|before|date|dated|is|it|the|until|no later than|due)(?!\p{L})){0,4}[ \t:*]*$/iu;
+const BABY = /(?<!\p{L})(?:bab(?:y|ies)|pregnan\p{L}*|expect\p{L}*|matern\p{L}*|antenatal|midwi\p{L}*|deliver\p{L}*|born)(?!\p{L})/iu;
+/** True for a date that is plainly when something is paid or a message was sent, in a file that also mentions a birth. Nothing else counts, so an unlabelled date stays hidden. */
+function plainDate(text: string, start: number, end: number): boolean {
+  const from = text.lastIndexOf('\n', start - 1) + 1, to = text.indexOf('\n', end), before = text.slice(from, start), after = text.slice(end, to < 0 ? undefined : to);
+  if (BIRTH.test(before + after) && !/^[\s[(]*$/u.test(before)) return false;
+  // "[12/03/2026, 14:05] Ana: hello" and "12/03/2026 14:05 - Ana: hello".
+  if (/^[\s[(]*$/u.test(before)) return /^,?[ \t]+\d{1,2}:\d{2}(?::\d{2})?(?:[ \t]?[ap]m)?[\])]?[ \t]*[-\u2013]?[ \t]*\p{L}[^:\n]{0,40}:[ \t]/iu.test(after);
+  return PAYMENT.test(before) && !BABY.test(before + after);
+}
 const KIND: Record<string, Kind> = { '[email]': 'email', '[account]': 'account', '[id number]': 'id', '[phone]': 'phone', '[number]': 'number' };
 
 /** Removes characters nobody can see, which could split a name in two, and evens out look-alike forms. */
@@ -56,7 +68,7 @@ export function patternSecrets(whole: string): Secret[] {
     ...findPatterns(text).map(p => ({ kind: KIND[p.label] ?? 'other', value: text.slice(p.start, p.end) })),
     ...EXTRA.flatMap(([re, kind]) => [...text.matchAll(re)].map(m => ({ kind, value: m[0].trim() }))),
     ...namedBodies(text).map(o => ({ kind: 'organisation' as const, ...o })),
-    ...(BIRTH.test(text) ? [...text.matchAll(DATE)].map(m => ({ kind: 'id' as const, value: m[0] })) : []),
+    ...(BIRTH.test(text) ? [...text.matchAll(DATE)].filter(m => !plainDate(text, m.index, m.index + m[0].length)).map(m => ({ kind: 'id' as const, value: m[0] })) : []),
   ];
 }
 
@@ -76,6 +88,7 @@ function fold(text: string): { s: string; from: number[]; to: number[] } {
 const COMMON = new Set(('the and for of mr mrs ms miss mx dr prof professor sir lady lord sr sra senor senora herr herrn frau mme madame monsieur '
   + 'van von der den del dela los las bin ibn ltd limited llc llp inc plc gmbh company co corp group holdings services service solutions partners '
   + 'associates advisory consulting trust bank council school hospital clinic surgery centre center office offices department team house '
+  + 'energy water gas electricity internet insurance rent mortgage tax medical repair '
   + 'street road avenue lane drive close court place way unit flat floor north south east west united kingdom client tenant landlord customer supplier').split(' '));
 const words = (s: string) => fold(s).s.match(/[\p{L}\p{N}]+/gu) ?? [];
 const NOT_WORD = '[^\\p{L}\\p{N}]';
@@ -147,6 +160,9 @@ function apart(list: Secret[]): Secret[] {
 
 export interface HiderOptions { /** Kinds to hide. Left out, all of them. */ hides?: (k: Kind) => boolean; /** What else to hide, such as the person's own words. */ extras?: (text: string) => Extra[]; /** Gives each detail its label. Left out, numbers start at 1 and belong to this hider. */ label?: (kind: Kind, key: string, value: string) => string }
 
+/** Set answers of the ready-made tasks, such as "rent_or_mortgage". Written here and not by Claude, so none can be a name. */
+const CHOICES = new Set([...JSON.stringify(TASKS.map(t => t.job)).matchAll(/"([a-z]+(?:_[a-z]+)+)"(?!:)/g)].map(m => m[1]!));
+
 /** Hides secrets across one item, using the same label each time the same detail appears. */
 export function createHider(secrets: Secret[], { hides = () => true, extras = () => [], label: outside }: HiderOptions = {}) {
   const seen = new Map<string, Secret>(), known: Secret[] = [], keys = new Map<Secret, string>();
@@ -154,7 +170,7 @@ export function createHider(secrets: Secret[], { hides = () => true, extras = ()
     for (const s of [...list].sort((a, b) => b.value.length - a.value.length)) {
       if (!hides(s.kind) && !hides(shownKind(s))) continue;
       const k = words(s.value).join(' ');
-      if (!k || COMMON.has(k)) continue;
+      if (!k || COMMON.has(k) || CHOICES.has(s.value)) continue;
       const had = seen.get(k);
       if (!had) { const mine = { ...s }; seen.set(k, mine); known.push(mine); keys.set(mine, `s\0${s.kind === 'name' && nameWords(s.value).length > 1 ? nameWords(s.value).join(' ') : k}`) }
       // Found again by a search that hides each of its words: the wider hiding wins.
@@ -267,8 +283,49 @@ const SORT_AT_ONCE = 30;
 /** Whether hiding this secret hides the whole phrase. */
 const covers = (phrase: string, s: Secret) => locate(phrase, s).some(p => p.start === 0 && p.end === phrase.length);
 
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+/** Whether a date is still to come, so it can't be anybody's birth. 03/04/2027 may be in March or April, and both have to be. */
+function toCome(date: string, now: Date): boolean {
+  const n = date.match(/\d+/g)!.map(Number), year = n.find(x => x > 99), word = MONTHS.indexOf(/\p{L}{3,}/u.exec(date)?.[0].slice(0, 3).toLowerCase() ?? '');
+  const [a, b] = n.filter(x => x !== year) as [number, number?];
+  const readings = word >= 0 ? [[word, a]] : b === undefined ? [] : n[0] === year ? [[a - 1, b]] : [[b - 1, a], [a - 1, b]].filter(([m]) => m! < 12);
+  return year !== undefined && readings.length > 0 && readings.every(([m, d]) => new Date(year, m!, d!) > now);
+}
+/** What a line says just before a date that was arranged or written down by somebody, such as "take £40 on" or "ends on". */
+const ARRANGED = new RegExp('(?<!\\p{L})(?:(?:by|pay\\p{L}*|due|collect\\p{L}*|take|taken|charge\\p{L}*|debit\\p{L}*|renew\\p{L}*|expir\\p{L}*|start\\p{L}*|begin\\p{L}*|end|ends|ending|until|hearing|appointment|booked)(?!\\p{L})[^\\n.;]{0,60}'
+  + '|(?:order|agreement|contract|made|dated|issued|invoice|bill|statement|report|letter|note)(?:[ \\t:*|]+(?:date|dated|made|on|of|is))*[ \\t:*|]*)$', 'iu');
+/** Nobody is born "by" a date. */
+const BEFORE_THEN = /(?<!\p{L})(?:by|before|until|no later than)[ \t*]*$/iu;
+const CHILD = /(?<!\p{L})(?:aged?|years? old|months? old|weeks? old|child|son|daughter|twins?|grand(?:son|daughter|child)|infant|toddler|newborn|arrived)(?!\p{L})/iu;
+/** True for a date that can't be a birth, or that the words before it explain. */
+function arranged(text: string, d: { start: number; end: number; value: string }, now: Date): boolean {
+  const from = text.lastIndexOf('\n', d.start - 1) + 1, to = text.indexOf('\n', d.end), before = text.slice(from, d.start), line = before + text.slice(d.end, to < 0 ? undefined : to);
+  if (BABY.test(line)) return false;
+  return toCome(d.value, now) || BEFORE_THEN.test(before) || (ARRANGED.test(before) && !CHILD.test(line));
+}
+const PIECE_OF_DATE = /^(?:\d{1,2}(?:st|nd|rd|th)?|(?:19|20)\d\d|(?:\d{1,2} )?(?:january|february|march|april|may|june|july|august|september|october|november|december)(?: (?:19|20)\d\d)?)$/iu;
+const ONLY_DATE = new RegExp(`^${DATE.source}$`, 'u'), ONLY_MONEY = /^(?:[£$€] ?)?\d{1,3}(?:,?\d{3})*(?:\.\d{2})?$/u;
+/**
+ * A recent date or a price that the model filed as an address, a number or a name. Hiding those takes the due date
+ * and the amount out of a bill. A person who wants dates or amounts hidden chooses that, and it is done elsewhere.
+ * Anything that could be a birth date stays hidden: one the model called an ID, an older date, a past date
+ * that nothing explains, and in a file that mentions a birth every date that is not plainly a payment or a message.
+ */
+function ordinary(s: Secret, text: string, now: Date): boolean {
+  if (s.kind === 'id' || s.kind === 'health') return false;
+  const everywhere = (ok: (p: Span) => boolean) => { const at = locate(text, { kind: 'other', value: s.value }); return at.length > 0 && at.every(ok) };
+  // The model may list a date whole or in pieces, such as "31", "January" and "2027". A piece counts only if it is nowhere else in the file.
+  if (PIECE_OF_DATE.test(s.value) || ONLY_DATE.test(s.value)) {
+    const births = BIRTH.test(text), fine = [...text.matchAll(DATE)].map(m => ({ start: m.index, end: m.index + m[0].length, value: m[0] }))
+      .filter(d => Number(/(?:19|20)\d\d/.exec(d.value)?.[0] ?? 0) >= now.getFullYear() - 1 && (plainDate(text, d.start, d.end) || (!births && arranged(text, d, now))));
+    return everywhere(p => fine.some(d => d.start <= p.start && p.end <= d.end));
+  }
+  // Only if it is a price everywhere in the file. The same digits may also be a door or an account number.
+  return ONLY_MONEY.test(s.value) && everywhere(p => /[£$€] ?$/u.test(text.slice(0, p.start)));
+}
+
 /** Asks the local model for private details. `complete` is false if any part of the text went unchecked. */
-export async function modelSecrets(text: string, model: ModelClient, context: number, signal: AbortSignal): Promise<{ secrets: Secret[]; complete: boolean }> {
+export async function modelSecrets(text: string, model: ModelClient, context: number, signal: AbortSignal, now = new Date()): Promise<{ secrets: Secret[]; complete: boolean }> {
   const answer = Math.min(1500, Math.floor(context / 3)), room = Math.min(PART_TOKENS, context - answer - tokens(PROMPT) - 64);
   if (room < 100) return { secrets: [], complete: false };
   const secrets: Secret[] = [];
@@ -322,5 +379,5 @@ export async function modelSecrets(text: string, model: ModelClient, context: nu
   for (const range of split(text, room)) complete = await check(text.slice(...range), 2) && complete;
   const known = [...secrets, ...patternSecrets(text)], left = namePhrases(text).filter(p => !known.some(k => covers(p.value, k)));
   for (let i = 0; i < left.length; i += SORT_AT_ONCE) complete = await sort(left.slice(i, i + SORT_AT_ONCE)) && complete;
-  return { secrets, complete };
+  return { secrets: secrets.filter(s => !ordinary(s, text, now)), complete };
 }

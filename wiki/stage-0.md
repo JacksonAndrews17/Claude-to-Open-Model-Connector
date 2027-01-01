@@ -73,7 +73,7 @@ All files, people and details are invented. The worker is assumed to copy out th
 
 ### On a Mac, 1 January 2027: the figures to quote
 
-One run each on a Mac with an M-series chip. "With the check" adds the small model described in [specialists.md](specialists.md), new in 0.6.0.
+One run each on a Mac. "With the check" adds the small model described in [specialists.md](specialists.md), new in 0.6.0.
 
 | Files | Model | `auto`, model by itself | `auto`, with the check | `ask_if_flagged`, with the check |
 |---|---|---|---|---|
@@ -85,6 +85,21 @@ One run each on a Mac with an M-series chip. "With the check" adds the small mod
 - What still got through with the 4b and the check: short phone numbers such as "(555) 0142", some health details, and descriptions of a person.
 - **This is worse than the 11 of 164 we published before,** which is the first row of the next table. That run used older code on a Linux machine. Nobody has found the cause of the difference, so quote the Mac figures.
 - qwen3.5:9b wasn't finished, because the Mac ran low on memory.
+
+### Due dates, amounts and kinds of bill
+
+The model often files a due date as an address, or a price as an account number, and hiding then took it out of the answer. Measured on 1 January 2027 with qwen3.5:4b and the check, on 14 invented files, 11 of them bills:
+
+| Hidden by mistake | Before | After |
+|---|---|---|
+| Due dates | 6 | 0 |
+| Amounts | 3 | 0 |
+| Kinds of bill | 7 | 0 |
+
+- **What changed:** recent dates, prices with a currency sign, set answers and everyday words such as "energy" show again when the model files them wrongly. This applies to every private folder. The owner chose it on 1 January 2027, because people ask for this task to get due dates.
+- **It let nothing new through** in the two fresh sets above: still 10 of 164 and 0 of 214 with the 4b and the check.
+- **Birth dates:** afterwards we made the rule stricter, so a past date stays hidden unless the words before it explain it. We checked that without a model, by treating every date as wrongly filed. Of 50 dates people would want from the invented files, 1 was hidden when read on 1 January 2027, and 4 when read in June 2028. None was a due date. The stricter rule hides only more than the one measured above.
+- **What is left:** of 16 invented lines with a young child's date and no word for birth, 1 still showed: a name, then "Date: 14 June 2026" on the next line.
 
 ### On Linux, 31 December 2026: older figures
 
