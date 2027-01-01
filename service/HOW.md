@@ -4,8 +4,8 @@ Ask Claude about a document without giving Claude the document.
 
 1. Tell Claude what you want to know. Claude gives you a link to this site.
 2. Open the link and choose your document. It is opened by your browser and is not uploaded.
-3. A small model, running in your browser, reads the document and copies out the few lines that bear on your question. Names, contact details, reference numbers and some health words are replaced with labels such as [name 1].
-4. You read those lines. You can show or hide any detail, change the wording, or send nothing.
+3. Your browser finds the few lines that bear on your question and replaces names, contact details, reference numbers and many health words with labels such as [name 1]. Two small models do this, inside your browser.
+4. You read those lines. You can show or hide any detail, add or take out lines, or send nothing. The lines are always your document's own words.
 5. Press **Send to Claude**, go back to your chat and say it's sent. Claude works out the answer from the lines you sent.
 
 When Claude writes back with labels in its reply, paste the reply into the page to put the real details back. That happens in your browser too.
@@ -18,12 +18,13 @@ When Claude writes back with labels in its reply, paste the reply into the page 
 
 ## What it can't do
 
-- **It can miss private details.** Read everything before you send it. Health details, and descriptions that point to one person, are the most likely to be missed.
-- **The small model can miss a line.** Then Claude can't know about it. Check anything important in the document itself.
-- **It needs a fairly recent computer.** The model is a 1.5 GB download the first time, and it uses the computer's graphics. Most phones can't run it.
+- **It can miss private details.** Read everything before you send it. Health details, and descriptions that point to one person, are the most likely to be missed. In our last test on 20 invented documents, about 3 in 100 names, addresses and numbers in the picked lines would still have been readable before anyone checked, and about 1 in 4 health details.
+- **It can miss a line.** Everything needed was picked for 48 of 60 questions in that test. Claude can't know about a line it didn't get. Check anything important in the document itself.
+- **The first visit is a 111 MB download.** Your browser keeps it. After that a letter takes a few seconds on a laptop, and longer documents take longer.
+- **It works best in English.** Other languages haven't been tested.
 - It does not read scans, spreadsheets, mail or whole folders.
 
-[Halfdoor for your computer](https://halfdoor.app) does all of those, with stronger models, and never uses this site.
+[Halfdoor for your computer](https://halfdoor.app) does all of those, can use stronger models, and never uses this site.
 
 ## Help
 

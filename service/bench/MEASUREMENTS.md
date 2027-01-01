@@ -1,9 +1,20 @@
-# Measurements for the online version, so far
+# Measurements for the online version
 
-Work in progress. All files are invented. `sets/first` and `sets/second` were each written by a helper that had not seen Halfdoor's rules.
+All files are invented, and each set was written by a helper that had not seen Halfdoor's rules. The newest results are at the end. In short:
+
+| What | Mark | Result on files nobody had tuned on |
+|---|---|---|
+| Claude's answers on 40 contracts, from the lines alone | 30 right | **35 right, none wrong.** Passed |
+| Claude's answers to 60 ordinary questions, from the lines alone | 45 right, at most 6 wrong | 41 right and 4 wrong, then after fixes **45 right and 3 wrong** on new files. Passed, just |
+| Names, addresses and numbers still readable in the lines before the person checks | 2% | 3.7%, 4.8%, then **2.9%**. Missed |
+| Health details still readable in the same lines | No worse than the desktop version | 24% to 29%. On the desktop version's own test files, below, 1 of 20 |
+| Time for a one-page letter | | About 5 seconds, in Chromium on 4 processor cores. Not yet measured on a laptop |
+| First download | | 111 MB, and about 15 MB of page |
+
+Claude's answers were written by Claude Haiku and judged by another Claude against an answer key.
 
 - `sets/first`: 12 files, 270 planted details. Used once, then one small change was made to the name rules after reading its misses. Don't tune on it further.
-- `sets/second`: 20 files, 943 planted details. **Never run yet.** Set the pass mark before the first run. Some values are very short or ordinary words ("Will", "May", "w"), so match whole words. Score health, descriptions and amounts apart from the rest. Some ID numbers are deliberately not valid.
+- `sets/second`: 20 files, 943 planted details. Used for choosing since the private-detail model was tested on it. Some values are very short or ordinary words ("Will", "May", "w"), so match whole words. Score health, descriptions and amounts apart from the rest. Some ID numbers are deliberately not valid.
 
 ## Hiding, on `sets/first`
 
@@ -56,7 +67,13 @@ Read on 2027-01-01, mostly from stored copies a few weeks to months old.
 
 Speed and memory on WebGPU. Other browsers than Chromium. Specialist models for private details, which are being chosen for both versions together.
 
-## Candidates, with licenses from their Hugging Face pages
+## What replaced Qwen3.5 2B
+
+Asked only to copy out the lines that matter, it found them in 35 of 40 contracts, at about 43 seconds each on two processor cores. On ordinary letters, chats and a CV it had everything needed for 4 of the first 11 practice questions, at 13 to 79 seconds each, and the run was stopped there. ms-marco-MiniLM-L6-v2 (23 MB, Apache 2.0) gives each line a number instead, and had everything for 30 of the 36 practice questions.
+
+Also tried for that job on the same 36: mxbai-rerank-xsmall-v1 (87 MB, 28), gte-reranker-modernbert-base (151 MB, 30, three times slower). bge-reranker-base and mxbai-rerank-base-v1 did worse in an earlier form of the test.
+
+## Candidates at the start, with licenses from their Hugging Face pages
 
 | Model | For | License | Size |
 |---|---|---|---|
@@ -92,3 +109,14 @@ Claude (Haiku) got 45 of 60 right, 12 incomplete and 3 wrong, exactly at the mar
 2.9% of identifying details (6 of 210) would have been readable in the lines, and the mark is 2%. Everything needed was picked for 48 of 60 questions. Left readable: a first name that is also a verb, a field's name, a chapel's name, a house number written "#52" and two short references. A rule for short references was added afterwards, and has no untuned figure.
 
 **So the hiding mark was missed three times (3.7%, 4.8%, 2.9%).** Each time was on files nobody had tuned on, with fixes in between. The person always checks the lines before anything is sent, and the page says that hiding can miss things.
+
+## On the desktop version's test files
+
+The 12 files and 164 details of `fixtures/private-fresh`, with the whole of each file treated as if it were sent, which is the worst case.
+
+| | Still readable before anyone checks |
+|---|---|
+| Online version | 5 of 164 (3%): 1 first name, 1 date of birth, 1 health detail, 2 descriptions |
+| Desktop, `qwen3.5:4b` with the extra privacy check, nobody reading | 10 of 164 (6%) |
+
+Don't read this as the online version being better. These files were known when the shared rules were improved, each figure is one run, and the desktop figure also includes what its model writes. The new files above are the fairer test of the online version.

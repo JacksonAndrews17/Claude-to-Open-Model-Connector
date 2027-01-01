@@ -4,13 +4,13 @@ This page is about the website you open from a link in your chat, and the connec
 
 ## What stays on your computer
 
-Your document. Your browser opens it, and a model running in your browser reads it. Neither the document nor its name is sent to us, to Claude or to anyone else. The page is set up so that your browser refuses to send data anywhere except this site and the site the model is downloaded from.
+Your document. Your browser opens it, and small models running in your browser read it. Neither the document nor its name is sent to us, to Claude or to anyone else. The page is set up so that your browser refuses to send data anywhere except to Halfdoor's own addresses.
 
 ## What passes through our server
 
 | What | When | How long we keep it |
 |---|---|---|
-| The question Claude wants to ask | When Claude asks for a link | We don't keep it. It goes back to Claude inside the link |
+| The question Claude wants to ask, and what to look for | When Claude asks for a link | We don't keep it. It goes back to Claude inside the link |
 | The lines you approved, with the details you hid already taken out | When you press Send to Claude | 10 minutes after you send it, or until you press Take it back |
 
 Your browser locks the text before it leaves. We store it locked, without the key. The key is in your link, and Claude shows it to our server when it collects the text. So for that moment our server can read it. We don't record it.
@@ -25,12 +25,11 @@ Your browser locks the text before it leaves. We store it locked, without the ke
 ## Others involved
 
 - **Claude** receives the text you send, and your chat. [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy) covers both.
-- **Hugging Face** is where your browser downloads the model from. Like any site, it sees your internet address and which file was asked for. It never sees your document.
-- **Our host** runs the server and, like any host, handles internet addresses to deliver pages and stop abuse.
+- **Our hosts** run the server and hold the files your browser downloads. Like any host, they handle internet addresses to deliver pages and stop abuse.
 
 ## On your own device
 
-The model stays in your browser's storage so it doesn't have to be downloaded again, with a note that it is there. Clearing this site's data in your browser removes both. Your link stays in your browser's history. It stops working after an hour.
+The models stay in your browser's storage so they don't have to be downloaded again, with a note that they are there. Clearing this site's data in your browser removes both. Your link stays in your browser's history. It stops working after an hour.
 
 ## Your choices
 

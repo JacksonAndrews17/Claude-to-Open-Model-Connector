@@ -1,5 +1,6 @@
 /**
- * Measures the two small models the page uses, without a browser: node bench/measure.ts first|second|third|contracts [save.json]
+ * Measures the two small models the page uses, without a browser: node bench/measure.ts first|second|third|fourth|fifth|contracts|desktop [save.json]
+ * `desktop` is the files the desktop version's leak figures come from, so there only the hiding is measured
  * It runs the page's own code. Lines: is every passage the question needs among the lines picked? Details: what is still
  * readable in the whole document, and in the lines that would be sent, if the person changes nothing.
  *
@@ -34,12 +35,13 @@ async function kept<T>(kind: string, input: unknown, work: () => Promise<T>): Pr
 const rank = await loadRanker(ort, file(MODELS.ranker), words(MODELS.rankerWords)), mark = await loadSpecialist(ort, file(MODELS.details), words(MODELS.detailsWords));
 interface Ask { file: string; question: string; look_for: string[]; needed: string[] }
 interface Known { file: string; secrets: { kind: string; value: string }[] }
+const folder = at(set === 'desktop' ? '../../fixtures/private-fresh/' : `sets/${set}/`);
 const contracts = set === 'contracts' ? makeContracts(40) : undefined;
-const asks: Ask[] = contracts ? contracts.map(c => ({ file: c.name, question: 'Which clauses let a party terminate or cancel the agreement with less than 30 days notice? Give the clause number and the notice period in days.', look_for: ['a party may terminate the agreement on notice', 'number of days notice to cancel or end the agreement'], needed: [] })) : JSON.parse(readFileSync(at(`sets/${set}/questions.json`), 'utf8'));
-const [part, of] = (process.env.PART ?? '0/1').split('/').map(Number) as [number, number], names = [...new Set(asks.map(a => a.file))].filter((_, i) => i % of === part), mine = asks.filter(a => names.includes(a.file));
-const read = (f: string) => prepare(contracts ? contracts.find(c => c.name === f)!.text : readFileSync(at(`sets/${set}/files/${f}`), 'utf8')).trim();
+const asks: Ask[] = contracts ? contracts.map(c => ({ file: c.name, question: 'Which clauses let a party terminate or cancel the agreement with less than 30 days notice? Give the clause number and the notice period in days.', look_for: ['a party may terminate the agreement on notice', 'number of days notice to cancel or end the agreement'], needed: [] })) : set === 'desktop' ? [] : JSON.parse(readFileSync(new URL('questions.json', folder), 'utf8'));
+const groups = new Set(['names', 'contact', 'numbers', 'health'] as const), known: Known[] = contracts ? [] : JSON.parse(readFileSync(new URL('secrets.json', folder), 'utf8'));
+const [part, of] = (process.env.PART ?? '0/1').split('/').map(Number) as [number, number], names = [...new Set(asks.length ? asks.map(a => a.file) : known.map(k => k.file))].filter((_, i) => i % of === part), mine = asks.filter(a => names.includes(a.file));
+const read = (f: string) => prepare(contracts ? contracts.find(c => c.name === f)!.text : readFileSync(new URL(`files/${f}`, folder), 'utf8')).trim();
 const flat = (t: string) => ` ${t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
-const groups = new Set(['names', 'contact', 'numbers', 'health'] as const), known: Known[] = contracts ? [] : JSON.parse(readFileSync(at(`sets/${set}/secrets.json`), 'utf8'));
 const IDENTITY = new Set(['name', 'organisation', 'address', 'email', 'phone', 'account', 'id', 'dob']);
 
 const found = new Map<string, Secret[]>(), count: Record<string, [left: number, all: number]> = {}, left: string[] = [];
@@ -64,7 +66,7 @@ for (const a of mine) {
   share += plain.length / text.length; lines += picked.length; sent.push({ ...a, lines: out });
   for (const s of known.find(k => k.file === a.file)?.secrets ?? []) { const r = show(s.value, plain, out); if (r && IDENTITY.has(s.kind) && pointed(s.value, list)) hinted++; if (r !== undefined) add(`sent ${IDENTITY.has(s.kind) ? 'identity' : s.kind}`, r) }
 }
-console.log(`${set}: everything needed was picked for ${whole} of ${mine.length} questions. ${(lines / mine.length).toFixed(1)} lines, ${Math.round(100 * share / mine.length)}% of the document on average.`);
+if (mine.length) console.log(`${set}: everything needed was picked for ${whole} of ${mine.length} questions. ${(lines / mine.length).toFixed(1)} lines, ${Math.round(100 * share / mine.length)}% of the document on average.`);
 console.log('Still readable:', Object.entries(count).map(([k, [l, n]]) => `${k} ${l} of ${n} (${(100 * l / n).toFixed(1)}%)`).join(', '), `Of the identifying ones in the lines, ${hinted} were underlined as maybe private.`);
-console.log(`One core: ${Math.round(timing.pick! / mine.length)} ms to pick, ${Math.round(timing.find! / chars * 3000)} ms a page to find details.`);
+console.log(`One core: ${Math.round((timing.pick ?? 0) / Math.max(1, mine.length))} ms to pick, ${Math.round(timing.find! / chars * 3000)} ms a page to find details.`);
 if (save) writeFileSync(save, JSON.stringify({ sent, missed, left }, null, 1));
