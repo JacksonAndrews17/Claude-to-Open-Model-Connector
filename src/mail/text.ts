@@ -7,23 +7,27 @@ export interface Head { id: string; /** When it arrived, in milliseconds. */ at:
 
 export const line = (s: unknown, most = 500): string => clean(typeof s === 'string' ? s.slice(0, most * 4) : '').replace(/\s+/g, ' ').trim().slice(0, most);
 
-/** "Ana Ruiz" <ana@example.com>, sam@example.com */
-export function people(header: string): Person[] {
-  const out: Person[] = [], text = header.slice(0, 20_000);
-  let part = '', quoted = false, angle = false;
+/** "Ana Ruiz" <ana@example.com>, sam@example.com (Sam), Team: kim@example.com; */
+export function people(text: string): Person[] {
+  const out: Person[] = [];
+  let part = '', note = '', quoted = false, angle = false, depth = 0;
   const add = () => {
     const open = part.lastIndexOf('<'), close = part.lastIndexOf('>');
     const address = line(open >= 0 && close > open ? part.slice(open + 1, close) : part, 320).toLowerCase();
-    const name = open > 0 ? line(part.slice(0, open).replace(/["\\]/g, ''), 200) : '';
-    if (address) out.push({ name, address });
-    part = '';
+    if (address) out.push({ name: line((open > 0 && part.slice(0, open).trim()) || note, 200), address });
+    part = note = '';
   };
   for (let i = 0; i < text.length; i++) {
     const c = text[i]!;
-    if (c === '\\' && quoted) { part += text[++i] ?? ''; continue }
-    if (c === '"') quoted = !quoted;
-    else if (!quoted && (c === '<' || c === '>')) angle = c === '<';
-    if (c === ',' && !quoted && !angle) add(); else part += c;
+    if (c === '\\' && (quoted || depth)) { const next = text[++i] ?? ''; if (depth) note += next; else part += next; continue }
+    if (c === '"' && !depth) { quoted = !quoted; continue }
+    if (!quoted && c === '(') { if (depth++) note += c; continue }
+    if (depth) { if (c === ')' && !--depth) continue; note += c; continue }
+    if (!quoted && (c === '<' || c === '>')) angle = c === '<';
+    if (quoted || angle) part += c;
+    else if (c === ',' || c === ';') add();
+    else if (c === ':') part = ''; // What came before is the name of a group.
+    else part += c;
   }
   add();
   return out;
@@ -50,7 +54,7 @@ const SKIP = new Set(['script', 'style', 'head', 'title', 'template', 'noscript'
 const BREAK = new Set('p div br tr li ul ol table h1 h2 h3 h4 h5 h6 blockquote hr pre section article header footer'.split(' '));
 
 export function htmlText(html: string): string {
-  const out: string[] = [], lower = html.toLowerCase();
+  const out: string[] = [], lower = html.replace(/[A-Z]+/g, c => c.toLowerCase()); // Other letters can change length, which would shift every position.
   let at = 0;
   while (at < html.length) {
     const open = html.indexOf('<', at);

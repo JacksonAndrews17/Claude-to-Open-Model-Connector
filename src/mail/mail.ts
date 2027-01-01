@@ -8,7 +8,7 @@ import { LwError, MailScope, mailPath } from '../contract/index.ts';
 import type { Config, MailApp, MailProvider, NewEvent, SourceConfig } from '../contract/index.ts';
 import type { SourceFile } from '../core/api.ts';
 import { editConfig, loadConfig } from '../core/config.ts';
-import { confirmSource, forgetSource, needsConfirmation } from '../core/confirm.ts';
+import { confirmSource, forgetSource, needsConfirmation, readConfirmed } from '../core/confirm.ts';
 import type { MailReader } from '../core/sources.ts';
 import { openInBrowser } from '../private/browser.ts';
 import type { Secret } from '../private/redact.ts';
@@ -73,6 +73,8 @@ export interface MailOptions {
 
 interface Session extends Tokens { provider: MailProvider; keep: boolean; used: number; renewing?: Promise<void> }
 
+/** Kept sign-ins are filed under this, so the file does not say whose they are. */
+const keyOf = (path: string) => createHash('sha256').update(path).digest('hex');
 const everyone = (h: Head): Person[] => [...h.from, ...h.to, ...h.cc, ...h.bcc];
 const matches = (address: string, wanted: string) => wanted.includes('@') ? address === wanted : address.slice(address.lastIndexOf('@') + 1) === wanted || address.endsWith(`.${wanted}`);
 const involves = (h: Head, list: string[]) => everyone(h).some(p => list.some(w => matches(p.address, w)));
@@ -111,7 +113,7 @@ export function createMail(o: MailOptions): Mail {
 
   function forget(path: string) {
     sessions.delete(path); listed.delete(path); heads.delete(path);
-    kept.delete(path); keeper.delete(path);
+    kept.delete(keyOf(path)); keeper.delete(keyOf(path));
   }
   const fresh = () => { for (const [path, s] of sessions) if (!s.keep && time() - s.used > UNUSED_MS) sessions.delete(path) };
 
@@ -120,19 +122,19 @@ export function createMail(o: MailOptions): Mail {
     const value = JSON.stringify({ provider: s.provider, refresh: s.refresh });
     return saving = saving.then(async () => {
       if (sessions.get(path) !== s) return; // Signed out meanwhile.
-      await keeper.set(path, value);
-      if (sessions.get(path) === s) kept.add(path); else keeper.delete(path);
-    }).catch(() => { s.keep = false; kept.delete(path); problem = 'You are signed in, but this computer could not keep the sign-in. You will need to sign in again after a restart.' });
+      await keeper.set(keyOf(path), value);
+      if (sessions.get(path) === s) kept.add(keyOf(path)); else keeper.delete(keyOf(path));
+    }).catch(() => { s.keep = false; kept.delete(keyOf(path)); problem = 'You are signed in, but this computer could not keep the sign-in. You will need to sign in again after a restart.' });
   }
 
   async function session(path: string): Promise<Session> {
     fresh();
     let s = sessions.get(path);
-    if (!s && kept.has(path)) {
-      const value = await keeper.get(path);
+    if (!s && kept.has(keyOf(path))) {
+      const value = await keeper.get(keyOf(path));
       s = sessions.get(path); // Another request may have been first.
       if (!s) {
-        if (!value || !kept.has(path)) { kept.delete(path); throw signInNeeded() }
+        if (!value || !kept.has(keyOf(path))) { kept.delete(keyOf(path)); throw signInNeeded() }
         const v = JSON.parse(value) as { provider: MailProvider; refresh: string };
         s = { provider: v.provider, refresh: v.refresh, access: '', until: 0, keep: true, used: time() };
         sessions.set(path, s);
@@ -242,12 +244,13 @@ export function createMail(o: MailOptions): Mail {
     listed.delete(src.path);
   }
   function confirm(src: SourceConfig, mail: MailScope) {
-    // The level and privacy choices are whatever was agreed before. Only what may be read is new.
-    confirmSource(home, { ...src, mail }, src.path, now(), { mail });
+    // The level and privacy choices are whatever was agreed before, never the settings file's. Only what may be read is new.
+    const { privacy: _, ...rest } = src, before = readConfirmed(home).find(c => c.source_id === src.id && c.real_path === src.path);
+    confirmSource(home, { ...rest, mail, approval_level: before?.approval_level ?? 'ask_every', ...(before?.privacy && { privacy: before.privacy }) }, src.path, now(), { mail });
   }
 
   const mail: Mail = {
-    signedIn(path) { fresh(); return sessions.has(path) || kept.has(path) },
+    signedIn(path) { fresh(); return sessions.has(path) || kept.has(keyOf(path)) },
     list,
     async read(scope, rel) {
       const h = headOf(scope, rel);
@@ -268,7 +271,7 @@ export function createMail(o: MailOptions): Mail {
         if (!s.mail) return [];
         const l = listed.get(s.path);
         return [{
-          source: s.id, scope: s.mail, signed_in: mail.signedIn(s.path), kept: kept.has(s.path), chosen: !needsConfirmation(s, s.path, home),
+          source: s.id, scope: s.mail, signed_in: mail.signedIn(s.path), kept: kept.has(keyOf(s.path)), chosen: !needsConfirmation(s, s.path, home),
           ...(l?.count !== undefined && { last: { at: new Date(l.at).toISOString(), messages: l.count, cut_short: l.cut } }),
         }];
       });

@@ -205,7 +205,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     const started = performance.now(), ms = () => Math.round(performance.now() - started);
     try {
       if (j.status === 'queued') { j.status = 'running'; log.append({ type: 'job.started', job_id: j.id, mode: j.mode, actor: server }) }
-      const whole = await run.sources.read(j.source, u.rel);
+      const whole = await run.sources.read(j.source, u.rel), known = run.sources.known(j.source, u.rel);
       const text = u.part ? whole.slice(...u.part.range) : whole;
       if (!live()) return;
       log.append({ type: 'unit.started', ...base, metrics: { chars_in: text.length } });
@@ -230,7 +230,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       if (j.mode === 'private') {
         decide = await desk.review({
           job_id: j.id, unit_id: u.id, item_id: result.item_id, file: u.rel, alias: result.file, ...(result.part && { part: result.part }),
-          source_text: text, known: run.sources.known(j.source, u.rel), answer: items ? { items } : { text: reply.text.trim() }, model: run.model, context: run.context, signal: abort.signal,
+          source_text: text, known, answer: items ? { items } : { text: reply.text.trim() }, model: run.model, context: run.context, signal: abort.signal,
         });
         if (!live()) return;
       }
@@ -334,10 +334,10 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     async listSources(c) {
       reload(); called(c, 'list_sources');
       let room = MOST_NAME_CHARS;
-      const listed = await Promise.all(sources.all().map(async s => ({ s, l: await sources.list(s.id).catch(() => undefined) })));
+      const listed = await Promise.all(sources.all().map(async s => ({ s, ...await sources.list(s.id).then(l => ({ l, e: undefined }), (e: unknown) => ({ l: undefined, e })) })));
       const out = {
-        sources: listed.map(({ s, l }) => {
-          const ready = s.ready && !!l, why = s.not_ready_reason ?? 'unreadable_file' as const;
+        sources: listed.map(({ s, l, e }) => {
+          const ready = s.ready && !!l, why = s.not_ready_reason ?? (s.kind === 'mail' && e instanceof LwError ? e.code : 'unreadable_file' as const);
           const p = s.mode === 'private' ? visible(s.id) : undefined;
           const names = ready && (!p || p.file_names === 'shown') ? [] as string[] : undefined;
           for (const f of names ? l!.files.slice(0, MOST_NAMES) : []) {
