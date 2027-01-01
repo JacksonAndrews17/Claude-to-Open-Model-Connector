@@ -59,7 +59,7 @@ I want this to be the right setup, made simple. Private files stay on your own m
 - "Sort the guides in my open folder by topic, and tell me which ones look out of date."
 - "Summarize each letter in my private folder in two sentences, without names."
 - "Find the letters about late rent in my private folder, then list the dates in each." Halfdoor looks for the words first, and you pick which files the model reads.
-- "What ready-made tasks are there for bills?" There are 13, for legal, accounting, health and household paperwork. Each tells you what to check afterwards.
+- "What ready-made tasks are there for bills?" There are 13, for legal, accounting, health and household paperwork. Each tells you what to check afterwards. They are places to start: you can describe any routine job in your own words.
 - "Show me the live view." You see who is working on what.
 
 ## Install
