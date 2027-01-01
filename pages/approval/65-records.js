@@ -8,7 +8,7 @@
   function warn(box, message) { box.textContent = plain(message); box.hidden = !message; }
 
   // A GET for one of these sections. Returns null when it failed or no longer matters.
-  async function ask(path, stale, failed) {
+  async function askRecords(path, stale, failed) {
     const gen = generation;
     try {
       const data = await call('GET', path);
@@ -55,7 +55,7 @@
       if (folder.value) query.set('source', folder.value);
       if (job.value) query.set('job', job.value);
       const mine = seq, jobName = job.value && job.selectedOptions[0].textContent;
-      const data = await ask('/api/record?' + query, () => mine !== seq, (m) => warn(error, m));
+      const data = await askRecords('/api/record?' + query, () => mine !== seq, (m) => warn(error, m));
       if (!data) return;
       if (!query.has('job')) job.replaceChildren(option('', 'All jobs'), ...data.jobs.map((j) => option(j.job_id, j.label || j.job_id)));
       extra = [el('p'), el('p')];
@@ -170,7 +170,7 @@
 
     async function load() {
       const mine = ++seq;
-      const data = await ask('/api/records', () => mine !== seq, (m) => news.replaceChildren(el('p', { class: 'box bad' }, 'This could not be loaded. ', safe(m))));
+      const data = await askRecords('/api/records', () => mine !== seq, (m) => news.replaceChildren(el('p', { class: 'box bad' }, 'This could not be loaded. ', safe(m))));
       if (!data) return;
       saved = data.rule;
       if (!dirty) {
@@ -214,7 +214,7 @@
     async function plan(n, list) {
       close();
       const mine = planSeq;
-      return ask('/api/records-plan?days=' + n + '&kinds=' + list.join(','), () => mine !== planSeq, (m) => warn(error, m));
+      return askRecords('/api/records-plan?days=' + n + '&kinds=' + list.join(','), () => mine !== planSeq, (m) => warn(error, m));
     }
 
     const save = button('Save', async () => {
