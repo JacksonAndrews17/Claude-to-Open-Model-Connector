@@ -94,6 +94,7 @@
     if (kind === 'tab' && Object.hasOwn(ui.tabs, id)) { showTab(id); return; }
     const node = kind === 'item' ? cards.get(id)?.node : kind === 'job' ? jobViews.get(id)?.node : kind === 'folder' ? folderViews.get(id)?.node : null;
     if (!node) return;
+    if (kind === 'item') table.reveal(cards.get(id));
     showTab(kind === 'folder' ? 'folders' : 'waiting');
     const title = node.querySelector(kind === 'job' ? 'h2' : 'h3');
     title.tabIndex = -1;
