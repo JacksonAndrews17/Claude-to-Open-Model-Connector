@@ -82,7 +82,7 @@ export function checkModelUrl(model: Pick<Config['model'], 'base_url' | 'allow_l
 export function loadConfig(home: string): Config {
   let text: string;
   try { text = readFileSync(configPath(home), 'utf8'); } catch {
-    throw invalid('Halfdoor is not set up yet. Choose a folder in its settings in the Claude app, or run its setup command, then start the Claude app again.');
+    throw invalid('Halfdoor is not set up yet. Open its setup page: ask Claude to open it, or run the setup command.');
   }
   let json: unknown;
   try { json = JSON.parse(text.replace(/^\uFEFF/, '')); } catch {

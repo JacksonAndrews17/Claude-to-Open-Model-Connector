@@ -1,0 +1,237 @@
+import assert from 'node:assert/strict';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { test } from 'node:test';
+import type { TestContext } from 'node:test';
+import { createCore } from '../src/core/core.ts';
+import { loadConfig } from '../src/core/config.ts';
+import { startFakeModel } from '../src/fake-model/server.ts';
+import { applyBlock, planBlock } from '../src/guide/block.ts';
+import { createGuide } from '../src/guide/guide.ts';
+import type { GuideOptions, GuideState } from '../src/guide/guide.ts';
+import { createPuller, suggest } from '../src/guide/models.ts';
+import { LETTERS, removeLetters, writeLetters } from '../src/guide/practice.ts';
+import { starter } from '../src/setup.ts';
+import { call } from './private-helpers.ts';
+
+function temp(t: TestContext) {
+  const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'lw-guide-')));
+  t.after(() => rmSync(base, { recursive: true, force: true }));
+  return { base, dir: (...n: string[]) => { const d = join(base, ...n); mkdirSync(d, { recursive: true }); return d } };
+}
+const until = async (ok: () => unknown) => { for (let i = 0; i < 200; i++) { if (await ok()) return; await sleep(25) } assert.fail('took too long') };
+
+/* ---------- Claude Code's settings ---------- */
+
+const settings = (home: string) => JSON.parse(readFileSync(join(home, '.claude', 'settings.json'), 'utf8'));
+
+test('the rules are added, other settings stay, and a second click adds nothing', t => {
+  const { base, dir } = temp(t), home = dir('user'), a = dir('user', 'My clients'), b = dir('elsewhere');
+  dir('user', '.claude');
+  const path = join(home, '.claude', 'settings.json'), before = { model: 'x', permissions: { allow: ['Bash(ls)'], deny: ['Read(~/keys/**)'] }, sandbox: { network: { allowedDomains: ['example.com'] } } };
+  writeFileSync(path, '\uFEFF' + JSON.stringify(before), { mode: 0o640 });
+  const o = { userHome: home, platform: 'darwin' as const };
+  assert.equal(planBlock([a, b], o).rules.length, 2);
+  applyBlock([a, b], true, o);
+  const after = settings(home);
+  assert.deepEqual(after.permissions.allow, ['Bash(ls)']); assert.equal(after.model, 'x');
+  assert.equal(after.permissions.deny[0], 'Read(~/keys/**)'); assert.equal(after.permissions.deny[1], 'Read(~/My clients/**)'); assert.equal(after.permissions.deny.length, 3);
+  assert.deepEqual(after.sandbox, { network: { allowedDomains: ['example.com'] }, enabled: true, allowUnsandboxedCommands: false });
+  if (process.platform !== 'win32') assert.equal(statSync(path).mode & 0o777, 0o640);
+  assert.ok(readFileSync(`${path}.before-halfdoor`, 'utf8').includes('"model":"x"'));
+  const plan = planBlock([a, b], o);
+  assert.deepEqual([plan.rules, plan.covered, plan.sandbox], [[], 2, 'on']);
+  const text = readFileSync(path, 'utf8');
+  applyBlock([a, b], true, o);
+  assert.equal(readFileSync(path, 'utf8'), text);
+  assert.ok(!readdirSync(join(base, 'user', '.claude')).some(f => f.endsWith('.tmp')));
+});
+
+test('a missing file is made, and the sandbox is left alone unless asked for', t => {
+  const { dir } = temp(t), home = dir('user'), a = dir('user', 'a');
+  assert.equal(planBlock([a], { userHome: home }).found, false);
+  applyBlock([a], false, { userHome: home, platform: 'linux' });
+  assert.deepEqual(settings(home), { permissions: { deny: ['Read(~/a/**)'] } });
+});
+
+test('a settings file it cannot understand is never changed', t => {
+  const { dir } = temp(t), home = dir('user'), a = dir('user', 'a'), path = join(dir('user', '.claude'), 'settings.json');
+  for (const text of ['{ "model": "x", ', '[]', '{"permissions":[]}', '{"permissions":{"deny":"Read"}}', '{"sandbox":true}']) {
+    writeFileSync(path, text);
+    assert.ok(planBlock([a], { userHome: home }).problem, text);
+    assert.throws(() => applyBlock([a], true, { userHome: home }), { code: 'config_invalid' });
+    assert.equal(readFileSync(path, 'utf8'), text);
+  }
+});
+
+test('no rule is offered for a whole home folder, and Windows never gets the sandbox setting', t => {
+  const { base, dir } = temp(t), home = dir('user'), a = dir('user', 'a');
+  const plan = planBlock([home, base], { userHome: home });
+  assert.deepEqual([plan.rules, plan.cannot.length], [[], 2]);
+  applyBlock([a], true, { userHome: home, platform: 'win32' });
+  assert.equal(settings(home).sandbox, undefined);
+});
+
+test('a settings file that is a link stays one', { skip: process.platform === 'win32' }, t => {
+  const { dir } = temp(t), home = dir('user'), a = dir('user', 'a'), real = join(dir('dotfiles'), 'claude.json'), path = join(dir('user', '.claude'), 'settings.json');
+  writeFileSync(real, '{}'); symlinkSync(real, path);
+  applyBlock([a], false, { userHome: home, platform: 'darwin' });
+  assert.equal(realpathSync(path), real);
+  assert.match(readFileSync(real, 'utf8'), /deny/);
+});
+
+/* ---------- the model ---------- */
+
+test('the suggestion fits the memory', () => {
+  assert.deepEqual([7.8, 15.4, 16, 31.7].map(suggest), ['qwen3.5:2b', 'qwen3.5:4b', 'qwen3.5:4b', 'qwen3.5:9b']);
+});
+
+/** Answers /api/pull the way Ollama does. */
+async function ollama(t: TestContext, lines: (object | 'wait')[], status = 200) {
+  const asked: unknown[] = [];
+  const server = createServer(async (req, res) => {
+    let text = ''; for await (const c of req) text += c;
+    asked.push([req.url, JSON.parse(text)]);
+    res.writeHead(status);
+    for (const l of lines) { if (l === 'wait') return; res.write(JSON.stringify(l) + '\n'); await sleep(5) }
+    res.end();
+  });
+  await new Promise<void>(ok => server.listen(0, '127.0.0.1', ok));
+  t.after(() => { server.closeAllConnections(); server.close() });
+  return { origin: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, asked };
+}
+const part = (digest: string, total: number, completed: number) => ({ status: 'pulling', digest, total, completed });
+
+test('a download adds its parts together and ends when Ollama says so', async t => {
+  const o = await ollama(t, [{ status: 'pulling manifest' }, part('a', 100, 40), part('b', 10, 10), part('a', 100, 100), { status: 'success' }]), p = createPuller();
+  let finished = false;
+  p.start(o.origin, 'qwen3.5:4b', () => { finished = true });
+  assert.ok(p.busy()); assert.throws(() => p.start(o.origin, 'qwen3.5:4b', () => {}), /already/);
+  await until(() => finished);
+  assert.deepEqual(p.now(), { name: 'qwen3.5:4b', state: 'done', done: 110, total: 110 });
+  assert.deepEqual(o.asked, [['/api/pull', { model: 'qwen3.5:4b', stream: true }]]);
+});
+
+test('a download that fails, stops short or is cancelled is never called finished', async t => {
+  for (const [lines, status] of [[[{ error: 'secret detail' }]], [[part('a', 9, 3)]], [[], 500]] as [object[], number?][]) {
+    const o = await ollama(t, lines, status), p = createPuller();
+    p.start(o.origin, 'qwen3.5:2b', () => assert.fail('not finished'));
+    await until(() => !p.busy());
+    assert.equal(p.now()!.state, 'failed'); assert.doesNotMatch(p.now()!.message!, /secret/);
+  }
+  const o = await ollama(t, [part('a', 9, 3), 'wait']), p = createPuller();
+  p.start(o.origin, 'qwen3.5:2b', () => assert.fail('not finished'));
+  await until(() => p.now()!.done === 3);
+  p.cancel();
+  await until(() => !p.busy());
+  assert.equal(p.now()!.state, 'cancelled');
+  assert.throws(() => p.start(o.origin, 'anything:cloud', () => {}), /not in the list/);
+});
+
+/* ---------- practice letters ---------- */
+
+test('only untouched practice letters are deleted, and a folder with other files is refused', t => {
+  const { base } = temp(t), dir = join(base, 'Halfdoor practice'), [first] = Object.keys(LETTERS);
+  writeLetters(dir);
+  assert.equal(readdirSync(dir).length, 3); assert.equal(removeLetters(dir), true); assert.equal(existsSync(dir), false);
+  writeLetters(dir);
+  writeFileSync(join(dir, first!), 'my own notes');
+  assert.equal(removeLetters(dir), false); assert.deepEqual(readdirSync(dir), [first]);
+  writeLetters(dir);
+  assert.equal(readFileSync(join(dir, first!), 'utf8'), 'my own notes', 'a changed letter is kept');
+  writeFileSync(join(dir, 'mine.txt'), 'x');
+  assert.throws(() => writeLetters(dir), { code: 'path_blocked' });
+});
+
+/* ---------- the page ---------- */
+
+async function guide(t: TestContext, extra: Partial<GuideOptions> = {}) {
+  const { dir, base } = temp(t), home = join(base, 'data'), userHome = dir('user');
+  const fake = await startFakeModel({ answer: ({ schema }) => schema ? JSON.stringify(schema.properties?.found ? { found: [{ kind: 'name', text: 'Ferncastle' }] } : { supported: true }) : 'Asks Ms Ferncastle to agree to the rent.' });
+  starter(home);
+  const core = await createCore({ home }), urls: string[] = [], shown: (string | undefined)[] = [];
+  const server = createServer((req, res) => { if (!g.handle(req, res)) res.writeHead(404).end() });
+  await new Promise<void>(ok => server.listen(0, '127.0.0.1', ok));
+  const port = (server.address() as AddressInfo).port;
+  const g = createGuide({
+    home, core, port: () => port, userHome, platform: 'darwin', memoryGb: 16, apps: [['LM Studio', fake.url]],
+    openApproval: s => { shown.push(s) }, openFloor: () => { shown.push('floor') }, openBrowser: u => { urls.push(u) }, ...extra,
+  });
+  t.after(async () => { g.close(); await core.close(); await fake.close(); server.close(); server.closeAllConnections() });
+  const signIn = async () => { g.open(); return (await call(port, 'POST', '/setup/api/session', { code: urls.at(-1)!.split('#')[1] })).json?.token as string };
+  const token = await signIn(), auth = { 'x-lw-token': token };
+  return {
+    g, core, home, userHome, dir, port, urls, shown, signIn, token,
+    state: async () => (await call(port, 'GET', '/setup/api/state', undefined, auth)).json as GuideState,
+    post: (p: string, b: object = {}) => call(port, 'POST', `/setup/api/${p}`, b, auth),
+  };
+}
+
+test('the whole way: model, practice, block', async t => {
+  const p = await guide(t);
+  let s = await p.state();
+  assert.equal(s.model, undefined); assert.equal(s.offers.find(o => o.suggested)!.name, 'qwen3.5:4b');
+  await assert.rejects(p.core.startJob({ app: 'x' }, { source: 'docs', label: 'l', instruction: 'i', role: 'reader', split: 'per_file' }), /setup page/);
+  assert.equal((await p.post('model', { app: 'LM Studio', name: 'nope' })).status, 400);
+  assert.equal((await p.post('model', { app: 'LM Studio', name: 'fake-model' })).status, 200);
+  s = await p.state();
+  assert.deepEqual(s.model, { name: 'fake-model', app: 'LM Studio', ready: true });
+
+  const ran = await p.post('practice');
+  assert.equal(ran.status, 200, ran.body);
+  await until(async () => (await p.state()).practice.job?.waiting === 3);
+  assert.equal((await p.post('practice')).status, 400, 'one at a time');
+  const [job] = p.core.desk.jobs();
+  assert.doesNotMatch(job!.items.map(i => i.text).join(), /Ferncastle/);
+  p.core.desk.approve(job!.items.slice(0, 2).map(({ key, hash }) => ({ key, hash })));
+  p.core.desk.reject(job!.items[2]!.key);
+  s = await p.state();
+  assert.deepEqual([s.practice.done, s.practice.job!.sent, s.practice.job!.held, s.practice.job!.ended], [true, 2, 1, true]);
+  assert.deepEqual(s.folders, [], 'practice is not one of your folders');
+  assert.deepEqual(s.block.rules, [], 'and gets no rule');
+  const { events } = await p.core.floorEvents({ after: 0, limit: 500 });
+  assert.equal(events.find(e => e.type === 'job.queued')!.actor.kind, 'person');
+  assert.ok(!events.some(e => e.type.startsWith('claude.') && 'job_id' in e), 'the log never says Claude did this');
+
+  assert.equal((await p.post('remove-practice')).status, 200);
+  assert.deepEqual(loadConfig(p.home).sources, []); assert.equal(existsSync(join(p.userHome, 'Halfdoor practice')), false);
+  assert.equal((await p.state()).practice.done, true);
+  await p.post('open', { page: 'folders' });
+  assert.deepEqual(p.shown, ['tab:folders']);
+});
+
+test('a private folder gets a rule, and its settings cannot be loosened from here', async t => {
+  const p = await guide(t), path = p.dir('user', 'clients'), file = join(p.home, 'config.json');
+  writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), sources: [{ id: 'private-1', path }] }));
+  assert.deepEqual((await p.state()).block.rules, ['Read(~/clients/**)']);
+  assert.equal((await p.post('block', { sandbox: true })).status, 200);
+  assert.deepEqual((await p.state()).folders, [{ source: 'private-1', path, private: true, warnings: [] }]);
+  for (const name of ['approve', 'mode', 'level', 'privacy', 'resume', 'stop']) assert.equal((await p.post(name, { source: 'private-1' })).status, 404, name);
+});
+
+test('only the opened page gets in', async t => {
+  const p = await guide(t), code = p.urls[0]!.split('#')[1];
+  assert.equal((await call(p.port, 'POST', '/setup/api/session', { code })).status, 403, 'a link works once');
+  assert.equal((await call(p.port, 'GET', '/setup/api/state')).status, 401);
+  const auth = { 'x-lw-token': p.token };
+  assert.equal((await call(p.port, 'GET', '/setup/api/state', undefined, { ...auth, host: 'evil.example' })).status, 403);
+  assert.equal((await call(p.port, 'POST', '/setup/api/block', { sandbox: true }, { ...auth, origin: 'https://evil.example' })).status, 403);
+  assert.equal((await call(p.port, 'POST', '/setup/api/block', { sandbox: true }, { ...auth, 'content-type': 'text/plain' })).status, 415);
+  const page = await call(p.port, 'GET', '/setup');
+  assert.equal(page.status, 200); assert.match(String(page.headers['content-security-policy']), /default-src 'none'/); assert.doesNotMatch(page.body, /__NONCE__/);
+  await p.signIn();
+  assert.equal((await p.post('cancel-download')).status, 401, 'a newer page ends the old one');
+  assert.ok(p.g.busy());
+});
+
+test('starter settings never replace existing ones', t => {
+  const { base } = temp(t), home = join(base, 'data');
+  starter(home);
+  writeFileSync(join(home, 'config.json'), '{ broken');
+  starter(home);
+  assert.equal(readFileSync(join(home, 'config.json'), 'utf8'), '{ broken');
+});

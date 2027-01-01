@@ -10,6 +10,7 @@ import { LwError } from '../contract/index.ts';
 import type { ErrorCode } from '../contract/index.ts';
 import type { Core } from '../core/api.ts';
 import { ensureHome, replaceFile } from '../core/home.ts';
+import { starter } from '../setup.ts';
 import { assertOwnFolder, socketPathFor } from './paths.ts';
 
 export interface ConnectOptions {
@@ -71,6 +72,8 @@ export interface Client extends Core {
   /** The same, unless one is already up. Opening a second one signs the first one out. */
   showApproval(): Promise<void>;
   openFloor(): Promise<void>;
+  /** Opens the setup page. Works before anything is set up. */
+  openSetup(): Promise<void>;
 }
 
 /** A client that does not touch the helper until it is first used. */
@@ -174,6 +177,7 @@ export function createClient(o: ConnectOptions): Client {
     openApproval: async () => { await call('openApproval', {}) },
     showApproval: async () => { await call('showApproval', {}) },
     openFloor: async () => { await call('openFloor', {}) },
+    openSetup: async () => { starter(home); await call('openSetup', {}) },
     /** Only the helper knows this, and only the helper asks. */
     busy: () => false,
     /** Drops this connection. The helper and its jobs carry on. */

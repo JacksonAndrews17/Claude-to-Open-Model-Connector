@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Set up Halfdoor</title>
+<style nonce="__NONCE__">
+/* Colors are the approval page's, so the two read as one tool. */
+:root{
+  color-scheme:light dark;
+  --paper:#fff;--well:#f3f7f9;--ink:#12222c;--soft:#4a5b66;--line:#d3dde2;--edge:#7b8d98;
+  --accent:#1f6b4b;--on-accent:#fff;--warn-bg:#ffe9a3;--warn-ink:#3a2c00;--bad-bg:#fde0d7;--bad-ink:#7a1e06;
+  --link:#0f5878;--focus:#0f5878;--floor:#1d6d92;--on-floor:#fff;--office:#ffd23f;--on-office:#12222c;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#0b171e;--well:#12232d;--ink:#eef4f7;--soft:#a9bac4;--line:#2b3e49;--edge:#7f939e;
+  --accent:#8fd9b6;--on-accent:#06210f;--warn-bg:#4a3a0c;--warn-ink:#ffeaa8;--bad-bg:#4a1d10;--bad-ink:#ffd9cc;
+  --link:#8fd0ee;--focus:#8fd0ee;--floor:#123f55;--office:#d8a62b;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+h1,h2,h3{font-weight:700;letter-spacing:-.01em;line-height:1.2;margin:0}
+h1{font-size:1.3rem}h2{font-size:1.8rem}h3{font-size:1.1rem;margin-top:1.6rem}
+h2:focus{outline:0}
+p{margin:.6rem 0;max-width:62ch}
+a{color:var(--link)}
+.app{display:grid;grid-template-columns:19rem minmax(0,1fr);min-height:100vh}
+.rail{background:var(--floor);color:var(--on-floor);padding:1.6rem 1.2rem}
+.brand{display:flex;gap:.8rem;align-items:center;margin-bottom:1.6rem}
+.brand svg{width:44px;height:44px;flex:none}
+.rail ol{list-style:none;margin:0;padding:0;display:grid;gap:.3rem}
+.rail button{width:100%;display:grid;grid-template-columns:2rem 1fr;gap:.7rem;align-items:center;text-align:left;background:none;border:2px solid transparent;color:inherit;padding:.55rem .6rem;font-weight:600}
+.rail button small{display:block;font-weight:400;font-size:.88rem}
+.rail button[aria-current]{background:var(--paper);color:var(--ink)}
+.num{width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;border:2px solid currentColor;font-weight:700;line-height:1}
+.done .num{background:var(--office);border-color:var(--office);color:var(--on-office)}
+main{padding:2.4rem clamp(1rem,5vw,4rem) 4rem;max-width:58rem}
+button,.btn{font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:.5rem 1.1rem;cursor:pointer;min-height:2.75rem;display:inline-flex;align-items:center;text-decoration:none}
+button:hover:not(:disabled),.btn:hover{text-decoration:underline;text-underline-offset:3px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.rail :focus-visible{outline-color:var(--office)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin:1rem 0}
+.muted{color:var(--soft);font-size:.95rem}
+.box{padding:.8rem 1rem;border-radius:4px;margin:1rem 0;max-width:46rem}
+.box p:first-child{margin-top:0}.box p:last-child{margin-bottom:0}
+.info{background:var(--well)}.warn{background:var(--warn-bg);color:var(--warn-ink)}.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.warn a,.bad a{color:inherit}
+.good{background:var(--well);box-shadow:inset 6px 0 0 var(--accent);padding-left:1.4rem}
+.choices{border:0;margin:1rem 0;padding:0;max-width:46rem}
+.choices legend{font-weight:700;padding:0 0 .4rem}
+.choice{display:grid;grid-template-columns:1.5rem 1fr;gap:.8rem;padding:.8rem .6rem;border-top:1px solid var(--line);cursor:pointer}
+.choice:last-of-type{border-bottom:1px solid var(--line)}
+.choice:has(input:checked){background:var(--well)}
+.choice input,.tick input{width:1.25rem;height:1.25rem;margin:.2rem 0 0;accent-color:var(--link)}
+.choice b{margin-right:.5rem}
+.tick{display:grid;grid-template-columns:1.5rem 1fr;gap:.8rem;margin:1rem 0;max-width:46rem;cursor:pointer}
+.badge{display:inline-block;border:1.5px solid currentColor;border-radius:999px;padding:0 .6rem;font-size:.85rem;font-weight:700}
+progress{width:100%;max-width:46rem;height:1.1rem;accent-color:var(--accent)}
+ul.list{list-style:none;padding:0;margin:1rem 0;max-width:46rem}
+ul.list>li{border-top:1px solid var(--line);padding:.7rem 0}
+ul.list>li:last-child{border-bottom:1px solid var(--line)}
+pre{background:var(--well);padding:.8rem 1rem;border-radius:4px;white-space:pre-wrap;font:.9rem/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-width:46rem}
+summary{cursor:pointer;padding:.4rem 0;font-weight:600}
+.ask{display:flex;gap:1rem;justify-content:space-between;align-items:center}
+.ask button{flex:none}
+.nav{display:flex;flex-wrap:wrap;gap:.7rem;border-top:2px solid var(--line);margin-top:2.4rem;padding-top:1.2rem}
+.banner{padding:.7rem 1rem;font-weight:600;grid-column:1/-1}
+.gate{max-width:36rem;margin:12vh auto;padding:1.5rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:52rem){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+  .rail{padding:.8rem 1rem}.brand{margin-bottom:.6rem}.brand svg{width:32px;height:32px}
+  .rail ol{grid-template-columns:repeat(5,1fr)}.rail button{grid-template-columns:1fr;justify-items:center;padding:.35rem}
+  .rail button>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  main{padding-top:1.4rem}h2{font-size:1.5rem}.ask{flex-direction:column;align-items:flex-start;gap:.4rem}
+}
+</style>
+</head>
+<body>
+<div id="root"><p class="gate">Opening the page. If nothing appears, your browser may have scripts turned off.</p></div>
+<div id="live" class="sr" aria-live="polite" role="status"></div>
+<script nonce="__NONCE__">
+'use strict';
+(function () {
+  const DOCS = 'https://github.com/JacksonAndrews17/Halfdoor/blob/main/';
+  const GUIDE = DOCS + 'docs/PRIVATE-FOLDERS.md';
+  const STEPS = [['model', 'Get a model'], ['practice', 'Try it out'], ['folders', 'Add your folders'], ['block', 'Block the other way in'], ['finish', 'Start using it']];
+
+  let token = null, state = null, step = null, error = '', timer = 0, seq = 0, sending = '', picked = '', sandbox = true, sig = '', lost = false;
+  const root = document.getElementById('root'), live = document.getElementById('live');
+
+  function el(tag, props, ...kids) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'on') for (const [ev, fn] of Object.entries(v)) node.addEventListener(ev, fn);
+      else node.setAttribute(k, v === true ? '' : String(v));
+    }
+    // Text only, never HTML: folder and model names come from outside.
+    for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) node.append(kid);
+    return node;
+  }
+  const p = (...kids) => el('p', null, ...kids);
+  const box = (kind, ...kids) => el('div', { class: 'box ' + kind }, ...kids);
+  const link = (href, text, cls) => el('a', { href, target: '_blank', rel: 'noopener noreferrer', class: cls, 'data-id': 'a-' + text }, text);
+  const button = (id, label, fn, o) => el('button', { type: 'button', 'data-id': id, class: o && o.class, disabled: (o && o.off) || !!sending || lost, on: { click: fn } }, label);
+  const count = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
+  const say = (t) => { live.textContent = ''; live.textContent = t; };
+
+  async function call(method, path, body) {
+    const res = await fetch('/setup/api/' + path, { method, cache: 'no-store', headers: Object.assign({}, body && { 'content-type': 'application/json' }, token && { 'x-lw-token': token }), body: body && JSON.stringify(body) });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data) { const e = new Error((data && data.error && data.error.message) || 'That did not work.'); e.status = res.status; throw e; }
+    return data;
+  }
+
+  async function act(path, body, done) {
+    if (sending) return;
+    sending = path; error = ''; draw();
+    try { await call('POST', path, body || {}); if (done) say(done); }
+    catch (e) {
+      if (e.status === 401) { sending = ''; return gate('This page is no longer signed in'); }
+      error = e.status ? e.message : 'Could not reach Halfdoor. Nothing was changed.';
+    }
+    sending = '';
+    await poll();
+    const box = root.querySelector('[role=alert]');
+    if (error && box) box.scrollIntoView({ block: 'nearest' });
+  }
+
+  async function poll() {
+    clearTimeout(timer);
+    const mine = ++seq;
+    try {
+      const next = await call('GET', 'state');
+      if (mine !== seq || !token) return;
+      tell(state, next);
+      state = next; lost = false;
+      if (!step) step = (STEPS.find(([id]) => !isDone(id)) || STEPS[4])[0];
+    } catch (e) {
+      if (mine !== seq || !token) return;
+      if (e.status === 401) return gate('This page is no longer signed in');
+      lost = true;
+    }
+    draw();
+    timer = setTimeout(poll, 1500);
+  }
+
+  /** Reads out what changed by itself, for people who can't see it. */
+  function tell(a, b) {
+    if (!a) return;
+    if (a.download && a.download.state === 'running' && b.download && b.download.state !== 'running') say(b.download.state === 'done' ? 'The download finished.' : 'The download stopped.');
+    if (!(a.practice.job && a.practice.job.waiting) && b.practice.job && b.practice.job.waiting) say('The practice answers are waiting for you.');
+  }
+
+  function isDone(id) {
+    const s = state;
+    if (id === 'model') return !!(s.model && s.model.ready);
+    if (id === 'practice') return s.practice.done;
+    if (id === 'folders') return s.folders.length > 0;
+    if (id === 'block') return blockDone();
+    return false;
+  }
+  const secret = () => state.folders.filter((f) => f.private);
+  function blockDone() {
+    const b = state.block;
+    return secret().length > 0 && !b.problem && !b.rules.length && !b.cannot.length && b.sandbox === 'on';
+  }
+  function note(id) {
+    const s = state;
+    if (id === 'model') return s.download && s.download.state === 'running' ? 'Downloading' : s.model ? s.model.name + (s.model.ready ? '' : ' (not answering)') : 'Not chosen yet';
+    if (id === 'practice') return s.practice.done ? 'Done' : 'Three invented letters';
+    if (id === 'folders') return s.folders.length ? count(s.folders.length, 'folder') : 'None yet';
+    if (id === 'block') return !secret().length ? 'For private folders' : blockDone() ? 'Rules added' : 'Needs a look';
+    return 'What to ask Claude';
+  }
+
+  function go(id) {
+    step = id; error = ''; sig = ''; draw();
+    const h = root.querySelector('h2');
+    if (h) h.focus();
+    scrollTo(0, 0);
+  }
+
+  function gate(title) {
+    clearTimeout(timer); token = null; state = null; seq++;
+    const status = el('p', { role: 'status' });
+    const again = el('button', { type: 'button', class: 'primary', on: { click: async () => {
+      try { await call('POST', 'reopen', {}); status.textContent = 'A fresh page should now open. You can close this one.'; }
+      catch (e) { status.textContent = e.status ? e.message : 'Could not reach Halfdoor. Ask Claude to open the setup page again.'; }
+    } } }, 'Open a fresh page');
+    const h = el('h2', { tabindex: '-1' }, title);
+    root.replaceChildren(el('main', { class: 'gate' }, h, p('Each link to this page works once, for your safety. Nothing you already did is lost.'), el('div', { class: 'row' }, again), status));
+    h.focus();
+  }
+
+  /* ---------- steps ---------- */
+
+  const gb = (n) => (n / 1e9).toFixed(1) + ' GB';
+
+  function model() {
+    const s = state, ollama = s.apps.find((a) => a.app === 'Ollama'), d = s.download, out = [];
+    out.push(el('h2', { tabindex: '-1' }, 'Get a model for this computer'),
+      p('A model is the AI that reads your files. This one runs on your own computer, so private files don\'t have to go to an AI company to be read.'));
+    if (s.model && s.model.ready) out.push(box('good', p(el('b', null, s.model.name), ' is chosen and answering, in ' + s.model.app + '.')));
+    else if (s.model && s.apps.length) out.push(box('warn', p('The chosen model, ', el('b', null, s.model.name), ', isn\'t in a model app that is open now. Open its app, or choose another below.')));
+    else if (s.model) out.push(box('warn', p('The chosen model, ', el('b', null, s.model.name), ', isn\'t answering. Open Ollama or LM Studio, whichever you use.')));
+
+    if (!s.apps.length) {
+      out.push(el('h3', null, 'First, install Ollama'),
+        p('Ollama is a free app that runs models. ' + (s.platform === 'mac' ? 'Download it, drag it to Applications and open it.' : 'Download it, install it and open it.') + ' This page notices by itself when it is open.'),
+        el('div', { class: 'row' }, link('https://ollama.com/download', 'Get Ollama', 'btn primary')),
+        p('Waiting for Ollama\u2026'),
+        el('details', { 'data-id': 'lm' }, el('summary', null, 'I use LM Studio'), p('That works too. Open it, download a model in it, and start its server on the Developer page. Your models then appear here.')));
+      return out;
+    }
+    if (ollama) {
+      if (d && d.state === 'running') {
+        out.push(el('h3', null, 'Downloading ' + d.name),
+          el('progress', d.total ? { max: d.total, value: d.done, 'aria-label': 'Download' } : { 'aria-label': 'Download' }),
+          p(d.total ? gb(d.done) + ' of ' + gb(d.total) + ' so far' : 'Starting\u2026'),
+          p('You can keep working. If you close this page, the download carries on for as long as Ollama stays open.'),
+          el('div', { class: 'row' }, button('cancel', 'Stop the download', () => act('cancel-download'))));
+        return out;
+      }
+      if (d && d.state === 'failed') out.push(box('bad', p(d.message)));
+      if (d && d.state === 'cancelled') out.push(box('info', p('The download was stopped.')));
+      const choice = s.offers.find((o) => o.name === picked) || s.offers.find((o) => o.suggested);
+      out.push(el('fieldset', { class: 'choices' },
+        el('legend', null, 'This computer has ' + s.memory_gb + ' GB of memory' + (s.free_gb === undefined ? '' : ' and ' + s.free_gb + ' GB of free space')),
+        s.offers.map((o) => el('label', { class: 'choice' },
+          el('input', { type: 'radio', name: 'offer', 'data-id': 'o-' + o.name, checked: o === choice, on: { change: () => { picked = o.name; draw(); } } }),
+          el('span', null, el('b', null, o.name), o.suggested ? el('span', { class: 'badge' }, 'Suggested') : null,
+            el('br'), el('span', { class: 'muted' }, o.about + ' ' + (o.installed ? 'Already downloaded.' : o.gb + ' GB to download.') + (o.fits ? '' : ' Probably too large for this computer.')))))));
+      const tight = !choice.installed && s.free_gb !== undefined && s.free_gb < choice.gb + 2;
+      if (tight) out.push(box('warn', p('There isn\'t enough free space for this one. Free some up first, or choose a smaller model.')));
+      const using = s.model && s.model.ready && s.model.app === 'Ollama' && s.model.name === choice.name;
+      out.push(el('div', { class: 'row' }, using ? el('span', { class: 'badge' }, '\u2713 In use')
+        : choice.installed ? button('use', 'Use ' + choice.name, () => act('model', { app: 'Ollama', name: choice.name }, 'Model chosen.'), { class: 'primary' })
+        : button('get', 'Download ' + choice.name, () => act('download', { name: choice.name }, 'Download started.'), { class: 'primary', off: tight })));
+      if (s.platform !== 'mac') out.push(p(el('span', { class: 'muted' }, 'On a PC without a suitable graphics card, models run much more slowly.')));
+    }
+    const mine = s.apps.flatMap((a) => a.models.map((m) => ({ app: a.app, name: m }))).filter((m) => !(m.app === 'Ollama' && s.offers.some((o) => o.name === m.name)));
+    if (mine.length) out.push(el('details', { 'data-id': 'mine', open: !ollama }, el('summary', null, 'Use another model you already have'),
+      el('ul', { class: 'list' }, mine.map((m, i) => el('li', { class: 'ask' }, el('span', null, el('b', null, m.name), el('br'), el('span', { class: 'muted' }, m.app)),
+        s.model && s.model.ready && s.model.name === m.name && s.model.app === m.app ? el('span', { class: 'badge' }, '\u2713 In use') : button('m-' + i, 'Use this', () => act('model', m, 'Model chosen.')))))));
+    else if (!ollama) out.push(box('info', p('LM Studio is open but has no model yet. In LM Studio, search for Qwen3.5 4B and download it. It then appears here.')));
+    return out;
+  }
+
+  function practice() {
+    const s = state, j = s.practice.job, out = [el('h2', { tabindex: '-1' }, 'Try it with three invented letters'),
+      p('See how a private folder works before you add one of your own. Halfdoor makes a folder called \u201cHalfdoor practice\u201d in your home folder, with letters to people who don\'t exist. The model reads them, and you decide what Claude would get.')];
+    if (!(s.model && s.model.ready)) {
+      out.push(box('warn', p('This needs a model that is answering.')), el('div', { class: 'row' }, button('tomodel', 'Go to step 1', () => go('model'))));
+      return out;
+    }
+    if (s.stopped) { out.push(box('warn', p('Everything is stopped. Press \u201cStart again\u201d on the approval page, then come back.')), el('div', { class: 'row' }, button('review', 'Open the approval page', () => act('open', { page: 'waiting' })))); return out; }
+    if (j && j.running) out.push(box('info', p(el('b', null, 'The model is reading.'), ' ' + (j.files - j.failed - j.sent - j.held - j.waiting) + ' of ' + count(j.files, 'letter') + ' to go. The first one can take a minute while the model starts.')));
+    else if (j && !j.ended) out.push(box('good', p(el('b', null, count(j.waiting, 'answer is', 'answers are') + ' waiting for you.')),
+      p('The approval page opens by itself. Each answer shows the exact words Claude would get next to the letter, with private details hidden. Look for anything that was missed, then approve, edit or reject it.')),
+      el('div', { class: 'row' }, button('review', 'Open the approval page', () => act('open', { page: 'waiting' }), { class: 'primary' })));
+    else if (j && j.sent + j.held === 0) out.push(box('bad', p('The model couldn\'t answer for any of the letters. Check that its app is open, then try again. If it happens twice, choose another model in step 1.')));
+    else if (j) out.push(box('good', p(el('b', null, 'That\'s how it works.'), ' You let ' + j.sent + ' of ' + count(j.files, 'answer') + ' through' + (j.held ? ' and held back ' + j.held : '') + (j.failed ? '. ' + j.failed + ' failed' : '') + '.'),
+      p('Claude didn\'t ask for this job, so nothing has been sent. In a real one, Claude gets what you approve and nothing else from the job\'s text.'),
+      j.seconds ? p('Reading ' + count(j.files, 'short letter') + ' took about ' + count(j.seconds, 'second') + ' here.') : null));
+    else if (s.practice.done) out.push(box('good', p('You\'ve done this step.')));
+    if (!j || j.ended) out.push(el('div', { class: 'row' },
+      button('run', j || s.practice.done ? 'Run it again' : 'Run the practice', () => act('practice', {}, 'Practice started.'), { class: j || s.practice.done ? '' : 'primary' }),
+      s.practice.added ? button('tidy', 'Remove the practice folder', () => act('remove-practice', {}, 'Practice folder removed.')) : null));
+    return out;
+  }
+
+  function folders() {
+    const s = state;
+    return [el('h2', { tabindex: '-1' }, 'Add the folders it may read'),
+      p('Halfdoor reads only the folders you add. Each one starts private: every piece of text waits for your approval before Claude gets it.'),
+      box('warn', p(el('b', null, 'Early version.'), ' Use invented or public files for now. ', link(DOCS + 'LIMITATIONS.md', 'What it can\'t protect'))),
+      s.folders.length ? el('ul', { class: 'list' }, s.folders.map((f) => el('li', null, el('b', null, f.path), el('br'),
+        el('span', { class: 'muted' }, f.private ? 'Private. Claude calls it \u201c' + f.source + '\u201d.' : 'Open. Claude gets file names and results without asking you.')))) : p('No folders yet.'),
+      el('div', { class: 'row' }, button('add', s.folders.length ? 'Add or change folders' : 'Add folders', () => act('open', { page: 'folders' }), { class: s.folders.length ? '' : 'primary' })),
+      p(el('span', { class: 'muted' }, 'This opens the Folders page. Come back here when you\'re done.')),
+      el('h3', null, 'Not everything needs approving'),
+      p('If you mainly want Claude to hand over bulk work, such as sorting public documents, you can make a folder open on the Folders page. Claude then gets results from it directly, without waiting for you. Don\'t do that for anything confidential.'),
+      s.platform === 'windows' ? box('info', p('Windows often copies Desktop and Documents to OneDrive, which stores them online. To keep files on this computer only, use a folder outside them.')) : null];
+  }
+
+  function block() {
+    const s = state, b = s.block, secretNow = secret(), out = [el('h2', { tabindex: '-1' }, 'Block the other way in'),
+      p('Halfdoor controls only what goes through it. Claude Code, Claude\'s coding tool, can open files by itself. You can add rules to its settings that tell it to stay out of your private folders.')];
+    if (!secretNow.length) { out.push(box('info', p('You have no private folders yet, so there is nothing to block.')), el('div', { class: 'row' }, button('tofolders', 'Go to step 3', () => go('folders')))); return out; }
+    if (!b.found) out.push(box('info', p('Claude Code doesn\'t seem to be used on this computer. If you never use it, you can skip this step. Adding the rules now does no harm.')));
+    if (b.problem) out.push(box('bad', p(b.problem), p(link(GUIDE, 'Open the written guide'))));
+    for (const c of b.cannot) out.push(box('warn', p(el('b', null, c.path)), p(c.why)));
+    const canSandbox = b.sandbox === 'off';
+    if (!b.problem && (b.rules.length || canSandbox)) {
+      if (b.rules.length) out.push(el('h3', null, 'This will be added'), p('It goes in the Claude Code settings file on this computer. Your other settings stay, and a copy of the old file is kept beside it.'), el('pre', null, b.rules.join('\n')));
+      if (canSandbox) out.push(el('label', { class: 'tick' }, el('input', { type: 'checkbox', 'data-id': 'sandbox', checked: sandbox, on: { change: (e) => { sandbox = e.target.checked; draw(); } } }),
+        el('span', null, el('b', null, 'Also limit the commands Claude Code runs'), el('br'), el('span', { class: 'muted' }, 'In our test, the rule alone didn\'t stop a short script from reading the file. This turns on Claude Code\'s sandbox for all your projects. Commands that save files outside the project they run in may then fail.'))));
+      out.push(el('div', { class: 'row' }, button('block', b.rules.length ? 'Add to Claude Code' : 'Turn on the sandbox', () => act('block', { sandbox: canSandbox && sandbox }, 'Added to Claude Code.'), { class: 'primary', off: !b.rules.length && !sandbox })));
+    } else if (!b.problem && b.covered) out.push(box('good', p(el('b', null, 'The rules are in place' + (b.covered < secretNow.length ? ' for ' + b.covered + ' of ' + count(secretNow.length, 'folder') : '') + '.'), ' Restart Claude Code if it is open.'), p('This lowers the risk. It doesn\'t remove it.')));
+    if (b.sandbox === 'unavailable') out.push(box('warn', p(el('b', null, 'On Windows, a rule is not enough.'), ' Commands that Claude Code runs can still open the folder, because the sandbox that limits them doesn\'t run on Windows itself. Don\'t use Claude Code on this computer with a private folder.')));
+    const other = [...new Set(s.folders.flatMap((f) => f.warnings))].filter((w) => !/deny rule|sandbox/i.test(w));
+    if (other.length) out.push(el('h3', null, 'Also found'), el('ul', { class: 'list' }, other.map((w) => el('li', null, w))));
+    out.push(el('h3', null, 'Check these yourself'), el('ul', { class: 'list' },
+      el('li', null, 'In the Claude app, open Settings, then Extensions, and turn off any that can read your files.'),
+      el('li', null, 'Don\'t attach a private folder or its files to a chat.'),
+      el('li', null, 'Don\'t let Claude control your browser or screen while the approval page is open.')),
+      p(link(GUIDE, 'The full guide, with a test you can do')));
+    return out;
+  }
+
+  function finish() {
+    const s = state, missing = [];
+    if (!isDone('model')) missing.push(['model', 'Choose a model that is answering']);
+    if (!s.practice.done) missing.push(['practice', 'Try the practice (optional)']);
+    if (!s.folders.length) missing.push(['folders', 'Add a folder']);
+    else if (secret().length && !blockDone()) missing.push(['block', s.block.sandbox === 'unavailable' && !s.block.rules.length ? 'Read the note about Claude Code on Windows' : 'Look at the Claude Code step']);
+    const asks = ['What folders can Halfdoor use?',
+      'Use Halfdoor to summarize each file in my private folder in two sentences.',
+      'Have the local workers pull the dates and deadlines out of every file, then put them in one timeline for me.',
+      'Show me the workers.'];
+    return [el('h2', { tabindex: '-1' }, missing.some((m) => m[0] === 'model' || m[0] === 'folders') ? 'Almost there' : 'You\'re ready'),
+      missing.length ? el('ul', { class: 'list' }, missing.map(([id, text]) => el('li', { class: 'ask' }, text, button('go-' + id, 'Go there', () => go(id))))) : null,
+      el('h3', null, 'Things to ask Claude'),
+      el('ul', { class: 'list' }, asks.map((a, i) => el('li', { class: 'ask' }, el('span', null, a), button('c-' + i, 'Copy', () => navigator.clipboard.writeText(a).then(() => say('Copied.'), () => say('Could not copy.')) )))),
+      p('When a private job has something for Claude, the approval page opens. Keep your model app open while you work.'),
+      el('div', { class: 'row' }, button('floor', 'See the workers', () => act('open', { page: 'dashboard' })), button('review', 'Open the approval page', () => act('open', { page: 'waiting' })), s.practice.added ? button('tidy', 'Remove the practice folder', () => act('remove-practice', {}, 'Practice folder removed.')) : null),
+      p(el('span', { class: 'muted' }, 'To come back here, ask Claude to open the Halfdoor setup page.'))];
+  }
+
+  const VIEWS = { model, practice, folders, block, finish };
+  const ART = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#12222c"/><rect x="116" y="72" width="280" height="368" fill="#ffd23f"/><g transform="rotate(-6 256 190)"><rect x="196" y="112" width="120" height="170" fill="#fff" stroke="#12222c" stroke-width="16"/></g><rect x="116" y="264" width="280" height="176" fill="#f0cf9c"/><path d="M160 312h120v88h-120z" fill="none" stroke="#12222c" stroke-width="12"/><circle cx="340" cy="356" r="16" fill="#12222c"/><path d="M88 264h336" stroke="#fff" stroke-width="20" stroke-linecap="round"/></svg>';
+
+  function draw() {
+    if (!state) return;
+    const now = JSON.stringify([state, step, error, sending, picked, sandbox, lost]);
+    if (now === sig) return;
+    sig = now;
+    const held = document.activeElement && document.activeElement.getAttribute('data-id');
+    const open = new Map([...root.querySelectorAll('details')].map((d) => [d.getAttribute('data-id'), d.open]));
+    const at = STEPS.findIndex(([id]) => id === step), next = STEPS[at + 1], art = document.createElement('template');
+    art.innerHTML = ART; // Fixed text above.
+    const rail = el('nav', { class: 'rail', 'aria-label': 'Steps' }, el('div', { class: 'brand' }, art.content, el('h1', null, 'Set up Halfdoor')),
+      el('ol', null, STEPS.map(([id, name], i) => el('li', { class: isDone(id) ? 'done' : null },
+        el('button', { type: 'button', 'data-id': 's-' + id, 'aria-current': id === step ? 'step' : null, on: { click: () => go(id) } },
+          el('span', { class: 'num', 'aria-hidden': 'true' }, isDone(id) ? '\u2713' : String(i + 1)), el('span', null, name, isDone(id) ? el('span', { class: 'sr' }, ' (done)') : null, el('small', null, note(id))))))));
+    const nav = el('div', { class: 'nav' }, at ? button('back', 'Back', () => go(STEPS[at - 1][0])) : null,
+      next ? button('next', (isDone(step) ? 'Next: ' : 'Skip to: ') + next[1].toLowerCase(), () => go(next[0]), { class: isDone(step) ? 'primary' : '' }) : null);
+    root.replaceChildren(el('div', { class: 'app' },
+      rail, el('main', null, lost ? el('div', { class: 'box bad', role: 'alert' }, p('Halfdoor isn\'t answering. If you closed the Claude app, open it and ask Claude to open the setup page again.')) : null,
+        error ? el('div', { class: 'box bad', role: 'alert' }, p(error)) : null, VIEWS[step](), nav)));
+    for (const d of root.querySelectorAll('details')) if (open.has(d.getAttribute('data-id'))) d.open = open.get(d.getAttribute('data-id'));
+    if (held) { const b = [...root.querySelectorAll('[data-id]')].find((n) => n.getAttribute('data-id') === held); if (b) b.focus({ preventScroll: true }); }
+  }
+
+  async function start() {
+    const code = location.hash.slice(1);
+    if (code) history.replaceState(null, '', location.pathname);
+    if (!code) return gate('This page needs to be opened again');
+    try { token = (await call('POST', 'session', { code })).token; await poll(); }
+    catch (e) { gate(e.status ? 'This link was already used' : 'Halfdoor isn\'t answering'); }
+  }
+  addEventListener('hashchange', () => { if (location.hash.length > 1) { sig = ''; start(); } });
+  start();
+})();
+</script>
+</body>
+</html>
