@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { ApprovalLevel, DetailGroup, LwError, MailProvider, MailScope, Mode, Naming, PrivateWord, RecordKind, RECORD_KINDS } from '../contract/index.ts';
 import { receivedPath } from '../core/home.ts';
 import type { BlockPlan } from '../guide/block.ts';
-import { buildRecord } from '../core/record.ts';
+import { buildRecord, jobSummary } from '../core/record.ts';
 import type { Records } from '../core/records.ts';
 import type { Mail } from '../mail/mail.ts';
 import { appShell, browserOnly, openOr } from './window.ts';
@@ -18,7 +18,12 @@ import type { Shell } from './window.ts';
 import { appFor } from './install.ts';
 import type { AppInstaller } from './install.ts';
 import type { Asks } from './asks.ts';
+import { Change, changeChoices, readChoices, readWork, resetChoices } from './choices.ts';
 import type { Copies } from './copies.ts';
+import { changeStart, changeUnread, MOST_CHARS, startLevel, StartLevel } from './agreed.ts';
+import { goneFromForm, settleForm } from './form.ts';
+import { createOther, otherInUse } from './other-computer.ts';
+import type { OtherDeps } from './other-computer.ts';
 import { MAX_ASK_CHARS } from './chat.ts';
 import type { Chat } from './chat.ts';
 import { KINDS_OF_ASK } from './chat-model.ts';
@@ -32,13 +37,15 @@ import { MAX_TRIAL_WORDS } from './preview.ts';
 import type { Preview } from './preview.ts';
 import { MAX_WISH_CHARS } from './wishes.ts';
 import { otherRoutes } from './routes.ts';
-import type { PageFolder, PageState, Received, TerminalState } from './types.ts';
+import type { PageFolder, PageModels, PageSettings, PageState, Received, TerminalState } from './types.ts';
 
 const PAGES = fileURLToPath(new URL('../../pages/', import.meta.url));
 /** The page's script and some of its styles are kept in parts, joined in the order of their names. The scripts share one scope. */
 export function approvalHtml(): string {
   const dir = join(PAGES, 'approval'), parts = (end: string) => () => readdirSync(dir).filter(f => f.endsWith(end)).sort().map(f => readFileSync(join(dir, f), 'utf8')).join('\n');
-  return readFileSync(join(PAGES, 'approval.html'), 'utf8').replace('/*__STYLES__*/', parts('.css')).replace('/*__PARTS__*/', parts('.js'));
+  return readFileSync(join(PAGES, 'approval.html'), 'utf8').replace('/*__STYLES__*/', parts('.css')).replace('/*__PARTS__*/', parts('.js'))
+    // The dark colors are written once. They count when the computer is dark, unless the person chose light, and when the person chose dark.
+    .replace(/@media \(prefers-color-scheme:dark\)\{:root(\{[^}]*\})\}/, '@media (prefers-color-scheme:dark){:root:not([data-theme=light])$1}:root[data-theme=dark]$1:root[data-theme=dark]{color-scheme:dark}:root[data-theme=light]{color-scheme:light}');
 }
 const CODE_MS = 60_000, SEEN_MS = 10_000, REOPEN_MS = 3_000, ALIVE_MS = 4_000, MAX_BODY = 1_000_000;
 
@@ -46,11 +53,15 @@ export interface PageOptions {
   home: string; desk: Desk; levels: Levels; copies: Copies; mail?: Mail; records: Records; preview?: Preview; chat?: Chat;
   /** Left out in tests of the other parts. */
   asks?: Asks; folders?: Folders; about?: (source: string) => Pick<PageFolder, 'broad' | 'left_out' | 'size'>;
-  settings: () => { model: string; bypass_minutes: number; max_release_chars: number };
+  settings: () => { model: string; model_off?: boolean; bypass_minutes: number; max_release_chars: number };
   /** The person's stop and start buttons. */
   stop: () => Promise<void>; resume: () => Promise<void>;
   /** Rules that keep Claude Code out of private folders. */
   guard?: { plan(): BlockPlan; add(sandbox: boolean): void };
+  /** The models on this computer, and choosing one. */
+  models?: { state(): Promise<PageModels>; choose(app: string, name: string): Promise<void>; download(name: string): Promise<void>; cancel(): void };
+  /** For tests. */ other?: OtherDeps;
+  /** True where an icon can show that something waits. */ icon?: boolean;
   openBrowser?: (url: string) => void; now?: () => number;
   /** Left out: Halfdoor's own window, or only `openBrowser` when that is given. `fallbackMs` is how long a window has to sign in. */
   shell?: Shell; fallbackMs?: number; /** How long an open window may stay quiet when something needs it. */ aliveMs?: number;
@@ -60,8 +71,8 @@ export interface PageOptions {
   also?: (req: IncomingMessage, res: ServerResponse) => boolean;
 }
 /** What the page shows first: `tab:folders`, `folder:<source>`, `job:<job_id>` or `item:<job_id>/<item_id>`. Only the person's own floor sets it, never Claude. */
-export const SHOW = /^(?:tab:(?:home|waiting|drafts|folders|mail|privacy|received|app)|folder:[a-z0-9][a-z0-9_-]{0,63}|job:job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
-export interface Page { port: number; /** Opens the page in Halfdoor's window, or else the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Shows the open window, at `show` if given, or opens one. */ bring(show?: string): void; /** Shows Home, where the floor is. */ openFloor(): void; /** Opens it unless one is already up. `front` then asks that one to come to the front. */ nudge(front?: boolean): void; /** What the socket may do about a terminal. None of it gives out private text. */ terminal: Pick<Pairing, 'ask' | 'claim' | 'cancel'>; close(): Promise<void> }
+export const SHOW = /^(?:tab:(?:home|waiting|drafts|folders|mail|privacy|settings|received|app)|folder:[a-z0-9][a-z0-9_-]{0,63}|job:job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
+export interface Page { port: number; /** Opens the page in Halfdoor's window, or else the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Shows the open window, at `show` if given, or opens one. */ bring(show?: string): void; /** How much waits for the person. */ waiting(): number; /** Shows Home, where the floor is. */ openFloor(): void; /** Opens it unless one is already up. `front` then asks that one to come to the front. */ nudge(front?: boolean): void; /** What the socket may do about a terminal. None of it gives out private text. */ terminal: Pick<Pairing, 'ask' | 'claim' | 'cancel'>; close(): Promise<void> }
 
 const secret = () => randomBytes(32).toString('base64url');
 const same = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y) };
@@ -111,6 +122,13 @@ const Body = {
   chat: z.strictObject({ text: z.string().trim().min(1).max(MAX_ASK_CHARS), about: Pick.optional(), source: source.optional(), as: z.enum(KINDS_OF_ASK).optional() }),
   wishes: z.strictObject({ wishes: z.array(z.string().trim().min(1).max(MAX_WISH_CHARS)).max(50) }),
   guard: z.strictObject({ sandbox: z.boolean() }),
+  model: z.strictObject({ app: z.string().max(40), name: z.string().min(1).max(200) }),
+  'start-level': z.strictObject({ level: StartLevel, confirm: z.boolean().optional() }),
+  'unread-chars': z.strictObject({ chars: z.number().int().min(1000).max(MOST_CHARS), confirm: z.boolean().optional() }),
+  'other-look': z.strictObject({ address: z.string().min(1).max(200) }),
+  'other-use': z.strictObject({ origin: z.string().max(200), name: z.string().min(1).max(200), confirm: z.boolean().optional() }),
+  'form-folders': z.strictObject({ keep: z.boolean() }),
+  'model-get': z.strictObject({ name: z.string().max(200) }),
   mode: z.strictObject({ source, mode: Mode, confirm: z.boolean().default(false) }),
 };
 
@@ -161,20 +179,29 @@ export async function startPage(o: PageOptions): Promise<Page> {
     return list;
   };
 
+  /** The newest job, if it ended early within the last hour. Nothing else would tell the person. */
+  const endedEarly = (): PageState['ended_early'] => {
+    const all = records.events(), e = all.findLast(x => x.type.startsWith('job.'));
+    if (e?.type !== 'job.failed' || now() - Date.parse(e.ts) > 3_600_000) return undefined;
+    const job = all.findLast(x => x.type === 'job.queued' && x.job_id === e.job_id);
+    return job?.type === 'job.queued' ? { label: job.label, model_off: e.error_code === 'model_offline' } : undefined;
+  };
+
   const state = async (): Promise<PageState> => {
-    const s = o.settings(), due = records.due(), terminal = pairing.waiting();
+    const s = o.settings(), due = records.due(), away = otherInUse(o.home), terminal = pairing.waiting(), early = endedEarly();
     return {
-      ...(terminal && { terminal }), ...(pairing.on && { terminal_on: true as const }),
+      ...(terminal && { terminal }), ...(early && { ended_early: early }), ...(pairing.on && { terminal_on: true as const }),
       ...(due && { records_due: due }),
-      server_time: new Date(now()).toISOString(), show, started: started ||= records.events().some(e => e.type === 'job.queued'), ...(wish && { show_first: wish }), stopped: desk.stopped, model: s.model,
+      server_time: new Date(now()).toISOString(), show, started: started ||= records.events().some(e => e.type === 'job.queued'), ...(wish && { show_first: wish }), ...(s.model_off && { model_off: true as const }), stopped: desk.stopped, model: s.model,
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
-      presets: PRESETS, preset_note: PRESET_NOTE,
+      start_level: startLevel(o.home), presets: PRESETS, preset_note: PRESET_NOTE,
       app: { installed: app.installed(), can_install: app.canInstall() },
-      jobs: desk.jobs(), copies: copies.list(), names_kept: desk.namesKept, asks: o.asks?.waiting() ?? [], everywhere: levels.everywhere(),
+      jobs: desk.jobs(), copies: copies.list(), names_kept: desk.namesKept, asks: o.asks?.waiting() ?? [], everywhere: levels.everywhere(), form_gone: goneFromForm(o.home), ...(away && { other_computer: away }),
       folders: levels.folders().map(f => ({ ...f, broad: false, left_out: [], ...o.about?.(f.source), kind: f.path.startsWith('mail:') ? 'mail' as const : 'folder' as const, warnings: f.mode === 'private' && !f.path.startsWith('mail:') && f.source !== 'practice' ? warnings(f.path) : [] })),
       ...(o.mail && { mail: await o.mail.state() }),
     };
   };
+  const other = createOther(o.home, o.other);
   const received = (): Received[] => {
     let text = '';
     try { text = readFileSync(receivedPath(o.home), 'utf8') } catch { return [] }
@@ -189,6 +216,16 @@ export async function startPage(o: PageOptions): Promise<Page> {
         return [{ ts, job_id, mode, chars, results, ...job, ...(names.length && { names: Object.fromEntries(names) as Record<string, string> }), ...(stands_for.length && { stands_for }), ...(unseen.length && { unseen }) }];
       } catch { return [] }
     });
+  };
+
+  /** What was let through comes from memory, or else from the copy of what Claude received. */
+  const summaryOf = (job: string) => {
+    let texts: unknown[] = [];
+    try { if (desk.has(job)) texts = desk.results(job) } catch { /* everything is stopped */ }
+    if (!texts.length) {
+      try { texts = readFileSync(receivedPath(o.home), 'utf8').split('\n').filter(l => l.includes(`"${job}"`)).flatMap(l => { const r = JSON.parse(l) as Received; return r.job_id === job ? r.results : [] }) } catch { /* nothing kept */ }
+    }
+    return jobSummary(records.events(), job, texts);
   };
 
   const send = (res: ServerResponse, status: number, body: object) => {
@@ -245,7 +282,8 @@ export async function startPage(o: PageOptions): Promise<Page> {
     if (req.headers.origin !== undefined ? req.headers.origin !== `http://${self}` : post) return refuse(res, 403, 'Another website cannot use this page.');
     if (req.method === 'GET' && url.pathname === '/') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-      res.end(html.replaceAll('__NONCE__', nonce));
+      const { look } = readChoices(o.home);
+      res.end(html.replaceAll('__NONCE__', nonce).replace('<html lang="en">', look === 'auto' ? '$&' : `<html lang="en" data-theme="${look}">`));
       return;
     }
     if (!url.pathname.startsWith('/api/') || (!post && req.method !== 'GET')) return refuse(res, 404, 'There is nothing here.');
@@ -286,6 +324,8 @@ export async function startPage(o: PageOptions): Promise<Page> {
       if (name === 'files' && o.preview) return send(res, 200, await o.preview.files(url.searchParams.get('source') ?? '', url.searchParams.get('find') ?? ''));
       if (name === 'chat' && o.chat) return send(res, 200, o.chat.state());
       if (name === 'guard' && o.guard) return send(res, 200, o.guard.plan());
+      if (name === 'settings') return send(res, 200, { choices: readChoices(o.home), work: readWork(o.home), start_level: startLevel(o.home), unread_chars: o.settings().max_release_chars, can: { icon: !!o.icon }, ...(o.models && url.searchParams.has('models') && { models: await o.models.state() }) } satisfies PageSettings);
+      if (name === 'summary') { const summary = summaryOf(ask('job')); return send(res, 200, { ...(summary && { summary }) }) }
       if (name === 'received') return send(res, 200, { entries: received() });
       if (name === 'record') return send(res, 200, buildRecord(records.events(), o.home, checked(Query.record, query), new Date(now())));
       if (name === 'records') return send(res, 200, records.state());
@@ -344,6 +384,21 @@ export async function startPage(o: PageOptions): Promise<Page> {
       case 'chat-clear': { const c = need(o.chat); c.clear(); return send(res, 200, c.state()) }
       case 'wishes': { const c = need(o.chat); await c.setWishes(read(Body.wishes).wishes); return send(res, 200, c.state()) }
       case 'preview-forget': o.preview?.forget(); break;
+      case 'settings': changeChoices(o.home, read(Change)); break;
+      case 'settings-reset': resetChoices(o.home, levels); break;
+      case 'model': { const b = read(Body.model); await need(o.models).choose(b.app, b.name); break }
+      case 'model-get': await need(o.models).download(read(Body['model-get']).name); break;
+      case 'model-stop': need(o.models).cancel(); break;
+      case 'start-level': { const b = read(Body['start-level']); changeStart(o.home, b.level, b.confirm); break }
+      case 'unread-chars': { const b = read(Body['unread-chars']); changeUnread(o.home, b.chars, b.confirm); break }
+      case 'other-look': return send(res, 200, { ok: true, ...await other.look(read(Body['other-look']).address) });
+      case 'other-use': { const b = read(Body['other-use']); await other.use(b.origin, b.name, b.confirm); o.chat?.clear(); break }
+      case 'other-stop': other.stop(); break;
+      case 'form-folders': {
+        if (!read(Body['form-folders']).keep) for (const id of goneFromForm(o.home)) need(o.folders).remove(id, { confirm: true });
+        settleForm(o.home);
+        break;
+      }
       case 'guard': need(o.guard).add(read(Body.guard).sandbox); break;
       case 'app-install': return send(res, 200, { ok: true, where: app.install() });
       case 'app-remove': app.remove(); break;
@@ -369,6 +424,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
 
   return {
     port, open,
+    waiting: () => desk.jobs().reduce((n, j) => n + j.items.length, 0) + elsewhere(),
     openFloor: () => bring('tab:home'),
     bring,
     nudge(front = false) {

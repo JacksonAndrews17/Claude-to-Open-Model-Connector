@@ -11,6 +11,9 @@ import type { Config } from './contract/index.ts';
 import { folderProblem, holds, loadConfig, spotter } from './core/config.ts';
 import { readConfirmed } from './core/confirm.ts';
 import { configPath, ensureHome, replaceFile } from './core/home.ts';
+import { readAgreed, writeAgreed } from './private/agreed.ts';
+import { bothWays, formPath, readForm, writeForm } from './private/form.ts';
+import type { Form } from './private/form.ts';
 
 const APPS = [['Ollama', 'http://127.0.0.1:11434/v1'], ['LM Studio', 'http://127.0.0.1:1234/v1']] as const;
 /** Ollama names cloud models like this. Embedding models cannot answer questions. */
@@ -102,6 +105,8 @@ export function starter(home: string): void {
 export function chooseModel(home: string, base_url: string, name: string): void {
   const d = draft(home)!, { context_tokens, ...rest } = d.model;
   // A size written for another model may not fit this one.
+  // Choosing one here ends the use of another computer.
+  if (/^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])[:/]/.test(base_url)) { delete rest.allow_local_network; if (readAgreed(home).other) writeAgreed(home, { other: undefined }) }
   save(home, { ...d, model: { ...rest, ...(d.model.name === name && context_tokens !== undefined && { context_tokens }), base_url, name } });
 }
 
@@ -115,14 +120,7 @@ export function addPractice(home: string, id: string, path: string): void {
   save(home, { ...d, sources: [...sources, { id, path: real, mode: 'private', approval_level: 'ask_every' }] });
 }
 
-/**
- * What the form in a Claude app said last time, so a change there can be told from a change in the
- * file. Claude Desktop and Claude Code each have their own form, and one must not undo the other.
- */
-interface Form { folders: string[]; model: string; output: string; added: string[] }
-const formPath = (home: string, name: string) => join(home, `form-${name}.json`);
-
-function parse(args: string[]): { name: string; form: Omit<Form, 'added'> } {
+function parse(args: string[]): { name: string; form: Omit<Form, 'added' | 'ask'> } {
   const form = { folders: [] as string[], model: '', output: '' };
   let name = 'app';
   let into = '';
@@ -142,12 +140,16 @@ function parse(args: string[]): { name: string; form: Omit<Form, 'added'> } {
 
 /**
  * Carries the form in the Claude app over to the settings file. A folder taken out of the form is
- * taken out of the settings, but only if the form put it there.
+ * taken out of the settings, but only if the form put it there and still holds another one. Each app has its own form,
+ * and one must not undo the other.
  */
 export async function applyForm(home: string, args: string[], find = findModels): Promise<void> {
   const { name, form } = parse(args);
-  let last: Form = { folders: [], model: '', output: '', added: [] };
-  try { last = { ...last, ...JSON.parse(readFileSync(formPath(home, name), 'utf8')) } } catch { /* first time */ }
+  const path = formPath(home, name), { ask, ...last } = readForm(path) ?? { folders: [], model: '', output: '', added: [] };
+  // Emptied is not the same as taken out: an update can empty it. Nothing is forgotten, and the person is asked.
+  const emptied = !form.folders.length && last.added.length > 0;
+  if (emptied) form.folders = last.folders;
+  if (emptied !== !!ask) writeForm(path, { ...last, ...(emptied && { ask: true }) });
   if (!form.folders.length && !form.model && !form.output && !last.added.length) return;
   const old = draft(home);
   const d: Draft = old ?? { model: { base_url: APPS[0][1], name: UNCHOSEN }, sources: [] };
@@ -165,14 +167,14 @@ export async function applyForm(home: string, args: string[], find = findModels)
 
   const problems: string[] = [];
   const added = last.added.filter(p => form.folders.includes(p));
-  const gone = last.added.filter(p => !form.folders.includes(p)).flatMap(p => { try { return [p, realpathSync.native(p)] } catch { return [p] } });
+  const gone = last.added.filter(p => !form.folders.includes(p)).flatMap(bothWays);
   d.sources = d.sources.filter(s => !gone.includes(s.path));
   for (const p of form.folders) {
     if (last.folders.includes(p)) continue; // Already dealt with. If it is missing now, the person took it out of the file.
     try { if (addFolder(d, home, p)) added.push(p) } catch (e) { if (!(e instanceof LwError)) throw e; problems.push(e.message) }
   }
   save(home, d);
-  writeFileSync(formPath(home, name), JSON.stringify({ ...form, added } satisfies Form, null, 2) + '\n', { mode: 0o600 });
+  writeForm(path, { ...form, added, ...(emptied && { ask: true }) });
   for (const p of problems) console.error(`A folder chosen in the Claude app was not added. ${p}`);
 }
 

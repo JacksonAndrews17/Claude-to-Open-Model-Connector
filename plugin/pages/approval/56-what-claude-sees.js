@@ -44,7 +44,7 @@
     const word = (v) => (v === 'shown' ? 'shown' : 'hidden');
 
     return [
-      el('p', { class: 'muted' }, 'Counts for new answers and ones still waiting. It can\'t take back what Claude already received.'),
+      el('p', { class: 'muted' }, 'Applies to new answers and ones still waiting. It can\u2019t take back what Claude already received.'),
       f.level === 'bypass' || f.bypass_ends_at ? el('p', { class: 'box warn' }, '\u26a0 Protection is paused, so nothing is hidden in answers, whatever is chosen here. Folder and file names still follow your setting.') : null,
       f.privacy_file_looser ? el('p', { class: 'box warn' }, '\u26a0 Warning: the settings file asks to show Claude more than you agreed to here. It has no effect. If you did not make that change, another program may have.') : null,
 
@@ -56,7 +56,7 @@
           name('folder_name', 'This folder\'s name', ['Claude sees ', bdi(f.source), ' instead.'], 'Claude sees the real folder name.'),
           name('file_names', 'File names', 'Claude sees numbers such as file_001 instead.', 'Claude sees real file names, including subfolder names.'))),
 
-      part('hide', 'Details to hide in answers: ' + (shownGroups.length ? 'not hiding ' + shownGroups.map((g) => GROUP_SHORT[g]).join(', ') : 'all ' + groups.length + ' kinds on'),
+      part('hide', 'Details to hide in answers: ' + (shownGroups.length ? 'all but ' + shownGroups.map((g) => GROUP_SHORT[g]).join(', ').replace(/, ([^,]*)$/, ' and $1') : 'all'),
         el('p', { class: 'muted' }, 'Hiding misses things, so this lowers what gets through and does not make text safe. Passwords and long codes, and anything the model marks as private without a clear kind, are hidden whatever is chosen here.'),
         el('ul', { class: 'levels' }, groups.map((g) => {
           const hidden = pv.hide.includes(g);

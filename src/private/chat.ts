@@ -18,6 +18,7 @@ import { clean, KINDS, locate, patternSecrets } from './redact.ts';
 import { searchBoth } from './specialist-host.ts';
 import type { Specialist } from './specialist-host.ts';
 import type { Secret } from './redact.ts';
+import { labelWord } from './types.ts';
 import type { ChatFound, ChatReply, ChatState, ChatTurn, PageItem } from './types.ts';
 import { MAX_WISHES, readWishes, tidyWish, writeWishes } from './wishes.ts';
 import type { Wish } from './wishes.ts';
@@ -85,7 +86,7 @@ export function added(was: string, now: string): string[] {
 
 export function createChat(o: {
   home: string; desk: Pick<Desk, 'jobs' | 'source' | 'reword'>; stopped: () => boolean;
-  /** The settings now. Throws if the model is not on this computer. */ use: () => { sources: Sources; model: ModelClient };
+  /** The settings now. Throws if the model is not on this computer, or `folder` may not go where it is. */ use: (folder?: string) => { sources: Sources; model: ModelClient };
   folderName: (s: ReadySource) => string;
   /** The chat stopped using the model, so jobs can have all of it again. */ onFree?: () => void;
   /** The small model that only finds private details. */ specialist?: Specialist;
@@ -98,8 +99,8 @@ export function createChat(o: {
     for (const j of o.desk.jobs()) for (const i of j.items) if (i.key === about.key && i.hash === about.hash) return { ...i, folder: j.source };
     return undefined;
   };
-  const ready = async (signal: AbortSignal): Promise<Ask & { sources: Sources }> => {
-    const { sources, model } = o.use();
+  const ready = async (signal: AbortSignal, folder?: string): Promise<Ask & { sources: Sources }> => {
+    const { sources, model } = o.use(folder);
     return { sources, model, signal, context: (await model.probe()).context_tokens };
   };
   /** The person's last messages, so that "and when does it end?" makes sense. */
@@ -153,8 +154,8 @@ export function createChat(o: {
   }
 
   function why(i: PageItem, question: string): ChatReply {
-    const asked = question.match(/\[?\b(name|organisation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden) (\d+)\b\]?/i);
-    const one = asked && i.hidden.filter(h => h.label === `[${asked[1]!.toLowerCase()} ${asked[2]}]`), q = flat(question);
+    const asked = question.match(/\[?\b(name|organi[sz]ation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden) (\d+)\b\]?/i);
+    const one = asked && i.hidden.filter(h => h.label === `[${labelWord(asked[1]!)} ${asked[2]}]`), q = flat(question);
     const named = i.hidden.filter(h => h.value.length > 2 && q.includes(flat(h.value)));
     const hidden = one?.length ? one : named.length ? named : i.hidden;
     if (!hidden.length) return { text: 'Nothing was hidden in this answer.' };
@@ -168,7 +169,7 @@ export function createChat(o: {
     return {
       text: must ? 'A preference is only a request, and the model may not follow it. To make sure Claude never gets this, hide it.' : 'I can keep this in mind for every answer from your private folders. Change the words if they aren\u2019t right.',
       wish: rule, ...(must && { hide: { words, kinds: idea.kinds } }),
-      ...(idea.must_hide && !must && { text: 'A preference is only a request, and the model may not follow it. If this must stay hidden, add the exact words under Privacy, in \u201cWords to always hide\u201d.' }),
+      ...(idea.must_hide && !must && { text: 'A preference is only a request, and the model may not follow it. If this must stay hidden, add the exact words in Settings, in \u201cWords to always hide\u201d.' }),
     };
   }
 
@@ -247,7 +248,7 @@ export function createChat(o: {
   async function reply(r: ChatRequest, signal: AbortSignal): Promise<ChatReply> {
     const i = open(r.about);
     if (r.as === 'why' && i) return why(i, r.text); // Known without the model.
-    const a = await ready(signal), kind = r.as ?? await sortAsk(a, r.text, !!i);
+    const a = await ready(signal, i?.folder), kind = r.as ?? await sortAsk(a, r.text, !!i);
     switch (kind) {
       case 'change': case 'leave_out': doing = 'Writing another version'; return i ? change(a, i, kind, r.text) : { text: 'Open the answer you mean under Review, then ask me again.' };
       case 'check': doing = 'Looking for private details'; return i ? check(a, i) : { text: 'Open the answer you mean under Review, then ask me again.' };

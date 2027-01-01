@@ -17,7 +17,7 @@
   const WAY_ORDER = [APP_WAY, CODE_WAY, PART_WAY, WIN_WAY, NO_CHECK];
   const WAYS = {
     [CODE_WAY]: 'Halfdoor controls only what goes through it. Claude\u2019s coding tool can open files by itself unless it is told to stay out. If nobody uses Claude Code on this computer, you can leave this.',
-    [PART_WAY]: 'It is told not to open this folder, but a script it runs still could. To close that too, tick \u201cAlso limit the commands it runs\u201d under Privacy.',
+    [PART_WAY]: 'It is told not to open this folder, but a script it runs still could. To close that too, tick \u201cAlso limit the commands it runs\u201d in Settings.',
     [WIN_WAY]: 'It is told not to open this folder, but a script it runs still could. Windows has no way to close that, so avoid using Claude Code on this computer for private work.',
     [APP_WAY]: 'Another add-on in the Claude app can reach this folder, so Claude could read it without asking you. Turn it off in the Claude app, under Settings, then Extensions.',
     [NO_CHECK]: 'Halfdoor could not check every other way Claude might open this folder.',
@@ -64,12 +64,12 @@
   }
 
   function setHead(place, n) {
-    const head = ui[place + 'Head'], sig = String(!!n);
+    const head = ui[place + 'Head'], sig = !!n + '|' + !!state.other_computer;
     if (head.dataset.v === sig) return;
     head.dataset.v = sig;
     head.replaceChildren(...(place === 'folders'
-      ? [el('h2', null, 'Folders'), el('p', { class: 'lead' }, n ? 'The model on this computer can read these for you. Halfdoor never gives Claude the files.' : 'Add a folder, and the model on this computer can read it for you. Halfdoor never gives Claude the files.')]
-      : [el('h2', null, 'Mail'), el('p', { class: 'lead' }, 'Let the model on this computer read mail for you. You choose what it may read, and what Claude gets is up to you.')]));
+      ? [el('h2', null, 'Folders'), el('p', { class: 'lead' }, n ? ModelWhere() + ' can read these for you. Halfdoor never gives Claude the files.' : 'Add a folder, and your own model can read it for you. Halfdoor never gives Claude the files.')]
+      : [el('h2', null, 'Mail'), el('p', { class: 'lead' }, state.other_computer ? 'Your other computer is doing the reading now, and mail is never read there. Mail waits until you read on this computer again.' : 'Let your own model read mail for you. You choose what it may read, and what Claude gets is up to you.')]));
   }
 
   function drawRow(view) {
@@ -99,7 +99,7 @@
       el('h2', null, bdi(folderName(f))),
       el('p', { class: 'lead' }, mail ? mailAccount(f).name : [at ? ['In ', bdi(at), '. '] : null, f.size ? sizeText(f.size) : null, f.broad ? ' You pick the files for each job.' : null]),
       f.warnings.length ? el('div', { class: 'box warn' }, wayIn(f.warnings).map((w) => [el('p', null, el('strong', null, w + '.')), el('p', null, WAYS[w])]),
-        wayIn(f.warnings).some((w) => w === CODE_WAY || w === PART_WAY) ? el('div', { class: 'row' }, button('Open Privacy', () => { showTab('privacy'); ui.guard.scrollIntoView({ block: 'center' }); }, { fid: 'guard', needs: '' })) : null,
+        wayIn(f.warnings).some((w) => w === CODE_WAY || w === PART_WAY) ? el('div', { class: 'row' }, button('Keep it out', () => { settings.go('guard', true); showTab('settings'); }, { fid: 'guard', needs: '' })) : null,
         el('details', { class: 'small' }, el('summary', null, 'Advanced'), f.warnings.map((w) => el('p', null, safe(w))))) : null,
       ...f.left_out.map((path) => leftOut(view, f, path)),
       f.asked_for && !leftAlone.has(f.source + JSON.stringify(f.asked_for)) ? askedFor(view, f) : null];

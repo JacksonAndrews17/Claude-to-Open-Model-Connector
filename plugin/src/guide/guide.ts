@@ -15,7 +15,9 @@ import { loadConfig } from '../core/config.ts';
 import { createModelClient } from '../core/model.ts';
 import { openInBrowser } from '../private/browser.ts';
 import { appShell, browserOnly, openOr } from '../private/window.ts';
+import { modelPlace } from '../private/other-computer.ts';
 import { otherRoutes } from '../private/routes.ts';
+import type { PageModels } from '../private/types.ts';
 import { addPractice, chooseModel, findModels, removeFolder, UNCHOSEN } from '../setup.ts';
 import type { Found } from '../setup.ts';
 import { thisComputer } from './apps.ts';
@@ -62,7 +64,8 @@ export interface GuideOptions extends BlockOptions {
   /** For tests: a stand-in for the download of the small private-detail model. */
   privacyCheck?: PrivacyCheck;
 }
-export interface Guide { handle(req: IncomingMessage, res: ServerResponse): boolean; open(): void; /** Keeps Claude Code out of private folders, for the app's Privacy screen. */ guard: { plan(): BlockPlan; add(sandbox: boolean): void }; /** Setup from the chat. */ chat: Chat; /** A page is up or a download is running, so the helper must not stop. */ busy(): boolean; close(): void }
+export interface GuideModels { state(): Promise<PageModels>; choose(app: string, name: string): Promise<void>; download(name: string): Promise<void>; cancel(): void }
+export interface Guide { handle(req: IncomingMessage, res: ServerResponse): boolean; open(): void; /** Keeps Claude Code out of private folders, for the app's Settings screen. */ guard: { plan(): BlockPlan; add(sandbox: boolean): void }; /** The models on this computer, for the app's Settings screen. */ models: GuideModels; /** Setup from the chat. */ chat: Chat; /** A page is up or a download is running, so the helper must not stop. */ busy(): boolean; close(): void }
 
 const Body = {
   session: z.strictObject({ code: z.string().max(200) }),
@@ -135,7 +138,8 @@ export function createGuide(o: GuideOptions): Guide {
 
   async function state(): Promise<GuideState> {
     const list = await apps(), { model } = loadConfig(home), platform = o.platform ?? process.platform;
-    const app = list.find(f => f.base_url === model.base_url && has(f, model.name));
+    // Whether another computer answers is for the job to say. Setup must not offer to swap the model for that.
+    const app = modelPlace(home, { model }) === 'agreed' ? { app: 'your other computer' } : list.find(f => f.base_url === model.base_url && has(f, model.name));
     let free: number | undefined;
     try { const d = statfsSync(userHome); free = d.bavail * d.bsize / GB } catch { /* not known */ }
     const best = suggest(memory), download = pull.now();
@@ -269,7 +273,12 @@ export function createGuide(o: GuideOptions): Guide {
   }
 
   return {
-    open, chat, guard: { plan: () => planBlock(roots(), o), add: sandbox => applyBlock(roots(), sandbox, o) },
+    open, chat,
+    models: {
+      async state() { const s = await state(); return { memory_gb: s.memory_gb, apps: s.apps.map(({ app, models }) => ({ app, models })), offers: s.offers, ...(s.model && { chosen: s.model }), ...(s.download && { download: s.download }) } },
+      choose, download, cancel: () => pull.cancel(),
+    },
+    guard: { plan: () => planBlock(roots(), o), add: sandbox => applyBlock(roots(), sandbox, o) },
     busy: () => pull.busy() || privacyCheck.state() === 'downloading' || chat.busy() || now() - seen < SEEN_MS * 6,
     close() { pull.cancel(); privacyCheck.close(); chat.close(); signedIn(); token = code = undefined },
     handle(req, res) {

@@ -1,9 +1,13 @@
 /** What the approval page and the private-mode code agree on. Everything here stays on this computer. */
+import type { StartLevel } from './agreed.ts';
+import type { Choices, WorkChoices } from './choices.ts';
 import type { Preset } from './presets.ts';
 import type { ApprovalLevel, DetailGroup, ErrorCode, Find, Mode, Privacy, RecordKind, SourceKind } from '../contract/index.ts';
 import type { MailState } from '../mail/mail.ts';
 import type { TerminalAsk } from './pairing.ts';
 
+/** The word in a label such as [organization 2]. Text written by others may have the British spelling. */
+export const labelWord = (kind: string): string => kind.toLowerCase().replace('organisation', 'organization');
 export type Kind = 'name' | 'organisation' | 'address' | 'email' | 'phone' | 'account' | 'id' | 'number' | 'link' | 'health' | 'code' | 'other'
   // Found only when the person asked for them. `hidden` is one of the person's own words.
   | 'date' | 'amount' | 'hidden';
@@ -119,6 +123,13 @@ export interface PageState {
   jobs: PageJob[]; folders: PageFolder[]; asks: PageAsk[]; copies: PageCopy[];
   /** The person's own words, hidden in every private folder. */
   everywhere: string[];
+  /** How a folder that is added from now on starts. */ start_level: StartLevel;
+  /** The newest job failed as a whole. */ ended_early?: { label: string; model_off: boolean };
+  /** The model app is not answering, so a running job waits for it. */ model_off?: true;
+  /** The model is not on this computer. Shown on every screen. `agreed`: private folders may use it. */
+  other_computer?: { address: string; model: string; encrypted: boolean; agreed: boolean };
+  /** Folders from the form in a Claude app, which came back empty. Claude can't use them until the person decides. */
+  form_gone?: string[];
   /** The real details behind stand-ins Claude was given are still in memory. */
   names_kept: boolean;
   /** Mailboxes, which are in `folders` too. */
@@ -180,6 +191,25 @@ export interface RecordCounts {
 }
 export interface RecordJob extends RecordCounts { job_id: string; label: string; source: string; mode: Mode; /** At the start of the job. */ level?: ApprovalLevel; first: string; last: string }
 
+/** One job in a few numbers, for the person only. */
+export interface JobSummary {
+  job_id: string; label: string; source: string; mode: Mode; /** Pieces the model finished, and that gave no answer. */ read: number; failed: number;
+  /** By the person: sent (edited ones too), edited, not sent. */ sent: number; edited: number; kept: number; /** Sent by a rule. */ alone: number;
+  /** How many different details of each kind are hidden in what Claude may have. */ hidden: Record<string, number>;
+}
+/** Everything the Settings screen shows. */
+export interface PageSettings {
+  choices: Choices; work: WorkChoices;
+  /** These two loosen a rule, so a looser one is refused without `confirm`. */ start_level: StartLevel; unread_chars: number;
+  /** What this computer can do. */ can: { icon: boolean };
+  /** Only with `?models=1`, because looking for them takes a moment. */ models?: PageModels;
+}
+export interface PageModels {
+  chosen?: { name: string; app?: string; ready: boolean }; memory_gb: number;
+  apps: { app: string; models: string[] }[];
+  offers: { name: string; gb: number; about: string; suggested: boolean; fits: boolean; installed: boolean }[];
+  download?: { name: string; state: 'running' | 'done' | 'failed' | 'cancelled'; done: number; total: number; message?: string };
+}
 /** The one-page record. Counts come from the activity log, so they survive deleting the text. */
 export interface ClaudeRecord {
   made_at: string; from: string; to: string; source?: string; job_id?: string;
@@ -220,6 +250,19 @@ export interface ClaudeRecord {
  *                                                             first choice, need confirm: true. read can only go from full to details here
  *   POST /api/mail-signout  {source}                  -> {ok}
  *   POST /api/mail-disconnect {source}                -> {ok}      signs out and forgets the mailbox's settings
+ *   GET  /api/settings                                -> PageSettings
+ *   POST /api/settings      {any of Change in choices.ts} -> {ok}  none of these lets Claude see more
+ *   POST /api/settings-reset {}                       -> {ok}      back to the first day, which is never looser
+ *   POST /api/model         {app, name}               -> {ok}      a model that an app on this computer has now
+ *   POST /api/model-get     {name}                    -> {ok}      Ollama downloads one of the offered models, which is then used
+ *   POST /api/model-stop    {}                        -> {ok}      stops that download
+ *   POST /api/start-level   {level, confirm?}         -> {ok}      how a folder added later starts
+ *   POST /api/unread-chars  {chars, confirm?}         -> {ok}      longer answers than this always wait
+ *   POST /api/other-look    {address}                 -> {origin, address, encrypted, models}  asks a computer on the home network
+ *   POST /api/other-use     {origin, name, confirm}   -> {ok}      files are read there from now on
+ *   POST /api/other-stop    {}                        -> {ok}      back to the model used here before
+ *   POST /api/form-folders  {keep}                    -> {ok}      what to do with the folders in form_gone
+ *   GET  /api/summary?job=job_7                       -> {summary?: JobSummary}
  *   GET  /api/record?from=&to=&source=&job=           -> ClaudeRecord    from and to are ISO times; source and job are optional
  *   GET  /api/records                                 -> RecordsState
  *   GET  /api/records-plan?days=30&kinds=received,results -> DeletePlan  days 0 means everything up to now

@@ -13,7 +13,7 @@ test('a detail is hidden however the answer writes it', () => {
   for (const t of ['Zoë Okafor-Lindqvist', 'ZOE OKAFOR LINDQVIST', 'zoe okafor-lindqvist', 'Z o ë  O k a f o r - L i n d q v i s t', 'Zo\u200bë Oka\u00adfor-Lindqvist', 'Okafor', 'Lindqvist\'s', 'Zoë'])
     assert.doesNotMatch(hide(`Signed by ${t} today`, jane), /ok|lind|zo/i, t);
   assert.equal(hide('H. A. and H.A. saw UK staff', name('Hana Abara')), '[name 1] and [name 1] saw UK staff');
-  assert.equal(hide('sent to Marrow & Finch Ltd today'), 'sent to [organisation 1] today');
+  assert.equal(hide('sent to Marrow & Finch Ltd today'), 'sent to [organization 1] today');
   assert.doesNotMatch(hide('See est/blk/019, and/or call.'), /019/);
   assert.match(hide('and/or 24/7'), /and\/or 24\/7/);
   assert.equal(hide('Okafor met Okafor and Rossi', jane, name('Rossi')), '[name 1] met [name 1] and [name 2]');
@@ -29,7 +29,7 @@ test('one birth date heading hides every date in the list, and other files keep 
 test('a phone number goes whole, and a company the model called a name is labelled as one', () => {
   assert.equal(hide('Call +44 7700 900123 or (555) 010-0118 (or +1 (555) 010-0119).'), 'Call [phone 1] or [phone 2] (or [phone 3]).');
   assert.equal(hide('Call us (07700 900123).'), 'Call us ([phone 1]).');
-  assert.equal(hide('Fox Trading Ltd paid Ana Fox. Fox signed.', name('Fox Trading Ltd'), name('Ana Fox')), '[organisation 1] paid [name 1]. [organisation 1] signed.');
+  assert.equal(hide('Fox Trading Ltd paid Ana Fox. Fox signed.', name('Fox Trading Ltd'), name('Ana Fox')), '[organization 1] paid [name 1]. [organization 1] signed.');
 });
 
 test('names that are ordinary words are hidden without hiding the words', () => {
@@ -66,4 +66,20 @@ test('patterns alone catch most planted contact details and numbers', () => {
   }
   console.log(`# patterns missed ${missed.length} of ${n}: ${missed.join(' | ')}`);
   assert.ok(missed.length / n < 0.1);
+});
+
+test('a title and surname get the label of the full name, but never when it could be someone else', () => {
+  const t = 'Dear Ms Ferncastle, this is for Odalys Ferncastle. Ms Odalys Ferncastle signs.';
+  assert.equal(hide(t, name('Odalys Ferncastle')), 'Dear [name 1], this is for [name 1]. [name 1] signs.');
+  const two = hide('Mr Reyl and Ms Reyl met Tomas Reyl.', name('Tomas Reyl')).match(/\[name \d+\]/g)!;
+  assert.equal(new Set(two).size, 3, 'a Mr and a Ms with one surname');
+  const kin = hide('Ms Abara wrote to Hana Abara and Ife Abara.', name('Hana Abara'), name('Ife Abara')).match(/\[name \d+\]/g)!;
+  assert.equal(new Set(kin).size, 3, 'two people it could be');
+});
+
+test('a person and their company get a label each, and neither stays visible', () => {
+  const t = 'This asks Tobiah Marrowgate of Larkspindle Bakery Ltd to pay.';
+  assert.equal(hide(t, name('Tobiah Marrowgate')), 'This asks [name 1] of [organization 1] to pay.');
+  assert.equal(hide(t), 'This asks [organization 1] to pay.', 'unknown person: all of it is hidden together');
+  assert.equal(hide('The Royal Borough of Alder Council wrote.', name('Ana Fox')), 'The [organization 1] wrote.');
 });

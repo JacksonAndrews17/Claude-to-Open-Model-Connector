@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
 import type { ChildProcess, SpawnOptions } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
@@ -10,11 +10,15 @@ import { join, win32 } from 'node:path';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { appInstalled, appleString, appletSource, icoFromPng, installApp, refreshApp, removeApp } from '../src/private/install.ts';
 import type { InstallDeps } from '../src/private/install.ts';
+import { macProgram, makeMacProgram } from '../src/private/macapp.ts';
 import { SHOW, startPage } from '../src/private/page.ts';
 import type { PageOptions } from '../src/private/page.ts';
-import { createShell, openOr } from '../src/private/window.ts';
+import { createTray } from '../src/private/tray.ts';
+import { createShell, iconPath, openOr } from '../src/private/window.ts';
 import type { Shell, ShellDeps } from '../src/private/window.ts';
 import { call } from './private-helpers.ts';
 
@@ -41,7 +45,7 @@ function fakeSpawn() {
 }
 function shellOn(platform: NodeJS.Platform, o: ShellDeps & { has?: (p: string) => boolean } = {}) {
   const fake = fakeSpawn(), opened: string[] = [];
-  const shell = createShell({ platform, env: {}, home: () => '/h', exists: o.has ?? (() => true), spawn: fake.spawn, browser: u => opened.push(u), ...o });
+  const shell = createShell({ platform, env: {}, home: () => '/h', exists: o.has ?? (() => true), spawn: fake.spawn, browser: u => opened.push(u), macApp: () => undefined, ...o });
   return { ...fake, shell, opened };
 }
 const URL_ = 'http://127.0.0.1:5000/#secretcode';
@@ -98,6 +102,33 @@ test('a window that stops at once with an error is reported, and not tried again
   assert.ok(clean.shell.open(URL_, () => {}), 'ending normally is fine');
   const throws = shellOn('darwin', { spawn: () => { throw new Error('no') } });
   assert.equal(throws.shell.open(URL_, () => {}), false);
+});
+
+test('the Mac window of its own gives way to osascript when it does not work, and only then to the browser', () => {
+  const m = shellOn('darwin', { macApp: () => '/h/mac-app/mac/Halfdoor.app/Contents/MacOS/applet' });
+  m.shell.open(URL_, () => {});
+  m.started[0]!.child.emit('exit', 1);
+  assert.ok(m.shell.open(URL_, () => {}));
+  assert.deepEqual(m.started.map(s => s.command), ['/h/mac-app/mac/Halfdoor.app/Contents/MacOS/applet', '/usr/bin/osascript']);
+  assert.ok(!JSON.stringify(m.started.map(s => s.args)).includes('secretcode'));
+  m.started[1]!.child.emit('exit', 1);
+  assert.equal(m.shell.open(URL_, () => {}), false);
+});
+
+test('the Mac window app is made once for each version of its script', async t => {
+  const home = folder(t), script = join(home, 'mac.js'), ran: string[] = [];
+  writeFileSync(script, 'one');
+  const run = async (c: string, a: string[]) => { ran.push(c); if (c.endsWith('osacompile')) { const at = join(a[3]!, 'Contents', 'MacOS'); mkdirSync(at, { recursive: true }); writeFileSync(join(at, 'applet'), ''); } };
+  const d = { platform: 'darwin' as const, home, run };
+  assert.equal(await makeMacProgram(script, undefined, { ...d, platform: 'linux' }), false);
+  assert.ok(await makeMacProgram(script, undefined, d) && macProgram(script, home));
+  const n = ran.length;
+  assert.ok(await makeMacProgram(script, undefined, d));
+  assert.equal(ran.length, n, 'nothing to do');
+  writeFileSync(script, 'two');
+  assert.equal(macProgram(script, home), undefined, 'an old one is not used');
+  assert.equal(await makeMacProgram(script, undefined, { ...d, run: async () => { throw new Error('no') } }), false);
+  assert.ok(await makeMacProgram(script, undefined, d) && macProgram(script, home));
 });
 
 test('a window that ends with an error after somebody signed in does not stop the next one', () => {
@@ -301,15 +332,22 @@ async function server(t: TestContext, page: string) {
   return { port: (s.address() as AddressInfo).port, seen };
 }
 
-test('the Mac window loads the page, runs its script and closes when asked', { skip: process.platform !== 'darwin', timeout: 28_000 }, async t => {
+for (const own of [false, true]) test(`the Mac window loads the page, runs its script and closes when asked${own ? ', as an app of its own' : ''}`, { skip: process.platform !== 'darwin', timeout: 50_000 }, async t => {
+  const home = folder(t), script = fileURLToPath(new URL('../pages/window/mac.js', import.meta.url));
+  if (own) {
+    assert.ok(await makeMacProgram(script, iconPath(), { home, run: promisify(execFile) }), 'it is made');
+    assert.match(execFileSync('/usr/libexec/PlistBuddy', ['-c', 'Print', join(home, 'mac-app', 'mac', 'Halfdoor.app', 'Contents', 'Info.plist')], { encoding: 'utf8' }), /CFBundleIdentifier = app\.halfdoor\.window/);
+    execFileSync('/usr/bin/codesign', ['--verify', join(home, 'mac-app', 'mac', 'Halfdoor.app')]);
+  }
   const web = await server(t, `<!doctype html><script>
     const tell = m => window.webkit.messageHandlers.halfdoor.postMessage(m);
     fetch('/from-script').then(() => { tell('size 900 700'); tell('front'); setTimeout(() => tell('close'), 300) });
   </script>`);
   let child: ChildProcess | undefined, errors = '';
   const shell = createShell({
-    env: {},
+    env: {}, macApp: () => own ? macProgram(script, home) : undefined,
     spawn: (command, args, options) => {
+      assert.equal(command.endsWith('/applet'), own);
       child = spawn(command, args, { ...options, stdio: ['pipe', 'ignore', 'pipe'] });
       child.stderr!.on('data', d => { errors += d });
       return child;
@@ -320,6 +358,24 @@ test('the Mac window loads the page, runs its script and closes when asked', { s
   const code = await new Promise(done => child!.on('close', done));
   assert.equal(code, 0, errors);
   assert.deepEqual(web.seen.filter(u => u !== '/favicon.ico'), ['/', '/from-script']);
+});
+
+for (const own of [false, true]) test(`the icon at the top of the Mac screen shows a number and ends with Halfdoor${own ? ', as an app of its own' : ''}`, { skip: process.platform !== 'darwin', timeout: 50_000 }, async t => {
+  const home = folder(t), script = fileURLToPath(new URL('../pages/window/tray.js', import.meta.url));
+  if (own) assert.ok(await makeMacProgram(script, iconPath(), { home, run: promisify(execFile) }));
+  let child: ChildProcess | undefined, said = '', errors = '';
+  const tray = createTray(() => {}, { home, program: () => own ? macProgram(script, home) : undefined, spawn: (c, a) => {
+    child = spawn(c, a, { stdio: ['pipe', 'pipe', 'pipe'] });
+    child.stdout!.on('data', d => { said += d }); child.stderr!.on('data', d => { errors += d });
+    return child;
+  } });
+  t.after(() => { child?.kill() });
+  tray.show(3);
+  for (let i = 0; i < 200 && !said.includes('shown 3'); i++) await sleep(100);
+  assert.match(said, /shown 3/, errors);
+  const gone = new Promise(done => child!.on('exit', done));
+  tray.close();
+  assert.equal(await gone, 0, errors);
 });
 
 test('the Mac app really builds, and runs the command with awkward paths intact', { skip: process.platform !== 'darwin', timeout: 28_000 }, t => {

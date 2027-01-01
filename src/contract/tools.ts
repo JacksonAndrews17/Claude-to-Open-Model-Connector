@@ -81,7 +81,7 @@ export const Setup = z.strictObject({
   practice_job: z.strictObject({ source: SourceId, label: z.string(), role: RoleId, split: z.enum(['per_file', 'per_chunk']), instruction: z.string() }).optional().describe('Arguments for start_job.'),
   folders: Count.describe('Folders of their own, without the practice letters.'),
   folder: z.enum(['choosing', 'added', 'already_added', 'cancelled', 'too_broad', 'not_allowed', 'no_chooser']).optional().describe('What came of the folder chooser.'),
-  claude_code_can_open_folders: z.literal(true).optional().describe('Claude Code is used on this computer and no rule stops it opening a private folder directly. The Halfdoor app can add one, under Privacy.'),
+  claude_code_can_open_folders: z.literal(true).optional().describe('Claude Code is used on this computer and no rule stops it opening a private folder directly. The Halfdoor app can add one, in Settings under Advanced.'),
 });
 export type Setup = z.infer<typeof Setup>;
 
@@ -147,7 +147,7 @@ export const TOOLS = {
   },
   start_job: {
     title: 'Start a job',
-    description: 'Queue a job that runs one instruction over every file in a folder, on a model on this computer. Returns a job_id at once. Then call check_job until it finishes. Never use this for something you would decline to do yourself.',
+    description: 'Queue a job that runs one instruction over every file in a folder, on a model the person runs themselves. Returns a job_id at once. Then call check_job until it finishes. Never use this for something you would decline to do yourself.',
     annotations: write,
     input: z.strictObject({
       source: SourceId,
