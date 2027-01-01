@@ -86,6 +86,18 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 - **The approval page** is on `127.0.0.1` at a port chosen at start. `halfdoor review` opens it. Its address is never written down or returned to a caller.
 - **The model** must be on this computer.
 
+### Labels
+
+Claude gets labels such as `[name 3]` in place of hidden details, and can follow one person through many files without learning who it is.
+
+- **One detail, one label, per folder.** It stays the same across files and jobs. "Hana Abara" and "Ms Abara" can still get two labels, because two people can share a surname. Within one answer, part of a full name takes the full name's label.
+- **Never used twice.** No two folders share a number. After a restart the counts go on from a higher number, so an old label never means someone new. Numbers can skip.
+- **Kept in memory only.** `numbers.json` holds how far each count has got and nothing about what a label stands for.
+- **In an instruction,** Claude may use a label it was sent from the same folder. The local model gets the real detail. That detail is then hidden in every answer of the job, even for a file that lacks it. Any other label is refused, with the same message whether it exists or not. The approval page shows what each label stood for.
+- **File aliases** such as `file_012` follow the same rules.
+- **Look-alikes:** text in a file that reads like a label reaches Claude with round brackets, as `(name 2)`.
+- The background process stays up for four idle hours, not 15 minutes, while Claude holds labels.
+
 ### What Claude can see
 
 Each private source has `privacy`: `folder_name` and `file_names` (`hidden` or `shown`), `hide` (kinds of detail) and `words` (the person's own words).
@@ -116,6 +128,7 @@ An `open` folder needs the person's confirmation before it can be used, because 
 | `events.jsonl` | The event log |
 | `jobs/` | Results of open-folder jobs, with origin tags. Private results are never written here |
 | `roles/` | The person's own worker roles. Optional |
+| `numbers.json` | How far the numbers in labels have got. Nothing about what they stand for |
 | `received.jsonl` | The exact text Claude received, with time, job and size. Names shown by `list_sources` have no job |
 | `receipts/` | One file per receipt |
 | `run.sock` | How each Claude window reaches the background process |
