@@ -4690,11 +4690,11 @@ function finish(state, event) {
   }
 }
 
-function kindOf({ type, to, totals }) {
+function kindOf({ type, to, totals, actor }) {
   if (['job.failed', 'unit.failed', 'unit.retried', 'model.offline'].includes(type) || (type === 'job.done' && totals.failed)
     || (type === 'gate.level_changed' && to === 'bypass')) return 'problem';
   if (type.startsWith('gate.')) return 'door';
-  if (type.startsWith('claude.') || type === 'job.queued') return 'claude';
+  if (type.startsWith('claude.') || (type === 'job.queued' && actor?.kind !== 'person')) return 'claude';
   return type.startsWith('job.') || type.startsWith('unit.') ? 'work' : 'system';
 }
 
@@ -4758,7 +4758,7 @@ function describe(event, state) {
   const tally = t && [`${files(t.done)} done`, t.failed && `${t.failed} failed`, withheld && `${withheld} not sent to Claude`,
     t.cancelled && `${t.cancelled} not done`].filter(Boolean).join(', ');
   switch (type) {
-    case 'job.queued': return `Claude asked for a new job: ${event.label} (${files(event.units)}${event.skipped ? `, ${event.skipped} skipped` : ''}).`;
+    case 'job.queued': return `${actor?.kind === 'person' ? 'You started' : 'Claude asked for'} a new job: ${event.label} (${files(event.units)}${event.skipped ? `, ${event.skipped} skipped` : ''}).`;
     case 'job.done': return `Job "${label}" finished: ${tally}.`;
     case 'job.failed': return `Job "${label}" failed because ${plainError(event.error_code)}: ${tally}.`;
     case 'job.cancelled': return `${{ person: 'You', claude: 'Claude', server: 'The server' }[actor.kind]} cancelled job "${label}": ${tally}.`;

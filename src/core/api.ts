@@ -13,7 +13,7 @@ import type { Records } from './records.ts';
 import type { Preview } from '../private/preview.ts';
 
 /** Which Claude app is calling, from the MCP handshake. Such as "claude-code". */
-export interface Caller { app: string }
+export interface Caller { app: string; /** Started by the person on the setup page, and logged as theirs. Only code in the helper can set it. */ person?: true }
 
 export interface Core {
   listSources(c: Caller): Promise<ToolOutput<'list_sources'>>;

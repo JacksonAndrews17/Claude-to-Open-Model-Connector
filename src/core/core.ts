@@ -31,12 +31,15 @@ import type { Role } from './roles.ts';
 import { listShape } from './schema.ts';
 import type { Shape } from './schema.ts';
 import { COPIES_FOLDER, createSources } from './sources.ts';
+import { UNCHOSEN } from '../setup.ts';
 import { budget, split, splitPages, tokens } from './split.ts';
 
 type Local = Extract<Actor, { kind: 'local' }>;
 interface Unit { id: string; index: number; rel: string; /** Private folders only: what Claude may call the file. */ alias?: string; part?: { n: number; of: number; /** Of its text. */ range?: [number, number]; /** Of a scan, which is not read until its turn. */ pages?: [number, number] }; tries: number; hint?: string }
 interface Failure { unit_id: string; /** What Claude may always see. */ file: string; /** The real name. Goes through safeName before it leaves. */ rel: string; error_code: ErrorCode }
 interface Job {
+  /** Started by the person, such as the practice. Claude never gets its results. */
+  person?: true;
   id: string; source: string; mode: Mode; label: string; status: JobStatus; error?: ErrorCode;
   total: number; queue: Unit[]; running: Map<number, AbortController>; cancelled: number;
   /** Open folders only. The desk keeps what a private job released. */
@@ -357,7 +360,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     if (!j) throw new LwError('unknown_job', `There is no job called ${id}.`);
     return j;
   };
-  const called = (c: Caller, tool: ToolName, job_id?: string) =>
+  const called = (c: Caller, tool: ToolName, job_id?: string) => c.person ? undefined :
     log.append({ type: 'claude.called', actor: claude(c), tool, ...(job_id && jobs.has(job_id) && { job_id }) });
 
   /** Open results survive a restart. A folder that is no longer open and confirmed stops handing them out. */
@@ -460,6 +463,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       try {
         reload();
         if (stopped) throw new LwError('floor_stopped', 'The person pressed Stop everything. Only they can start work again.');
+        if (cfg.model.name === UNCHOSEN) throw new LwError('model_offline', 'No local model is chosen yet. The person can choose one on the setup page, which open_page can open for them.');
         const s = sources.get(i.source);
         if (s.mode === 'private' && !modelIsHere()) {
           throw new LwError('private_mode_unavailable', 'Private folders only use a model on this computer, and the settings point to another one. Nothing was read.');
@@ -526,13 +530,13 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         const id = `job_${Math.max(0, ...[...jobs.keys()].map(num)) + 1}`, label = safeLine(i.label, 120);
         const j: Job = {
           id, source: s.id, mode: s.mode, label, status: 'queued', total: units.length, queue: [...units], running: new Map(),
-          cancelled: 0, results: [], failures: [], failed: 0, done: 0, withheld: 0, wake: new Set(),
+          cancelled: 0, results: [], failures: [], failed: 0, done: 0, withheld: 0, wake: new Set(), ...(c.person && { person: true }),
           run: { role, instruction: asked.text, ...(shape && { shape }), root: s.root, model: use.model, modelName: use.name, context },
         };
         jobs.set(id, j);
         if (s.mode === 'private') desk.open({ job_id: id, label, instruction: i.instruction, source: s.id, named: asked.used.map(u => u.secret), stands_for });
         called(c, 'start_job', id); logged = true;
-        log.append({ type: 'job.queued', job_id: id, mode: s.mode, actor: claude(c), source_id: s.id, role: role.id, label, units: units.length, skipped, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }) });
+        log.append({ type: 'job.queued', job_id: id, mode: s.mode, actor: c.person ? { kind: 'person' } : claude(c), source_id: s.id, role: role.id, label, units: units.length, skipped, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }) });
         for (const u of units) log.append({ type: 'unit.queued', job_id: id, mode: s.mode, actor: server, unit: { id: u.id, index: u.index, of: units.length } });
         pump();
         return { job_id: id, units: units.length, skipped, mode: s.mode, ...(search && { search }) };
@@ -541,7 +545,9 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
 
     async checkJob(c, i, signal) {
       reload(); called(c, 'check_job', i.job_id);
-      const j = getJob(i.job_id), until = Date.now() + i.wait_seconds * 1000;
+      const j = getJob(i.job_id);
+      if (j.person && !c.person) throw new LwError('unknown_job', 'The person started this job for themselves, so its results are not for you.');
+      const until = Date.now() + i.wait_seconds * 1000;
       while (!ENDED.has(j.status) && !signal?.aborted && !page(ready(j), i.after).more) {
         const left = until - Date.now();
         if (left <= 0) break;

@@ -60,7 +60,7 @@ const core: Core = {
 let daemon: Daemon;
 const realError = console.error;
 const opened: string[] = [];
-const page = { openFloor: () => opened.push('floor'), nudge: () => opened.push('nudge'), open: () => opened.push('open'), close: async () => {} } as unknown as Page;
+const page = { openFloor: () => opened.push('floor'), openSetup: () => opened.push('setup'), nudge: () => opened.push('nudge'), open: () => opened.push('open'), close: async () => {} } as unknown as Page;
 
 before(async () => {
   console.error = () => {};
@@ -97,6 +97,7 @@ for (const [era, mode] of [['modern', { pin: '2026-07-28' }], ['legacy', 'legacy
         ['fill_names', { source: 'docs', title: 'x', text: '[name 1]' }],
         ['open_page', { page: 'dashboard' }],
         ['open_page', { page: 'approval' }],
+        ['open_page', { page: 'setup' }],
       ];
       for (const [name, args] of good) {
         const r = await call(name, args);
@@ -105,7 +106,7 @@ for (const [era, mode] of [['modern', { pin: '2026-07-28' }], ['legacy', 'legacy
         assert.equal(r.content.length, 1);
       }
       assert.equal(callers.at(-1), `app-${era}`);
-      assert.deepEqual(opened.splice(0), ['floor', 'nudge']);
+      assert.deepEqual(opened.splice(0), ['floor', 'nudge', 'setup']);
 
       const failure = async (name: string, args: Record<string, unknown>) => {
         const r = await call(name, args);

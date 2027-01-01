@@ -26,6 +26,12 @@ In the steps below, `/path/to/contracts` stands for your private folder.
 
 Skip steps 1 and 2 if you never use Claude Code.
 
+**The quick way:** ask Claude to open the Halfdoor setup page, and go to "Block the other way in". It shows the lines it will add for your private folders, and adds them when you press the button. Your other settings stay, and a copy of the old file is kept beside it as `settings.json.before-halfdoor`. Do it again after you add a folder. Then restart Claude Code and carry on at step 3. On Windows it adds the rule but not the sandbox, which doesn't work there.
+
+It won't add a rule for a whole home folder, drive or computer, because that would stop Claude Code from working. Add the folders inside it that matter most as well, and each one gets its own rule.
+
+To do it by hand instead:
+
 1. Open the Claude Code settings folder.
    - Mac: in Finder, press Command, Shift and G together, type `~/.claude` and press Return. (`~` means your home folder.)
    - Windows: in File Explorer, click the address bar, type `%USERPROFILE%\.claude` and press Enter.

@@ -177,10 +177,10 @@ export const TOOLS = {
   },
   open_page: {
     title: 'Open a local page',
-    description: 'Open the dashboard or the approval page in the browser on the person\'s own computer. Use it when they ask to see the workers, or to review, approve or change what is checked. You get no address and cannot see or press anything on it.',
+    description: 'Open the setup page, the dashboard or the approval page in the browser on the person\'s own computer. Use setup when Halfdoor is not set up, has no folders or model, or they ask for help setting it up. Use the others when they ask to see the workers, or to review, approve or change what is checked. You get no address and cannot see or press anything on it.',
     annotations: read,
-    input: z.strictObject({ page: z.enum(['dashboard', 'approval']) }),
-    output: z.strictObject({ page: z.enum(['dashboard', 'approval']), note: z.string() }),
+    input: z.strictObject({ page: z.enum(['setup', 'dashboard', 'approval']) }),
+    output: z.strictObject({ page: z.enum(['setup', 'dashboard', 'approval']), note: z.string() }),
   },
 } as const;
 export type ToolName = keyof typeof TOOLS;

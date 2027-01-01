@@ -66,7 +66,7 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 - **`list_sources`** gives a private folder's `file_names` and `hidden_details`, plus `folder_name` and `names` only when the person chose to show them. It never says whether there is a word list. In a big folder it waits about three seconds, then gives what was found so far with `still_counting`.
 - **`find`** in `start_job` takes only files whose name or folders hold every word of one of its phrases. Where the person shows names, it runs on the names as Claude sees them. Where names are hidden, the person sees the matches and picks.
 - **There is no approve tool and no tool that loosens a setting.**
-- `open_page` opens the dashboard or the approval page on the person's screen. Claude gets no address.
+- `open_page` opens the dashboard, the approval page or the setup page on the person's screen. Claude gets no address.
 - `fill_names` takes a draft with labels such as `[name 3]` and holds it for the person. See [Finished copies](#finished-copies).
 - `stamp_copy` takes only a file already in the output folder and writes a new copy beside it.
 
