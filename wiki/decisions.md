@@ -126,3 +126,7 @@
 | 2027-01-01 | A guess, a short check, our tests and the person's own marks are never added together | They measure different things. One combined figure would look more certain than it is |
 | 2027-01-01 | The short check is marked by code. Writing is checked for facts, made-up numbers and length only | A model that marks itself is too kind. Code can't judge style, so the app says that beside the score |
 | 2027-01-01 | Marks from private folders are counted apart, and Claude sees a check only once it has ended | Claude writes the instructions, so how well they went is a fact about the files. The pace of a check would show when other work is going on |
+| 2027-01-01 | Results of open and private folders are saved in the same kind of place, `Halfdoor finished copies` inside the folder they came from | One rule to remember, and jobs already skip it. The output folder is optional, and private results must never go there |
+| 2027-01-01 | Saving several files is all or nothing, in a folder of their own | Half a set of letters is easy to take for a whole one |
+| 2027-01-01 | Files that failed are rows in the table, or a list beside the documents | A table that only holds what worked looks complete |
+| 2027-01-01 | Excel files are written by our own code, with every text stored as text | The zip and XML parts were there already, and a cell that can never be a formula needs no cleaning |

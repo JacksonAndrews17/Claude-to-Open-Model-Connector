@@ -14,6 +14,7 @@ import type { Mail } from '../mail/mail.ts';
 import type { Records } from './records.ts';
 import type { Chat } from '../private/chat.ts';
 import type { Preview } from '../private/preview.ts';
+import type { LocalScores } from '../scores/scores.ts';
 
 /** Which Claude app is calling, from the MCP handshake. Such as "claude-code". */
 export interface Caller { app: string; /** Started by the person on the setup page, and logged as theirs. Only code in the helper can set it. */ person?: true }
@@ -50,6 +51,8 @@ export interface LocalCore extends Core {
   preview: Preview;
   /** The person's private chat with the local model. Claude has no way to it. */
   chat: Chat;
+  /** How well the model is likely to do each kind of work, and the short check. Claude gets only `forClaude`. */
+  scores: LocalScores;
   /** `model_off`: the model app did not answer when it was last asked. */
   settings(): { model: string; model_off?: boolean; bypass_minutes: number; max_release_chars: number };
   /** The person cancels one job from the local dashboard. Logged as theirs, not Claude's. */

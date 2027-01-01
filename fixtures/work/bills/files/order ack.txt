@@ -1,0 +1,13 @@
+From: orders@brackenholt.test
+Subject: Order confirmation SO-9912
+
+Hi Tarnbeck,
+
+Got your order, ta. We've booked:
+ - 50 x buff stoneware 12.5kg @ 12.10
+ - 10 x porcelain 10kg @ 19.60
+Goods value £801.00 before VAT and delivery.
+
+Expected on the lorry w/c 11 January. We'll invoice once it's left the yard - please don't pay anything against this email.
+
+Brackenholt sales desk

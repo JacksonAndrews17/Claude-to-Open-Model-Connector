@@ -1,0 +1,74 @@
+[
+ {
+  "file": "Haugland 2024.txt",
+  "claim": "Children who had outdoor lessons slept about 11 minutes longer a night than those taught as usual.",
+  "right": true,
+  "why": "Stated in results."
+ },
+ {
+  "file": "Rojas_Fuentes_ACTIVA.md",
+  "claim": "The study started with 171 children.",
+  "right": false,
+  "why": "186 were enrolled; 171 completed both questionnaires."
+ },
+ {
+  "file": "savedrecs (3).txt",
+  "claim": "The trial showed only a small difference in sleep duration, with a confidence interval that included no effect.",
+  "right": true,
+  "why": "6 minutes, 95% CI -1 to 13."
+ },
+ {
+  "file": "nakuru morning PE paper.md",
+  "claim": "Pupils in the comparison group were never offered the exercise sessions.",
+  "right": false,
+  "why": "They were offered them after measurements finished."
+ },
+ {
+  "file": "BrightStarts_Glenkirk_abstract.md",
+  "claim": "Extra outdoor play made the five and six year olds sleep longer.",
+  "right": false,
+  "why": "No difference in sleep duration was found."
+ },
+ {
+  "file": "proquest_export_0412.txt",
+  "claim": "Children in the outdoor programme arm slept longer than those in the other arm.",
+  "right": false,
+  "why": "No comparison between arms is reported; arms are not described."
+ },
+ {
+  "file": "lindqvist_2024_ACTIVE.txt",
+  "claim": "The trial did not assess sleep.",
+  "right": true,
+  "why": "Stated in methods."
+ },
+ {
+  "file": "Whitlam_etal_walk.md",
+  "claim": "Schools were randomly assigned to walking classrooms or to the comparison group.",
+  "right": false,
+  "why": "Programme schools volunteered."
+ },
+ {
+  "file": "Matsuda_camp_study.txt",
+  "claim": "A month after the programme, the outdoor group still fell asleep earlier but no longer slept longer.",
+  "right": true,
+  "why": "Stated in results."
+ },
+ {
+  "file": "Wiśniewska_2023_ankieta_EN.txt",
+  "claim": "Each extra hour outdoors was associated with about 7 more minutes of sleep.",
+  "right": true,
+  "why": "Stated in results."
+ },
+ {
+  "file": "umbrella_review_outdoor_sleep.txt",
+  "claim": "The review found that randomised trials show a small benefit for sleep.",
+  "right": false,
+  "why": "It found no study allocated by chance."
+ },
+ {
+  "file": "abstract - timing of PE.txt",
+  "claim": "Both groups in this study received the physical education programme, at different times of day.",
+  "right": true,
+  "why": "No group went without it."
+ }
+]
