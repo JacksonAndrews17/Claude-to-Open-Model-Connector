@@ -228,6 +228,12 @@ export function createHider(secrets: Secret[], { hides = () => true, extras = ()
         const last = merged.at(-1);
         if (last && p.start < last.end) last.end = Math.max(last.end, p.end); else merged.push({ ...p });
       }
+      // "Trust (the Landlord" was found without its last bracket, which would be left behind alone.
+      merged.forEach((p, i) => {
+        const inside = text.slice(p.start, p.end), open = inside.split('(').length - inside.split(')').length;
+        if (open === 1 && text[p.end] === ')' && p.end < (merged[i + 1]?.start ?? text.length)) p.end++;
+        if (open === -1 && text[p.start - 1] === '(' && p.start > (merged[i - 1]?.end ?? 0)) p.start--;
+      });
       let out = '', at = 0;
       for (const p of merged) { out += text.slice(at, p.start) + label(p.s, text.slice(p.start, p.end)); at = p.end }
       return out + text.slice(at);

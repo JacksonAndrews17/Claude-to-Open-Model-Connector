@@ -148,3 +148,11 @@ test('a past date in a file that never says "birth" shows only when the words be
   for (const [text, date] of [['we took nothing, and will take £40 on 2 May 2027', '2 May 2027'], ['the cost is £9 per child. Please pay by **20 January 2027**', '20 January 2027'], ['Invoice date: 3 February 2027', '3 February 2027'],
     ['cover ends on 9 April 2027', '9 April 2027'], ['see you 9 August 2027', '9 August 2027'], ['see you 13/08/2027', '13/08/2027']] as const) assert.equal(await run(text, date), true, text);
 });
+
+test('no bracket is left behind when a detail was found with only one of the two', () => {
+  const hide = (value: string, text: string) => createHider([{ kind: 'organization', value }]).hide(text);
+  assert.equal(hide('Quillmere Trust (the Landlord', 'Quillmere Trust (the Landlord) and others agreed.'), '[organization 1] and others agreed.');
+  assert.equal(hide('the Trust) Quillmere', 'see (the Trust) Quillmere, now'), 'see [organization 1], now');
+  assert.equal(hide('Quillmere Trust', 'a deal (with Quillmere Trust) ended'), 'a deal (with [organization 1]) ended');
+  assert.equal(hide('Quillmere Trust', '(Quillmere Trust)'), '([organization 1])');
+});
