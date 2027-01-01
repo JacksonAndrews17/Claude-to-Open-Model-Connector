@@ -21,6 +21,11 @@ export const HIDDEN_BY_DEFAULT: readonly DetailGroup[] = ['people', 'organisatio
 export const Naming = z.enum(['hidden', 'shown']);
 export type Naming = z.infer<typeof Naming>;
 
+/** Halfdoor's own records that the person can have deleted. Never their files, the settings or the activity log. */
+export const RECORD_KINDS = ['received', 'results', 'receipts'] as const;
+export const RecordKind = z.enum(RECORD_KINDS);
+export type RecordKind = z.infer<typeof RecordKind>;
+
 /** Where a stored piece of text came from. Kept when text is edited or combined. */
 export const Origin = z.enum(['source_file', 'local', 'person', 'claude', 'mixed']);
 export type Origin = z.infer<typeof Origin>;

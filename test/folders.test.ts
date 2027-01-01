@@ -200,7 +200,7 @@ test('a big folder answers at once with what was found so far, and a second look
 test('on the page: adding, picking and words, each asking before it shows or gives more', async t => {
   const p = await person(t, HOME_FILES), urls: string[] = [], { core } = p;
   const page = await startPage({
-    home: p.home, desk: core.desk, levels: core.levels, copies: core.copies, preview: core.preview, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings,
+    home: p.home, desk: core.desk, levels: core.levels, copies: core.copies, preview: core.preview, records: core.records, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings,
     stop: core.stopEverything, resume: core.resume, routes: () => [], openBrowser: u => { urls.push(u) },
   });
   t.after(() => page.close());

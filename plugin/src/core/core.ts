@@ -25,6 +25,7 @@ import { createModelClient } from './model.ts';
 import { safeLine } from './patterns.ts';
 import { buildReceipt, prText } from './receipts.ts';
 import { stampCopy } from '../stamp/stamp.ts';
+import { createRecords } from './records.ts';
 import { loadRoles, prompts } from './roles.ts';
 import type { Role } from './roles.ts';
 import { listShape } from './schema.ts';
@@ -364,13 +365,14 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     const s = sources.all().find(x => x.id === j.source);
     if (j.mode === 'private') {
       if (!s?.ready) throw new LwError(s?.not_ready_reason ?? 'unknown_source', 'This folder is not available any more, so its results are held.');
-      if (!desk.has(j.id)) throw new LwError('server_restarted', 'Results from private folders are kept in memory only, and Halfdoor has restarted since. Run the job again if you still need them.');
+      if (!desk.has(j.id)) throw new LwError('server_restarted', 'Results from private folders are kept in memory only. They are gone because Halfdoor restarted or the person deleted old records. Run the job again if you still need them.');
       return desk.results(j.id);
     }
     if (!s || s.mode === 'private') throw new LwError('private_mode_unavailable', 'This folder is private now, so its results are held.');
     if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', 'This folder needs the person\'s confirmation before results can be sent.');
     const f = join(jobsDir, `${j.id}.jsonl`);
-    if (!j.results.length && j.done && existsSync(f)) j.results = readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l) as ResultItem);
+    if (!j.results.length && j.done && !existsSync(f)) throw new LwError('unknown_job', 'The results of this job were deleted from this computer. Run the job again if you still need them.');
+    if (!j.results.length && j.done) j.results = readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l) as ResultItem);
     return j.results;
   }
 
@@ -404,6 +406,16 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     lastNames = text;
   }
 
+  // Made before the first job, so an automatic deletion never meets one that is starting.
+  const records = createRecords({
+    home, log, now,
+    onDeleted({ jobs: gone, names }) {
+      if (names) lastNames = '';
+      // What is still in memory goes too, or Claude could fetch it again.
+      for (const id of gone) { const j = jobs.get(id); if (j) j.results = []; desk.forget(id) }
+    },
+  });
+
   /** What could be sent now, without the checks in resultsOf. */
   const ready = (j: Job) => j.mode === 'open' ? j.results : desk.stopped ? [] : desk.results(j.id);
 
@@ -411,7 +423,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const stopLooking = () => { for (const s of scans.values()) s.cancelled = true; scans.clear() };
 
   const core: LocalCore = {
-    desk, levels: gate, preview, copies, asks, folders,
+    desk, levels: gate, preview, copies, records, asks, folders,
     get holding() { return numbers.inUse || copies.size > 0 },
     about(id) { const s = sources.all().find(x => x.id === id), size = s && sources.peek(s); return { broad: s?.broad ?? false, left_out: s?.left_out ?? [], ...(size && { size }) } },
     settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: cfg.approval.max_release_chars }),
@@ -634,7 +646,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     async close() {
       if (closed) return;
       for (const j of jobs.values()) end(j, 'failed', server, 'server_restarted');
-      closed = true; preview.forget(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); gate.close(); log.close();
+      closed = true; preview.forget(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); gate.close(); records.close(); log.close();
     },
   };
   return core;
