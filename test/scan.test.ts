@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import type { LocalCore } from '../src/core/api.ts';
 import { extractAll } from '../src/core/extract.ts';
 import { splitPages } from '../src/core/split.ts';
 import type { Flag } from '../src/private/types.ts';
@@ -141,4 +142,17 @@ test('a job reads pictures, splits a scan by page, and skips icons', async t => 
   assert.equal(done.progress.failed, 0);
   assert.ok(done.results.filter(r => r.file === 'scan.pdf').every(r => /of/.test(r.part ?? '')));
   assert.match(JSON.stringify(s.fake.requests), /Quillfeather/);
+});
+
+test('a preview of a scan says that the answer will wait', async t => {
+  const s = await setup({ files: {}, mode: 'private' });
+  t.after(() => s.close());
+  writeFileSync(join(s.docs, 'photo.jpg'), photo);
+  const core = s.core as LocalCore;
+  for (const level of ['auto', 'bypass'] as const) {
+    core.levels.change('docs', level, { confirm: true });
+    const p = await core.preview.run({ source: 'docs', file: 'photo.jpg' }, new AbortController().signal);
+    assert.ok(p.waits && p.flags.includes('scanned'), level);
+    assert.match(p.source.text, /Oduya/);
+  }
 });

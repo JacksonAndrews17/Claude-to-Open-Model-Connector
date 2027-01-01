@@ -64,3 +64,5 @@
 | 2027-01-01 | A PDF page half covered by pictures counts as a scan, even if it has text | That text is usually another program's reading of the picture, with the same mistakes |
 | 2027-01-01 | Scans are split by page, and read only when their turn comes | Reading a whole folder of scans before answering `start_job` would take minutes |
 | 2027-01-01 | Excel reading is our own code. Email uses postal-mime and msgreader | We already had the zip and XML parts, and a sheet needs little more. Email formats are older and stranger |
+| 2027-01-01 | A preview runs the same hiding code as a real answer, and leaves no event | Two copies of the code could disagree. An event would tell Claude when someone is checking a file |
+| 2027-01-01 | Words tried in a preview are not saved until the person keeps them, and can only add hiding | Trying a word should be safe, and should not change real answers |
