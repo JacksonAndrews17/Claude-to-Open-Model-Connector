@@ -123,9 +123,15 @@
     return { input, node: el('label', { class: 'check' }, input, el('span', null, label)) };
   }
 
+  let mailKeepAsked = false;
   /** The "Stay signed in" choice, or why there is none. */
   function mailKeep(holder, fid, canKeep) {
     if (!holder.keep) holder.keep = mailCheck('checkbox', fid, 'Stay signed in on this computer');
+    if (canKeep === undefined) {
+      // Asked only now, because the system's key store can be slow or ask for a password.
+      if (!mailKeepAsked) { mailKeepAsked = true; call('POST', '/api/mail-check-keep', {}, undefined, 70000).then(poll, () => {}).finally(() => { mailKeepAsked = false; }); }
+      return [el('p', { class: 'muted', role: 'status' }, 'Checking whether this computer can keep you signed in. If you go on now, you will sign in again after Halfdoor restarts, or after 8 hours without use.')];
+    }
     if (!canKeep) { holder.keep.input.checked = false; return [el('p', { class: 'muted' }, 'This computer cannot keep a sign-in safely, so you will sign in again after Halfdoor restarts, or after 8 hours without use.')]; }
     return [holder.keep.node, el('p', { class: 'muted' }, 'Off means signing in again after Halfdoor restarts, or after 8 hours without use. On keeps the sign-in encrypted, but another program running as you, including a command Claude Code runs, could still get it.')];
   }

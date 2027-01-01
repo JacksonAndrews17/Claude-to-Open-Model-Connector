@@ -211,7 +211,7 @@ export async function runDaemon(o: {
   const release = acquireLock(home);
   if (!release) return;
   const report = join(home, START_ERROR_FILE);
-  let core: Core | LocalCore | undefined, page: Pages | undefined;
+  let core: Core | LocalCore | undefined, page: Pages | undefined, failure: string | undefined;
   try {
     core = await makeCore({ home, version });
     if ('desk' in core) page = await serveWeb(core, home, o.openBrowser);
@@ -224,11 +224,14 @@ export async function runDaemon(o: {
     unwatch();
     process.off('SIGTERM', end).off('SIGINT', end);
   } catch (e) {
-    // The waiting client reads this, so the person learns why.
     const known = e instanceof LwError;
-    writeFileSync(report, JSON.stringify({ at: Date.now(), code: known ? e.code : 'internal', message: known ? e.message : INTERNAL }), { mode: 0o600 });
+    failure = JSON.stringify({ at: Date.now(), code: known ? e.code : 'internal', message: known ? e.message : INTERNAL });
     throw e;
   } finally {
-    try { await page?.close(); await core?.close() } finally { forgetSocketPath(home); release() }
+    try { await page?.close(); await core?.close() } finally {
+      forgetSocketPath(home); release();
+      // The waiting client reads this, so the person learns why. Last, so that the lock is gone by the time it does.
+      if (failure) writeFileSync(report, failure, { mode: 0o600 });
+    }
   }
 }

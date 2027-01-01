@@ -40,8 +40,8 @@ export interface MailBox {
 export interface MailState {
   /** `ready` is false until there is an app registration to sign in with. */
   providers: { provider: MailProvider; ready: boolean }[];
-  /** This computer can keep a sign-in safely enough to offer it. */
-  can_keep: boolean;
+  /** This computer can keep a sign-in safely enough to offer it. Missing until `checkKeep` has an answer. */
+  can_keep?: boolean;
   signing_in?: { provider: MailProvider; source?: string };
   /** What went wrong with the last sign-in, in words for the person. */
   problem?: string;
@@ -51,6 +51,8 @@ export type ScopeChange = Partial<Pick<MailScope, 'read' | 'folders' | 'days' | 
 
 export interface Mail extends MailReader {
   state(): Promise<MailState>;
+  /** Tries the system's key store. It can be slow or ask the person something, so only when they are about to sign in. */
+  checkKeep(): Promise<void>;
   /** Opens the company's sign-in page. With `source`, signs in to that mailbox again. */
   connect(o: { provider: MailProvider; read?: MailScope['read'] | undefined; keep?: boolean | undefined; source?: string | undefined }): void;
   cancel(): void;
@@ -103,7 +105,7 @@ export function createMail(o: MailOptions): Mail {
   const time = () => now().getTime();
   const kept = new Set(keeper.names());
   let pending: { provider: MailProvider; source?: string; abort: AbortController } | undefined, problem: string | undefined, closed = false;
-  let saving = Promise.resolve();
+  let saving = Promise.resolve(), canKeep: boolean | undefined;
 
   const appFor = (p: MailProvider): MailApp | undefined => o.apps()?.[p] ?? APPS[p];
   const find = (id: string): SourceConfig & { mail: MailScope } => {
@@ -278,10 +280,11 @@ export function createMail(o: MailOptions): Mail {
         }];
       });
       return {
-        providers: (['google', 'microsoft'] as const).map(provider => ({ provider, ready: !!appFor(provider) })), can_keep: await keeper.available(),
+        providers: (['google', 'microsoft'] as const).map(provider => ({ provider, ready: !!appFor(provider) })), ...(canKeep !== undefined && { can_keep: canKeep }),
         ...(pending && { signing_in: { provider: pending.provider, ...(pending.source && { source: pending.source }) } }), ...(problem && { problem }), boxes,
       };
     },
+    async checkKeep() { canKeep = await keeper.available() },
     connect({ provider, read, keep: wantKeep = false, source }) {
       if (!appFor(provider)) throw new LwError('bad_input', 'Halfdoor is not registered with this company yet, so you cannot sign in to it.');
       const box = source === undefined ? undefined : find(source);

@@ -308,7 +308,7 @@ test('the page calls need the token, and the first choice needs confirming', asy
   const page = await startPage({ home: r.home, desk: r.core.desk, levels: r.core.levels, copies: r.core.copies, records: r.core.records, preview: r.core.preview, mail: r.mail, settings: r.core.settings, routes: () => [], openBrowser: u => { urls.push(u) }, stop: async () => {}, resume: async () => {} });
   t.after(() => page.close());
   const person = await signIn({ page, urls } as unknown as Parameters<typeof signIn>[0]);
-  for (const [method, path] of [['GET', 'mail-folders?source=mail-1'], ['POST', 'mail-connect'], ['POST', 'mail-cancel'], ['POST', 'mail-choose'], ['POST', 'mail-signout'], ['POST', 'mail-disconnect']]) {
+  for (const [method, path] of [['GET', 'mail-folders?source=mail-1'], ['POST', 'mail-connect'], ['POST', 'mail-check-keep'], ['POST', 'mail-cancel'], ['POST', 'mail-choose'], ['POST', 'mail-signout'], ['POST', 'mail-disconnect']]) {
     assert.equal((await call(page.port, method!, `/api/${path}`, method === 'POST' ? { source: 'mail-1' } : undefined)).status, 401, path);
   }
   const change = { folders: r.folders('google', 'inbox') };
@@ -326,6 +326,25 @@ test('the page calls need the token, and the first choice needs confirming', asy
   for (const s of [OWNER, ...PRIYA, ...BART]) assert.ok(!preview.text.includes(s), s);
   assert.ok(!JSON.stringify(r.core.copies.list()).includes('mail'));
   assert.equal((await person.post('/api/mail-disconnect', { source: 'mail-1' })).status, 200);
+});
+
+test('the approval page does not wait for the key store, or touch it before someone signs in', async t => {
+  let asked = 0, answer!: () => void;
+  const held = new Promise<void>(ok => { answer = ok }), keys = new Map<string, Buffer>();
+  const r = await room(t, { keys: { async save(key, id) { asked++; await held; keys.set(id, key); return undefined }, load: async id => keys.get(id)! } });
+  const urls: string[] = [];
+  const page = await startPage({ home: r.home, desk: r.core.desk, levels: r.core.levels, copies: r.core.copies, records: r.core.records, mail: r.mail, settings: r.core.settings, routes: () => [], openBrowser: u => { urls.push(u) }, stop: async () => {}, resume: async () => {} });
+  t.after(() => { answer(); return page.close() });
+  const person = await signIn({ page, urls } as unknown as Parameters<typeof signIn>[0]);
+  const state = async () => (await person.get('/api/state')).json;
+  assert.equal((await state()).mail.can_keep, undefined);
+  assert.equal(asked, 0);
+  const check = person.post('/api/mail-check-keep', {});
+  await until(() => asked === 1);
+  assert.equal((await state()).mail.can_keep, undefined, 'the page still works while the key store thinks');
+  answer();
+  assert.equal((await check).status, 200);
+  assert.equal((await state()).mail.can_keep, true);
 });
 
 test('a mailbox is never taken for a folder inside a big one', async t => {

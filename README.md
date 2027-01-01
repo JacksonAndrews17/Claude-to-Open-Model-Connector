@@ -206,7 +206,7 @@ When it would help with your next step, Claude may mention another plugin or con
 | The model isn't answering | Open Ollama or LM Studio, and check that a model is downloaded. The setup page shows which one is in use |
 | Your folder can't be read on a Mac | You may have chosen Don't Allow when macOS asked about "node". Turn it on in System Settings, Privacy & Security, Files & Folders |
 | A scan or photo fails | It may be too faint, handwritten, or a type Halfdoor can't read, such as HEIC or TIFF. Save it as a PDF, PNG or JPEG |
-| The approval page stays blank on a Mac | It waits for your Mac's keychain, even if you don't use mail. Unlock your Mac's login keychain, then ask Claude to open the page again. We have seen this only without a keychain |
+| The approval page stays blank on a Mac | Version 0.3.0 waits for your Mac's keychain, even if you don't use mail. Unlock your Mac's login keychain, then ask Claude to open the page again. We have seen this only without a keychain, and later versions don't wait |
 | A job seems stuck | Look at the approval page. It may be waiting for you |
 
 In Claude Code, you can also ask for the setup checker's command and run it in your own terminal window. Its output shows real folder paths, so don't paste it into Claude.

@@ -193,6 +193,7 @@ export interface ClaudeRecord {
  *   POST /api/preset        {source, preset}          -> {ok}      adds a preset's hiding. Never shows more
  *   GET  /api/mail-folders?source=mail-1              -> {folders: {id, name}[]}   asks the mail service, so it can take a few seconds
  *   POST /api/mail-connect  {provider, read?, keep, source?} -> {ok}  opens the company's sign-in page. `source` signs in again. Watch `mail` in the state
+ *   POST /api/mail-check-keep {}                      -> {ok}      finds out whether a sign-in can be kept, then `mail.can_keep` is in the state. Can be slow
  *   POST /api/mail-cancel   {}                        -> {ok}      gives up waiting for a sign-in, or clears its `problem`
  *   POST /api/mail-choose   {source, change, confirm} -> {ok}      change: any of read, folders, days, most, only, never. Reading more, and the
  *                                                             first choice, need confirm: true. read can only go from full to details here

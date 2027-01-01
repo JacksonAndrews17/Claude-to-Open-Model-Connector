@@ -232,6 +232,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
         break;
       }
       case 'mail-connect': o.mail?.connect(read(Body['mail-connect'])); break;
+      case 'mail-check-keep': await o.mail?.checkKeep(); break;
       case 'mail-cancel': o.mail?.cancel(); break;
       case 'mail-choose': { const b = read(Body['mail-choose']); o.mail?.choose(b.source, Object.fromEntries(Object.entries(b.change).filter(([, v]) => v !== undefined)), { confirm: b.confirm }); break }
       case 'mail-signout': await o.mail?.signOut(read(Body['mail-source']).source); break;
