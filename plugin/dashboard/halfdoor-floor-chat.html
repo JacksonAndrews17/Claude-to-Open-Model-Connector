@@ -176,7 +176,7 @@ function hostLink(win, on) {
 // Runs the card: draws it, keeps it fresh while there is news, and wires its buttons.
 
 const at = id => document.getElementById(id);
-const TEXT = { review: 'Review', floor: 'Open live view', tell: 'Tell Claude to continue', practice: CARD_SAYS.practice, folder: CARD_SAYS.folder };
+const TEXT = { review: 'Review', floor: 'Open Halfdoor', tell: 'Tell Claude to continue', practice: CARD_SAYS.practice, folder: CARD_SAYS.folder };
 const FAST = 2500, SLOW = 10000, QUIET_AFTER = 10 * 60000;
 let jobId = null, timer = null, busy = false, seen = true, ended = false, can = {}, since = 0, drawn = '', told = false, fails = 0, known = false;
 
@@ -263,7 +263,7 @@ function say(text, by = 'news') { at('note').textContent = text; at('note').hidd
 
 const PRESS = {
   review: async () => { await host.tool('open_page', { page: 'approval' }); say('The review window is open on your screen.', 'press'); },
-  floor: async () => { await host.tool('open_page', { page: 'dashboard' }); say('The live view is open on your screen.', 'press'); },
+  floor: async () => { await host.tool('open_page', { page: 'dashboard' }); say('Halfdoor is open on your screen.', 'press'); },
 };
 const send = text => host.ask('ui/message', { role: 'user', content: [{ type: 'text', text }] }).then(r => { if (r?.isError) throw new Error('refused'); });
 at('acts').addEventListener('click', async e => {
@@ -279,7 +279,7 @@ at('acts').addEventListener('click', async e => {
       if (act === 'tell') { told = true; b.remove(); } else say('Sent to Claude.', 'press');
     }
   } catch {
-    say({ review: 'The review window did not open. Ask Claude: “Open the Halfdoor review window.”', floor: 'The live view did not open. Ask Claude: “Show me the Halfdoor live view.”', tell: 'That did not send. Type to Claude: “Carry on.”' }[act] ?? `That did not send. Type it to Claude: “${CARD_SAYS[act]}”`, 'press');
+    say({ review: 'The review window did not open. Ask Claude: “Open the Halfdoor review window.”', floor: 'Halfdoor did not open. Ask Claude: “Open Halfdoor.”', tell: 'That did not send. Type to Claude: “Carry on.”' }[act] ?? `That did not send. Type it to Claude: “${CARD_SAYS[act]}”`, 'press');
   }
   b.disabled = false;
   look();
