@@ -252,7 +252,7 @@
         load();
       },
       go: open, shown,
-      draw() { setText(ui.stays, state.other_computer ? 'Your files and the real names behind the labels. While your other computer does the reading, the text of files you use also goes there, and nowhere else.' : 'Your files, the real names behind the labels, and the model that reads them.'); renderOverall(); dress(); paint(); },
+      draw() { setText(ui.stays, state.other_computer ? 'Your files and the real names behind the labels. While your other computer does the reading, the text of files you use also goes there.' : 'Your files, the real names behind the labels, and the model that reads them.'); renderOverall(); dress(); paint(); },
       /** Nothing until it is known, so Home is not drawn twice. */
       chosen: () => (data ? data.choices : trouble ? DEFAULTS : null)
     };
