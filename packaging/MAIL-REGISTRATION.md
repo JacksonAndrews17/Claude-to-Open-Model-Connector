@@ -6,6 +6,8 @@ Accepting terms, signing in and paying are for the owner to do.
 
 ## Microsoft
 
+Done on 1 January 2027. The steps are here for anyone registering their own copy.
+
 1. Sign in to [entra.microsoft.com](https://entra.microsoft.com). It needs a directory, which comes with a free Azure account.
 2. Go to **App registrations**, then **New registration**.
 3. Name: `Halfdoor`. Account types: **any organizational directory and personal Microsoft accounts**.
