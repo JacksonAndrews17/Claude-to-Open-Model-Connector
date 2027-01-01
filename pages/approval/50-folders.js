@@ -79,7 +79,7 @@
     view.rowSig = sig;
     const mail = f.kind === 'mail';
     const notes = [mail ? mailAccount(f).name : null, LEVEL_ROW[level], f.size && !mail ? filesText(f.size.files) + (f.size.counting ? ' so far' : '') : null].filter(Boolean).join(' \u00b7 ');
-    view.row.replaceChildren(icon(SCREENS[mail ? 2 : 1][2]), el('span', { class: 'grow' }, el('strong', null, bdi(folderName(f))), el('span', { class: 'muted' }, notes)),
+    view.row.replaceChildren(icon(SCREENS.find((s) => s[0] === placeOf(f))[2]), el('span', { class: 'grow' }, el('strong', null, bdi(folderName(f))), el('span', { class: 'muted' }, notes)),
       needsYou(f) ? el('span', { class: 'pill' }, mail ? (state.mail?.boxes.find((b) => b.source === f.source)?.signed_in === false ? 'Sign in again' : 'Choose what Halfdoor may read') : 'Needs you') : f.warnings.length ? el('span', { class: 'pill' }, wayIn(f.warnings)[0]) : '', icon(CHEVRON));
   }
 

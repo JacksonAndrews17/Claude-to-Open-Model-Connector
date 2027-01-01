@@ -126,6 +126,20 @@ The shapes are in [`work.ts`](../src/contract/work.ts). The engine is in [`src/w
 - **An id is never used twice.** A file that can't be read is left as it is, and nothing is kept until it is fixed.
 - `keep_job` is not in the event log.
 
+### Jobs in the app
+
+The Jobs screen ([`67-jobs.js`](../pages/approval/67-jobs.js), with its calls in [`work-page.ts`](../src/private/work-page.ts)) is where the person sees a plan, changes who does a step, starts a job, checks it, and saves it.
+
+- **Only the signed-in window** reaches these calls. A connected terminal is refused, and Claude has no tool for any of them.
+- **Claude is told nothing of what happens there.** Not who the person chose for a step, which answers were marked, changed or done again, or whether the results were saved. A note to Claude is text the person reads, copies and pastes. Halfdoor sends none.
+- **Marks** (`right`, `missed_something`, `added_something`, `wrong_detail`, `wrong_format`) stay on this computer. A trial in a private folder waits under Review as before, and can be marked there too.
+- **Unsaved results** are in memory only. Removing a job that has some needs `confirm: true`, and the screen says what is lost.
+- **The page never sends a path.** It can ask to show only the folder that this job was last saved in. That folder is checked again at that moment, and opened in Finder, Explorer or the like. Saved files are never opened.
+- **Results from a mailbox** go to a private folder the person picks.
+- **What earlier steps made** can be looked at and saved, such as each bill beside the totals, but not changed. If one of those has a warning and the result has none, the result says so.
+- **A trial from a waiting job:** "Read all" then starts that job, so none is left waiting for ever.
+- **Doubtful answers come first,** and a screen with a warning favors no button.
+
 ### Saving results
 
 [`src/files`](../src/files) turns a finished job into new files, when the person asks for it in the app. `createSaver` is the `Saver` of `work.ts`.
