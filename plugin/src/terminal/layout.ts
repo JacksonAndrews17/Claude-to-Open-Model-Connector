@@ -9,10 +9,11 @@ export const REASONS: Record<Exclude<Flag, 'private_detail'>, string> = {
   left_visible: 'Has a kind of detail you chose not to hide',
   checker_failed: 'A second check says the file does not support this answer',
   scanned: 'Read from a scan or picture. Letters can be misread, so a name may be spelled wrong and not hidden',
+  repeats_wish: 'Repeats one of your preferences for how answers are written, which Claude should not learn',
   too_long: 'Longer than the size limit',
-  check_incomplete: 'A check could not run, so nothing is known about this',
+  check_incomplete: 'One of the checks for private details did not finish, so more may be left than usual. Read this one with extra care',
 };
-const GROUPS = { people: 'people', organisations: 'organisations', contact: 'contact details', numbers: 'numbers', health: 'health', dates: 'dates', amounts: 'amounts' };
+const GROUPS = { people: 'people', organisations: 'organizations', contact: 'contact details', numbers: 'numbers', health: 'health', dates: 'dates', amounts: 'amounts' };
 
 export type Item = PageItem & { label: string };
 export interface Size { cols: number; rows: number }

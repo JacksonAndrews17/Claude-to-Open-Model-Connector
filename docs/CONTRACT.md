@@ -117,13 +117,43 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 - **Failures** say only `withheld`. The person sees the reason on the page.
 - **The app's page** is on `127.0.0.1` at a port chosen at start. `halfdoor review` opens it. Its address is never written down. The only caller that gets its port is a terminal the person said yes to.
 - **The table for big jobs.** Once a job has five or more short answers waiting, the page shows them as rows, flagged ones first. A row shows all of the text Claude would get. An answer that a row can't show in full stays a full card. A tick keeps the hash of the text in that row, and a row that changes loses its tick. The page sends the ticked hashes, and if one no longer matches, nothing is released. There is no "tick all".
-- **The model** must be on this computer.
+- **The model** must be on this computer, or on [the one other computer](#a-model-on-another-computer) the person agreed to.
 - **Anything read from a picture** (a photo, or a PDF page that pictures cover by half or more) is flagged `scanned` and waits for the person at every level, `bypass` and "send the rest" included. Code that could send file text to Claude must use `readAll()` in [`sources.ts`](../src/core/sources.ts) and honor `scanned`.
 
 - **The window** ([`window.ts`](../src/private/window.ts)) is Halfdoor's own, and the normal browser is the fallback, with a new code. One that opens by itself doesn't take the keyboard on a Mac. An open window is reused, and is never replaced while the person is typing.
 - **History** may show the person their own name for a file Claude knows as `file_012`. That name comes from memory, so it is gone after a restart. It is never written to `received.jsonl`.
 - **"All folders at once"** sets each folder's level one by one. There is no stored overall level, so a new folder always starts at `ask_every`.
 - **Halfdoor in the person's apps** ([`install.ts`](../src/private/install.ts)) is made only on a click. Only something Halfdoor made is replaced or removed.
+
+### Settings
+
+[`choices.ts`](../src/private/choices.ts) keeps what the person picks under Settings, and [`63-settings.js`](../pages/approval/63-settings.js) draws it.
+
+- **Only the person** can use it, in the app's own page. Claude has no tool for it, a connected terminal is refused, and no reply to Claude says what was picked.
+- **Nothing on `/api/settings` lets Claude see more**, so it needs no second yes. Choices that do stay on the calls for the approval level, privacy and pausing, which ask for one. A new setting that loosens anything belongs there.
+- **When an answer waits** the app can open, show only the icon at the top of a Mac's screen, or do nothing. The icon gets a number and nothing else. Where there is no icon, that choice counts as opening the window.
+- **Put every setting back** never loosens: each private folder is read answer by answer again, its names are hidden, and the usual kinds of detail are added to what it hides. Folders, own words, preferences, mail, records and the model stay.
+- **The model** can be any that an app on this computer has now. One that would run elsewhere is refused, as in setup. Another computer at home has [its own rules](#a-model-on-another-computer).
+- **Two choices loosen a rule for everything,** so they have calls of their own, and a looser pick is refused without `confirm`. `/api/start-level` is how a folder added in the app starts, `ask_every` unless changed. It never applies to a whole home folder or drive, a mailbox, the install form or a folder written into the settings file, and can't be a pause. `/api/unread-chars` is the longest answer that may go to Claude unread where the level allows that: 4,000 characters unless changed, 16,000 at most.
+- **What the person agreed to** is in `agreed.json` ([`agreed.ts`](../src/private/agreed.ts)). The settings file alone can make these stricter, never looser. Putting every setting back clears it.
+- **The summary after a job** holds counts only. It comes from the event log and from text that Claude may already have.
+- **Do this again** copies a sentence for the chat with the job's name and the folder's id, both of which Claude already has. Nothing starts by itself.
+
+### A model on another computer
+
+Off unless the person turns it on in Settings ([`other-computer.ts`](../src/private/other-computer.ts)). Then the text of private folders travels to another computer at home, so:
+
+- **Only the person** can turn it on, in the app: they type the address, see what answered, and say yes to a question that says what will travel and whether it is encrypted. Claude has no tool for it, and the settings file alone is refused for private folders.
+- **Only that computer.** The address must belong to a home network (`10.`, `172.16.` to `172.31.` or `192.168.`), and a name is turned into its number once. Its network card's address is kept in `agreed.json` and looked up again before every request with text in it. If it differs or can't be found, nothing is sent and the job ends with `model_offline`. This guards against the same address on another network. It does not stop someone who imitates the card.
+- **Not encrypted,** unless the address starts with `https://`. The app says so.
+- **Mail is never sent there.** Mailboxes need a model on this computer.
+- **Always in view.** Every screen of the app shows where files are read, with a button to go back.
+- **No silent change.** If the other computer doesn't answer, the job fails. Halfdoor never picks another model by itself. Going back, or choosing a model on this computer, ends the agreement and the jobs that were being read there.
+- **The private chat starts empty** when it is turned on, so nothing said before goes there.
+
+### An install form that comes back empty
+
+An update of the Claude app can empty the form where a folder was chosen. Halfdoor then forgets nothing ([`form.ts`](../src/private/form.ts)). `start_job` refuses those folders with `needs_confirmation` until the person keeps or removes them in the app. A folder taken out of a form that still lists another one is removed, as before.
 
 ### Reviewing in a terminal
 
@@ -152,7 +182,7 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 
 Claude gets labels such as `[name 3]` in place of hidden details, and can follow one person through many files without learning who it is.
 
-- **One detail, one label, per folder.** It stays the same across files and jobs. "Hana Abara" and "Ms Abara" can still get two labels, because two people can share a surname. Within one answer, part of a full name takes the full name's label.
+- **One detail, one label, per folder.** It stays the same across files and jobs. A title never makes a second label: "Ms Hana Abara" is "Hana Abara". "Ms Abara" joins them only when the same file names one person with that surname and no title speaks against it. Otherwise it gets its own label, because two people can share a surname. Within one answer, part of a full name takes the full name's label.
 - **Never used twice.** No two folders share a number. After a restart the counts go on from a higher number, so an old label never means someone new. Numbers can skip.
 - **Kept in memory only.** `numbers.json` holds how far each count has got and nothing about what a label stands for.
 - **In an instruction,** Claude may use a label it was sent from the same folder. The local model gets the real detail. That detail is then hidden in every answer of the job, even for a file that lacks it. Any other label is refused, with the same message whether it exists or not. The Halfdoor app shows what each label stood for.
@@ -216,9 +246,22 @@ The Halfdoor app can show the person what Claude would get from one file ([`src/
 - It uses the desk's own `find` and `prepare`, as real answers do. Trial words are added to the words in force, so a preview can only hide more. Its label numbers are its own and thrown away: it uses up none of the folder's numbers, and Claude can't use them.
 - It is for the page only. There is no tool or event for it, and nothing goes in `received.jsonl`, `jobs/` or `floor_status`.
 - One runs at a time. Closing the request, a newer preview, a new page or Stop everything ends it. The last one is kept in memory for up to 10 minutes.
-- Private folders only, with the model on this computer.
+- Private folders only, with the same rules for the model as a job.
 
 An `open` folder needs the person's confirmation before it can be used, because another program could edit the settings file. Until then it reports `needs_confirmation`.
+
+### Private chat
+
+The person can talk to their own model in the Halfdoor app ([`src/private/chat.ts`](../src/private/chat.ts)).
+
+- **Claude never learns of it.** No tool, no event, nothing in `floor_status` or any file. Only the window's token reaches it, not a terminal's. It is in memory until the person presses Clear, a folder is removed or the helper ends, and at most 60 messages long.
+- **It can only suggest.** `chat.ts` has functions that read, and none that send, approve or change a setting. What the model returns is text or a suggestion. The page draws every button, and each does what the same button does elsewhere in the app. Nothing it offers shows Claude more.
+- **The person's own message decides what happens.** What sorts a message, and what turns it into a preference, never sees text from a file.
+- **Another version of an answer** is made from the text that is already hidden, and goes through the hiding again. It opens in Edit, and is sent only as the person's own version. A version with a label the answer never had is thrown away. New names and numbers are pointed out.
+- **"Leave out"** is done by code. The model only says which pieces are meant.
+- **Questions about files** look only in folders Halfdoor may read, not in mailboxes. An answer without a matching quote in the file is marked as unsure.
+- **Preferences** are wishes for how answers are written, in `preferences.json`. They go into the local model's prompt for private folders, from the next job on, and the person can change them in Settings. They protect nothing, so anything that must stay hidden is offered as a hiding rule. Private details in a preference are hidden in every answer. An answer that repeats one gets the flag `repeats_wish` and waits at every level.
+- **One place at the model** is kept free for the chat while it runs.
 
 ### Mailboxes
 
@@ -257,7 +300,9 @@ Only the Halfdoor app reaches these. Claude has no tool for them.
 | `config.json` | Settings, including each private folder's own words to hide |
 | `confirmed.json` | Folders, modes and privacy choices the person confirmed, own words included |
 | `mail-signin.json` | Mailbox sign-ins the person chose to keep, encrypted. Names no account |
+| `choices.json` | How the app looks and behaves, as picked under Settings. Nothing about files |
 | `everywhere.json` | The person's own words to hide in every private folder |
+| `preferences.json` | How the person wants answers written, in their own words, and the private details found in those words |
 | `events.jsonl` | The event log |
 | `jobs/` | Results of open-folder jobs, with origin tags. Private results are never written here |
 | `roles/` | The person's own worker roles. Optional |

@@ -3,7 +3,8 @@
   // One window. It opens on Home, or straight on Review when something waits.
   const SCREENS = [['home', 'Home', 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1z'], ['waiting', 'Review', 'M4 12.5l5 5L20 6.5'], ['folders', 'Folders', 'M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],
     ['mail', 'Mail', 'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3.5 7.5L12 13l8.500-5.500'],
-    ['privacy', 'Privacy', 'M12 3l7.500 3v5.500c0 4.500-3 7.800-7.500 9.500-4.500-1.700-7.500-5-7.500-9.500V6z'], ['received', 'History', 'M12 7v5.200l3.300 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z']];
+    ['received', 'History', 'M12 7v5.200l3.300 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z'],
+    ['settings', 'Settings', 'M4 7h9M18 7h2M4 17h2M11 17h9M15.500 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM8.500 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z']];
 
   function icon(d) {
     const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -18,7 +19,7 @@
     u.tabs = {}; u.panels = {};
     u.count = el('span', { class: 'count', hidden: true });
     for (const [id, label, d] of SCREENS) {
-      u.tabs[id] = el('button', { type: 'button', on: { click: () => { places.folders.open = places.mail.open = null; showTab(id); } } }, icon(d), el('span', null, label), id === 'waiting' ? u.count : null);
+      u.tabs[id] = el('button', { type: 'button', on: { click: () => { places.folders.open = places.mail.open = null; if (id === 'settings') settings.go('main', true); showTab(id); } } }, icon(d), el('span', null, label), id === 'waiting' ? u.count : null);
       u.panels[id] = el('section', { id: 'view-' + id, 'aria-label': label });
     }
     u.panels.app = el('section', { id: 'view-app', 'aria-label': 'Halfdoor in your apps' });
@@ -35,7 +36,7 @@
     u.stopped = el('div', { class: 'banner bad', role: 'alert', hidden: true },
       u.stoppedText, button('Start again', () => act('resume', '/api/resume', {}, 'Started again.').then(() => setText(u.stoppedText, 'Everything is stopped. Nothing goes to Claude.'))));
     u.bypass = el('div', { role: 'alert' });
-    u.due = el('div');
+    u.due = el('div'); u.gone = el('div', { role: 'alert' }); u.away = el('div');
 
     u.bar = el('div', { class: 'meter', 'aria-hidden': 'true' }, el('i'));
     u.asks = el('div'); u.jobs = el('div'); u.drafts = el('div'); u.empty = el('div', { class: 'end' });
@@ -46,8 +47,8 @@
     u.panels.folders.append(u.folderList, u.adder);
     u.mailList = el('div');
     u.panels.mail.append(u.mailList);
-    privacyScreen(u);
     historyScreen(u);
+    settings.build(u);
 
     u.toastText = el('span');
     u.toast = el('div', { class: 'toast', hidden: true }, u.toastText, el('button', { type: 'button', class: 'quiet', on: { click: () => { u.toast.hidden = true; } } }, 'Close'));
@@ -59,15 +60,17 @@
           el('div', { class: 'brand' }, mark, el('h1', null, 'Halfdoor')),
           el('nav', { class: 'screens', 'aria-label': 'Screens' }, Object.values(u.tabs), u.more),
           el('div', { class: 'foot' }, u.status, u.stop)),
-        el('div', { class: 'body' }, u.bar, el('div', { class: 'banners' }, u.offline, u.stopped, u.bypass, u.due),
+        el('div', { class: 'body' }, u.bar, el('div', { class: 'banners' }, u.offline, u.stopped, u.bypass, u.away, u.gone, u.due),
           el('main', null, Object.values(u.panels)), u.chat = el('div', { class: 'dock' }))),
       u.toast);
+    chatPart.build(u);
     places.folders.open = places.mail.open = null;
     flow.reset();
     showTab(opening);
   }
 
   function showTab(id) {
+    if (id === 'privacy') id = 'settings'; // What the floor still calls it.
     if (id === 'drafts') id = 'waiting'; // Drafts come up in the same line as everything else that waits.
     tab = id;
     ui.toast.hidden = true;
@@ -77,7 +80,7 @@
     ui.bar.hidden = !review;
     if (id === 'home') home.shown();
     if (id === 'received') loadHistory();
-    if (id === 'privacy') loadGuard();
+    if (id === 'settings') settings.shown();
     if (state) { renderFolders(); flow.draw(); applyEnabled(); }
     shell.fit((review && !flow.wide()) || id === 'app' ? 'small' : 'big');
     window.scrollTo(0, 0);
@@ -88,6 +91,8 @@
     ui.stopped.hidden = !state.stopped;
     renderBypass();
     renderDue();
+    renderGone();
+    renderAway();
     ui.fillFolders();
     renderAsks();
     renderJobs();
@@ -95,16 +100,17 @@
     renderAdder();
     renderEverywhere();
     renderFolders();
-    renderPrivacy();
     renderAppOffer();
+    settings.draw();
     flow.draw();
     home.draw();
     terminalPart.draw();
+    chatPart.draw();
     const count = flow.left();
     ui.count.hidden = !count;
     setText(ui.count, count > 99 ? '99+' : String(count));
     ui.tabs.waiting.setAttribute('aria-label', count ? 'Review, ' + count + ' waiting for you' : 'Review');
-    setText(ui.status, state.stopped ? 'Stopped' : state.jobs.some((j) => j.running) ? 'Reading\u2026' : 'Ready');
+    setText(ui.status, state.stopped ? 'Stopped' : state.jobs.some((j) => j.running) ? state.model_off ? 'On hold' : 'Reading\u2026' : 'Ready');
     ui.stop.hidden = state.stopped;
     if (count !== lastCount) {
       const more = count > lastCount;
@@ -128,7 +134,7 @@
   /** Where the floor asked to land. It only picks what is seen first, never a button, and ignores anything not here. */
   function showFirst(wish) {
     const at = wish.indexOf(':'), kind = wish.slice(0, at), id = wish.slice(at + 1);
-    if (kind === 'tab' && (id === 'drafts' || Object.hasOwn(ui.panels, id))) { showTab(id); return; }
+    if (kind === 'tab' && (id === 'drafts' || id === 'privacy' || Object.hasOwn(ui.panels, id))) { showTab(id); return; }
     if (kind === 'item' || kind === 'job') {
       if (kind === 'item') table.reveal(cards.get(id));
       showTab('waiting');
@@ -152,6 +158,32 @@
     const m = Math.ceil(s / 60);
     if (m < 120) return 'in ' + m + (m === 1 ? ' minute' : ' minutes');
     return 'in about ' + Math.round(m / 60) + ' hours';
+  }
+
+  /** Folders that the form in the Claude app no longer lists. Nothing starts in them until the person says so. */
+  function renderGone() {
+    const list = state.folders.filter((f) => (state.form_gone || []).includes(f.source)), sig = JSON.stringify(list.map((f) => f.source));
+    if (ui.gone.dataset.v === sig) return;
+    ui.gone.dataset.v = sig;
+    const one = list.length === 1, tell = (keep, done) => act('form', '/api/form-folders', { keep }, done);
+    ui.gone.replaceChildren(...(!list.length ? [] : [el('div', { class: 'banner warn' },
+      el('span', { class: 'grow' }, 'Halfdoor\u2019s settings inside Claude no longer list ', list.map((f, i) => [i ? ', ' : '', '\u201c', bdi(folderName(f)), '\u201d']), '. An update can cause this. Keep ' + (one ? 'it' : 'them') + '? Claude can\u2019t use ' + (one ? 'it' : 'them') + ' until you choose.'),
+      button(one ? 'Keep this folder' : 'Keep these folders', () => tell(true, 'Kept, with all your choices.')),
+      button(one ? 'Remove it and forget its choices' : 'Remove them and forget their choices', () => tell(false, 'Removed from Halfdoor. Your files are untouched.'), { class: 'quiet' }))]));
+  }
+
+  /** True everywhere a sentence says where files are read. */
+  const modelWhere = () => (state && state.other_computer ? 'the model on your other computer' : 'the model on this computer');
+  const ModelWhere = () => modelWhere().replace('the', 'The');
+  /** Stays on every screen for as long as files are read somewhere else. */
+  function renderAway() {
+    const o = state.other_computer, sig = JSON.stringify(o || null);
+    if (ui.away.dataset.v === sig) return;
+    ui.away.dataset.v = sig;
+    ui.away.replaceChildren(...(!o ? [] : [el('div', { class: 'banner warn' },
+      el('span', { class: 'grow' }, o.agreed ? ['Your files are read on another computer, ', bdi(o.address), '. The connection is ' + (o.encrypted ? '' : 'not ') + 'encrypted.']
+        : ['The settings name a model on another computer, ', bdi(o.address), '. Private folders are not read there, because you have not agreed to it.']),
+      o.agreed ? button('Read here instead', () => act('away', '/api/other-stop', {}, 'Your files are read on this computer again.')) : button('Open Settings', () => { settings.go('models', true); showTab('settings'); }, { needs: '' }))]));
   }
 
   let bypassSig = '';

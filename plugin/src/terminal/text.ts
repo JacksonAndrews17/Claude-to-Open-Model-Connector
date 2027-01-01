@@ -6,7 +6,7 @@ export type Line = Span[];
 
 /** The same characters the page marks (UNSEEN in pages/approval/10-blocks.js). Escape is one of them, so nothing in an answer can command the terminal. */
 const RUN = /((?![\n\u00a0 ])[\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}\p{Z}\p{Default_Ignorable_Code_Point}\u2800])\1*/gu;
-const LABEL = /(\[(?:(?:name|organisation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden) \d+|hidden)\])/;
+const LABEL = /(\[(?:(?:name|organi[sz]ation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden) \d+|hidden)\])/;
 
 /** Text with everything unseen turned into a marker the reader can see. Every other word keeps `style`. */
 export function visible(value: string, style?: Style): Span[] {

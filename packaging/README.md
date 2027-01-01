@@ -17,9 +17,12 @@ Both are needed because the Claude app ignores a plugin's local server in ordina
 
 1. Raise `version` in `package.json` and run `npm install`.
 2. Run `npm run build:plugin`, `npm run typecheck` and `npm test`.
-3. Run `claude plugin validate ./plugin --profile directory --strict`.
-4. Merge to `main`. People with the plugin get the new version from there.
-5. Run `npm run build:mcpb`. It downloads Node.js and refuses a copy that doesn't match its published checksum.
-6. Create a GitHub release named after the version and attach `Halfdoor-Mac.mcpb` and `Halfdoor-Windows.mcpb`. Keep those names, because the README and website link to the newest release by file name. Mark the release as the latest. Paste the checksums the build printed.
+3. If step 1 of the install steps in the main `README.md` says "Coming soon", remove the note there and put the links back, then run `npm run build:plugin` again. They never change:
+   - `[Halfdoor for Mac](https://github.com/JacksonAndrews17/Halfdoor/releases/latest/download/Halfdoor-Mac.mcpb)`
+   - `[Halfdoor for Windows](https://github.com/JacksonAndrews17/Halfdoor/releases/latest/download/Halfdoor-Windows.mcpb)`
+4. Run `claude plugin validate ./plugin --profile directory --strict`.
+5. Merge to `main`. People with the plugin get the new version from there.
+6. Run `npm run build:mcpb`. It downloads Node.js and refuses a copy that doesn't match its published checksum.
+7. Create a GitHub release named after the version and attach `Halfdoor-Mac.mcpb` and `Halfdoor-Windows.mcpb`. Keep those names, because the README and website link to the newest release by file name. Mark the release as the latest. Paste the checksums the build printed.
 
 The directory listing is covered in [SUBMIT.md](SUBMIT.md).

@@ -97,7 +97,7 @@
     if (n && !editing && j.level === 'ask_per_job' && !j.running) {
       row.append(button(n === 1 ? 'Send 1 answer to Claude' : 'Send all ' + n + ' answers to Claude', async () => { if (await act('job' + j.job_id, '/api/approve', { items: shown() }, 'Sent to Claude.')) flow.tally(true, n); }, { class: 'primary', needs: 'release', guard: '1', fid: 'all' }));
     }
-    if (n && !editing && !j.rest_approved && !view.confirming) {
+    if ((n > 1 || n && j.running) && !editing && !j.rest_approved && !view.confirming) {
       row.append(button('Send the rest of this job without asking\u2026', () => { view.confirming = true; redo(); view.actions.querySelector('[data-fid=back]').focus(); }, { class: 'quiet', needs: 'release', fid: 'rest' }));
     }
     out.push(row);
@@ -147,7 +147,7 @@
 
   function outgoing(text) {
     const out = document.createDocumentFragment();
-    String(text).split(/(\[(?:(?:name|organisation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden) \d+|hidden)\])/).forEach((part, i) => {
+    String(text).split(/(\[(?:(?:name|organi[sz]ation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden) \d+|hidden)\])/).forEach((part, i) => {
       if (i % 2) out.append(el('mark', { class: 'ph', title: 'Something was hidden here' }, part));
       else out.append(safe(part));
     });
@@ -334,12 +334,13 @@
     };
   }
 
-  function startEdit(card, hideFirst) {
+  /** `instead` is another version to start from, which the person's own model suggested. */
+  function startEdit(card, hideFirst, instead) {
     card.edit = true;
     card.editBase = card.item.text;
-    const fields = card.item.structured ? fieldEditor(card.item) : null;
+    const from = instead === undefined ? card.item : Object.assign({}, card.item, { text: instead }), fields = from.structured ? fieldEditor(from) : null;
     const area = fields ? fields.area : el('textarea', { spellcheck: 'false', 'aria-label': 'Text Claude will receive. You can change it.' });
-    if (!fields) area.value = hideFirst ? card.item.text.split(hideFirst).join('[hidden]') : card.item.text;
+    if (!fields) area.value = hideFirst ? from.text.split(hideFirst).join('[hidden]') : from.text;
     else if (hideFirst) fields.hideAll(hideFirst);
     const warning = el('div', { hidden: true });
     const error = el('p', { class: 'box bad', role: 'alert', hidden: true });

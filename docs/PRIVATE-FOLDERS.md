@@ -8,7 +8,7 @@ Setting up well **lowers the risk that Claude reads a private file directly. It 
 
 ## What private mode covers
 
-Private mode covers only what goes through Halfdoor. A model on your computer reads the files. Claude gets only the text released under the folder's approval level, sees made-up file names such as `file_012` unless you [choose to show the real ones](#choose-what-claude-can-see), and gets error codes instead of full error messages.
+Private mode covers only what goes through Halfdoor. A model on your computer, or on [another one at home](#use-a-model-on-another-computer-at-home) if you turn that on, reads the files. Claude gets only the text released under the folder's approval level, sees made-up file names such as `file_012` unless you [choose to show the real ones](#choose-what-claude-can-see), and gets error codes instead of full error messages.
 
 It does **not** cover:
 
@@ -26,7 +26,7 @@ In the steps below, `/path/to/contracts` stands for your private folder.
 
 Skip steps 1 and 2 if you never use Claude Code.
 
-**The quick way:** open Halfdoor, choose **Privacy** and find **Claude Code**. It shows the lines it will add for your private folders, and adds them when you press the button. Your other settings stay, and a copy of the old file is kept beside it as `settings.json.before-halfdoor`. Do it again after you add a folder. Then restart Claude Code and carry on at step 3. On Windows it adds the rule but not the sandbox, which doesn't work there.
+**The quick way:** open Halfdoor, choose **Settings**, **Advanced** and **Keep Claude Code out**. It shows the lines it will add for your private folders, and adds them when you press the button. Your other settings stay, and a copy of the old file is kept beside it as `settings.json.before-halfdoor`. Do it again after you add a folder. Then restart Claude Code and carry on at step 3. On Windows it adds the rule but not the sandbox, which doesn't work there.
 
 It won't add a rule for a whole home folder, drive or computer, because that would stop Claude Code from working. Add the folders inside it that matter most as well, and each one gets its own rule.
 
@@ -86,6 +86,14 @@ In Claude Desktop:
 
 Also turn off any installed extensions that can read files (look in Settings), and in Claude Code type `/mcp` to see its servers. Halfdoor does not check either of these for you. If you cannot tell what a server can do, remove it.
 
+## When your Mac asks about "node"
+
+Your Mac may say "node" wants to access your Desktop, Documents or Downloads folder. That is Halfdoor. Node is the program inside it that reads your files. Choose **Allow** if the folder you picked is in there.
+
+- macOS asks about the whole Desktop, Documents or Downloads folder, even if you picked one folder inside it. Halfdoor limits itself to the folder you picked. macOS does not enforce that limit.
+- To give it less, make a new folder directly in your home folder (in Finder, choose Go, then Home) and pick that one. By our reading, macOS doesn't ask about folders there. We haven't tested this yet.
+- To turn it off later, open System Settings, then Privacy & Security, then Files & Folders, and switch off the access under node. Halfdoor then can't read a folder kept there.
+
 ## On Windows, check for OneDrive
 
 Windows often keeps Desktop, Documents and Pictures in OneDrive, which copies them to Microsoft's servers. Halfdoor doesn't change that. If your files should stay on your computer only, put them in a folder OneDrive doesn't cover, such as `C:\Users\you\Private work`. In File Explorer, folders kept in OneDrive show a cloud or a green tick next to their name.
@@ -102,7 +110,7 @@ Halfdoor shows your private text so you can check it. **Do not let Claude contro
 
 ## How often Halfdoor checks with you
 
-You choose for each private folder, or for all of them at once under **Privacy**. The first choice is where every new folder starts. Answers from scans and photos wait for you whatever you choose.
+You choose for each private folder, or for all of them at once in **Settings**. The first choice is where every new folder starts, unless you pick another start under **Settings**, **Advanced**. A whole drive or home folder always starts with the first. Answers from scans and photos wait for you whatever you choose.
 
 | Choice | What goes to Claude | Suits |
 |---|---|---|
@@ -111,11 +119,21 @@ You choose for each private folder, or for all of them at once under **Privacy**
 | **Ask me only when something looks private** | Answers with nothing flagged go by themselves. The rest wait for you | Routine jobs |
 | **Don't ask me** | Everything, with the details Halfdoor finds hidden | Low-risk files |
 
-The last two rely on automatic hiding to catch everything, and it will not. Checking less needs your confirmation in the app. Checking more applies at once. Claude has no tool to change either.
+The last two rely on automatic hiding to catch everything, and it will not. Checking less needs your confirmation in the app. Checking more applies at once. Claude has no tool to change either. An answer longer than about 800 words waits for you in any case. You can raise that in the same place, to about 3,200 words at most.
 
 Under **Advanced** in a folder you can also **pause protection** for a set time (30 minutes unless changed, 8 hours at most). Nothing is hidden or held then, except answers from scans. Use it only with invented files.
 
 In the settings file these are `ask_every`, `ask_per_job`, `ask_if_flagged`, `auto` and `bypass`.
+
+## Use a model on another computer at home
+
+If you have a stronger computer, it can do the reading. Most people don't need this, and it is less private: the text of your files leaves your computer and crosses your home network, usually without encryption.
+
+1. On the other computer, let its model app be used from the network. In LM Studio that is [**Serve on Local Network**](https://lmstudio.ai/docs/developer/core/server/serve-on-network). Ollama explains its own way [here](https://docs.ollama.com/faq). Every device on your network can then use that model, so do this only on a network you trust.
+2. In Halfdoor, open **Settings**, then the model that reads your files, then **On another computer at home**. Type the other computer's address, such as `192.168.1.20`.
+3. Choose a model, read what will travel, and confirm.
+
+Every screen then shows that your files are read there, with a button to go back. Going back ends jobs that are being read there, and can't undo what was sent. The model app there may keep its own logs. If the other computer is off, jobs stop. Halfdoor doesn't switch by itself. If its address changes, set it up again, or give it a fixed address in your router. Mail is never read there.
 
 ## Review in a terminal
 
@@ -123,7 +141,7 @@ If you would rather stay in a terminal, run `halfdoor review --here` in your own
 
 ## Add more folders, a drive or the whole computer
 
-In Halfdoor, choose **Folders** and press **Add a folder**. Tick usual places such as Documents, find other folders, or choose your home folder, a drive or the whole computer. You can tick several at once. Everything you add starts private and asks about every item.
+In Halfdoor, choose **Folders** and press **Add a folder**. Tick usual places such as Documents, find other folders, or choose your home folder, a drive or the whole computer. You can tick several at once. Everything you add starts private and, unless you chose another start, asks about every item.
 
 For a whole home folder, drive or computer:
 
@@ -160,7 +178,7 @@ Each private folder has its own choices. In Halfdoor, open the folder and find *
 | Folder name | Hidden. Claude sees an id such as `private-1` | Claude sees the folder's real name |
 | File names | Hidden. Claude sees `file_001` and so on | Claude sees the real file names, with subfolder names, in the list of folders, in results and for files that failed |
 | People | Hidden | Names of people. Showing these can also show some company names, because the model sometimes takes a company for a person |
-| Companies and organisations | Hidden | Their names |
+| Companies and organizations | Hidden | Their names |
 | Addresses, emails, phones and links | Hidden | Those contact details and links |
 | Account, ID and reference numbers | Hidden | Those numbers, including dates of birth |
 | Health | Hidden | Health details |
@@ -172,7 +190,7 @@ Each private folder has its own choices. In Halfdoor, open the folder and find *
 - **Passwords and other codes** are always hidden where found, and so are finds with no clear kind.
 - **The model sometimes files a detail under the wrong kind.** So turning one kind off can show details of another.
 - **A name can give away who an answer is about,** even when names in the text are hidden. In a shown name, only your own words and details with a fixed pattern, such as an email address, are hidden. The model does not check names. In a large folder, the list of folders gives the first 200 or so names.
-- **Words for every folder.** Use **Words to always hide** under **Privacy**. They count in every private folder, including ones you add later.
+- **Words for every folder.** Use **Words to always hide** in **Settings**, **What is hidden from Claude**. They count in every private folder, including ones you add later.
 - **Patterns.** Use `#` for a digit, at least two together: `INV-####` hides INV-0042. End with `*` to hide every word that starts the same: `Blue*` hides Bluefinch.
 - **Your own words** match whatever the capitals, accents and spacing. Misspellings and nicknames are not matched. The list is kept in plain text on your computer, so another program running as you, including a command Claude Code runs, could read it. Halfdoor never sends the list to Claude or writes it in the activity log.
 - **Hiding more applies at once.** Showing more needs you to confirm it on the page. Claude has no tool to change these settings. It is told whether file names are shown, which kinds are hidden, and the folder's name if you show it.

@@ -10,6 +10,7 @@ import type { Config, NewEvent, ToolInput, ToolOutput } from '../contract/index.
 import { within } from '../core/config.ts';
 import { COPIES_FOLDER } from '../core/sources.ts';
 import { docx } from './docx.ts';
+import { labelWord } from './types.ts';
 import type { PageCopy, StandIn } from './types.ts';
 
 export const COPY_NOTE = 'You will not see the filled copy. The person checks it in the Halfdoor app, which should now be open, and saves it on their computer. Do not look for the file or try to open it.';
@@ -19,11 +20,11 @@ const MOST_WAITING = 20, MOST_TEXT = 400_000;
 const LINE = 'Prepared with help from Claude and local AI.';
 
 const MARK = /\[\s*(\p{L}+)\s+(\d{1,6})\s*\]/gu;
-const labelOf = (kind: string, n: string) => `[${kind.toLowerCase()} ${Number(n)}]`;
-const KINDS = new Set(['name', 'organisation', 'address', 'email', 'phone', 'account', 'id', 'number', 'link', 'health', 'code', 'other', 'date', 'amount', 'hidden']);
+const labelOf = (kind: string, n: string) => `[${labelWord(kind)} ${Number(n)}]`;
+const KINDS = new Set(['name', 'organization', 'address', 'email', 'phone', 'account', 'id', 'number', 'link', 'health', 'code', 'other', 'date', 'amount', 'hidden']);
 
 /** The stand-ins in a text, each once. "[see note 3]" and "[clause 4]" are not stand-ins. */
-export const standInsIn = (text: string): string[] => [...new Set([...text.matchAll(MARK)].filter(m => KINDS.has(m[1]!.toLowerCase())).map(m => labelOf(m[1]!, m[2]!)))];
+export const standInsIn = (text: string): string[] => [...new Set([...text.matchAll(MARK)].filter(m => KINDS.has(labelWord(m[1]!))).map(m => labelOf(m[1]!, m[2]!)))];
 
 /** Every stand-in replaced in one pass, so a real value that looks like a stand-in is never filled again. */
 export const fill = (text: string, values: ReadonlyMap<string, string>): string => text.replace(MARK, (all, kind: string, n: string) => values.get(labelOf(kind, n)) ?? all);
