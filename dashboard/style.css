@@ -1,6 +1,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b171e);--ink:light-dark(#12222c,#eef4f7);--soft:light-dark(#4a5b66,#a9bac4);--line:light-dark(#d3dde2,#2b3e49);
 --floor:light-dark(#1d6d92,#123f55);--seam:light-dark(#2a7da4,#194d67);--office:light-dark(#ffd23f,#d8a62b);--hot:light-dark(#d63a14,#ff8a66);--link:light-dark(#0f5878,#8fd0ee);
 --ply:#e2bd85;--ply2:#c3965a;--ply3:#9c713c;--wood:#f0cf9d;--wood2:#d3a76c;--dark:#12222c}
+.mark{width:36px;height:36px;flex:none;margin-right:10px;vertical-align:middle}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
