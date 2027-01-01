@@ -126,3 +126,7 @@
 | 2027-01-01 | Claude's guidance reads the model's scores and never assumes a small model | The same words have to work for a model of any size |
 | 2027-01-01 | Claude can keep a job, but is never told that it holds a real file's name | The refusal itself would confirm that a private file exists |
 | 2027-01-01 | A kept job leaves out who the person chose for a step | Claude can read kept jobs, and is not told what the person changes |
+| 2027-01-01 | Results of open and private folders are saved in the same kind of place, `Halfdoor finished copies` inside the folder they came from | One rule to remember, and jobs already skip it. The output folder is optional, and private results must never go there |
+| 2027-01-01 | Saving several files is all or nothing, in a folder of their own | Half a set of letters is easy to take for a whole one |
+| 2027-01-01 | Files that failed are rows in the table, or a list beside the documents | A table that only holds what worked looks complete |
+| 2027-01-01 | Excel files are written by our own code, with every text stored as text | The zip and XML parts were there already, and a cell that can never be a formula needs no cleaning |
