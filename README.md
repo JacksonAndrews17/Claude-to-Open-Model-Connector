@@ -47,6 +47,7 @@ I want this to be the right setup, made simple. Private files stay on your own m
 - "Use Halfdoor to list every clause in my private folder that allows less than 30 days' notice."
 - "Sort the guides in my open folder by topic, and tell me which ones look out of date."
 - "Summarize each letter in my private folder in two sentences, without names."
+- "Find the letters about late rent in my private folder, then list the dates in each." Halfdoor looks for the words first, and you pick which files the model reads.
 - "Show me the workers." This opens the dashboard.
 
 ## Install

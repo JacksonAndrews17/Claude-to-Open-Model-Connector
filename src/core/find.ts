@@ -11,16 +11,12 @@ const AT_ONCE = 4;
 /** More mentions than this in one file say nothing new about it. */
 const MOST_COUNTED = 50;
 
-export interface Hit { rel: string; /** Which of the asked-for words are there. */ words: string[] }
-export interface Found {
-  /** The best matches, at most `max_files`, sorted by name. */ hits: Hit[];
-  /** Every file that matched. */ matched: number;
-  /** Files of a wanted type that could not be read, such as scans. They may hold the words too. */ not_searched: number;
-}
+export interface Hit { rel: string; /** Which of the asked-for words are there. */ words: string[]; score: number }
 
 /** Small letters, no accents, one kind of apostrophe and single spaces, so a line break inside a phrase does not matter. */
 const fold = (s: string) => s.normalize('NFKD').replace(/[\p{M}\p{Cf}]/gu, '').replace(/[‘’ʼ]/g, '\'').toLowerCase().replace(/\s+/gu, ' ').trim();
-const inName = (rel: string) => fold(rel.replace(/[_./\\-]+/g, ' '));
+/** "Invoices" also finds "invoice". */
+const single = (w: string) => w.length > 3 ? w.replace(/s$/, '') : w;
 const LETTER = /[\p{L}\p{N}]$/u;
 /** These are written without spaces between words, so a word can start anywhere. */
 const UNSPACED = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
@@ -37,43 +33,70 @@ function count(text: string, word: string): number {
 
 const typeOf = (rel: string) => /\.([^./]+)$/.exec(rel)?.[1]?.toLowerCase() ?? '';
 
-export async function findFiles(o: {
-  files: SourceFile[]; find: Find; read: (rel: string) => Promise<string>; signal: AbortSignal;
-  /** Called after each file, with how many are finished and how many there are. */ onProgress?: (searched: number, of: number) => void;
-}): Promise<Found> {
-  const { find, signal } = o;
-  // Two spellings of one word would otherwise make "all" impossible to explain.
-  const words = [...new Map(find.words.map(w => [fold(w), w])).entries()].filter(([w]) => w);
+/** Judges one file by its name and folders and, if given, its text. A name needs every part of a phrase, in any order and anywhere. */
+export function tester(find: Find) {
+  // Two spellings of one word count once, or "all" would be impossible to explain.
+  const words = [...new Map(find.words.map(w => [fold(w), w])).entries()].filter(([w]) => w)
+    .map(([w, asked]) => ({ asked, text: single(w), name: (w.match(/[\p{L}\p{N}]+/gu) ?? []).map(single) }));
   const types = find.file_types && new Set(find.file_types);
-  const files = types ? o.files.filter(f => types.has(typeOf(f.rel))) : o.files;
-  const all: (Hit & { score: number })[] = [];
-  let next = 0, searched = 0, not_searched = 0;
-
-  async function searcher() {
-    while (next < files.length) {
-      if (signal.aborted) return;
-      const { rel } = files[next++]!;
-      const name = inName(rel);
-      let text: string | undefined = '';
-      if (find.look_in === 'text_and_names') {
-        try { text = fold(await o.read(rel)) } catch (e) { if (!(e instanceof LwError)) throw e; text = undefined }
-      }
-      if (text === undefined) not_searched++;
+  return {
+    wanted: (rel: string) => !types || types.has(typeOf(rel)),
+    test(rel: string, name: string, text = ''): Hit | undefined {
+      if (types && !types.has(typeOf(rel))) return undefined;
+      const n = fold(name), t = fold(text);
       let score = 0;
-      const has = words.filter(([w]) => {
-        const named = count(name, w), n = (text ? count(text, w) : 0) + named;
+      const has = words.filter(w => {
+        const named = w.name.length > 0 && w.name.every(p => n.includes(p)), times = t ? count(t, w.text) : 0;
         // A file with more of the different words beats one that repeats a single word.
-        if (n) score += 1000 + (named ? 100 : 0) + Math.min(n, MOST_COUNTED);
-        return n > 0;
-      }).map(([, w]) => w);
-      if (find.match === 'all' ? has.length === words.length : has.length) all.push({ rel, words: has, score });
-      o.onProgress?.(++searched, files.length);
-      // Names alone never wait for the disk, so this lets everything else have a turn.
-      if (searched % 200 === 0) await new Promise(done => setImmediate(done));
-    }
+        if (named || times) score += 1000 + (named ? 100 : 0) + times;
+        return named || times > 0;
+      }).map(w => w.asked);
+      return has.length && (find.match === 'any' || has.length === words.length) ? { rel, words: has, score } : undefined;
+    },
+  };
+}
+
+const byName = (a: Hit, b: Hit) => a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0;
+/** The best matches, in the order of their names. */
+export const best = (hits: Iterable<Hit>, most: number): Hit[] => [...hits].sort((a, b) => b.score - a.score || byName(a, b)).slice(0, most).sort(byName);
+
+/** A search that may take minutes. It fills in as it goes, so what it has found can be used before it ends. */
+export interface Search {
+  hits: Map<string, Hit>; searched: number; of: number; done: boolean;
+  /** Files that could not be read, such as scans. They may hold the words too. */ unread: number;
+  /** Files kept only in the cloud, left closed because opening them would download them. */ away: number;
+  /** Rejects if the folder can't be searched at all. */ finished: Promise<void>;
+  stop(): void;
+}
+
+export function startSearch(o: {
+  find: Find; files: () => Promise<SourceFile[]>; read: (rel: string) => Promise<string>;
+  /** What counts as the file's name. Left out, its real one. */ nameOf?: (rel: string) => string;
+}): Search {
+  const { find, nameOf = rel => rel } = o, t = tester(find);
+  let stopped = false, next = 0;
+  const s: Search = { hits: new Map(), searched: 0, of: 0, done: false, unread: 0, away: 0, finished: Promise.resolve(), stop() { stopped = true } };
+  async function run() {
+    const files = (await o.files()).filter(f => t.wanted(f.rel));
+    s.of = files.length;
+    await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+      while (next < files.length && !stopped) {
+        const { rel, away } = files[next++]!;
+        let text = '';
+        if (find.look_in === 'text_and_names') {
+          if (away) s.away++;
+          else try { text = await o.read(rel) } catch (e) { if (!(e instanceof LwError)) throw e; s.unread++ }
+        }
+        if (stopped) return;
+        const hit = t.test(rel, nameOf(rel), text);
+        if (hit) s.hits.set(rel, hit);
+        // Names alone never wait for the disk, so this lets everything else have a turn.
+        if (++s.searched % 200 === 0) await new Promise(done => setImmediate(done));
+      }
+    }));
   }
-  await Promise.all(Array.from({ length: AT_ONCE }, searcher));
-  const byName = (a: Hit, b: Hit) => a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0;
-  const best = all.sort((a, b) => b.score - a.score || byName(a, b)).slice(0, find.max_files);
-  return { hits: best.sort(byName).map(({ rel, words: w }) => ({ rel, words: w })), matched: all.length, not_searched };
+  s.finished = run().catch((e: unknown) => { stopped = true; throw e }).finally(() => { s.done = true });
+  // Whoever waits still sees the failure. This only keeps an unwatched one from ending the process.
+  s.finished.catch(() => {});
+  return s;
 }

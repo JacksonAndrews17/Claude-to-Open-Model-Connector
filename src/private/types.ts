@@ -1,5 +1,5 @@
 /** What the approval page and the private-mode code agree on. Everything here stays on this computer. */
-import type { ApprovalLevel, DetailGroup, ErrorCode, Mode, Privacy } from '../contract/index.ts';
+import type { ApprovalLevel, DetailGroup, ErrorCode, Find, Mode, Privacy } from '../contract/index.ts';
 
 export type Kind = 'name' | 'organisation' | 'address' | 'email' | 'phone' | 'account' | 'id' | 'number' | 'link' | 'health' | 'code' | 'other'
   // Found only when the person asked for them. `hidden` is one of the person's own words.
@@ -88,9 +88,10 @@ export interface PageFolder {
 }
 
 /** Claude asked for a job, and the person has to pick the files first. */
-export interface PageAsk { id: string; source: string; path: string; label: string; instruction: string; stands_for: Hidden[]; /** What Claude looked for in names. */ match: string[]; most: number }
+export interface PageAsk { id: string; source: string; path: string; label: string; instruction: string; stands_for: Hidden[]; /** What Claude looked for. */ find?: Find; most: number }
 /** One folder while picking files. Paths are relative to the source, with "/" between parts. */
-export interface PagePick { at: string; counting: boolean; total: number; matching: number; folders: { path: string; files: number; matching: number }[]; files: { path: string; matching: boolean }[]; more: number }
+export interface PagePick { at: string; counting: boolean; total: number; matching: number; folders: { path: string; files: number; matching: number }[]; files: { path: string; matching: boolean; /** Which of the words it has. */ words?: string[] }[]; more: number;
+  /** Only when Halfdoor also looks inside the files. */ search?: { searched: number; of: number; done: boolean; failed: boolean; unread: number; away: number } }
 /** A place on this computer that can be added, for the page. */
 export interface PagePlace { label: string; paths: string[]; broad: boolean; added: boolean }
 export interface PageBrowse { path: string; parent?: string; folders: { name: string; path: string; added: boolean }[]; more: number }

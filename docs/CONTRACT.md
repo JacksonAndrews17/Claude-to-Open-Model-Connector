@@ -70,6 +70,16 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 - `fill_names` takes a draft with labels such as `[name 3]` and holds it for the person. See [Finished copies](#finished-copies).
 - `stamp_copy` takes only a file already in the output folder and writes a new copy beside it.
 
+## Finding files first
+
+`start_job` takes an optional `find`: words, `any` or `all` of them, in names only or in the text too, which file types, and the most files to use. Halfdoor looks for the words with plain matching before the model reads anything ([`find.ts`](../src/core/find.ts)).
+
+- **Open folder:** the best matches become the job. `search` in the answer says how many matched and how many could not be looked into. A search that outlasts the call gives `still_searching`, and the same call again carries on.
+- **Private folder:** looking inside the files always goes to the person, at every level, because a count of matches is a fact about the files and Claude chose the words. So does a search of names that are hidden. Claude gets `needs_confirmation`, worded the same and after the same wait, whether the search is running, found files or found nothing. Once the person picks, Claude learns only how many files they gave.
+- **Labels** such as `[name 3]` can be used as words in a private folder. The person sees what they stand for.
+- **Nothing is kept:** there is no index, and no words, names or counts go to disk or into an event.
+- **Files kept only in the cloud** are not opened, because that would download them.
+
 ## Status of a private job
 
 - `running` while any unit is queued or running, even if some items already wait.
