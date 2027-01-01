@@ -20,6 +20,10 @@ const EXTRA: [RegExp, Kind][] = [
   [/(?<![\p{L}\p{N}._-])[\p{L}\p{N}._-]{1,64}\s*[[(]?\s*(?:\bat\b|@)\s*[\])]?\s*[\p{L}\p{N}-]+(?:\s*[[(]?\s*(?:\bdot\b|\.)\s*[\])]?\s*[\p{L}\p{N}-]+)*\s*[[(]?\s*(?:\bdot\b|\.)\s*[\])]?\s*(?:com|org|net|test|example|co|uk|edu|gov|io|es|de|fr)\b/giu, 'email'],
   // Letters and digits mixed, such as a case, policy or passport number.
   [/(?<![\p{L}\p{N}])(?=[A-Z0-9/-]*[A-Z])(?=(?:[A-Z/-]*\d){3})[A-Z0-9]+(?:[/-][A-Z0-9]+)*(?![\p{L}\p{N}])/gu, 'id'],
+  // A short plain number that its label gives away, such as "Patient ID: 48213" or "Claim no. 5531".
+  [new RegExp(`(?<=(?<![\\p{L}])(?:(?:case|matter|docket|claim|policy|patient|client|customer|member|membership|account|invoice|order|booking|file|record|employee|payroll|student|licen[cs]e|permit|tax|hospital|chart|reference|ref)[ \\t]{0,2}(?:no|nos|number|num|ref|reference|id|#)|mrn|ein|utr|chi)[.:#]{0,2}[ \\t]{0,3}[:#]?[ \\t]{0,3})\\d{3,12}(?:[-/]\\d{1,6}){0,3}(?![\\p{L}\\p{N}])`, 'giu'), 'id'],
+  // A United States court case number.
+  [/(?<![\p{L}\p{N}])\d{1,2}:\d{2}-[a-z]{2,4}-\d{3,6}(?![\p{N}])/giu, 'id'],
   // The same kind of reference typed in small letters.
   [/(?<![\p{L}\p{N}/])[a-z]{2,8}(?:\/[a-z]{2,8}){0,3}\/\d{2,8}(?![\p{L}\p{N}/])/gu, 'id'],
   [/\b[A-Z]{2} ?\d{2} ?\d{2} ?\d{2} ?[A-D]\b/g, 'id'],

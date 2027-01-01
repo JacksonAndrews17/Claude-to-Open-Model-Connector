@@ -49,6 +49,8 @@
       f.level === 'bypass' || f.bypass_ends_at ? el('p', { class: 'box warn' }, '\u26a0 Bypass is on, so nothing is hidden in answers, whatever is chosen here. Folder and file names still follow your setting.') : null,
       f.privacy_file_looser ? el('p', { class: 'box warn' }, '\u26a0 Warning: the settings file asks to show Claude more than you agreed to here. It has no effect. If you did not make that change, another program may have.') : null,
 
+      presetsPart(part, view, f, redraw),
+
       part('names', 'Names: folder name ' + word(pv.folder_name) + ', file names ' + word(pv.file_names),
         el('p', { class: 'muted' }, NAMES_WARNING),
         el('ul', { class: 'levels' },

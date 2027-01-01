@@ -1,0 +1,13 @@
+TAXI RECEIPT
+
+From: station
+To: client office
+
+Fare .................. £18.00
+VAT at 20% ............. £3.60
+TOTAL ................. £21.60
+
+Paid in cash. Thank you.
+
+Notes added by the passenger:
+I forgot to ask the driver to fill in the top of the slip, and the printed header was torn off, so there is no company name on it and no day written. The journey was for the client visit. I am putting this in the envelope with the other slips so that it is not lost. If more detail is needed I can look at my diary and try to work out which visit it was, but nothing else is written on the slip itself.

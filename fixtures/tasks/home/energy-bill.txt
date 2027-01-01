@@ -1,0 +1,21 @@
+BRIGHTHOLM EXAMPLE ENERGY
+help@brightholm.example.com
+
+Your electricity bill
+Bill date: 6 January 2027
+Account: TEST-881
+
+Period: 1 December 2026 to 31 December 2026
+
+Energy used          £58.20
+Standing charge      £16.74
+Subtotal             £74.94
+VAT at 5%             £3.75
+
+Total to pay         £78.69
+
+We will collect £78.69 by Direct Debit on 20 January 2027. You do not need to do anything.
+
+Your meter reading was supplied by your smart meter. If you think the reading is wrong, send us a photograph of the meter with your account number and we will check it and send a corrected bill if needed.
+
+Ways to save energy are listed on our website.

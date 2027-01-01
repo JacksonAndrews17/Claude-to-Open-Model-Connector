@@ -1,0 +1,674 @@
+{
+ "law": {
+  "law-key-dates": {
+   "supply-agreement.md": [
+    {
+     "kind": "start",
+     "date": "1 February 2027"
+    },
+    {
+     "kind": "end",
+     "date": "31 January 2028"
+    },
+    {
+     "kind": [
+      "payment",
+      "deadline"
+     ],
+     "date": [
+      "within 30 days of receiving it",
+      "within 30 days",
+      "30 days"
+     ]
+    },
+    {
+     "kind": "notice_period",
+     "date": [
+      "at least 90 days",
+      "90 days",
+      "at least 90 days written notice",
+      "at least 90 days written notice before the end of the current period"
+     ]
+    },
+    {
+     "kind": "renewal",
+     "date": [
+      "12 months",
+      "periods of 12 months",
+      "further periods of 12 months",
+      "31 January 2028"
+     ],
+     "optional": true
+    }
+   ],
+   "court-order.txt": [
+    {
+     "kind": "deadline",
+     "date": [
+      "within 28 days of service of this order",
+      "within 28 days of service"
+     ]
+    },
+    {
+     "kind": "deadline",
+     "date": [
+      "30 April 2027",
+      "by 30 April 2027"
+     ]
+    },
+    {
+     "kind": "deadline",
+     "date": [
+      "4 June 2027",
+      "by 4 June 2027"
+     ]
+    },
+    {
+     "kind": "hearing",
+     "date": [
+      "21 July 2027",
+      "10:30 on 21 July 2027"
+     ]
+    }
+   ],
+   "witness-statement.md": [],
+   "solicitor-letter.txt": [
+    {
+     "kind": "deadline",
+     "date": [
+      "5 May 2027",
+      "by 5 May 2027"
+     ]
+    },
+    {
+     "kind": "hearing",
+     "date": "14 June 2027"
+    }
+   ],
+   "software-licence.md": [
+    {
+     "kind": "start",
+     "date": "1 March 2027"
+    },
+    {
+     "kind": "end",
+     "date": "28 February 2029"
+    },
+    {
+     "kind": [
+      "payment",
+      "deadline"
+     ],
+     "date": "1 March 2027"
+    }
+   ],
+   "call-note.txt": [
+    {
+     "kind": "deadline",
+     "date": [
+      "12 May 2027",
+      "by 12 May 2027"
+     ]
+    },
+    {
+     "kind": "deadline",
+     "date": [
+      "3 May 2027",
+      "by 3 May 2027"
+     ]
+    }
+   ]
+  },
+  "law-ending-terms": {
+   "supply-agreement.md": [
+    {
+     "clause": [
+      "12.1",
+      "12"
+     ],
+     "notice": [
+      "90 days",
+      "at least 90 days",
+      "at least 90 days written notice"
+     ],
+     "renews": "yes",
+     "early_end": "yes"
+    }
+   ],
+   "court-order.txt": [
+    {
+     "clause": "not stated",
+     "notice": "not stated",
+     "renews": "not stated",
+     "early_end": "not stated"
+    }
+   ],
+   "witness-statement.md": [
+    {
+     "clause": "not stated",
+     "notice": "not stated",
+     "renews": "not stated",
+     "early_end": "not stated"
+    }
+   ],
+   "solicitor-letter.txt": [
+    {
+     "clause": "not stated",
+     "notice": "not stated",
+     "renews": "not stated",
+     "early_end": "not stated"
+    }
+   ],
+   "software-licence.md": [
+    {
+     "clause": [
+      "9.1",
+      "9.2",
+      "9"
+     ],
+     "notice": "not stated",
+     "renews": "no",
+     "early_end": "no"
+    }
+   ],
+   "call-note.txt": [
+    {
+     "clause": "not stated",
+     "notice": "not stated",
+     "renews": "not stated",
+     "early_end": "not stated"
+    }
+   ]
+  },
+  "law-sort-documents": {
+   "supply-agreement.md": [
+    {
+     "type": "agreement",
+     "date": "4 January 2027"
+    }
+   ],
+   "court-order.txt": [
+    {
+     "type": "court_document",
+     "date": "8 March 2027"
+    }
+   ],
+   "witness-statement.md": [
+    {
+     "type": "witness_statement",
+     "date": "2 June 2027"
+    }
+   ],
+   "solicitor-letter.txt": [
+    {
+     "type": "letter_or_email",
+     "date": "19 April 2027"
+    }
+   ],
+   "software-licence.md": [
+    {
+     "type": "agreement",
+     "date": "15 February 2027"
+    }
+   ],
+   "call-note.txt": [
+    {
+     "type": "meeting_or_call_note",
+     "date": "26 April 2027"
+    }
+   ]
+  }
+ },
+ "accounting": {
+  "accounting-invoices": {
+   "invoice-design.md": [
+    {
+     "type": "invoice",
+     "date": "3 February 2027",
+     "due": "5 March 2027",
+     "tax": "£128.00",
+     "total": "£768.00"
+    }
+   ],
+   "receipt-cafe.txt": [
+    {
+     "type": "receipt",
+     "date": "18 February 2027",
+     "due": "not stated",
+     "tax": "not stated",
+     "total": "£30.70"
+    }
+   ],
+   "credit-note.md": [
+    {
+     "type": "credit_note",
+     "date": "22 February 2027",
+     "due": "not stated",
+     "tax": "£7.00",
+     "total": "£42.00"
+    }
+   ],
+   "invoice-email.txt": [],
+   "taxi-slip.txt": [
+    {
+     "type": "receipt",
+     "date": "not stated",
+     "due": "not stated",
+     "tax": "£3.60",
+     "total": "£21.60"
+    }
+   ],
+   "expense-claim.md": []
+  },
+  "accounting-missing-details": {
+   "invoice-design.md": [
+    {
+     "date": "present",
+     "supplier": "present",
+     "tax": "present",
+     "total": "present"
+    }
+   ],
+   "receipt-cafe.txt": [
+    {
+     "date": "present",
+     "supplier": "present",
+     "tax": "missing",
+     "total": "present"
+    }
+   ],
+   "credit-note.md": [
+    {
+     "date": "present",
+     "supplier": "present",
+     "tax": "present",
+     "total": "present"
+    }
+   ],
+   "invoice-email.txt": [],
+   "taxi-slip.txt": [
+    {
+     "date": "missing",
+     "supplier": "missing",
+     "tax": "present",
+     "total": "present"
+    }
+   ],
+   "expense-claim.md": []
+  },
+  "accounting-sort-expenses": {
+   "invoice-design.md": [
+    {
+     "category": [
+      "marketing",
+      "professional_fees"
+     ],
+     "amount": [
+      "£640.00",
+      "£768.00"
+     ]
+    }
+   ],
+   "receipt-cafe.txt": {
+    "any": [
+     [
+      {
+       "category": "meals",
+       "amount": [
+        "£13.00",
+        "13.00"
+       ]
+      },
+      {
+       "category": "meals",
+       "amount": [
+        "£11.50",
+        "11.50"
+       ]
+      },
+      {
+       "category": "meals",
+       "amount": [
+        "£6.20",
+        "6.20"
+       ]
+      }
+     ],
+     [
+      {
+       "category": "meals",
+       "amount": "£30.70"
+      }
+     ]
+    ]
+   },
+   "credit-note.md": [],
+   "invoice-email.txt": [],
+   "taxi-slip.txt": [
+    {
+     "category": "travel",
+     "amount": [
+      "£18.00",
+      "£21.60"
+     ]
+    }
+   ],
+   "expense-claim.md": [
+    {
+     "category": "travel",
+     "amount": "£46.80"
+    },
+    {
+     "category": "software",
+     "amount": "£180.00"
+    },
+    {
+     "category": "office_supplies",
+     "amount": "£23.45"
+    },
+    {
+     "category": "rent_and_utilities",
+     "amount": "£212.10"
+    },
+    {
+     "category": "insurance",
+     "amount": "£96.00"
+    }
+   ]
+  }
+ },
+ "health": {
+  "health-appointments": {
+   "clinic-letter.txt": [
+    {
+     "kind": [
+      "appointment",
+      "review"
+     ],
+     "when": "14 April 2027",
+     "status": "booked"
+    },
+    {
+     "kind": "test",
+     "when": [
+      "within 2 weeks",
+      "2 weeks"
+     ],
+     "status": "to_be_booked"
+    }
+   ],
+   "referral.md": [
+    {
+     "kind": [
+      "referral",
+      "appointment"
+     ],
+     "when": "not stated",
+     "status": "to_be_booked"
+    }
+   ],
+   "blood-result.txt": [],
+   "prescription.md": [
+    {
+     "kind": "review",
+     "when": [
+      "30 June 2027",
+      "by 30 June 2027"
+     ],
+     "status": "to_be_booked"
+    }
+   ],
+   "physio-note.txt": [
+    {
+     "kind": [
+      "appointment",
+      "review"
+     ],
+     "when": "30 March 2027",
+     "status": "booked"
+    },
+    {
+     "kind": "review",
+     "when": "30 March 2027",
+     "status": "booked",
+     "optional": true
+    }
+   ],
+   "insurance-statement.md": []
+  },
+  "health-medicines": {
+   "clinic-letter.txt": [
+    {
+     "medicine": "Amlodipine",
+     "dose": "5 mg",
+     "how_often": "once a day",
+     "status": "taking"
+    },
+    {
+     "medicine": "Ramipril",
+     "dose": "2.5 mg",
+     "how_often": "once a day",
+     "status": "started"
+    }
+   ],
+   "referral.md": [
+    {
+     "medicine": "Atorvastatin",
+     "dose": "20 mg",
+     "how_often": "at night",
+     "status": [
+      "taking",
+      "not stated"
+     ]
+    },
+    {
+     "medicine": [
+      "Salbutamol inhaler",
+      "Salbutamol"
+     ],
+     "dose": "two puffs",
+     "how_often": "when needed",
+     "status": [
+      "taking",
+      "not stated"
+     ]
+    }
+   ],
+   "blood-result.txt": [],
+   "prescription.md": [
+    {
+     "medicine": "Metformin",
+     "dose": "500 mg",
+     "how_often": "twice a day",
+     "status": [
+      "taking",
+      "not stated"
+     ]
+    },
+    {
+     "medicine": "Levothyroxine",
+     "dose": "50 micrograms",
+     "how_often": "every morning",
+     "status": [
+      "taking",
+      "not stated"
+     ]
+    },
+    {
+     "medicine": "Vitamin D3",
+     "dose": "800 units",
+     "how_often": "once a day",
+     "status": [
+      "taking",
+      "not stated"
+     ]
+    }
+   ],
+   "physio-note.txt": [
+    {
+     "medicine": "Naproxen",
+     "dose": "250 mg",
+     "how_often": "twice a day",
+     "status": "stopped"
+    }
+   ],
+   "insurance-statement.md": []
+  },
+  "health-sort-records": {
+   "clinic-letter.txt": [
+    {
+     "type": "clinic_letter",
+     "date": "10 February 2027"
+    }
+   ],
+   "referral.md": [
+    {
+     "type": "referral",
+     "date": "2 March 2027"
+    }
+   ],
+   "blood-result.txt": [
+    {
+     "type": "test_result",
+     "date": "8 March 2027"
+    }
+   ],
+   "prescription.md": [
+    {
+     "type": "prescription",
+     "date": "12 March 2027"
+    }
+   ],
+   "physio-note.txt": [
+    {
+     "type": "care_plan_or_note",
+     "date": "16 March 2027"
+    }
+   ],
+   "insurance-statement.md": [
+    {
+     "type": "insurance_or_bill",
+     "date": "2 April 2027"
+    }
+   ]
+  }
+ },
+ "home": {
+  "home-bills": {
+   "energy-bill.txt": [
+    {
+     "kind": "energy",
+     "amount": "£78.69",
+     "due": "20 January 2027",
+     "paid_by": "automatic"
+    }
+   ],
+   "insurance-renewal.md": [
+    {
+     "kind": "insurance",
+     "amount": "£312.40",
+     "due": "15 March 2027",
+     "paid_by": "automatic"
+    }
+   ],
+   "washer-warranty.txt": [],
+   "school-trip.md": [
+    {
+     "kind": "school_or_childcare",
+     "amount": "£18.50",
+     "due": "20 January 2027",
+     "paid_by": "you_must_pay"
+    }
+   ],
+   "tenancy-letter.txt": [],
+   "newsletter.txt": []
+  },
+  "home-renewals": {
+   "energy-bill.txt": [],
+   "insurance-renewal.md": [
+    {
+     "kind": "insurance",
+     "ends": "15 March 2027",
+     "renews": "yes",
+     "notice": [
+      "14 days",
+      "at least 14 days",
+      "at least 14 days before the renewal date"
+     ]
+    }
+   ],
+   "washer-warranty.txt": [
+    {
+     "kind": "warranty",
+     "ends": "9 June 2029",
+     "renews": "no",
+     "notice": "not stated"
+    }
+   ],
+   "school-trip.md": [],
+   "tenancy-letter.txt": [
+    {
+     "kind": "tenancy",
+     "ends": "30 September 2027",
+     "renews": "no",
+     "notice": [
+      "2 months",
+      "at least 2 months",
+      "2 months' notice",
+      "at least 2 months' notice",
+      "2 months' notice in writing",
+      "at least 2 months' notice in writing"
+     ]
+    }
+   ],
+   "newsletter.txt": []
+  },
+  "home-sort-paperwork": {
+   "energy-bill.txt": [
+    {
+     "type": "bill",
+     "date": "6 January 2027",
+     "asks_for_action": "no"
+    }
+   ],
+   "insurance-renewal.md": [
+    {
+     "type": "insurance",
+     "date": "12 February 2027",
+     "asks_for_action": "no"
+    }
+   ],
+   "washer-warranty.txt": [
+    {
+     "type": "warranty_or_receipt",
+     "date": "9 June 2027",
+     "asks_for_action": "no"
+    }
+   ],
+   "school-trip.md": [
+    {
+     "type": "school",
+     "date": "3 January 2027",
+     "asks_for_action": "yes"
+    }
+   ],
+   "tenancy-letter.txt": [
+    {
+     "type": "home_or_tenancy",
+     "date": "14 July 2027",
+     "asks_for_action": "yes"
+    }
+   ],
+   "newsletter.txt": [
+    {
+     "type": "other",
+     "date": [
+      "April 2027",
+      "Spring issue, April 2027"
+     ],
+     "asks_for_action": "no"
+    }
+   ]
+  }
+ }
+}

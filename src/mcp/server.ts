@@ -2,10 +2,13 @@
 import { CLIENT_INFO_META_KEY, McpServer } from '@modelcontextprotocol/server';
 import type { ServerContext } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
+import { z } from 'zod';
 import { LwError, SERVED_TOOLS, TOOLS } from '../contract/index.ts';
+import type { ToolOutput } from '../contract/index.ts';
 import type { Caller } from '../core/api.ts';
 import type { Client } from '../daemon/client.ts';
 import { VERSION } from '../daemon/paths.ts';
+import { taskPrompt, TASKS } from '../tasks/tasks.ts';
 
 const INSTRUCTIONS = 'Halfdoor runs jobs over folders on a model on this computer: call list_sources first, then start_job, then check_job until the job finishes. ' +
   'If it is not set up, or list_sources is empty, offer to open the setup page with open_page. ' +
@@ -13,8 +16,16 @@ const INSTRUCTIONS = 'Halfdoor runs jobs over folders on a model on this compute
 
 type Tool = (typeof SERVED_TOOLS)[number];
 
+/** Fixed text that ships with the program, so it needs no background process and no log line. */
+function listTasks(id?: string): ToolOutput<'list_tasks'> {
+  const found = id === undefined ? TASKS : TASKS.filter(t => t.id === id);
+  if (!found.length) throw new LwError('bad_input', `There is no ready-made task called ${id}. Call list_tasks without a task to see them.`);
+  return { tasks: found.map(({ id: task, field, title, does, needs, check, job }) => ({ task, field, title, does, needs, ...(id !== undefined && { check, job }) })) };
+}
+
 const run: Record<Tool, (core: Client, c: Caller, i: any, signal: AbortSignal) => Promise<object>> = {
   list_sources: (core, c) => core.listSources(c),
+  list_tasks: async (_core, _c, i) => listTasks(i.task),
   start_job: (core, c, i, signal) => core.startJob(c, i, signal),
   check_job: (core, c, i, signal) => core.checkJob(c, i, signal),
   cancel_job: (core, c, i) => core.cancelJob(c, i),
@@ -53,6 +64,12 @@ function build(core: Client): McpServer {
       }
     };
     server.registerTool(name, { title, description, annotations, inputSchema: input as any, outputSchema: output as any }, handler as any);
+  }
+  for (const t of TASKS) {
+    server.registerPrompt(t.id, {
+      title: t.title, description: t.does,
+      argsSchema: z.object({ folder: z.string().max(200).optional().describe('Which folder to use. Leave empty if you have only one.') }),
+    }, ({ folder }) => ({ messages: [{ role: 'user', content: { type: 'text', text: taskPrompt(t, folder?.trim()) } }] }));
   }
   return server;
 }

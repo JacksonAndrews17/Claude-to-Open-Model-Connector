@@ -93,3 +93,6 @@
 | 2027-01-01 | A search inside private files always waits for the person, at every level. Until they pick, Claude is told nothing about what it found | Claude writes the words, so even "nothing matched" is a fact about the files |
 | 2027-01-01 | Searching keeps no index | It would be a second copy of private text on the disk. 10,000 short text files took about 4 seconds without one |
 | 2027-01-01 | A search skips files that seem to be only in the cloud | Opening them would download someone's whole cloud drive |
+| 2027-01-01 | A hiding preset can only add hiding, and is never called compliant | Picking the wrong one must not show Claude more, and no setting here can promise a legal result |
+| 2027-01-01 | Ready-made tasks ship as fixed text that Claude passes to `start_job` | The approval page still shows the exact instruction, and a task gets no access of its own |
+| 2027-01-01 | Short plain numbers are hidden when a label such as "Patient ID" or "Claim no" comes before them | The fixed patterns only caught numbers of seven digits or more |
