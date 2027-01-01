@@ -6,10 +6,10 @@ All files are invented, and each set was written by a helper that had not seen H
 |---|---|---|
 | Claude's answers to 90 ordinary questions, from the lines alone | 68 right, at most 9 wrong | **77 right, 12 incomplete, 1 wrong.** Passed, after missing with 58 on the set before |
 | Names, addresses and numbers still readable in the lines before the person checks | 2% | 0 of 335, then **2 of 511 (0.4%)**. Passed twice, after missing three times with 3.7%, 4.8% and 2.9% |
-| Health details still readable in the same lines | None set | 24%, then 30% |
+| Health details still readable in the same lines | None set | 24%, then 30%. On 30 harder files with more health in them, **48%** |
 | Claude's answers on 40 contracts, from the lines alone | 30 right | 35 right, none wrong. Measured before the last change to how lines are picked |
 | Share of the document offered | | 34% |
-| Time for a one-page letter | | 4 to 5 seconds, in Chromium on 4 processor cores. Not yet measured on a laptop |
+| Time for a one-page letter | | 1.1 to 1.8 seconds on an Apple M3 with 16 GB. 4 to 5 seconds on 4 server cores, with starting |
 | First download | | 111 MB, and about 15 MB of page |
 
 Claude's answers were written by Claude Haiku and judged by another Claude against an answer key.
@@ -143,3 +143,26 @@ Changes after that: up to five lines for each thing asked, where they score clos
 Both marks were met. 2 of 511 names, addresses, numbers and birth dates were readable in the lines (0.4%), and 4 of 711 in the whole files: a storage cage, a mailbox number, "uncle Per" and "000-111". Everything needed was picked for 83 of 90 questions. Claude (Haiku) got 77 right, 12 incomplete and 1 wrong. In 7 of the 13 a label hid what was asked. Health details: 14 of 46 readable (30%), counting only questions that are not about health.
 
 This is a better result than people will get who leave health details hidden on a question about health. All nine sets are now seen.
+
+## Health details on harder files, 2027-01-01
+
+`fixtures/health-fresh` has 30 files with 372 health details, many worded indirectly, such as "can't manage buttons". A helper wrote them for the desktop version without seeing any rules. The online version was run on them once, unchanged:
+
+| | Online version | Desktop rules with the small model, no main model |
+|---|---|---|
+| Health details readable, whole files | 213 of 372 (57%) | 202 of 372 (54%) |
+| Health details readable, in the lines offered | 61 of 127 (48%) | |
+| Names, addresses, numbers and birth dates readable, in the lines offered | 4 of 241 (1.7%) | |
+
+So the 24% and 30% above came from easier files. The line for health counts only questions that are not about health.
+
+## On a laptop, 2027-01-01
+
+Apple M3, 16 GB, Chrome 159 without a window, five one-page files from `sets/first`. Chrome's processes together peaked at 1.9 GB, counting shared memory more than once. Memory pressure stayed normal.
+
+| | First visit | Second visit |
+|---|---|---|
+| Models ready, with the files served from the same computer | 1.2 s | 0.6 s |
+| Each file | 1.1 to 1.5 s | 1.0 to 1.8 s |
+
+A real first visit also downloads 111 MB. Safari and Firefox have not been measured.
