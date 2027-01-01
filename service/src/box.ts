@@ -12,8 +12,15 @@ export const SESSION = /^[\w-]{16}-[0-9a-z]{6,9}-[\w-]{22}\.[\w-]{43}$/;
 export const ID = /^([\w-]{16})-([0-9a-z]{6,9})-([\w-]{22})$/;
 /** How long a link works, and how long locked text is kept after it is sent. */
 export const LINK_MINUTES = 60, KEEP_MINUTES = 10;
-/** The most text one link can carry at a time. About 20 pages. */
-export const MAX_CHARS = 60_000;
+/** The most text one link can carry. An answer is short, so this is far more than one needs and too little for a whole file of any size. */
+export const MAX_CHARS = 12_000;
+/** The question Claude asks goes in the link too, after the session. */
+export const MAX_QUESTION = 1500;
+export const toLink = (session: string, question: string): string => `#${session}~${b64(utf8.encode(question))}`;
+export function fromLink(hash: string): { session: string; question: string } | undefined {
+  const [session = '', question = ''] = hash.replace(/^#/, '').split('~');
+  try { return SESSION.test(session) ? { session, question: new TextDecoder().decode(bytes(question)).slice(0, MAX_QUESTION) } : undefined } catch { return undefined }
+}
 
 async function sign(secret: string, body: string): Promise<string> {
   const key = await crypto.subtle.importKey('raw', utf8.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);

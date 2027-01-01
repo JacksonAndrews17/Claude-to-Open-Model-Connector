@@ -7,11 +7,11 @@ import { clean, locate, patternSecrets, shownKind } from '../../src/private/reda
 import type { Secret } from '../../src/private/redact.ts';
 import type { Kind } from '../../src/private/types.ts';
 
-export const GROUPS = { names: 'Names', contact: 'Contact details', numbers: 'Numbers and references', dates: 'Dates', amounts: 'Amounts' } as const;
+export const GROUPS = { names: 'Names', contact: 'Contact details', numbers: 'Numbers and references', health: 'Health', dates: 'Dates', amounts: 'Amounts' } as const;
 export type Group = keyof typeof GROUPS;
 const GROUP: Partial<Record<Kind, Group>> = {
   name: 'names', organisation: 'names', address: 'contact', email: 'contact', phone: 'contact', link: 'contact',
-  account: 'numbers', id: 'numbers', number: 'numbers', code: 'numbers', date: 'dates', amount: 'amounts',
+  account: 'numbers', id: 'numbers', number: 'numbers', code: 'numbers', health: 'health', date: 'dates', amount: 'amounts',
 };
 
 /** A piece of the text. With `key` it is one private detail. The same detail has the same key and label everywhere. `maybe` is a word to point out, left as it is. */
@@ -50,7 +50,7 @@ export function guessNames(text: string): { names: Secret[]; maybe: string[] } {
   return { names: [...names].map(value => ({ kind: 'name', value })), maybe: [...maybe].filter(v => !names.has(v)) };
 }
 
-// Only pointed out, never hidden by itself: a list this short would give a false sense of safety.
+// Short on purpose, and the page says that health details can slip through.
 const HEALTH = /(?<!\p{L})(?:\p{L}{4,}(?:itis|aemia|emia|osis|oma)|asthma\p{L}*|cancer|diabet\p{L}+|dementia|depress(?:ion|ed)|anxiety|autis\p{L}+|adhd|hiv|stroke|epilep\p{L}+|migraines?|pregnan\p{L}+|miscarriage|surgery|operation|chemotherapy|dialysis|disab\p{L}+|wheelchair|walking frame|insulin|warfarin|antidepressants?|medication|diagnos\p{L}+|counselling|counseling|therapy|ptsd|post-traumatic|stress disorder|addiction|drinking|sick leave|had a fall|heart (?:attack|failure|condition)|fibrillation|infection)(?!\p{L})/giu;
 const MORE_PHONES = /\(\d{3,5}\)[ .-]?\d{3,8}(?:[ .-]?\d{2,4})?(?!\d)/g;
 
@@ -60,11 +60,14 @@ const LOOKALIKE = /\[(\p{L}+ \d+)\]/gu;
 
 export function prepare(raw: string): string { return clean(raw).replace(LOOKALIKE, '($1)') }
 
+/** What the fixed rules and the name rules find in a whole file. The file says more about a name than a short answer does, so this is then looked for in the answer. */
+export const gather = (text: string): Secret[] => [...patternSecrets(text), ...[...text.matchAll(MORE_PHONES)].map(m => ({ kind: 'phone' as const, value: m[0] })), ...guessNames(text).names];
+
 /** Splits text into plain pieces and private details. `text` must come from prepare(). */
 export function pieces(text: string, { groups, words: own, shown, found = [] }: Choices): Piece[] {
   const secrets = new Map<string, Secret>();
-  const guess = guessNames(text), phones = [...text.matchAll(MORE_PHONES)].map(m => ({ kind: 'phone' as const, value: m[0] }));
-  for (const s of [...found, ...patternSecrets(text), ...phones, ...guess.names].sort((a, b) => b.value.length - a.value.length)) {
+  const guess = guessNames(text);
+  for (const s of [...found, ...gather(text)].sort((a, b) => b.value.length - a.value.length)) {
     const key = words(s.value).join(' ');
     if (key && !secrets.has(key)) secrets.set(key, s);
   }
@@ -82,6 +85,7 @@ export function pieces(text: string, { groups, words: own, shown, found = [] }: 
     for (const p of locate(text, s)) spans.push({ ...p, kind: shownKind(s), key: home.get(key) ?? key });
   }
   for (const e of finder({ dates: groups.has('dates'), amounts: groups.has('amounts'), words: [...own], source: text })(text)) spans.push({ start: e.start, end: e.end, kind: e.kind, key: `${e.kind}:${e.key}` });
+  if (groups.has('health')) for (const m of text.matchAll(HEALTH)) spans.push({ start: m.index, end: m.index + m[0].length, kind: 'health', key: `health:${m[0].toLowerCase()}` });
   // The person's own words win over a guess. After that the longest wins, as in the desktop version.
   spans.sort((a, b) => a.start - b.start || b.end - a.end);
   const merged: typeof spans = [];
@@ -89,7 +93,7 @@ export function pieces(text: string, { groups, words: own, shown, found = [] }: 
     const last = merged.at(-1);
     if (last && p.start < last.end) { if (p.kind === 'hidden' || shown.has(last.key)) { last.key = p.key; last.kind = p.kind } last.end = Math.max(last.end, p.end) } else merged.push({ ...p });
   }
-  const maybe = [...text.matchAll(HEALTH)].map(m => ({ start: m.index, end: m.index + m[0].length }));
+  const maybe: { start: number; end: number }[] = [];
   if (groups.has('names')) for (const value of guess.maybe) for (const p of locate(text, { kind: 'other', value })) if (/^\p{Lu}/u.test(text.slice(p.start, p.end))) maybe.push(p);
   maybe.sort((a, b) => a.start - b.start || b.end - a.end);
   const out: Piece[] = [], labels = new Map<string, string>(), count = new Map<string, number>();
@@ -118,6 +122,6 @@ export const result = (list: readonly Piece[]): string => list.map(p => p.hidden
 export function fillBack(answer: string, list: readonly Piece[]): { text: string; missing: string[] } {
   const real = new Map<string, string>(), missing = new Set<string>();
   for (const p of list) if (p.hidden && p.text.length > (real.get(p.label!) ?? '').length) real.set(p.label!, p.text);
-  const text = answer.replace(/\[(?:name|organisation|address|email|phone|account|id|number|link|code|other|date|amount|hidden) \d+\]/g, l => { const r = real.get(l); if (r === undefined) missing.add(l); return r ?? l });
+  const text = answer.replace(/\[(?:name|organisation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden) \d+\]/g, l => { const r = real.get(l); if (r === undefined) missing.add(l); return r ?? l });
   return { text, missing: [...missing] };
 }

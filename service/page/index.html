@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Halfdoor</title>
-<meta name="description" content="Hide names and other private details in a document before Claude sees it. The document stays in your browser.">
+<meta name="description" content="Ask Claude about a private document. It stays in your browser, and Claude only gets the answer you send.">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
@@ -20,48 +20,68 @@
 
   <section id="start">
     <h1>Work with Claude privately</h1>
-    <p class="lead">Open a document here and hide what Claude shouldn't see. The document stays in your browser. Claude only gets the text you send.</p>
+    <p class="lead">A small model in this browser reads your document and writes a short answer. You check it. Claude only gets the answer you send.</p>
     <p class="small" id="belongs" hidden>This page belongs to the chat that shows code <b></b>. If you didn't get the link from your own chat with Claude, close this page.</p>
+    <div class="card">
+      <label for="question">What Claude would like to know</label>
+      <textarea id="question" rows="3" maxlength="1500"></textarea>
+    </div>
     <div class="card" id="drop">
       <div class="open">
         <button class="main" id="choose" type="button">Open a document</button>
-        <p>or drop it here. Word, PDF or text.</p>
+        <p>or drop it here. Word, PDF or text. It stays in your browser.</p>
       </div>
       <input id="files" type="file" multiple hidden accept=".docx,.pdf,.txt,.md,.csv,.tsv,.eml,text/plain">
-      <label for="paste">Or paste text</label>
-      <textarea id="paste" rows="6" spellcheck="false"></textarea>
-      <div class="row end"><button id="use-paste" type="button" disabled>Continue</button></div>
+      <details><summary>Paste text instead</summary>
+        <label for="paste">Your text</label>
+        <textarea id="paste" rows="6" spellcheck="false"></textarea>
+        <div class="row end"><button id="use-paste" type="button" disabled>Continue</button></div>
+      </details>
+    </div>
+    <p class="small" id="first">The first time, your browser downloads the model (1.5 GB) and keeps it. After that it starts in seconds.</p>
+  </section>
+
+  <section id="cannot" hidden>
+    <div class="card center">
+      <h1 id="cannot-title" tabindex="-1">This browser can't run the private reader</h1>
+      <p id="cannot-text"></p>
+      <div class="row middle"><a class="button main" href="https://halfdoor.app">Get Halfdoor for your computer</a><button id="retry" type="button">Try again</button></div>
+    </div>
+  </section>
+
+  <section id="work" hidden>
+    <div class="card center">
+      <h1 id="work-title" tabindex="-1">Getting ready</h1>
+      <p id="work-text" aria-live="polite"></p>
+      <progress id="bar" max="100" value="0" aria-label="Progress"></progress>
+      <div class="row middle"><button id="stop" type="button">Stop</button></div>
     </div>
   </section>
 
   <section id="review" hidden>
-    <h1 id="review-title" tabindex="-1">Check what Claude will get</h1>
-    <p class="lead" id="tally"></p>
+    <h1 id="review-title" tabindex="-1">Send this answer to Claude?</h1>
+    <p class="lead" id="asked"></p>
     <div class="columns">
-      <div class="card sheet">
-        <h2>Claude will receive exactly this</h2>
-        <p class="small">Tap a dark label to show it. Tap an underlined word, or select any text, to hide it.</p>
-        <div id="text" role="group" aria-label="Your document, as Claude will get it"></div>
+      <div>
+        <div class="card sheet">
+          <div class="row"><h2>Claude will receive exactly this</h2><button id="edit" type="button">Edit</button></div>
+          <div id="text" role="group" aria-label="The answer, as Claude will get it"></div>
+          <div id="editing" hidden><label for="draft">Your changes</label><textarea id="draft" rows="8"></textarea><div class="row end"><button id="save" type="button">Done editing</button></div></div>
+          <p class="small" id="tally"></p>
+        </div>
+        <details class="card"><summary>Look at your document</summary><p class="small">Only you see this.</p><div id="source"></div></details>
       </div>
-      <aside>
-        <div class="card" id="helper">
-          <h2>A closer look for names</h2>
-          <p id="helper-text">So far this is a quick check. A helper that runs in your browser finds more, such as names in odd places. It downloads once, 0.9 GB.</p>
-          <progress id="helper-bar" max="100" value="0" hidden aria-label="Progress"></progress>
-          <button id="helper-go" type="button">Download and check again</button>
-        </div>
-        <div class="card">
-          <h2>Hide</h2>
-          <div id="groups"></div>
-          <form id="add">
-            <label for="word">Always hide this</label>
-            <div class="row"><input id="word" autocomplete="off" spellcheck="false" placeholder="A word or a name"><button>Hide</button></div>
-          </form>
-          <ul id="words" aria-label="Words you chose to hide"></ul>
-        </div>
+      <aside class="card">
+        <h2>Hide</h2>
+        <div id="groups"></div>
+        <form id="add">
+          <label for="word">Always hide this</label>
+          <div class="row"><input id="word" autocomplete="off" spellcheck="false" placeholder="A word or a name"><button>Hide</button></div>
+        </form>
+        <ul id="words" aria-label="Words you chose to hide"></ul>
       </aside>
     </div>
-    <p class="caution" id="limit"><b>Read it before you send it.</b> Halfdoor can miss things, above all health details and descriptions that give someone away.</p>
+    <p class="caution"><b>Read it before you send it.</b> The model can get things wrong, and hiding can miss things, above all health details and descriptions that give someone away.</p>
     <div class="row actions">
       <button id="back" type="button">Don't send</button>
       <button class="main wide" id="send" type="button">Send to Claude</button>
@@ -77,14 +97,14 @@
     </div>
     <div class="card">
       <h2>Put the real details back</h2>
-      <p>Claude answers with labels such as [name 1]. Paste the answer here and Halfdoor puts the real names back. This happens in your browser. Keep this page open until then.</p>
-      <label for="answer">Claude's answer</label>
+      <p>Claude uses labels such as [name 1]. Paste Claude's reply here and Halfdoor puts the real names back. This happens in your browser. Keep this page open until then.</p>
+      <label for="answer">Claude's reply</label>
       <textarea id="answer" rows="5" spellcheck="false"></textarea>
       <div id="filled" hidden><h3>With the real details</h3><div id="filled-text"></div><p class="small" id="filled-note"></p><div class="row end"><button id="copy" type="button">Copy</button></div></div>
     </div>
   </section>
 
-  <p class="more">Whole folders, mail, scans or health records? <a href="https://halfdoor.app">Get Halfdoor for your computer</a></p>
+  <p class="more">Whole folders, mail, scans or a stronger model? <a href="https://halfdoor.app">Get Halfdoor for your computer</a></p>
 </main>
 <footer><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="https://github.com/JacksonAndrews17/Halfdoor">Source code</a></footer>
 <noscript><p class="notice">This page needs JavaScript, because all the work happens in your browser.</p></noscript>
