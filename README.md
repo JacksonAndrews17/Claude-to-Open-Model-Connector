@@ -19,7 +19,7 @@ Free and open source. An independent project, not made or endorsed by Anthropic.
 
 **Get more done.** It also helps when nothing is secret. Some jobs are one question asked of every file in a folder: sort these, pull the dates out of those, summarize each one. Claude plans the job, and local models work through the files. In our test, a small model went through 40 invented contracts in 84 seconds on one Mac and got 33 fully right, so [check what matters](#how-good-is-it).
 
-It works on folders on your computer, so you don't need to connect an email or cloud storage account to Claude. Reading [Gmail or Outlook](docs/MAIL.md) through Halfdoor is built but not available yet.
+It works on folders on your computer, so you don't need to connect an email or cloud storage account to Claude. Reading [Gmail or Outlook](docs/MAIL.md) through Halfdoor is optional, and each one works once Halfdoor is registered with that company. The approval page shows which are ready.
 
 ## Why I'm building this
 
@@ -115,7 +115,7 @@ Ask Claude: "Open the Halfdoor setup page." A page opens in your browser and tak
 
 1. Get a model that suits your computer's memory.
 2. Try it on three invented letters, and decide what Claude would get.
-3. Add your folders, a whole drive or the whole computer. You can also do this later, on the **Folders** tab of the approval page. [How that works](docs/PRIVATE-FOLDERS.md#add-more-folders-a-drive-or-the-whole-computer).
+3. Add your folders, a whole drive or the whole computer. You can also do this later, on the **Folders and mail** tab of the approval page. [How that works](docs/PRIVATE-FOLDERS.md#add-more-folders-a-drive-or-the-whole-computer).
 4. Block Claude Code's direct way into your private folders, with one click. It shows you the change first and keeps a copy of your old settings.
 5. See what to ask Claude.
 
@@ -136,7 +136,7 @@ A page opens in your browser with the exact text waiting to go to Claude. Approv
 - **Approval levels.** Each private folder starts at "ask every time". Only you can loosen it, on that page. [What each level does](docs/PRIVATE-FOLDERS.md#the-five-approval-levels).
 - **What Claude can see.** For each private folder you choose whether names are shown, which kinds of detail are hidden, and your own words to hide, in one folder or in all of them. Hidden details get a number, such as `[name 3]`, so Claude can still follow who is who. Names, contact details, account numbers and health details start hidden, and dates and amounts start shown. Hiding helps you review. It misses things. [Choose what Claude can see](docs/PRIVATE-FOLDERS.md#choose-what-claude-can-see).
 - **Preview a file.** Pick a file in a private folder and see it with its details hidden, or see the answer to a question as Claude would get it. Try out words to hide. No job runs and Claude gets nothing. [How to preview](docs/PRIVATE-FOLDERS.md#preview-a-file).
-- **Mail.** Choose which folders, people and dates your local model may read in Gmail or Outlook, and review what Claude gets, as with a private folder. Halfdoor can't send, change or delete mail. [Connecting a mailbox](docs/MAIL.md).
+- **Mail.** Choose which folders, people and dates your local model may read in Gmail or Outlook, and review what Claude gets, as with a private folder. Halfdoor can't send, change or delete mail. It hasn't been tried with a real mailbox yet. [Connecting a mailbox](docs/MAIL.md).
 - **Letters with the real names in.** Claude can write with stand-ins such as `[name 1]`. Your computer fills in the real details, you check the draft on the approval page, and it saves a Word or text file in your private folder. Claude never gets the filled version.
 - **See what Claude received.** The approval page lists it, word for word. It can also make a one-page record to print or save as a PDF, for a client or manager. The record shows what was sent, not that it was safe to send.
 - **Delete old records.** Halfdoor keeps its copies until you choose otherwise. On the same page you can delete them, be asked when they get old, or have them deleted after a number of days you pick. Your own files are never touched.
@@ -180,6 +180,8 @@ We have since fixed one cause, dates of birth in tables, and have not measured a
 | Choosing what Claude can see, in automated tests with a stand-in model | The same choices in the Claude app on a Mac |
 | On Windows, in automated tests with a stand-in model: the desktop file unpacked and run up to approval, and the plugin | A real Windows PC, the Claude app on Windows, or a real model there |
 | Reading scans, Excel files and saved emails, in automated tests with invented files | Real scans, and these files with a real model |
+| The setup page, file search, previews, filled-in letters, the record of what Claude received and adding a whole drive, in automated tests with invented files and a stand-in model | Any of these in the Claude app on a Mac or PC |
+| Gmail and Outlook, in automated tests with stand-in services and invented messages | A real mailbox |
 | | Someone who isn't technical installing it from this page |
 
 ## Saying AI helped
