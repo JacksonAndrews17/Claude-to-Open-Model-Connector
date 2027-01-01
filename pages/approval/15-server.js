@@ -44,7 +44,7 @@
     const gen = generation;
     const seq = ++pollSeq;
     try {
-      const next = await call('GET', '/api/state');
+      const next = await call('GET', '/api/state' + (root.querySelector('.editor') ? '?editing=1' : ''));
       if (gen !== generation || seq !== pollSeq) return;
       connected = true;
       state = next;

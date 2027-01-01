@@ -12,7 +12,7 @@ import { receivedPath } from '../core/home.ts';
 import { buildRecord } from '../core/record.ts';
 import type { Records } from '../core/records.ts';
 import type { Mail } from '../mail/mail.ts';
-import { openInBrowser } from './browser.ts';
+import { openWindow } from './window.ts';
 import type { Asks } from './asks.ts';
 import type { Copies } from './copies.ts';
 import type { Desk } from './desk.ts';
@@ -45,8 +45,8 @@ export interface PageOptions {
   also?: (req: IncomingMessage, res: ServerResponse) => boolean;
 }
 /** What the page shows first: `tab:folders`, `folder:<source>`, `job:<job_id>` or `item:<job_id>/<item_id>`. Only the person's own floor sets it, never Claude. */
-export const SHOW = /^(?:tab:(?:waiting|drafts|folders|received)|folder:[a-z0-9][a-z0-9_-]{0,63}|job:job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
-export interface Page { port: number; /** Opens the page in the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Opens the dashboard, which needs no code because it only shows counts. */ openFloor(): void; /** Opens it unless one is already up. `front` then asks that one to come to the front. */ nudge(front?: boolean): void; close(): Promise<void> }
+export const SHOW = /^(?:tab:(?:waiting|drafts|folders|mail|privacy|received)|folder:[a-z0-9][a-z0-9_-]{0,63}|job:job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
+export interface Page { port: number; /** Opens the page in the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Shows the open window, at `show` if given, or opens one. */ bring(show?: string): void; /** Opens the dashboard, which needs no code because it only shows counts. */ openFloor(): void; /** Opens it unless one is already up. `front` then asks that one to come to the front. */ nudge(front?: boolean): void; close(): Promise<void> }
 
 const secret = () => randomBytes(32).toString('base64url');
 const same = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y) };
@@ -96,9 +96,9 @@ const Body = {
 };
 
 export async function startPage(o: PageOptions): Promise<Page> {
-  const { desk, levels, copies, records, now = Date.now, openBrowser = openInBrowser, routes = otherRoutes } = o;
+  const { desk, levels, copies, records, now = Date.now, openBrowser = openWindow, routes = otherRoutes } = o;
   const html = approvalHtml();
-  let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, opened = 0, port = 0, show = 1;
+  let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, opened = 0, port = 0, show = 1, wish = '', canFront = false, editing = false;
   const warned = new Map<string, { at: number; list: string[] }>();
 
   const open = (first?: string) => {
@@ -107,6 +107,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     // After the #, so the browser never sends it in a request. It works once and not for long.
     openBrowser(`http://127.0.0.1:${port}/#${code.value}${first && SHOW.test(first) ? `&show=${first}` : ''}`);
   };
+  const openFloor = () => openBrowser(`http://127.0.0.1:${port}/floor?in=app`);
   const warnings = (path: string) => {
     const w = warned.get(path);
     if (w && now() - w.at < 30_000) return w.list;
@@ -119,7 +120,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     const s = o.settings(), due = records.due();
     return {
       ...(due && { records_due: due }),
-      server_time: new Date(now()).toISOString(), show, stopped: desk.stopped, model: s.model,
+      server_time: new Date(now()).toISOString(), show, ...(wish && { show_first: wish }), stopped: desk.stopped, model: s.model,
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
       presets: PRESETS, preset_note: PRESET_NOTE,
       jobs: desk.jobs(), copies: copies.list(), names_kept: desk.namesKept, asks: o.asks?.waiting() ?? [], everywhere: levels.everywhere(),
@@ -170,13 +171,14 @@ export async function startPage(o: PageOptions): Promise<Page> {
     const name = url.pathname.slice(5);
 
     if (post && name === 'session') {
-      const given = z.strictObject({ code: z.string().max(200) }).safeParse(await body(req));
+      const given = z.strictObject({ code: z.string().max(200), front: z.boolean().default(false) }).safeParse(await body(req));
       const c = code;
       if (!given.success || !c || now() > c.until || !same(given.data.code, c.value)) return refuse(res, 403, 'This link was already used or is too old.');
       code = undefined;
       o.preview?.forget();
       token = secret(); // Any page opened earlier stops working.
       seen = now();
+      canFront = given.data.front; wish = ''; editing = false;
       return send(res, 200, { token });
     }
     if (post && name === 'reopen') {
@@ -195,7 +197,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     };
     if (!post) {
       const query = Object.fromEntries(url.searchParams);
-      if (name === 'state') return send(res, 200, await state());
+      if (name === 'state') { editing = url.searchParams.has('editing'); return send(res, 200, await state()) }
       if (name === 'source') return send(res, 200, desk.source(url.searchParams.get('item') ?? ''));
       if (name === 'mail-folders' && o.mail) return send(res, 200, { folders: await o.mail.folders(url.searchParams.get('source') ?? '') });
       const ask = (k: string) => url.searchParams.get(k) ?? '';
@@ -254,6 +256,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
         return send(res, 200, made);
       }
       case 'preview-forget': o.preview?.forget(); break;
+      case 'live-view': openFloor(); break;
       case 'stop': await o.stop(); break;
       case 'resume': await o.resume(); break;
       default: return refuse(res, 404, 'There is nothing here.');
@@ -276,9 +279,15 @@ export async function startPage(o: PageOptions): Promise<Page> {
 
   return {
     port, open,
-    openFloor() { openBrowser(`http://127.0.0.1:${port}/floor`) },
+    openFloor,
+    bring(first) {
+      // Only our own window can come forward when asked. A browser can't, so there a new window takes over,
+      // unless the person is in the middle of typing something that would be lost.
+      if (now() - seen > SEEN_MS || (!canFront && !editing)) return open(first);
+      wish = first && SHOW.test(first) ? first : ''; show++;
+    },
     nudge(front = false) {
-      if (now() - seen <= SEEN_MS) { if (front) show++; return }
+      if (now() - seen <= SEEN_MS) { if (!front) return; if (!canFront && !editing) return open(); wish = ''; show++; return }
       // A window that is still starting has an unused code. Once it signed in, only whether it is still there counts.
       if (!code || now() - opened > CODE_MS) open();
     },

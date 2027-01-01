@@ -98,7 +98,7 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
         if (asked.data.method === 'openSetup') page.openSetup?.();
         else if (asked.data.method === 'openFloor') page.openFloor();
         else if (asked.data.method === 'showApproval') page.nudge(true);
-        else page.open();
+        else page.bring();
         return send(res, 200, { ok: true, result: null });
       }
       if (!asked.success || !Object.hasOwn(METHODS, asked.data.method)) throw new LwError('bad_input', 'Unknown request.');
@@ -163,9 +163,9 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
 /** The one web server on this computer: the approval page, and room for the dashboard. */
 async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions['openBrowser']): Promise<Pages> {
   const guide = createGuide({
-    home, core, port: () => page.port, openApproval: show => page.open(show), openFloor: () => page.openFloor(), ...(openBrowser && { openBrowser }),
+    home, core, port: () => page.port, openApproval: show => page.bring(show), openFloor: () => page.openFloor(), ...(openBrowser && { openBrowser }),
   });
-  const floor = floorRoutes({ core, openApproval: show => page.open(show) });
+  const floor = floorRoutes({ core, openApproval: show => page.bring(show) });
   const page: Page = await startPage({
     home, desk: core.desk, levels: core.levels, copies: core.copies, mail: core.mail, preview: core.preview, records: core.records, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, stop: core.stopEverything, resume: core.resume,
     ...(openBrowser && { openBrowser }),

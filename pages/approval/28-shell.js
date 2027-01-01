@@ -8,6 +8,8 @@
     const tell = (what) => { if (mac) mac.postMessage(what); else if (what === 'front') window.focus(); };
     return {
       tell,
+      /** True when this window can come to the front when asked. */
+      fronts: !!mac,
       /** Only the window's own size. A browser tab ignores it. */
       fit(kind) {
         if (kind === now) return;

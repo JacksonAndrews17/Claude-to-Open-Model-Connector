@@ -27,6 +27,7 @@
     } else {
       body.push(el('p', null, 'To keep your files safe, each window can be opened only once. Nothing was lost. Open a new one to carry on.'));
     }
+    if (why === 'expired') window.close(); // Works only in a window Halfdoor opened. Anywhere else the words below stay.
     const h = el('h1', { tabindex: '-1' }, titles[why]);
     root.replaceChildren(el('main', { class: 'wrap' }, el('div', { class: 'gate' }, h, body, el('div', { class: 'row' }, reopen), status)));
     document.title = 'Halfdoor';
