@@ -96,6 +96,15 @@ After the change (fixed rules for organizations, then a second question about le
 | 12 new short files with many kinds of organization name | 214, of which 135 organization names | 0 |
 | The 6 agreements among them, each made longer (590 to 730 words) with standard clauses | 96, of which 61 organization names | 0 |
 
+The old version also let none through on the 6 long files, because the model's first search worked on all of them. So we measured the failure itself, by making that first search return nothing on all 12 short files:
+
+| With the first search coming back empty | Got through, of 214 details | Got through, of 135 organization names |
+|---|---|---|
+| 0.3.0 | 154 (72%) | 126 (93%) |
+| After the change | 10 (4.7%) | 8 (5.9%) |
+
+What still got through there was mostly names in small letters, such as "gearloaf", and single words used as names.
+
 - A helper that had not seen the rules wrote the files. They are in `fixtures/organisations-fresh`, so don't tune on them.
 - The check could not finish on one of the 12 files. Halfdoor holds such a file for the person at every level.
 - Of 145 ordinary capitalised phrases in those files, 6 were hidden though they did not need to be, such as "Board" and "Secretary".
