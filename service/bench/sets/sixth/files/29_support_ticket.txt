@@ -1,0 +1,29 @@
+Ticket #HD-55017 — BrightWave Broadband
+Priority: High (vulnerable customer flag)
+Account: BW-00918273
+Customer: Mr. Winston Achebe-Carter (prefers "Win")
+Service address: 19 Larkspur Gardens, Flat 6, Eastvale, EV2 9ZZ
+Contact: 01632 960345 (landline - DOWN), daughter's mobile 07700 900552
+Email on file: hope.carter@example.com
+
+--- History ---
+
+04/12 09:14 — Agent: Sophie M.
+Daughter rang. Line dead since yesterday. Customer is 91 and uses a pendant alarm that runs over the phone line. Alarm provider (SafeHands Telecare, ref SH-2291) confirmed they cannot see the unit. Raised as priority.
+
+04/12 11:40 — Agent: Sophie M.
+Engineer booked 05/12 AM. Advised daughter that a relative should stay overnight. She says she lives two hours away in Bristol and will ask the neighbour, Mrs Okoye, to look in.
+
+05/12 13:05 — Engineer: T. Baptiste
+No access. Knocked twice, no answer. Left card.
+
+05/12 13:20 — Agent: Rhys
+Rang daughter. She is upset: her father is very deaf and would not have heard. Key safe code is 2280, by the side door. Rebooked for 06/12 with instruction to use neighbour.
+
+06/12 10:52 — Engineer: T. Baptiste
+Mrs Okoye let me in. Fault at the wall socket, chewed cable (the cat, Duchess). Replaced. Tested alarm with SafeHands, OK. Mr Achebe-Carter made me tea and showed me his medals.
+
+06/12 15:00 — Agent: Sophie M.
+Confirmed with Hope. Applied £18.00 credit for loss of service plus £25 goodwill. She asked that future calls go to her first, not her dad, and that we never ask him for bank details over the phone — he was scammed last year. Note added to account.
+
+Status: Resolved

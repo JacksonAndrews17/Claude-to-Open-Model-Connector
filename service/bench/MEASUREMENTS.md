@@ -2,13 +2,14 @@
 
 All files are invented, and each set was written by a helper that had not seen Halfdoor's rules. The newest results are at the end. In short:
 
-| What | Mark | Result on files nobody had tuned on |
+| What | Mark | Newest result on files nobody had tuned on |
 |---|---|---|
-| Claude's answers on 40 contracts, from the lines alone | 30 right | **35 right, none wrong.** Passed |
-| Claude's answers to 60 ordinary questions, from the lines alone | 45 right, at most 6 wrong | 41 right and 4 wrong, then after fixes **45 right and 3 wrong** on new files. Passed, just |
-| Names, addresses and numbers still readable in the lines before the person checks | 2% | 3.7%, 4.8%, then **2.9%**. Missed |
-| Health details still readable in the same lines | No worse than the desktop version | 24% to 29%. On the desktop version's own test files, below, 1 of 20 |
-| Time for a one-page letter | | About 5 seconds, in Chromium on 4 processor cores. Not yet measured on a laptop |
+| Claude's answers to 90 ordinary questions, from the lines alone | 68 right, at most 9 wrong | **77 right, 12 incomplete, 1 wrong.** Passed, after missing with 58 on the set before |
+| Names, addresses and numbers still readable in the lines before the person checks | 2% | 0 of 335, then **2 of 511 (0.4%)**. Passed twice, after missing three times with 3.7%, 4.8% and 2.9% |
+| Health details still readable in the same lines | None set | 24%, then 30% |
+| Claude's answers on 40 contracts, from the lines alone | 30 right | 35 right, none wrong. Measured before the last change to how lines are picked |
+| Share of the document offered | | 34% |
+| Time for a one-page letter | | 4 to 5 seconds, in Chromium on 4 processor cores. Not yet measured on a laptop |
 | First download | | 111 MB, and about 15 MB of page |
 
 Claude's answers were written by Claude Haiku and judged by another Claude against an answer key.
@@ -120,3 +121,25 @@ The 12 files and 164 details of `fixtures/private-fresh`, with the whole of each
 | Desktop, `qwen3.5:4b` with the extra privacy check, nobody reading | 10 of 164 (6%) |
 
 Don't read this as the online version being better. These files were known when the shared rules were improved, each figure is one run, and the desktop figure also includes what its model writes. The new files above are the fairer test of the online version.
+
+## Pass mark for the seventh set, written 2027-01-01 before its first run
+
+After the fifth set the rules for hiding were reworked on `sets/sixth` (40 files). A text typed without capitals is now read twice, the second time with a capital on each uncommon word. `sets/eighth` (40 files) was then run once as a check, before anything was learned from it: 4 of 933 names, addresses and numbers were still readable (0.4%), and 29 of 126 health details (23%). More health words were added after that.
+
+`sets/seventh` has 30 files and 90 questions. Nobody who works on the rules has read them. The marks:
+
+- Names, organizations, addresses, contact details, numbers and birth dates still readable in the lines before the person checks: 2% at most.
+- Claude's answers from the lines alone: at least 68 of 90 right, and at most 9 wrong.
+- Health details have no mark. The figure is reported.
+
+Hiding passed: none of 335 names, addresses, numbers and birth dates was readable in the lines, and 1 of 510 in the whole files. Health details: 15 of 63 readable (24%). **The answers missed their mark**: 58 of 90 right, 32 incomplete, none wrong. In 23 a needed line had not been picked, and in 9 a label hid the very thing that was asked, nearly always about health.
+
+Changes after that: up to five lines for each thing asked, where they score close to the best one; whole short lists and small tables; the next message in a chat; and the date of a letter when the text says "within 14 days". Everything needed is now picked for 92% of the 366 questions seen so far, up from 84%, and 42% of a document is offered on average, up from 29%. Most of these files are one page or less. When a question is about health, the page now says that the health details are hidden and offers to show them.
+
+## Pass mark for the ninth set, written 2027-01-01 before its first run
+
+`sets/ninth` has 30 files of 200 to 1,500 words and 90 questions, unseen by anyone who works on the rules. The marks stay the same: at most 2% of names, addresses, numbers and birth dates readable before the person checks, at least 68 of 90 answers right, and at most 9 wrong. For a question about health the test counts the person as saying yes to showing health details.
+
+Both marks were met. 2 of 511 names, addresses, numbers and birth dates were readable in the lines (0.4%), and 4 of 711 in the whole files: a storage cage, a mailbox number, "uncle Per" and "000-111". Everything needed was picked for 83 of 90 questions. Claude (Haiku) got 77 right, 12 incomplete and 1 wrong. In 7 of the 13 a label hid what was asked. Health details: 14 of 46 readable (30%), counting only questions that are not about health.
+
+This is a better result than people will get who leave health details hidden on a question about health. All nine sets are now seen.

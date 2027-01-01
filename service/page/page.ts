@@ -1,5 +1,5 @@
 import { fromLink, lock, matchCode, MAX_CHARS, parts } from '../src/box.ts';
-import { fillBack, gather, GROUPS, pieces, prepare, result } from '../src/details.ts';
+import { aboutHealth, fillBack, gather, GROUPS, pieces, prepare, result } from '../src/details.ts';
 import { join, NOTHING } from '../src/lines.ts';
 import type { Group, Piece } from '../src/details.ts';
 import type { Secret } from '../../src/private/redact.ts';
@@ -20,6 +20,7 @@ const MOST = 180_000;
 const helper = new Helper(), MB = Math.round(TOTAL / 1e6);
 /** Each document as its lines, and which of them go to Claude. */
 let docs: { lines: string[]; picked: Set<number> }[] = [], text = '', list: Piece[] = [], found: Secret[] = [], sent: Piece[] = [], run = 0;
+let healthy = false;
 let groups = new Set<Group>(['names', 'contact', 'numbers', 'health']), words: string[] = [], shown = new Set<string>();
 
 function notice(message = '') { $('notice').textContent = message; $('notice').hidden = !message; if (message) $('notice').scrollIntoView({ block: 'nearest' }) }
@@ -61,7 +62,7 @@ async function answer(raw: string[]) {
       if (mine !== run) return;
       next.push({ lines, picked: new Set(picked) }); secrets.push(...gather(d), ...more); before += d.length;
     }
-    docs = next; found = secrets; shown = new Set();
+    docs = next; found = secrets; healthy = aboutHealth(asks); shown = new Set();
     $('asked').textContent = question;
     screen('review'); choice(); draw();
   } catch (e) {
@@ -94,6 +95,7 @@ function draw() {
     return document.createTextNode(p.text);
   }));
   const hidden = new Set(list.filter(p => p.hidden).map(p => p.label)).size, maybe = new Set(list.filter(p => p.maybe).map(p => p.text)).size;
+  $('health').hidden = !(healthy && groups.has('health') && list.some(p => p.hidden && p.key && /^\[health /.test(p.label!)));
   button('send').disabled = !text; $('none').hidden = !!text;
   $('tally').textContent = !text ? '' : `${hidden ? `${count(hidden, 'detail')} hidden. Tap a label to show it.` : 'Nothing is hidden.'}${maybe ? ` Tap an underlined word to hide it.` : ''} Select any words to hide them.`;
   $('groups').replaceChildren(...(Object.keys(GROUPS) as Group[]).map(g => make('label', { className: 'switch' }, make('input', { type: 'checkbox', checked: groups.has(g), onchange: () => { if (groups.has(g)) groups.delete(g); else groups.add(g); draw() } }), GROUPS[g])));
@@ -146,6 +148,7 @@ button('use-paste').onclick = () => void answer([box('paste').value]);
 button('stop').onclick = () => { helper.stop(); reset() };
 button('retry').onclick = () => reset();
 $('add').onsubmit = e => { e.preventDefault(); hide($<HTMLInputElement>('word').value); $<HTMLInputElement>('word').value = '' };
+button('show-health').onclick = () => { groups.delete('health'); draw(); $('text').focus?.() };
 button('back').onclick = reset;
 button('send').onclick = () => void send();
 button('undo').onclick = () => void undo();

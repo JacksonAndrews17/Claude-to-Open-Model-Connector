@@ -1,0 +1,29 @@
+Tenant Ledger,Coastline Realty Group
+Property,"3/45 Marram Street, Dunes Beach QLD 4999"
+Owner,Estate of the late P. Vandermeer
+Property Manager,Kylie Tran (kylie.tran@coastlinerealty.example.com.au / 07 5550 0171)
+Tenants,"MATTHEWS, Brooke Louise; MATTHEWS, Jaxon (minor, not on lease); SILVA, Rafael"
+Lease ref,CRG-L-20931
+Bond ref,RTA-000771234
+
+date,description,debit,credit,balance,receipt_no
+01/08/2026,Rent 2 wks,1040.00,,1040.00,
+03/08/2026,BPAY B L Matthews,,520.00,520.00,R-88121
+05/08/2026,BPAY R Silva,,520.00,0.00,R-88140
+15/08/2026,Rent 2 wks,1040.00,,1040.00,
+18/08/2026,BPAY B L Matthews,,520.00,520.00,R-88502
+29/08/2026,Rent 2 wks,1040.00,,1560.00,
+02/09/2026,Transfer - RAF SILVA,,300.00,1260.00,R-88911
+12/09/2026,Rent 2 wks,1040.00,,2300.00,
+14/09/2026,Breach notice Form 11 issued,,,2300.00,
+20/09/2026,BPAY B L Matthews,,1040.00,1260.00,R-89377
+26/09/2026,Rent 2 wks,1040.00,,2300.00,
+30/09/2026,Rafael Silva - payment plan $100 wk,,100.00,2200.00,R-89600
+
+Notes,
+,Brooke phoned 15/9 - Rafa moved out 10/9 to Darwin; DV order in place. DO NOT give him her new work details.
+,Brooke now works reception at Dunes Beach Physio.
+,Mum (Lorraine) offered to guarantee arrears - 0491 570 313.
+,Rafa's forwarding email: rafa.s@example.net
+,Repairs: air con reported by tenant in unit 3; sparky is Mick from Jetty Electrical.
+,CRN for BPAY: 0000 4471 2093

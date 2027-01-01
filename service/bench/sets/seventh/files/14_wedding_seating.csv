@@ -1,0 +1,25 @@
+Table,Guest,RSVP,Meal,Notes,Contact
+Head,Ishani Bhattacharya,Yes,Veg,Bride,+91 00000 41872
+Head,Rohan Mehta,Yes,Non-veg,Groom,+91 00000 55309
+1,Sunita Bhattacharya,Yes,Veg,Mother of bride - near stage,
+1,Debashish Bhattacharya,Yes,Fish,Father of bride - diabetic; sugar-free mishti,
+1,Thakuma (Mrs Bhattacharya senior),Yes,Veg,Wheelchair - aisle seat; leaves by 9.30,
+2,Farida Mehta,Yes,Non-veg,Groom's mum,farida.mehta@example.in
+2,Jatin Mehta,Yes,Veg,Groom's dad - hearing aid; seat away from speakers,
+2,Nikhil Mehta,Yes,Non-veg,Best man; giving toast at 8.45,+91 00000 77120
+3,Priyanka Rao,Yes,Veg,College friend; flying in from Singapore 12 Feb,priyanka.rao@example.com
+3,Kabir Sethi,Yes,Non-veg,Allergic to cashew - tell caterer,
+3,Ananya Iyer,Maybe,Vegan,Due date early March - confirm by 1 Feb,
+3,Vikram Iyer,Maybe,Non-veg,Ananya's husband,
+4,Mr Ghosh,Yes,Fish,Dad's old boss at Sundarban Jute Works,
+4,Mrs Ghosh,Yes,Veg,,
+4,Colonel Dutta (retd),Yes,Non-veg,Neighbour from flat 3C,
+5,Aarav (age 6),Yes,Kids,Nikhil's son; booster seat,
+5,Myra (age 4),Yes,Kids,Priyanka's daughter,
+,,,,,
+VENUE,"Lotus Pavilion, 14 Lake Gardens Road, Navapur 700 945",,,Dinner served 8.00pm,
+CATERER,Annapurna Caterers (Bikash),,,"Final numbers by 5 Feb; Rs 1450 per plate, kids Rs 700",+91 00000 63018
+PLANNER,Meghna Sen,,,Has the master list,meghna@shubhdin.example.in
+,,,,,
+NOTE,Wedding date 14 February 2027. Do not seat Colonel Dutta next to Mr Ghosh - old quarrel about the boundary wall.,,,,
+NOTE,"Two tables of 10 held for late RSVPs. Hotel block for out-of-town guests: Hotel Mayurakshi, code ISH-ROH-14, closes 20 January.",,,,

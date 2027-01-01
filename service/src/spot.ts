@@ -15,11 +15,14 @@ const COLUMN: [RegExp, Kind][] = [
   [/e-?mail/i, 'email'], [/phone|mobile|(?:^|\W)(?:tel|cell|fax)(?:$|\W)/i, 'phone'],
   [/card|account|acct|iban|sort.?code|bank|routing/i, 'account'], [/user.?name|login|handle/i, 'name'],
   [/birth|(?:^|\W|_)dob(?:$|\W|_)|passport|licen[cs]e|national|insurance|ssn|nhs|(?:^|\W|_)(?:id|ref|reference|mrn|plate)(?:$|\W|_)|(?:customer|client|patient|member|employee|staff|policy|claim|case|invoice|order).?(?:no|number)/i, 'id'],
-  [/address|street|post.?code|zip|town|city/i, 'address'],
-  [/(?:^|\W|_)(?:name|surname|customer|client|patient|tenant|employee|contact|guest|member|attendee|owner|guardian|parent|pupil|student)(?:$|\W|_)/i, 'name'],
+  [/address|street|post.?code|zip|town|city|lives|suburb|village/i, 'address'],
+  [/(?:^|\W|_)(?:last|first|given|family|maiden)(?:$|\W|_)|(?:^|\W|_)(?:name|surname|customer|client|patient|tenant|employee|contact|guest|member|attendee|owner|guardian|parent|pupil|student)(?:$|\W|_)/i, 'name'],
 ];
 /** The cells of one row. Commas inside quotes don't split. */
 const cells = (line: string, by: string): string[] => by === ',' ? [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map(m => (m[1] ?? m[2] ?? '').trim()) : line.replace(/^\||\|$/g, '').split(by).map(c => c.trim());
+const EMPTY = /^(?:yes|no|none|nil|n\/?a|tbc|tba|unknown|total|pending|same|as above|all|various)$/i;
+/** "Bell, Harmony" is Harmony Bell, and either half can turn up alone. */
+const turned = (v: string): Secret[] => { const m = /^(\p{Lu}[\p{L}'’-]+), ?(\p{Lu}[\p{L}'’-]+)/u.exec(v); return m ? [`${m[2]} ${m[1]}`, m[1]!, m[2]!].map(value => ({ kind: 'name', value })) : [] };
 function tables(text: string): Secret[] {
   const out: Secret[] = [], lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) for (const by of ['\t', '|', ';', ',']) {
@@ -29,31 +32,43 @@ function tables(text: string): Secret[] {
     while (end < lines.length && lines[end]!.trim() && cells(lines[end]!, by).length === head.length) end++;
     if (end - i < 3) continue;
     const kinds = head.map(h => COLUMN.find(([re]) => re.test(h))?.[1]);
-    for (const row of lines.slice(i + 1, end)) cells(row, by).forEach((value, c) => { const kind = kinds[c]; if (kind && value.length > 1 && /[\p{L}\p{N}]/u.test(value) && !ordinary(value)) out.push({ kind, value }) });
+    for (const row of lines.slice(i + 1, end)) cells(row, by).forEach((value, c) => { const kind = kinds[c]; if (kind && !(kind === 'id' && /^(?:\d{1,4}[./-]){1,2}\d{2,4}$|^\d{1,2} \p{L}{3,9} \d{4}$/u.test(value) && !/birth|dob|born/i.test(head[c]!)) && value.length > 1 && /[\p{L}\p{N}]/u.test(value) && !EMPTY.test(value) && (!ordinary(value) || (/^\p{Lu}/u.test(value) && (kind === 'name' || kind === 'address')))) { out.push({ kind, value }); if (kind === 'name') out.push(...turned(value)) } });
     i = end - 1; break;
   }
   return out;
 }
 
+const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec';
 const NUMBERS: [RegExp, Kind][] = [
+  // A birth date, however it is written: "born 2012", "born on the 2nd of February 1938", "born on Friday 13th".
+  [new RegExp(`(?<=(?<!\\p{L})(?:born|birth|birthday|dob|d\\.o\\.b\\.?)(?: date)?(?: is| was|:|,)?(?: in \\p{Lu}[\\p{L}'’-]+(?: \\p{Lu}[\\p{L}'’-]+)?,?)?(?: on| in)?(?: the)? )(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,? )?(?:\\d{1,2}(?:st|nd|rd|th)?(?:(?: of)? (?:${MONTHS})(?:,? \\d{4})?)?|(?:${MONTHS}) \\d{1,2}(?:st|nd|rd|th)?(?:,? \\d{4})?|(?:${MONTHS}) \\d{4}|(?:19|20)\\d\\d)(?![\\p{L}\\p{N}/-])(?! (?:weeks?|days?|months?|minutes?))`, 'giu'), 'id'],
+  [/(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])/g, 'id'],
+  [/(?<=\b(?:pass ?word|pass ?phrase|safe word)\b[^\n.?!]{0,20}?(?: is|:) )(?!(?:the|a|an|not|in|on|same|required|needed|wrong)\b)[\p{L}\p{N}!#$%&*_-]{3,20}/giu, 'code'],
   [/(?<![\p{L}\p{N}])[A-Z]{2,5} \d{2,4}\/\d{3,8}(?![\p{L}\p{N}])/gu, 'id'],
   [/(?<=\b(?:card|account|acct|a\/c)\b[^.\d]{0,24}\b(?:ending|ends|last (?:four|4))\b[^.\d]{0,12})\d{3,5}(?!\d)/giu, 'account'],
   [/(?<=\bending (?:in )?)\d{4}(?!\d)|(?<=[*•xX]{2,} ?)\d{3,5}(?!\d)|(?<=\bcard )\d{4}(?= )/giu, 'account'],
   [/(?<![\d-])\d{2}-\d{2}-\d{2}(?![\d-])/g, 'account'],
-[/(?<!\p{L})(?:room|flat|apt|apartment|plot|locker|house no)\.?:?[ \t]{1,2}(?:number |no\.? )?\d{1,4}[a-z]?(?![\p{L}\p{N}])/giu, 'address'],
+[/(?<!\p{L})(?:ward|room|flat|apt|apartment|plot|locker|house no)\.?:?[ \t]{1,2}(?:number |no\.? )?\d{1,4}[a-z]?(?![\p{L}\p{N}])/giu, 'address'],
   [/(?<!\p{L})(?:unit|suite|box|no|number)\.?[ \t](?:number |no\.? )?\d{1,4}[a-z]?(?= *(?:[,;)\n!?]|\.\s|\.?$)| (?:isn|is|has|have|took|said|says|who|which|was)\b)/giu, 'address'],
   [/(?<=(?<!\p{L})(?:key ?safe|door|gate|alarm|entry|access|pass ?code|pin|password|pass ?word)(?: (?:code|number|pin))?(?: is| was|:| -)? {1,2})(?=\S*\d)[^\s,.;]{3,20}/giu, 'code'],
   [/(?<=(?<!\p{L})(?:log-?in|user ?name|user ?id|insta(?:gram)?|github|twitter|tiktok|snapchat|handle|venmo|paypal)(?: is| was|:|,)? {1,2})@?[\p{L}\p{N}][\p{L}\p{N}._-]*[\p{N}._-][\p{L}\p{N}._-]*/giu, 'name'],
   [/(?<![\p{L}\p{N}.@])@[\p{L}\p{N}_](?:[\p{L}\p{N}._-]*[\p{L}\p{N}_])?/gu, 'name'],
 ];
 const INITIAL = /(?<!\p{L})(?:Mr|Mrs|Ms|Miss|Mx|Dr|Prof)\.? \p{Lu}\.?(?![\p{L}'’])/gu;
+/** "zee.k — 14:02" above a message. */
+const STAMPED = /^([^\n:—–]{1,24}?) [—–-] \d{1,2}[:.]\d{2}(?: ?[ap]m)?[ \t]*$/gimu;
 const SPEAKER = /^(?:[[(]?\d{1,4}[\d/.:, -]*(?:[ap]m)?[\])]?\s*(?:-\s*)?)(?:~\s*)?([^:\n\d]{1,30}?)\s*:\s/gimu;
 const AFTER = /(?<!\p{L})(?:tell|told|ask|asked|ring|call|text|get|with|about|from|hi|hey|hello|dear|morning|thanks|cheers|oh|and|uncle|aunt|auntie|aunty|cousin|nan|our|for|at|to|is|as in)[ \t]+(\p{Ll}[\p{Ll}\p{M}'’-]{1,14})(?!\p{L})/gimu;
+const TITLED = /(?<!\p{L})(mr|mrs|ms|miss|mister|dr|aunty|auntie|aunt|uncle|nurse|sister|pastor|father|rabbi|imam|coach)\.? (\p{Ll}[\p{L}'’-]{2,})(?!\p{L})/gu;
+const SHORTENED = /(?<!\p{L}|\p{Lu}[\p{L}'’-]* )(\p{Lu}\p{Ll}{1,14}) \p{Lu}\.(?![\p{L}\p{N}])/gu;
+const NOT_FIRST = /^(?:plan|grade|class|type|vitamin|section|appendix|schedule|part|option|block|hepatitis|level|group|annex|exhibit|category|form|ward|zone|size|clause|figure|table|item|lot|stage|gate|set|team|column|party|band|unit|room|flat|building|mr|mrs|ms|miss|mx|dr|prof|and|or|the|see|question|answer|row|seat|platform|terminal|model|version|phase|tier|team|route|line|point)$/i;
+/** Names that are also everyday words. With a capital letter inside a sentence they are nearly always the name. */
+const WORD_NAME = /(?<![\p{L}\p{N}])(?:Will|Grace|Hope|Faith|Joy|Blessing|Sunny|April|May|June|Hunter|Mark|Rose|Lily|Daisy|Ivy|Bill|Jack|Frank|Art|Dawn|Summer|Autumn|Harmony|Melody|Honou?r|Noel|Carol|Gloria|Precious|Patience|Prudence|Mercy|Charity|Destiny|Angel|Chase|Pat|Sue|Rob|Bob|Nick|Rich|Dean|Drew|Grant|Miles|Victor|Max|Ray|Gene|Guy|Jay|Jean|Penny|Ruby|Pearl|Amber|Crystal|Olive|Holly|Heather|Iris|Violet|Ginger|Jade|Sandy|Christian|Duke|Earl|Skip|Buddy|Bear|Rocky|Lucky|Biscuit|Tank|Sky|River|Robin|Jasmine|Basil|Herb|Stu|Dale|Glen|Cliff|Clay|Reed|Wade|Lance|Marina|Trinity|Felicity|Constance|Verity|Chance|Ace|Junior|Jun|Kit|Gale|Gail|Merry|Star|Ash|Forest|Mason|Carter|Cooper|Tanner|Porter|Taylor|Parker|Baker|Cook)(?![\p{L}\p{N}-])/gu;
 const HELLO = /^(hi|hey|hello|dear|morning|good morning|afternoon)?[ \t]*(\p{L}[\p{L}\p{M}'’-]{1,14})[ \t]*[,!]/gimu;
 const BYE = /(?:^|\n)(?:(?:many |with |kind |best |warm )*(?:thanks|thank you|regards|cheers|ta|best|love|sincerely|wishes)[^\n]{0,12}\n+)([^\n]{1,30})(?=\n|$)/giu;
 
 function smallNames(text: string): Secret[] {
-  const out = new Set<string>(), speakers = [...text.matchAll(SPEAKER)].map(m => m[1]!.replace(/[^\p{L}\p{M}'’ .-]/gu, '').trim()).filter(Boolean);
+  const out = new Set<string>(), speakers = [...text.matchAll(SPEAKER), ...text.matchAll(STAMPED)].map(m => m[1]!.replace(/[^\p{L}\p{M}'’ .-]/gu, '').trim()).filter(Boolean);
   const chat = speakers.length >= 4 && new Set(speakers).size < speakers.length;
   const KIN = /^(?:mum|mom|mam|dad|nan|gran|me|you|admin|system)$/i;
   if (chat) {
@@ -63,26 +78,58 @@ function smallNames(text: string): Secret[] {
   for (const m of text.matchAll(HELLO)) { const w = m[2]!; if (unusual(w) || (m[1] && !/^(?:all|there|team|everyone|everybody|both|folks|sir|sirs|madam|again|guys|class|parents?|parent|customer|tenant|resident|colleagues?|friends?|neighbou?rs?|to|from)$/i.test(w))) out.add(w) }
   for (const m of text.matchAll(BYE)) { const w = m[1]!.trim(); if (/^\p{L}[\p{L}\p{M}'’. -]*$/u.test(w) && w.split(/\s+/).length < 4 && w.split(/\s+/).some(unusual)) out.add(w) }
   for (const m of text.matchAll(INITIAL)) out.add(m[0]);
+  for (const m of text.matchAll(TITLED)) if (!ordinary(m[2]!) || /^mr|^mister|^dr/i.test(m[1]!)) out.add(m[0]).add(m[2]!);
+  for (const m of text.matchAll(SHORTENED)) if (!NOT_FIRST.test(m[1]!)) out.add(m[0]).add(m[1]!);
+  for (const m of text.matchAll(WORD_NAME)) {
+    const before = text.slice(Math.max(0, m.index - 3), m.index), after = text.slice(m.index + m[0].length, m.index + m[0].length + 24), month = /^(?:April|May|June)$/.test(m[0]);
+    const starts = m.index === 0 || /[.!?:;\n"“(•*#|-]\s*$/.test(before), acts = /^(?:['’]s\b| (?:is|was|has|had|said|says|asked|told|wants?|went|came|got|does|did|did ?n['’]t|can['’]t|and \p{Lu}\p{Ll}))/u.test(after);
+    if (month ? acts && !/^ (?:is|was|and)/.test(after) : !starts || acts) out.add(m[0]);
+  }
   return [...out].map(value => ({ kind: 'name', value }));
 }
 /** A name found anywhere is hidden in small letters too, if it isn't also an everyday word. */
 export const inSmallLetters = (names: readonly Secret[]): Secret[] => [...new Set(names.filter(n => n.kind === 'name').flatMap(n => n.value.split(/[\s-]+/)).filter(w => w.length > 2 && /^\p{Lu}/u.test(w) && unusual(w)).map(w => w.toLowerCase()))].map(value => ({ kind: 'name', value }));
 
-const STREET = new RegExp(`(?<!\\p{L})(?:\\p{Lu}[\\p{L}'’-]+ ){1,3}(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Close|Court|Crescent|Terrace|Place|Square|Gardens|Grove|Mews|Row|Walk|Way|Hill|Green|Park|Boulevard|Blvd)(?!\\p{L})`, 'gu');
+const FIRST = '(?!(?:The|A|An|Our|My|Your|This|That|Open|Full|No|On|In|At|Each|Every|Any|Whole|New|Next|Last|First|Front|Back)\\b)';
+const STREET = new RegExp(`(?<!\\p{L})(?:(?:\\p{Lu}[\\p{L}'’-]+ ){1,3}(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Close|Court|Crescent|Terrace|Place|Square|Gardens|Grove|Mews|Row|Walk|Way|Hill|Green|Park|Boulevard|Blvd|Approach|Parade|Quay|Wharf|Bank)|${FIRST}(?:\\p{Lu}[\\p{L}'’-]+ ){1,3}(?:Field|Farm|Cottages?|House|Barn|Lodge|Villas?|Meadow|Mill|Bridge|Halls?|Heights|Towers?|Mansions?))(?!\\p{L})`, 'gu');
+/** "on pinfold street", in a message typed without capitals. */
+const SMALL_STREET = /(?<=(?<!\p{L})(?:on|at|in|near|along|off|down|to|from|of|by|past|behind) )(?!(?:the|a|an|my|our|your|his|her|their|this|that|every|each|any|one|some|both|busy|main|same|next|other|wrong|right|left) )\p{Ll}[\p{Ll}'’-]+(?: \p{Ll}[\p{Ll}'’-]+)? (?:street|road|rd|avenue|ave|lane|drive|close|crescent|terrace|gardens|grove|mews|hill|park|cottages)(?!\p{L})/gu;
+/** "Grace Chapel": everyday words, and still one place that somebody goes to. */
+const PLACE = new RegExp(`(?<!\\p{L})${FIRST}(?:\\p{Lu}[\\p{L}'’.-]+ ){1,4}(?:Chapel|Church|Mosque|Temple|Synagogue|School|Academy|College|Nursery|Surgery|Clinic|Hospital|Hospice|Pharmacy|Dental|Vets?|Practice|Library|Gym|Club|Choir|Trust|Lettings|Properties|Solicitors|Builders|Plumbing|Motors|Garage|Caf[eé]|Bakery|Salon)(?!\\p{L})`, 'gu');
 /**
  * Places in the text, for what has no shape of its own: one capital letter that stands for a person, and a bare number of
  * four digits or more that is not a year, an amount or a measure. Nobody can tell what such a number is, so it is hidden.
  */
 export function loose(text: string): { start: number; end: number; kind: Kind }[] {
   const out: { start: number; end: number; kind: Kind }[] = [], add = (re: RegExp, kind: Kind) => { for (const m of text.matchAll(re)) out.push({ start: m.index, end: m.index + m[0].length, kind }) };
-  add(/(?<![\p{L}\p{N}.'’&/£$€(-])(?<!(?:[Pp]lan|[Gg]rade|[Cc]lass|[Tt]ype|[Vv]itamin|[Ss]ection|[Aa]ppendix|[Ss]chedule|[Pp]art|[Oo]ption|[Bb]lock|[Hh]epatitis|[Ll]evel|[Gg]roup|[Aa]nnex|[Ee]xhibit|[Cc]ategory|[Ff]orm|[Ww]ard|[Zz]one|[Ss]ize|[Cc]lause|[Ff]igure|[Tt]able|[Ii]tem|[Ll]ot|[Ss]tage|[Gg]ate|[Ss]et|[Tt]eam|[Cc]olumn|[Pp]arty|[Bb]and|°) )[B-HJ-Z]\.?(?![\p{L}\p{N}'’&/=+)-])/gu, 'name');
+  add(/(?<![\p{L}\p{N}.'’&/£$€(-])(?<!(?:[Pp]lan|[Gg]rade|[Cc]lass|[Tt]ype|[Vv]itamin|[Ss]ection|[Aa]ppendix|[Ss]chedule|[Pp]art|[Oo]ption|[Bb]lock|[Hh]epatitis|[Ll]evel|[Gg]roup|[Aa]nnex|[Ee]xhibit|[Cc]ategory|[Ff]orm|[Ww]ard|[Zz]one|[Ss]ize|[Cc]lause|[Ff]igure|[Tt]able|[Ii]tem|[Ll]ot|[Ss]tage|[Gg]ate|[Ss]et|[Tt]eam|[Cc]olumn|[Pp]arty|[Bb]and|°) )(?:[B-HJ-MO-QS-XZ]\.?|[NRY]\.)(?![\p{L}\p{N}'’&/=+)-])/gu, 'name');
   add(/(?<![\p{L}\p{N}.])(?:\p{Lu}\. ?){2,3}(?![\p{L}\p{N}])(?<!U\.K\.|U\.S\.|P\.S\.|A\.M\.|P\.M\.|N\.B\.|E\.U\.)/gu, 'name');
   add(/(?<![\p{L}\p{N}£$€.,:/-])(?!(?:19|20)\d\d(?!\d))\d{4,}(?![\p{L}\p{N}%]|[.,:]\d| ?(?:hours?|miles?|metres?|meters?|km|kg|g|mg|ml|kWh|words|people|units|steps|calories|kcal|sq|pounds|dollars|euros|days|copies|pieces|shares|options|per)(?!\p{L}))/giu, 'number');
   add(/(?<![\p{L}\p{N}£$€.,:/-])\d{1,6}\/\d{3,8}(?:\/\d{2,4})?(?![\p{L}\p{N}/])/gu, 'id');
   // Short references such as B17, TPO 114 or #52. Paper sizes, quarters and the like are left alone.
   add(/(?<![\p{L}\p{N}£$€.'’-])(?!(?:A[3-6]|Q[1-4]|H[12]|G[78]|CO2|MP3|MP4|USB|PM|AM|BST|GMT|UTC|EST|PST|GBP|USD|EUR|INR|AUD|CAD|RS|AD|BC|TV|PDF|ISO|COVID|WW[12])(?!\p{L}))[A-Z]{1,4}[ -]?\d{2,4}(?: \d{3,4})*(?![\p{L}\p{N}%]|[.,:]\d)/gu, 'id');
+  // Booking codes and serials: capitals and digits mixed, as in QX7M2L.
+  add(/(?<![\p{L}\p{N}£$€.'’-])(?=[A-Z\d]*[A-Z])(?=[A-Z\d]*\d)(?!\d+(?:ST|ND|RD|TH|AM|PM|KG|G|MG|ML|KM|M|CM|MM|GB|MB|TB|KWH|W|V|A|HZ|K|BN|X|D|P)(?![A-Z\d]))[A-Z\d]{5,20}(?![\p{L}\p{N}])/gu, 'id');
+  add(/(?<![\p{N}.])\d{2,6}(?:\.\d{2,6}){2,4}(?![\p{N}])(?<!\d\d\.\d\d\.(?:\d\d|\d{4}))/gu, 'number');
   add(/#\d{1,6}(?!\p{N})/gu, 'id');
   add(/(?<![\p{L}\p{N}])(?:[Nn]o|[Nn]umber)\.? ?\d{1,4}[a-z]?(?![\p{L}\p{N}%]|[.,:]\d| (?:of|more|longer|hours?|days?|weeks?|minutes?)(?!\p{L}))/gu, 'address');
   return out;
 }
-export const spot = (text: string): Secret[] => [...tables(text), ...[...text.matchAll(STREET)].map(m => ({ kind: 'address' as const, value: m[0] })), ...NUMBERS.flatMap(([re, kind]) => [...text.matchAll(re)].map(m => ({ kind, value: m[0].trim() }))), ...smallNames(text)];
+export const spot = (text: string): Secret[] => [...tables(text), ...[STREET, SMALL_STREET].flatMap(re => [...text.matchAll(re)].map(m => ({ kind: 'address' as const, value: m[0] }))), ...[...text.matchAll(PLACE)].map(m => ({ kind: 'organisation' as const, value: m[0] })), ...NUMBERS.flatMap(([re, kind]) => [...text.matchAll(re)].map(m => ({ kind, value: m[0].trim() }))), ...smallNames(text)];
+
+/** Letters that stand for a person whose name is in the file, as in "signed: NC". */
+export const initials = (text: string, names: readonly Secret[]): Secret[] => {
+  const all = new Set(names.filter(n => n.kind === 'name').map(n => n.value.split(/[\s-]+/).filter(w => /^\p{L}/u.test(w)).map(w => w[0]!.toUpperCase()).join('')).filter(v => v.length > 1 && v.length < 5));
+  return [...new Set(text.match(/(?<![\p{L}\p{N}])\p{Lu}{2,4}(?![\p{L}\p{N}])/gu) ?? [])].filter(v => all.has(v) && !ordinary(v) && !/^(?:UK|US|EU|AM|PM|PS|NB|VAT|GP|HR|IT|TV|ID|CV|PE|RE|OK)$/.test(v)).map(value => ({ kind: 'name', value }));
+};
+/**
+ * The same text with a capital on each uncommon word, if it is typed mostly without them. The small model knows names by
+ * their capitals, so it then reads this copy too. Every letter stays in its place.
+ */
+export function raised(text: string): string | undefined {
+  const starts = [...text.matchAll(/(?:^|\n|[.!?] )[^\p{L}\n]*(\p{L})/gu)].map(m => m[1]!), low = starts.filter(c => /\p{Ll}/u.test(c)).length;
+  if (low < 3 || low < starts.length * 0.35) return undefined;
+  const out = text.replace(/(?<![\p{L}\p{M}@'’._/-])\p{Ll}[\p{L}\p{M}'’-]+/gu, w => unusual(w) || WORD_NAME.test(up(w)) ? (WORD_NAME.lastIndex = 0, up(w)) : w);
+  return out.length === text.length && out !== text ? out : undefined;
+}
+const up = (w: string) => w[0]!.toUpperCase() + w.slice(1);

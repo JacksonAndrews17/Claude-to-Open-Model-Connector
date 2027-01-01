@@ -1,0 +1,18 @@
+Order no,Customer,Contact,Phone,Delivery address,Standing order,Day,Notes
+SO-101,Café Lyktan,Annika Sjöberg,070-000 44 18,"Storgatan 3, 999 31 Lindhamn","12 cardamom buns, 4 sourdough",Mon/Thu,"Back door, code 4471. Invoice to faktura@lyktan.example.se"
+SO-102,Mrs Birgitta Ek,self,0999-418 27,"Björkvägen 17, lgh 1102, 999 32 Lindhamn","1 rye loaf, 6 rolls",Fri,"Poor sight - ring twice and say it's the bakery. Daughter Malin pays monthly"
+SO-103,Lindhamn Rowing Club,Per Håkansson,073-000 91 55,"Boathouse, Strandvägen","30 rolls",Sat,"Season only, April-October"
+SO-104,Solgläntan Preschool,Fatima Warsame,070-000 27 63,"Ängsgränd 8, 999 33 Lindhamn","3 seeded loaves (NO nuts, NO sesame)",Tue,"Severe sesame allergy in one group. Use the clean tray"
+SO-105,Mr Olof Wikström,self,0999-772 10,"Kvarnbacken 2","1 small white, 2 buns",Daily,"Widower, likes a chat. If no answer by 9 call son Anders 076-000 12 09"
+SO-106,Hotel Vita Svanen,Dmitri Volkov,072-000 66 34,"Hamnplan 1, 999 30 Lindhamn","20 croissants, 3 sourdough",Daily,"Credit 30 days. Org.nr 559900-4418"
+SO-107,The Hosseini family,Leila Hosseini,070-000 38 92,"Tallstigen 5B","2 flatbreads",Wed,"Pause during their holiday 1-21 Dec"
+SO-108,Restaurang Kajen,Jonas Berg,073-000 51 07,"Kajgatan 12","8 baguettes",Fri/Sat,"Owes for October, 1 240 kr. Chase politely"
+,,,,,,,
+Notes for weekend staff,,,,,,,
+"Van key is on the hook behind the flour bins. Petrol card PIN is not written here, ask Johanna.",,,,,,,
+"If Birgitta does not answer the door, do not leave the bread on the step. Phone Malin on 070-000 83 46.",,,,,,,
+"New Saturday driver is Ibrahim Nyström, starts 7 Nov. Show him the Strandvägen turning, the sign is hidden.",,,,,,,
+"Payments by Swish to 123 000 44 17 or bankgiro 0000-4418. Quote the order number.",,,,,,,
+"Mr Wikström's buns are on the house on his birthday, 14 Feb.",,,,,,,
+"Allergy list is pinned by the oven. Read it every shift, even if you think you know it. Anything unclear, ring Johanna on 070-000 11 02.",,,,,,,
+"Bröd & Brygga, Hamngatan 6. Orders change? orders@brodbrygga.example.se",,,,,,,

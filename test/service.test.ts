@@ -8,9 +8,9 @@ import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/cli
 import { buildSite } from '../service/build.ts';
 import { serve } from '../service/serve.ts';
 import { fromLink, LINK_MINUTES, lock, matchCode, newSession, parts, toLink, unlock, validId } from '../service/src/box.ts';
-import { fillBack, gather, pieces, prepare, result } from '../service/src/details.ts';
+import { aboutHealth, fillBack, gather, pieces, prepare, result } from '../service/src/details.ts';
 import type { Choices } from '../service/src/details.ts';
-import { around, choose, EACH, join as sent, MOST_LINES, toLines, topRow, twins } from '../service/src/lines.ts';
+import { around, choose, EACH, join as sent, MOST_LINES, offer, toLines, topRow, twins } from '../service/src/lines.ts';
 import { createService } from '../service/src/server.ts';
 import { memoryStore } from '../service/src/store.ts';
 
@@ -153,4 +153,23 @@ test('every thing asked gets its best line first, and what is sent is in order w
 
 test('the online version type-checks', () => {
   execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '-p', 'service'], { stdio: 'pipe' });
+});
+
+test('the lines offered are complete: a whole list, and the date that a deadline counts from', () => {
+  const list = toLines('What to bring:\n- a photo\n- your passport\n- a letter from school\n\nWe open at nine.');
+  assert.deepEqual(offer(list, [[0, 0, 9, 0, -9]]), [0, 1, 2, 3]);
+  const letter = toLines('2 December 2026\n\nDear tenant,\n\nPay within 14 days of this notice.\n\nThe office is closed on Friday.\n\nThe lift is being repaired.');
+  assert.deepEqual(offer(letter, [[-9, -9, 9, -9, -9]], 1), [0, 2]);
+});
+
+test('text typed without capitals, places, and codes are hidden', () => {
+  const out = (t: string) => result(pieces(prepare(t), { groups: new Set(['names', 'contact', 'numbers', 'health']), words: [], shown: new Set() }));
+  const chat = out('hi its me\nmr pryces said drop it at nans on pinfold street\nmy booking is QX7M2L\nborn on the 2nd of February 1938');
+  for (const s of ['pryces', 'pinfold', 'QX7M2L', '1938']) assert.ok(!chat.includes(s), `${s}: ${chat}`);
+  assert.match(out('The tenant must pay by Monday. The Engineer comes on Tue.'), /tenant.*Monday.*Engineer.*Tue/);
+});
+
+test('a question about health is noticed, and others are not', () => {
+  assert.ok(aboutHealth(['What medicines does the dog need?']));
+  assert.ok(!aboutHealth(['How much is the rent?', 'notice period']));
 });

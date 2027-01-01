@@ -1,0 +1,44 @@
+COLÉGIO JARDIM DAS ACÁCIAS
+Enrolment Form - International Stream (English copy)
+School Year 2027
+
+SECTION A - PUPIL
+Full name: João Pedro Almeida Ferreira
+Preferred name: JP
+Date of birth: 03/08/2016
+CPF: 000.000.001-91
+Home address: Rua das Figueiras, 480, Apto 52, Bairro Santa Clara, Vila Serena - SP, CEP 00000-000
+
+SECTION B - GUARDIANS
+Mother: Luciana Almeida Ferreira
+Occupation: Dentist
+Mobile: +55 11 90000-0101
+Email: luciana.af@example.com.br
+
+Father: Marcos Vinícius Ferreira
+Occupation: Civil engineer
+Mobile: +55 11 90000-0102
+Email: mv.ferreira@example.com.br
+Parents separated: YES. Child lives with mother Monday-Thursday, alternate weekends.
+
+SECTION C - AUTHORISED TO COLLECT
+1. Dona Cida (grandmother) - RG 00.000.000-X
+2. Seu Antônio, driver of the white school van, Transporte Tio Toninho
+
+SECTION D - HEALTH
+Blood type: O+
+Allergies: shellfish, dipyrone
+Conditions: mild ADHD, on medication (given at home only)
+Health plan: Vida Plena, card no. 0000 1234 5678
+Paediatrician: Dra. Beatriz Nakamura, Clínica Pequeno Passo, +55 11 3000-0103
+
+SECTION E - PREVIOUS SCHOOL
+Escola Municipal Monteiro das Palmeiras, Grades 1-4.
+
+SECTION F - NOTES FROM INTERVIEW
+Pedro (family uses this name at home) is shy at first. He won the municipal under-10 chess tournament last year and his mother asks that he join the club. Father requests copies of all reports.
+
+Monthly fee: R$ 2,450.00, billed to Luciana.
+
+Signature: Luciana A. Ferreira
+Date: 24/11/2026
