@@ -153,11 +153,12 @@ test('health words are found without a model, and everyday meanings are left alo
   const { healthWords } = await import('../src/private/health.ts');
   const hide = (t: string) => createHider([]).hide(t);
   assert.equal(hide('Priya takes sertraline for anxiety.').includes('sertraline'), false);
-  for (const t of ['my knee is swollen', 'she had a stroke in May', 'he broke his left wrist', 'baby is due in June', 'HbA1c 58', 'BP was 152/94 mmHg', 'she is registered blind', "he hasn't been sleeping", 'allergic to penicillin'])
+  for (const t of ['my knee is swollen', 'she had a stroke in May', 'he broke his left wrist', 'baby is due in June', 'HbA1c 58', 'BP was 152/94 mmHg', 'she is registered blind', "he hasn't been sleeping", 'allergic to penicillin', "he can't reach the top shelf", 'she cannot reach her feet'])
     assert.ok(healthWords(t).length, t);
   // None of these is about anybody's health.
   for (const t of ['Stoneground wholemeal, rye and spelt, 25 kg sacks at £18.', 'Almond flour, basil, pear and fish pie.', 'The operation of this clause survives termination.', 'We scan the invoices each month.', 'Due 09/12/2026, ref 26/12.',
-    'The table leg is broken and the back door sticks.', 'Lithium batteries, injection moulding, oxygen cylinder rack.', 'Fire, flood or unusual weather.', 'The director signed off the accounts.', 'The heart of the problem is at the back of the store.', 'Seizure of goods by customs.'])
+    'The table leg is broken and the back door sticks.', 'Lithium batteries, injection moulding, oxygen cylinder rack.', 'Fire, flood or unusual weather.', 'The director signed off the accounts.', 'The heart of the problem is at the back of the store.', 'Seizure of goods by customs.',
+    'If we cannot reach agreement, or cannot reach a final decision, tell us.', "You can't reach us by phone after six."])
     assert.deepEqual(healthWords(t), [], t);
   // The same words count once the text is clearly about health.
   const text = 'He has asthma. The scan is on Monday.';

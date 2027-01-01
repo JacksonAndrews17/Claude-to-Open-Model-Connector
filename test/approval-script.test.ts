@@ -8,3 +8,8 @@ test('no two parts of the approval page define the same name', () => {
   assert.ok(names.length > 100);
   assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
 });
+
+test('the joined script can be read as one program', () => {
+  const script = /<script[^>]*>([\s\S]*)<\/script>/.exec(approvalHtml())![1]!;
+  assert.doesNotThrow(() => new Function(script)); // Read, not run.
+});

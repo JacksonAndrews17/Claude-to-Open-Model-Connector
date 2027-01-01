@@ -25,7 +25,7 @@ You can connect a Gmail or Outlook mailbox. Nothing is connected unless you do i
 - **Services contacted.** For Gmail: `accounts.google.com`, `oauth2.googleapis.com` and `gmail.googleapis.com`. For Outlook: `login.microsoftonline.com` and `graph.microsoft.com`. Your computer talks to them directly. Nothing passes through us.
 - **Permission asked for.** One of two, which you choose. Whole messages: Google's `gmail.readonly` or Microsoft's `Mail.Read`. Only sender, recipients, date and subject: `gmail.metadata` or `Mail.ReadBasic`. For Outlook it also asks for your basic profile and to stay connected. It cannot send, change or delete mail.
 - **What is read.** Messages in the folders, dates and senders you chose, when a job or a preview needs them. Attachments are never opened.
-- **What is saved.** The mailbox's address and your choices, until you disconnect it. Messages are held in memory and not saved. An answer you release is saved as text Claude received, like any other.
+- **What is saved.** The mailbox's address and your choices, until you disconnect it. Halfdoor holds messages in memory and does not save them. Your model app [may](#what-it-stores). An answer you release is saved as text Claude received, like any other.
 - **Your sign-in.** Kept in memory until Halfdoor restarts or 8 hours pass without use. If you choose to stay signed in, it is encrypted in the `.halfdoor` folder with a key held by your operating system. It never goes to Claude or a log.
 - **What Claude gets.** Answers released under your approval level, counts, and subject lines only if you choose to show them. It never gets the mailbox's address from Halfdoor, and can't search the mailbox by itself. It can suggest words to look for. The search runs on your computer, and you see the matches and choose which messages the model reads. If you show subject lines, a search of those alone runs without asking you.
 - **What the makers see.** Halfdoor is registered with Google and Microsoft by the person who maintains it. Google shows that person daily totals: how many people signed in, how many requests were made and how many failed. It doesn't say who you are or what was read. Microsoft's pages don't spell out what it shows. We don't collect anything ourselves.
@@ -42,6 +42,7 @@ All of it is on your computer, in the `.halfdoor` folder in your home folder, re
 - your settings, including folder paths, the address of any mailbox you connected, what may be read in it, and any words you asked to have hidden, in plain text
 - your preferences for how answers are written, if you saved any, in plain text
 - jobs you kept to use again, in plain text. Claude can read these
+- how your model did on the short check and on answers you marked, as counts without any text or file names
 - a log of activity, without file names or contents
 - a copy of the text Claude received, including any folder and file names you chose to show
 - results from open folders
@@ -57,20 +58,20 @@ While Halfdoor runs, its history can show you your own file names next to what C
 
 What you say in the private chat, and what the model answers, is in memory only in Halfdoor. Claude can't see it. It is gone when you press Clear or Halfdoor closes.
 
-Letters you choose to save, with the real details filled in, go in your own private folder and stay there until you delete them.
+Letters, tables and documents you choose to save, with the real details in them, go in your own folder and stay there until you delete them. Until you save them, the results of a job you keep from Claude are in memory only.
 
-Apart from those, it does not store private text that was never released. Your model app may keep its own logs, so check its settings.
+Apart from those, Halfdoor itself does not store private text that was never released. Your model app is a separate program and may. Ollama can save the full text of what a model read, in a form that can be read back. Version 0.3.0 and earlier do not prevent that. From version 0.6.0 Halfdoor prevents it by running its own copy of Ollama, and asks you first if it can't. Copies from earlier use may still be on your computer. [What we know about it, and how to clear them](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md). Other model apps may keep logs, so check their settings.
 
 ## How long it is kept
 
 Until you delete it. In Halfdoor, under History, you can have Halfdoor delete old copies of what Claude received, results from open folders and receipts: when you press the button, after asking you, or automatically after a number of days you choose. Automatic deletion is off unless you turn it on, and runs only while Halfdoor is running. The activity log and your settings stay. Deleting here does not delete anything from Claude or from backups of your computer.
 
-To erase everything, disconnect any mailbox first, because deleting the folder does not withdraw the permission at Google or Microsoft or remove the key your system holds for a kept sign-in. Then stop your jobs, close the Claude app and delete the `.halfdoor` folder. Uninstalling the plugin or extension does not delete it. The steps are under [Remove it](https://github.com/JacksonAndrews17/Halfdoor/blob/main/README.md#remove-it).
+To erase everything, disconnect any mailbox first, because deleting the folder does not withdraw the permission at Google or Microsoft or remove the key your system holds for a kept sign-in. Then stop your jobs, close the Claude app and delete the `.halfdoor` folder. Uninstalling the plugin or extension does not delete it. What your model app saved is not in that folder. The steps are under [Remove it](https://github.com/JacksonAndrews17/Halfdoor/blob/main/README.md#remove-it).
 
 ## Who else gets it
 
 - **Anthropic** receives what the Claude app receives, under [its privacy policy](https://www.anthropic.com/legal/privacy).
-- **Your model app** receives the files' text. Halfdoor refuses models it can recognize as cloud models. It cannot tell if another app quietly sends requests elsewhere.
+- **Your model app** receives the files' text, and [may save it](#what-it-stores) on your computer. Halfdoor refuses models it can recognize as cloud models. It cannot tell if another app quietly sends requests elsewhere.
 - **Google or Microsoft**, if you connect a mailbox, sees that Halfdoor signed in and which messages it asked for. It gets no answers and nothing from your folders.
 - **Another computer in your home,** only if you turn that on and confirm it. The full text of files you use, private folders included, then goes to the model app on that computer over your home network, before anything is hidden. So do the names and words you asked to hide, when the model is asked to look for them, and what you write in the private chat. This is usually not encrypted, and Halfdoor tells you before you agree. That model app may keep its own logs, which Halfdoor can't check or delete. Turning it off ends jobs that are being read there. It can't undo what was sent. Every screen shows when it is on. Mail is never sent there. Halfdoor keeps that computer's address and the number of its network card, to recognize it.
 - **Nobody else.** There are no analytics, no advertising and no sale of data. Nothing is used by us to train a model.

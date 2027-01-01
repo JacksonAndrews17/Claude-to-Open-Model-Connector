@@ -2,7 +2,7 @@
  * What the core offers, and the only thing the daemon, MCP layer and tests depend on.
  * Every method throws LwError for an expected failure.
  */
-import type { Config, Event, NewEvent, ToolInput, ToolOutput } from '../contract/index.ts';
+import type { Config, Event, NewEvent, ToolInput, ToolOutput, Work } from '../contract/index.ts';
 import type { Job, Reply } from './extract.ts';
 import type { Asks } from '../private/asks.ts';
 import type { Copies } from '../private/copies.ts';
@@ -10,11 +10,13 @@ import type { Desk } from '../private/desk.ts';
 import type { Folders } from '../private/folders.ts';
 import type { Levels } from '../private/levels.ts';
 import type { Secret } from '../private/redact.ts';
+import type { FileSaver } from '../files/saver.ts';
 import type { Mail } from '../mail/mail.ts';
 import type { Records } from './records.ts';
 import type { Chat } from '../private/chat.ts';
 import type { KeptStore } from '../tasks/kept.ts';
 import type { Preview } from '../private/preview.ts';
+import type { LocalScores } from '../scores/scores.ts';
 
 /** Which Claude app is calling, from the MCP handshake. Such as "claude-code". */
 export interface Caller { app: string; /** Started by the person on the setup page, and logged as theirs. Only code in the helper can set it. */ person?: true }
@@ -47,14 +49,22 @@ export interface Core {
 /** The core itself, in the background process. The page and the web server need more than Claude's tools do. */
 export interface LocalCore extends Core {
   desk: Desk; levels: Levels; copies: Copies; records: Records; mail: Mail; asks: Asks; folders: Folders;
+  /** Jobs with steps, for the person's own page. Claude has no way to it. */
+  work: Work;
+  /** Makes new files of what a job made. */
+  saver: FileSaver;
   /** What the page shows about a folder's size and reach. */
   about(source: string): { broad: boolean; left_out: string[]; size?: { files: number; counting: boolean; unopened: number; cut: boolean } };
   /** For the person's own page. Claude has no way to it. */
   preview: Preview;
   /** The person's private chat with the local model. Claude has no way to it. */
   chat: Chat;
+  /** How well the model is likely to do each kind of work, and the short check. Claude gets only `forClaude`. */
+  scores: LocalScores;
   /** `model_off`: the model app did not answer when it was last asked. */
-  settings(): { model: string; model_off?: boolean; bypass_minutes: number; max_release_chars: number };
+  settings(): { model: string; model_off?: boolean; model_saves?: 'ask' | 'agreed'; /** Where Ollama saved texts earlier. */ saved_at?: string; bypass_minutes: number; max_release_chars: number };
+  /** Asks the model app again now, such as after it was updated. */
+  askModelAgain(): Promise<void>;
   /** The person cancels one job from the local dashboard. Logged as theirs, not Claude's. */
   cancelForPerson(jobId: string): void;
   /** Called when something needs the person. Set by whoever can show it. */

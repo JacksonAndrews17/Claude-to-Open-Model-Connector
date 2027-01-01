@@ -6,7 +6,7 @@ import { ClaudeSays, Receipt } from './receipt.ts';
 import { Helper, KeptJobId, KindScore, MAX_TRIAL, Redo, ResultsTo, SaveAs, StepId, Steps } from './work.ts';
 
 /** Largest result page, in characters. Stays under Claude Code's default of 25,000 tokens. */
-export const MAX_PAGE_CHARS = 60_000;
+export const MAX_PAGE_CHARS = 40_000;
 export const MAX_WAIT_SECONDS = 45;
 export const MAX_UNITS = 2_000;
 

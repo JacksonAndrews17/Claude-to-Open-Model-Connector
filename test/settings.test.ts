@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { jobSummary } from '../src/core/record.ts';
 import { lengthRule, readChoices, readWork } from '../src/private/choices.ts';
+import { readAgreed } from '../src/private/agreed.ts';
 import { formPath, writeForm } from '../src/private/form.ts';
 import { STANDARD } from '../src/private/rules.ts';
 import { call, office, redactorModel, signIn } from './private-helpers.ts';
@@ -107,4 +108,18 @@ test('the app says when a job ended early or the model is away', async t => {
   queued('job_2'); assert.equal(await early(), undefined, 'a newer job takes its place');
   ev({ type: 'job.failed', job_id: 'job_2', actor: { kind: 'server' }, error_code: 'internal' });
   o.clock.t += 2 * 3_600_000; assert.equal(await early(), undefined, 'old news');
+});
+
+test('agreeing that the model app saves texts needs a yes, and can be taken back', async t => {
+  const o = await office(); t.after(() => o.close());
+  const s = await signIn(o), kept = () => readAgreed(o.home).saved;
+  assert.equal((await s.post('/api/model-saves', { agree: true })).status, 400);
+  assert.equal(kept(), undefined);
+  assert.equal((await s.post('/api/model-saves', { agree: true, confirm: true })).status, 200);
+  assert.equal(kept(), true);
+  await s.post('/api/model-saves', { agree: false });
+  assert.equal(kept(), undefined);
+  await s.post('/api/model-saves', { agree: true, confirm: true });
+  await s.post('/api/settings-reset', {});
+  assert.equal(kept(), undefined);
 });

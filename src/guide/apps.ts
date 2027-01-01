@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { LwError } from '../contract/index.ts';
+import { KEEP_NOTHING } from '../core/own-ollama.ts';
 
 export const DOWNLOAD_PAGE = 'https://ollama.com/download';
 
@@ -17,7 +18,7 @@ export interface System {
 }
 
 const quiet = () => { /* setup_status shows whether it worked */ };
-const launch = (file: string, args: string[]) => { const c = spawn(file, args, { detached: true, stdio: 'ignore', windowsHide: true }); c.on('error', quiet); c.unref() };
+const launch = (file: string, args: string[]) => { const c = spawn(file, args, { detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, ...KEEP_NOTHING } }); c.on('error', quiet); c.unref() };
 
 const PROMPT = 'Choose a folder for Halfdoor. It stays private: you check every answer before Claude sees it.';
 const MAC = [
@@ -42,7 +43,7 @@ export function thisComputer(platform: NodeJS.Platform = process.platform, userH
         for (const name of ['Ollama', 'LM Studio'] as const) {
           for (const dir of ['/Applications', join(userHome, 'Applications')]) {
             const app = join(dir, `${name}.app`);
-            if (existsSync(app)) return { name, open: () => launch('/usr/bin/open', ['-g', app]) };
+            if (existsSync(app)) return { name, open: () => launch('/usr/bin/open', ['-g', ...Object.entries(KEEP_NOTHING).flatMap(([k, v]) => ['--env', `${k}=${v}`]), app]) };
           }
         }
       }

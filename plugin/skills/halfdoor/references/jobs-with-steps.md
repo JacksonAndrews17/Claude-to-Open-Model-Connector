@@ -25,7 +25,8 @@ If the work is a few short files, planning and trying it can cost more of your t
 - Code steps keep every field of a row and add their own, except `sum`, which gives only the group and its total. Without a `field`, `sum` counts rows. A row with no readable amount is left out of a total, and the total is then marked.
 - A code step needs a `kind` too: `check` if it only marks doubts, otherwise `copy`, or `write` for a letter. To sort or join on what it found, it can't be a check.
 - Ask for amounts and dates exactly as written. Code can read `£1,240.50` and `14 March 2026`. A date such as `03/04/2026` can mean two days, so it is marked for a look.
-- Add a check wherever a mistake would matter. `in_file` on names, amounts and quotes is the cheapest. Name only fields that should always be there, because a missing one is marked as a doubt. Nothing can use a check's outcome, so put checks where they read well and don't build on them.
+- Halfdoor checks by itself that what a `copy` step wrote stands in the file, and marks what doesn't. So ask for exact words in `copy`, and put anything in the model's own words in a `write` or `judge` step. Add `in_file` only for quotes that another kind of step gives.
+- Add a check where a mistake would matter and nothing else would show it. Nothing can use a check's outcome, so don't build on one.
 - Steps for you (`claude`) or the user (`person`) come last. In a private folder, one for you can only use text that was released to you.
 - A step for each file sees one file. To link or compare files, copy the same fields from each first, then use an `all_together` step on them. A name written in two ways counts as two, so say that beside any total.
 - When every letter should say the same, use `fill_template` and not a model. Write the wording with the user first. If only some should get one, add a `copy` step that returns a row only for those and fill the letter from that.

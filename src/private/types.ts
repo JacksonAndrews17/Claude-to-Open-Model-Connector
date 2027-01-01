@@ -2,7 +2,7 @@
 import type { StartLevel } from './agreed.ts';
 import type { Choices, WorkChoices } from './choices.ts';
 import type { Preset } from './presets.ts';
-import type { ApprovalLevel, DetailGroup, ErrorCode, Find, Mode, Privacy, RecordKind, SourceKind } from '../contract/index.ts';
+import type { ApprovalLevel, DetailGroup, ErrorCode, Find, KeptJob, Mode, Privacy, RecordKind, SaveAs, Saved, SourceKind, WorkJob, WorkResult } from '../contract/index.ts';
 import type { MailState } from '../mail/mail.ts';
 import type { TerminalAsk } from './pairing.ts';
 
@@ -128,10 +128,13 @@ export interface PageState {
   /** The model app is not answering, so a running job waits for it. */ model_off?: true;
   /** The model is not on this computer. Shown on every screen. `agreed`: private folders may use it. */
   other_computer?: { address: string; model: string; encrypted: boolean; agreed: boolean };
+  /** Ollama saves what it reads here. `ask`: no file is read until the person agrees. */ model_saves?: 'ask' | 'agreed';
+  /** The folder where Ollama saved texts earlier. Left out once the person has read the notice. */ saved_at?: string;
   /** Folders from the form in a Claude app, which came back empty. Claude can't use them until the person decides. */
   form_gone?: string[];
   /** The real details behind stand-ins Claude was given are still in memory. */
   names_kept: boolean;
+  /** Jobs with steps, newest first. */ work?: PageWork[]; /** And those kept for next time. */ kept?: PageKept[];
   /** Mailboxes, which are in `folders` too. */
   mail?: MailState;
   /** A terminal window asks to show what waits. The person compares the number. */
@@ -141,6 +144,13 @@ export interface PageState {
   /** Old records wait for the person's yes. Only in "ask" mode, and not after "Not now". */
   records_due?: DeletePlan;
 }
+
+/** A job with steps in the list. Its steps and results come with GET /api/work. `needs`: it waits for the person. `units`: which piece of a trial is which file. */
+export type PageWork = Omit<WorkJob, 'steps'> & { needs: boolean; units?: { file: string; unit_id: string }[] };
+export interface PageWorkJob { job: WorkJob; result?: WorkResult; /** Ways to save it, the best first. */ save?: SaveAs[]; /** What other steps made, to look at and save but not to change. */ others?: { step: string; title: string; /** Its answers with a warning. */ doubtful: number }[]; /** The step `result` is of, if not the last. */ step?: string }
+export type PageKept = Pick<KeptJob, 'id' | 'title' | 'for_what'>;
+/** `where` is the folder's own name. */
+export type PageSaved = Saved & { where: string };
 
 /** All a terminal gets: what waits, and how many other things wait that only the window can show. */
 export interface TerminalState { server_time: string; elsewhere: number; jobs: Pick<PageJob, 'job_id' | 'label' | 'running' | 'items'>[] }
@@ -257,11 +267,18 @@ export interface ClaudeRecord {
  *   POST /api/model         {app, name}               -> {ok}      a model that an app on this computer has now
  *   POST /api/model-get     {name}                    -> {ok}      Ollama downloads one of the offered models, which is then used
  *   POST /api/model-stop    {}                        -> {ok}      stops that download
+ *   GET  /api/scores                                  -> {scores?: PageScores}   in src/scores. Missing when no model is chosen
+ *   POST /api/scores-check  {}                        -> {ok}      starts the short check. Watch `check` in the scores
+ *   POST /api/scores-stop   {}                        -> {ok}      keeps the kinds that were finished
+ *   POST /api/scores-forget {}                        -> {ok}      drops every answer the person marked as right or wrong
  *   POST /api/start-level   {level, confirm?}         -> {ok}      how a folder added later starts
  *   POST /api/unread-chars  {chars, confirm?}         -> {ok}      longer answers than this always wait
  *   POST /api/other-look    {address}                 -> {origin, address, encrypted, models}  asks a computer on the home network
  *   POST /api/other-use     {origin, name, confirm}   -> {ok}      files are read there from now on
  *   POST /api/other-stop    {}                        -> {ok}      back to the model used here before
+ *   POST /api/model-saves   {agree, confirm?}         -> {ok}      files are read although Ollama saves them. Agreeing needs confirm: true
+ *   POST /api/model-again   {}                        -> {ok}      tries Halfdoor's own Ollama again
+ *   POST /api/saved-folder  {}                        -> {ok}      shows the folder that `saved_at` is in. Nothing is deleted
  *   POST /api/form-folders  {keep}                    -> {ok}      what to do with the folders in form_gone
  *   GET  /api/summary?job=job_7                       -> {summary?: JobSummary}
  *   GET  /api/record?from=&to=&source=&job=           -> ClaudeRecord    from and to are ISO times; source and job are optional
@@ -285,6 +302,21 @@ export interface ClaudeRecord {
  *   GET  /api/files?source=docs&find=lease             -> {files: string[], total}   real names, first 200
  *   POST /api/preview       {source, file, part?, instruction?, words?} -> PagePreview   can take minutes. Closing the request stops it
  *   POST /api/preview-forget {}                       -> {ok}      drops the preview kept in memory
+ *   GET  /api/work?job=job_7                          -> PageWorkJob
+ *   GET  /api/work-source?job=job_7&unit=u3           -> {text, marks: {start, end}[]}
+ *   POST /api/work-assign   {job_id, step, who}       -> {ok}      before it starts. Claude is never told
+ *   POST /api/work-start    {job_id}                  -> {ok}      the only way a full run of a private folder begins
+ *   POST /api/work-again    {job_id, files}           -> {ok, job_id}   a new job: a trial on 1 to 5 other files, or "all"
+ *   POST /api/work-redo     {job_id, units, note}     -> {ok}      the note goes to the local model only
+ *   POST /api/work-edit     {job_id, unit_id, n, change: {values} or {text}} -> {ok}
+ *   POST /api/work-mark     {job_id, unit_id, mark}   -> {ok}      stays on this computer
+ *   POST /api/work-save     {job_id, as, name}        -> {ok, saved: PageSaved}   always new files
+ *   POST /api/work-folder   {job_id}                  -> {ok}      shows the folder it was last saved in
+ *   POST /api/work-keep     {job_id, title, for_what} -> {ok}      the steps, for next time. Claude can read these
+ *   POST /api/kept-remove   {id}                      -> {ok}
+ *   GET  /api/kept?job=kept_2                         -> KeptJob
+ *   POST /api/work-stop     {job_id}                  -> {ok}
+ *   POST /api/work-discard  {job_id, confirm}         -> {ok}      results that aren't saved need confirm: true
  *   POST /api/terminal-allow {id}                     -> {ok}      lets the terminal that is asking show what waits
  *   POST /api/terminal-deny {id}                      -> {ok}      and no other may ask for a minute
  *   POST /api/terminal-off  {}                        -> {ok}      disconnects it

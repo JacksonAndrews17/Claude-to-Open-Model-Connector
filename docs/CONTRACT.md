@@ -64,7 +64,7 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
   or durations out. Anything that could be a date is kept. No other `format` is accepted.
 - **Results are untrusted.** Each page carries a fixed `note` saying so, because file text
   can hold instructions aimed at Claude.
-- **Page size** is 60,000 characters, to stay under Claude Code's default limit.
+- **Page size** is 40,000 characters. Claude Code was reported to put a tool result of more than 50,000 in a file, and the rest of the answer needs room too.
 - **Errors** are `{"error": {"code", "message"}}` with `isError`. For a private folder the
   message is generic and names no file.
 - **`list_sources`** gives a private folder's `file_names` and `hidden_details`, plus `folder_name` and `names` only when the person chose to show them. It never says whether there is a word list. In a big folder it waits about three seconds, then gives what was found so far with `still_counting`.
@@ -81,7 +81,7 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 
 ## Jobs with steps
 
-The shapes are in [`work.ts`](../src/contract/work.ts). **Being built for 0.6.0:** `start_job` refuses `steps`, `trial`, `redo` and `results_to: person` until the engine is there, and `list_scores` is empty. [Stand-ins](../src/fake-model/work.ts) give fixed answers in the same shapes.
+The shapes are in [`work.ts`](../src/contract/work.ts). The engine is in [`src/work`](../src/work), and [stand-ins](../src/fake-model/work.ts) give fixed answers in the same shapes.
 
 - **A step** names a kind of work (`copy`, `sort`, `judge`, `write` or `check`) and never a model. Who does it is the most local helper likely to do it well: the local model, Halfdoor's own code, Claude, then the person. Claude's choice beats that suggestion, and the person's choice beats both.
 - **Code** is a closed list with settings: `sum`, `compare`, `date_difference`, `duplicates`, `in_file`, `sort_rows`, `join` and `fill_template`. There is no way to give it a formula or a program. Labels such as `[amount 2]` are refused in it, because comparing a hidden amount with a number would reveal it.
@@ -97,8 +97,24 @@ The shapes are in [`work.ts`](../src/contract/work.ts). **Being built for 0.6.0:
 
 - **A job with `results_to: person` tells Claude one fixed thing.** Its status is always `with_person`, its counts never change, and the log has one event, `job.with_person`. Nothing says whether it started, failed, was doubtful, was done again, ended or was saved. Claude writes the instructions and the checks, so any of those would answer a question it chose.
 - **Only the person starts** a full run of a private folder, in the app.
-- **`redo` and `view: to_check`** are for open folders only.
+- **`redo` and `view: to_check`** are for open folders only. A piece is done again once, and up to three times while that keeps removing doubts.
+- **Checks run on every file.** In an open folder what they find is in `doubts`. In a private folder only the person sees it. The checks on a private trial run after everything Claude could notice, so they can't change a retry, an order or an event.
+- **All files together** is one more unit, called `all files`, after the others. It reads what earlier steps made, never the files. A file or a list that is too long is read in parts, and the answer says so to the person.
+- **Work Claude can't see** has its own queue ([`unseen.ts`](../src/work/unseen.ts)). It writes no event, is not in `floor_status` and doesn't report the model app as gone. Jobs the person starts have numbers from 900,000,001, and Claude gets `unknown_job` for them.
+- **A private job with steps keeps Halfdoor running for a day**, because its answers are only in memory. The time is fixed, so it doesn't show whether the person saved them.
 - **Scores** are a suggestion, never a lock. `list_scores` leaves out anything that rests on a private folder. It does not say so, but this page does.
+
+### Scores
+
+[`src/scores`](../src/scores). A score is for one model and one kind of work: the share of answers likely to be right, a range (Wilson, 95%), what it rests on and a suggestion.
+
+- **Four bases, weakest first, never added together.** `guess`: only the model's size, and always `not_tried`. `short_check`: 20 made-up tasks for each kind, run on this computer and [marked by code](../src/scores/tasks.ts), never by the model. `tested_by_us`: [runs written up in the wiki](../src/scores/tested.ts), for that exact name in Ollama. `own_files`: answers the person marked right or wrong, from 10 on. Sending an answer to Claude is not a mark. The strongest basis there is counts.
+- **Any model works.** There is no list of allowed names. Size and reading length come from Ollama or LM Studio where they say, and otherwise from the name.
+- **Person and Claude.** `forPerson` may rest on private folders. `forClaude` and `list_scores` use marks from folders that were open when the person marked the answer, and nothing from a private one. Anything Claude could notice has to use `forClaude`. Claude gets a short check only after it has ended, because its pace would show when the model is busy.
+- **Kept** in `scores.json` as counts for each model and kind: no text, file names or folders. The person can delete their marks in Settings.
+- **The short check** starts only when the person presses the button. Jobs and the chat go first, one task at a time, and **Stop everything** stops it. It runs each task as a step of a job, through [`askStep`](../src/work/ask.ts), so the model is told the same. When that wording changes, raise `SET` in [`scores.ts`](../src/scores/scores.ts), and older checks no longer count. An unusable answer counts as wrong. A model app that fails ends the check, and only finished kinds count.
+- **A changed model** starts again from a guess. Ollama gives a fingerprint of a model's files. LM Studio gives its size and format, so a small change can go unnoticed there, and other apps give nothing. The app says which applies. Once the person has checked a model, a changed one under the same name is checked again by itself, unless they stopped that.
+- **Every threshold is a first guess** and is in [`rules.ts`](../src/scores/rules.ts): `good` from 18 of 20, `better_elsewhere` below 6 in 10, and `check_more` between them.
 
 ### Kept jobs
 
@@ -109,6 +125,21 @@ The shapes are in [`work.ts`](../src/contract/work.ts). **Being built for 0.6.0:
 - **Claude can read every kept job,** so the app says so where the person keeps one. A step keeps the `helper` Claude asked for and never who the person chose instead (`toKeep`).
 - **An id is never used twice.** A file that can't be read is left as it is, and nothing is kept until it is fixed.
 - `keep_job` is not in the event log.
+
+### Jobs in the app
+
+The Jobs screen ([`67-jobs.js`](../pages/approval/67-jobs.js), with its calls in [`work-page.ts`](../src/private/work-page.ts)) is where the person sees a plan, changes who does a step, starts a job, checks it, and saves it.
+
+- **Only the signed-in window** reaches these calls. A connected terminal is refused, and Claude has no tool for any of them.
+- **Claude is told nothing of what happens there.** Not who the person chose for a step, which answers were marked, changed or done again, or whether the results were saved. A note to Claude is text the person reads, copies and pastes. Halfdoor sends none.
+- **Marks** (`right`, `missed_something`, `added_something`, `wrong_detail`, `wrong_format`) stay on this computer. A trial in a private folder waits under Review as before, and can be marked there too.
+- **When results stay with the person** the screens say that Claude gets none of them, in an open folder too, where they also add that Claude can still ask about those files in another job.
+- **Unsaved results** are in memory only. Removing a job that has some needs `confirm: true`, and the screen says what is lost.
+- **The page never sends a path.** It can ask to show only the folder that this job was last saved in. That folder is checked again at that moment, and opened in Finder, Explorer or the like. Saved files are never opened.
+- **Results from a mailbox** go to a private folder the person picks.
+- **What earlier steps made** can be looked at and saved, such as each bill beside the totals, but not changed. If one of those has a warning and the result has none, the result says so.
+- **A trial from a waiting job:** "Read all" then starts that job, so none is left waiting for ever.
+- **Doubtful answers come first,** and a screen with a warning favors no button.
 
 ### Saving results
 
@@ -160,10 +191,16 @@ The shapes are in [`work.ts`](../src/contract/work.ts). **Being built for 0.6.0:
 Every answer goes to the approval desk ([`src/private`](../src/private)) before Claude can have it.
 
 - **The level in force** is the stricter of the settings file and what the person last confirmed in the Halfdoor app. A looser level in the file does nothing until confirmed. `bypass` in the file is ignored: it exists only in memory, with an end time.
-- **Waiting text** is held in memory, never on disk, in events or in errors. Released results of private jobs are also in memory, so a restart ends the job and Claude cannot fetch them again.
+- **Waiting text** is held in memory. Halfdoor never puts it on disk, in events or in errors. Released results of private jobs are also in memory, so a restart ends the job and Claude cannot fetch them again.
 - **Failures** say only `withheld`. The person sees the reason on the page.
 - **The app's page** is on `127.0.0.1` at a port chosen at start. `halfdoor review` opens it. Its address is never written down. The only caller that gets its port is a terminal the person said yes to.
 - **The table for big jobs.** Once a job has five or more short answers waiting, the page shows them as rows, flagged ones first. A row shows all of the text Claude would get. An answer that a row can't show in full stays a full card. A tick keeps the hash of the text in that row, and a row that changes loses its tick. The page sends the ticked hashes, and if one no longer matches, nothing is released. There is no "tick all".
+- **Ollama can save what it reads** ([what we know](../LIMITATIONS.md)). Before every send, Halfdoor asks the Ollama in the settings for the model's format. For any format but `gguf`, the text goes only to Halfdoor's own Ollama ([`own-ollama.ts`](../src/core/own-ollama.ts)).
+  - It is the installed program, started with `OLLAMA_KV_CACHE_DISK_SIZE=0`, no cloud models and no tidying of the shared model folder. It listens on `127.0.0.1` at a free port that it names itself.
+  - It takes as many questions at a time as `max_parallel`, and lets go of the model after 2 quiet minutes. Before it loads the model, the ordinary Ollama is asked to let go of its copy.
+  - A small keeper process stops it when Halfdoor ends, also after a crash.
+  - Jobs, the privacy check, previews and the private chat all use it.
+  - If it can't be used, `start_job` fails with `needs_confirmation` and a running job waits, without a time limit. `model_saves` in the page's state is then `ask`. Only the person can agree, in the app. Claude can't.
 - **The model** must be on this computer, or on [the one other computer](#a-model-on-another-computer) the person agreed to.
 - **Anything read from a picture** (a photo, or a PDF page that pictures cover by half or more) is flagged `scanned` and waits for the person at every level, `bypass` and "send the rest" included. Code that could send file text to Claude must use `readAll()` in [`sources.ts`](../src/core/sources.ts) and honor `scanned`.
 
@@ -262,6 +299,7 @@ Each private source has `privacy`: `folder_name` and `file_names` (`hidden` or `
   - in a file that mentions a birth, only a date just after payment or sending words, or one that starts a chat message.
 
   A find the model files as an ID or as health stays hidden. Set answers of ready-made tasks, such as `rent_or_mortgage`, are never hidden.
+- **Health** is looked for three ways: fixed rules (`src/private/health.ts`), the extra privacy check, and, when a fixed rule finds a health word, a second question to the main model about health alone. Its finds about fees, forms and contact lines are left out. If that question does not finish, the whole check counts as incomplete.
 - **Changing it:** only in the Halfdoor app. Hiding more applies at once. Showing more needs confirmation. Claude has no tool for it, and the install form has none of these settings.
 - **Takes effect** on new answers and on waiting ones, not on text already released. Hiding names again also covers released answers Claude has not collected. An answer that changes on screen must be read again before approval, because its hash changes.
 - **Own words** are hidden wherever they appear, ignoring capitals, accents and spacing, and labelled `[hidden n]`. They are stored in plain text on this computer, never sent to Claude and never put in an event.

@@ -49,10 +49,10 @@ test('the stand-ins keep to the agreed shapes', async () => {
   const bills = work.result('job_2');
   for (const c of saver.choices(bills)) SaveAs.parse(c);
   assert.equal((await saver.save(bills, saver.choices(bills)[0]!, 'Bills')).failed, 1);
-  work.start('job_3');
-  assert.throws(() => work.start('job_3'));
-  work.redo('job_2', ['u2'], 'Look at the total again.');
-  assert.throws(() => work.redo('job_2', ['u2'], 'And again.'));
+  await work.start('job_3');
+  await assert.rejects(work.start('job_3'));
+  await work.redo('job_2', ['u2'], 'Look at the total again.');
+  await assert.rejects(work.redo('job_2', ['u2'], 'And again.'));
 });
 
 test('start_job needs something to do', async () => {
