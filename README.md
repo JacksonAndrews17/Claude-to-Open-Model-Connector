@@ -19,6 +19,10 @@ Free and open source. An independent project, not made or endorsed by Anthropic.
 
 **Get more done.** It also helps when nothing is secret. Some jobs are one question asked of every file in a folder: sort these, pull the dates out of those, summarize each one. Claude plans the job, and local models work through the files. In our test, a small model went through 40 invented contracts in 84 seconds on one Mac and got 33 fully right, so [check what matters](#how-good-is-it).
 
+<img src="https://raw.githubusercontent.com/JacksonAndrews17/Halfdoor/main/docs/images/review.png" alt="The Halfdoor window. It shows an answer about an invented letter, with the writer's name replaced by a label, and three buttons: Don't send, Edit, and Send to Claude." width="720">
+
+*Halfdoor shows you exactly what Claude would get. The letter and the names are invented.*
+
 It works on folders on your computer, so you don't need to connect an email or cloud storage account to Claude. Reading [Outlook](docs/MAIL.md) through Halfdoor is optional and read-only. Gmail is coming soon, once Google approves Halfdoor.
 
 ## Why I'm building this
@@ -56,7 +60,7 @@ I want this to be the right setup, made simple. Private files stay on your own m
 - "Summarize each letter in my private folder in two sentences, without names."
 - "Find the letters about late rent in my private folder, then list the dates in each." Halfdoor looks for the words first, and you pick which files the model reads.
 - "What ready-made tasks are there for bills?" There are 13, for legal, accounting, health and household paperwork. Each tells you what to check afterwards.
-- "Show me the workers." This opens the dashboard.
+- "Show me the live view." You see who is working on what.
 
 ## Install
 
@@ -135,6 +139,8 @@ Don't use Claude Code on Windows with a private folder. The protection that keep
 - **Delete old records.** Halfdoor keeps its copies until you choose otherwise. There you can also delete them, be asked when they get old, or have them deleted after a number of days you pick. Your own files are never touched.
 - **Home.** The app opens on a picture of who is doing what: your folders, the workers on this computer, and Claude. It says what waits for you, and you can click a folder, a worker or the door. The picture holds counts and times, and never file names or contents.
 
+<img src="https://raw.githubusercontent.com/JacksonAndrews17/Halfdoor/main/docs/images/home.png" alt="Halfdoor's Home screen: a small office with two workers at desks, a folder of client letters, one answer waiting at the door for review, and two results on Claude's desk." width="720">
+
 Everything else Halfdoor saves is in a folder called `.halfdoor` in your home folder. Delete that folder to erase it. Letters you saved stay in your private folder, under `Halfdoor finished copies` unless you chose another place.
 
 ## How good is it?
@@ -148,7 +154,7 @@ Small local models make mistakes. Our test asked for every short-notice clause i
 
 That makes it useful for a first pass that you or Claude then check, not for a final answer. [How we measured](wiki/stage-0.md#speed).
 
-**Ready-made tasks.** We tried all 12 with `qwen3.5:4b` on six short invented files each. Of 72 answers, 67 were fully right. We then reworded the five tasks that missed something or looked weak, and those five got all 30 right on the same files. Real paperwork is longer and messier, so expect worse. In a private folder, hiding can also swallow a due date or amount. [What we saw](LIMITATIONS.md). [The files and right answers](fixtures/tasks).
+**Ready-made tasks.** We tried 12 of the 13 with `qwen3.5:4b` on six short invented files each. Of 72 answers, 67 were fully right. We then reworded the five tasks that missed something or looked weak, and those five got all 30 right on the same files. Real paperwork is longer and messier, so expect worse. In a private folder, hiding can also swallow a due date or amount. [What we saw](LIMITATIONS.md). [The files and right answers](fixtures/tasks).
 
 ### How much does hiding miss?
 
@@ -166,9 +172,11 @@ We have since fixed one cause, dates of birth in tables, and have not measured a
 
 | Tested | Not tested yet |
 |---|---|
-| Version 0.1.0 of the desktop file in the Claude app, on one Mac with an M-series chip and `qwen3.5:4b` | Version 0.3.0 in the Claude app, and Macs with an Intel chip |
-| Version 0.3.0 of the desktop file on that Mac, with the same model and a test script in place of the Claude app. It ran a private job, the setup page's practice, a file search and two ready-made tasks | Installing it without choosing a model first |
-| Version 0.3.0 from start to finish by a person, with `qwen3.5:4b` and five invented agreements. Claude received only the released answers, but one of five summaries showed two organization names that should have been hidden. [Known problems](LIMITATIONS.md) | Real agreements, or a larger model on this version |
+| Version 0.4.0 of the desktop file: started and run up to your review on GitHub's own Mac and Windows computers, and a whole private job on Linux, all with a stand-in model | Version 0.4.0 in the Claude app, or used by a person outside the project |
+| The new Halfdoor window on one Mac, with `qwen3.5:4b` and invented files | The window on a real Windows PC |
+| Setup in the chat on Linux, with stand-ins for Claude, the download and the folder window | The same with Claude itself on a Mac or PC |
+| Version 0.3.0 from start to finish by a person, with `qwen3.5:4b` and five invented agreements. Claude received only the released answers, but one of five summaries showed two organization names that should have been hidden. [What changed since](LIMITATIONS.md) | Real agreements, or a larger model on this version |
+| Version 0.1.0 in the Claude app, on one Mac with an M-series chip | Macs with an Intel chip |
 | A private job on five invented contracts. Four answers were approved and one rejected, and Claude received only the four | Real files, and large private folders |
 | An ordinary chat in the Claude app finding the folder, with no names shown | A whole job run from an ordinary chat |
 | Installing the plugin in Claude Code on Linux with a stand-in model, and on a Mac with `qwen3.5:4b`. A test script asked for the job | Claude itself running a job through the plugin, or the plugin in Cowork |
@@ -177,7 +185,7 @@ We have since fixed one cause, dates of birth in tables, and have not measured a
 | Reading a scanned PDF, a picture of a letter, an Excel file and a saved email with `qwen3.5:4b`, all made on a computer | Real scans and photos |
 | The private chat, with a stand-in model in automated tests, and a short try with a 4B model on invented files | The private chat in the app on a Mac or PC, or on real paperwork |
 | Previews, filled-in letters and adding a whole drive, in automated tests with invented files and a stand-in model | Any of these in the Claude app on a Mac or PC |
-| The 12 ready-made tasks, with `qwen3.5:4b` on short invented files, outside the Claude app | Ready-made tasks on real paperwork, on long files, or from the Claude app's own menu |
+| 12 of the 13 ready-made tasks, with `qwen3.5:4b` on short invented files, outside the Claude app | Ready-made tasks on real paperwork, on long files, or from the Claude app's own menu |
 | Gmail and Outlook, in automated tests with stand-in services and invented messages | A real mailbox |
 | | Someone who isn't technical installing it from this page |
 
@@ -206,6 +214,10 @@ When it would help with your next step, Claude may mention another plugin or con
 If you're comfortable with a terminal, there is a [full check](docs/CHECK.md).
 
 Still stuck? [Open an issue](https://github.com/JacksonAndrews17/Halfdoor/issues). Leave out client names, file names and anything private, because issues are public.
+
+## Update it
+
+Download the newest file and install it over the old one. Don't uninstall first. If you do, a folder you chose in the install form is taken out of Halfdoor, along with the privacy choices you made for it. Your files aren't touched, and you can add the folder again.
 
 ## Remove it
 
