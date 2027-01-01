@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { ApprovalLevel, DetailGroup, LwError, MailProvider, MailScope, Mode, Naming, PrivateWord, RecordKind, RECORD_KINDS } from '../contract/index.ts';
@@ -22,7 +22,7 @@ import type { AppInstaller } from './install.ts';
 import type { Asks } from './asks.ts';
 import { Change, changeChoices, readChoices, readWork, resetChoices } from './choices.ts';
 import type { Copies } from './copies.ts';
-import { changeStart, changeUnread, MOST_CHARS, startLevel, StartLevel } from './agreed.ts';
+import { changeStart, changeUnread, MOST_CHARS, startLevel, StartLevel, writeAgreed } from './agreed.ts';
 import { goneFromForm, settleForm } from './form.ts';
 import { createOther, otherInUse } from './other-computer.ts';
 import type { OtherDeps } from './other-computer.ts';
@@ -40,7 +40,7 @@ import { MAX_TRIAL_WORDS } from './preview.ts';
 import type { Preview } from './preview.ts';
 import { MAX_WISH_CHARS } from './wishes.ts';
 import { otherRoutes } from './routes.ts';
-import { createWorkPage } from './work-page.ts';
+import { createWorkPage, showFolder } from './work-page.ts';
 import type { PageFolder, PageModels, PageSettings, PageState, Received, TerminalState } from './types.ts';
 
 const PAGES = fileURLToPath(new URL('../../pages/', import.meta.url));
@@ -58,7 +58,8 @@ export interface PageOptions {
   /** Jobs with steps, and making files of them. */ work?: Work; saver?: FileSaver; kept?: KeptJobs; /** For tests. */ showFolder?: (folder: string) => void;
   /** Left out in tests of the other parts. */
   asks?: Asks; folders?: Folders; about?: (source: string) => Pick<PageFolder, 'broad' | 'left_out' | 'size'>;
-  settings: () => { model: string; model_off?: boolean; bypass_minutes: number; max_release_chars: number };
+  settings: () => { model: string; model_off?: boolean; model_saves?: 'ask' | 'agreed'; saved_at?: string; bypass_minutes: number; max_release_chars: number };
+  askModelAgain?: () => Promise<void>;
   /** The person's stop and start buttons. */
   stop: () => Promise<void>; resume: () => Promise<void>;
   /** Rules that keep Claude Code out of private folders. */
@@ -93,6 +94,7 @@ const Query = {
   plan: z.strictObject({ days: Days, kinds: z.preprocess(v => String(v).split(',').filter(Boolean), Kinds.min(1)) }),
 };
 const Body = {
+  'model-saves': z.strictObject({ agree: z.boolean(), confirm: z.boolean().default(false) }),
   'records-rule': z.strictObject({ mode: z.enum(['off', 'ask', 'auto']), keep_days: z.number().int().min(1).max(3650), kinds: Kinds, confirm: z.boolean().default(false) }),
   'records-delete': z.strictObject({ before: When, kinds: Kinds.min(1), confirm: z.boolean().default(false) }),
   approve: z.strictObject({ items: Items.min(1) }),
@@ -168,7 +170,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     asking = setTimeout(() => { if (looks === before && wanted()) open(first(), quiet) }, o.aliveMs ?? ALIVE_MS).unref();
   };
   /** Where the window starts when it opens because something waits. Otherwise it starts on Home. */
-  const due = () => desk.jobs().some(j => j.items.length) || elsewhere() > 0 ? 'tab:waiting' : work?.due();
+  const due = () => desk.jobs().some(j => j.items.length) || elsewhere() > 0 ? 'tab:waiting' : work?.due() ?? (choosing() ? 'tab:home' : undefined);
   let started = false;
   const bring = (first?: string) => {
     // Only our own window can come forward when asked. A browser can't, so there a new window takes over,
@@ -198,7 +200,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     return {
       ...(terminal && { terminal }), ...(early && { ended_early: early }), ...(pairing.on && { terminal_on: true as const }),
       ...(due && { records_due: due }),
-      server_time: new Date(now()).toISOString(), show, started: started ||= records.events().some(e => e.type === 'job.queued'), ...(wish && { show_first: wish }), ...(s.model_off && { model_off: true as const }), stopped: desk.stopped, model: s.model,
+      server_time: new Date(now()).toISOString(), show, started: started ||= records.events().some(e => e.type === 'job.queued'), ...(wish && { show_first: wish }), ...(s.model_off && { model_off: true as const }), ...(s.model_saves && { model_saves: s.model_saves }), ...(s.saved_at && { saved_at: s.saved_at }), stopped: desk.stopped, model: s.model,
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
       start_level: startLevel(o.home), presets: PRESETS, preset_note: PRESET_NOTE,
       app: { installed: app.installed(), can_install: app.canInstall() },
@@ -250,8 +252,10 @@ export async function startPage(o: PageOptions): Promise<Page> {
 
   /** What waits that a terminal can't show: files to pick and drafts. */
   const elsewhere = () => (o.asks?.waiting().length ?? 0) + copies.list().length;
+  /** The model may not be asked before the person has chosen what happens to saved texts. */
+  const choosing = () => o.settings().model_saves === 'ask' ? 1 : 0;
   /** Everything that only the window can show. */
-  const inWindow = () => elsewhere() + (work?.waiting() ?? 0);
+  const inWindow = () => elsewhere() + (work?.waiting() ?? 0) + choosing();
   const checked = <T>(s: z.ZodType<T>, v: unknown): T => {
     const p = s.safeParse(v);
     if (!p.success) throw new LwError('bad_input', 'The request could not be read.');
@@ -410,6 +414,20 @@ export async function startPage(o: PageOptions): Promise<Page> {
       case 'other-look': return send(res, 200, { ok: true, ...await other.look(read(Body['other-look']).address) });
       case 'other-use': { const b = read(Body['other-use']); await other.use(b.origin, b.name, b.confirm); o.chat?.clear(); break }
       case 'other-stop': other.stop(); break;
+      case 'model-saves': {
+        const b = read(Body['model-saves']);
+        if (b.agree && !b.confirm) throw new LwError('needs_confirmation', 'The model app would save your files\' text, so it needs your confirmation.');
+        writeAgreed(o.home, { saved: b.agree ? true : undefined });
+        break;
+      }
+      case 'model-again': await o.askModelAgain?.(); break;
+      case 'saved-folder': {
+        // Shows the folder around it, so the person can delete the one inside. Halfdoor never deletes what another app saved.
+        const at = o.settings().saved_at;
+        if (!at) throw new LwError('bad_input', 'There is nothing saved there any more.');
+        (o.showFolder ?? showFolder)(dirname(at));
+        break;
+      }
       case 'form-folders': {
         if (!read(Body['form-folders']).keep) for (const id of goneFromForm(o.home)) need(o.folders).remove(id, { confirm: true });
         settleForm(o.home);

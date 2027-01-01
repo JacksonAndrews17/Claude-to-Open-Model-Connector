@@ -104,7 +104,7 @@
       swap(rows, [!js.length ? [el('h2', null, 'Jobs'), el('p', { class: 'lead' }, 'Bigger work on your files, done on this computer.'),
         el('section', { class: 'card' }, el('h3', null, 'No jobs yet'), el('p', null, 'Tell Claude what you need in your own words, such as \u201cGo through my bills and list what is due\u201d. Claude plans the steps. You check a few answers here, then let it do the rest.'))]
         : [el('h2', null, 'Jobs'), el('p', { class: 'lead' }, 'Bigger work on your files, done on this computer.'),
-          group('Waiting for you', js.filter((j) => j.state === 'to_start')), group('Working now', js.filter((j) => j.state === 'running')), group('Finished', js.filter(ended))],
+          group('Waiting for you', js.filter((j) => j.state === 'to_start')), group(state.model_saves === 'ask' ? 'On hold' : 'Working now', js.filter((j) => j.state === 'running')), group('Finished', js.filter(ended))],
         (state.kept || []).length ? [el('h3', { class: 'day' }, 'Kept for next time'), el('div', { class: 'card lines' }, state.kept.map((k) => el('button', { type: 'button', class: 'line', 'data-fid': 'job-' + k.id, on: { click: () => openJob(k.id) } }, icon(KEEP), el('span', { class: 'grow' }, el('strong', null, bdi(k.title)), k.for_what ? el('span', { class: 'muted' }, bdi(k.for_what)) : null), icon(CHEVRON))))] : []]);
     }
     function line(j) {
@@ -120,7 +120,7 @@
     function drawJob(j) {
       // Nothing moves while the person types. It is drawn as soon as they leave the box.
       const typing = page.contains(document.activeElement) && /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox' && document.activeElement.type !== 'radio';
-      const sig = JSON.stringify([j, view, at, change, all, asking, problem, [...picked], saved, state.stopped, !!state.other_computer, !!state.model_off, waitingIn(j), isMail(j) && state.folders.map((f) => [f.source, f.mode]), dataSig, left0(j)]);
+      const sig = JSON.stringify([j, view, at, change, all, asking, problem, [...picked], saved, state.stopped, !!state.other_computer, !!state.model_off, state.model_saves || null, waitingIn(j), isMail(j) && state.folders.map((f) => [f.source, f.mode]), dataSig, left0(j)]);
       if (sig === pageSig || (pageSig && typing)) return;
       // The state is a step ahead of the answers for a moment. They are on their way.
       if (data.job.state !== j.state) return;
@@ -219,7 +219,7 @@
     function running(j) {
       return [
         el('h2', null, bdi(j.title)),
-        el('p', { class: 'lead' }, state.model_off ? (state.other_computer ? 'On hold, because the model on your other computer is not answering. Check that it is on.' : 'On hold, because your model is not answering. Open Ollama or LM Studio, and it goes on by itself.') : ModelWhere() + ' is reading ' + (j.trial ? 'a few files as a trial.' : 'your files.')),
+        el('p', { class: 'lead' }, state.model_saves === 'ask' ? 'On hold. Nothing is read until you answer the first note above.' : state.model_off ? (state.other_computer ? 'On hold, because the model on your other computer is not answering. Check that it is on.' : 'On hold, because your model is not answering. Open Ollama or LM Studio, and it goes on by itself.') : ModelWhere() + ' is reading ' + (j.trial ? 'a few files as a trial.' : 'your files.')),
         el('section', { class: 'card' }, bar(j), el('div', { class: 'item-head' }, el('strong', null, number(j.done + j.failed) + ' of ' + number(j.files) + (j.files === 1 ? ' file' : ' files')), el('span', { class: 'muted' }, left0(j))),
           el('p', { class: 'muted' }, quiet(j) ? (j.mode === 'private' ? 'Claude can\u2019t see any of this.' : 'Claude gets none of these answers.') : j.mode === 'private' ? 'Each answer waits for you before Claude can have it.' : 'Claude gets the answers, because this is an open folder.')),
         failures(j, false),

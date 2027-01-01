@@ -22,7 +22,7 @@ test('a link is signed, expires, and carries the question after the #', async ()
   assert.equal(await validId(secret, id, now), 'ok');
   assert.equal(await validId(secret, id, now + LINK_MINUTES * 60_000 + 2000), 'expired');
   assert.equal(await validId('b'.repeat(40), id, now), 'bad');
-  assert.equal(await validId(secret, `x${id.slice(1)}`, now), 'bad');
+  assert.equal(await validId(secret, `${id.startsWith("x") ? "y" : "x"}${id.slice(1)}`, now), 'bad');
   const url = new URL(`${origin}/${toLink(s, 'Wie lange? “Kündigung” 日本', ['Frist', '期限'])}`);
   assert.equal(url.pathname + url.search, '/');
   assert.deepEqual(fromLink(url.hash), { session: s, question: 'Wie lange? “Kündigung” 日本', look: ['Frist', '期限'] });

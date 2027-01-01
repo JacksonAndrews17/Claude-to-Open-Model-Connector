@@ -206,7 +206,7 @@ async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions[
   // Only for a real person at this computer: tests bring their own browser.
   const tray = createTray(what => page.bring(what === 'review' ? page.due() ?? 'tab:waiting' : 'tab:home'), openBrowser ? { home, platform: 'linux' } : { home });
   const page: Page = await startPage({
-    home, desk: core.desk, levels: core.levels, copies: core.copies, mail: core.mail, preview: core.preview, chat: core.chat, scores: core.scores, records: core.records, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, stop: core.stopEverything, resume: core.resume, guard: guide.guard, models: guide.models, icon: tray.can,
+    home, desk: core.desk, levels: core.levels, copies: core.copies, mail: core.mail, preview: core.preview, chat: core.chat, scores: core.scores, records: core.records, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, askModelAgain: core.askModelAgain, stop: core.stopEverything, resume: core.resume, guard: guide.guard, models: guide.models, icon: tray.can,
     work: core.work, saver: core.saver, ...(core.kept && { kept: core.kept }), ...(openBrowser && { openBrowser }),
     also: (req, res) => guide.handle(req, res) || floor(req, res),
   });

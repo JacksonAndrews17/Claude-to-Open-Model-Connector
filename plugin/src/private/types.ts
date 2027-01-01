@@ -128,6 +128,8 @@ export interface PageState {
   /** The model app is not answering, so a running job waits for it. */ model_off?: true;
   /** The model is not on this computer. Shown on every screen. `agreed`: private folders may use it. */
   other_computer?: { address: string; model: string; encrypted: boolean; agreed: boolean };
+  /** Ollama saves what it reads here. `ask`: no file is read until the person agrees. */ model_saves?: 'ask' | 'agreed';
+  /** The folder where Ollama saved texts earlier. Left out once the person has read the notice. */ saved_at?: string;
   /** Folders from the form in a Claude app, which came back empty. Claude can't use them until the person decides. */
   form_gone?: string[];
   /** The real details behind stand-ins Claude was given are still in memory. */
@@ -274,6 +276,9 @@ export interface ClaudeRecord {
  *   POST /api/other-look    {address}                 -> {origin, address, encrypted, models}  asks a computer on the home network
  *   POST /api/other-use     {origin, name, confirm}   -> {ok}      files are read there from now on
  *   POST /api/other-stop    {}                        -> {ok}      back to the model used here before
+ *   POST /api/model-saves   {agree, confirm?}         -> {ok}      files are read although Ollama saves them. Agreeing needs confirm: true
+ *   POST /api/model-again   {}                        -> {ok}      tries Halfdoor's own Ollama again
+ *   POST /api/saved-folder  {}                        -> {ok}      shows the folder that `saved_at` is in. Nothing is deleted
  *   POST /api/form-folders  {keep}                    -> {ok}      what to do with the folders in form_gone
  *   GET  /api/summary?job=job_7                       -> {summary?: JobSummary}
  *   GET  /api/record?from=&to=&source=&job=           -> ClaudeRecord    from and to are ISO times; source and job are optional

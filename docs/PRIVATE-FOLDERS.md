@@ -133,7 +133,7 @@ If you have a stronger computer, it can do the reading. Most people don't need t
 2. In Halfdoor, open **Settings**, then the model that reads your files, then **On another computer at home**. Type the other computer's address, such as `192.168.1.20`.
 3. Choose a model, read what will travel, and confirm.
 
-Every screen then shows that your files are read there, with a button to go back. Going back ends jobs that are being read there, and can't undo what was sent. The model app there may keep its own logs. If the other computer is off, jobs stop. Halfdoor doesn't switch by itself. If its address changes, set it up again, or give it a fixed address in your router. Mail is never read there.
+Every screen then shows that your files are read there, with a button to go back. Going back ends jobs that are being read there, and can't undo what was sent. The model app there may save the full text, and Halfdoor can't prevent or delete that. If the other computer is off, jobs stop. Halfdoor doesn't switch by itself. If its address changes, set it up again, or give it a fixed address in your router. Mail is never read there.
 
 ## Review in a terminal
 
@@ -209,7 +209,7 @@ In Halfdoor, open the folder and find **Try it on a file**. Pick a file and pres
 - The preview uses the same hiding as real answers, with the folder's current settings. If you change a setting, press **Update the preview**.
 - A long file is shown in parts. Each part can take the model a minute or more the first time.
 
-Claude isn't told about a preview. It starts no job, appears in no log and is not written to disk. The last one stays in memory for up to 10 minutes, so that trying another word is quick. **Close preview** drops it at once.
+Claude isn't told about a preview. It starts no job, appears in no log, and Halfdoor does not write it to disk. The last one stays in memory for up to 10 minutes, so that trying another word is quick. **Close preview** drops it at once.
 
 **A clean preview is not proof.** The same check can miss a detail here and in a real answer, and the model may find a little more or less each time.
 
