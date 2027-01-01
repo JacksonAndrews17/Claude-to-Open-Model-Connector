@@ -1,0 +1,122 @@
+# Measurements for the online version
+
+All files are invented, and each set was written by a helper that had not seen Halfdoor's rules. The newest results are at the end. In short:
+
+| What | Mark | Result on files nobody had tuned on |
+|---|---|---|
+| Claude's answers on 40 contracts, from the lines alone | 30 right | **35 right, none wrong.** Passed |
+| Claude's answers to 60 ordinary questions, from the lines alone | 45 right, at most 6 wrong | 41 right and 4 wrong, then after fixes **45 right and 3 wrong** on new files. Passed, just |
+| Names, addresses and numbers still readable in the lines before the person checks | 2% | 3.7%, 4.8%, then **2.9%**. Missed |
+| Health details still readable in the same lines | No worse than the desktop version | 24% to 29%. On the desktop version's own test files, below, 1 of 20 |
+| Time for a one-page letter | | About 5 seconds, in Chromium on 4 processor cores. Not yet measured on a laptop |
+| First download | | 111 MB, and about 15 MB of page |
+
+Claude's answers were written by Claude Haiku and judged by another Claude against an answer key.
+
+- `sets/first`: 12 files, 270 planted details. Used once, then one small change was made to the name rules after reading its misses. Don't tune on it further.
+- `sets/second`: 20 files, 943 planted details. Used for choosing since the private-detail model was tested on it. Some values are very short or ordinary words ("Will", "May", "w"), so match whole words. Score health, descriptions and amounts apart from the rest. Some ID numbers are deliberately not valid.
+
+## Hiding, on `sets/first`
+
+openai/privacy-filter (Apache 2.0, q4, 917 MB) in Node on 4 processor cores, with Halfdoor's fixed rules and the name rules in `src/details.ts`. "Silent" means it was neither hidden nor pointed out.
+
+| Kind | Planted | Silent misses |
+|---|---|---|
+| Names | 83 | 6 (5 after the later rule change) |
+| Organizations | 40 | 2 |
+| Addresses | 20 | 4 |
+| Account numbers | 12 | 3 |
+| Emails, phones, IDs, dates of birth | 53 | 0 |
+| Health | 33 | 21 |
+| Descriptions that give someone away | 10 | 5 |
+| Amounts | 18 | 18 (hiding amounts was off) |
+
+The fixed rules for organizations added to the desktop version on 2027-01-01 were not in these runs. About 200 to 300 ms a file and 1.4 GB of memory, outside a browser.
+
+The desktop version's model (Qwen3.5 4B, ONNX q4, not Ollama) was started on the same files for comparison and stopped after one file: 1 of 19 missed, 206 seconds on this processor. Not enough to quote.
+
+## Answering
+
+Qwen3.5 0.8B (ONNX q4): 1 of the first 4 contracts right, 5 wrong additions, about 10 to 18 seconds each on a processor. Stopped early, so this rules nothing out. The desktop version got 33 of 40 with Qwen3.5 4B in Ollama.
+
+In a real browser (Chromium, WebAssembly) privacy-filter q4 does not start: onnxruntime-web has no GatherBlockQuantized there. It may still run on WebGPU.
+
+## Qwen3.5 2B: how it is asked matters more than its size
+
+Tried in Node on a processor with the q4 files, on practice contracts 41 to 52, which are not part of the test.
+
+| How it was asked | Right |
+|---|---|
+| One question, answer as JSON with an empty list if nothing fits (the first 12 test contracts) | 7 of 12, all misses were "nothing" |
+| One question, plain lines | 4 of 8 |
+| Whole document, notes, then an answer from the notes | 5 of 7 |
+| The same, in parts of about 2,500 characters. **Used** | 8 of 10 |
+
+Offering the model "none" or an empty list before it has written anything makes it take that way out nearly every time, even with the right clause in front of it.
+
+## Which computers can run it
+
+Read on 2027-01-01, mostly from stored copies a few weeks to months old.
+
+- WebGPU is in Chrome and Edge, Firefox on Windows and newer Macs, and Safari 26 ([web.dev](https://web.dev/blog/webgpu-supported-major-browsers)). About 84% of page views come from browsers that have it ([caniuse figures, August 2026](https://enterno.io/en/s/research-webgpu-adoption-browsers-2026)). That counts browsers, not whether the computer is strong enough.
+- One set of observed limits for a single tab: about 3 GB on an Apple M1 or Intel Arc laptop, 2 GB on Snapdragon X, 1 to 2 GB on Android phones ([Daneel](https://daneel.injen.io/research/three-walls-browser-llm-inference-2026.html)). A 2B model fits most laptops. A 4B model does not. Phones mostly can't.
+- Chrome's own built-in model needs 22 GB of free disk and more than 4 GB of graphics memory or 16 GB of memory, and only Chrome has it ([Chrome](https://developer.chrome.com/docs/ai/get-started)). Not used.
+- A page can reach Ollama on the same computer, but the person must change an Ollama setting, and Chrome asks permission since version 142 ([Chrome](https://developer.chrome.com/blog/local-network-access)). Not used: anyone with Ollama is better served by the desktop version.
+
+## Not measured
+
+Speed and memory on WebGPU. Other browsers than Chromium. Specialist models for private details, which are being chosen for both versions together.
+
+## What replaced Qwen3.5 2B
+
+Asked only to copy out the lines that matter, it found them in 35 of 40 contracts, at about 43 seconds each on two processor cores. On ordinary letters, chats and a CV it had everything needed for 4 of the first 11 practice questions, at 13 to 79 seconds each, and the run was stopped there. ms-marco-MiniLM-L6-v2 (23 MB, Apache 2.0) gives each line a number instead, and had everything for 30 of the 36 practice questions.
+
+Also tried for that job on the same 36: mxbai-rerank-xsmall-v1 (87 MB, 28), gte-reranker-modernbert-base (151 MB, 30, three times slower). bge-reranker-base and mxbai-rerank-base-v1 did worse in an earlier form of the test.
+
+## Candidates at the start, with licenses from their Hugging Face pages
+
+| Model | For | License | Size |
+|---|---|---|---|
+| Qwen3.5 2B (onnx-community/Qwen3.5-2B-ONNX-OPT, q4f16 text parts) | Answers. Chosen by the owner | the Hugging Face copy states none; the original is Apache 2.0 | 1.4 GB |
+| openai/privacy-filter, q4 or q4f16 | Private details | Apache 2.0 | 0.9 or 0.8 GB |
+| knowledgator/gliner-pii-edge-v1.0 | Private details | Apache 2.0 | 46 to 181 MB, has browser files |
+| OpenMed/OpenMed-PII-SuperClinical-Small-44M-v1 | Private details, health text | Apache 2.0, trained on nvidia/Nemotron-PII | 566 MB, needs converting |
+| fastino/gliner2-privacy-filter-PII-multi | Private details | Apache 2.0, synthetic data | 1.2 GB, needs converting |
+| urchade/gliner_multi_pii-v1 | Private details | Apache 2.0 | 1.2 GB, needs converting |
+
+## Second pass mark, written 2027-01-01 20:20 UTC before the final run
+
+The method changed: a 23 MB model now picks the lines and an 84 MB model finds private details. Rules and settings were chosen on `sets/first`, `sets/second` and practice contracts, and are fixed from here. `sets/third` (20 files, 543 details, 60 questions, written by a helper that had not seen how the tool works) is run once.
+
+| What | Pass |
+|---|---|
+| Claude's answers on the 40 test contracts, from the lines alone | At least 30 right, at most 8 wrong additions (unchanged) |
+| Claude's answers to the 60 questions in `sets/third`, from the lines alone | At least 45 right, at most 6 wrong. Saying that something is missing counts as not right, and not as wrong |
+| Names, addresses, numbers and other identifying details readable in the lines that would be sent, if the person changes nothing | 2% or less (unchanged) |
+| Health details readable in the same lines | No worse than the desktop version (unchanged) |
+| Time for a two-page document | 20 seconds or less on a 16 GB laptop (unchanged) |
+
+### Result on `sets/third`, 2027-01-01: two marks missed
+
+Contracts passed: 35 of 40 right, nothing wrongly added, every needed clause picked in all 40. On the 60 questions everything needed was picked for 58, but Claude (Haiku) got 41 right, 15 incomplete and 4 wrong, and 45 was the mark. 3.7% of identifying details (11 of 296) would still have been readable in the lines, and 2% was the mark. Two causes: ordinary words, dates and amounts that Claude needed were hidden, and rows of statements and pay slips were run together. Both were fixed, and `sets/third` counts as seen from here. The same marks now apply to `sets/fourth` (20 files, 504 details, 60 questions), run once after this line was committed.
+
+### Result on `sets/fourth`, 2027-01-01: answers pass, hiding misses
+
+Claude (Haiku) got 45 of 60 right, 12 incomplete and 3 wrong, exactly at the mark. 4.8% of identifying details (18 of 377) would still have been readable in the lines: lone initials, house numbers written as "no. 11", street names made of everyday words, and short references. Rules for those four shapes were added. On the four sets now seen, 0% to 2.4% stays readable. `sets/fifth` (20 files, 60 questions) checks the hiding again, once, with the same 2% mark.
+
+### Result on `sets/fifth`, 2027-01-01: hiding misses again, by less
+
+2.9% of identifying details (6 of 210) would have been readable in the lines, and the mark is 2%. Everything needed was picked for 48 of 60 questions. Left readable: a first name that is also a verb, a field's name, a chapel's name, a house number written "#52" and two short references. A rule for short references was added afterwards, and has no untuned figure.
+
+**So the hiding mark was missed three times (3.7%, 4.8%, 2.9%).** Each time was on files nobody had tuned on, with fixes in between. The person always checks the lines before anything is sent, and the page says that hiding can miss things.
+
+## On the desktop version's test files
+
+The 12 files and 164 details of `fixtures/private-fresh`, with the whole of each file treated as if it were sent, which is the worst case.
+
+| | Still readable before anyone checks |
+|---|---|
+| Online version | 5 of 164 (3%): 1 first name, 1 date of birth, 1 health detail, 2 descriptions |
+| Desktop, `qwen3.5:4b` with the extra privacy check, nobody reading | 10 of 164 (6%) |
+
+Don't read this as the online version being better. These files were known when the shared rules were improved, each figure is one run, and the desktop figure also includes what its model writes. The new files above are the fairer test of the online version.

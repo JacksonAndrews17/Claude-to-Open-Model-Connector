@@ -1,0 +1,12 @@
+ref,customer,contact_name,email,phone,address,piano,last_tuned,balance_due,notes
+PT-2201,,Beatrix Holloway,bea.holloway@example.com,07700 900214,"5 Larch Rise, Coldharbour QV2 1AA",upright (Welmar),2026-03-14,0.00,prefers mornings
+PT-2202,St Aidan's Primary,Mr G. Ashworth,office@staidans.example.org,01632 960582,"School Lane, Coldharbour QV2 3BD",upright,2026-08-27,95.00,"invoice the bursar, not the head"
+PT-2203,,ravi sundaralingam,ravi.s@example.net,07700 900239,"Flat 3, 19 Wharf Street, Coldharbour",digital - NOT TUNEABLE,,0.00,rang by mistake. call out fee waived
+PT-2204,,Page Lindqvist,plindqvist@example.com,07700 900245,"The Granary, Oxley Bottom QV8 7QT",baby grand (Bechstein),2025-11-02,310.00,2nd reminder sent 4 Dec. do not book until paid
+PT-2205,The Copper Kettle Tearoom,Yusra,yusra@copperkettle.example.com,01632 960590,"12 Market Place, Coldharbour",upright,2026-06-19,0.00,ring before 11 (busy lunches)
+PT-2206,,Mrs Edwina Strand,,01632 960118,"2 Almshouse Court, Oxley Bottom",upright (Chappell),2026-10-08,0.00,"nearly blind - phone only, no letters. daughter Lorna pays 07700 900262"
+PT-2207,,Kwabena Asante-Frimpong,k.asante@example.org,07700 900277,"77 Orchard Drive, Coldharbour QV2 6LP",grand (Yamaha C3),2026-09-30,0.00,"concert pianist, tune to A=442"
+PT-2208,,Nell O'Dwyer,nell.od@example.com,07700 900283,"1 Cuckoo Pen Lane, Oxley Bottom",upright,2024-05-21,0.00,moved? last 2 emails bounced
+PT-2209,Marigold House Care Home,Dawn (activities),activities@marigoldhouse.example.org,01632 960604,"Marigold House, Sallow Road, Coldharbour",upright,2026-07-11,120.00,residents have dementia - no tuning during afternoon singing (2-3pm)
+PT-2210,,J. Petrossian,jpetrossian@example.net,07700 900298,"30 Larch Rise, Coldharbour",clavinova,,0.00,wants lessons not tuning - passed to Beatrix
+PT-2211,,Beatrix Holloway,bea.holloway@example.com,07700 900214,"5 Larch Rise, Coldharbour QV2 1AA",second piano (spinet),,0.00,"DUPLICATE? check. new one in the garden room, humidity bad"

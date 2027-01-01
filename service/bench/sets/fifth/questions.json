@@ -1,0 +1,799 @@
+[
+ {
+  "file": "01_daycare_daily_sheet.txt",
+  "question": "Did the child get hurt today, and how was it treated?",
+  "look_for": [
+   "accident or bump",
+   "first aid given"
+  ],
+  "needed": [
+   "bumped her forehead on the corner of the sandbox lid",
+   "Small red mark, no broken skin. Cold cloth for five minutes."
+  ],
+  "answer": "Yes, a bump to the forehead on a sandbox lid. It left a small red mark without broken skin and was treated with a cold cloth for five minutes."
+ },
+ {
+  "file": "01_daycare_daily_sheet.txt",
+  "question": "What should the parents bring or send in over the next couple of days?",
+  "look_for": [
+   "items requested from home",
+   "things to pack"
+  ],
+  "needed": [
+   "please send two more pairs tomorrow.",
+   "Sunscreen and a hat please."
+  ],
+  "answer": "Two more pairs of spare pants, plus sunscreen and a hat for Thursday's walk."
+ },
+ {
+  "file": "01_daycare_daily_sheet.txt",
+  "question": "When is payment owed, and what happens if it is late?",
+  "look_for": [
+   "monthly fee due date",
+   "late payment penalty"
+  ],
+  "needed": [
+   "April fees are $940, due April 1.",
+   "Late payments carry a $15 charge after the 5th."
+  ],
+  "answer": "$940 is due April 1, with a $15 charge if paid after the 5th."
+ },
+ {
+  "file": "02_florist_quote_emails.txt",
+  "question": "What are the deposit and cancellation terms?",
+  "look_for": [
+   "deposit percentage",
+   "refund if cancelled"
+  ],
+  "needed": [
+   "A deposit of 30% secures the date.",
+   "If you cancel more than 8 weeks out, the deposit is refunded less EUR 50.",
+   "Inside 8 weeks it is not refunded."
+  ],
+  "answer": "A 30% deposit secures the date. Cancelling more than 8 weeks ahead refunds it less EUR 50; within 8 weeks nothing is refunded."
+ },
+ {
+  "file": "02_florist_quote_emails.txt",
+  "question": "What will the total be after the requested changes, compared with the original quote?",
+  "look_for": [
+   "original total",
+   "price of replacement items and fewer tables"
+  ],
+  "needed": [
+   "TOTAL ....................................................... EUR 1,624",
+   "Ceremony arch, half dressed ................................. EUR 420",
+   "Two urns would be EUR 190 in place of the arch",
+   "10 centrepieces come to EUR 550."
+  ],
+  "answer": "EUR 1,339, down from EUR 1,624: the arch (420) is replaced by urns (190) and the centrepieces drop from 605 to 550."
+ },
+ {
+  "file": "02_florist_quote_emails.txt",
+  "question": "Which flowers were deliberately left out, and why?",
+  "look_for": [
+   "omitted or substituted blooms",
+   "reason"
+  ],
+  "needed": [
+   "Lilies are left out entirely because of your cat.",
+   "Peonies will be over by then"
+  ],
+  "answer": "Lilies are left out because of the couple's cat; peonies are swapped for garden roses because they will be out of season."
+ },
+ {
+  "file": "03_mooring_licence_letter.txt",
+  "question": "What does the renewal cost, and what are the payment options?",
+  "look_for": [
+   "annual fee",
+   "instalment plan"
+  ],
+  "needed": [
+   "The annual fee rises from £4,380 to £4,665.",
+   "in ten monthly instalments of £473 starting in April."
+  ],
+  "answer": "£4,665 a year, either in one sum by 1 April or ten monthly payments of £473 from April (£4,730 in total)."
+ },
+ {
+  "file": "03_mooring_licence_letter.txt",
+  "question": "Which dates and documents must the licence holders not miss?",
+  "look_for": [
+   "acceptance deadline",
+   "certificates and insurance to send"
+  ],
+  "needed": [
+   "sign and return the enclosed slip by 28 February.",
+   "A copy of the new certificate must reach the office before that date",
+   "Your current licence ends on 31 March.",
+   "Please enclose the schedule."
+  ],
+  "answer": "Return the signed slip by 28 February with the insurance schedule, and send the new safety certificate before 18 May."
+ },
+ {
+  "file": "03_mooring_licence_letter.txt",
+  "question": "Can friends come and live aboard for a couple of months?",
+  "look_for": [
+   "visitor stay limit"
+  ],
+  "needed": [
+   "Guests may stay aboard for up to 28 nights in any licence year.",
+   "Longer stays need written consent."
+  ],
+  "answer": "Not without written consent: guests are limited to 28 nights per licence year."
+ },
+ {
+  "file": "04_funeral_planning_sheet.txt",
+  "question": "How much is still to be paid, and by when?",
+  "look_for": [
+   "estimated total",
+   "deposit paid",
+   "balance due date"
+  ],
+  "needed": [
+   "Total estimate ....................... $6,805",
+   "Deposit of $2,000 received 16 January.",
+   "Balance due 14 days after the service."
+  ],
+  "answer": "$4,805 remains, due 14 days after the 21 January service. Catering is billed separately."
+ },
+ {
+  "file": "04_funeral_planning_sheet.txt",
+  "question": "When do the pictures for the slideshow need to be handed in?",
+  "look_for": [
+   "photo submission deadline"
+  ],
+  "needed": [
+   "photos to us by Friday 17 January at 5 pm"
+  ],
+  "answer": "By Friday 17 January at 5 pm."
+ },
+ {
+  "file": "04_funeral_planning_sheet.txt",
+  "question": "What is not covered by the quoted estimate?",
+  "look_for": [
+   "extra costs billed separately",
+   "catering"
+  ],
+  "needed": [
+   "catering is billed to the family directly by the club"
+  ],
+  "answer": "The wake catering, which the club bills to the family directly."
+ },
+ {
+  "file": "05_power_company_chat.txt",
+  "question": "Why was the July bill so much higher than usual?",
+  "look_for": [
+   "estimated reading explanation"
+  ],
+  "needed": [
+   "July read was estimated, not actual.",
+   "couldn't access the meter on July 22.",
+   "An estimated read uses last summer's usage"
+  ],
+  "answer": "The meter could not be reached, so the bill was estimated from last summer's usage, when a different tenant lived there."
+ },
+ {
+  "file": "05_power_company_chat.txt",
+  "question": "What does the customer need to pay now, and by what date?",
+  "look_for": [
+   "interim amount during dispute",
+   "due date"
+  ],
+  "needed": [
+   "Please still pay $140 by Aug 15",
+   "dispute hold on the disputed amount until Sept 5."
+  ],
+  "answer": "$140 by Aug 15; the rest is on hold until Sept 5."
+ },
+ {
+  "file": "05_power_company_chat.txt",
+  "question": "Is there any protection against having the power cut off, and does it wipe the debt?",
+  "look_for": [
+   "disconnection protection programme",
+   "effect on charges"
+  ],
+  "needed": [
+   "With a doctor's certification we can't disconnect for 90 days",
+   "It doesn't cancel the charges though."
+  ],
+  "answer": "Yes: a medical priority programme with a doctor's certification blocks disconnection for 90 days and renews, but the charges are still owed."
+ },
+ {
+  "file": "06_fertility_cycle_plan.txt",
+  "question": "How should the refrigerated medicine be stored if it has to be out of the fridge?",
+  "look_for": [
+   "storage temperature and duration"
+  ],
+  "needed": [
+   "once, for up to 14 days, if below 25°C.",
+   "Do not freeze."
+  ],
+  "answer": "It can be kept at room temperature once, for up to 14 days, below 25°C, and must not be frozen."
+ },
+ {
+  "file": "06_fertility_cycle_plan.txt",
+  "question": "Is travelling by plane during the treatment a good idea?",
+  "look_for": [
+   "travel advice",
+   "appointments that would be missed"
+  ],
+  "needed": [
+   "Flying during stimulation is possible but you would miss scans",
+   "we advise against travel between day 7 and collection.",
+   "Scans on days 7, 10 and 12"
+  ],
+  "answer": "It is possible but not advised between day 7 and egg collection, because scans would be missed."
+ },
+ {
+  "file": "06_fertility_cycle_plan.txt",
+  "question": "What will this cost, including if it is stopped early?",
+  "look_for": [
+   "treatment fee",
+   "medication estimate",
+   "cancellation charge"
+  ],
+  "needed": [
+   "Cycle fee €4,650, medication estimated €1,200 to €1,600",
+   "If the cycle is cancelled before collection you are charged €900 only.",
+   "Embryo freezing €450 plus €280 per year of storage."
+  ],
+  "answer": "€4,650 plus about €1,200 to €1,600 of medication; freezing is €450 plus €280 a year. If cancelled before collection, €900."
+ },
+ {
+  "file": "07_housing_society_levy.txt",
+  "question": "What must this member pay by the end of April?",
+  "look_for": [
+   "first instalment",
+   "outstanding arrears"
+  ],
+  "needed": [
+   "First:  Rs 15,000 by 30 April",
+   "arrears of maintenance of Rs 6,420 for the January to March quarter",
+   "Kindly clear this along with the first instalment."
+  ],
+  "answer": "Rs 21,420: the first instalment of Rs 15,000 plus Rs 6,420 of maintenance arrears."
+ },
+ {
+  "file": "07_housing_society_levy.txt",
+  "question": "Can the member dispute their share, and should they hold back payment meanwhile?",
+  "look_for": [
+   "objection procedure",
+   "payment while disputing"
+  ],
+  "needed": [
+   "submitted in writing to the Secretary within 15 days of this notice.",
+   "should not be withheld while an objection is pending."
+  ],
+  "answer": "Yes, in writing to the Secretary within 15 days, but the first instalment should still be paid."
+ },
+ {
+  "file": "07_housing_society_levy.txt",
+  "question": "Will residents be left with no elevator at any point, and for how long is the work?",
+  "look_for": [
+   "lift availability during works",
+   "duration"
+  ],
+  "needed": [
+   "start on 10 June and is expected to take 7 weeks.",
+   "One lift will remain working at all times except for three days"
+  ],
+  "answer": "Work takes about 7 weeks from 10 June; one lift keeps running except for three days, dates to be notified."
+ },
+ {
+  "file": "08_car_repair_estimate.txt",
+  "question": "Will the car owner have to pay for the repair themselves?",
+  "look_for": [
+   "who pays",
+   "liability acceptance"
+  ],
+  "needed": [
+   "If the other side's insurer accepts liability we bill them directly",
+   "Until they confirm in writing, you remain responsible for the full amount.",
+   "TOTAL EUR ........................................... 2,464.65"
+  ],
+  "answer": "Not if the other insurer accepts liability; until it confirms in writing, the owner is responsible for the full EUR 2,464.65."
+ },
+ {
+  "file": "08_car_repair_estimate.txt",
+  "question": "Is it all right to keep driving the vehicle before the repair?",
+  "look_for": [
+   "safety to drive",
+   "urgent fix"
+  ],
+  "needed": [
+   "Car is safe to drive but replace the tail lamp within a few days"
+  ],
+  "answer": "Yes, but the broken tail lamp should be replaced within a few days."
+ },
+ {
+  "file": "08_car_repair_estimate.txt",
+  "question": "How long will the garage have it, when can they start, and is there a replacement vehicle?",
+  "look_for": [
+   "repair duration and booking",
+   "loan car conditions"
+  ],
+  "needed": [
+   "Time in workshop: 4 working days. Earliest slot is Monday 3 November.",
+   "you must be over 25 with a full licence and pay for fuel."
+  ],
+  "answer": "Four working days from 3 November at the earliest; a free courtesy car if booked now, for drivers over 25 with a full licence who pay fuel."
+ },
+ {
+  "file": "09_choir_tour_rooming.txt",
+  "question": "How much does each singer pay and when was or is each part due?",
+  "look_for": [
+   "tour fee",
+   "deposit and balance dates"
+  ],
+  "needed": [
+   "Tour fee €390 per singer. €150 deposit was due 1 May",
+   "balance of €240 due 10 June."
+  ],
+  "answer": "€390: a €150 deposit due 1 May and €240 balance due 10 June."
+ },
+ {
+  "file": "09_choir_tour_rooming.txt",
+  "question": "What arrangements exist to look after the members who are minors?",
+  "look_for": [
+   "safeguarding of under-18s",
+   "responsible adult and curfew"
+  ],
+  "needed": [
+   "The two under-18 singers share with",
+   "is the named adult responsible for them and holds the signed parental consent forms.",
+   "Lights out 23:00 for under-18s."
+  ],
+  "answer": "They share a room with a 19-year-old, a named adult is responsible for them and holds parental consent forms, and lights out is 23:00."
+ },
+ {
+  "file": "09_choir_tour_rooming.txt",
+  "question": "When and what should performers wear and arrive for the main cathedral performance?",
+  "look_for": [
+   "concert time, dress code, arrival time"
+  ],
+  "needed": [
+   "Concert, cathedral, 19:30. Concert black. Call time 17:45."
+  ],
+  "answer": "5 July at 19:30, in concert black, arriving by 17:45."
+ },
+ {
+  "file": "10_flatshare_ledger.csv",
+  "question": "Is any money still owed to a household member by the landlord or agent?",
+  "look_for": [
+   "reimbursement pending",
+   "repair paid by tenant"
+  ],
+  "needed": [
+   "Plumber call-out,180.00,B,landlord,\"Claim back from",
+   "Receipt emailed 15/7, not yet repaid"
+  ],
+  "answer": "Yes, $180 for the plumber call-out, claimed on 15 July and not yet repaid."
+ },
+ {
+  "file": "10_flatshare_ledger.csv",
+  "question": "What would it cost the household to end the tenancy early?",
+  "look_for": [
+   "break lease fee",
+   "weekly rent"
+  ],
+  "needed": [
+   "Break fee is 4 weeks' rent if we leave in the first half",
+   "RENT: $780/week total.",
+   "3 weeks after that (started 1 July 2026)."
+  ],
+  "answer": "Four weeks' rent ($3,120) in the first half of the lease, three weeks ($2,340) after that."
+ },
+ {
+  "file": "10_flatshare_ledger.csv",
+  "question": "How were costs divided differently while one person was away?",
+  "look_for": [
+   "temporary split arrangement during absence"
+  ],
+  "needed": [
+   "still pays internet and rent; agreed to skip cleaner and groceries for September"
+  ],
+  "answer": "The absent flatmate still paid internet and rent but not the cleaner or groceries in September."
+ },
+ {
+  "file": "11_thesis_feedback.txt",
+  "question": "What does the supervisor want changed about the analysis of the survey results?",
+  "look_for": [
+   "statistical method advice",
+   "inconsistent sample numbers"
+  ],
+  "needed": [
+   "Do not run a regression with 58 cases and nine predictors.",
+   "Use cross-tabulations, or cut to three predictors",
+   "You report 61 completed surveys in the text and 58 in Table 3."
+  ],
+  "answer": "Drop the nine-predictor regression in favour of cross-tabulations or three pre-justified predictors, and reconcile the 61 versus 58 survey count."
+ },
+ {
+  "file": "11_thesis_feedback.txt",
+  "question": "How much too long is the draft?",
+  "look_for": [
+   "word count and limit"
+  ],
+  "needed": [
+   "currently 24,800 words; the limit is 20,000 excluding appendices."
+  ],
+  "answer": "4,800 words over the 20,000 limit."
+ },
+ {
+  "file": "11_thesis_feedback.txt",
+  "question": "If the student gets more time, what changes and what should they check first?",
+  "look_for": [
+   "extension conditions",
+   "effect on graduation and visa status"
+  ],
+  "needed": [
+   "apply to the exam board before 1 June with a letter",
+   "An approved extension moves submission to 29 August",
+   "you would graduate in September instead of July.",
+   "check what that does to your residence permit before deciding"
+  ],
+  "answer": "Apply before 1 June; submission moves to 29 August and graduation to September, and they should check the effect on their residence permit first."
+ },
+ {
+  "file": "12_foster_carer_log.txt",
+  "question": "What happened at school this week and how did the carers handle it?",
+  "look_for": [
+   "incident at school",
+   "carers' response"
+  ],
+  "needed": [
+   "said something about \"your real mum\".",
+   "We did not tell her off in the car.",
+   "Talked at teatime; she said she knows hitting is wrong."
+  ],
+  "answer": "The child hit a pupil who had made a remark about their birth mother; no injury. The carers did not scold in the car, talked at teatime and emailed the social worker."
+ },
+ {
+  "file": "12_foster_carer_log.txt",
+  "question": "How did the child react to seeing their birth parent?",
+  "look_for": [
+   "behaviour after contact visit"
+  ],
+  "needed": [
+   "quiet afterwards, then very angry at bedtime, threw a shoe",
+   "said she wants to go home."
+  ],
+  "answer": "Quiet at first, then very angry at bedtime, threw a shoe and said they wanted to go home."
+ },
+ {
+  "file": "12_foster_carer_log.txt",
+  "question": "What still needs arranging or chasing?",
+  "look_for": [
+   "outstanding actions and upcoming dates"
+  ],
+  "needed": [
+   "Looked-after child review: 27 November, 10am, at school.",
+   "Dental check overdue since September; book this week.",
+   "Request agency reimbursement for school shoes £34.",
+   "about sibling contact with"
+  ],
+  "answer": "Ask about sibling contact before the 27 November review, book the overdue dental check, and claim £34 for school shoes."
+ },
+ {
+  "file": "13_tax_organizer.txt",
+  "question": "Why might this household owe money, and what is suggested to avoid it?",
+  "look_for": [
+   "untaxed side income",
+   "withholding or quarterly payments"
+  ],
+  "needed": [
+   "Tutoring income means self-employment tax applies.",
+   "$4,300   (no tax withheld)",
+   "raises withholding on the new W-4 or pays quarterly"
+  ],
+  "answer": "The $4,300 tutoring income had no tax withheld and attracts self-employment tax; raise withholding on a new W-4 or pay quarterly."
+ },
+ {
+  "file": "13_tax_organizer.txt",
+  "question": "Which paperwork is still missing, and what is the cut-off for sending it?",
+  "look_for": [
+   "missing documents",
+   "submission deadline"
+  ],
+  "needed": [
+   "Missing: 1098 for student loan",
+   "childcare receipt showing",
+   "Documents needed by March 20 or we file an extension."
+  ],
+  "answer": "The student loan 1098 and a childcare receipt showing the after-school portion, by March 20."
+ },
+ {
+  "file": "13_tax_organizer.txt",
+  "question": "Does getting more time to submit the return also delay the bill?",
+  "look_for": [
+   "extension and payment timing"
+  ],
+  "needed": [
+   "An extension gives more time to file, not more time to pay."
+  ],
+  "answer": "No. An extension delays filing only, not payment."
+ },
+ {
+  "file": "14_grazing_agreement.txt",
+  "question": "Which animals may be put on the land, and are there conditions on them?",
+  "look_for": [
+   "stocking limits",
+   "disease testing"
+  ],
+  "needed": [
+   "No more than 30 cattle at any time. No bulls. No sheep or horses.",
+   "Only cattle with a clear herd test in the last twelve months"
+  ],
+  "answer": "Up to 30 cattle, no bulls, sheep or horses, and only cattle with a clear herd test in the past twelve months."
+ },
+ {
+  "file": "14_grazing_agreement.txt",
+  "question": "Who gets the farm subsidy money while the land is rented out?",
+  "look_for": [
+   "entitlements and scheme payments"
+  ],
+  "needed": [
+   "The Owner retains all entitlements and payments under area based schemes.",
+   "The Taker shall not apply for them on these lands."
+  ],
+  "answer": "The owner keeps all entitlements and payments; the renter may not apply for them."
+ },
+ {
+  "file": "14_grazing_agreement.txt",
+  "question": "Who has to fix fencing, and who pays for water?",
+  "look_for": [
+   "fence repair duties",
+   "water charges"
+  ],
+  "needed": [
+   "The Taker repairs day to day breaks.",
+   "The Owner replaces posts and wire where whole lengths have failed.",
+   "The Taker pays any usage above EUR 200 in the term."
+  ],
+  "answer": "The renter fixes day-to-day breaks and the owner replaces failed lengths; the renter pays water above EUR 200."
+ },
+ {
+  "file": "15_meal_train_rota.txt",
+  "question": "Which evenings still need someone to bring dinner?",
+  "look_for": [
+   "unfilled meal slots"
+  ],
+  "needed": [
+   "Wed 11   OPEN",
+   "Fri 13   OPEN",
+   "Tue 17   OPEN"
+  ],
+  "answer": "Wednesday the 11th, Friday the 13th and Tuesday the 17th."
+ },
+ {
+  "file": "15_meal_train_rota.txt",
+  "question": "What restrictions should a cook follow?",
+  "look_for": [
+   "dietary rules",
+   "ingredients to avoid"
+  ],
+  "needed": [
+   "Halal only. No pork, no wine or cooking alcohol.",
+   "No pesto, no almond flour, nothing \"may contain\".",
+   "nothing very spicy"
+  ],
+  "answer": "Halal with no pork or alcohol, nothing containing or possibly containing tree nuts, and nothing very spicy."
+ },
+ {
+  "file": "15_meal_train_rota.txt",
+  "question": "Is it fine to pop in and see the newborns when dropping food off?",
+  "look_for": [
+   "visiting etiquette",
+   "infection precautions"
+  ],
+  "needed": [
+   "Please don't visit unless they invite you.",
+   "doctors want as few germs as possible.",
+   "If you have a cold, drop and go."
+  ],
+  "answer": "No, only if invited; the babies are premature and germs should be kept to a minimum."
+ },
+ {
+  "file": "16_marathon_sponsor_form.txt",
+  "question": "Which donations have not been paid yet, and by when should they be?",
+  "look_for": [
+   "unpaid pledges",
+   "payment deadline"
+  ],
+  "needed": [
+   "£25      Y          N",
+   "£20      Y          N",
+   "£55      N          N",
+   "Please pay by 11 May."
+  ],
+  "answer": "The £25, £20 and £55 pledges (£100 in total), due by 11 May."
+ },
+ {
+  "file": "16_marathon_sponsor_form.txt",
+  "question": "When does tax relief top up a donation, and when can it not?",
+  "look_for": [
+   "Gift Aid rules"
+  ],
+  "needed": [
+   "Gift Aid adds 25p to every £1 at no cost to you",
+   "only if you are a UK taxpayer and give your own name and home address.",
+   "Money collected from a group cannot be Gift Aided."
+  ],
+  "answer": "It adds 25% for UK taxpayers who give their own name and home address; group collections do not qualify."
+ },
+ {
+  "file": "16_marathon_sponsor_form.txt",
+  "question": "What happens to the money if the runner drops out partway?",
+  "look_for": [
+   "refund policy if the event is not completed"
+  ],
+  "needed": [
+   "If I do not finish, I will still pass every penny to the hospice.",
+   "Sponsorship is not refunded."
+  ],
+  "answer": "It still all goes to the charity; nothing is refunded."
+ },
+ {
+  "file": "17_obituary_draft.txt",
+  "question": "What corrections or changes have relatives asked for?",
+  "look_for": [
+   "comments requesting edits",
+   "factual errors"
+  ],
+  "needed": [
+   "retired in 2010 not 2009, check her plaque.",
+   "with a y.",
+   "Please add that she was my best friend.",
+   "You have left me out entirely."
+  ],
+  "answer": "Retirement year 2010 not 2009, a grandchild's name spelled with a y, add that she was her husband's best friend, include the omitted aunt; and there is disagreement over mentioning the illness."
+ },
+ {
+  "file": "17_obituary_draft.txt",
+  "question": "Roughly what will the newspaper charge to print this?",
+  "look_for": [
+   "publication pricing",
+   "length of draft"
+  ],
+  "needed": [
+   "charges $6.50 a line after the first 20 lines, and a photo is $45.",
+   "This draft is about 38 lines at their width."
+  ],
+  "answer": "About $117 for the 18 extra lines, plus $45 for a photo (about $162), on top of any base charge for the first 20 lines."
+ },
+ {
+  "file": "17_obituary_draft.txt",
+  "question": "When does the text have to be final?",
+  "look_for": [
+   "submission deadline",
+   "fact check date"
+  ],
+  "needed": [
+   "please check facts by Wednesday",
+   "needs it Thursday noon"
+  ],
+  "answer": "Facts checked by Wednesday; the newspaper needs it Thursday at noon."
+ },
+ {
+  "file": "18_baggage_claim.txt",
+  "question": "What was the airline's offer, and what is the passenger's position on it?",
+  "look_for": [
+   "settlement offer",
+   "response and next step"
+  ],
+  "needed": [
+   "offered Rs 3,000 as full and final settlement. I do not accept it.",
+   "Please respond within 30 days, failing which I will approach the consumer commission."
+  ],
+  "answer": "Rs 3,000 as full and final, which is refused; the airline has 30 days before the passenger goes to the consumer commission."
+ },
+ {
+  "file": "18_baggage_claim.txt",
+  "question": "Which claimed losses lack proof of purchase or may be weak?",
+  "look_for": [
+   "items without receipts",
+   "items that should not have been checked in"
+  ],
+  "needed": [
+   "Leather wallet, a gift .............................. Rs 2,000 (no bill)",
+   "I also understand valuables should not be placed in checked baggage",
+   "the earbuds were packed in error."
+  ],
+  "answer": "The Rs 2,000 wallet has no bill, and the Rs 6,999 earbuds were valuables that should not have been checked."
+ },
+ {
+  "file": "18_baggage_claim.txt",
+  "question": "Were the problems reported promptly?",
+  "look_for": [
+   "timing of reports",
+   "late delivery date"
+  ],
+  "needed": [
+   "I reported the non-arrival at the airport desk the same night",
+   "the damage by email within 24 hours of delivery.",
+   "on 16 December, with one wheel torn off and the lock forced."
+  ],
+  "answer": "Yes: non-arrival the same night, and damage within 24 hours of the 16 December delivery."
+ },
+ {
+  "file": "19_builder_texts.txt",
+  "question": "What extra work was approved beyond the original quote, and what did it cost?",
+  "look_for": [
+   "approved variations",
+   "prices"
+  ],
+  "needed": [
+   "niche $380 + gst.",
+   "Niche yes. Towel rail no",
+   "$1,150 + gst and adds 2 days",
+   "OK approved. Send photos to"
+  ],
+  "answer": "The shower niche ($380 + GST) and joist repairs ($1,150 + GST, adding two days); the towel rail was declined."
+ },
+ {
+  "file": "19_builder_texts.txt",
+  "question": "Is any money being held back from the builder, and why?",
+  "look_for": [
+   "withheld payment",
+   "defect"
+  ],
+  "needed": [
+   "I'm holding $500 until the vanity drawer that's scratched gets replaced",
+   "progress claim #3 sent, $8,800 inc gst. due 7 days"
+  ],
+  "answer": "Yes, $500 of the $8,800 claim until the scratched vanity drawer is replaced; the builder says the contract does not really allow it but agreed."
+ },
+ {
+  "file": "19_builder_texts.txt",
+  "question": "Will the job be finished before the family returns home?",
+  "look_for": [
+   "move-in date",
+   "expected handover"
+  ],
+  "needed": [
+   "on the 20th no matter what.",
+   "passed inspection. handover looking like 19th"
+  ],
+  "answer": "It is expected to be handed over on the 19th, a day before the move on the 20th, with little margin."
+ },
+ {
+  "file": "20_exit_interview.txt",
+  "question": "What are the main reasons the person is quitting?",
+  "look_for": [
+   "reasons for leaving",
+   "scheduling and pay"
+  ],
+  "needed": [
+   "Mostly the rota.",
+   "11 changes with less than 48 hours' notice.",
+   "pays about 12% more."
+  ],
+  "answer": "Mainly short-notice rota changes (11 since October) and refused or ignored requests for fixed nights; the new job also pays about 12% more."
+ },
+ {
+  "file": "20_exit_interview.txt",
+  "question": "Does the departing employee owe anything for training, and how was it worked out?",
+  "look_for": [
+   "training cost repayment clause",
+   "calculated amount"
+  ],
+  "needed": [
+   "repayment on a sliding scale if leaving within 24 months",
+   "Repayment: 4/24 of PLN 3,600 = PLN 600",
+   "check with legal whether to waive"
+  ],
+  "answer": "PLN 600 (4/24 of PLN 3,600) on the HR calculation, though HR may waive it."
+ },
+ {
+  "file": "20_exit_interview.txt",
+  "question": "Was a hazard raised, and how quickly was it fixed?",
+  "look_for": [
+   "safety concern",
+   "repair timeline"
+  ],
+  "needed": [
+   "broken dock leveller at bay 4 were reported on 12 December",
+   "it was only repaired in February."
+  ],
+  "answer": "Yes, a broken dock leveller reported on 12 December was not repaired until February."
+ }
+]

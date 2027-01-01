@@ -120,3 +120,5 @@
 | 2027-01-01 | The chat is kept in memory only | It can hold anything the person knows. A saved copy would be one more private file |
 | 2027-01-01 | "Leave out the amounts" is carried out by code, from a list the model makes | Asked to rewrite, the 4B model left the amounts in |
 | 2027-01-01 | Preferences apply to private folders only, and an answer that repeats one always waits | Claude writes the task, so it could ask the model to repeat what it was told |
+| 2027-01-01 | The online version uses two small models that run on the processor (111 MB), and not a 2B model that writes (1.4 GB) | The 2B model missed what was needed in 7 of 11 practice questions and took up to 79 seconds. A model that only gives lines a number can't change a word, needs no graphics card and works in more browsers. Figures are in `service/bench/MEASUREMENTS.md` |
+| 2027-01-01 | The online page downloads its models from our own site, and checks each file | The page then talks to nobody else, and a changed file is refused |

@@ -1,0 +1,87 @@
+SERVICES AGREEMENT  (v3 - tracked changes accepted)
+
+THIS AGREEMENT is dated 9 October 2026 and is made BETWEEN:
+
+(1) KESTREL ORCHARD FOODS LIMITED, a company registered in England and Wales
+under number 14408213, whose registered office is at Unit 7, Pennyfold Works,
+Ashcombe Vale QV4 2TR (the "Client"); and
+
+(2) IFEOMA NWACHUKWU-BELL trading as Bright Ledger, of 23 Saltmarsh Terrace,
+Ashcombe Vale QV6 8HD (the "Consultant").
+
+1. SERVICES
+1.1 The Consultant shall provide monthly bookkeeping, VAT return preparation
+and payroll for up to 18 employees.
+1.2 Year-end accounts are NOT included and will be quoted separately.
+
+2. TERM
+2.1 This Agreement starts on 1 November 2026 and continues for an initial
+period of 12 months.
+2.2 After the initial period either party may end it by giving not less than
+ninety (90) days' written notice.
+2.3 Either party may end it immediately if the other commits a material breach
+and fails to remedy it within 14 days of being asked to.
+
+3. FEES
+3.1 The Client shall pay £1,475 per month plus VAT.
+3.2 Invoices are payable within 21 days. Late sums bear interest at 4% a year
+above the Bank of England base rate.
+3.3 Fees are reviewed each November and may not rise by more than 6% in any
+one review.
+
+4. CONFIDENTIALITY
+4.1 Each party shall keep the other's information confidential during this
+Agreement and for five years afterwards.
+
+5. LIABILITY
+5.1 The Consultant's total liability in any year is limited to the fees paid
+in the previous twelve months.
+5.2 Nothing limits liability for fraud or for death or personal injury caused
+by negligence.
+
+6. DATA
+6.1 Payroll files must be stored on the Client's system. The Consultant shall
+not copy them to personal devices.
+
+7. PERSONNEL
+The Client's contact is Mr Tobias Fennimore, Operations Director
+(tobias.fennimore@kestrelorchard.example.com, 01632 960447). Where Mr
+Fennimore is away, contact Pilar.
+The Consultant will be unavailable for approximately six weeks from March 2027
+for planned spinal surgery and shall arrange cover by a qualified bookkeeper at
+no extra cost.
+
+8. PAYMENT DETAILS
+Account name: I Nwachukwu-Bell
+Sort code 30-91-57   Account 48120663
+UTR: 51837 20946
+
+9. INTELLECTUAL PROPERTY
+9.1 Spreadsheets, templates and procedures created for the Client belong to
+the Client once paid for. The Consultant keeps the right to re-use general
+methods and know-how.
+
+10. NON-SOLICITATION
+10.1 Neither party shall offer employment to the other's staff during this
+Agreement or for six months after it ends.
+
+11. NOTICES
+11.1 Notices must be in writing and sent by first class post or email to the
+addresses above. An email notice counts as received on the next working day.
+
+12. GENERAL
+12.1 This Agreement is the whole agreement between the parties and replaces
+the letter of engagement dated 2 April 2024.
+12.2 Changes are only valid if in writing and signed by both.
+12.3 English law applies and the English courts have exclusive jurisdiction.
+
+SCHEDULE 1 - monthly timetable
+  by 5th   : Client uploads purchase invoices and bank exports
+  by 12th  : Consultant returns queries
+  by 19th  : draft management figures
+  by 25th  : payroll submitted; Mr Fennimore approves by 27th
+If the Client uploads late the Consultant's dates move by the same number of
+days and no penalty applies.
+
+Signed for the Client: T. Fennimore ............   Date ........
+Signed by the Consultant: I. Nwachukwu-Bell ............   Date ........
