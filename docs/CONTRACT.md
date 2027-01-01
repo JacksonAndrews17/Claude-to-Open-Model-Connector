@@ -71,7 +71,8 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 - **There is no approve tool and no tool that loosens a setting.**
 - **`setup_status`** and **`set_up`** let Claude set Halfdoor up with the person in the chat. See [Setup in the chat](#setup-in-the-chat).
 - **`show_floor`** gives the same counts as `floor_status`. In an app that can draw [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview), the floor appears in the chat. In others it opens in the browser. `shown` says which. Whatever is drawn in the chat passes through the Claude app, so only counts and IDs may go there, never text that waits for approval.
-- `open_page` opens the live view, the Halfdoor app or setup on the person's screen. Claude gets no address.
+- `open_page` opens the Halfdoor app (on its Home screen, or on what waits) or setup on the person's screen. Claude gets no address.
+- The app's Home screen shows the live view in a sandboxed frame with no address of its own. The frame can fetch nothing and read nothing of the app. The app hands it `floor_status`, `floor_events` and the person's own folder names, and takes back only which screen to show.
 - `fill_names` takes a draft with labels such as `[name 3]` and holds it for the person. See [Finished copies](#finished-copies).
 - `stamp_copy` takes only a file already in the output folder and writes a new copy beside it.
 

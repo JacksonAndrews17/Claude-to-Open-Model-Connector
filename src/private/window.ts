@@ -16,7 +16,9 @@ const OSASCRIPT = '/usr/bin/osascript';
 /** How long a window has to show it works: to exit with an error, or, for the caller, to sign in. */
 export const WAIT_MS = 6_000;
 /** Each page's first size. The page can ask for another once it is up. */
-const SIZES: Record<string, [number, number]> = { '/': [580, 780], '/setup': [1000, 800], '/floor': [1200, 820] };
+const SIZES: Record<string, [number, number]> = { '/': [1180, 820], '/setup': [1000, 800], '/floor': [1200, 820] };
+/** Something waits: a small window beside Claude, with only that in it. */
+const SMALL: [number, number] = [580, 780], REVIEW = /&show=(?:tab:(?:waiting|drafts|app)|item:|job:)/;
 const LINUX = ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/microsoft-edge'];
 
 /** The icon that ships with this install: at its root, or in packaging/ when run from the source. */
@@ -55,7 +57,7 @@ export function createShell(d: ShellDeps = {}): Shell {
   function start(url: string, quiet: boolean): ChildProcess | undefined {
     const page = new URL(url);
     if (page.protocol !== 'http:' || page.hostname !== '127.0.0.1') return undefined;
-    const [width, height] = SIZES[page.pathname] ?? SIZES['/']!;
+    const [width, height] = page.pathname === '/' && REVIEW.test(page.hash) ? SMALL : SIZES[page.pathname] ?? SIZES['/']!;
     if (platform === 'darwin') {
       if (!exists(OSASCRIPT) || !exists(MAC_SCRIPT)) return undefined;
       // The address goes in on stdin, never in the arguments, which other programs can list.

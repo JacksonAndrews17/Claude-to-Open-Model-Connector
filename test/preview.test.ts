@@ -146,7 +146,7 @@ test('the page serves previews only to a signed-in tab, and carries the script',
   assert.equal((await call(page.port, 'POST', '/api/preview', ask)).status, 401);
   assert.equal((await call(page.port, 'GET', '/api/files?source=docs')).status, 401);
   page.open();
-  const { token } = (await call(page.port, 'POST', '/api/session', { code: urls[0]!.split('#')[1] })).json, h = { 'x-lw-token': token as string };
+  const { token } = (await call(page.port, 'POST', '/api/session', { code: urls[0]!.split(/[#&]/)[1] })).json, h = { 'x-lw-token': token as string };
   assert.deepEqual((await call(page.port, 'GET', '/api/files?source=docs&find=LEASE', undefined, h)).json, { files: [FILE], total: 1 });
   const r = await call(page.port, 'POST', '/api/preview', ask, h);
   assert.equal(r.status, 200); assert.doesNotMatch(r.json.text, /Zanz|Bluefinch/);

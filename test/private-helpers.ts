@@ -99,7 +99,7 @@ export const call = (port: number, method: string, path: string, body?: unknown,
 });
 export async function signIn(o: Office) {
   o.page.open();
-  const code = o.urls.at(-1)!.split('#')[1]!, r = await call(o.page.port, 'POST', '/api/session', { code });
+  const code = o.urls.at(-1)!.split(/[#&]/)[1]!, r = await call(o.page.port, 'POST', '/api/session', { code });
   const token = r.json.token as string;
   return { code, token, get: (p: string) => call(o.page.port, 'GET', p, undefined, { 'x-lw-token': token }), post: (p: string, b: object) => call(o.page.port, 'POST', p, b, { 'x-lw-token': token }) };
 }

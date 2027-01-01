@@ -36,7 +36,7 @@ export function approvalHtml(): string {
   const dir = join(PAGES, 'approval'), parts = (end: string) => () => readdirSync(dir).filter(f => f.endsWith(end)).sort().map(f => readFileSync(join(dir, f), 'utf8')).join('\n');
   return readFileSync(join(PAGES, 'approval.html'), 'utf8').replace('/*__STYLES__*/', parts('.css')).replace('/*__PARTS__*/', parts('.js'));
 }
-const CODE_MS = 60_000, SEEN_MS = 10_000, REOPEN_MS = 3_000, MAX_BODY = 1_000_000;
+const CODE_MS = 60_000, SEEN_MS = 10_000, REOPEN_MS = 3_000, ALIVE_MS = 4_000, MAX_BODY = 1_000_000;
 
 export interface PageOptions {
   home: string; desk: Desk; levels: Levels; copies: Copies; mail?: Mail; records: Records; preview?: Preview;
@@ -49,15 +49,15 @@ export interface PageOptions {
   guard?: { plan(): BlockPlan; add(sandbox: boolean): void };
   openBrowser?: (url: string) => void; now?: () => number;
   /** Left out: Halfdoor's own window, or only `openBrowser` when that is given. `fallbackMs` is how long a window has to sign in. */
-  shell?: Shell; fallbackMs?: number;
+  shell?: Shell; fallbackMs?: number; /** How long an open window may stay quiet when something needs it. */ aliveMs?: number;
   app?: AppInstaller;
   routes?: (path: string) => string[];
   /** Other pages on the same local server, such as the dashboard. Returns true if it answered. It gets no access to this page's token. */
   also?: (req: IncomingMessage, res: ServerResponse) => boolean;
 }
 /** What the page shows first: `tab:folders`, `folder:<source>`, `job:<job_id>` or `item:<job_id>/<item_id>`. Only the person's own floor sets it, never Claude. */
-export const SHOW = /^(?:tab:(?:waiting|drafts|folders|mail|privacy|received|app)|folder:[a-z0-9][a-z0-9_-]{0,63}|job:job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
-export interface Page { port: number; /** Opens the page in Halfdoor's window, or else the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Shows the open window, at `show` if given, or opens one. */ bring(show?: string): void; /** Opens the dashboard, which needs no code because it only shows counts. */ openFloor(): void; /** Opens it unless one is already up. `front` then asks that one to come to the front. */ nudge(front?: boolean): void; /** What the socket may do about a terminal. None of it gives out private text. */ terminal: Pick<Pairing, 'ask' | 'claim' | 'cancel'>; close(): Promise<void> }
+export const SHOW = /^(?:tab:(?:home|waiting|drafts|folders|mail|privacy|received|app)|folder:[a-z0-9][a-z0-9_-]{0,63}|job:job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
+export interface Page { port: number; /** Opens the page in Halfdoor's window, or else the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Shows the open window, at `show` if given, or opens one. */ bring(show?: string): void; /** Shows Home, where the floor is. */ openFloor(): void; /** Opens it unless one is already up. `front` then asks that one to come to the front. */ nudge(front?: boolean): void; /** What the socket may do about a terminal. None of it gives out private text. */ terminal: Pick<Pairing, 'ask' | 'claim' | 'cancel'>; close(): Promise<void> }
 
 const secret = () => randomBytes(32).toString('base64url');
 const same = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y) };
@@ -113,11 +113,13 @@ export async function startPage(o: PageOptions): Promise<Page> {
   const shell = o.shell ?? (o.openBrowser ? browserOnly(o.openBrowser) : appShell);
   let signedIn = () => { /* nothing was opened yet */ };
   const html = approvalHtml();
-  let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, opened = 0, port = 0, show = 1, wish = '', canFront = false, editing = false;
+  let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, looks = 0, opened = 0, port = 0, show = 1, wish = '', canFront = false, editing = false;
   const pairing = createPairing({ now, port: () => port, stops: () => desk.stops });
   const warned = new Map<string, { at: number; list: string[] }>();
 
+  let asking: NodeJS.Timeout | undefined;
   const open = (first?: string, quiet = false) => {
+    clearTimeout(asking);
     signedIn(); // An older address stops mattering once there is a newer one.
     signedIn = openOr(shell, () => {
       code = { value: secret(), until: now() + CODE_MS };
@@ -126,9 +128,24 @@ export async function startPage(o: PageOptions): Promise<Page> {
       return `http://127.0.0.1:${port}/#${code.value}${first && SHOW.test(first) ? `&show=${first}` : ''}`;
     }, o.fallbackMs, quiet);
   };
-  const openFloor = () => {
-    const url = `http://127.0.0.1:${port}/floor?in=app`;
-    if (!shell.open(url, () => shell.browser(url))) shell.browser(url);
+  /**
+   * Asks a window that was there a moment ago. It looks every two seconds, so one that stays quiet was closed
+   * with its own close button, and a new one has to open or the answers would wait unseen.
+   */
+  const orElse = (wanted: () => boolean, first: () => string | undefined, quiet = false) => {
+    clearTimeout(asking);
+    const before = looks;
+    asking = setTimeout(() => { if (looks === before && wanted()) open(first(), quiet) }, o.aliveMs ?? ALIVE_MS).unref();
+  };
+  /** Where the window starts when it opens because something waits. Otherwise it starts on Home. */
+  const due = () => desk.jobs().some(j => j.items.length) || elsewhere() > 0 ? 'tab:waiting' : undefined;
+  let started = false;
+  const bring = (first?: string) => {
+    // Only our own window can come forward when asked. A browser can't, so there a new window takes over,
+    // unless the person is in the middle of typing something that would be lost.
+    if (now() - seen > SEEN_MS || (!canFront && !editing)) return open(first);
+    wish = first && SHOW.test(first) ? first : ''; show++;
+    orElse(() => true, () => first);
   };
   const warnings = (path: string) => {
     const w = warned.get(path);
@@ -143,7 +160,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     return {
       ...(terminal && { terminal }), ...(pairing.on && { terminal_on: true as const }),
       ...(due && { records_due: due }),
-      server_time: new Date(now()).toISOString(), show, ...(wish && { show_first: wish }), stopped: desk.stopped, model: s.model,
+      server_time: new Date(now()).toISOString(), show, started: started ||= records.events().some(e => e.type === 'job.queued'), ...(wish && { show_first: wish }), stopped: desk.stopped, model: s.model,
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
       presets: PRESETS, preset_note: PRESET_NOTE,
       app: { installed: app.installed(), can_install: app.canInstall() },
@@ -212,7 +229,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     const self = `127.0.0.1:${port}`, url = new URL(req.url ?? '/', `http://${self}`), post = req.method === 'POST';
     const nonce = randomBytes(16).toString('base64');
     for (const [k, v] of Object.entries({
-      'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+      'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; img-src data:; frame-src http://127.0.0.1:${port}/floor; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
       'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY',
       'cross-origin-resource-policy': 'same-origin', 'cross-origin-opener-policy': 'same-origin',
     })) res.setHeader(k, v);
@@ -237,20 +254,20 @@ export async function startPage(o: PageOptions): Promise<Page> {
       signedIn();
       o.preview?.forget();
       token = secret(); // Any page opened earlier stops working.
-      seen = now();
+      seen = now(); looks++;
       canFront = given.data.front; wish = ''; editing = false;
       return send(res, 200, { token });
     }
     if (post && name === 'reopen') {
       if (now() - opened < REOPEN_MS) return refuse(res, 429, 'A page was just opened. Look for the Halfdoor window.');
-      open();
+      open(due());
       return send(res, 200, { ok: true });
     }
 
     const given = req.headers['x-lw-token'];
     if (typeof given === 'string' && pairing.check(given)) return fromTerminal(name, post, url, req, res);
     if (!token || typeof given !== 'string' || !same(given, token)) return refuse(res, 401, 'This page is not signed in.');
-    seen = now();
+    seen = now(); looks++;
     if (!post) {
       const query = Object.fromEntries(url.searchParams);
       if (name === 'state') { editing = url.searchParams.has('editing'); return send(res, 200, await state()) }
@@ -317,7 +334,6 @@ export async function startPage(o: PageOptions): Promise<Page> {
       }
       case 'preview-forget': o.preview?.forget(); break;
       case 'guard': need(o.guard).add(read(Body.guard).sandbox); break;
-      case 'live-view': openFloor(); break;
       case 'app-install': return send(res, 200, { ok: true, where: app.install() });
       case 'app-remove': app.remove(); break;
       case 'stop': await o.stop(); break;
@@ -342,18 +358,18 @@ export async function startPage(o: PageOptions): Promise<Page> {
 
   return {
     port, open,
-    openFloor,
-    bring(first) {
-      // Only our own window can come forward when asked. A browser can't, so there a new window takes over,
-      // unless the person is in the middle of typing something that would be lost.
-      if (now() - seen > SEEN_MS || (!canFront && !editing)) return open(first);
-      wish = first && SHOW.test(first) ? first : ''; show++;
-    },
+    openFloor: () => bring('tab:home'),
+    bring,
     nudge(front = false) {
       if (!front && pairing.here && !elsewhere()) return; // The person is reviewing in a terminal, and the answer shows up there.
-      if (now() - seen <= SEEN_MS) { if (!front) return; if (!canFront && !editing) return open(); wish = ''; show++; return }
+      if (now() - seen <= SEEN_MS) {
+        if (!front) return orElse(() => !pairing.here ? !!due() : elsewhere() > 0, due, true);
+        if (!canFront && !editing) return open(due());
+        wish = ''; show++;
+        return orElse(() => true, due);
+      }
       // A window that is still starting has an unused code. Once it signed in, only whether it is still there counts.
-      if (!code || now() - opened > CODE_MS) open(undefined, !front);
+      if (!code || now() - opened > CODE_MS) open(due(), !front);
     },
     terminal: {
       ask(hash) {
@@ -362,6 +378,6 @@ export async function startPage(o: PageOptions): Promise<Page> {
       },
       claim: pairing.claim, cancel: pairing.cancel,
     },
-    close: () => new Promise(ok => { signedIn(); token = code = undefined; pairing.end(); server.close(() => ok()); server.closeAllConnections() }),
+    close: () => new Promise(ok => { signedIn(); clearTimeout(asking); token = code = undefined; pairing.end(); server.close(() => ok()); server.closeAllConnections() }),
   };
 }

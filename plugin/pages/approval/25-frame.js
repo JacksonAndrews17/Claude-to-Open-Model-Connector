@@ -1,10 +1,9 @@
   /* ---------- page frame ---------- */
 
-  // One window. What waits for the person is always the first screen.
-  const SCREENS = [['waiting', 'Review', 'M4 12.5l5 5L20 6.5'], ['folders', 'Folders', 'M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],
+  // One window. It opens on Home, or straight on Review when something waits.
+  const SCREENS = [['home', 'Home', 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1z'], ['waiting', 'Review', 'M4 12.5l5 5L20 6.5'], ['folders', 'Folders', 'M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],
     ['mail', 'Mail', 'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3.5 7.5L12 13l8.500-5.500'],
     ['privacy', 'Privacy', 'M12 3l7.500 3v5.500c0 4.500-3 7.800-7.500 9.500-4.500-1.700-7.500-5-7.500-9.500V6z'], ['received', 'History', 'M12 7v5.200l3.300 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z']];
-  const LIVE_ICON = 'M3 12h4l3-7 4 14 3-7h4';
 
   function icon(d) {
     const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -14,7 +13,7 @@
     return s;
   }
 
-  function frame() {
+  function frame(opening) {
     const u = ui = {};
     u.tabs = {}; u.panels = {};
     u.count = el('span', { class: 'count', hidden: true });
@@ -31,8 +30,6 @@
       setText(u.stoppedText, 'Everything is stopped. Nothing goes to Claude.' + (n ? ' ' + (n === 1 ? 'What was waiting for you was' : 'The ' + n + ' things waiting for you were') + ' dropped and not sent. Ask Claude again if you need them.' : ''));
     }, { class: 'quiet stop' });
     u.stoppedText = el('span', null, 'Everything is stopped. Nothing goes to Claude.');
-    const liveView = button([icon(LIVE_ICON), el('span', null, 'Live view')], () => act('live', '/api/live-view', {}), { class: 'nav' });
-    liveView.title = 'Watch the model work, in a window of its own';
 
     u.offline = el('div', { class: 'banner bad', role: 'alert', hidden: true }, 'Not connected. Nothing is being sent from this window.');
     u.stopped = el('div', { class: 'banner bad', role: 'alert', hidden: true },
@@ -44,6 +41,7 @@
     u.asks = el('div'); u.jobs = el('div'); u.drafts = el('div'); u.empty = el('div', { class: 'end' });
     u.panels.waiting.append(u.asks, u.jobs, u.drafts, u.empty);
 
+    home.build(u);
     u.folderList = el('div'); u.adder = el('section', { class: 'card' });
     u.panels.folders.append(u.folderList, u.adder);
     u.mailList = el('div');
@@ -60,13 +58,13 @@
         el('header', { class: 'side' },
           el('div', { class: 'brand' }, mark, el('h1', null, 'Halfdoor')),
           el('nav', { class: 'screens', 'aria-label': 'Screens' }, Object.values(u.tabs), u.more),
-          el('div', { class: 'foot' }, liveView, u.status, u.stop)),
+          el('div', { class: 'foot' }, u.status, u.stop)),
         el('div', { class: 'body' }, u.bar, el('div', { class: 'banners' }, u.offline, u.stopped, u.bypass, u.due),
-          el('main', null, Object.values(u.panels)))),
+          el('main', null, Object.values(u.panels)), u.chat = el('div', { class: 'dock' }))),
       u.toast);
     places.folders.open = places.mail.open = null;
     flow.reset();
-    showTab('waiting');
+    showTab(opening);
   }
 
   function showTab(id) {
@@ -77,10 +75,11 @@
     for (const key of Object.keys(ui.panels)) ui.panels[key].hidden = key !== id;
     for (const key of Object.keys(ui.tabs)) { if (key === id) ui.tabs[key].setAttribute('aria-current', 'page'); else ui.tabs[key].removeAttribute('aria-current'); }
     ui.bar.hidden = !review;
+    if (id === 'home') home.shown();
     if (id === 'received') loadHistory();
     if (id === 'privacy') loadGuard();
     if (state) { renderFolders(); flow.draw(); applyEnabled(); }
-    shell.fit(review ? flow.wide() ? 'table' : 'card' : id === 'app' ? 'card' : 'settings');
+    shell.fit((review && !flow.wide()) || id === 'app' ? 'small' : 'big');
     window.scrollTo(0, 0);
   }
 
@@ -99,6 +98,7 @@
     renderPrivacy();
     renderAppOffer();
     flow.draw();
+    home.draw();
     terminalPart.draw();
     const count = flow.left();
     ui.count.hidden = !count;
@@ -108,7 +108,10 @@
     ui.stop.hidden = state.stopped;
     if (count !== lastCount) {
       const more = count > lastCount;
-      if (more && lastCount === 0) shell.tell('show');
+      if (more && lastCount === 0) {
+        if (tab === 'app') showTab('waiting'); // Setup left that screen up, and it has nothing more to say.
+        shell.tell('show');
+      }
       lastCount = count;
       document.title = (count ? '(' + count + ') ' : '') + 'Halfdoor';
       if (more || !count) say(count === 0 ? 'Nothing is waiting for you.' : count === 1 ? '1 is waiting for you.' : count + ' are waiting for you.');
