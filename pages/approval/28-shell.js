@@ -3,7 +3,7 @@
   // On a Mac Halfdoor makes the window itself. Elsewhere it is Edge or Chrome without its bars, or a normal tab.
   const shell = (function () {
     const mac = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.halfdoor;
-    const SIZES = { card: [580, 780], table: [1080, 820], settings: [860, 820] };
+    const SIZES = { card: [580, 780], table: [1180, 820], settings: [960, 780] };
     let now = 'card';
     const tell = (what) => { if (mac) mac.postMessage(what); else if (what === 'front') window.focus(); };
     return {
