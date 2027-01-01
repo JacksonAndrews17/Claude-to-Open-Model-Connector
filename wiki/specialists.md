@@ -49,6 +49,29 @@ What it missed, and why it matters:
 
 These files have now been seen. They can be used to choose from here on, and the next final figure needs new ones.
 
+## Beside a main model, 2027-01-01
+
+The same 32 files, once, on a Mac with an M-series chip and 16 GB of memory, with qwen3.5:4b in Ollama, at commit `f2ec402`. Its search finished for all 32 files. Nothing was chosen or changed by this result.
+
+| | Main details still readable | Health still readable | Ordinary words hidden by mistake | Dates and times hidden by mistake |
+|---|---|---|---|---|
+| Fixed rules alone | 431 of 912 (47.3%) | 92 of 96 | 206 of 6,609 (3.1%) | 46 of 143 |
+| Rules and specialist | 64 (7.0%) | 62 | 326 (4.9%) | 48 |
+| Rules and qwen3.5:4b | 27 (3.0%) | 47 | 557 (8.4%) | 70 |
+| All three | **20 (2.2%)** | 38 | 621 (9.4%) | 70 |
+
+How to read it:
+
+- **When the main model works well, the specialist adds a little.** Here it caught 7 of the 27 main details and 9 of the 47 health details that the main model left.
+- **It matters most when the main model finds nothing**, which happens without warning. Then it is the difference between 47% and 7%.
+- **The mark stays missed.** The 4% was set for the case without a main model. The 2.2% doesn't change that.
+- **It costs some ordinary words**: 64 more of 6,609, or 1 in 100. Most of the words hidden by mistake come from the main model and the fixed rules.
+- **Health stays weak.** Four in ten health details were readable with everything on.
+- **11 of the 20 left over** are account numbers, all of them the last four digits of a card in one customer list. Five are names, mostly initials or in small letters.
+
+The specialist reads each file first and is closed before the main model starts, so the test needs less memory. In Halfdoor they run side by side. What is hidden is the same, because neither sees the other's answer. The run paused three times when the Mac was low on memory and went on from its saved answers, so each file was asked once.
+
+**Speed and memory on that Mac.** 1.2 seconds for 3,000 characters, which passes the 2 second mark. At most 1.02 million KB of memory, which is about the 1 GB mark and not clearly under it. It is stopped after two minutes without work.
 
 ## Other models tried
 

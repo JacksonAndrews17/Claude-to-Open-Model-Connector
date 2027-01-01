@@ -3,6 +3,10 @@
  *   node scripts/measure-specialist.ts fixtures/private service/bench/sets/first [--misses] [--wrong] [--out result.json]
  *        [--model build/specialist/details.onnx] [--words build/specialist/tokenizer.json]
  *        [--main qwen3.5:4b --url http://127.0.0.1:11434/v1]   also asks a main model, and counts all three together
+ *        [--keep answers.jsonl]   with --main: saves the main model's answer to each file, and after a stop goes on from there
+ *
+ * The specialist reads every file first and is closed before the main model starts, so the two are never in memory together.
+ * What is hidden is the same as in Halfdoor, where they run side by side: each reads the text without the other's answer.
  *
  * Make the model first: see scripts/specialist-model.py. The pass mark and the results are in wiki/specialists.md.
  * The two sets above were used to choose the model and its cut-offs. Never choose anything by
@@ -11,7 +15,7 @@
  * Still readable: the planted detail appears, as whole words, in what is left after hiding.
  * Hidden by mistake: a word, or a date or length of time, was hidden and is not part of any planted detail.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { Config } from '../src/contract/index.ts';
@@ -22,7 +26,7 @@ import { createSpecialist } from '../src/private/specialist-host.ts';
 
 const { values: v, positionals: sets } = parseArgs({ allowPositionals: true, options: {
   model: { type: 'string', default: 'build/specialist/details.onnx' }, words: { type: 'string', default: 'build/specialist/tokenizer.json' }, out: { type: 'string' },
-  misses: { type: 'boolean', default: false }, wrong: { type: 'boolean', default: false }, main: { type: 'string' }, url: { type: 'string', default: 'http://127.0.0.1:11434/v1' },
+  misses: { type: 'boolean', default: false }, wrong: { type: 'boolean', default: false }, main: { type: 'string' }, keep: { type: 'string' }, url: { type: 'string', default: 'http://127.0.0.1:11434/v1' },
 } });
 const MAIN = new Set(['name', 'organisation', 'address', 'email', 'phone', 'account', 'id', 'dob']);
 const MONTH = 'January|February|March|April|May|June|July|August|September|October|November|December';
@@ -52,31 +56,51 @@ const show = (title: string, c: Count) => console.log(`  ${title}\n    still rea
 
 const specialist = createSpecialist(() => ({ model: v.model, words: v.words })), signal = new AbortController().signal;
 const main = v.main ? createModelClient(Config.parse({ model: { base_url: v.url, name: v.main, timeout_seconds: 290 } })) : undefined;
-const context = main ? Math.min(8192, (await main.probe()).context_tokens) : 0;
 const WAYS = ['Fixed rules alone', 'Fixed rules and specialist', ...(main ? ['Fixed rules and main model', 'All three'] : [])];
 const result: Record<string, Record<string, Count>> = {};
 let chars = 0, ms = 0;
 /** Halfdoor holds these for the person, whatever was found. */
 const unfinished: string[] = [];
+const files = sets.flatMap(set => (JSON.parse(readFileSync(join(set, 'secrets.json'), 'utf8')) as { file: string; secrets: { value: string; kind: string; in?: string }[] }[]).map(f => ({
+  set, file: f.file, text: clean(readFileSync(join(set, 'files', f.file), 'utf8')), planted: f.secrets.filter(s => !s.in || s.in === 'text'), found: [] as Secret[], asked: [] as Secret[] })));
+
 await specialist.find('Warm up.', signal);
+for (const f of files) {
+  const t = performance.now(), found = await specialist.find(f.text, signal);
+  ms += performance.now() - t; chars += f.text.length;
+  if (!found.complete) throw new Error(`The check did not finish for ${f.file}.`);
+  f.found = found.secrets;
+}
+specialist.close();
+
+if (main) {
+  interface Kept { main: string; path: string; secrets: Secret[]; complete: boolean }
+  const kept = new Map((v.keep && existsSync(v.keep) ? readFileSync(v.keep, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l) as Kept) : []).filter(k => k.main === v.main).map(k => [k.path, k]));
+  const context = Math.min(8192, (await main.probe()).context_tokens);
+  for (const f of files) {
+    const path = `${basename(f.set)}/${f.file}`;
+    let reply = kept.get(path);
+    if (!reply) {
+      const { secrets, complete } = await modelSecrets(f.text, main, context, signal);
+      reply = { main: v.main!, path, secrets, complete };
+      if (v.keep) appendFileSync(v.keep, JSON.stringify(reply) + '\n');
+    }
+    f.asked = reply.secrets;
+    if (!reply.complete) unfinished.push(f.file);
+  }
+}
+
 for (const set of sets) {
   const counts = result[basename(set)] = Object.fromEntries(WAYS.map(w => [w, none()]));
-  for (const f of JSON.parse(readFileSync(join(set, 'secrets.json'), 'utf8')) as { file: string; secrets: { value: string; kind: string; in?: string }[] }[]) {
-    const text = clean(readFileSync(join(set, 'files', f.file), 'utf8')), planted = f.secrets.filter(s => !s.in || s.in === 'text');
-    const t = performance.now(), found = await specialist.find(text, signal);
-    ms += performance.now() - t; chars += text.length;
-    if (!found.complete) throw new Error(`The check did not finish for ${f.file}.`);
-    const rules = patternSecrets(text), reply = main ? await modelSecrets(text, main, context, signal) : undefined, asked = reply?.secrets ?? [];
-    if (reply && !reply.complete) unfinished.push(f.file);
-    const ways = [rules, [...found.secrets, ...rules], [...asked, ...rules], [...asked, ...found.secrets, ...rules]];
-    WAYS.forEach((w, i) => count(counts[w]!, f.file, text, planted, ways[i]!));
+  for (const f of files.filter(f => f.set === set)) {
+    const rules = patternSecrets(f.text), ways = [rules, [...f.found, ...rules], [...f.asked, ...rules], [...f.asked, ...f.found, ...rules]];
+    WAYS.forEach((w, i) => count(counts[w]!, f.file, f.text, f.planted, ways[i]!));
   }
   console.log(`\n${set}`);
   for (const w of WAYS) show(w, counts[w]!);
   if (v.misses) for (const w of WAYS.slice(1)) console.log(`  Still readable with "${w}":\n${counts[w]!.misses.map(m => `    ${m}`).join('\n')}`);
   if (v.wrong) console.log(`  Hidden by mistake with "${WAYS[1]}":\n    ${counts[WAYS[1]!]!.wrong.join(', ')}`);
 }
-specialist.close();
 if (main) console.log(`\nThe main model's search did not finish for ${unfinished.length} files${unfinished.length ? `: ${unfinished.join(', ')}` : ''}.`);
 console.log(`\nSpecialist: ${(3 * ms / chars).toFixed(2)} seconds for 3,000 characters on this computer.`);
 if (v.out) writeFileSync(v.out, JSON.stringify(result, null, 1));
