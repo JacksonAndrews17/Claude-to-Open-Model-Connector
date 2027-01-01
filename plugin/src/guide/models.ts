@@ -1,13 +1,16 @@
 /** Step 1 of setup: which model suits this computer, and downloading it with Ollama. Ollama does the downloading, not Halfdoor. */
 import { LwError } from '../contract/index.ts';
 
-export interface Offer { name: string; gb: number; /** Smallest memory it is suggested for, in GB. */ memory: number; about: string }
+export interface Offer { name: string; gb: number; /** Smallest memory it is suggested for, in GB. */ memory: number; about: string; /** What people see first. */ tier: 'Light' | 'Standard' | 'Stronger' }
 /** Sizes are from ollama.com/library/qwen3.5. Only these can be downloaded from the page. */
 export const OFFERS: readonly Offer[] = [
-  { name: 'qwen3.5:2b', gb: 2.7, memory: 0, about: 'The smallest. We have not tested it, so expect more mistakes.' },
-  { name: 'qwen3.5:4b', gb: 3.4, memory: 11, about: 'Got 33 of 40 short contracts fully right in our test. The safe choice for 16 GB of memory.' },
-  { name: 'qwen3.5:9b', gb: 6.6, memory: 22, about: 'Got 38 of 40 right in the same test, but took about twice as long and used about 10 GB of memory.' },
+  { tier: 'Light', name: 'qwen3.5:2b', gb: 2.7, memory: 0, about: 'The smallest, for computers with less memory. We have not tested how often it is right, so expect more mistakes.' },
+  { tier: 'Standard', name: 'qwen3.5:4b', gb: 3.4, memory: 11, about: 'Got 33 of 40 short contracts fully right in our test. The safe choice for 16 GB of memory.' },
+  { tier: 'Stronger', name: 'qwen3.5:9b', gb: 6.6, memory: 22, about: 'Got 38 of 40 short contracts fully right in our test. Takes about twice as long as Standard and used about 10 GB of memory.' },
 ];
+
+/** Models whose misses in finding private details we measured: wiki/stage-0.md, "What gets past redaction". The same model in another app can be packed differently, so only these exact names count. */
+export const HIDING_TESTED: readonly string[] = ['qwen3.5:4b'];
 
 /** The largest one this computer has room for. Some memory is always taken by other programs, so 16 GB can report as 15. */
 export const suggest = (memoryGb: number): string => OFFERS.findLast(o => memoryGb >= o.memory)!.name;
