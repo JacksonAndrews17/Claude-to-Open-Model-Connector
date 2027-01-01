@@ -22,6 +22,18 @@ export function readConfirmed(home: string): Confirmation[] {
   }
 }
 
+const write = (home: string, all: Confirmation[]) => {
+  const tmp = `${confirmedPath(home)}.${randomUUID()}.tmp`;
+  try { writeFileSync(tmp, JSON.stringify(all, null, 2), { mode: 0o600, flag: 'wx' }); replaceFile(tmp, confirmedPath(home)) }
+  finally { rmSync(tmp, { force: true }) }
+};
+
+/** Drops what was agreed for a folder the person removed themselves. */
+export function forgetSource(home: string, match: { source_id?: string; real_path?: string }): void {
+  const all = readConfirmed(home), rest = all.filter(c => c.source_id !== match.source_id && c.real_path !== match.real_path);
+  if (rest.length !== all.length) write(home, rest);
+}
+
 /** Only an open folder waits. A private one runs at the strictest level the person agreed to (see private/levels.ts). */
 export function needsConfirmation(src: SourceConfig, realPath: string, home: string = homeDir()): boolean {
   return src.mode === 'open' && !readConfirmed(home).some(c => c.source_id === src.id && c.real_path === realPath && c.mode === 'open');
@@ -41,11 +53,5 @@ export function confirmSource(home: string, src: SourceConfig, realPath: string,
     ...readConfirmed(home).filter(x => x.source_id !== src.id),
     { source_id: src.id, real_path: realPath, mode: src.mode, approval_level: src.approval_level, confirmed_at: now.toISOString(), ...(privacy && { privacy }) },
   ];
-  const tmp = `${confirmedPath(home)}.${randomUUID()}.tmp`;
-  try {
-    writeFileSync(tmp, JSON.stringify(all, null, 2), { mode: 0o600, flag: 'wx' });
-    replaceFile(tmp, confirmedPath(home));
-  } finally {
-    rmSync(tmp, { force: true });
-  }
+  write(home, all);
 }

@@ -70,6 +70,9 @@ export const Event = z.discriminatedUnion('type', [
   /** A folder was made open or private. `mode` is the new one. The server is the actor when an edit to the settings file did it, which can only make a folder private. */
   ev('gate.mode_changed', { actor: z.discriminatedUnion('kind', [Person, Server]), source_id: SourceId, mode: Mode }),
 
+  /** The person added or removed a folder on the approval page. Its name and place are not here. */
+  ev('folder.added', { actor: Person, source_id: SourceId }),
+  ev('folder.removed', { actor: Person, source_id: SourceId }),
   // A draft waiting to get its real details back, on this computer. Never its title, size or place.
   ev('copy.waiting', { source_id: SourceId, copy_id: CopyId, actor: Server }),
   ev('copy.saved', { source_id: SourceId, copy_id: CopyId, actor: Person }),

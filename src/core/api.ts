@@ -4,8 +4,10 @@
  */
 import type { Config, Event, NewEvent, ToolInput, ToolOutput } from '../contract/index.ts';
 import type { Job, Reply } from './extract.ts';
+import type { Asks } from '../private/asks.ts';
 import type { Copies } from '../private/copies.ts';
 import type { Desk } from '../private/desk.ts';
+import type { Folders } from '../private/folders.ts';
 import type { Levels } from '../private/levels.ts';
 import type { Preview } from '../private/preview.ts';
 
@@ -14,7 +16,7 @@ export interface Caller { app: string }
 
 export interface Core {
   listSources(c: Caller): Promise<ToolOutput<'list_sources'>>;
-  startJob(c: Caller, i: ToolInput<'start_job'>): Promise<ToolOutput<'start_job'>>;
+  startJob(c: Caller, i: ToolInput<'start_job'>, signal?: AbortSignal): Promise<ToolOutput<'start_job'>>;
   checkJob(c: Caller, i: ToolInput<'check_job'>, signal?: AbortSignal): Promise<ToolOutput<'check_job'>>;
   cancelJob(c: Caller, i: ToolInput<'cancel_job'>): Promise<ToolOutput<'cancel_job'>>;
   floorStatus(): Promise<ToolOutput<'floor_status'>>;
@@ -36,7 +38,9 @@ export interface Core {
 
 /** The core itself, in the background process. The page and the web server need more than Claude's tools do. */
 export interface LocalCore extends Core {
-  desk: Desk; levels: Levels; copies: Copies;
+  desk: Desk; levels: Levels; copies: Copies; asks: Asks; folders: Folders;
+  /** What the page shows about a folder's size and reach. */
+  about(source: string): { broad: boolean; left_out: string[]; size?: { files: number; counting: boolean; unopened: number; cut: boolean } };
   /** For the person's own page. Claude has no way to it. */
   preview: Preview;
   settings(): { model: string; bypass_minutes: number; max_release_chars: number };
@@ -64,6 +68,10 @@ export interface ReadySource {
   approval_level: Config['sources'][number]['approval_level'];
   ready: boolean;
   not_ready_reason?: 'needs_confirmation' | 'path_blocked';
+  /** A whole home folder, drive or computer. */
+  broad: boolean;
+  /** Private folders inside this one that are no longer in the settings. They stay closed until the person says otherwise. */
+  left_out: string[];
 }
 
 export interface SourceFile { /** Relative to root, with "/" separators. */ rel: string; bytes: number }
@@ -74,7 +82,10 @@ export interface Sources {
   all(): ReadySource[];
   get(id: string): ReadySource;
   /** Readable text files, sorted by name, plus how many were skipped and why. Never follows a link out of root. */
-  list(id: string): Promise<{ files: SourceFile[]; skipped: number; types: Record<string, number> }>;
+  list(id: string, /** Most milliseconds to wait. Past that, what was found so far, with `counting` true. */ wait?: number):
+    Promise<{ files: SourceFile[]; skipped: number; types: Record<string, number>; counting: boolean; /** There were more files than we list. */ cut: boolean }>;
+  /** What is known of a folder's size without looking through it. */
+  peek(s: ReadySource): { files: number; counting: boolean; unopened: number; cut: boolean } | undefined;
   /** Re-checks the real path at read time. Throws path_blocked, unreadable_file or too_large. */
   read(id: string, rel: string): Promise<string>;
   /** The same, and whether any of it was read from a picture. Use this one for anything that could reach Claude: such an answer must wait for the person. */

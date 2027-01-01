@@ -66,7 +66,7 @@ function read(config: Config, file: string): { bytes: Buffer; root: string; path
     if (lstatSync(given).isSymbolicLink()) throw blocked(ordinary);
     const path = realpathSync.native(given);
     if (!inside(path)) throw outside();
-    if (config.sources.some(s => within(s.path, path))) throw blocked('That file is inside one of your source folders, so it cannot be stamped.');
+    if (config.sources.some(s => within(s.path, path) && !within(s.path, root))) throw blocked('That file is inside one of your source folders, so it cannot be stamped.');
     // Looked at before opening, because opening a pipe or a device can hang or have effects.
     if (!lstatSync(path).isFile()) throw blocked(ordinary);
     fd = openSync(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));

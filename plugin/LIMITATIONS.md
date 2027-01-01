@@ -16,6 +16,10 @@ What Halfdoor cannot do or protect. Updated whenever a test finds something.
 - **Labels link files together.** One person keeps the same label, such as `[name 3]`, across a folder. That lets Claude work with many files, and it also lets Claude see that the same person, condition or account turns up in several. Enough facts about one label could show who it is.
 - **Two labels can be one person.** A name written in two ways in two files can get two labels.
 - **Labels stop working when Halfdoor restarts.** Claude then has to run the first job again before it can ask about `[name 3]`.
+- **Passwords are left out by file name only.** A file called `Passwords.txt` is never read. A password inside an ordinary document is not noticed by this check. The search for private details looks for codes too, and can miss them.
+- **A whole drive holds more than you remember.** Halfdoor leaves out system folders, app data and other accounts by their usual names and places, so an unusual setup can slip through. You pick the files for each job, so look at what you tick. Adding only the folders you need is safer.
+- **A big folder is not always up to date.** Halfdoor keeps its list of a big folder for five minutes or more, so a new file can take that long to appear. It lists at most 200,000 files.
+- **Whole drives are new.** They were tested with an invented folder of 100,000 files on Linux, and with the folder rules of Mac and Windows checked by automated tests. Nobody has tried one on a real Mac or PC yet.
 - **Your own words are matched exactly.** Capitals, accents and spacing are ignored. Misspellings and nicknames are missed.
 - **Your own words are stored in plain text** in the `.halfdoor` folder. Another program running as you, including a command Claude Code runs, could read the list.
 - **A filled-in letter can have the wrong name.** The local model finds the names, and it makes mistakes. Read the whole draft before you save it.

@@ -1,12 +1,16 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { basename, extname, join } from 'node:path';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { basename, extname, isAbsolute, join, relative, sep } from 'node:path';
 import {
   LwError, MAX_PAGE_CHARS, MAX_UNITS, UNTRUSTED_NOTE,
 } from '../contract/index.ts';
 import type { Actor, Config, ErrorCode, Event, JobStatus, Mode, Origin, Progress, ResultItem, ToolName } from '../contract/index.ts';
 import type { Caller, LocalCore, ModelClient, Sources } from './api.ts';
+import type { Scans } from './sources.ts';
+import { createAsks, matcher } from '../private/asks.ts';
 import { createCopies } from '../private/copies.ts';
 import { createDesk } from '../private/desk.ts';
+import { createFolders } from '../private/folders.ts';
 import { createLevels } from '../private/levels.ts';
 import type { Levels } from '../private/levels.ts';
 import { createPreview } from '../private/preview.ts';
@@ -23,7 +27,7 @@ import { loadRoles, prompts } from './roles.ts';
 import type { Role } from './roles.ts';
 import { listShape } from './schema.ts';
 import type { Shape } from './schema.ts';
-import { createSources } from './sources.ts';
+import { COPIES_FOLDER, createSources } from './sources.ts';
 import { budget, split, splitPages, tokens } from './split.ts';
 
 type Local = Extract<Actor, { kind: 'local' }>;
@@ -35,7 +39,7 @@ interface Job {
   /** Open folders only. The desk keeps what a private job released. */
   results: ResultItem[]; failures: Failure[]; failed: number; done: number; withheld: number;
   /** Missing for a job read back from the log after a restart. */
-  run?: { role: Role; instruction: string; shape?: Shape; sources: Sources; model: ModelClient; modelName: string; context: number };
+  run?: { role: Role; instruction: string; shape?: Shape; /** The folder on disk when the job began. */ root: string; model: ModelClient; modelName: string; context: number };
   wake: Set<() => void>;
 }
 interface Slot { n: number; state: 'idle' | 'working' | 'retrying'; since: string; role?: string; job?: string; unit?: { id: string; index: number; of: number } }
@@ -49,22 +53,24 @@ export interface CoreOptions {
   home: string; version?: string; now?: () => Date;
   /** How long to wait for a model app that went away before failing its jobs. */
   offlineGraceMs?: number; offlineProbeMs?: number;
+  /** How long start_job waits for the person to pick files, and for a big folder to be looked through. */
+  pickWaitMs?: number;
 }
 
 export async function createCore(o: CoreOptions): Promise<LocalCore> {
-  const { home, now = () => new Date(), offlineGraceMs = 60_000, offlineProbeMs = 2_000 } = o;
+  const { home, now = () => new Date(), offlineGraceMs = 60_000, offlineProbeMs = 2_000, pickWaitMs = 40_000 } = o;
   ensureHome(home);
   const jobsDir = join(home, 'jobs'), receiptsDir = join(home, 'receipts');
   for (const d of [jobsDir, receiptsDir]) mkdirSync(d, { recursive: true, mode: 0o700 });
 
-  const numbers = createNumbers(home);
+  const scans: Scans = new Map(), numbers = createNumbers(home);
   let cfg!: Config, sources!: Sources, model!: ModelClient, levels: Levels | undefined, stamp = '';
   /** Reads settings again when they changed, so a stricter setting takes effect at once. */
   const reload = () => {
     const s = ['config.json', 'confirmed.json'].map(f => { try { const x = statSync(join(home, f)); return `${x.mtimeMs}:${x.size}:${x.ino}` } catch { return '-' } }).join();
     if (s === stamp) return;
     const next = loadConfig(home);
-    cfg = next; sources = createSources(next, home); model = createModelClient(next); stamp = s;
+    cfg = next; sources = createSources(next, home, scans); model = createModelClient(next); stamp = s;
     levels?.folders(); // Notes any setting that became stricter.
   };
   reload();
@@ -87,11 +93,31 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       return { sources, model, modelName: cfg.model.name };
     },
   });
+  const asks = createAsks({ sources: () => sources, onAsk: () => core.onWaiting?.() });
+  const folders = createFolders({
+    home, levels: gate, emit: e => { log.append(e) },
+    onChange(removed) {
+      if (removed !== undefined) {
+        for (const j of jobs.values()) if (j.source === removed) end(j, 'cancelled', { kind: 'person' });
+        asks.drop(removed); desk.forgetNames(removed); copies.clear(removed); preview.forget();
+      }
+      reload();
+      // The person is here now, in case the system asks them whether we may look inside.
+      for (const s of sources.all()) if (s.ready && !sources.peek(s)) void sources.list(s.id, 0).catch(() => {});
+    },
+  });
   recover();
   if (stopped) desk.stop();
   const copies = createCopies({
     names: id => desk.names(id), config: () => { reload(); return cfg }, emit: e => { log.append(e) }, now, lastId: lastCopy,
     onWaiting: () => core.onWaiting?.(),
+    // At the top of a drive or home folder, a letter is lost from sight and outside the folders people block Claude from.
+    folder(id) {
+      const s = sources.all().find(x => x.id === id), papers = [join(homedir(), 'Documents'), homedir()].find(p => existsSync(p));
+      if (!s?.broad || !papers) return COPIES_FOLDER;
+      const rel = relative(s.root, realpathSync.native(papers));
+      return rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel) ? COPIES_FOLDER : join(rel, COPIES_FOLDER);
+    },
     root: id => {
       reload();
       const s = sources.get(id);
@@ -227,7 +253,10 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     const started = performance.now(), ms = () => Math.round(performance.now() - started);
     try {
       if (j.status === 'queued') { j.status = 'running'; log.append({ type: 'job.started', job_id: j.id, mode: j.mode, actor: server }) }
-      const { text: whole, scanned } = await run.sources.readAll(j.source, u.rel, { pages: u.part?.pages, signal: abort.signal });
+      // The settings as they are now: a folder that was removed, or got its own stricter settings, is not read under the old ones.
+      const from = sources;
+      if (from.get(j.source).root !== run.root) throw new LwError('path_blocked', 'That folder has moved.');
+      const { text: whole, scanned } = await from.readAll(j.source, u.rel, { pages: u.part?.pages, signal: abort.signal });
       const text = u.part?.range ? whole.slice(...u.part.range) : whole;
       if (!live()) return;
       log.append({ type: 'unit.started', ...base, metrics: { chars_in: text.length } });
@@ -336,7 +365,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   }
 
   /** Names in one list_sources answer. A long list costs Claude a lot to read. */
-  const MOST_NAMES = 200, MOST_NAME_CHARS = 20_000;
+  const LOOK_MS = 3_000, MOST_NAMES = 200, MOST_NAME_CHARS = 20_000;
   let lastNames = '';
   /** Names from private folders are text Claude received, so they go in the same record. Asking again for the same list adds nothing. */
   function recordNames(list: { source: string; folder_name?: string; names?: string[] }[]) {
@@ -349,15 +378,19 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   /** What could be sent now, without the checks in resultsOf. */
   const ready = (j: Job) => j.mode === 'open' ? j.results : desk.stopped ? [] : desk.results(j.id);
 
+  /** A cut-short look is forgotten, or its list would pass for the whole folder. */
+  const stopLooking = () => { for (const s of scans.values()) s.cancelled = true; scans.clear() };
+
   const core: LocalCore = {
-    desk, levels: gate, preview, copies,
+    desk, levels: gate, preview, copies, asks, folders,
     get holding() { return numbers.inUse || copies.size > 0 },
+    about(id) { const s = sources.all().find(x => x.id === id), size = s && sources.peek(s); return { broad: s?.broad ?? false, left_out: s?.left_out ?? [], ...(size && { size }) } },
     settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: cfg.approval.max_release_chars }),
 
     async listSources(c) {
       reload(); called(c, 'list_sources');
       let room = MOST_NAME_CHARS;
-      const listed = await Promise.all(sources.all().map(async s => ({ s, l: await sources.list(s.id).catch(() => undefined) })));
+      const listed = await Promise.all(sources.all().map(async s => ({ s, l: await sources.list(s.id, LOOK_MS).catch(() => undefined) })));
       const out = {
         sources: listed.map(({ s, l }) => {
           const ready = s.ready && !!l, why = s.not_ready_reason ?? 'unreadable_file' as const;
@@ -370,7 +403,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
           }
           return {
             source: s.id, mode: s.mode, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }),
-            ready, ...(!ready && { not_ready_reason: why }), files: l?.files.length ?? 0, file_types: l?.types ?? {},
+            ready, ...(!ready && { not_ready_reason: why }), files: l?.files.length ?? 0, file_types: l?.types ?? {}, ...((l?.counting || l?.cut) && { still_counting: true }), ...(s.broad && { person_picks_files: true }),
             ...(p && { file_names: p.file_names, hidden_details: p.hide }),
             ...(p?.folder_name === 'shown' && { folder_name: safeName(p, basename(s.path)) }), ...(names && { names }),
           };
@@ -381,7 +414,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       return out;
     },
 
-    async startJob(c, i) {
+    async startJob(c, i, signal) {
       let logged = false;
       try {
         reload();
@@ -393,29 +426,51 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', 'The person needs to confirm this folder first. They do that on the approval page, which open_page can open for them.');
         const role = loadRoles(home).get(i.role);
         if (!role) throw new LwError('unknown_role', `There is no role called ${i.role}. Roles: ${[...loadRoles(home).keys()].join(', ')}.`);
+        const shape = i.output_schema && listShape(i.output_schema);
+        const use = { model, name: cfg.model.name }, hush = s.mode === 'private' ? visible(s.id) : undefined;
         // Real details go back in for the local model. What it answers is hidden again.
         const asked = s.mode === 'private' ? numbers.of(s.id).fill(i.instruction) : { text: i.instruction, used: [] };
-        const shape = i.output_schema && listShape(i.output_schema);
-        const use = { sources, model, name: cfg.model.name };
-        const { files, skipped } = await use.sources.list(s.id);
-        if (!files.length) throw new LwError('nothing_to_do', 'This folder has no files the workers can read.');
+        const stands_for = asked.used.map(({ label, value }) => ({ label, value }));
+        let pick = !!hush && (s.broad || (!!i.find && hush.file_names === 'hidden')), files: string[] = [], skipped = 0;
+        if (!pick) {
+          const all = await sources.list(s.id, pickWaitMs);
+          if (all.counting) throw new LwError('too_large', 'This folder is big and is still being looked through. Try again in a minute.');
+          // Matched against what Claude may see of a name, so a match can't confirm a hidden word.
+          const is = i.find && matcher(i.find.words);
+          files = all.files.map(f => f.rel).filter(rel => !is || is(hush ? safeName(hush, rel) : rel));
+          if (!files.length) throw new LwError('nothing_to_do', is ? 'No file names match.' : 'This folder has no files the workers can read.');
+          if (!is) skipped = all.skipped;
+          if (files.length > MAX_UNITS) {
+            if (!hush) throw new LwError('too_large', `This job needs more than ${MAX_UNITS} pieces. Use find to pick files by name, or a smaller folder.`);
+            pick = true;
+          }
+        }
         let context: number;
         try { context = (await use.model.probe()).context_tokens; setOnline(use.name) }
         catch (e) { if (e instanceof LwError && e.code === 'model_offline') setOnline(use.name, e.code); throw e }
         const empty = prompts(role, asked.text, '', shape?.one), room = budget(context, empty.system + asked.text);
         if (room.text < 256) throw new LwError('too_large', 'The instruction is too long for this model.');
 
+        if (pick) {
+          const chosen = await asks.choose({ source: s.id, path: s.root, label: safeLine(i.label, 120), instruction: i.instruction, stands_for, match: i.find?.words ?? [] }, pickWaitMs, signal);
+          if (signal?.aborted) throw new LwError('cancelled', 'The request was cancelled.');
+          if (!chosen) throw new LwError('needs_confirmation', 'The person has to pick the files for this job on the approval page, which should be open in their browser. Nothing has started. Tell them, and when they say they have picked, call start_job again with the same source and find.');
+          files = chosen; skipped = 0;
+          reload();
+          const again = sources.get(s.id);
+          if (!again.ready || again.root !== s.root || again.mode !== s.mode) throw new LwError('path_blocked', 'This folder changed while the files were being picked. Start again.');
+        }
         const units: Unit[] = [], book = numbers.of(s.id);
         const add = (rel: string, part?: Unit['part']) => {
-          if (units.length >= MAX_UNITS) throw new LwError('too_large', `This job needs more than ${MAX_UNITS} pieces. Use a smaller folder.`);
+          if (units.length >= MAX_UNITS) throw new LwError('too_large', `This job needs more than ${MAX_UNITS} pieces. Use fewer files or a smaller folder.`);
           units.push({ id: `u${units.length + 1}`, index: units.length + 1, rel, tries: 0, ...(s.mode === 'private' && { alias: book.file(rel) }), ...(part && { part }) });
         };
         for (const f of files) {
-          if (i.split === 'per_file') { add(f.rel); continue }
+          if (i.split === 'per_file') { add(f); continue }
           // An unreadable file still becomes a unit, so its failure is counted and shown.
-          const { text, pages } = await use.sources.readAll(s.id, f.rel, { outline: true }).catch(() => ({ text: '', pages: undefined }));
+          const { text, pages } = await sources.readAll(s.id, f, { outline: true }).catch(() => ({ text: '', pages: undefined }));
           const parts = pages ? splitPages(pages, room.text).map(p => ({ pages: p })) : split(text, room.text).map(range => ({ range }));
-          if (parts.length < 2) add(f.rel); else parts.forEach((p, k) => add(f.rel, { n: k + 1, of: parts.length, ...p }));
+          if (parts.length < 2) add(f); else parts.forEach((p, k) => add(f, { n: k + 1, of: parts.length, ...p }));
         }
         if (stopped) throw new LwError('floor_stopped', 'The person pressed Stop everything. Only they can start work again.');
 
@@ -423,10 +478,10 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         const j: Job = {
           id, source: s.id, mode: s.mode, label, status: 'queued', total: units.length, queue: [...units], running: new Map(),
           cancelled: 0, results: [], failures: [], failed: 0, done: 0, withheld: 0, wake: new Set(),
-          run: { role, instruction: asked.text, ...(shape && { shape }), sources: use.sources, model: use.model, modelName: use.name, context },
+          run: { role, instruction: asked.text, ...(shape && { shape }), root: s.root, model: use.model, modelName: use.name, context },
         };
         jobs.set(id, j);
-        if (s.mode === 'private') desk.open({ job_id: id, label, instruction: i.instruction, source: s.id, named: asked.used.map(u => u.secret), stands_for: asked.used.map(({ label, value }) => ({ label, value })) });
+        if (s.mode === 'private') desk.open({ job_id: id, label, instruction: i.instruction, source: s.id, named: asked.used.map(u => u.secret), stands_for });
         called(c, 'start_job', id); logged = true;
         log.append({ type: 'job.queued', job_id: id, mode: s.mode, actor: claude(c), source_id: s.id, role: role.id, label, units: units.length, skipped, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }) });
         for (const u of units) log.append({ type: 'unit.queued', job_id: id, mode: s.mode, actor: server, unit: { id: u.id, index: u.index, of: units.length } });
@@ -532,17 +587,17 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
 
     async stopEverything() {
       preview.forget();
-      if (!stopped) { stopped = true; copies.clear(); desk.stop(); log.append({ type: 'floor.stopped', actor: { kind: 'person' } }) }
+      if (!stopped) { stopped = true; copies.clear(); desk.stop(); asks.drop(); stopLooking(); log.append({ type: 'floor.stopped', actor: { kind: 'person' } }) }
       for (const j of jobs.values()) end(j, 'cancelled', { kind: 'person' });
     },
     async resume() {
       if (stopped) { stopped = false; desk.resume(); log.append({ type: 'floor.resumed', actor: { kind: 'person' } }) }
     },
-    busy: () => preview.running || [...jobs.values()].some(j => !ENDED.has(j.status)),
+    busy: () => preview.running || [...jobs.values()].some(j => !ENDED.has(j.status)) || asks.waiting().length > 0,
     async close() {
       if (closed) return;
       for (const j of jobs.values()) end(j, 'failed', server, 'server_restarted');
-      closed = true; preview.forget(); clearTimeout(probeTimer); desk.close(); gate.close(); log.close();
+      closed = true; preview.forget(); clearTimeout(probeTimer); stopLooking(); desk.close(); gate.close(); log.close();
     },
   };
   return core;

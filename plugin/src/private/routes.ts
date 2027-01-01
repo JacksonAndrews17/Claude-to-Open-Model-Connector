@@ -1,8 +1,8 @@
 /** Warnings about ways Claude might open a private folder without going through this server. */
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { overlaps, realish, within } from '../core/config.ts';
+import { isBroad, overlaps, realish, within } from '../core/config.ts';
 
 export interface RouteOptions { userHome?: string; platform?: NodeJS.Platform }
 
@@ -70,7 +70,10 @@ export function denyRules(root: string, userHome: string = homedir()): string[] 
   return [`Read(${path.startsWith('~') ? '' : '/'}${path}/**)`];
 }
 
-function claudeCode(root: string, home: string, platform: NodeJS.Platform, warnings: string[]): void {
+/** A rule for a whole drive or home folder would stop Claude Code working at all. */
+export const BROAD_FIX = 'A rule for all of it would stop Claude Code from working, so add one for each folder inside it that matters, such as Documents.';
+
+function claudeCode(root: string, broad: boolean, home: string, platform: NodeJS.Platform, warnings: string[]): void {
   const read = (name: string) => {
     const json = settings(join(home, '.claude', name));
     if (json === null) warnings.push(`The Claude Code settings file ~/.claude/${name} could not be read, so it was not checked. Fix or restore it.`);
@@ -81,8 +84,8 @@ function claudeCode(root: string, home: string, platform: NodeJS.Platform, warni
   const local = read('settings.local.json');
 
   if (!strings(object(user.permissions).deny).some(r => denies(r, root, home, platform))) {
-    let fix = 'Add it to ~/.claude/settings.json.';
-    try { denyRules(root, home); } catch (e) { fix = (e as Error).message; }
+    let fix = broad ? BROAD_FIX : 'Add it to ~/.claude/settings.json.';
+    if (!broad) try { denyRules(root, home); } catch (e) { fix = (e as Error).message; }
     warnings.push(`Claude Code has no deny rule that stops it reading this private folder. ${fix}`);
   }
 
@@ -95,6 +98,8 @@ function claudeCode(root: string, home: string, platform: NodeJS.Platform, warni
     warnings.push('Claude Code may rerun a command outside the sandbox. Set "sandbox.allowUnsandboxedCommands" to false in ~/.claude/settings.json.');
   }
 
+  // Every folder Claude Code works in is inside a whole drive, so there is nothing to remove.
+  if (broad) return;
   const added = [user, local].flatMap(s => strings(object(s.permissions).additionalDirectories));
   if (added.some(d => {
     const path = expand(d, home);
@@ -121,7 +126,7 @@ export function desktopFolders(home: string = homedir(), platform: NodeJS.Platfo
   ];
 }
 
-function claudeDesktop(dir: string, root: string, home: string, warnings: string[]): void {
+function claudeDesktop(dir: string, root: string, broad: boolean, home: string, warnings: string[]): void {
   const json = settings(join(dir, 'claude_desktop_config.json'));
   if (json === null) warnings.push('The Claude Desktop settings file claude_desktop_config.json could not be read, so its local servers were not checked. Fix or restore it.');
 
@@ -139,6 +144,8 @@ function claudeDesktop(dir: string, root: string, home: string, warnings: string
       // Our own program's address is not a folder being handed over.
       if (/halfdoor[\\/].*\.[cm]?[jt]s$/.test(arg)) return false;
       const path = expand(arg.replace(/^--?[\w-]+=/, ''), home);
+      // In a whole drive, a program's own file is inside it too, so only folders count.
+      if (broad) return isAbsolute(path) && safely(() => statSync(path).isDirectory() && overlaps(path, root), false);
       return isAbsolute(path) && safely(() => overlaps(path, root), true);
     });
     if (reaches) {
@@ -152,9 +159,9 @@ export function otherRoutes(root: string, opts: RouteOptions = {}): string[] {
   try {
     const home = opts.userHome ?? homedir();
     const platform = opts.platform ?? process.platform;
-    const full = resolve(root);
-    claudeCode(full, home, platform, warnings);
-    for (const dir of desktopFolders(home, platform, opts.userHome === undefined)) claudeDesktop(dir, full, home, warnings);
+    const full = resolve(root), broad = isBroad(full) || safely(() => within(full, home), false);
+    claudeCode(full, broad, home, platform, warnings);
+    for (const dir of desktopFolders(home, platform, opts.userHome === undefined)) claudeDesktop(dir, full, broad, home, warnings);
   } catch {
     warnings.push('The check for other ways into this folder did not finish. Check the setup by hand.');
   }

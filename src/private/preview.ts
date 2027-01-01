@@ -13,6 +13,8 @@ import type { PagePreview } from './types.ts';
 /** With no question, the whole file is shown, and a longer piece would take a small model minutes to check. */
 const MAX_PIECE_TOKENS = 6000;
 const KEEP_MS = 10 * 60_000;
+/** A whole drive can take minutes to list. What was found so far is enough here, and reading checks the file again. */
+const LOOK_MS = 2_000;
 export const MAX_FILES_LISTED = 200;
 export const MAX_TRIAL_WORDS = 50;
 
@@ -43,7 +45,7 @@ export function createPreview(o: {
     forget() { current?.abort(); current = undefined; keep(undefined) },
 
     async files(source, find) {
-      const { files } = await o.use(source).sources.list(source), want = find.normalize('NFC').toLowerCase();
+      const { files } = await o.use(source).sources.list(source, LOOK_MS), want = find.normalize('NFC').toLowerCase();
       const hits = files.filter(f => f.rel.normalize('NFC').toLowerCase().includes(want));
       return { files: hits.slice(0, MAX_FILES_LISTED).map(f => f.rel), total: hits.length };
     },
@@ -54,7 +56,8 @@ export function createPreview(o: {
       const mine = current = new AbortController(), signal = AbortSignal.any([mine.signal, outer]);
       try {
         const { sources, model, modelName } = o.use(source), task = instruction.trim();
-        if (!(await sources.list(source)).files.some(f => f.rel === file)) throw new LwError('unreadable_file', 'That file is not in the folder any more, or Halfdoor can\'t read its type.');
+        const list = await sources.list(source, LOOK_MS);
+        if (!list.counting && !list.cut && !list.files.some(f => f.rel === file)) throw new LwError('unreadable_file', 'That file is not in the folder any more, or Halfdoor can\'t read its type.');
         const { text: whole, scanned } = await sources.readAll(source, file, { signal });
         if (!whole.trim()) throw new LwError('unreadable_file', 'This file has no text in it.');
         const { context_tokens: context } = await model.probe();
