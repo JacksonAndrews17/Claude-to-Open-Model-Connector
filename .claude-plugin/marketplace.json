@@ -3,6 +3,6 @@
   "owner": { "name": "JacksonAndrews17", "url": "https://github.com/JacksonAndrews17" },
   "description": "Halfdoor: let Claude hand work to an AI model on your own computer.",
   "plugins": [
-    { "name": "halfdoor", "source": "./plugin", "description": "Get more done by letting Claude plan the work and AI models on your own computer go through the files. Private folders stay there, and you approve what Claude sees." }
+    { "name": "halfdoor", "source": "./plugin", "description": "Work with Claude privately. An AI model on your own computer reads your private files, and Claude only sees what you allow." }
   ]
 }

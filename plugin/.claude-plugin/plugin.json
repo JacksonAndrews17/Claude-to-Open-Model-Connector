@@ -2,7 +2,7 @@
   "name": "halfdoor",
   "displayName": "Halfdoor",
   "version": "0.2.0",
-  "description": "Get more done by letting Claude plan the work and AI models on your own computer go through the files. Private folders stay there, and you approve what Claude sees.",
+  "description": "Work with Claude privately. An AI model on your own computer reads your private files, and Claude only sees what you allow.",
   "author": {
     "name": "JacksonAndrews17",
     "url": "https://github.com/JacksonAndrews17"
@@ -11,10 +11,10 @@
   "repository": "https://github.com/JacksonAndrews17/Halfdoor",
   "license": "Apache-2.0",
   "keywords": [
+    "privacy",
+    "private files",
     "local model",
     "orchestration",
-    "batch",
-    "privacy",
     "ollama",
     "lm studio",
     "documents"
