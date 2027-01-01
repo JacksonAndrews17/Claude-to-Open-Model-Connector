@@ -1,4 +1,4 @@
-# Runs the checks on Windows and Linux. A stand-in answers for the model, so nothing is downloaded but packages.
+# Runs the checks on Windows, Linux and a Mac, all on GitHub's standard runners, which are free for a public repository. A stand-in answers for the model, so nothing is downloaded but packages.
 name: Tests
 
 on:
@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest, macos-latest]
         part: [1/2, 2/2]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 8
