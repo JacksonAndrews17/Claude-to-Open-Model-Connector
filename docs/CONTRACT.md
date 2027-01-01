@@ -133,6 +133,7 @@ The Jobs screen ([`67-jobs.js`](../pages/approval/67-jobs.js), with its calls in
 - **Only the signed-in window** reaches these calls. A connected terminal is refused, and Claude has no tool for any of them.
 - **Claude is told nothing of what happens there.** Not who the person chose for a step, which answers were marked, changed or done again, or whether the results were saved. A note to Claude is text the person reads, copies and pastes. Halfdoor sends none.
 - **Marks** (`right`, `missed_something`, `added_something`, `wrong_detail`, `wrong_format`) stay on this computer. A trial in a private folder waits under Review as before, and can be marked there too.
+- **When results stay with the person** the screens say that Claude gets none of them, in an open folder too, where they also add that Claude can still ask about those files in another job.
 - **Unsaved results** are in memory only. Removing a job that has some needs `confirm: true`, and the screen says what is lost.
 - **The page never sends a path.** It can ask to show only the folder that this job was last saved in. That folder is checked again at that moment, and opened in Finder, Explorer or the like. Saved files are never opened.
 - **Results from a mailbox** go to a private folder the person picks.

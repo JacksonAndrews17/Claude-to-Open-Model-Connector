@@ -32,7 +32,8 @@
     const things = (j, n) => count(n, isMail(j) ? 'message' : 'file', isMail(j) ? 'messages' : 'files');
     /** Words that stay as they are when the rest of the screen speaks of messages. */
     const fixed = (t) => el('bdi', null, t);
-    const quiet = (j) => j.mode === 'private' && j.results_to === 'person';
+    /** The results stay with the person, in an open folder too. Claude gets none of them, and they are only in memory. */
+    const quiet = (j) => j.results_to === 'person';
     const outOf = (s) => { const n = Math.round(s.right * 10); return n >= 10 ? 'nearly always right' : n < 1 ? 'rarely right' : 'about ' + n + ' in 10 right'; };
     const waitingIn = (j) => (state.jobs.find((x) => x.job_id === j.job_id) || { items: [] }).items.length;
 
@@ -152,7 +153,7 @@
       const s = data.job.steps.find((x) => x.id === j.output), text = s && ((s.code && s.code.do === 'fill_template') || (!s.code && !s.output_schema && s.kind === 'write'));
       return text ? (s.over === 'all_together' ? 'A document' : 'A document for each file') : 'A table';
     }
-    const sees = (j) => (j.mode !== 'private' ? 'The answers, because this is an open folder' : quiet(j) ? 'Nothing from ' + (isMail(j) ? 'your mail' : 'these files') + '. It isn\u2019t told how it goes either.' : 'Only the answers you send');
+    const sees = (j) => (quiet(j) ? (j.mode === 'private' ? 'Nothing from ' + (isMail(j) ? 'your mail' : 'these files') + '. It isn\u2019t told how it goes either.' : 'None of the answers from this job. The folder is open, so Claude can still ask about these files in another job.') : j.mode === 'private' ? 'Only the answers you send' : 'The answers, because this is an open folder');
 
     function plan(j) {
       const steps = data.job.steps, can = steps.some((s) => s.can.length > 1);
@@ -220,7 +221,7 @@
         el('h2', null, bdi(j.title)),
         el('p', { class: 'lead' }, state.model_off ? (state.other_computer ? 'On hold, because the model on your other computer is not answering. Check that it is on.' : 'On hold, because your model is not answering. Open Ollama or LM Studio, and it goes on by itself.') : ModelWhere() + ' is reading ' + (j.trial ? 'a few files as a trial.' : 'your files.')),
         el('section', { class: 'card' }, bar(j), el('div', { class: 'item-head' }, el('strong', null, number(j.done + j.failed) + ' of ' + number(j.files) + (j.files === 1 ? ' file' : ' files')), el('span', { class: 'muted' }, left0(j))),
-          el('p', { class: 'muted' }, quiet(j) ? 'Claude can\u2019t see any of this.' : j.mode === 'private' ? 'Each answer waits for you before Claude can have it.' : 'Claude gets the answers, because this is an open folder.')),
+          el('p', { class: 'muted' }, quiet(j) ? (j.mode === 'private' ? 'Claude can\u2019t see any of this.' : 'Claude gets none of these answers.') : j.mode === 'private' ? 'Each answer waits for you before Claude can have it.' : 'Claude gets the answers, because this is an open folder.')),
         failures(j, false),
         quiet(j) ? el('p', { class: 'box warn' }, '\u26a0 You can close this window. Don\u2019t restart the computer before you have saved, because the results are only in its memory until then.') : null,
         asking === 'stop' ? el('div', { class: 'box warn', role: 'group', 'aria-label': 'Confirm stopping' }, el('p', null, el('strong', null, 'Stop this job?')), el('p', null, 'You keep what is done so far. The other files are not read.'),
