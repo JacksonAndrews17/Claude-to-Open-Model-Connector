@@ -135,6 +135,20 @@ Each private folder has its own choices. Change them on the approval page: open 
 - **At `bypass`** nothing in the text is hidden, your own words included. Names still follow your setting.
 - **If you make a folder open and then private again,** names go back to hidden and the five kinds that start as hidden are hidden again. Your own words are kept.
 
+## Preview a file
+
+On the approval page, open the **Folders** tab and find **Preview a file** under your private folder. Pick a file and press **Preview**.
+
+- **With no question,** you see the whole file with its details hidden, next to the original. Claude never gets a whole file unless an answer repeats it. This view is for checking the hiding.
+- **With a question,** the model on your computer answers it, and you see that answer exactly as Claude would get it. Claude writes its own questions, so real answers will differ.
+- **Words to try hiding** are added to your folder's own list for this preview only. You see how often each word is in the text, and one button keeps them.
+- The preview uses the same hiding as real answers, with the folder's current settings. If you change a setting, press **Update the preview**.
+- A long file is shown in parts. Each part can take the model a minute or more the first time.
+
+Claude isn't told about a preview. It starts no job, appears in no log and is not written to disk. The last one stays in memory for up to 10 minutes, so that trying another word is quick. **Close preview** drops it at once.
+
+**A clean preview is not proof.** The same check can miss a detail here and in a real answer, and the model may find a little more or less each time.
+
 ## How to check
 
 Do this with a test folder holding one invented file, set up exactly like your real one. Put an unusual made-up word in the file.

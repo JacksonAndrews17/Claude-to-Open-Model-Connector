@@ -54,3 +54,5 @@
 | 2026-12-31 | On Windows the helper listens on a new random name each time, kept in the data folder | Any account can create a pipe whose name it knows and pose as the helper |
 | 2026-12-31 | On Windows the desktop file's helper runs from a copy of Node.js in the data folder (about 90 MB) | Windows can't delete a running program, so removing or updating Halfdoor would fail |
 | 2026-12-31 | Every pull request runs the tests on Windows and Linux, and starts the Windows desktop file | Nobody on the project has a Windows computer at hand |
+| 2027-01-01 | A preview runs the same hiding code as a real answer, and leaves no event | Two copies of the code could disagree. An event would tell Claude when someone is checking a file |
+| 2027-01-01 | Words tried in a preview are not saved until the person keeps them, and can only add hiding | Trying a word should be safe, and should not change real answers |
