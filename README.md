@@ -155,7 +155,9 @@ Small local models make mistakes. Our test asked for every short-notice clause i
 | `qwen3.5:4b` | 84 seconds, 4 at once | 33 of 40 | 2 of 39 | 7 |
 | `qwen3.5:9b` | 161 seconds, 4 at once | 38 of 40 | 0 of 39 | 2 |
 
-That makes it useful for a first pass that you or Claude then check, not for a final answer. [How we measured](wiki/stage-0.md#speed).
+On a computer too small for these, Halfdoor falls back to `qwen3.5:2b`. It got only 21 and 20 of 40 right in two runs, mostly because it added clauses that don't count, so check every answer.
+
+Use them for a first pass that you or Claude then check, not for a final answer. [How we measured](wiki/stage-0.md#speed).
 
 **Ready-made tasks.** We tried 12 of the 13 with `qwen3.5:4b` on six short invented files each. Of 72 answers, 67 were fully right. We then reworded the five tasks that missed something or looked weak, and those five got all 30 right on the same files. Real paperwork is longer and messier, so expect worse. In a private folder, hiding can also swallow a due date or amount. [What we saw](LIMITATIONS.md). [The files and right answers](fixtures/tasks).
 

@@ -4,13 +4,17 @@ import { LwError } from '../contract/index.ts';
 export interface Offer { name: string; gb: number; /** Smallest memory it is suggested for, in GB. */ memory: number; about: string; /** What people see first. */ tier: 'Light' | 'Standard' | 'Stronger' }
 /** Sizes are from ollama.com/library/qwen3.5. Only these can be downloaded from the page. */
 export const OFFERS: readonly Offer[] = [
-  { tier: 'Light', name: 'qwen3.5:2b', gb: 2.7, memory: 0, about: 'The smallest, for computers with less memory. We have not tested how often it is right, so expect more mistakes.' },
+  { tier: 'Light', name: 'qwen3.5:2b', gb: 2.7, memory: 0, about: 'The smallest, for computers that can\'t run Standard. Got about 20 of 40 short contracts fully right in our test, so check every answer.' },
   { tier: 'Standard', name: 'qwen3.5:4b', gb: 3.4, memory: 11, about: 'Got 33 of 40 short contracts fully right in our test. The safe choice for 16 GB of memory.' },
   { tier: 'Stronger', name: 'qwen3.5:9b', gb: 6.6, memory: 22, about: 'Got 38 of 40 short contracts fully right in our test. Takes about twice as long as Standard and used about 10 GB of memory.' },
 ];
 
-/** Models whose misses in finding private details we measured: wiki/stage-0.md, "What gets past redaction". The same model in another app can be packed differently, so only these exact names count. */
-export const HIDING_TESTED: readonly string[] = ['qwen3.5:4b'];
+/** Models whose misses in finding private details we measured: wiki/stage-0.md, "What gets past redaction". The same model in another app can be packed differently, so only these exact names count. Light was measured only with the extra privacy check beside it. */
+export const hidingTested = (extraCheck: boolean): string[] => ['qwen3.5:4b', ...(extraCheck ? ['qwen3.5:2b'] : [])];
+
+const LIGHT = OFFERS[0]!.name;
+/** Light is a fallback. A computer with room for Standard is never pointed to it. */
+export const isFallback = (name: string, memoryGb: number): boolean => name.replace(/:latest$/, '') === LIGHT && suggest(memoryGb) !== LIGHT;
 
 /** The largest one this computer has room for. Some memory is always taken by other programs, so 16 GB can report as 15. */
 export const suggest = (memoryGb: number): string => OFFERS.findLast(o => memoryGb >= o.memory)!.name;

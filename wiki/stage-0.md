@@ -54,7 +54,8 @@ The same 40 files took 69 seconds when run through the built program and an MCP 
 | qwen3.5:4b | 33 of 40 | 37 of 39 | 2 | 7 |
 | qwen3.5:9b | 38 of 40 | 39 of 39 | 0 | 2 |
 
-- The numbers are from single runs, and repeat runs of the 4B varied by about two files.
+- `qwen3.5:2b`, measured on 1 January 2027 on a Mac, got 21 and 20 of 40 files fully right in two runs, mostly because of clauses wrongly added. Halfdoor offers it only to computers that can't run the 4B.
+- The other numbers are from single runs, and repeat runs of the 4B varied by about two files.
 - Every wrong addition from the 9B was a clause with 45 or 90 days. Each finding includes the number of days, so Claude can drop those itself.
 - The 9B is about half as fast or slower, and running several at once did not speed it up.
 - So a small model is good for a first pass that Claude or a person then checks. It is not good enough to rely on alone.
@@ -82,6 +83,7 @@ Measured on 31 December 2026 with qwen3.5:4b on a Linux machine without a graphi
 - In the first set after improving, one file's check could not finish. The product holds such a file for a person, so the 2 details still showing in it are not counted at `auto`.
 - `ask_if_flagged` was measured by treating each line of up to 120 characters as its own answer. It counts a detail only when nothing else on its line was hidden. A person reads everything else, and can miss things too.
 - This is one run per set with one model. A different model, language or kind of file can do better or worse.
+- On 1 January 2027, on a Mac with the extra privacy check running beside the main model, 12 of the same 164 details got through with qwen3.5:2b and 10 of 164 with qwen3.5:4b. The same test with qwen3.5:9b stopped when memory ran low, so the 9B has no figure.
 
 Measure your own with `node scripts/measure-redaction.ts --model <name> --set private-fresh --files 12 --misses`.
 

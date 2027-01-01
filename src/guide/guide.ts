@@ -26,7 +26,7 @@ import { applyBlock, planBlock } from './block.ts';
 import type { BlockOptions, BlockPlan } from './block.ts';
 import { createChat } from './chat.ts';
 import type { Chat, HalfdoorApp, PrivacyCheck } from './chat.ts';
-import { createPuller, HIDING_TESTED, OFFERS, suggest } from './models.ts';
+import { createPuller, hidingTested, isFallback, OFFERS, suggest } from './models.ts';
 import { downloadSpecialist, specialistFiles } from '../private/specialist-files.ts';
 import type { Download } from './models.ts';
 import { PRACTICE_ID, PRACTICE_JOB, practicePath, removeLetters, writeLetters } from './practice.ts';
@@ -146,7 +146,8 @@ export function createGuide(o: GuideOptions): Guide {
     return {
       platform: platform === 'darwin' ? 'mac' : platform === 'win32' ? 'windows' : 'other', stopped: core.desk.stopped,
       memory_gb: Math.round(memory), ...(free !== undefined && { free_gb: Math.floor(free) }), apps: list,
-      offers: OFFERS.map(({ name, tier, gb, memory: needs, about }) => ({ name, tier, gb, about, suggested: name === best, fits: memory >= needs, installed: list.some(f => f.app === 'Ollama' && has(f, name)) })),
+      offers: OFFERS.map(({ name, tier, gb, memory: needs, about }) => ({ name, tier, gb, about, suggested: name === best, fits: memory >= needs, installed: list.some(f => f.app === 'Ollama' && has(f, name)) }))
+        .filter(x => x.installed || !isFallback(x.name, memory)),
       ...(download && { download }),
       ...(model.name !== UNCHOSEN && { model: { name: model.name, ...(app && { app: app.app }), ready: !!app } }),
       practice: await practice(),
@@ -275,7 +276,7 @@ export function createGuide(o: GuideOptions): Guide {
   return {
     open, chat,
     models: {
-      async state() { const s = await state(); return { memory_gb: s.memory_gb, apps: s.apps.map(({ app, models }) => ({ app, models })), offers: s.offers, hiding_tested: [...HIDING_TESTED], ...(s.model && { chosen: s.model }), ...(s.download && { download: s.download }) } },
+      async state() { const s = await state(); return { memory_gb: s.memory_gb, apps: s.apps.map(({ app, models }) => ({ app, models })), offers: s.offers, hiding_tested: hidingTested(!!specialistFiles(home)), ...(s.model && { chosen: s.model }), ...(s.download && { download: s.download }) } },
       choose, download, cancel: () => pull.cancel(),
     },
     guard: { plan: () => planBlock(roots(), o), add: sandbox => applyBlock(roots(), sandbox, o) },
