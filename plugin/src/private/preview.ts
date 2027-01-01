@@ -58,7 +58,7 @@ export function createPreview(o: {
         const { sources, model, modelName } = o.use(source), task = instruction.trim();
         const list = await sources.list(source, LOOK_MS);
         if (!list.counting && !list.cut && !list.files.some(f => f.rel === file)) throw new LwError('unreadable_file', 'That file is not in the folder any more, or Halfdoor can\'t read its type.');
-        const whole = await sources.read(source, file);
+        const { text: whole, scanned } = await sources.readAll(source, file, { signal });
         if (!whole.trim()) throw new LwError('unreadable_file', 'This file has no text in it.');
         const { context_tokens: context } = await model.probe();
         const role = loadRoles(o.home).get('reader')!, empty = prompts(role, task, '');
@@ -84,7 +84,7 @@ export function createPreview(o: {
         keep(found.finds.complete ? found : undefined);
         return {
           ...o.desk.preview({
-            source, file, source_text: text, answer: { text: found.answer }, finds: found.finds, words, asked: !!task,
+            source, file, source_text: text, ...(scanned && { scanned }), answer: { text: found.answer }, finds: found.finds, words, asked: !!task,
           }),
           ...(ranges.length > 1 && { part: { n: part, of: ranges.length } }),
         };

@@ -8,7 +8,7 @@
 import { LwError, MAX_UNITS } from '../contract/index.ts';
 import type { Find } from '../contract/index.ts';
 import type { SourceFile, Sources } from '../core/api.ts';
-import { best, startSearch, tester } from '../core/find.ts';
+import { best, startSearch, tester, typedText } from '../core/find.ts';
 import type { Hit, Search } from '../core/find.ts';
 import type { Hidden, PageAsk, PagePick } from './types.ts';
 
@@ -44,7 +44,7 @@ export function createAsks(o: { sources: () => Sources; onAsk?: () => void; now?
   const searchFor = (a: Ask, find: Find) => {
     a.search = startSearch({
       find, files: async () => (await sources().list(a.source)).files,
-      read: async rel => { const s = sources(); if (s.get(a.source).root !== a.path) throw new LwError('path_blocked', 'That folder has moved.'); return { text: await s.read(a.source, rel) } },
+      read: async rel => { const s = sources(); if (s.get(a.source).root !== a.path) throw new LwError('path_blocked', 'That folder has moved.'); return typedText(s, a.source, rel) },
     });
     a.search.finished.catch(() => { a.failed = true });
   };

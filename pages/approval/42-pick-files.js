@@ -47,7 +47,7 @@
     };
     const has = !!a.find, deep = has && a.find.look_in === 'text_and_names', s = l && l.search;
     const most = has ? a.find.max_files : 0, some = has && l && l.matching > most;
-    const closed = s ? [s.unread && filesText(s.unread) + ' could not be read, such as scans', s.away && filesText(s.away) + (s.away === 1 ? ' is' : ' are') + ' kept only in the cloud and ' + (s.away === 1 ? 'was' : 'were') + ' left there'].filter(Boolean) : [];
+    const closed = s ? [s.unread && filesText(s.unread) + (s.unread === 1 ? ' has' : ' have') + ' pages that could not be searched, such as scans', s.away && filesText(s.away) + (s.away === 1 ? ' is' : ' are') + ' kept only in the cloud and ' + (s.away === 1 ? 'was' : 'were') + ' left there'].filter(Boolean) : [];
     swap(view.node, [
       el('h2', null, 'Pick the files for: ', bdi(a.label)),
       el('p', null, (deep ? 'Halfdoor looks for the words below inside your files, on this computer. ' : '') + 'The model has read nothing yet. It will read only what you pick here, and answers still follow your review level.'),

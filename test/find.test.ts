@@ -1,8 +1,9 @@
 /** The word search that picks files before the model reads anything. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import type { Sources } from '../src/core/api.ts';
 import { Find, LwError } from '../src/contract/index.ts';
-import { best, startSearch } from '../src/core/find.ts';
+import { best, startSearch, typedText } from '../src/core/find.ts';
 
 const files: Record<string, string> = {
   'letters/overdue_invoice.md': 'Please pay.',
@@ -67,4 +68,11 @@ test('stops when told to, passes on a real fault, and leaves files in the cloud'
 
 test('refuses words that would match almost everything', () => {
   for (const words of [[], ['a'], ['--'], ['x'.repeat(101)], Array.from({ length: 11 }, (_, i) => `word${i}`)]) assert.equal(Find.safeParse({ words }).success, false);
+});
+
+test('a scan is asked for its outline only, and counts as not searched', async () => {
+  const asked: unknown[] = [], give = (r: object) => ({ readAll: async (...a: unknown[]) => { asked.push(a); return r } }) as unknown as Sources;
+  assert.deepEqual(await typedText(give({ text: '', scanned: true, pages: [40, null] }), 'docs', 'a.pdf'), { text: '', unread: true });
+  assert.deepEqual(await typedText(give({ text: 'rent' }), 'docs', 'b.md'), { text: 'rent' });
+  assert.deepEqual(asked[0], ['docs', 'a.pdf', { outline: true }]);
 });

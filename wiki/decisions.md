@@ -68,6 +68,11 @@
 | 2027-01-01 | The approval page's script is kept in parts under `pages/approval/`, joined when the page is served | Several features add to it at once |
 | 2027-01-01 | Short answers of a big job are reviewed in one table, flagged first, each with its own tick and no "tick all" | The aim is less to read, not approving without reading |
 | 2026-12-31 | Every pull request runs the tests on Windows and Linux, and starts the Windows desktop file | Nobody on the project has a Windows computer at hand |
+| 2027-01-01 | An answer from a scan waits for the person at every approval level, `bypass` included | A misread name can't be matched, so the hiding can't be trusted with it |
+| 2027-01-01 | Scans are read with Tesseract's WebAssembly core directly, not through tesseract.js | tesseract.js needs worker threads, and allowing those weakens Node's lock-down |
+| 2027-01-01 | A PDF page half covered by pictures counts as a scan, even if it has text | That text is usually another program's reading of the picture, with the same mistakes |
+| 2027-01-01 | Scans are split by page, and read only when their turn comes | Reading a whole folder of scans before answering `start_job` would take minutes |
+| 2027-01-01 | Excel reading is our own code. Email uses postal-mime and msgreader | We already had the zip and XML parts, and a sheet needs little more. Email formats are older and stranger |
 | 2027-01-01 | A preview runs the same hiding code as a real answer, and leaves no event | Two copies of the code could disagree. An event would tell Claude when someone is checking a file |
 | 2027-01-01 | Words tried in a preview are not saved until the person keeps them, and can only add hiding | Trying a word should be safe, and should not change real answers |
 | 2027-01-01 | A search inside private files always waits for the person, at every level. Until they pick, Claude is told nothing about what it found | Claude writes the words, so even "nothing matched" is a fact about the files |

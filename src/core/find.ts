@@ -4,7 +4,7 @@
  */
 import { LwError } from '../contract/index.ts';
 import type { Find } from '../contract/index.ts';
-import type { SourceFile } from './api.ts';
+import type { SourceFile, Sources } from './api.ts';
 
 /** How many files are read at once. A PDF or Word file also starts a process of its own. */
 const AT_ONCE = 4;
@@ -54,6 +54,12 @@ export function tester(find: Find) {
       return has.length && (find.match === 'any' || has.length === words.length) ? { rel, words: has, score } : undefined;
     },
   };
+}
+
+/** A file's text for a search. Scanned pages are not read, because each takes about a second, so such a file counts as not fully searched. */
+export async function typedText(s: Sources, id: string, rel: string): Promise<{ text: string; unread?: boolean }> {
+  const { text, pages } = await s.readAll(id, rel, { outline: true });
+  return { text, ...(pages?.includes(null) && { unread: true }) };
 }
 
 const byName = (a: Hit, b: Hit) => a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0;

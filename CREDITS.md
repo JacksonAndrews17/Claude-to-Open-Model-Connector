@@ -26,6 +26,17 @@ Projects that shaped this one, and the rule for reusing code from them.
 |---|---|---|
 | [three.js](https://github.com/mrdoob/three.js) 0.187.0 by the three.js authors | MIT | Built unchanged into `dashboard/halfdoor-floor-3d.html` and `site/index.html`, with its license text |
 
+## Packages that read files
+
+Installed from npm, unchanged.
+
+| Project | License | What it reads |
+|---|---|---|
+| [unpdf](https://github.com/unjs/unpdf), with Mozilla's [pdf.js](https://github.com/mozilla/pdf.js) | MIT, Apache 2.0 | PDF |
+| [Tesseract](https://github.com/tesseract-ocr/tesseract), as built for [tesseract.js-core](https://github.com/naptha/tesseract.js-core), with its [English data](https://github.com/naptha/tessdata) | Apache 2.0 (npm lists the data package as MIT) | Scans and photos |
+| [postal-mime](https://github.com/postalsys/postal-mime) by Postal Systems | MIT-0 | `.eml` |
+| [msgreader](https://github.com/HiraokaHyperTools/msgreader) by Kenji Uno and contributors | Apache 2.0 | `.msg` |
+
 ## Looked at for the 3D floor
 
 No code or art was taken from these: [Hermes Virtual Office](https://github.com/JuniorXcoder/hermes-virtual-office), [Claw3D](https://github.com/iamlukethedev/claw3d), [Rizal Agent HQ](https://github.com/rzlco666/rizal-agent-hq), [AI Office](https://github.com/Gaurav2693/ai-office), [Office Garden](https://github.com/gnas-design/office-garden) and [Viewer3D](https://discourse.threejs.org/t/viewer3d-real-time-3d-warehouse-scada-30k-pallets-in-vanilla-three-js-no-framework/92418). From the last one we took the idea of drawing a frame only when something changes.
