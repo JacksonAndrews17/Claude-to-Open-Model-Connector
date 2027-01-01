@@ -26,13 +26,10 @@ function dress(c) {
   if (s) for (const side of ['top', 'right', 'bottom', 'left']) at('card').style[`padding-${side}`] = `${16 + (Number(s[side]) || 0)}px`;
 }
 
-const STACK = '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M12 14h30l8 8v32H12z" fill="#b8cdd8"/><path d="M8 8h30l8 8v34H8z" fill="#fff"/><path d="M38 8v8h8z" fill="#b8cdd8"/><path d="M15 24h22M15 31h24M15 38h18" stroke="#7b8d98" stroke-width="3"/></svg>';
-const DOOR = '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 58V24a20 20 0 0 1 40 0v34z" fill="#fff"/><path d="M15 31v-7a15 15 0 0 1 30 0v7z" fill="#ffd23f"/><path d="M15 34h30v24H15z" fill="#12222c"/><circle cx="39" cy="44" r="2.500" fill="#ffd23f"/></svg>';
-const DESK = '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M6 8h48v34H30L18 54V42H6z" fill="#fff"/><path d="M15 20h30M15 29h22" stroke="#1d6f94" stroke-width="4"/></svg>';
 function picture(w) {
   const stop = (art, n, text, cls = '') => `<div class="${cls}">${art}<b>${n.toLocaleString('en-US')}</b><span>${text}</span></div>`;
   const crew = `<p class="crew">${(w.workers.length ? w.workers : [null]).map(r => workerArt(r, r ? 'working' : w.asleep ? 'offline' : 'idle')).join('')}</p>`;
-  return stop(STACK, w.files, 'to read') + stop(crew, w.reading, 'being read') + stop(DOOR, w.waiting, 'waiting for you', w.waiting ? 'call' : '') + stop(DESK, w.sent, 'for Claude');
+  return stop(PICTURES.stack, w.files, 'to read') + stop(crew, w.reading, 'being read') + stop(PICTURES.door, w.waiting, 'waiting for you', w.waiting ? 'call' : '') + stop(PICTURES.desk, w.sent, 'for Claude');
 }
 
 function show(status, unread = null) {

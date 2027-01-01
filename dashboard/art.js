@@ -56,3 +56,9 @@ export function sign(name) {
   }[name] ?? '';
   return `<svg viewBox="0 0 20 20" aria-hidden="true">${s}</svg>`;
 }
+/** The stops a file passes, for the card in the chat and the website. */
+export const PICTURES = {
+  stack: '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M12 14h30l8 8v32H12z" fill="#b8cdd8"/><path d="M8 8h30l8 8v34H8z" fill="#fff"/><path d="M38 8v8h8z" fill="#b8cdd8"/><path d="M15 24h22M15 31h24M15 38h18" stroke="#7b8d98" stroke-width="3"/></svg>',
+  door: '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 58V24a20 20 0 0 1 40 0v34z" fill="#fff"/><path d="M15 31v-7a15 15 0 0 1 30 0v7z" fill="#ffd23f"/><path d="M15 34h30v24H15z" fill="#12222c"/><circle cx="39" cy="44" r="2.500" fill="#ffd23f"/></svg>',
+  desk: '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M6 8h48v34H30L18 54V42H6z" fill="#fff"/><path d="M15 20h30M15 29h22" stroke="#1d6f94" stroke-width="4"/></svg>',
+};
