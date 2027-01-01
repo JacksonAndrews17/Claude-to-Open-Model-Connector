@@ -30,6 +30,10 @@ npm run models && npm run build
 npm start                              # http://localhost:8790, with the connector at /mcp
 ```
 
+## Try it in the Claude app, with nothing online
+
+`node service/pack-local.ts <folder>`, run in the folder above, makes `Halfdoor-Online-Trial.mcpb`. Opened with the Claude app, it runs the page and the connector on that computer only.
+
 ## Put it online
 
 The four files in `build/online-models` go to `https://halfdoor.app/models/`, because Vercel's free plan takes 100 MB at most. That site must allow other sites to read them, as GitHub Pages does.
