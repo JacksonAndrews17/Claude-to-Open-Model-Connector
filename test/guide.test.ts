@@ -396,5 +396,5 @@ test('a computer with room for Standard is not pointed to Light, even when Light
   const big = (await (await chatting(t, { apps })).look()).suggested_model!, small = (await (await chatting(t, { apps, memoryGb: 8 })).look()).suggested_model!;
   assert.deepEqual([big.name, big.installed], ['qwen3.5:4b', false]);
   assert.deepEqual([small.name, small.installed], ['qwen3.5:2b', true]);
-  assert.match(small.about, /check every answer/);
+  assert.match(small.about, /Check every answer/);
 });

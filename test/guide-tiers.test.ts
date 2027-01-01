@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { hidingTested, isFallback, OFFERS } from '../src/guide/models.ts';
+import { HIDING_TESTED, isFallback, OFFERS } from '../src/guide/models.ts';
 
 test('the offered models have one plain name each, and only measured ones count as tested for hiding', () => {
   assert.deepEqual(OFFERS.map(o => o.tier), ['Light', 'Standard', 'Stronger']);
-  // Figures: wiki/stage-0.md, "What gets past redaction". Add a name only together with its figures.
-  assert.deepEqual(hidingTested(false), ['qwen3.5:4b']);
-  assert.deepEqual(hidingTested(true), ['qwen3.5:4b', 'qwen3.5:2b'], 'Light was measured only with the extra check');
+  // wiki/stage-0.md, "What gets past redaction", has figures for these models only. Add a name here together with its figures.
+  assert.deepEqual(HIDING_TESTED, ['qwen3.5:2b', 'qwen3.5:4b']);
 });
 
 test('Light is only for computers that can\'t run Standard', () => {

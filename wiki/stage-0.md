@@ -54,8 +54,9 @@ The same 40 files took 69 seconds when run through the built program and an MCP 
 | qwen3.5:4b | 33 of 40 | 37 of 39 | 2 | 7 |
 | qwen3.5:9b | 38 of 40 | 39 of 39 | 0 | 2 |
 
-- `qwen3.5:2b`, measured on 1 January 2027 on a Mac, got 21 and 20 of 40 files fully right in two runs, mostly because of clauses wrongly added. Halfdoor offers it only to computers that can't run the 4B.
-- The other numbers are from single runs, and repeat runs of the 4B varied by about two files.
+On 1 January 2027, on a Mac, qwen3.5:4b again got 33 of 40 fully right. qwen3.5:2b got 21 and 20 in two runs.
+
+- The numbers are from single runs, and repeat runs of the 4B varied by about two files.
 - Every wrong addition from the 9B was a clause with 45 or 90 days. Each finding includes the number of days, so Claude can drop those itself.
 - The 9B is about half as fast or slower, and running several at once did not speed it up.
 - So a small model is good for a first pass that Claude or a person then checks. It is not good enough to rely on alone.
@@ -68,9 +69,28 @@ Measure your own with `node scripts/bench.ts --model <name> --parallel 4`.
 
 ## What gets past redaction
 
-Measured on 31 December 2026 with qwen3.5:4b on a Linux machine without a graphics card. All files, people and details are invented. The worker is assumed to copy out the whole file, which is the hardest case.
+All files, people and details are invented. The worker is assumed to copy out the whole file, which is the hardest case.
 
-**The figure to quote is the fresh one.** The first set was used to improve the search, so its result flatters us. The fresh set was written afterwards by a helper that had not seen the search or the first set.
+### On a Mac, 1 January 2027: the figures to quote
+
+One run each on a Mac with an M-series chip. "With the check" adds the small model described in [specialists.md](specialists.md), new in 0.5.0.
+
+| Files | Model | `auto`, model by itself | `auto`, with the check | `ask_if_flagged`, with the check |
+|---|---|---|---|---|
+| **Fresh: 12 files, 164 details** | qwen3.5:4b | **18 (11.0%)** | **10 (6.1%)** | 0 |
+| | qwen3.5:2b | 21 (12.8%) | 12 (7.3%) | 2 (1.2%) |
+| Organizations: 12 files, 214 details | qwen3.5:4b | 1 (0.5%) | 0 | |
+| | qwen3.5:2b | 2 (0.9%) | 1 (0.5%) | |
+
+- What still got through with the 4b and the check: short phone numbers such as "(555) 0142", some health details, and descriptions of a person.
+- **This is worse than the 11 of 164 we published before,** which is the first row of the next table. That run used older code on a Linux machine. Nobody has found the cause of the difference, so quote the Mac figures.
+- qwen3.5:9b wasn't finished, because the Mac ran low on memory.
+
+### On Linux, 31 December 2026: older figures
+
+With qwen3.5:4b, on a machine without a graphics card, before the extra check existed.
+
+**The fresh set is the fairer one.** The first set was used to improve the search, so its result flatters us. The fresh set was written afterwards by a helper that had not seen the search or the first set.
 
 | Files | Details planted | Fixed patterns alone missed | Got through at `auto` | Got through at `ask_if_flagged` |
 |---|---|---|---|---|
@@ -82,8 +102,7 @@ Measured on 31 December 2026 with qwen3.5:4b on a Linux machine without a graphi
 - After this run we added a rule that hides every full date in a file that mentions a birth date. It covers the 2 dates. The figures above are from before that rule.
 - In the first set after improving, one file's check could not finish. The product holds such a file for a person, so the 2 details still showing in it are not counted at `auto`.
 - `ask_if_flagged` was measured by treating each line of up to 120 characters as its own answer. It counts a detail only when nothing else on its line was hidden. A person reads everything else, and can miss things too.
-- This is one run per set with one model. A different model, language or kind of file can do better or worse.
-- On 1 January 2027, on a Mac with the extra privacy check running beside the main model, 12 of the same 164 details got through with qwen3.5:2b and 10 of 164 with qwen3.5:4b. The same test with qwen3.5:9b stopped when memory ran low, so the 9B has no figure.
+- This is one run per set with one model, and the later run on a Mac did worse on the fresh set. A different model, language or kind of file can do better or worse.
 
 Measure your own with `node scripts/measure-redaction.ts --model <name> --set private-fresh --files 12 --misses`.
 

@@ -26,7 +26,7 @@ import { applyBlock, planBlock } from './block.ts';
 import type { BlockOptions, BlockPlan } from './block.ts';
 import { createChat } from './chat.ts';
 import type { Chat, HalfdoorApp, PrivacyCheck } from './chat.ts';
-import { createPuller, hidingTested, isFallback, OFFERS, suggest } from './models.ts';
+import { createPuller, HIDING_TESTED, isFallback, OFFERS, suggest } from './models.ts';
 import { downloadSpecialist, specialistFiles } from '../private/specialist-files.ts';
 import type { Download } from './models.ts';
 import { PRACTICE_ID, PRACTICE_JOB, practicePath, removeLetters, writeLetters } from './practice.ts';
@@ -276,7 +276,7 @@ export function createGuide(o: GuideOptions): Guide {
   return {
     open, chat,
     models: {
-      async state() { const s = await state(); return { memory_gb: s.memory_gb, apps: s.apps.map(({ app, models }) => ({ app, models })), offers: s.offers, hiding_tested: hidingTested(!!specialistFiles(home)), ...(s.model && { chosen: s.model }), ...(s.download && { download: s.download }) } },
+      async state() { const s = await state(); return { memory_gb: s.memory_gb, apps: s.apps.map(({ app, models }) => ({ app, models })), offers: s.offers, hiding_tested: [...HIDING_TESTED], ...(s.model && { chosen: s.model }), ...(s.download && { download: s.download }) } },
       choose, download, cancel: () => pull.cancel(),
     },
     guard: { plan: () => planBlock(roots(), o), add: sandbox => applyBlock(roots(), sandbox, o) },

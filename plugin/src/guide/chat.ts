@@ -4,7 +4,7 @@
  * It adds folders only as private, only those the person picks in their own folder chooser, and can't approve, open or loosen anything.
  */
 import { LwError } from '../contract/index.ts';
-import { hidingTested, isFallback } from './models.ts';
+import { HIDING_TESTED, isFallback } from './models.ts';
 import type { ToolInput, ToolOutput } from '../contract/index.ts';
 import type { Found } from '../setup.ts';
 import { DOWNLOAD_PAGE } from './apps.ts';
@@ -91,7 +91,7 @@ export function createChat(p: ChatParts): Chat {
       ...(s.model && { model: { name: s.model.name, ready: s.model.ready } }),
       ...(next === 'get_model' && { suggested_model: found && !best.installed
         ? { name: found, installed: true, about: 'Already on this computer. We have not tested every model, so check its answers.' }
-        : { name: best.name, installed: best.installed, about: `${best.tier}. ${best.about}${hidingTested(check === 'ready').includes(best.name) ? '' : ' We have not tested how well it finds private details.'}`, ...(!best.installed && { download_gb: best.gb }) } }),
+        : { name: best.name, installed: best.installed, about: `${best.tier}. ${best.about}${HIDING_TESTED.includes(best.name) ? '' : ' We have not tested how well it finds private details.'}`, ...(!best.installed && { download_gb: best.gb }) } }),
       ...(d && { download: { name: d.name, state: d.state, percent: d.total ? Math.floor(d.done / d.total * 100) : 0, ...(d.message && { message: d.message }) } }),
       ...(own && { halfdoor_app: own }),
       privacy_check: check,

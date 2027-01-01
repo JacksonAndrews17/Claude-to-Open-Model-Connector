@@ -155,23 +155,28 @@ Small local models make mistakes. Our test asked for every short-notice clause i
 | `qwen3.5:4b` | 84 seconds, 4 at once | 33 of 40 | 2 of 39 | 7 |
 | `qwen3.5:9b` | 161 seconds, 4 at once | 38 of 40 | 0 of 39 | 2 |
 
-On a computer too small for these, Halfdoor falls back to `qwen3.5:2b`. It got only 21 and 20 of 40 right in two runs, mostly because it added clauses that don't count, so check every answer.
+The smallest model Halfdoor offers, `qwen3.5:2b`, got 21 and 20 of the 40 right in two runs. Use it only if your computer can't run the 4b.
 
-Use them for a first pass that you or Claude then check, not for a final answer. [How we measured](wiki/stage-0.md#speed).
+That makes it useful for a first pass that you or Claude then check, not for a final answer. [How we measured](wiki/stage-0.md#speed).
 
 **Ready-made tasks.** We tried 12 of the 13 with `qwen3.5:4b` on six short invented files each. Of 72 answers, 67 were fully right. We then reworded the five tasks that missed something or looked weak, and those five got all 30 right on the same files. Real paperwork is longer and messier, so expect worse. In a private folder, hiding can also swallow a due date or amount. [What we saw](LIMITATIONS.md). [The files and right answers](fixtures/tasks).
 
 ### How much does hiding miss?
 
-We planted 164 private details in 12 invented files, had the model copy each file out in full, and counted what got through. This was one run with `qwen3.5:4b`. Your files may do worse.
+We planted 164 private details in 12 invented files, had the model copy each file out in full, which is the worst case, and counted what got through. These are single runs on one Mac. Your files may do worse.
 
-| Approval level | Details that reached Claude without anyone looking |
-|---|---|
-| Release without asking (`auto`) | 11 of 164, including health details and dates of birth |
-| Ask only if something is flagged (`ask_if_flagged`) | 0 of 164. The rest waited for a person or were hidden |
-| Ask about every item, where every folder starts (`ask_every`) | None. You read everything first, so what you miss gets through |
+| Who reads the answers | `qwen3.5:4b` | `qwen3.5:2b` |
+|---|---|---|
+| Nobody (`auto`), without the extra privacy check | 18 of 164 | 21 of 164 |
+| Nobody (`auto`), with the extra privacy check | 10 of 164 | 12 of 164 |
+| You, when an answer looks private (`ask_if_flagged`), with the check | 0 of 164 | 2 of 164 |
+| You, every time (`ask_every`), where every folder starts | You read everything first, so what you miss gets through | The same |
 
-We have since fixed one cause, dates of birth in tables, and have not measured again. [How we measured](wiki/stage-0.md#what-gets-past-redaction).
+The extra privacy check is new in 0.5.0. It comes inside the desktop download. In Claude Code you add it during setup.
+
+What still got through with `qwen3.5:4b` and the check: short phone numbers such as "(555) 0142", some health details, and descriptions of a person. Look hardest for those.
+
+**We used to say 11 of 164 here, and that was too good.** It came from an older version on a Linux computer. The same test on a Mac gave 18, and we don't know why they differ. [How we measured](wiki/stage-0.md#what-gets-past-redaction).
 
 ## What has been tested
 
