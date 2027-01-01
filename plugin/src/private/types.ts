@@ -207,7 +207,8 @@ export interface PageSettings {
 export interface PageModels {
   chosen?: { name: string; app?: string; ready: boolean }; memory_gb: number;
   apps: { app: string; models: string[] }[];
-  offers: { name: string; gb: number; about: string; suggested: boolean; fits: boolean; installed: boolean }[];
+  offers: { name: string; tier: string; gb: number; about: string; suggested: boolean; fits: boolean; installed: boolean }[];
+  /** Exact names, in Ollama, of the models we tested for finding private details. */ hiding_tested: string[];
   download?: { name: string; state: 'running' | 'done' | 'failed' | 'cancelled'; done: number; total: number; message?: string };
 }
 /** The one-page record. Counts come from the activity log, so they survive deleting the text. */
