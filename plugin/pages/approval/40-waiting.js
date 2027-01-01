@@ -209,7 +209,7 @@
     const job = state.jobs.find((j) => j.job_id === card.jobId);
     card.node.replaceChildren(
       el('p', { class: 'from' }, 'From ', item.sender ? [el('b', null, bdi(item.sender)), ': '] : null, el('b', null, bdi(fileShown(job && job.source, item.file))), item.part ? [', ', bdi(item.part)] : null),
-      card.title, job ? el('p', { class: 'muted ask-line' }, 'Claude asked: ', bdi(job.instruction)) : '', card.notice, ...(reasons ? [reasons] : []), card.left, seen, hidden,
+      card.title, job ? el('p', { class: 'muted ask-line' }, 'Claude asked: ', bdi(job.instruction)) : '', card.notice, ...(reasons ? [reasons] : []), card.left, jobsPart.compare(card.jobId, item.file) || '', seen, hidden,
       el('p', { class: 'muted small' }, (item.flags.includes('free_text') && !item.structured ? 'The model wrote this in its own words. ' : '') + 'Hiding can miss things, so read all of it before you send it.'),
       compare, card.expiry, card.actions);
     if (card.observer) card.observer.disconnect();
