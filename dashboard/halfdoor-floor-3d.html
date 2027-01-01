@@ -5899,6 +5899,9 @@ const press = (id, f) => { const e = $(id); if (e) e.onclick = f; };
 const local = document.querySelector('meta[name=lw-source]');
 /** On the app's Home screen only the scene is shown. Around it the app has its own menu, buttons and words. */
 const atHome = !!local && window.parent !== window && new URLSearchParams(location.search).get('in') === 'home';
+// What the person chose under Settings. The app gives it in the address, because this frame can't keep anything.
+const wants = new URLSearchParams(atHome ? location.search : '');
+if (['dark', 'light'].includes(wants.get('look'))) document.documentElement.dataset.theme = wants.get('look');
 let told = false;
 const tell = what => window.parent.postMessage({ halfdoor: 1, ...what }, '*');
 const SERVERS = ['host:halfdoor', 'host:Halfdoor'];
@@ -6403,7 +6406,7 @@ function view(flat) {
 }
 const KEY = { working: 'Reading one file now', waiting: 'Its result waits at the door', retrying: 'The first answer was no good', failed: 'This file is not done', idle: 'Nothing to do', offline: 'The local model is not running' };
 const drawKey = art => put('key', Object.entries(KEY).map(([s, t]) => `<div>${art(s)}<p><strong>${STATES[s]}.</strong> ${t}</p></div>`).join(''));
-if (globalThis.THREE && typeof createScene === 'function') {
+if (globalThis.THREE && typeof createScene === 'function' && wants.get('view') !== 'simple') {
   try {
     const canvas = $('scene');
     scene = createScene(canvas, { dark: isDark(), reduced: () => still.matches, onframe: placeLabels, zooms: !atHome });

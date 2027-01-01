@@ -1,35 +1,12 @@
-  /* ---------- privacy, and Halfdoor as an app ---------- */
+  /* ---------- keeping Claude Code out, and Halfdoor as an app ---------- */
 
-  function privacyScreen(u) {
-    u.overall = el('section', { class: 'card' });
-    u.everywhere = el('section', { class: 'card' });
-    u.guard = el('section', { class: 'card', hidden: true });
-    u.kept = el('p');
-    u.forget = el('section', { class: 'card', hidden: true }, el('h3', null, 'Real names behind the labels'), u.kept,
-      el('div', { class: 'row' }, button('Forget them now', () => act('forget', '/api/forget-names', {}, 'Forgotten. Drafts that were waiting are gone too.'))));
-    u.appCard = el('section', { class: 'card', hidden: true });
-    u.model = el('dd');
-    u.panels.privacy.append(el('h2', null, 'Privacy'),
-      el('div', { class: 'card where' },
-        el('div', null, el('strong', null, 'Stays on this computer'), el('p', null, 'Your files, the real names behind the labels, and the model that reads them.')),
-        el('div', null, el('strong', null, 'Goes to Claude'), el('p', null, 'Answers you send, and answers your choice below lets through. Nothing else from your private folders.'))),
-      u.overall, u.everywhere, u.forget, u.guard, u.appCard,
-      el('details', { class: 'card' }, el('summary', null, 'Advanced'), el('dl', { class: 'facts' }, el('dt', null, 'Model in use'), u.model),
-        el('p', { class: 'muted' }, 'These choices cover only what goes through Halfdoor. If Claude can control your screen or browser, it could press these buttons too, so don\u2019t let it while this window is open.')));
-  }
-
-  function renderPrivacy() {
-    if (ui.model.dataset.v !== state.model) { ui.model.dataset.v = state.model; ui.model.replaceChildren(bdi(state.model)); }
-    renderOverall();
-  }
-
+  // The parts of Settings that are about privacy. 63-settings.js puts them on its pages.
   let guardTick = { on: true };
   async function loadGuard(done) {
     const gen = generation, r = await ask('GET', '/api/guard');
     if (gen !== generation || !r.data) return;
     const g = r.data, secret = state ? state.folders.filter((f) => f.mode === 'private' && f.kind !== 'mail' && f.source !== 'practice').length : 0;
-    ui.guard.hidden = !secret;
-    if (!secret) return;
+    if (!secret) return swap(ui.guard, [el('p', { class: 'muted' }, 'You can do this once you have added a folder.')]);
     const canLimit = g.sandbox === 'off', todo = !g.problem && (g.rules.length || canLimit);
     const tickBox = el('input', { type: 'checkbox', 'data-fid': 'g-limit', on: { change: () => { guardTick.on = tickBox.checked; go.toggleAttribute('data-off', !g.rules.length && !tickBox.checked); applyEnabled(); } } });
     tickBox.checked = guardTick.on;
@@ -37,7 +14,7 @@
       if (await act('guard', '/api/guard', { sandbox: canLimit && guardTick.on })) loadGuard('Done. Restart Claude Code if it is open.');
     }, { fid: 'g-go' });
     go.toggleAttribute('data-off', !g.rules.length && !guardTick.on);
-    swap(ui.guard, [el('h3', null, 'Claude Code'),
+    swap(ui.guard, [
       el('p', null, 'Halfdoor controls only what goes through it. Claude Code, Claude\u2019s coding tool, can open files by itself. This tells it to stay out of your private folders.'),
       !g.found ? el('p', { class: 'muted' }, 'It doesn\u2019t seem to be used on this computer. If you never use it, you can leave this.') : null,
       g.problem ? el('p', { class: 'box bad' }, safe(g.problem)) : null,
@@ -65,9 +42,8 @@
     const a = state.app, v = JSON.stringify([a, appOffer]);
     if (!a || ui.appCard.dataset.v === v) return;
     ui.appCard.dataset.v = v;
-    ui.appCard.hidden = !a.can_install && !a.installed;
     const error = appOffer.error ? el('p', { class: 'box bad', role: 'alert' }, safe(appOffer.error)) : null;
-    swap(ui.appCard, [el('h3', null, 'Halfdoor in your apps'),
+    swap(ui.appCard, [
       a.installed ? [el('p', null, el('span', { class: 'badge' }, '\u2713 '), appOffer.where ? safe(appOffer.where) : 'Halfdoor is in ' + WHERE + ', so you can open it without Claude.'), error, el('div', { class: 'row' }, button('Remove it from my apps', () => { appOffer.where = appOffer.error = ''; ui.appCard.dataset.v = ''; act('app-remove', '/api/app-remove', {}, 'Removed. Your folders and choices are still here.'); }, { class: 'quiet', fid: 'app-out' }))]
         : [el('p', null, 'Add Halfdoor to ' + WHERE + ', so you can open it any time without asking Claude.'), error, el('div', { class: 'row' }, button('Add Halfdoor to my apps', addApp, { fid: 'app' }))]]);
     const status = el('p', { class: 'muted', role: 'status' }), back = (words, kind) => el('button', { type: 'button', class: kind, on: { click: () => shell.close(status) } }, words);

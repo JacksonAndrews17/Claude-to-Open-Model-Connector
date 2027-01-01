@@ -26,7 +26,7 @@ In the steps below, `/path/to/contracts` stands for your private folder.
 
 Skip steps 1 and 2 if you never use Claude Code.
 
-**The quick way:** open Halfdoor, choose **Privacy** and find **Claude Code**. It shows the lines it will add for your private folders, and adds them when you press the button. Your other settings stay, and a copy of the old file is kept beside it as `settings.json.before-halfdoor`. Do it again after you add a folder. Then restart Claude Code and carry on at step 3. On Windows it adds the rule but not the sandbox, which doesn't work there.
+**The quick way:** open Halfdoor, choose **Settings**, **Advanced** and **Keep Claude Code out**. It shows the lines it will add for your private folders, and adds them when you press the button. Your other settings stay, and a copy of the old file is kept beside it as `settings.json.before-halfdoor`. Do it again after you add a folder. Then restart Claude Code and carry on at step 3. On Windows it adds the rule but not the sandbox, which doesn't work there.
 
 It won't add a rule for a whole home folder, drive or computer, because that would stop Claude Code from working. Add the folders inside it that matter most as well, and each one gets its own rule.
 
@@ -102,7 +102,7 @@ Halfdoor shows your private text so you can check it. **Do not let Claude contro
 
 ## How often Halfdoor checks with you
 
-You choose for each private folder, or for all of them at once under **Privacy**. The first choice is where every new folder starts. Answers from scans and photos wait for you whatever you choose.
+You choose for each private folder, or for all of them at once in **Settings**. The first choice is where every new folder starts. Answers from scans and photos wait for you whatever you choose.
 
 | Choice | What goes to Claude | Suits |
 |---|---|---|
@@ -172,7 +172,7 @@ Each private folder has its own choices. In Halfdoor, open the folder and find *
 - **Passwords and other codes** are always hidden where found, and so are finds with no clear kind.
 - **The model sometimes files a detail under the wrong kind.** So turning one kind off can show details of another.
 - **A name can give away who an answer is about,** even when names in the text are hidden. In a shown name, only your own words and details with a fixed pattern, such as an email address, are hidden. The model does not check names. In a large folder, the list of folders gives the first 200 or so names.
-- **Words for every folder.** Use **Words to always hide** under **Privacy**. They count in every private folder, including ones you add later.
+- **Words for every folder.** Use **Words to always hide** in **Settings**, **What is hidden from Claude**. They count in every private folder, including ones you add later.
 - **Patterns.** Use `#` for a digit, at least two together: `INV-####` hides INV-0042. End with `*` to hide every word that starts the same: `Blue*` hides Bluefinch.
 - **Your own words** match whatever the capitals, accents and spacing. Misspellings and nicknames are not matched. The list is kept in plain text on your computer, so another program running as you, including a command Claude Code runs, could read it. Halfdoor never sends the list to Claude or writes it in the activity log.
 - **Hiding more applies at once.** Showing more needs you to confirm it on the page. Claude has no tool to change these settings. It is told whether file names are shown, which kinds are hidden, and the folder's name if you show it.

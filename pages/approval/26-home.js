@@ -20,8 +20,11 @@
 
     /** Only once Home is on screen with its words, because the first drawing can keep a slow computer busy for seconds. */
     function load() {
-      const f = view.frame;
-      if (!f.src && tab === 'home' && state) requestAnimationFrame(() => setTimeout(() => { if (view && view.frame === f && !f.src) f.src = '/floor?in=home'; }, 60));
+      const f = view.frame, c = settings.chosen();
+      if (!c) return;
+      const src = '/floor?in=home' + (c.look === 'auto' ? '' : '&look=' + c.look) + (c.home === 'simple' ? '&view=simple' : '');
+      if (f.src && f.getAttribute('src') !== src) { f.removeAttribute('src'); view.box.classList.remove('ready'); }
+      if (!f.src && tab === 'home' && state) requestAnimationFrame(() => setTimeout(() => { if (view && view.frame === f && !f.src) f.src = src; }, 60));
     }
 
     async function answer(m) {

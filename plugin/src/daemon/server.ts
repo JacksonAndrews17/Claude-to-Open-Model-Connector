@@ -14,6 +14,8 @@ import { createGuide } from '../guide/guide.ts';
 import { appInstalled, refreshApp } from '../private/install.ts';
 import { startPage } from '../private/page.ts';
 import type { Page, PageOptions } from '../private/page.ts';
+import { readChoices } from '../private/choices.ts';
+import { createTray, makeTrayApp } from '../private/tray.ts';
 import { makeWindowApp } from '../private/window.ts';
 import { ensureHome } from '../core/home.ts';
 import { START_ERROR_FILE } from './client.ts';
@@ -193,13 +195,18 @@ async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions[
     halfdoorApp: () => ({ open: () => page.bring('tab:app'), installed: () => appInstalled({ home }) }), ...(openBrowser && { openBrowser }),
   });
   const floor = floorRoutes({ core, openApproval: show => page.bring(show) });
+  // Only for a real person at this computer: tests bring their own browser.
+  const tray = createTray(what => page.bring(`tab:${what === 'review' ? 'waiting' : 'home'}`), openBrowser ? { home, platform: 'linux' } : { home });
   const page: Page = await startPage({
-    home, desk: core.desk, levels: core.levels, copies: core.copies, mail: core.mail, preview: core.preview, records: core.records, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, stop: core.stopEverything, resume: core.resume, guard: guide.guard,
+    home, desk: core.desk, levels: core.levels, copies: core.copies, mail: core.mail, preview: core.preview, chat: core.chat, records: core.records, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, stop: core.stopEverything, resume: core.resume, guard: guide.guard, models: guide.models, icon: tray.can,
     ...(openBrowser && { openBrowser }),
     also: (req, res) => guide.handle(req, res) || floor(req, res),
   });
-  core.onWaiting = () => page.nudge();
-  return { ...page, openInstall: () => page.bring('tab:app'), installed: () => appInstalled({ home }), openSetup: guide.open, setup: guide.chat, busy: guide.busy, close: () => { guide.close(); return page.close() } };
+  let look: NodeJS.Timeout | undefined;
+  /** Looks again while something waits, and stops once nothing does. */
+  const count = () => { clearTimeout(look); const n = page.waiting(); tray.show(readChoices(home).waiting === 'nothing' ? 0 : n); if (n) look = setTimeout(count, 2000).unref() };
+  core.onWaiting = () => { const { waiting } = readChoices(home); if (waiting === 'open' || (waiting === 'icon' && !tray.can)) page.nudge(); if (tray.can) count() };
+  return { ...page, openInstall: () => page.bring('tab:app'), installed: () => appInstalled({ home }), openSetup: guide.open, setup: guide.chat, busy: guide.busy, close: () => { clearTimeout(look); tray.close(); guide.close(); return page.close() } };
 }
 
 /**
@@ -243,7 +250,7 @@ export async function runDaemon(o: {
     core = await makeCore({ home, version });
     if ('desk' in core) page = await serveWeb(core, home, o.openBrowser);
     // After an update, the app in the Applications folder or Start menu still points at the old copy.
-    if (page) setImmediate(() => { try { refreshApp({ home }) } catch { console.error('the app could not be updated') } void makeWindowApp(home) });
+    if (page) setImmediate(() => { try { refreshApp({ home }) } catch { console.error('the app could not be updated') } if (!o.openBrowser) void makeWindowApp(home).then(() => makeTrayApp(home)) });
     const daemon = await startDaemon({ core, ...(page && { page }), socketPath: newSocketPath(home), version, ...(idleMs !== undefined && { idleMs }) });
     rmSync(report, { force: true });
     const end = () => void daemon.close();

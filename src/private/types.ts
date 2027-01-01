@@ -1,4 +1,5 @@
 /** What the approval page and the private-mode code agree on. Everything here stays on this computer. */
+import type { Choices, WorkChoices } from './choices.ts';
 import type { Preset } from './presets.ts';
 import type { ApprovalLevel, DetailGroup, ErrorCode, Find, Mode, Privacy, RecordKind, SourceKind } from '../contract/index.ts';
 import type { MailState } from '../mail/mail.ts';
@@ -15,6 +16,7 @@ export type Flag =
   | 'left_visible'     // a detail was found and shown, because the person switched off hiding that kind
   | 'checker_failed'   // the Checker says the file does not support the answer
   | 'scanned'          // read from a picture, so a name may be misread and not hidden. Always waits
+  | 'repeats_wish'     // repeats how the person asked the model to write, which Claude should not learn
   | 'too_long'         // over the size limit
   | 'check_incomplete'; // a check could not run, so nothing is known about it
 
@@ -118,6 +120,8 @@ export interface PageState {
   jobs: PageJob[]; folders: PageFolder[]; asks: PageAsk[]; copies: PageCopy[];
   /** The person's own words, hidden in every private folder. */
   everywhere: string[];
+  /** Folders from the form in a Claude app, which came back empty. Claude can't use them until the person decides. */
+  form_gone?: string[];
   /** The real details behind stand-ins Claude was given are still in memory. */
   names_kept: boolean;
   /** Mailboxes, which are in `folders` too. */
@@ -179,6 +183,24 @@ export interface RecordCounts {
 }
 export interface RecordJob extends RecordCounts { job_id: string; label: string; source: string; mode: Mode; /** At the start of the job. */ level?: ApprovalLevel; first: string; last: string }
 
+/** One job in a few numbers, for the person only. */
+export interface JobSummary {
+  job_id: string; label: string; source: string; mode: Mode; /** Pieces the model finished, and that gave no answer. */ read: number; failed: number;
+  /** By the person: sent (edited ones too), edited, not sent. */ sent: number; edited: number; kept: number; /** Sent by a rule. */ alone: number;
+  /** How many different details of each kind are hidden in what Claude may have. */ hidden: Record<string, number>;
+}
+/** Everything the Settings screen shows. */
+export interface PageSettings {
+  choices: Choices; work: WorkChoices;
+  /** What this computer can do. */ can: { icon: boolean };
+  /** Only with `?models=1`, because looking for them takes a moment. */ models?: PageModels;
+}
+export interface PageModels {
+  chosen?: { name: string; app?: string; ready: boolean }; memory_gb: number;
+  apps: { app: string; models: string[] }[];
+  offers: { name: string; gb: number; about: string; suggested: boolean; fits: boolean; installed: boolean }[];
+  download?: { name: string; state: 'running' | 'done' | 'failed' | 'cancelled'; done: number; total: number; message?: string };
+}
 /** The one-page record. Counts come from the activity log, so they survive deleting the text. */
 export interface ClaudeRecord {
   made_at: string; from: string; to: string; source?: string; job_id?: string;
@@ -219,6 +241,14 @@ export interface ClaudeRecord {
  *                                                             first choice, need confirm: true. read can only go from full to details here
  *   POST /api/mail-signout  {source}                  -> {ok}
  *   POST /api/mail-disconnect {source}                -> {ok}      signs out and forgets the mailbox's settings
+ *   GET  /api/settings                                -> PageSettings
+ *   POST /api/settings      {any of Change in choices.ts} -> {ok}  none of these lets Claude see more
+ *   POST /api/settings-reset {}                       -> {ok}      back to the first day, which is never looser
+ *   POST /api/model         {app, name}               -> {ok}      a model that an app on this computer has now
+ *   POST /api/model-get     {name}                    -> {ok}      Ollama downloads one of the offered models, which is then used
+ *   POST /api/model-stop    {}                        -> {ok}      stops that download
+ *   POST /api/form-folders  {keep}                    -> {ok}      what to do with the folders in form_gone
+ *   GET  /api/summary?job=job_7                       -> {summary?: JobSummary}
  *   GET  /api/record?from=&to=&source=&job=           -> ClaudeRecord    from and to are ISO times; source and job are optional
  *   GET  /api/records                                 -> RecordsState
  *   GET  /api/records-plan?days=30&kinds=received,results -> DeletePlan  days 0 means everything up to now
@@ -257,3 +287,22 @@ export interface ClaudeRecord {
  *   POST /api/reject        {key}                     -> {ok}
  *   POST /api/terminal-bye  {}                        -> {ok}      its token stops working
  */
+
+/** What the private chat can give back. Only the page sees it. A suggestion does nothing until the person presses a button. */
+export interface ChatFound { source: string; folder?: string; file: string; answer: string; /** Words that really are in the file. */ quote?: string; unsure?: true; scanned?: true; /** Only part of a long file was read. */ part?: true }
+export interface ChatReply {
+  text: string;
+  /** The model can't be sure of this. */ unsure?: true;
+  /** From the model itself, not from a file. */ own_words?: true;
+  failed?: true;
+  /** Another version of a waiting answer, hidden again. */ version?: { key: string; hash: string; text: string };
+  /** Names and numbers in it that the answer did not have. */ added?: string[];
+  /** What may be private in the answer `about`. */ details?: string[]; about?: { key: string; hash: string }; left_visible?: DetailGroup[];
+  hidden?: Hidden[];
+  /** A wish to save, and what to hide for real instead. */ wish?: string; hide?: { words: string[]; kinds: DetailGroup[] };
+  /** Offer the ways to where buttons and settings are. */ screens?: true;
+  found?: ChatFound[];
+  looked?: { read: number; files: number; matched?: number; unread?: number; /** The search ran out of time. */ cut?: true };
+}
+export interface ChatTurn extends ChatReply { id: number; from: 'person' | 'model'; /** The file behind the answer on screen. */ file?: string }
+export interface ChatState { turns: ChatTurn[]; /** What the model is busy with for the chat. */ doing?: string; wishes: string[] }

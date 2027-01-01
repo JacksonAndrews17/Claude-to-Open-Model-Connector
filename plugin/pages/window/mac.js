@@ -74,12 +74,14 @@ function run() {
         if (!before.isNil()) before.activateWithOptions(0);
         app.terminate(null); // Ends with success.
       } },
-      // The page may only change the window's size, ask to be seen, print, or close it.
+      // The page may only change the window's size, colors and place above others, ask to be seen, print, or close it.
       'userContentController:didReceiveScriptMessage:': { types: ['void', ['id', 'id']], implementation: (_c, message) => {
         const [what, w, h] = String(ObjC.unwrap(message.body)).split(' ');
         if (what === 'size' && w >= 300 && w <= 2000 && h >= 300 && h <= 2000) size(Number(w), Number(h));
         else if (what === 'show') win.orderFrontRegardless;
         else if (what === 'front') { app.activateIgnoringOtherApps(true); win.makeKeyAndOrderFront(null); }
+        else if (what === 'pin') win.setLevel(w === '1' ? $.NSFloatingWindowLevel : $.NSNormalWindowLevel);
+        else if (what === 'look') win.setAppearance(w === 'dark' || w === 'light' ? $.NSAppearance.appearanceNamed(w === 'dark' ? 'NSAppearanceNameDarkAqua' : 'NSAppearanceNameAqua') : $());
         else if (what === 'print') { try { print(view); } catch (e) { /* nothing is printed */ } }
         else if (what === 'close') win.close;
       } },

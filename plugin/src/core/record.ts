@@ -5,7 +5,7 @@
  */
 import { readFileSync } from 'node:fs';
 import type { Event, Mode } from '../contract/index.ts';
-import type { ClaudeRecord, RecordCounts, RecordJob } from '../private/types.ts';
+import type { ClaudeRecord, JobSummary, RecordCounts, RecordJob } from '../private/types.ts';
 import { receivedPath } from './home.ts';
 
 export interface ReceivedLine { ts: string; job_id?: string; mode: Mode; chars: number; results: { source?: string; folder_name?: string; names?: string[] }[] }
@@ -24,6 +24,20 @@ export function readReceived(home: string): { raw: string; line?: ReceivedLine }
 
 const none = (): RecordCounts => ({ answered: 0, failed: 0, approved: 0, edited: 0, rejected: 0, expired: 0, unseen: 0, bypassed: 0, sent: 0, chars: 0 });
 const MARKER = /\[(name|organisation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden)(?: \d+)?\]/g;
+
+/** What happened in one job, in a few numbers. `texts` is what was let through to Claude, as far as it is still known. */
+export function jobSummary(events: Event[], job: string, texts: unknown[]): JobSummary | undefined {
+  const mine = events.filter(e => 'job_id' in e && e.job_id === job), q = mine.find(e => e.type === 'job.queued');
+  if (q?.type !== 'job.queued') return undefined;
+  const count = (...types: Event['type'][]) => mine.filter(e => types.includes(e.type)).length;
+  const labels = new Map<string, Set<string>>();
+  for (const [label, kind] of JSON.stringify(texts).matchAll(MARKER)) labels.set(kind!, (labels.get(kind!) ?? new Set()).add(label));
+  return {
+    job_id: job, label: q.label, source: q.source_id, mode: q.mode, read: count('unit.done'), failed: count('unit.failed'),
+    sent: count('gate.approved', 'gate.edited'), edited: count('gate.edited'), kept: count('gate.rejected', 'gate.expired'), alone: count('gate.auto_released'),
+    hidden: Object.fromEntries([...labels].map(([k, s]) => [k, s.size])),
+  };
+}
 
 export function buildRecord(events: Event[], home: string, ask: { from: string; to: string; source?: string | undefined; job?: string | undefined }, made: Date): ClaudeRecord {
   const from = Date.parse(ask.from), to = Date.parse(ask.to);

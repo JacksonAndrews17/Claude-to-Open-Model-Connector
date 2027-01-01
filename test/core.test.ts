@@ -3,6 +3,8 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { LwError, MAX_PAGE_CHARS, TOOLS } from '../src/contract/index.ts';
+import { loadConfig } from '../src/core/config.ts';
+import { formPath, settleForm, writeForm } from '../src/private/form.ts';
 import { finish, job, me, SCHEMA, setup } from './helpers.ts';
 
 const code = (c: string) => (e: unknown) => e instanceof LwError && e.code === c;
@@ -44,6 +46,17 @@ test('received.jsonl holds exactly what Claude got', async () => {
     const r = await finish(s.core, job_id);
     const lines = readFileSync(join(s.home, 'received.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
     assert.deepEqual(lines.flatMap(l => l.results), r.results);
+  } finally { await s.close() }
+});
+
+test('a folder whose form in the Claude app came back empty starts nothing until the person decides', async () => {
+  const s = await setup();
+  try {
+    const at = loadConfig(s.home).sources.find(x => x.id === job.source)!.path;
+    writeForm(formPath(s.home, 'desktop'), { folders: [at], model: '', output: '', added: [at], ask: true });
+    await assert.rejects(s.core.startJob(me, job), code('needs_confirmation'));
+    settleForm(s.home);
+    await finish(s.core, (await s.core.startJob(me, job)).job_id);
   } finally { await s.close() }
 });
 
