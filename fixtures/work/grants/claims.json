@@ -1,0 +1,74 @@
+[
+ {
+  "file": "lunch club application.txt",
+  "claim": "The Thursday Lunch Club is asking for £640 to replace tables and an urn and to buy crockery and cutlery.",
+  "right": true,
+  "why": "Matches the cost list."
+ },
+ {
+  "file": "FW_ youth cafe funding.txt",
+  "claim": "Coldbrook Youth Café is asking the fund for £2,300 to set up a kitchen corner.",
+  "right": false,
+  "why": "2,300 is the whole cost; 1,500 is asked."
+ },
+ {
+  "file": "orchard.md",
+  "claim": "The orchard group wants to plant in June 2027.",
+  "right": false,
+  "why": "Planting day is 16 October 2027."
+ },
+ {
+  "file": "choir form 2027.txt",
+  "claim": "The voice coach to be paid from the project is not a member of the choir.",
+  "right": true,
+  "why": "Stated at question 10."
+ },
+ {
+  "file": "Village Hall - heating.txt",
+  "claim": "The Parish Council will contribute £1,000 and the Trust £800.",
+  "right": false,
+  "why": "The two amounts are swapped."
+ },
+ {
+  "file": "Pond dipping platform.md",
+  "claim": "The platform will be built at a millpond in Thornleigh, although the group is based in Hallowmere.",
+  "right": true,
+  "why": "Both stated."
+ },
+ {
+  "file": "tennis - coaching.md",
+  "claim": "The coaching will be given free by the club captain.",
+  "right": false,
+  "why": "The captain will be paid."
+ },
+ {
+  "file": "minibus outings - Mrs Achebe.txt",
+  "claim": "The Autumn Leaves Club does not have a bank account of its own.",
+  "right": true,
+  "why": "Money is held in the organiser's savings account."
+ },
+ {
+  "file": "Comets netball.md",
+  "claim": "The Comets will train in Coldbrook from September.",
+  "right": false,
+  "why": "They will train in Wexcombe."
+ },
+ {
+  "file": "memory cafe budget.md",
+  "claim": "Of the £1,800 total, £350 is covered by donations.",
+  "right": true,
+  "why": "Stated under the table."
+ },
+ {
+  "file": "art class proposal.md",
+  "claim": "The art classes will be taught by members of the group who will not be paid.",
+  "right": false,
+  "why": "The two members are paid fees."
+ },
+ {
+  "file": "Pavilion roof.txt",
+  "claim": "The association cannot yet say when the roof work will begin.",
+  "right": true,
+  "why": "Stated."
+ }
+]

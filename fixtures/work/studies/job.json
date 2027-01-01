@@ -1,0 +1,80 @@
+{
+ "id": "studies",
+ "title": "Choosing studies",
+ "for_whom": "A researcher starting a review",
+ "ask": "I'm reviewing whether programs that get children outdoors or moving at school help them sleep. Go through these abstracts, pull out the basics and tell me which ones fit my rules.",
+ "rules": "A study fits if all four are true:\nage: every child taking part was aged 5 to 12 when the study began.\nchance: children, classes or schools were put into groups by chance, and at least one group did not get the program.\nsleep: sleep was measured in some way and a result for it is reported.\nlength: the program ran for 4 weeks or more.\nA survey with no program gets no for chance and length. A review of other studies gets no for chance. Sleep that was measured but has no result reported gets no for sleep.\nAnswer each with yes, no, or not_stated when the abstract does not say.\nfits: no if any answer is no; otherwise not_stated if any is not_stated; otherwise yes.",
+ "fields": {
+  "country": {
+   "kind": "copy",
+   "means": "The country where it took place. Empty if not stated.",
+   "type": "text"
+  },
+  "children": {
+   "kind": "copy",
+   "means": "The number of children who started the study. Empty if not stated, and for a review.",
+   "type": "number"
+  },
+  "weeks": {
+   "kind": "copy",
+   "means": "How many weeks the program ran, turning months into weeks at 4 to a month and school terms only if their weeks are given. Empty if not stated.",
+   "type": "number"
+  },
+  "design": {
+   "kind": "sort",
+   "means": "trial_by_chance: groups chosen by chance. compared_groups: groups compared but not chosen by chance. before_and_after: one group measured twice. survey: measured once, no program given. review: sums up other studies.",
+   "values": [
+    "trial_by_chance",
+    "compared_groups",
+    "before_and_after",
+    "survey",
+    "review"
+   ]
+  },
+  "age": {
+   "kind": "judge",
+   "means": "The rule called age.",
+   "values": [
+    "yes",
+    "no",
+    "not_stated"
+   ]
+  },
+  "chance": {
+   "kind": "judge",
+   "means": "The rule called chance.",
+   "values": [
+    "yes",
+    "no",
+    "not_stated"
+   ]
+  },
+  "sleep": {
+   "kind": "judge",
+   "means": "The rule called sleep.",
+   "values": [
+    "yes",
+    "no",
+    "not_stated"
+   ]
+  },
+  "length": {
+   "kind": "judge",
+   "means": "The rule called length.",
+   "values": [
+    "yes",
+    "no",
+    "not_stated"
+   ]
+  },
+  "fits": {
+   "kind": "check",
+   "means": "Worked out from the four rules.",
+   "values": [
+    "yes",
+    "no",
+    "not_stated"
+   ]
+  }
+ }
+}

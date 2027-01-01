@@ -1,0 +1,277 @@
+{
+ "Haugland 2024.txt": {
+  "country": "Norway",
+  "children": 312,
+  "weeks": 12,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "yes"
+ },
+ "Rojas_Fuentes_ACTIVA.md": {
+  "country": "Chile",
+  "children": 186,
+  "weeks": 24,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "yes"
+ },
+ "savedrecs (3).txt": {
+  "country": null,
+  "children": 1040,
+  "weeks": null,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "yes"
+ },
+ "nakuru morning PE paper.md": {
+  "country": "Kenya",
+  "children": 96,
+  "weeks": 5,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "yes"
+ },
+ "Park-Seo-2023.txt": {
+  "country": [
+   "South Korea",
+   "Korea",
+   "Republic of Korea"
+  ],
+  "children": 64,
+  "weeks": 4,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "yes"
+ },
+ "BrightStarts_Glenkirk_abstract.md": {
+  "country": [
+   "Scotland",
+   "United Kingdom",
+   "UK"
+  ],
+  "children": 228,
+  "weeks": 10,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "yes"
+ },
+ "PMfit_manuscript_p1.txt": {
+  "country": "New Zealand",
+  "children": 402,
+  "weeks": 20,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "yes"
+ },
+ "Almeida et al (2024).txt": {
+  "country": "Portugal",
+  "children": 150,
+  "weeks": 8,
+  "design": "trial_by_chance",
+  "age": "not_stated",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "not_stated"
+ },
+ "proquest_export_0412.txt": {
+  "country": "Canada",
+  "children": 210,
+  "weeks": 9,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "not_stated",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "not_stated"
+ },
+ "Iyer_Khan_Dsouza.md": {
+  "country": "India",
+  "children": 540,
+  "weeks": 16,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "not_stated",
+  "length": "yes",
+  "fits": "not_stated"
+ },
+ "Boateng OutdoorMaths.txt": {
+  "country": "Ghana",
+  "children": 88,
+  "weeks": null,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "not_stated",
+  "fits": "not_stated"
+ },
+ "vanderheijden-letter.txt": {
+  "country": [
+   "Netherlands",
+   "The Netherlands"
+  ],
+  "children": 120,
+  "weeks": 6,
+  "design": "trial_by_chance",
+  "age": "not_stated",
+  "chance": "not_stated",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "not_stated"
+ },
+ "Herrera-Gomez_secundaria.md": {
+  "country": "Mexico",
+  "children": 274,
+  "weeks": 12,
+  "design": "trial_by_chance",
+  "age": "no",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "no"
+ },
+ "Matsuda_camp_study.txt": {
+  "country": "Japan",
+  "children": 90,
+  "weeks": 2,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "no",
+  "fits": "no"
+ },
+ "lindqvist_2024_ACTIVE.txt": {
+  "country": "Denmark",
+  "children": 655,
+  "weeks": 30,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "no",
+  "length": "yes",
+  "fits": "no"
+ },
+ "Whitlam_etal_walk.md": {
+  "country": "Australia",
+  "children": 340,
+  "weeks": 14,
+  "design": "compared_groups",
+  "age": "yes",
+  "chance": "no",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "no"
+ },
+ "abstract - timing of PE.txt": {
+  "country": "Spain",
+  "children": 132,
+  "weeks": 3,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "no",
+  "sleep": "no",
+  "length": "no",
+  "fits": "no"
+ },
+ "Bianchi R - cortile.txt": {
+  "country": "Italy",
+  "children": 47,
+  "weeks": 3,
+  "design": "before_and_after",
+  "age": "no",
+  "chance": "no",
+  "sleep": "no",
+  "length": "no",
+  "fits": "no"
+ },
+ "preschool_matched_comparison.md": {
+  "country": null,
+  "children": 119,
+  "weeks": null,
+  "design": "compared_groups",
+  "age": "no",
+  "chance": "no",
+  "sleep": "no",
+  "length": "yes",
+  "fits": "no"
+ },
+ "Wiśniewska_2023_ankieta_EN.txt": {
+  "country": "Poland",
+  "children": 2318,
+  "weeks": null,
+  "design": "survey",
+  "age": "yes",
+  "chance": "no",
+  "sleep": "yes",
+  "length": "no",
+  "fits": "no"
+ },
+ "teen_commute_survey.md": {
+  "country": null,
+  "children": 864,
+  "weeks": null,
+  "design": "survey",
+  "age": "no",
+  "chance": "no",
+  "sleep": "no",
+  "length": "no",
+  "fits": "no"
+ },
+ "Okonjo Patel 2025 FINAL.txt": {
+  "country": null,
+  "children": 73,
+  "weeks": 2,
+  "design": "before_and_after",
+  "age": "not_stated",
+  "chance": "no",
+  "sleep": "not_stated",
+  "length": "no",
+  "fits": "no"
+ },
+ "umbrella_review_outdoor_sleep.txt": {
+  "country": null,
+  "children": null,
+  "weeks": null,
+  "design": "review",
+  "age": "yes",
+  "chance": "no",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "no"
+ },
+ "review_activebreaks_5to18.md": {
+  "country": null,
+  "children": null,
+  "weeks": null,
+  "design": "review",
+  "age": "no",
+  "chance": "no",
+  "sleep": "no",
+  "length": "not_stated",
+  "fits": "no"
+ }
+}

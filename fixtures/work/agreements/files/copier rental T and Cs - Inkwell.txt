@@ -1,0 +1,78 @@
+INKWELL & STRAND OFFICE SYSTEMS LIMITED
+EQUIPMENT RENTAL AND MAINTENANCE AGREEMENT
+Ref IS/55012
+
+CUSTOMER: PELLWORTH INTERIORS LTD
+Address for equipment: 1st floor office, Tallow Yard, Ambersett ZZ4 2QT
+Equipment: 1 x A3 colour multifunction device, stapler finisher, fax board (nobody will use it)
+Rental: £212.00 per quarter plus VAT, payable quarterly in advance by direct debit
+Maintenance: 0.65p per mono page, 5.4p per colour page, billed quarterly in arrears
+Commencement Date: 18 November 2024
+Minimum Period: sixty (60) months from the Commencement Date
+Signed for the Customer: D. Mensah (Accounts) 11 November 2024
+Signed for the Company: P. Harcourt-Bello
+
+TERMS AND CONDITIONS
+
+1. Interpretation. "Company" means Inkwell & Strand Office Systems Limited. "Customer" means the person named above. "Equipment" means the items listed above and any replacement.
+
+2. Rental. The Company rents the Equipment to the Customer for the Minimum Period and any Renewal Period.
+
+3. Payment. Payment is due on the date of each direct debit; where an invoice is raised separately it is due within 10 days. Interest accrues daily on overdue amounts.
+
+4. Delivery and installation. Included. The Customer provides a power socket and network point.
+
+5. Maintenance. The Company provides engineer visits, parts and toner (excluding paper and staples). Response target is eight working hours.
+
+6. Use. The Customer shall use only approved consumables and shall not move the Equipment without notice to the Company.
+
+7. Charges. The rental is fixed for the Minimum Period. The Company may increase the page charges once in every twelve months by up to 10% of the charge then in force, by notifying the Customer on an invoice or otherwise. The Customer's consent is not required.
+
+8. Meter readings. The Customer shall submit readings when asked. The Company may estimate if none is received.
+
+9. Title and risk. The Equipment remains the property of the Company or its funder. Risk passes to the Customer on delivery and the Customer shall insure it.
+
+10. Data. The Equipment contains a storage drive. Wiping on removal is charged at £95 and is the Customer's responsibility to request.
+
+11. Relocation. Moves within the same building are charged at cost.
+
+12. Suspension. The Company may withhold toner and service while any sum is overdue.
+
+13. No cancellation. This agreement cannot be cancelled by the Customer during the Minimum Period or during a Renewal Period. Should the Customer purport to cancel, all rentals to the end of the period become immediately payable as agreed damages.
+
+14. Duration and renewal.
+14.1 The agreement begins on the Commencement Date and lasts for the Minimum Period.
+14.2 It then renews automatically for successive periods of twelve months (each a "Renewal Period") unless the Customer gives written notice of termination by recorded delivery at least ninety (90) days before the end of the Minimum Period or of the current Renewal Period.
+14.3 The Company may end the agreement at the end of the Minimum Period or any Renewal Period on thirty (30) days' notice.
+
+15. Return. At the end, the Customer shall make the Equipment available for collection. A collection charge of £150 applies.
+
+15A. Customer's obligations on site. The Customer shall keep the Equipment in a ventilated room away from direct sunlight, heaters and sinks. The Customer shall nominate a key operator who has been shown how to clear jams and change toner. Call-outs caused by staples, paper clips, sticky labels not intended for laser devices, or damp paper are chargeable at the Company's standard hourly rate of GBP 78 plus travel.
+
+15B. Toner and consumables. Toner is supplied on the basis of normal coverage of five per cent per colour per page. Where usage over any quarter materially exceeds what the meter readings would suggest, the Company may invoice the excess toner at list price. Surplus toner remains the Company's property and is returned at the end.
+
+15C. Software and network. Print drivers and scanning software are supplied on the licence terms of their publisher. The Company will set up scan-to-email and scan-to-folder once at installation. Later changes caused by alterations to the Customer's network, email provider or passwords are chargeable.
+
+15D. Upgrades. The Company may at the Customer's request replace the Equipment with a newer model. Any upgrade requires a new agreement signed by a director of the Company, and no upgrade, settlement figure or early release is offered or implied by this one.
+
+15E. Insurance and damage. The Customer shall insure the Equipment for its full replacement value against fire, theft, flood and accidental damage. If the Equipment is lost or destroyed the Customer shall pay the replacement value less any insurance sum actually received by the Company.
+
+15F. Default. If the Customer fails to pay any sum within 28 days of its due date, becomes insolvent or ceases to trade, the Company may treat the agreement as repudiated, recover the Equipment, and claim arrears together with the rentals for the rest of the current period, discounted at 3% a year.
+
+16. Liability. The Company's liability for any claim, whether in contract, tort or otherwise, is limited to a maximum of the total rental paid in the six months before the claim arose. The Company is not liable for loss of profit or loss of documents.
+
+17. Assignment. The Company may at any time assign, charge or otherwise transfer this agreement and title to the Equipment to a finance company or other third party without notice to or consent from the Customer. The Customer shall not assign.
+
+18. Entire agreement. No representation by any sales representative forms part of this agreement unless written on its face.
+
+19. Law. This agreement is governed by English law.
+
+20. Notices. Notices to the Company must be in writing to Contracts Team, Inkwell & Strand Office Systems Limited, Unit 9, Quire Park, ZZ5 6LM, or contracts@inkwellstrand.example.com. Notices sent to a sales representative or to an engineer on site are not effective. Keep proof of posting.
+
+21. Force majeure. The Company is not responsible for delay caused by events outside its reasonable control, including failure of carriers, shortage of parts from the manufacturer and loss of mains power.
+
+SCHEDULE OF STARTING METER READINGS
+Mono: 000014     Colour: 000009
+
+OFFICE NOTE stapled to front:
+"Rep said 'you can get out after 3 years if you upgrade' - I cannot find that anywhere in here. Do not rely on it. DM"

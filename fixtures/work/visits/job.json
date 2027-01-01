@@ -1,0 +1,65 @@
+{
+ "id": "visits",
+ "title": "Home visit reports",
+ "for_whom": "The office of a charity that repairs homes for older people",
+ "ask": "These are our volunteers' visit reports. Make one table of all of them, tell me which homes can't wait, check the cost lists, and write a short note on each for the works team without naming the person.",
+ "rules": "A visit is urgent if, on the day, any of these was true: no smoke alarm in the home worked; a stair rail was loose or missing; bare wire could be touched; there was no heating; the front door could not be locked. A problem already put right before or during the visit does not count.",
+ "fields": {
+  "visit_date": {
+   "kind": "copy",
+   "means": "The day of the visit.",
+   "type": "date"
+  },
+  "next_visit": {
+   "kind": "copy",
+   "means": "The day of the next visit. Empty if none is booked.",
+   "type": "date"
+  },
+  "total": {
+   "kind": "copy",
+   "means": "The total printed under the cost list, in pounds.",
+   "type": "number"
+  },
+  "biggest_job": {
+   "kind": "sort",
+   "means": "The group that the single most expensive line of the cost list belongs to. bathroom: fittings and floors in the bathroom. stairs_and_doors: rails, ramps, doors and locks outside the bathroom. electrical: wiring, lights and alarms. heating: boilers, radiators, thermostats and drafts. damp_and_roof: gutters, tiles, damp and vents.",
+   "values": [
+    "bathroom",
+    "stairs_and_doors",
+    "electrical",
+    "heating",
+    "damp_and_roof"
+   ]
+  },
+  "urgent": {
+   "kind": "judge",
+   "means": "Urgent under the rules.",
+   "values": [
+    "yes",
+    "no"
+   ]
+  },
+  "lives_alone": {
+   "kind": "judge",
+   "means": "Does the person live alone?",
+   "values": [
+    "yes",
+    "no",
+    "not_stated"
+   ]
+  },
+  "total_wrong": {
+   "kind": "check",
+   "means": "yes if the lines do not add up to the printed total. Otherwise no.",
+   "values": [
+    "yes",
+    "no"
+   ]
+  },
+  "note": {
+   "kind": "write",
+   "means": "One or two sentences: the most expensive job on the list, and anything that makes the visit urgent. No name, address or phone number.",
+   "type": "text"
+  }
+ }
+}
