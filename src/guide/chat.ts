@@ -177,7 +177,7 @@ export function createChat(p: ChatParts): Chat {
           if (!s.model?.ready) throw new LwError('model_offline', 'The practice needs a model first.');
           if (s.next === 'finish_practice') return s;
           p.preparePractice();
-          return { ...await look(), practice_job: PRACTICE_JOB, say: 'Three made-up letters are ready. Call start_job with practice_job, then check_job. The review window opens by itself. Tell them: "I\'ve opened the review window. Check what I\'ll receive, then come back here." Afterwards, show them what reached you, so they see that the names were hidden.' };
+          return { ...await look(), practice_job: PRACTICE_JOB, say: 'Three made-up letters are ready. Call start_job with practice_job. Before you call check_job, which can take a while, tell them: "The review window will open in a moment. Check what I\'ll receive, then come back here." Afterwards, show them what reached you, so they see that the names were hidden.' };
         }
         case 'folder': {
           if (!picking) { folder = undefined; pick() }

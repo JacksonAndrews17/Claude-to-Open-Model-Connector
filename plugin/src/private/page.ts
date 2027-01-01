@@ -36,7 +36,7 @@ export function approvalHtml(): string {
   const dir = join(PAGES, 'approval'), parts = (end: string) => () => readdirSync(dir).filter(f => f.endsWith(end)).sort().map(f => readFileSync(join(dir, f), 'utf8')).join('\n');
   return readFileSync(join(PAGES, 'approval.html'), 'utf8').replace('/*__STYLES__*/', parts('.css')).replace('/*__PARTS__*/', parts('.js'));
 }
-const CODE_MS = 60_000, SEEN_MS = 10_000, REOPEN_MS = 3_000, MAX_BODY = 1_000_000;
+const CODE_MS = 60_000, SEEN_MS = 10_000, REOPEN_MS = 3_000, ALIVE_MS = 4_000, MAX_BODY = 1_000_000;
 
 export interface PageOptions {
   home: string; desk: Desk; levels: Levels; copies: Copies; mail?: Mail; records: Records; preview?: Preview;
@@ -49,7 +49,7 @@ export interface PageOptions {
   guard?: { plan(): BlockPlan; add(sandbox: boolean): void };
   openBrowser?: (url: string) => void; now?: () => number;
   /** Left out: Halfdoor's own window, or only `openBrowser` when that is given. `fallbackMs` is how long a window has to sign in. */
-  shell?: Shell; fallbackMs?: number;
+  shell?: Shell; fallbackMs?: number; /** How long an open window may stay quiet when something needs it. */ aliveMs?: number;
   app?: AppInstaller;
   routes?: (path: string) => string[];
   /** Other pages on the same local server, such as the dashboard. Returns true if it answered. It gets no access to this page's token. */
@@ -125,6 +125,16 @@ export async function startPage(o: PageOptions): Promise<Page> {
       // After the #, so the browser never sends it in a request. It works once and not for long.
       return `http://127.0.0.1:${port}/#${code.value}${first && SHOW.test(first) ? `&show=${first}` : ''}`;
     }, o.fallbackMs, quiet);
+  };
+  /**
+   * Asks a window that was there a moment ago. It looks every two seconds, so one that stays quiet was closed
+   * with its own close button, and a new one has to open or the answers would wait unseen.
+   */
+  let asking: NodeJS.Timeout | undefined;
+  const orElse = (wanted: () => boolean, first?: string, quiet = false) => {
+    clearTimeout(asking);
+    const asked = now();
+    asking = setTimeout(() => { if (seen <= asked && opened <= asked && wanted()) open(first, quiet) }, o.aliveMs ?? ALIVE_MS).unref();
   };
   const openFloor = () => {
     const url = `http://127.0.0.1:${port}/floor?in=app`;
@@ -348,10 +358,16 @@ export async function startPage(o: PageOptions): Promise<Page> {
       // unless the person is in the middle of typing something that would be lost.
       if (now() - seen > SEEN_MS || (!canFront && !editing)) return open(first);
       wish = first && SHOW.test(first) ? first : ''; show++;
+      orElse(() => true, first);
     },
     nudge(front = false) {
       if (!front && pairing.here && !elsewhere()) return; // The person is reviewing in a terminal, and the answer shows up there.
-      if (now() - seen <= SEEN_MS) { if (!front) return; if (!canFront && !editing) return open(); wish = ''; show++; return }
+      if (now() - seen <= SEEN_MS) {
+        if (!front) return orElse(() => (!pairing.here && desk.jobs().some(j => j.items.length)) || elsewhere() > 0, undefined, true);
+        if (!canFront && !editing) return open();
+        wish = ''; show++;
+        return orElse(() => true);
+      }
       // A window that is still starting has an unused code. Once it signed in, only whether it is still there counts.
       if (!code || now() - opened > CODE_MS) open(undefined, !front);
     },
@@ -362,6 +378,6 @@ export async function startPage(o: PageOptions): Promise<Page> {
       },
       claim: pairing.claim, cancel: pairing.cancel,
     },
-    close: () => new Promise(ok => { signedIn(); token = code = undefined; pairing.end(); server.close(() => ok()); server.closeAllConnections() }),
+    close: () => new Promise(ok => { signedIn(); clearTimeout(asking); token = code = undefined; pairing.end(); server.close(() => ok()); server.closeAllConnections() }),
   };
 }
