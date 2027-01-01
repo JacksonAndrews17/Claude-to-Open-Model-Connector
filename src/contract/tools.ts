@@ -155,7 +155,7 @@ export const TOOLS = {
       role: RoleId.default('reader'),
       split: z.enum(['per_file', 'per_chunk']).default('per_file').describe('per_chunk splits long files into parts.'),
       find: Find.optional().describe('Look for words in the files first, or in the messages of a mailbox, and read only those that match. In a private folder the person usually sees the matches and picks, and you learn only how many files they gave.'),
-      output_schema: z.record(z.string(), z.unknown()).optional().describe('JSON Schema with type "object" for ONE finding. Each file returns a list of these, which may be empty.'),
+      output_schema: z.record(z.string(), z.unknown()).optional().describe('JSON Schema with type "object" for ONE finding. Each file returns a list of these, which may be empty. Mark a text field "format": "date" when you want calendar dates: a finding whose date is only a length of time, such as "30 days", is then left out.'),
     }),
     output: z.strictObject({
       job_id: JobId, units: Count, skipped: Count, mode: Mode,

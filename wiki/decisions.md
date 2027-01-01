@@ -100,6 +100,9 @@
 | 2027-01-01 | A search skips files that seem to be only in the cloud | Opening them would download someone's whole cloud drive |
 | 2027-01-01 | A hiding preset can only add hiding, and is never called compliant | Picking the wrong one must not show Claude more, and no setting here can promise a legal result |
 | 2027-01-01 | Ready-made tasks ship as fixed text that Claude passes to `start_job` | The approval page still shows the exact instruction, and a task gets no access of its own |
+| 2027-01-01 | Organizations are also found by fixed rules, and the model is asked a second time about leftover capitalised phrases | On 1 of 8 whole agreements the 4B answered that nothing was private, party names included, and that counted as a finished check. Sorting a short list is a second, independent chance to catch them |
+| 2027-01-01 | In that second question every phrase needs its own answer, with the phrase repeated beside it | Asked only for the names, the model can leave one out without a word. Asked by number alone, it got whole lists wrong |
+| 2027-01-01 | Lengths of time are dropped by code when a job asks for calendar dates only | The model returned "29 days" although the instruction ruled periods out |
 | 2027-01-01 | Short plain numbers are hidden when a label such as "Patient ID" or "Claim no" comes before them | The fixed patterns only caught numbers of seven digits or more |
 | 2027-01-01 | The system's key store is tried only when the person opens a mailbox sign-in, never to draw the approval page | It can be slow or ask for a password, and someone who never connects mail should not meet it |
 | 2027-01-01 | Unreleased text is never shown inside Claude. Checking happens in Halfdoor's own window | What a tool returns to an app in the chat is kept in the conversation, so it would reach Claude's servers |
