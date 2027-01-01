@@ -108,6 +108,16 @@ You choose one for each private folder. Level 1 is the default.
 
 Levels 3 and 4 rely on automatic hiding to catch everything, and it will not. Level 5 has no protection. Moving to a looser level needs your confirmation on the local settings page. Claude has no tool to do it.
 
+## Review a big job
+
+When five or more short answers are waiting, they appear in one table with the flagged ones at the top. Each row shows everything Claude would get for that file.
+
+1. Read a row, then tick it. The up and down arrow keys move between ticks.
+2. Press **Open** to compare an answer with the file, or to edit it. Press **Reject** to keep it back.
+3. Press the **Approve** button under the table. It says how many you ticked. Anything you leave is not sent.
+
+Longer answers stay below the table in full. To go back to one answer at a time, press **Show every item in full**.
+
 ## Choose what Claude can see
 
 Each private folder has its own choices. Change them on the approval page: open the **Folders** tab and find **What Claude can see**.

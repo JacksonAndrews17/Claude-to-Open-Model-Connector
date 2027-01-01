@@ -84,6 +84,7 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 - **Waiting text** is held in memory, never on disk, in events or in errors. Released results of private jobs are also in memory, so a restart ends the job and Claude cannot fetch them again.
 - **Failures** say only `withheld`. The person sees the reason on the page.
 - **The approval page** is on `127.0.0.1` at a port chosen at start. `halfdoor review` opens it. Its address is never written down or returned to a caller.
+- **The table for big jobs.** Once a job has five or more short answers waiting, the page shows them as rows, flagged ones first. A row shows all of the text Claude would get. An answer that a row can't show in full stays a full card. A tick keeps the hash of the text in that row, and a row that changes loses its tick. The page sends the ticked hashes, and if one no longer matches, nothing is released. There is no "tick all".
 - **The model** must be on this computer.
 
 ### Labels

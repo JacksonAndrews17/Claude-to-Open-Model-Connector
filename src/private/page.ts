@@ -16,10 +16,10 @@ import { otherRoutes } from './routes.ts';
 import type { PageState, Received } from './types.ts';
 
 const PAGES = fileURLToPath(new URL('../../pages/', import.meta.url));
-/** The page's script is kept in parts, joined in the order of their names. They share one scope. */
+/** The page's script and some of its styles are kept in parts, joined in the order of their names. The scripts share one scope. */
 export function approvalHtml(): string {
-  const dir = join(PAGES, 'approval'), parts = readdirSync(dir).filter(f => f.endsWith('.js')).sort();
-  return readFileSync(join(PAGES, 'approval.html'), 'utf8').replace('/*__PARTS__*/', () => parts.map(f => readFileSync(join(dir, f), 'utf8')).join('\n'));
+  const dir = join(PAGES, 'approval'), parts = (end: string) => () => readdirSync(dir).filter(f => f.endsWith(end)).sort().map(f => readFileSync(join(dir, f), 'utf8')).join('\n');
+  return readFileSync(join(PAGES, 'approval.html'), 'utf8').replace('/*__STYLES__*/', parts('.css')).replace('/*__PARTS__*/', parts('.js'));
 }
 const CODE_MS = 60_000, SEEN_MS = 10_000, REOPEN_MS = 3_000, MAX_BODY = 1_000_000;
 
