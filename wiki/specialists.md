@@ -71,3 +71,9 @@ One specialist that clearly helps comes first. Nothing else is added for now.
 
 - **Spotting text in a file that tries to give instructions.** Not added. Published detectors do badly on attacks they weren't trained on: in [one comparison](https://arxiv.org/abs/2610.03448), the best on one test set caught 2% of the attacks in another at a 1% false alarm rate. A detector that misses most attacks would suggest a safety that isn't there. Halfdoor's protection is that workers can only return text, and that private answers can wait for a person. We did not measure any detector ourselves.
 - **Reading scans.** Halfdoor already has a specialist for this, Tesseract. It runs on every scan, whichever model is chosen. A newer one would need its own test on real scans first.
+
+## Added afterwards: short phone numbers
+
+A later run over `fixtures/private-fresh` showed that numbers such as "(555) 0142" got past both models and the fixed rules. A fixed rule now hides them ([`patterns.ts`](../src/core/patterns.ts)). Over all 144 invented files it added five matches, all of them phone numbers. Years, amounts with a currency sign or a comma, percentages and longer numbers are left alone, and there are tests for each. An amount written like "(250) 1200" in the middle of a sentence would still be taken for a phone number.
+
+This rule came from `private-fresh`, so that set is no longer a fair test of phone numbers.
