@@ -1,0 +1,44 @@
+Halfdoor's small model for finding private details: licenses and credit
+
+Files: details.onnx and tokenizer.json
+
+details.onnx is a changed copy of GLiNER PII Edge v1.0 by Knowledgator.
+  https://huggingface.co/knowledgator/gliner-pii-edge-v1.0
+  License: Apache License 2.0. The full text is in the LICENSE file that comes with Halfdoor
+  and with this model's release.
+  Changed by Halfdoor: its last step is reordered and trimmed to 1536 units, and its weights are
+  stored as 16-bit numbers. scripts/specialist-model.py in https://github.com/JacksonAndrews17/Halfdoor
+  makes every change.
+tokenizer.json is from the same model, unchanged.
+
+That model is built on:
+- GLiNER by Urchade Zaratiana and contributors. Apache License 2.0.
+  https://github.com/urchade/GLiNER
+- Ettin encoder by Johns Hopkins University. MIT License, copied below.
+  https://huggingface.co/jhu-clsp/ettin-encoder-32m
+
+None of these projects made or endorse Halfdoor.
+
+----- Ettin encoder -----
+
+MIT License
+
+Copyright (c) 2025 Johns Hopkins University Center for Language and Speech Processing
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. 

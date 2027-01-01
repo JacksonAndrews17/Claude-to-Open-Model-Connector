@@ -83,6 +83,18 @@
       needsYou(f) ? el('span', { class: 'pill' }, mail ? (state.mail?.boxes.find((b) => b.source === f.source)?.signed_in === false ? 'Sign in again' : 'Choose what Halfdoor may read') : 'Needs you') : f.warnings.length ? el('span', { class: 'pill' }, wayIn(f.warnings)[0]) : '', icon(CHEVRON));
   }
 
+  const SEEN = { people: 'names of people', organisations: 'names of organizations', contact: 'contact details', numbers: 'account and ID numbers', health: 'health details', dates: 'dates', amounts: 'amounts' };
+  /** The whole setting in one line. Kept in step with LEVEL_TRUTH. */
+  function claudeGets(f) {
+    if (f.mode !== 'private') return 'every answer in full, and real file names. Nothing is hidden or held for you.';
+    const pv = f.privacy, all = Object.keys(GROUP_SHORT), seen = all.filter((g) => !pv.hide.includes(g)), mail = f.kind === 'mail';
+    const names = [!mail && pv.folder_name === 'shown' && 'folder name', pv.file_names === 'shown' && (mail ? 'subjects' : 'file names')].filter(Boolean);
+    const named = names.length ? ' It also gets the real ' + andList(names) + '.' : '';
+    if (f.level === 'bypass') return 'every answer in full, because protection is paused. Only answers from scans wait for you.' + named;
+    return { ask_every: 'only the answers you have read and sent.', ask_per_job: 'only the answers you send, once you have seen the whole job.', ask_if_flagged: 'answers that look fine right away, and the rest when you send them.', auto: 'every answer right away, except scans and very long ones.' }[f.level]
+      + (seen.length === all.length ? ' Only passwords, codes and your own words are hidden.' : ' Private details are hidden where Halfdoor finds them.' + (seen.length ? ' ' + andList(seen.map((g) => SEEN[g])).replace(/^./, (c) => c.toUpperCase()) + ' are shown.' : '')) + named;
+  }
+
   function drawFolder(view) {
     const f = view.folder, mail = f.kind === 'mail';
     const p = pending.get(f.source);
@@ -98,6 +110,12 @@
       el('button', { type: 'button', class: 'quiet back', 'data-fid': 'list', on: { click: () => openFolder(f, true) } }, '\u2190 ' + (mail ? 'All mailboxes' : 'All folders')),
       el('h2', null, bdi(folderName(f))),
       el('p', { class: 'lead' }, mail ? mailAccount(f).name : [at ? ['In ', bdi(at), '. '] : null, f.size ? sizeText(f.size) : null, f.broad ? ' You pick the files for each job.' : null]),
+      el('p', { class: 'gets' }, el('strong', null, 'Claude gets: '), claudeGets(f)),
+      secret ? el('div', { class: 'row own' }, button(f.privacy.words.length ? 'Your own words to hide: ' + f.privacy.words.length : 'Add your own words to hide', () => {
+        const part = view.node.querySelector('[data-fid="pv-words"]')?.parentElement;
+        if (!part) return;
+        part.open = true; part.scrollIntoView({ block: 'start' }); view.wordInput.focus({ preventScroll: true });
+      }, { fid: 'own-words', needs: '' })) : null,
       f.warnings.length ? el('div', { class: 'box warn' }, wayIn(f.warnings).map((w) => [el('p', null, el('strong', null, w + '.')), el('p', null, WAYS[w])]),
         wayIn(f.warnings).some((w) => w === CODE_WAY || w === PART_WAY) ? el('div', { class: 'row' }, button('Keep it out', () => { settings.go('guard', true); showTab('settings'); }, { fid: 'guard', needs: '' })) : null,
         el('details', { class: 'small' }, el('summary', null, 'Advanced'), f.warnings.map((w) => el('p', null, safe(w))))) : null,
@@ -119,7 +137,7 @@
       if (mail) { mailSeen(seen, f); mailReword(preview); }
       out.push(seen, preview);
     } else {
-      out.push(el('section', { class: 'card' }, el('h3', null, 'This folder is open'), el('p', null, 'Claude gets real file names and full answers from it. Nothing is hidden or held for you.'),
+      out.push(el('section', { class: 'card' }, el('h3', null, 'This folder is open'), el('p', null, 'This is for files with nothing private in them.'),
         el('div', { class: 'row' }, button('Make it private', () => { pending.delete(f.source); act('md' + f.source, '/api/mode', { source: f.source, mode: 'private', confirm: false }, 'The folder is now private.'); }, { class: 'primary', fid: 'mode' }))));
     }
 

@@ -155,21 +155,28 @@ Small local models make mistakes. Our test asked for every short-notice clause i
 | `qwen3.5:4b` | 84 seconds, 4 at once | 33 of 40 | 2 of 39 | 7 |
 | `qwen3.5:9b` | 161 seconds, 4 at once | 38 of 40 | 0 of 39 | 2 |
 
+The smallest model Halfdoor offers, `qwen3.5:2b`, got 21 and 20 of the 40 right in two runs. Use it only if your computer can't run the 4b.
+
 That makes it useful for a first pass that you or Claude then check, not for a final answer. [How we measured](https://github.com/JacksonAndrews17/Halfdoor/blob/main/wiki/stage-0.md#speed).
 
 **Ready-made tasks.** We tried 12 of the 13 with `qwen3.5:4b` on six short invented files each. Of 72 answers, 67 were fully right. We then reworded the five tasks that missed something or looked weak, and those five got all 30 right on the same files. Real paperwork is longer and messier, so expect worse. In a private folder, hiding can also swallow a due date or amount. [What we saw](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md). [The files and right answers](https://github.com/JacksonAndrews17/Halfdoor/blob/main/fixtures/tasks).
 
 ### How much does hiding miss?
 
-We planted 164 private details in 12 invented files, had the model copy each file out in full, and counted what got through. This was one run with `qwen3.5:4b`. Your files may do worse.
+We planted 164 private details in 12 invented files, had the model copy each file out in full, which is the worst case, and counted what got through. These are single runs on one Mac. Your files may do worse.
 
-| Approval level | Details that reached Claude without anyone looking |
-|---|---|
-| Release without asking (`auto`) | 11 of 164, including health details and dates of birth |
-| Ask only if something is flagged (`ask_if_flagged`) | 0 of 164. The rest waited for a person or were hidden |
-| Ask about every item, where every folder starts (`ask_every`) | None. You read everything first, so what you miss gets through |
+| Who reads the answers | `qwen3.5:4b` | `qwen3.5:2b` |
+|---|---|---|
+| Nobody (`auto`), without the extra privacy check | 18 of 164 | 21 of 164 |
+| Nobody (`auto`), with the extra privacy check | 10 of 164 | 12 of 164 |
+| You, when an answer looks private (`ask_if_flagged`), with the check | 0 of 164 | 2 of 164 |
+| You, every time (`ask_every`), where every folder starts | You read everything first, so what you miss gets through | The same |
 
-We have since fixed one cause, dates of birth in tables, and have not measured again. [How we measured](https://github.com/JacksonAndrews17/Halfdoor/blob/main/wiki/stage-0.md#what-gets-past-redaction).
+The extra privacy check is new in 0.5.0. It comes inside the desktop download. In Claude Code you add it during setup.
+
+What still got through with `qwen3.5:4b` and the check: short phone numbers such as "(555) 0142", some health details, and descriptions of a person. Look hardest for those.
+
+**We used to say 11 of 164 here, and that was too good.** It came from an older version on a Linux computer. The same test on a Mac gave 18, and we don't know why they differ. [How we measured](https://github.com/JacksonAndrews17/Halfdoor/blob/main/wiki/stage-0.md#what-gets-past-redaction).
 
 ## What has been tested
 
@@ -234,8 +241,8 @@ Your own documents are never touched.
 
 ## What it runs, sends and stores
 
-- **Runs:** a small server for each Claude app, and one shared background helper. The helper stops after 15 minutes with nothing running or waiting for you, or a few seconds after its files are removed. Everything except plain text is read in a separate locked-down process, scans included.
-- **Sends:** requests to the model app at the address in your settings, which is on this computer unless you choose another one at home and confirm it. Files then cross your home network, usually not encrypted, and every screen of the app says so. Released results go to Claude. If you agree to download a model, it asks Ollama to fetch that model from Ollama's servers. If you connect a mailbox, it reads mail from Google or Microsoft. There is no other network traffic, no account, no analytics and no automatic updates.
+- **Runs:** a small server for each Claude app, and one shared background helper. The helper stops after 15 minutes with nothing running or waiting for you, or a few seconds after its files are removed. Everything except plain text is read in a separate locked-down process, scans included. A small model that looks for private details runs in another one while there is work. It needs up to about 1 GB of memory and stops after two quiet minutes. On a Mac, Halfdoor makes its window and its icon at the top of the screen into small apps, with tools that come with macOS, and keeps them in `.halfdoor`.
+- **Sends:** requests to the model app at the address in your settings, which is on this computer unless you choose another one at home and confirm it. Files then cross your home network, usually not encrypted, and every screen of the app says so. Released results go to Claude. If you agree to download a model, it asks Ollama to fetch that model from Ollama's servers. If you connect a mailbox, it reads mail from Google or Microsoft. If you agree to add the privacy check to the Claude Code plugin, it downloads that once from GitHub. There is no other network traffic, no account, no analytics and no automatic updates.
 - **Stores:** settings (including any words you asked to hide, in plain text), an activity log, the text Claude received, and receipts, in `.halfdoor`.
 - **Changes outside its own folder, only when you ask for it:** Halfdoor can add rules to Claude Code's settings file when you press the button. It can add itself to your apps: a small starter in your own Applications folder on a Mac, a Start menu shortcut on Windows, or a menu entry on Linux. On Windows and Linux its window is Edge or Chrome with a separate profile, kept in `.halfdoor`. Setup can create and remove a folder of invented letters called `Halfdoor practice` in your home folder. It can also open Ollama or LM Studio, and your computer's folder chooser.
 - **Downloads once:** the Claude Code plugin fetches the packages listed in its lock file from npm when you install it.

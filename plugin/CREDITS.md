@@ -20,6 +20,27 @@ Projects that shaped this one, and the rule for reusing code from them.
 |---|---|---|
 | [three.js](https://github.com/mrdoob/three.js) 0.187.0 by the three.js authors | MIT | Built unchanged into `dashboard/halfdoor-floor-3d.html` and `site/index.html`, with its license text |
 
+## Models included
+
+| Project | License | Where |
+|---|---|---|
+| [GLiNER PII Edge v1.0](https://huggingface.co/knowledgator/gliner-pii-edge-v1.0) by Knowledgator, built on [GLiNER](https://github.com/urchade/GLiNER) by Urchade Zaratiana and contributors and the [Ettin encoder](https://huggingface.co/jhu-clsp/ettin-encoder-32m) by Johns Hopkins University | Apache 2.0 (the encoder: MIT) | The extra check for private details. Changed: its last step is reordered and trimmed, and its weights are stored as 16-bit numbers. [`scripts/specialist-model.py`](scripts/specialist-model.py) makes every change |
+
+## Words included
+
+| Project | License | Where |
+|---|---|---|
+| [SCOWL](http://wordlist.aspell.net) by Kevin Atkinson, through the npm package [wordlist-english](https://www.npmjs.com/package/wordlist-english) 1.2.1 | SCOWL's own free license, copied in the file | `src/private/common-words.ts` |
+
+## Packages that run the small model
+
+Installed from npm, unchanged.
+
+| Project | License | What it does |
+|---|---|---|
+| [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) by Microsoft | MIT | Runs the model in WebAssembly |
+| [Tokenizers.js](https://github.com/huggingface/tokenizers.js) by Hugging Face | Apache 2.0 | Splits text into the pieces the model knows |
+
 ## Packages that read files
 
 Installed from npm, unchanged.

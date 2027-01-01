@@ -17,6 +17,9 @@ import { createChat } from '../private/chat.ts';
 import { createPreview } from '../private/preview.ts';
 import { readWishes, wishText } from '../private/wishes.ts';
 import { createNumbers } from '../private/numbers.ts';
+import { createSpecialist } from '../private/specialist-host.ts';
+import { specialistFiles } from '../private/specialist-files.ts';
+import type { ModelFiles } from '../private/specialist-host.ts';
 import { safeName, STANDARD, strictest } from '../private/rules.ts';
 import { loadConfig } from './config.ts';
 import { ensureHome } from './home.ts';
@@ -70,6 +73,8 @@ export interface CoreOptions {
   offlineGraceMs?: number; offlineProbeMs?: number;
   /** For tests: a stand-in for Google and Microsoft. */
   mail?: Pick<MailOptions, 'hosts' | 'keeper' | 'openBrowser'>;
+  /** For tests: where the small private-detail model is. */
+  specialist?: ModelFiles;
   /** For tests: how another computer is recognized. */
   other?: OtherDeps;
   /** How long start_job waits for the person to pick files, and for a big folder to be looked through. */
@@ -101,8 +106,9 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const jobs = new Map<string, Job>();
   let stopped = false, lastReceipt = 0, lastCopy = 0, charsToClaude = 0;
   const gate = levels = createLevels({ home, emit: e => { log.append(e) }, now, onChange: id => desk.levelChanged(id) });
+  const specialist = createSpecialist(o.specialist ?? (() => specialistFiles(home)));
   const desk = createDesk({
-    levels: gate, numbers, emit: e => { log.append(e) }, now, expiresMinutes: () => cfg.approval.expires_minutes, maxChars: () => unreadChars(home, cfg),
+    levels: gate, specialist, numbers, emit: e => { log.append(e) }, now, expiresMinutes: () => cfg.approval.expires_minutes, maxChars: () => unreadChars(home, cfg),
     onWaiting: () => core.onWaiting?.(), onChange: id => { const j = jobs.get(id); if (j) { settle(j); j.wake.forEach(f => f()) } },
   });
   /** On this computer, or on the one other computer the person agreed to. */
@@ -119,7 +125,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     },
   });
   const chat = createChat({
-    home, desk, stopped: () => stopped || closed, folderName: s => basename(s.path), onFree: () => pump(),
+    home, desk, specialist, stopped: () => stopped || closed, folderName: s => basename(s.path), onFree: () => pump(),
     use(folder) {
       reload();
       if (cfg.model.name === UNCHOSEN) throw new LwError('model_offline', 'No model is chosen yet. Finish setting up Halfdoor first.');
@@ -696,7 +702,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     async close() {
       if (closed) return;
       for (const j of jobs.values()) end(j, 'failed', server, 'server_restarted');
-      closed = true; preview.forget(); chat.clear(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); gate.close(); records.close(); mail.close(); log.close();
+      closed = true; preview.forget(); chat.clear(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); specialist.close(); gate.close(); records.close(); mail.close(); log.close();
     },
   };
   return core;

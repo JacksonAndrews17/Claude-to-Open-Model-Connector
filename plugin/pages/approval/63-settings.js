@@ -115,11 +115,14 @@
 
     /* The model */
     const isChosen = (app, name) => models.chosen && models.chosen.name === name && (!models.chosen.app || models.chosen.app === app);
+    const offerOf = (app, name) => (app === 'Ollama' && models.offers.find((o) => o.name === name || o.name + ':latest' === name)) || null;
+    const UNTESTED = 'We haven\u2019t tested how well this one finds private details.';
+    const tested = (app, name) => app === 'Ollama' && models.hiding_tested.includes(name);
     async function choose(path, body, done) { if (await act('model', path, body, done)) await loadModels(); }
     function modelsPage() {
       if (!models) return [el('div', { class: 'card' }, trouble ? [el('p', null, safe(trouble)), button('Try again', loadModels)] : el('p', { class: 'muted' }, 'Looking for models on this computer\u2026'))];
       const d = models.download, going = d && d.state === 'running', here = models.apps.flatMap((a) => a.models.map((name) => [a.app, name]));
-      const line = (name, text, side) => el('div', { class: 'line set' }, el('span', { class: 'grow' }, el('strong', null, bdi(name)), text ? el('span', { class: 'muted' }, text) : null), side);
+      const line = (name, text, side) => el('div', { class: 'line set' }, el('span', { class: 'grow' }, el('strong', null, bdi(name)), [].concat(text).filter(Boolean).map((t) => el('span', { class: 'muted' }, t))), side);
       const inUse = () => el('span', { class: 'pill on' }, 'In use');
       const missing = models.chosen && !models.chosen.ready && !state.other_computer;
       const offers = models.offers.filter((o) => !o.installed);
@@ -128,9 +131,9 @@
         going ? el('div', { class: 'card' }, el('p', null, el('strong', null, 'Downloading ', bdi(d.name))), el('progress', { max: 100, value: d.total ? Math.round(d.done / d.total * 100) : 0, 'aria-label': 'Download' }),
           el('p', { class: 'muted' }, d.total ? Math.round(d.done / d.total * 100) + '% of ' + (d.total / 1e9).toFixed(1) + ' GB. You can leave this screen.' : 'Starting\u2026'), button('Stop the download', () => choose('/api/model-stop', {}, 'Stopped.'), { class: 'quiet', fid: 'm-stop' })) : null,
         d && d.state === 'failed' ? el('p', { class: 'box bad', role: 'alert' }, 'The download did not finish. ', d.message ? safe(d.message) : '') : null,
-        el('section', null, el('h3', { class: 'day' }, 'On this computer'), el('div', { class: 'card lines' }, here.length ? here.map(([app, name]) => line(name, 'In ' + plain(app), isChosen(app, name) ? inUse() : button('Use this one', () => choose('/api/model', { app, name }, 'Halfdoor uses this model from now on.'), { fid: 'm-' + app + name })))
+        el('section', null, el('h3', { class: 'day' }, 'On this computer'), el('div', { class: 'card lines' }, here.length ? here.map(([app, name]) => line(offerOf(app, name)?.tier || name, [(offerOf(app, name) ? plain(name) + ', in ' : 'In ') + plain(app), tested(app, name) ? '' : UNTESTED], isChosen(app, name) ? inUse() : button('Use this one', () => choose('/api/model', { app, name }, 'Halfdoor uses this model from now on.'), { fid: 'm-' + app + name })))
           : line('None found', 'Open Ollama or LM Studio, or ask Claude: \u201cSet up Halfdoor for me.\u201d', button('Look again', loadModels, { fid: 'm-look' })))),
-        offers.length ? el('section', null, el('h3', { class: 'day' }, 'Good ones to add'), el('div', { class: 'card lines' }, offers.map((o) => line(o.name, [o.about, ' ', o.gb + ' GB to download.', o.fits ? '' : ' Too large for this computer.'].join(''),
+        offers.length ? el('section', null, el('h3', { class: 'day' }, 'Good ones to add'), el('div', { class: 'card lines' }, offers.map((o) => line(o.tier, [o.name + (o.suggested ? ', suggested for this computer' : ''), [o.about, ' ', o.gb + ' GB to download.', o.fits ? '' : ' Too large for this computer.'].join(''), tested('Ollama', o.name) ? '' : UNTESTED],
           o.fits && !going ? button('Download', () => choose('/api/model-get', { name: o.name }, 'The download has started.'), { fid: 'm-get' + o.name }) : null)))) : null,
         el('p', { class: 'muted' }, 'This computer has ' + models.memory_gb + ' GB of memory. A larger model makes fewer mistakes and is slower. The models above run on this computer.'),
         farPart()];

@@ -160,7 +160,8 @@ async function guide(t: TestContext, extra: Partial<GuideOptions> = {}) {
   const port = (server.address() as AddressInfo).port;
   const g = createGuide({
     home, core, port: () => port, userHome, platform: 'darwin', memoryGb: 16, apps: [['LM Studio', fake.url]],
-    openApproval: s => { shown.push(s) }, openFloor: () => { shown.push('floor') }, openBrowser: u => { urls.push(u) }, ...extra,
+    openApproval: s => { shown.push(s) }, openFloor: () => { shown.push('floor') }, openBrowser: u => { urls.push(u) },
+    privacyCheck: { state: () => 'ready', start() {}, finished: async () => {}, close() {} }, ...extra,
   });
   t.after(async () => { g.close(); await core.close(); await fake.close(); server.close(); server.closeAllConnections() });
   const signIn = async () => { g.open(); return (await call(port, 'POST', '/setup/api/session', { code: urls.at(-1)!.split('#')[1] })).json?.token as string };
@@ -372,4 +373,17 @@ test('the Halfdoor app is offered once there is one, before the practice, and no
   const q = await chatting(t);
   assert.equal((await q.look()).halfdoor_app, undefined);
   await assert.rejects(q.chat.step({ step: 'halfdoor_app' }), { code: 'bad_input' });
+});
+
+test('in the chat: the small privacy check is offered once, and downloaded only after a yes', async t => {
+  let state: 'missing' | 'failed' | 'downloading' | 'ready' = 'missing', started = 0;
+  const p = await chatting(t, { privacyCheck: { state: () => state, start: () => { started++; state = 'failed' }, finished: async () => {}, close() {} } });
+  await p.chat.step({ step: 'model' });
+  let s = await p.look();
+  assert.equal(s.privacy_check, 'missing'); assert.match(s.say, /87 MB.*step "privacy_check"/s); assert.equal(started, 0);
+  s = await p.chat.step({ step: 'privacy_check' });
+  assert.equal(started, 1); assert.match(s.say, /^The extra check could not be downloaded.*Everything else works/);
+  assert.doesNotMatch((await p.look()).say, /87 MB/, 'not offered twice');
+  state = 'ready';
+  assert.match((await p.chat.step({ step: 'privacy_check' })).say, /already on this computer/); assert.equal(started, 1);
 });

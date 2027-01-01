@@ -184,7 +184,7 @@ Each private folder has its own choices. In Halfdoor, open the folder and find *
 | Health | Hidden | Health details |
 | Dates | Shown | Turning this on hides dates. Lone years and weekday names are not caught |
 | Amounts of money | Shown | Turning this on hides amounts. Written-out amounts such as "two thousand pounds" are not caught, and a plain number equal to an amount in the file may be hidden too |
-| Your own words | None | A list you write, hidden wherever a word appears. Removing a word lets Claude see it |
+| Your own words | None | A list you write, hidden wherever a word appears. Press **Add your own words to hide** at the top of the folder's page. Removing a word lets Claude see it |
 
 - **Hidden details get a number,** such as `[name 3]`. One detail keeps its number in the whole folder, so Claude can tell that two files are about the same person without learning who. Claude can also use the number in a later request, and only the model on your computer gets the real name.
 - **Passwords and other codes** are always hidden where found, and so are finds with no clear kind.

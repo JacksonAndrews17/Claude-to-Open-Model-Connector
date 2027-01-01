@@ -22,7 +22,25 @@ Both are needed because the Claude app ignores a plugin's local server in ordina
    - `[Halfdoor for Windows](https://github.com/JacksonAndrews17/Halfdoor/releases/latest/download/Halfdoor-Windows.mcpb)`
 4. Run `claude plugin validate ./plugin --profile directory --strict`.
 5. Merge to `main`. People with the plugin get the new version from there.
-6. Run `npm run build:mcpb`. It downloads Node.js and refuses a copy that doesn't match its published checksum.
-7. Create a GitHub release named after the version and attach `Halfdoor-Mac.mcpb` and `Halfdoor-Windows.mcpb`. Keep those names, because the README and website link to the newest release by file name. Mark the release as the latest. Paste the checksums the build printed.
+6. Make the small model for finding private details: `pip install onnx==1.24.0 numpy`, then `python scripts/specialist-model.py`. The next step stops if its files aren't exactly the expected ones.
+7. Run `npm run build:mcpb`. It downloads Node.js and refuses a copy that doesn't match its published checksum.
+8. If the address in `src/private/specialist-files.ts` names a model release that isn't public yet, publish that one first, as described below.
+9. Create a GitHub release named after the version and attach `Halfdoor-Mac.mcpb` and `Halfdoor-Windows.mcpb`. Keep those names, because the README and website link to the newest release by file name. Mark the release as the latest. Paste the checksums the build printed.
+
+### The model release
+
+The Claude Code plugin can't carry the small model, because its files have to be small. It downloads the model from a release of its own, `private-details-1`, after the person says yes. Until that release is public, the download button in setup fails.
+
+1. Attach four files: `build/specialist/details.onnx`, `build/specialist/tokenizer.json`, the repository's `LICENSE` and `packaging/private-details/CREDITS.txt`.
+2. Publish it as a pre-release and **not** as the latest. The README and website links follow the latest release, and would break.
+
+   ```
+   gh release create private-details-1 --prerelease --latest=false --title "Model for finding private details, 1" --notes-file packaging/private-details/CREDITS.txt build/specialist/details.onnx build/specialist/tokenizer.json LICENSE packaging/private-details/CREDITS.txt
+   ```
+3. Download both model files from the public page and compare their SHA-256 with `src/private/specialist-files.ts`.
+4. Check that `releases/latest` still opens the newest version of Halfdoor.
+5. Add the model in a real copy of the plugin, before submitting to the directory.
+
+Never change the files in a published model release. A new model gets a new name, such as `private-details-2`.
 
 The directory listing is covered in [SUBMIT.md](SUBMIT.md).
