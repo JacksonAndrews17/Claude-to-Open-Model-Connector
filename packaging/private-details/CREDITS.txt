@@ -4,7 +4,8 @@ Files: details.onnx and tokenizer.json
 
 details.onnx is a changed copy of GLiNER PII Edge v1.0 by Knowledgator.
   https://huggingface.co/knowledgator/gliner-pii-edge-v1.0
-  License: Apache License 2.0. The full text is in the LICENSE file that comes with this one.
+  License: Apache License 2.0. The full text is in the LICENSE file that comes with Halfdoor
+  and with this model's release.
   Changed by Halfdoor: its last step is reordered and trimmed to 1536 units, and its weights are
   stored as 16-bit numbers. scripts/specialist-model.py in https://github.com/JacksonAndrews17/Halfdoor
   makes every change.

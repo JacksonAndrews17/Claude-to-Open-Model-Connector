@@ -51,6 +51,15 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - if: matrix.install == 'desktop'
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      # The small private-detail model. It is checked against its checksum when the file is packed.
+      - if: matrix.install == 'desktop'
+        run: pip install onnx==1.24.0 numpy
+      - if: matrix.install == 'desktop'
+        run: python scripts/specialist-model.py
+      - if: matrix.install == 'desktop'
         run: npm run build:mcpb -- windows
       - if: matrix.install == 'desktop'
         run: node scripts/check-bundle.ts build/windows --browser
@@ -76,5 +85,11 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      # The small private-detail model. It is checked against its checksum when the file is packed.
+      - run: pip install onnx==1.24.0 numpy
+      - run: python scripts/specialist-model.py
       - run: npm run build:mcpb -- mac
       - run: node scripts/check-bundle.ts build/mac

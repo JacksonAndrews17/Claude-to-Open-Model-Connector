@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOOLS } from '../src/contract/index.ts';
+import { FILES } from '../src/private/specialist-files.ts';
 import { ROOT } from './build-plugin.ts';
 
 const NODE = 'v24.24.0';
@@ -45,8 +46,26 @@ const run = (cmd: string, args: string[], cwd = ROOT) => onWindows && /^np[mx]$/
   : execFileSync(cmd, args, { cwd, stdio: ['ignore', 'ignore', 'inherit'] });
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
 
+/** ONNX Runtime's license and the notices of what is built into it. Its npm package has neither. */
+const ONNX = '1.31.1';
+const ONNX_TEXTS = {
+  'LICENSE': '2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c',
+  'ThirdPartyNotices.txt': '143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3',
+};
+async function onnxTexts(out: string): Promise<void> {
+  const { version } = JSON.parse(readFileSync(join(out, 'package.json'), 'utf8'));
+  if (version !== ONNX) throw new Error(`onnxruntime-web is now ${version}. Change ONNX and the checksums of its license texts in this file.`);
+  for (const [name, sha256] of Object.entries(ONNX_TEXTS)) {
+    const res = await fetch(`https://raw.githubusercontent.com/microsoft/onnxruntime/v${ONNX}/${name}`);
+    if (!res.ok) throw new Error(`Could not download ONNX Runtime's ${name}: ${res.status}`);
+    const text = Buffer.from(await res.arrayBuffer());
+    if (createHash('sha256').update(text).digest('hex') !== sha256) throw new Error(`ONNX Runtime's ${name} is not the expected file.`);
+    writeFileSync(join(out, name), text);
+  }
+}
+
 /** Everything that is the same on every computer. */
-function common(dir: string): void {
+async function common(dir: string): Promise<void> {
   rmSync(join(ROOT, 'dist'), { recursive: true, force: true });
   run('npm', ['run', 'build']);
   mkdirSync(dir, { recursive: true });
@@ -56,9 +75,19 @@ function common(dir: string): void {
   cpSync(join(ROOT, 'dashboard', 'halfdoor-floor-3d.html'), join(dir, 'dashboard', 'halfdoor-floor-3d.html'));
   cpSync(join(ROOT, 'dist'), join(dir, 'dist'), { recursive: true, filter: f => !f.endsWith('.d.ts') && !f.includes(join('dist', 'fake-model')) });
   run('npm', ['ci', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund'], dir);
-  // Only these files of the big packages are used, and the rest is 70 MB.
+  // The small private-detail model, so there is nothing to download. scripts/specialist-model.py makes it.
+  for (const f of FILES) {
+    const from = join(BUILD, 'specialist', f.name);
+    if (!existsSync(from) || createHash('sha256').update(readFileSync(from)).digest('hex') !== f.sha256) throw new Error(`${from} is missing or is not the expected file. Run: python scripts/specialist-model.py`);
+    cpSync(from, join(dir, 'models', f.name));
+  }
+  cpSync(join(ROOT, 'packaging', 'private-details', 'CREDITS.txt'), join(dir, 'models', 'CREDITS.txt'));
+  // Only used by onnxruntime-web's other builds.
+  for (const name of ['onnxruntime-common', 'protobufjs', '@protobufjs', 'flatbuffers', 'guid-typescript', 'long', 'platform']) rmSync(join(dir, 'node_modules', name), { recursive: true, force: true });
+  // Only these files of the big packages are used, and the rest is 200 MB.
   for (const [name, files] of Object.entries({
     '@cantoo/pdf-lib': ['package.json', 'LICENSE.md', 'dist/pdf-lib.min.js'],
+    'onnxruntime-web': ['package.json', 'README.md', 'dist/ort.wasm.bundle.min.mjs', 'dist/ort-wasm-simd-threaded.wasm'],
     'tesseract.js-core': ['package.json', 'LICENSE', 'index.js', 'tesseract-core-simd-lstm.js', 'tesseract-core-simd-lstm.wasm'],
     '@tesseract.js-data/eng': ['package.json', 'README.md', 'index.js', '4.0.0_best_int/eng.traineddata.gz'],
   })) {
@@ -68,6 +97,7 @@ function common(dir: string): void {
     cpSync(slim, full, { recursive: true });
     rmSync(slim, { recursive: true });
   }
+  await onnxTexts(join(dir, 'node_modules', 'onnxruntime-web'));
 }
 
 /** Puts one published copy of Node.js, and its license, in a folder. */
@@ -109,7 +139,7 @@ const targets = process.argv.slice(2).length ? process.argv.slice(2) : ['mac', '
 for (const t of targets) if (!TARGETS[t]) throw new Error(`Unknown computer "${t}". Use: ${Object.keys(TARGETS).join(', ')}`);
 const shared = join(BUILD, 'common');
 rmSync(shared, { recursive: true, force: true });
-common(shared);
+await common(shared);
 for (const t of targets) {
   const dir = join(BUILD, t), { name, platform } = TARGETS[t]!, file = join(BUILD, name);
   rmSync(dir, { recursive: true, force: true });

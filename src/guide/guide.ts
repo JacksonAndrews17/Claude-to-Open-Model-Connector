@@ -25,8 +25,9 @@ import type { System } from './apps.ts';
 import { applyBlock, planBlock } from './block.ts';
 import type { BlockOptions, BlockPlan } from './block.ts';
 import { createChat } from './chat.ts';
-import type { Chat, HalfdoorApp } from './chat.ts';
+import type { Chat, HalfdoorApp, PrivacyCheck } from './chat.ts';
 import { createPuller, HIDING_TESTED, OFFERS, suggest } from './models.ts';
+import { downloadSpecialist, specialistFiles } from '../private/specialist-files.ts';
 import type { Download } from './models.ts';
 import { PRACTICE_ID, PRACTICE_JOB, practicePath, removeLetters, writeLetters } from './practice.ts';
 
@@ -60,6 +61,8 @@ export interface GuideOptions extends BlockOptions {
   apps?: readonly (readonly [string, string])[]; memoryGb?: number;
   system?: System; openSite?: (url: string) => void; pollMs?: number;
   halfdoorApp?: () => HalfdoorApp | undefined;
+  /** For tests: a stand-in for the download of the small private-detail model. */
+  privacyCheck?: PrivacyCheck;
 }
 export interface GuideModels { state(): Promise<PageModels>; choose(app: string, name: string): Promise<void>; download(name: string): Promise<void>; cancel(): void }
 export interface Guide { handle(req: IncomingMessage, res: ServerResponse): boolean; open(): void; /** Keeps Claude Code out of private folders, for the app's Settings screen. */ guard: { plan(): BlockPlan; add(sandbox: boolean): void }; /** The models on this computer, for the app's Settings screen. */ models: GuideModels; /** Setup from the chat. */ chat: Chat; /** A page is up or a download is running, so the helper must not stop. */ busy(): boolean; close(): void }
@@ -159,10 +162,22 @@ export function createGuide(o: GuideOptions): Guide {
     if (!ollama) throw new LwError('model_offline', 'Ollama is not open. Open it, then try again.');
     pull.start(new URL(ollama.base_url).origin, wanted, () => choose('Ollama', wanted).catch(() => { /* it is still offered */ }));
   }
+  let getting: { abort: AbortController; done: Promise<void> } | undefined, checkFailed = false;
+  const privacyCheck: PrivacyCheck = o.privacyCheck ?? {
+    state: () => specialistFiles(home) ? 'ready' : getting ? 'downloading' : checkFailed ? 'failed' : 'missing',
+    start() {
+      if (getting || specialistFiles(home)) return;
+      const abort = new AbortController();
+      checkFailed = false;
+      getting = { abort, done: downloadSpecialist(home, { signal: abort.signal }).catch(() => { checkFailed = true }).finally(() => { getting = undefined }) };
+    },
+    finished: () => getting?.done ?? Promise.resolve(),
+    close: () => getting?.abort.abort(),
+  };
   const preparePractice = () => { writeLetters(practiceDir); addPractice(home, PRACTICE_ID, practiceDir) };
 
   const chat = createChat({
-    system: o.system ?? thisComputer(o.platform, userHome), state, apps, choose, download, cancelDownload: pull.cancel, preparePractice,
+    system: o.system ?? thisComputer(o.platform, userHome), state, apps, choose, download, cancelDownload: pull.cancel, preparePractice, privacyCheck,
     async tidyPractice() {
       const busy = (await core.floorStatus()).jobs.some(j => j.source === PRACTICE_ID && !['done', 'failed', 'cancelled'].includes(j.status));
       if (busy || !loadConfig(home).sources.some(s => s.id === PRACTICE_ID)) return;
@@ -264,8 +279,8 @@ export function createGuide(o: GuideOptions): Guide {
       choose, download, cancel: () => pull.cancel(),
     },
     guard: { plan: () => planBlock(roots(), o), add: sandbox => applyBlock(roots(), sandbox, o) },
-    busy: () => pull.busy() || chat.busy() || now() - seen < SEEN_MS * 6,
-    close() { pull.cancel(); chat.close(); signedIn(); token = code = undefined },
+    busy: () => pull.busy() || privacyCheck.state() === 'downloading' || chat.busy() || now() - seen < SEEN_MS * 6,
+    close() { pull.cancel(); privacyCheck.close(); chat.close(); signedIn(); token = code = undefined },
     handle(req, res) {
       const path = (req.url ?? '').split('?')[0]!;
       if (path !== '/setup' && !path.startsWith('/setup/api/')) return false;

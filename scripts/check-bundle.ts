@@ -10,7 +10,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync,
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { startFakeModel } from '../src/fake-model/server.ts';
@@ -33,6 +33,14 @@ const form: Record<string, string[]> = { folders: [docs], folder: [docs], model:
 const fill = (s: string) => s.replaceAll('${__dirname}', dir).replaceAll('${CLAUDE_PLUGIN_ROOT}', dir);
 const { command } = start;
 const all = start.args.flatMap(a => { const field = /^\$\{user_config\.(\w+)\}$/.exec(a)?.[1]; return field ? form[field]! : [fill(a)] });
+// The small private-detail model comes with the desktop file, and has to run from there.
+if (existsSync(join(dir, 'models'))) {
+  const from = (f: string) => import(pathToFileURL(join(dir, 'dist', 'private', f)).href), files = (await from('specialist-files.js')).specialistFiles(home);
+  const check = (await from('specialist-host.js')).createSpecialist(() => files), r = await check.find('Otto Quillfeather will pay the rent for Brask & Lune.', AbortSignal.timeout(60_000));
+  check.close();
+  assert.ok(files && r.complete && r.secrets.some((s: { value: string }) => s.value === 'Otto Quillfeather'), `the privacy check works: ${JSON.stringify(r)}`);
+  console.log('The privacy check found the name');
+}
 const began = Date.now(), took = () => `${((Date.now() - began) / 1000).toFixed(1)} s`;
 const client = new Client({ name: 'check-bundle', version: '1' });
 await client.connect(new StdioClientTransport({ command: fill(command), args: all, env: { ...process.env, HALFDOOR_HOME: home } as Record<string, string> }));

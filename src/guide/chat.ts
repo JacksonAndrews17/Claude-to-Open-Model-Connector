@@ -10,12 +10,15 @@ import type { Found } from '../setup.ts';
 import { DOWNLOAD_PAGE } from './apps.ts';
 import type { System } from './apps.ts';
 import type { GuideState } from './guide.ts';
+import { DOWNLOAD_MB } from '../private/specialist-files.ts';
 import { PRACTICE_JOB } from './practice.ts';
 
 type Status = ToolOutput<'setup_status'>;
 type Folder = NonNullable<Status['folder']>;
 
 export interface HalfdoorApp { open(): void; installed(): boolean }
+
+export interface PrivacyCheck { state(): Status['privacy_check']; /** Downloads it, unless it is here or on its way. */ start(): void; /** Done, failed or stopped. */ finished(): Promise<void>; close(): void }
 
 export interface ChatParts {
   system: System;
@@ -29,6 +32,8 @@ export interface ChatParts {
   tidyPractice: () => Promise<void>;
   addFolders: (paths: string[]) => number;
   openSite: (url: string) => void;
+  /** The small model that only finds private details. */
+  privacyCheck: PrivacyCheck;
   /** Halfdoor's own app window, once there is one to install. */
   halfdoorApp?: () => HalfdoorApp | undefined;
   now?: () => number; /** How often to look again while waiting. */ pollMs?: number;
@@ -50,6 +55,7 @@ const SAY: Record<Status['next'], string> = {
   ready: 'Setup is done. Ask what they would like to know about their files, or suggest a task from list_tasks. Once only, you can offer the live floor with show_floor.',
 };
 const OWN_APP = 'First, once only, say: "Halfdoor has its own app, where you check what I receive. Want me to add it?" Wait for their answer before you go on. If they agree, call set_up with step "halfdoor_app". If they would rather not, the review window still opens by itself when it is needed.';
+const CHECK = `First, once only, say: "Halfdoor has a small extra check that looks for names, addresses and account numbers before anything reaches me. It is ${DOWNLOAD_MB} MB, downloads once from Halfdoor's page on GitHub, and then works on your computer without the internet. Want it?" Wait for their answer before you go on. If they agree, call set_up with step "privacy_check". If not, everything still works, with one check fewer.`;
 const FOLDER: Record<Folder, string> = {
   choosing: 'The folder chooser is open on their screen. It may be behind another window. Call setup_status with wait_seconds to see when they have picked.',
   added: 'The folder is added as private: they check every answer in the review window before you get it. Tell them two things. Halfdoor controls only what goes through it, so you could still open the folder another way if they gave you access to it. And hiding can miss things, so they should read before they send.',
@@ -62,7 +68,7 @@ const FOLDER: Record<Folder, string> = {
 
 export function createChat(p: ChatParts): Chat {
   const { now = Date.now, pollMs = 500 } = p;
-  let picking: { abort: AbortController; done: Promise<void> } | undefined, folder: Folder | undefined, offered = false;
+  let picking: { abort: AbortController; done: Promise<void> } | undefined, folder: Folder | undefined, offered = false, offeredCheck = false;
   const pause = () => new Promise<void>(ok => { setTimeout(ok, pollMs) });
 
   async function look(): Promise<Status> {
@@ -77,8 +83,9 @@ export function createChat(p: ChatParts): Chat {
       : s.practice.now && !s.practice.done ? 'finish_practice' : !s.practice.done && !mine ? 'practice' : !mine ? 'add_folder' : 'ready';
     if (picking) folder = 'choosing';
     const its = p.halfdoorApp?.(), own = its && (its.installed() ? 'installed' as const : 'not_installed' as const);
+    const check = p.privacyCheck.state(), offerCheck = !offeredCheck && (check === 'missing' || check === 'failed') && ['practice', 'add_folder', 'ready'].includes(next);
     return {
-      ready: next === 'ready', next, say: folder === 'added' ? `${FOLDER.added} ${SAY[next]}` : folder ? FOLDER[folder] : own === 'not_installed' && next === 'practice' && !offered ? `${OWN_APP} ${SAY[next]}` : SAY[next],
+      ready: next === 'ready', next, say: folder === 'added' ? `${FOLDER.added} ${SAY[next]}` : folder ? FOLDER[folder] : offerCheck ? `${CHECK} ${SAY[next]}` : own === 'not_installed' && next === 'practice' && !offered ? `${OWN_APP} ${SAY[next]}` : SAY[next],
       computer: { system: s.platform, memory_gb: s.memory_gb, ...(s.free_gb !== undefined && { free_gb: s.free_gb }) },
       app,
       ...(s.model && { model: { name: s.model.name, ready: s.model.ready } }),
@@ -87,6 +94,7 @@ export function createChat(p: ChatParts): Chat {
         : { name: best.name, installed: best.installed, about: `${best.tier}. ${best.about}${HIDING_TESTED.includes(best.name) ? '' : ' We have not tested how well it finds private details either.'}`, ...(!best.installed && { download_gb: best.gb }) } }),
       ...(d && { download: { name: d.name, state: d.state, percent: d.total ? Math.floor(d.done / d.total * 100) : 0, ...(d.message && { message: d.message }) } }),
       ...(own && { halfdoor_app: own }),
+      privacy_check: check,
       practice: s.practice.done ? 'done' : s.practice.now ?? (s.practice.added ? 'ready' : 'not_run'),
       folders: mine, ...(folder && { folder }),
       ...(mine > 0 && s.block.found && (s.block.rules.length > 0 || s.block.cannot.length > 0) && { claude_code_can_open_folders: true as const }),
@@ -166,6 +174,14 @@ export function createChat(p: ChatParts): Chat {
         case 'stop_download': {
           p.cancelDownload();
           return until(5, x => x.download?.state !== 'running');
+        }
+        case 'privacy_check': {
+          offeredCheck = true;
+          if (p.privacyCheck.state() === 'ready') return { ...await look(), say: 'The extra check is already on this computer. Go on with the next step.' };
+          p.privacyCheck.start();
+          await Promise.race([p.privacyCheck.finished(), new Promise(ok => { setTimeout(ok, PICK_WAIT * 1000).unref() })]);
+          const after = await look();
+          return { ...after, say: { ready: 'The extra check is in place and runs by itself from now on.', downloading: 'The extra check is still downloading and will start by itself. They don\'t have to wait.', failed: 'The extra check could not be downloaded. They can try again later. Everything else works without it.', missing: 'The extra check was not downloaded.' }[after.privacy_check] + ` ${after.say}` };
         }
         case 'halfdoor_app': {
           const its = p.halfdoorApp?.();
