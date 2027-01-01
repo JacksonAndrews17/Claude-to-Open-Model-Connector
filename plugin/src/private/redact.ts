@@ -10,6 +10,7 @@ import { split, tokens } from '../core/split.ts';
 import type { Extra } from './extras.ts';
 import { BODY_ENDING, namePhrases, namedBodies } from './organisations.ts';
 import type { Phrase } from './organisations.ts';
+import { labelWord } from './types.ts';
 import type { Hidden, Kind } from './types.ts';
 
 export interface Secret { kind: Kind; value: string; /** The only words of it that are also hidden when they stand alone. Left out, every distinctive word is. */ parts?: string[] }
@@ -126,7 +127,23 @@ function withPrefix(text: string, p: Span): Span {
 }
 
 /** Text in a file that reads like one of our labels. Its brackets are changed, so it can't be taken for one. */
-const LOOKALIKE = /\[((?:name|organisation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden)(?: \d+)?)\]/giu;
+const LOOKALIKE = /\[((?:name|organi[sz]ation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden)(?: \d+)?)\]/giu;
+
+// Titles say who is meant only when two of them differ, so they are left out when names are compared.
+const TITLES: Record<string, string> = { mr: 'm', sir: 'm', lord: 'm', herr: 'm', herrn: 'm', monsieur: 'm', sr: 'm', senor: 'm', ms: 'f', mrs: 'f', miss: 'f', lady: 'f', frau: 'f', mme: 'f', madame: 'f', sra: 'f', senora: 'f', mx: '', dr: '', prof: '', professor: '' };
+const nameWords = (s: string) => words(s).filter((w, i) => i > 0 || !Object.hasOwn(TITLES, w));
+const formOf = (s: string) => { const w = words(s)[0] ?? ''; return Object.hasOwn(TITLES, w) ? TITLES[w] : undefined };
+
+/** "Tobiah Marrowgate of Larkspindle Bakery Ltd" is a person and a company, once the person is known by name. */
+function apart(list: Secret[]): Secret[] {
+  const people = new Set(list.filter(s => s.kind === 'name').map(s => nameWords(s.value).join(' ')));
+  return list.map(s => {
+    const m = s.kind === 'organisation' && /^(.+?)\s+(?:of|for|from|and|&)(?:\s+the)?\s+(.+\s.+)$/su.exec(s.value);
+    if (!m || !people.has(nameWords(m[1]!).join(' ')) || nameWords(m[1]!).length < 2) return s;
+    const rest = new Set(words(m[2]!));
+    return { ...s, value: m[2]!, ...(s.parts && { parts: s.parts.filter(p => rest.has(p)) }) };
+  });
+}
 
 export interface HiderOptions { /** Kinds to hide. Left out, all of them. */ hides?: (k: Kind) => boolean; /** What else to hide, such as the person's own words. */ extras?: (text: string) => Extra[]; /** Gives each detail its label. Left out, numbers start at 1 and belong to this hider. */ label?: (kind: Kind, key: string, value: string) => string }
 
@@ -139,13 +156,14 @@ export function createHider(secrets: Secret[], { hides = () => true, extras = ()
       const k = words(s.value).join(' ');
       if (!k || COMMON.has(k)) continue;
       const had = seen.get(k);
-      if (!had) { const mine = { ...s }; seen.set(k, mine); known.push(mine); keys.set(mine, `s\0${k}`) }
+      if (!had) { const mine = { ...s }; seen.set(k, mine); known.push(mine); keys.set(mine, `s\0${s.kind === 'name' && nameWords(s.value).length > 1 ? nameWords(s.value).join(' ') : k}`) }
       // Found again by a search that hides each of its words: the wider hiding wins.
       else if (!s.parts) delete had.parts;
       else if (had.parts) had.parts = [...had.parts, ...s.parts];
     }
   };
-  learn(secrets);
+  learn(apart(secrets));
+  const people = secrets.filter(s => s.kind === 'name');
   const extra = new Map<string, Secret>();
   /** One object for one thing, however it is written, because labels go by object. */
   const same = (e: Extra, value: string) => {
@@ -153,13 +171,29 @@ export function createHider(secrets: Secret[], { hides = () => true, extras = ()
     extra.set(k, s); keys.set(s, k);
     return s;
   };
-  const labels = new Map<Secret, string>(), count = new Map<Kind, number>(), hidden = new Map<string, Hidden>();
-  const label = (s: Secret, value: string) => {
+  const labels = new Map<Secret, string>(), count = new Map<Kind, number>(), own = new Map<string, string>(), hidden = new Map<string, Hidden>();
+  /**
+   * "Ms Ferncastle" is Ms Odalys Ferncastle when this file has nobody else with that surname, so both get one label.
+   * With two people it could be, or both a Mr and a Ms, they stay apart.
+   */
+  const person = (s: Secret): Secret => {
+    if (s.kind !== 'name' || shownKind(s) !== 'name') return s;
+    const own = nameWords(s.value);
+    if (own.length !== 1) return s;
+    const last = known.filter(x => x.kind === 'name' && shownKind(x) === 'name' && nameWords(x.value).at(-1) === own[0]), full = last.filter(x => nameWords(x.value).length > 1);
+    const people = new Set(full.map(x => nameWords(x.value).join(' '))), forms = new Set(last.map(x => formOf(x.value)).filter(Boolean));
+    return people.size === 1 && forms.size < 2 ? full[0]! : s;
+  };
+  const label = (found: Secret, value: string) => {
+    const s = person(found);
     let l = labels.get(s);
     if (!l) {
       const k = shownKind(s);
       if (outside) l = outside(k, keys.get(s)!, s.value);
-      else { const n = (count.get(k) ?? 0) + 1; count.set(k, n); l = `[${k} ${n}]` }
+      else {
+        l = own.get(keys.get(s)!);
+        if (!l) { const n = (count.get(k) ?? 0) + 1; count.set(k, n); own.set(keys.get(s)!, l = `[${labelWord(k)} ${n}]`) }
+      }
       labels.set(s, l);
     }
     hidden.set(`${l}\0${value}`, { label: l, value });
@@ -168,7 +202,7 @@ export function createHider(secrets: Secret[], { hides = () => true, extras = ()
   return {
     hide(given: string): string {
       const text = given.replace(LOOKALIKE, '($1)');
-      learn(patternSecrets(text));
+      learn(apart([...people, ...patternSecrets(text)]));
       const spans = [
         ...known.flatMap(s => locate(text, s).map(p => ({ ...(s.kind === 'phone' ? withPrefix(text, p) : p), s }))),
         ...extras(text).map(e => ({ start: e.start, end: e.end, s: same(e, text.slice(e.start, e.end)) })),

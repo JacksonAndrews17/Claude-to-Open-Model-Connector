@@ -18,7 +18,7 @@ export function cardView(status, jobId, unread = null) {
   const last = jobs.at(-1), title = jobId || jobs.length === 1 ? last?.label ?? 'Halfdoor' : busy.length === 1 ? busy[0].label : 'Halfdoor';
   const sum = k => (busy.length ? busy : jobs.slice(-1)).reduce((n, j) => n + j.progress[k], 0);
   if (jobId && !last) return { title, line: 'This job is over and is no longer shown.', way: null, acts: [], live: false };
-  if (!last) return { title, line: 'Ready. Your computer will do the reading, and you decide what Claude gets.', way: null, acts: ['practice', 'folder'], live: false };
+  if (!last) return { title, line: 'Ready. Your own model will do the reading, and you decide what Claude gets.', way: null, acts: ['practice', 'folder'], live: false };
   const units = sum('units'), done = sum('done'), failed = sum('failed'), waiting = sum('waiting_approval'), withheld = sum('withheld'), reading = sum('running');
   const ready = Math.max(0, done - waiting - withheld), read = done + failed;
   const way = { files: sum('queued'), reading, waiting, sent: ready,
@@ -29,8 +29,8 @@ export function cardView(status, jobId, unread = null) {
     const left = read < units;
     if (waiting) return { ...on, line: `${some(waiting, 'answer is', 'answers are')} waiting for you. Claude can’t see ${waiting === 1 ? 'it' : 'them'} yet.${left ? ` ${read} of ${some(units, 'file')} read so far.` : ''}`, acts: ['review', 'floor'] };
     if (!status.model.online && status.model.name === 'no-model-chosen') return { ...on, line: 'No model chosen yet. Ask Claude to set up Halfdoor.', acts: ['floor'] };
-    if (!status.model.online) return { ...on, line: 'On hold. The model on your computer is not running. Open Ollama or LM Studio and it carries on.', acts: ['floor'] };
-    return { ...on, line: read ? `${read} of ${some(units, 'file')} read.` : `Your computer is starting on ${some(units, 'file')}.`, acts: ['floor'] };
+    if (!status.model.online) return { ...on, line: 'On hold. Your model is not answering. Open Ollama or LM Studio and it carries on.', acts: ['floor'] };
+    return { ...on, line: read ? `${read} of ${some(units, 'file')} read.` : `Your model is starting on ${some(units, 'file')}.`, acts: ['floor'] };
   }
   const bits = [withheld && `${some(withheld, 'answer was', 'answers were')} not sent.`, failed && `${some(failed, 'file')} could not be read.`].filter(Boolean).join(' ');
   if (last.status === 'cancelled') return { ...over, line: `Cancelled. ${bits}`.trim(), acts: [] };

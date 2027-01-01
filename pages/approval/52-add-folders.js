@@ -9,13 +9,13 @@
   }
   function renderAdder(fid) {
     const a = adder;
-    const sig = JSON.stringify([a.open, a.places, a.at, a.browse, [...a.chosen], a.confirm, a.error, a.busy]);
+    const sig = JSON.stringify([startNow(), a.open, a.places, a.at, a.browse, [...a.chosen], a.confirm, a.error, a.busy]);
     if (!fid && ui.adder.dataset.v === sig) return;
     ui.adder.dataset.v = sig;
     const again = (f) => renderAdder(f);
     const title = el('h3', null, 'Add a folder');
     if (!a.open) {
-      return swap(ui.adder, [title, el('p', null, 'One folder, several, or a whole drive. Everything you add starts private, and you read every answer until you choose otherwise.'),
+      return swap(ui.adder, [title, el('p', null, 'One folder, several, or a whole drive. Everything you add starts private.' + startWords()),
         el('div', { class: 'row' }, button('Add a folder\u2026', openAdder, { class: 'primary', fid: 'open' }))], fid);
     }
     const close = () => { Object.assign(a, { open: false, places: null, browse: null, confirm: false, error: '' }); a.chosen.clear(); again('open'); };
@@ -47,7 +47,7 @@
       picked.length ? el('p', null, el('strong', null, 'Chosen: '), picked.map((c, i) => [i ? ', ' : '', bdi(c.name.startsWith('place:') ? c.name.slice(6) : parts(c.name).at(-1) || c.name)])) : null,
       a.error ? el('p', { class: 'box bad', role: 'alert' }, safe(a.error)) : null,
       a.confirm ? yesNo('Confirm adding a large area', el('strong', null, 'Let the local model read this much?'), [
-        'The model on this computer may read documents anywhere in it: text, Word, PDF, Excel and CSV files, and saved emails. Claude can\'t. You pick the files for every job, and nothing goes to Claude until you send it, unless you choose otherwise.',
+        ModelWhere() + ' may read documents anywhere in it: text, Word, PDF, Excel and CSV files, and saved emails. Claude can\'t. You pick the files for every job, and nothing goes to Claude until you send it, unless you choose otherwise.',
         'Left out: system files, app data, hidden files, other people\'s accounts, and anything named like a password or key. A password written inside an ordinary document is not noticed, so look for those when you review.',
         'Your computer may ask you to allow access to places such as Desktop, Documents and Downloads. The name it shows may be \u201cnode\u201d.'],
         'Yes, add it', () => send(true), () => { a.confirm = false; again('add'); })

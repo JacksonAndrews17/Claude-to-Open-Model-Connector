@@ -77,7 +77,7 @@
       // Never leave an old result beside a new choice.
       shown = null; stale.hidden = true; out.replaceChildren();
       stop.hidden = false;
-      setText(status, 'The model on this computer is reading the file. A long file can take a few minutes.');
+      setText(status, ModelWhere() + ' is reading the file. A long file can take a few minutes.');
       reword();
       try {
         const r = await call('POST', '/api/preview', body, mine, PREVIEW_MS);

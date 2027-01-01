@@ -9,6 +9,7 @@ import { holds, isBroad, loadConfig, spotter } from '../core/config.ts';
 import { forgetSource } from '../core/confirm.ts';
 import { looksSecret } from '../core/protected.ts';
 import { addFolders, removeFolder } from '../setup.ts';
+import { startLevel } from './agreed.ts';
 import type { Levels } from './levels.ts';
 import type { PageBrowse, PagePlace } from './types.ts';
 
@@ -79,6 +80,9 @@ export function createFolders(o: { home: string; levels: Levels; emit: (e: NewEv
       if (broad && confirm !== true) throw new LwError('needs_confirmation', 'This gives the local model a whole home folder, drive or computer, so it needs your confirmation.');
       const ids = addFolders(home, paths);
       levels.folders();
+      // A whole drive or home folder always starts with every answer read.
+      const start = startLevel(home);
+      if (!broad && start !== 'ask_every') for (const id of ids) levels.change(id, start, { confirm: true });
       for (const source_id of ids) emit({ type: 'folder.added', actor: { kind: 'person' }, source_id });
       if (ids.length) onChange();
       return ids.length;

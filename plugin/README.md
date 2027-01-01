@@ -15,7 +15,7 @@ Free and open source. An independent project, not made or endorsed by Anthropic.
 
 ## What it's for
 
-**Use Claude on private work.** Put client files, contracts or personal records in a private folder. The model on your computer reads them, and you see its answers before Claude does. Release them, edit them or hold them back. Names, contact details and account numbers start hidden. Claude can then compare, plan and write from what you released.
+**Use Claude on private work.** Put client files, contracts or personal records in a private folder. The model on your computer (or on a second one at home, if you turn that on) reads them, and you see its answers before Claude does. Release them, edit them or hold them back. Names, contact details and account numbers start hidden. Claude can then compare, plan and write from what you released.
 
 **Get more done.** It also helps when nothing is secret. Some jobs are one question asked of every file in a folder: sort these, pull the dates out of those, summarize each one. Claude plans the job, and local models work through the files. In our test, a small model went through 40 invented contracts in 84 seconds on one Mac and got 33 fully right, so [check what matters](#how-good-is-it).
 
@@ -122,7 +122,7 @@ Halfdoor is also a plugin for Claude Code. Cowork should run it too when it work
    ```
 
 2. Leave the questions it asks empty, restart Claude Code, and say "Set up Halfdoor."
-3. Block Claude Code's direct way into your private folders. Open Halfdoor, choose **Privacy**, and press **Keep Claude Code out**. It shows you the change first and keeps a copy of your old settings.
+3. Block Claude Code's direct way into your private folders. Open Halfdoor, choose **Settings**, then **Advanced**, and press **Keep Claude Code out**. It shows you the change first and keeps a copy of your old settings.
 
 You can have both installs. They share the same folders, jobs and app.
 
@@ -130,17 +130,17 @@ Don't use Claude Code on Windows with a private folder. The protection that keep
 
 ## Stay in control
 
-- **The Halfdoor app.** It opens by itself when an answer is waiting, and holds your folders, mail, privacy choices and history. You can add it to your apps, or ask Claude to open it. Claude can't press anything in it for you. Prefer a terminal? [Review there instead](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#review-in-a-terminal).
-- **Private chat.** A bar at the bottom of the app lets you talk to the model on your computer. Ask about your own files, have an answer changed before Claude gets it, or say how you want answers written. Claude can't see the chat, and nothing in it is sent unless you send it.
+- **The Halfdoor app.** It opens by itself when an answer is waiting, and holds your folders, mail, settings and history. You can add it to your apps, or ask Claude to open it. Claude can't press anything in it for you. Prefer a terminal? [Review there instead](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#review-in-a-terminal).
+- **Private chat.** A bar at the bottom of the app lets you talk to the model that reads your files. Ask about your own files, have an answer changed before Claude gets it, or say how you want answers written. Claude can't see the chat, and nothing in it is sent unless you send it.
 - **Stop everything.** One button in the app stops every job. Answers that were waiting for you are dropped, not sent.
-- **How often it checks with you.** You read every answer until you choose otherwise, for one folder or all of them. Only you can change it. Answers from scans always wait for you. [What each choice does](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#how-often-halfdoor-checks-with-you).
+- **How often it checks with you.** You read every answer until you choose otherwise, for one folder or all of them. Only you can change it, also for folders you add later. Answers from scans always wait for you. [What each choice does](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#how-often-halfdoor-checks-with-you).
 - **What Claude can see.** For each private folder you choose whether names are shown, which kinds of detail are hidden, and your own words to hide, in one folder or in all of them. Hidden details get a number, such as `[name 3]`, so Claude can still follow who is who. Names, contact details, account numbers and health details start hidden, and dates and amounts start shown. Hiding helps you review. It misses things. [Choose what Claude can see](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#choose-what-claude-can-see).
 - **Try it on a file.** Pick a file in a private folder and see it with its details hidden, or see the answer to a question as Claude would get it. Try out words to hide. No job runs and Claude gets nothing. [How to try it](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#try-it-on-a-file).
 - **Mail.** Choose which folders, people and dates your local model may read in Gmail or Outlook, and review what Claude gets, as with a private folder. Halfdoor can't send, change or delete mail. It hasn't been tried with a real mailbox yet. [Connecting a mailbox](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/MAIL.md).
 - **Letters with the real names in.** Claude can write with stand-ins such as `[name 1]`. Your computer fills in the real details, you check the draft in the app, and it saves a Word or text file in your private folder. Claude never gets the filled version.
 - **See what Claude received.** **History** in the app lists it, word for word. It can also make a one-page record to print or save as a PDF, for a client or manager. The record shows what was sent, not that it was safe to send.
 - **Delete old records.** Halfdoor keeps its copies until you choose otherwise. There you can also delete them, be asked when they get old, or have them deleted after a number of days you pick. Your own files are never touched.
-- **Home.** The app opens on a picture of who is doing what: your folders, the workers on this computer, and Claude. It says what waits for you, and you can click a folder, a worker or the door. The picture holds counts and times, and never file names or contents.
+- **Home.** The app opens on a picture of who is doing what: your folders, the workers, and Claude. It says what waits for you, and you can click a folder, a worker or the door. The picture holds counts and times, and never file names or contents.
 
 <img src="https://raw.githubusercontent.com/JacksonAndrews17/Halfdoor/main/docs/images/home.png" alt="Halfdoor's Home screen: a small office with two workers at desks, a folder of client letters, one answer waiting at the door for review, and two results on Claude's desk." width="720">
 
@@ -220,11 +220,11 @@ Still stuck? [Open an issue](https://github.com/JacksonAndrews17/Halfdoor/issues
 
 ## Update it
 
-Download the newest file and install it over the old one. Don't uninstall first. If you do, a folder you chose in the install form is taken out of Halfdoor, along with the privacy choices you made for it. Your files aren't touched, and you can add the folder again.
+Download the newest file and install it over the old one. Your folders and choices stay. If you once chose a folder in the install form and the form comes back empty, Halfdoor asks you whether to keep it.
 
 ## Remove it
 
-1. In Halfdoor, disconnect any mailbox under **Mail**. Deleting files later does not withdraw the permission at Google or Microsoft. If you added Halfdoor to your apps, press **Remove it from my apps** under **Privacy**. Then press **Stop everything**.
+1. In Halfdoor, disconnect any mailbox under **Mail**. Deleting files later does not withdraw the permission at Google or Microsoft. If you added Halfdoor to your apps, press **Remove it from my apps** in **Settings**, **Halfdoor in your apps**. Then press **Stop everything**.
 2. Remove it. In the Claude app, open Settings, then Extensions, and uninstall Halfdoor. In Claude Code, type `/plugin uninstall halfdoor@halfdoor`. If you installed both, remove both.
 3. The background helper stops by itself: usually within seconds of removing it and closing Claude Code. Text you haven't released is dropped, not sent.
 4. **Your settings, log and receipts stay**, because you may want to keep them. To erase them, delete the `.halfdoor` folder. On a Mac: in Finder choose Go, then Go to Folder, type `~/.halfdoor`, press Return, then go up one level and move `.halfdoor` to the Trash. Press Command, Shift and period if you can't see it. On Windows: in File Explorer click the address bar, type `%USERPROFILE%`, press Enter and delete `.halfdoor`. It also holds a 90 MB copy of Node.js there.
@@ -235,7 +235,7 @@ Your own documents are never touched.
 ## What it runs, sends and stores
 
 - **Runs:** a small server for each Claude app, and one shared background helper. The helper stops after 15 minutes with nothing running or waiting for you, or a few seconds after its files are removed. Everything except plain text is read in a separate locked-down process, scans included.
-- **Sends:** requests to the model app at the address in your settings, which is on this computer unless you change it. Released results go to Claude. If you agree to download a model, it asks Ollama to fetch that model from Ollama's servers. If you connect a mailbox, it reads mail from Google or Microsoft. There is no other network traffic, no account, no analytics and no automatic updates.
+- **Sends:** requests to the model app at the address in your settings, which is on this computer unless you choose another one at home and confirm it. Files then cross your home network, usually not encrypted, and every screen of the app says so. Released results go to Claude. If you agree to download a model, it asks Ollama to fetch that model from Ollama's servers. If you connect a mailbox, it reads mail from Google or Microsoft. There is no other network traffic, no account, no analytics and no automatic updates.
 - **Stores:** settings (including any words you asked to hide, in plain text), an activity log, the text Claude received, and receipts, in `.halfdoor`.
 - **Changes outside its own folder, only when you ask for it:** Halfdoor can add rules to Claude Code's settings file when you press the button. It can add itself to your apps: a small starter in your own Applications folder on a Mac, a Start menu shortcut on Windows, or a menu entry on Linux. On Windows and Linux its window is Edge or Chrome with a separate profile, kept in `.halfdoor`. Setup can create and remove a folder of invented letters called `Halfdoor practice` in your home folder. It can also open Ollama or LM Studio, and your computer's folder chooser.
 - **Downloads once:** the Claude Code plugin fetches the packages listed in its lock file from npm when you install it.
