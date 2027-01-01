@@ -130,7 +130,7 @@ Don't use Claude Code on Windows with a private folder. The protection that keep
 - **Letters with the real names in.** Claude can write with stand-ins such as `[name 1]`. Your computer fills in the real details, you check the draft in the app, and it saves a Word or text file in your private folder. Claude never gets the filled version.
 - **See what Claude received.** **History** in the app lists it, word for word. It can also make a one-page record to print or save as a PDF, for a client or manager. The record shows what was sent, not that it was safe to send.
 - **Delete old records.** Halfdoor keeps its copies until you choose otherwise. There you can also delete them, be asked when they get old, or have them deleted after a number of days you pick. Your own files are never touched.
-- **Live view.** A picture of who is doing what. Click a file, worker or folder to see more, cancel a job, or stop everything. It holds counts and times, never file names or contents. Checking answers happens only in the app.
+- **Home.** The app opens on a picture of who is doing what: your folders, the workers on this computer, and Claude. It says what waits for you, and you can click a folder, a worker or the door. The picture holds counts and times, and never file names or contents.
 
 Everything else Halfdoor saves is in a folder called `.halfdoor` in your home folder. Delete that folder to erase it. Letters you saved stay in your private folder, under `Halfdoor finished copies` unless you chose another place.
 

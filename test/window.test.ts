@@ -48,7 +48,7 @@ const URL_ = 'http://127.0.0.1:5000/#secretcode';
 
 test('on a Mac the address goes in on stdin and never in the arguments', () => {
   const m = shellOn('darwin');
-  for (const [path, width, height] of [['/#secretcode', 580, 780], ['/setup#secretcode', 1000, 800], ['/floor?in=app', 1200, 820]] as const) {
+  for (const [path, width, height] of [['/#secretcode', 1180, 820], ['/#secretcode&show=tab:home', 1180, 820], ['/#secretcode&show=tab:waiting', 580, 780], ['/#secretcode&show=item:job_1/item_1', 580, 780], ['/setup#secretcode', 1000, 800], ['/floor?in=app', 1200, 820]] as const) {
     assert.ok(m.shell.open(`http://127.0.0.1:5000${path}`, () => assert.fail()));
     const run = m.started.at(-1)!, given = JSON.parse(run.stdin);
     assert.deepEqual([run.command, run.args.slice(0, 2)], ['/usr/bin/osascript', ['-l', 'JavaScript']]);
@@ -69,7 +69,7 @@ test('Windows takes Edge, then Chrome, from their fixed places, in app mode with
     assert.ok(w.shell.open(URL_, () => assert.fail()));
     const run = w.started[0]!;
     assert.equal(run.command, want);
-    assert.deepEqual(run.args, [`--app=${URL_}`, `--user-data-dir=${join('/h', 'window')}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-sync', '--window-size=580,780']);
+    assert.deepEqual(run.args, [`--app=${URL_}`, `--user-data-dir=${join('/h', 'window')}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-sync', '--window-size=1180,820']);
     assert.equal(run.options.windowsHide, undefined, 'hiding would hide the window itself');
   }
 });
@@ -173,6 +173,36 @@ test('an open window is brought forward, and is only replaced when it cannot be 
   await tab.state();
   page.bring();
   assert.equal(opened.length, 3, 'a browser tab cannot come forward, so a new window takes over');
+});
+
+test('a window closed with its own close button is noticed when something needs it', async t => {
+  const opened: string[] = [], shell: Shell = { open: url => { opened.push(url); return () => {} }, browser: () => {} };
+  let waits = true;
+  const desk = { jobs: () => waits ? [{ items: [{}] }] : [], namesKept: false, stopped: false, stops: 0 }, levels = { folders: () => [], everywhere: () => [] }, copies = { list: () => [] }, records = { due: () => undefined, events: () => [] };
+  const page = await startPage({ home: folder(t), shell, fallbackMs: 60_000, aliveMs: 150, routes: () => [], settings: () => ({ model: 'm', bypass_minutes: 30, max_release_chars: 4000 }), desk, levels, copies, records, app: { installed: () => false, canInstall: () => false } } as unknown as PageOptions);
+  t.after(() => page.close());
+  const signIn = async () => (await call(page.port, 'POST', '/api/session', { code: opened.at(-1)!.split('#')[1]!.split('&')[0], front: true })).json.token as string;
+
+  page.open();
+  let token = await signIn();
+  await sleep(20);
+  page.nudge();
+  await call(page.port, 'GET', '/api/state', undefined, { 'x-lw-token': token });
+  await sleep(250);
+  assert.equal(opened.length, 1, 'it answered, so it is still there');
+
+  page.nudge();
+  await sleep(250);
+  assert.equal(opened.length, 2, 'it stayed quiet, and answers are waiting');
+  token = await signIn();
+  await sleep(20);
+  waits = false;
+  page.nudge();
+  await sleep(250);
+  assert.equal(opened.length, 2, 'nothing waits any more');
+  page.nudge(true);
+  await sleep(250);
+  assert.equal(opened.length, 3, 'asked for by name, so it opens');
 });
 
 const AWKWARD = 'a b\'s "q" $x `y` 100% é日';

@@ -1,6 +1,12 @@
   /* ---------- adding folders ---------- */
 
   const adder = { open: false, places: null, at: null, browse: null, chosen: new Map(), confirm: false, error: '', busy: false };
+  async function openAdder() {
+    const a = adder;
+    a.open = true; renderAdder('close');
+    const [p, b] = await Promise.all([ask('GET', '/api/places'), ask('GET', '/api/browse')]);
+    a.places = p.data ? p.data.places : []; a.browse = b.data || null; a.error = p.error || b.error || ''; renderAdder();
+  }
   function renderAdder(fid) {
     const a = adder;
     const sig = JSON.stringify([a.open, a.places, a.at, a.browse, [...a.chosen], a.confirm, a.error, a.busy]);
@@ -10,11 +16,7 @@
     const title = el('h3', null, 'Add a folder');
     if (!a.open) {
       return swap(ui.adder, [title, el('p', null, 'One folder, several, or a whole drive. Everything you add starts private, and you read every answer until you choose otherwise.'),
-        el('div', { class: 'row' }, button('Add a folder\u2026', async () => {
-          a.open = true; again('close');
-          const [p, b] = await Promise.all([ask('GET', '/api/places'), ask('GET', '/api/browse')]);
-          a.places = p.data ? p.data.places : []; a.browse = b.data || null; a.error = p.error || b.error || ''; again();
-        }, { class: 'primary', fid: 'open' }))], fid);
+        el('div', { class: 'row' }, button('Add a folder\u2026', openAdder, { class: 'primary', fid: 'open' }))], fid);
     }
     const close = () => { Object.assign(a, { open: false, places: null, browse: null, confirm: false, error: '' }); a.chosen.clear(); again('open'); };
     const set = { has: (k) => a.chosen.has(k), add: () => {}, delete: (k) => a.chosen.delete(k) };

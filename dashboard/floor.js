@@ -28,9 +28,12 @@ const ENDS = { 'job.done': 'done', 'job.failed': 'failed', 'job.cancelled': 'can
 
 /** @param {string} role */
 export function roleName(role) { return ROLES[role] ?? (role ? role[0].toUpperCase() + role.slice(1).replaceAll('-', ' ') : 'Worker'); }
-/** @param {string} level */
+/** The person's own folder names. Only the app gives them, to the floor on its Home screen. */
+const FOLDER_NAMES = {};
+export function nameFolders(names) { for (const [id, name] of Object.entries(names ?? {})) FOLDER_NAMES[id] = String(name); }
 /** A folder's short name as people write it: client-letters becomes Client letters, and private-2 becomes Private folder 2. */
 export function folderWords(id) {
+  if (Object.hasOwn(FOLDER_NAMES, id)) return FOLDER_NAMES[id];
   const own = /^private-(\d+)$/.exec(id);
   if (own) return own[1] === '1' ? 'Private folder' : `Private folder ${own[1]}`;
   const t = String(id).replace(/[-_]+/g, ' ').trim();
@@ -315,6 +318,7 @@ export function namesGiven(state) {
 export const byFile = (a, b) => Number(a.jobId.slice(4)) - Number(b.jobId.slice(4)) || a.index - b.index;
 
 export function applyStatus(state, status) {
+  nameFolders(status.folder_names);
   state.stopped = status.stopped;
   state.model = { name: status.model.name, online: status.model.online, maxParallel: status.model.max_parallel };
   state.charsToClaude = status.chars_to_claude;

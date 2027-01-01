@@ -211,3 +211,17 @@ test('claude reader: payload, text block, plain errors', async () => {
   assert.deepEqual([slow.retry, slow.retryAfterMs], [undefined, 5]);
   assert.equal((await failing('upstream_error')).plain, 'Could not reach Halfdoor.');
 });
+
+test('the frame on the app\'s Home screen asks the app, and listens to nobody else', async () => {
+  const { frameReader } = await import('../dashboard/sources.js');
+  const sent: any[] = [], parent = { postMessage: (m: any) => sent.push(m) };
+  let hear: (e: any) => void = () => {};
+  const read = frameReader({ parent, addEventListener: (_: string, f: any) => { hear = f; } } as any);
+  const status = read.status(), events = read.events(4, 50);
+  assert.deepEqual(sent, [{ halfdoor: 1, id: 1, read: 'status' }, { halfdoor: 1, id: 2, read: 'events', after: 4, limit: 50 }]);
+  hear({ source: {}, data: { halfdoor: 1, id: 1, data: { last_seq: 99 } } });
+  hear({ source: parent, data: { halfdoor: 1, id: 1, data: { last_seq: 7 } } });
+  hear({ source: parent, data: { halfdoor: 1, id: 2, failed: true } });
+  assert.deepEqual(await status, { last_seq: 7 });
+  await assert.rejects(events, /Cannot reach Halfdoor/);
+});

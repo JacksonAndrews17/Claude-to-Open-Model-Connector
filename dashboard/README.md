@@ -40,7 +40,7 @@ The 3D view draws a frame only when an event, a click or a resize changes someth
 |---|---|---|
 | Demo | Anywhere. You start a job, approve, edit or reject, and change settings. Nothing is real | At once |
 | Saved log | On the public demo page, choose any `events.jsonl`. It is read in the page and not uploaded | Plays by itself |
-| Local page | `/floor` on your own computer, from [`serve.ts`](../src/dashboard/serve.ts) | Every second |
+| Local page | The Home screen of the Halfdoor app, in a sandboxed frame. Also `/floor` on your own computer, from [`serve.ts`](../src/dashboard/serve.ts) | Every second |
 | Claude artifact | A Live button appears for the artifact's owner inside the Claude app. It reconnects by itself next time. **Not tested yet** | Every 30 seconds |
 
 On your own computer the page shows only your work. The guide is folded away at the bottom. Before the first job it offers two sentences to copy into the chat.
@@ -64,3 +64,7 @@ Any program running on the same computer can read the local page, and can stop o
 3. Open the artifact and use Share to choose who can see it.
 
 Other people always see the demo. The live connection works only for the owner.
+
+## On the app's Home screen
+
+The Halfdoor app shows this page in a sandboxed frame at `/floor?in=home`. Then only the scene is drawn. The frame cannot fetch or reach the app's page. It sends `{halfdoor: 1, id, read}` to the app and gets `{halfdoor: 1, id, data}` back. It also sends `{halfdoor: 1, ready: '3d' | 'simple'}` once, after the first picture, and `{halfdoor: 1, open}` when a click leads to one of the app's screens. Without 3D it shows the same four stops as the card in the chat.

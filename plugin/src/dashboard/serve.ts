@@ -18,6 +18,9 @@ const HEADERS = {
   'X-Frame-Options': 'DENY',
   'Cross-Origin-Resource-Policy': 'same-origin',
 };
+/** The floor as the app's Home shows it: in a sandbox with no address of its own, where it can fetch nothing. The app hands it its counts. */
+const FRAMED = (app: string) => "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; "
+  + `frame-ancestors ${app}; base-uri 'none'; form-action 'none'`;
 const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; "
   + "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
@@ -44,9 +47,10 @@ export function floorRoutes(o: {
     if (req.method !== method) return fail(res, 405, 'method_not_allowed', { Allow: method });
 
     if (path === '/floor') {
+      const framed = new URLSearchParams(query).get('in') === 'home';
       const meta = `<meta name="lw-source" content="local"${o.openApproval ? ' data-approval="1"' : ''}>`;
       const html = await (o.page ? readFile(o.page, 'utf8') : readFile(PAGES[0]!, 'utf8').catch(() => readFile(PAGES[1]!, 'utf8')));
-      return send(res, 200, html.replace(/<head(\s[^>]*)?>/i, head => head + meta), 'text/html', { 'Content-Security-Policy': CSP });
+      return send(res, 200, html.replace(/<head(\s[^>]*)?>/i, head => head + meta), 'text/html', framed ? { 'Content-Security-Policy': FRAMED(`http://127.0.0.1:${port}`), 'X-Frame-Options': 'SAMEORIGIN' } : { 'Content-Security-Policy': CSP });
     }
     if (path === '/floor/status') return send(res, 200, JSON.stringify(await o.core.floorStatus()));
     if (path === '/floor/events') {

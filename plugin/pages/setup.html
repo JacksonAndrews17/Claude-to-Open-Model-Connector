@@ -386,7 +386,7 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
       el('h3', null, 'Things to ask Claude'),
       el('ul', { class: 'list' }, asks.map((a, i) => el('li', { class: 'ask' }, el('span', null, a), button('c-' + i, 'Copy', () => navigator.clipboard.writeText(a).then(() => say('Copied.'), () => say('Could not copy.')) )))),
       p('When a private job has something for Claude, the review window opens. Keep your model app open while you work.'),
-      el('div', { class: 'row' }, button('floor', 'Open Live view', () => act('open', { page: 'dashboard' })), button('review', 'Open Halfdoor', () => act('open', { page: 'waiting' })), s.practice.added ? button('tidy', 'Remove the practice folder', () => act('remove-practice', {}, 'Practice folder removed.')) : null),
+      el('div', { class: 'row' }, button('floor', 'Open Halfdoor', () => act('open', { page: 'dashboard' })), s.practice.added ? button('tidy', 'Remove the practice folder', () => act('remove-practice', {}, 'Practice folder removed.')) : null),
       p(el('span', { class: 'muted' }, 'To come back here, ask Claude to open Halfdoor setup.'))];
   }
 
