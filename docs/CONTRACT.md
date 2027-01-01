@@ -104,6 +104,18 @@ The shapes are in [`work.ts`](../src/contract/work.ts). The engine is in [`src/w
 - **A private job with steps keeps Halfdoor running for a day**, because its answers are only in memory. The time is fixed, so it doesn't show whether the person saved them.
 - **Scores** are a suggestion, never a lock. `list_scores` leaves out anything that rests on a private folder. It does not say so, but this page does.
 
+### Scores
+
+[`src/scores`](../src/scores). A score is for one model and one kind of work: the share of answers likely to be right, a range (Wilson, 95%), what it rests on and a suggestion.
+
+- **Four bases, weakest first, never added together.** `guess`: only the model's size, and always `not_tried`. `short_check`: 20 made-up tasks for each kind, run on this computer and [marked by code](../src/scores/tasks.ts), never by the model. `tested_by_us`: [runs written up in the wiki](../src/scores/tested.ts), for that exact name in Ollama. `own_files`: answers the person marked right or wrong, from 10 on. Sending an answer to Claude is not a mark. The strongest basis there is counts.
+- **Any model works.** There is no list of allowed names. Size and reading length come from Ollama or LM Studio where they say, and otherwise from the name.
+- **Person and Claude.** `forPerson` may rest on private folders. `forClaude` and `list_scores` use marks from folders that were open when the person marked the answer, and nothing from a private one. Anything Claude could notice has to use `forClaude`. Claude gets a short check only after it has ended, because its pace would show when the model is busy.
+- **Kept** in `scores.json` as counts for each model and kind: no text, file names or folders. The person can delete their marks in Settings.
+- **The short check** starts only when the person presses the button. Jobs and the chat go first, one task at a time, and **Stop everything** stops it. It uses the same `ModelClient`, roles and answer forms as a real job. An unusable answer counts as wrong. A model app that fails ends the check, and only finished kinds count.
+- **A changed model** starts again from a guess. Ollama gives a fingerprint of a model's files. LM Studio gives its size and format, so a small change can go unnoticed there, and other apps give nothing. The app says which applies. Once the person has checked a model, a changed one under the same name is checked again by itself, unless they stopped that.
+- **Every threshold is a first guess** and is in [`rules.ts`](../src/scores/rules.ts): `good` from 18 of 20, `better_elsewhere` below 6 in 10, and `check_more` between them.
+
 ### Kept jobs
 
 [`src/tasks/kept.ts`](../src/tasks/kept.ts), in `kept-jobs.json`. Up to 50, each only a title, a purpose, steps and the step that is the result.
