@@ -1,0 +1,16 @@
+ticket,opened,requester,email,asset,priority,status,summary,notes
+INC-40112,2026-11-02 08:05,Tom Reilly,t.reilly@example.com,LT-0455,P3,closed,Outlook keeps asking for password,"Cleared cached credentials, rebooted. OK."
+INC-40113,2026-11-02 08:40,Ayesha Malik,a.malik@example.com,PR-02 (2nd floor),P3,closed,Printer jams on duplex,"Replaced pickup roller. Test page fine."
+INC-40119,2026-11-02 11:12,Ben Okafor,b.okafor@example.com,LT-0391,P2,open,Laptop fan very loud and battery swelling,"Told him to stop using it. Loaner LT-0502 issued. Vendor RMA raised."
+INC-40121,2026-11-03 09:01,Finance shared,finance@example.com,SRV-FS01,P1,closed,Cannot open shared drive,"Disk at 99%. Purged old exports, added 200 GB. Root cause: nightly job not rotating."
+INC-40127,2026-11-03 14:22,Lucy Hargreaves,l.hargreaves@example.com,-,P3,closed,New starter account for Monday,"Created. Temp password sent by text to 07700 900348."
+INC-40130,2026-11-04 10:10,Tom Reilly,t.reilly@example.com,LT-0455,P2,open,Suspicious email clicked,"Isolated machine, full scan running, quarantined 1 item. Password reset."
+INC-40134,2026-11-04 16:47,Reception,reception@example.com,PH-14,P4,open,Desk phone shows wrong name,"Still shows previous holder. Update directory."
+INC-40138,2026-11-05 07:58,Ayesha Malik,a.malik@example.com,AP-03,P2,open,Wifi drops in meeting room Kestrel,"Channel overlap with neighbour. Moving to 5 GHz only, monitor for a week."
+
+Weekly summary for Quillon Surveying LLP (prepared by Jas Gill):
+- 8 tickets opened, 4 closed.
+- Patching: 31 of 34 machines up to date. Remaining 3 are off site.
+- Backup restore test passed Wed 4th.
+- Licence renewal due 30 November, quote from Bytewell Systems is £2,214 for 36 seats.
+- Admin account for the backup console is svc_backup, password in the vault, not in this sheet.
