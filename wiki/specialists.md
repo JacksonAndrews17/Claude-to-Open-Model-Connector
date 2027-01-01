@@ -49,3 +49,25 @@ What it missed, and why it matters:
 
 These files have now been seen. They can be used to choose from here on, and the next final figure needs new ones.
 
+
+## Other models tried
+
+All on the choosing files with the fixed rules, no main model. "Wrong" is ordinary words hidden by mistake. Each model was tried at several cut-offs and the best trade is shown.
+
+| Model | Size | Still readable | Wrong | Why not |
+|---|---|---|---|---|
+| fastino/gliner2-privacy-filter-PII-multi | 1.2 GB | 2.7% | 1.2% | Most precise, but six times over the size mark, and 3.5 seconds a page with native code on two cores |
+| knowledgator/gliner-pii-base-v1.0 | 197 MB, as published in 8-bit | 2.9% | 2.6% | More words hidden by mistake |
+| knowledgator/gliner-pii-small-v1.0 | | 6.4% | 3.7% | Worse than the smaller one chosen |
+| knowledgator/gliner-pii-edge-v1.0, its own 8-bit file | 46 MB | 11% or more | | Storing it in 8 bits ruins it, ours included |
+| OpenMed/OpenMed-PII-SuperClinical-Small-44M-v1 | | 7% or more | 2.7% | Hides almost half of all ordinary dates, and still misses 31 of 33 health details |
+| urchade/gliner_multi_pii-v1 | 1.15 GB | 3.8% | 2.4% | Size |
+
+The chosen model's page doesn't describe its training data beyond a file name. Its license is Apache 2.0.
+
+## Other jobs looked at
+
+One specialist that clearly helps comes first. Nothing else is added for now.
+
+- **Spotting text in a file that tries to give instructions.** Not added. Published detectors do badly on attacks they weren't trained on: in [one comparison](https://arxiv.org/abs/2610.03448), the best on one test set caught 2% of the attacks in another at a 1% false alarm rate. A detector that misses most attacks would suggest a safety that isn't there. Halfdoor's protection is that workers can only return text, and that private answers can wait for a person. We did not measure any detector ourselves.
+- **Reading scans.** Halfdoor already has a specialist for this, Tesseract. It runs on every scan, whichever model is chosen. A newer one would need its own test on real scans first.
