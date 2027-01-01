@@ -2,7 +2,7 @@
 
 Your local model can read mail for Claude's jobs. You choose which mail, and you review what Claude gets, the same way as with a private folder.
 
-> **Not ready for a real mailbox yet.** It has been tested only with invented messages and stand-in versions of Google's and Microsoft's services. Halfdoor also has to be registered with each company first. Until then the approval page says so and the Connect button is missing.
+> **Not tried with a real mailbox yet.** It has been tested only with invented messages and stand-in versions of Google's and Microsoft's services. Halfdoor is registered with Microsoft, so you can connect Outlook. It isn't registered with Google yet, so the approval page says so and has no Connect button for Gmail.
 
 You don't need this to use Halfdoor with folders, and nothing is connected unless you do it.
 

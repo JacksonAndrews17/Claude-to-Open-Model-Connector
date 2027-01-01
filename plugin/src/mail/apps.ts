@@ -4,8 +4,10 @@
  */
 import type { MailApp, MailProvider } from '../contract/index.ts';
 
-/** Filled in once Halfdoor is registered with each company. Until then a person needs their own, under `mail_apps` in the settings. */
-export const APPS: Partial<Record<MailProvider, MailApp>> = {};
+/** Halfdoor's own registrations. With a company that isn't listed, a person needs their own, under `mail_apps` in the settings. */
+export const APPS: Partial<Record<MailProvider, MailApp>> = {
+  microsoft: { client_id: 'b55524b6-87aa-49d2-b610-51df569610f8' },
+};
 
 export interface Hosts {
   google: { authorize: string; token: string; revoke: string; api: string };
