@@ -53,4 +53,8 @@
 | 2026-12-31 | On Windows the data folder gets its own access list: the account, the system and administrators | Windows ignores the file modes used on a Mac, and a folder outside the user's profile can be read by every account |
 | 2026-12-31 | On Windows the helper listens on a new random name each time, kept in the data folder | Any account can create a pipe whose name it knows and pose as the helper |
 | 2026-12-31 | On Windows the desktop file's helper runs from a copy of Node.js in the data folder (about 90 MB) | Windows can't delete a running program, so removing or updating Halfdoor would fail |
+| 2027-01-01 | A hidden detail keeps one number in its folder, across files and jobs | Numbers used to restart in every answer, so `[name 1]` could be two people and Claude could mix them up |
+| 2027-01-01 | Numbers are never used again, and what they stand for stays in memory | A file with the names would be a list of everything worth hiding. After a restart, a reused number would point at the wrong person |
+| 2027-01-01 | Claude may put a label in an instruction, and the local model gets the real detail | Claude can ask about one person across files and never learn who it is |
+| 2027-01-01 | The approval page's script is kept in parts under `pages/approval/`, joined when the page is served | Several features add to it at once |
 | 2026-12-31 | Every pull request runs the tests on Windows and Linux, and starts the Windows desktop file | Nobody on the project has a Windows computer at hand |

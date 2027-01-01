@@ -118,16 +118,19 @@ function withPrefix(text: string, p: Span): Span {
   return { start, end: p.end };
 }
 
-export interface HiderOptions { /** Kinds to hide. Left out, all of them. */ hides?: (k: Kind) => boolean; /** What else to hide, such as the person's own words. */ extras?: (text: string) => Extra[] }
+/** Text in a file that reads like one of our labels. Its brackets are changed, so it can't be taken for one. */
+const LOOKALIKE = /\[((?:name|organisation|address|email|phone|account|id|number|link|health|code|other|date|amount|hidden)(?: \d+)?)\]/giu;
+
+export interface HiderOptions { /** Kinds to hide. Left out, all of them. */ hides?: (k: Kind) => boolean; /** What else to hide, such as the person's own words. */ extras?: (text: string) => Extra[]; /** Gives each detail its label. Left out, numbers start at 1 and belong to this hider. */ label?: (kind: Kind, key: string, value: string) => string }
 
 /** Hides secrets across one item, using the same label each time the same detail appears. */
-export function createHider(secrets: Secret[], { hides = () => true, extras = () => [] }: HiderOptions = {}) {
-  const seen = new Set<string>(), known: Secret[] = [];
+export function createHider(secrets: Secret[], { hides = () => true, extras = () => [], label: outside }: HiderOptions = {}) {
+  const seen = new Set<string>(), known: Secret[] = [], keys = new Map<Secret, string>();
   const learn = (list: Secret[]) => {
     for (const s of [...list].sort((a, b) => b.value.length - a.value.length)) {
       if (!hides(s.kind) && !hides(shownKind(s))) continue;
       const k = words(s.value).join(' ');
-      if (k && !COMMON.has(k) && !seen.has(k)) { seen.add(k); known.push(s) }
+      if (k && !COMMON.has(k) && !seen.has(k)) { seen.add(k); known.push(s); keys.set(s, `s\0${k}`) }
     }
   };
   learn(secrets);
@@ -135,18 +138,24 @@ export function createHider(secrets: Secret[], { hides = () => true, extras = ()
   /** One object for one thing, however it is written, because labels go by object. */
   const same = (e: Extra, value: string) => {
     const k = `${e.kind}\0${e.key}`, s = extra.get(k) ?? { kind: e.kind, value };
-    extra.set(k, s);
+    extra.set(k, s); keys.set(s, k);
     return s;
   };
   const labels = new Map<Secret, string>(), count = new Map<Kind, number>(), hidden = new Map<string, Hidden>();
   const label = (s: Secret, value: string) => {
     let l = labels.get(s);
-    if (!l) { const k = shownKind(s), n = (count.get(k) ?? 0) + 1; count.set(k, n); l = `[${k} ${n}]`; labels.set(s, l) }
+    if (!l) {
+      const k = shownKind(s);
+      if (outside) l = outside(k, keys.get(s)!, s.value);
+      else { const n = (count.get(k) ?? 0) + 1; count.set(k, n); l = `[${k} ${n}]` }
+      labels.set(s, l);
+    }
     hidden.set(`${l}\0${value}`, { label: l, value });
     return l;
   };
   return {
-    hide(text: string): string {
+    hide(given: string): string {
+      const text = given.replace(LOOKALIKE, '($1)');
       learn(patternSecrets(text));
       const spans = [
         ...known.flatMap(s => locate(text, s).map(p => ({ ...(s.kind === 'phone' ? withPrefix(text, p) : p), s }))),
