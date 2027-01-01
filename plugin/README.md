@@ -155,7 +155,7 @@ Small local models make mistakes. Our test asked for every short-notice clause i
 
 That makes it useful for a first pass that you or Claude then check, not for a final answer. [How we measured](https://github.com/JacksonAndrews17/Halfdoor/blob/main/wiki/stage-0.md#speed).
 
-**Ready-made tasks.** We tried all 12 with `qwen3.5:4b` on six short invented files each. Of 72 answers, 67 were fully right. We then reworded the five tasks that missed something or looked weak, and those five got all 30 right on the same files. Real paperwork is longer and messier, so expect worse. [The files and right answers](https://github.com/JacksonAndrews17/Halfdoor/blob/main/fixtures/tasks).
+**Ready-made tasks.** We tried all 12 with `qwen3.5:4b` on six short invented files each. Of 72 answers, 67 were fully right. We then reworded the five tasks that missed something or looked weak, and those five got all 30 right on the same files. Real paperwork is longer and messier, so expect worse. In a private folder, hiding can also swallow a due date or amount. [What we saw](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md). [The files and right answers](https://github.com/JacksonAndrews17/Halfdoor/blob/main/fixtures/tasks).
 
 ### How much does hiding miss?
 
@@ -173,14 +173,15 @@ We have since fixed one cause, dates of birth in tables, and have not measured a
 
 | Tested | Not tested yet |
 |---|---|
-| The desktop file in the Claude app, on one Mac with an M-series chip and `qwen3.5:4b` | Macs with an Intel chip |
+| Version 0.1.0 of the desktop file in the Claude app, on one Mac with an M-series chip and `qwen3.5:4b` | Version 0.3.0 in the Claude app, and Macs with an Intel chip |
+| Version 0.3.0 of the desktop file on that Mac, with the same model and a test script in place of the Claude app. It ran a private job, the setup page's practice, a file search and two ready-made tasks | Installing it without choosing a model first |
 | A private job on five invented contracts. Four answers were approved and one rejected, and Claude received only the four | Real files, and large private folders |
 | An ordinary chat in the Claude app finding the folder, with no names shown | A whole job run from an ordinary chat |
 | Installing the plugin in Claude Code on Linux with a stand-in model, and on a Mac with `qwen3.5:4b`. A test script asked for the job | Claude itself running a job through the plugin, or the plugin in Cowork |
 | Choosing what Claude can see, in automated tests with a stand-in model | The same choices in the Claude app on a Mac |
 | On Windows, in automated tests with a stand-in model: the desktop file unpacked and run up to approval, and the plugin | A real Windows PC, the Claude app on Windows, or a real model there |
-| Reading scans, Excel files and saved emails, in automated tests with invented files | Real scans, and these files with a real model |
-| The setup page, file search, previews, filled-in letters, the record of what Claude received and adding a whole drive, in automated tests with invented files and a stand-in model | Any of these in the Claude app on a Mac or PC |
+| Reading a scanned PDF, a picture of a letter, an Excel file and a saved email with `qwen3.5:4b`, all made on a computer | Real scans and photos |
+| Previews, filled-in letters, the record of what Claude received and adding a whole drive, in automated tests with invented files and a stand-in model | Any of these in the Claude app on a Mac or PC |
 | The 12 ready-made tasks, with `qwen3.5:4b` on short invented files, outside the Claude app | Ready-made tasks on real paperwork, on long files, or from the Claude app's own menu |
 | Gmail and Outlook, in automated tests with stand-in services and invented messages | A real mailbox |
 | | Someone who isn't technical installing it from this page |
@@ -205,6 +206,7 @@ When it would help with your next step, Claude may mention another plugin or con
 | The model isn't answering | Open Ollama or LM Studio, and check that a model is downloaded. The setup page shows which one is in use |
 | Your folder can't be read on a Mac | You may have chosen Don't Allow when macOS asked about "node". Turn it on in System Settings, Privacy & Security, Files & Folders |
 | A scan or photo fails | It may be too faint, handwritten, or a type Halfdoor can't read, such as HEIC or TIFF. Save it as a PDF, PNG or JPEG |
+| The approval page stays blank on a Mac | It waits for your Mac's keychain, even if you don't use mail. Unlock your Mac's login keychain, then ask Claude to open the page again. We have seen this only without a keychain |
 | A job seems stuck | Look at the approval page. It may be waiting for you |
 
 In Claude Code, you can also ask for the setup checker's command and run it in your own terminal window. Its output shows real folder paths, so don't paste it into Claude.
