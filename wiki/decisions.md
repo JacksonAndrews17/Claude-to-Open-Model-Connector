@@ -122,3 +122,7 @@
 | 2027-01-01 | Preferences apply to private folders only, and an answer that repeats one always waits | Claude writes the task, so it could ask the model to repeat what it was told |
 | 2027-01-01 | The online version uses two small models that run on the processor (111 MB), and not a 2B model that writes (1.4 GB) | The 2B model missed what was needed in 7 of 11 practice questions and took up to 79 seconds. A model that only gives lines a number can't change a word, needs no graphics card and works in more browsers. Figures are in `service/bench/MEASUREMENTS.md` |
 | 2027-01-01 | The online page downloads its models from our own site, and checks each file | The page then talks to nobody else, and a changed file is refused |
+| 2027-01-01 | Ready-made jobs are places to start from, and Claude's guidance says any job is welcome | A fixed list would limit people to what we thought of |
+| 2027-01-01 | Claude's guidance reads the model's scores and never assumes a small model | The same words have to work for a model of any size |
+| 2027-01-01 | Claude can keep a job, but is never told that it holds a real file's name | The refusal itself would confirm that a private file exists |
+| 2027-01-01 | A kept job leaves out who the person chose for a step | Claude can read kept jobs, and is not told what the person changes |
