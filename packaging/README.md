@@ -20,6 +20,8 @@ Both are needed because the Claude app ignores a plugin's local server in ordina
 3. If step 1 of the install steps in the main `README.md` says "Coming soon", remove the note there and put the links back, then run `npm run build:plugin` again. They never change:
    - `[Halfdoor for Mac](https://github.com/JacksonAndrews17/Halfdoor/releases/latest/download/Halfdoor-Mac.mcpb)`
    - `[Halfdoor for Windows](https://github.com/JacksonAndrews17/Halfdoor/releases/latest/download/Halfdoor-Windows.mcpb)`
+
+   Also take out "isn't out yet" and "once 0.6.0 is out" under "How much does hiding miss?".
 4. Run `claude plugin validate ./plugin --profile directory --strict`.
 5. Merge to `main`. People with the plugin get the new version from there.
 6. Make the small model for finding private details: `pip install onnx==1.24.0 numpy`, then `python scripts/specialist-model.py`. The next step stops if its files aren't exactly the expected ones.
