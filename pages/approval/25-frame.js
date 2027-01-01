@@ -62,6 +62,7 @@
         el('div', { class: 'body' }, u.bar, el('div', { class: 'banners' }, u.offline, u.stopped, u.bypass, u.due),
           el('main', null, Object.values(u.panels)), u.chat = el('div', { class: 'dock' }))),
       u.toast);
+    chatPart.build(u);
     places.folders.open = places.mail.open = null;
     flow.reset();
     showTab(opening);
@@ -100,6 +101,7 @@
     flow.draw();
     home.draw();
     terminalPart.draw();
+    chatPart.draw();
     const count = flow.left();
     ui.count.hidden = !count;
     setText(ui.count, count > 99 ? '99+' : String(count));
