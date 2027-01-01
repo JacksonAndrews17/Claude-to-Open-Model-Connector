@@ -5,6 +5,8 @@
  *        [--main qwen3.5:4b --url http://127.0.0.1:11434/v1]   also asks a main model, and counts all three together
  *        [--keep answers.jsonl]   with --main: saves the main model's answer to each file, and after a stop goes on from there
  *
+ *        [--answers-only]         with --keep: saves those answers and stops, to count them on another computer
+ *
  * The specialist reads every file first and is closed before the main model starts, so the two are never in memory together.
  * What is hidden is the same as in Halfdoor, where they run side by side: each reads the text without the other's answer.
  *
@@ -26,7 +28,7 @@ import { createSpecialist } from '../src/private/specialist-host.ts';
 
 const { values: v, positionals: sets } = parseArgs({ allowPositionals: true, options: {
   model: { type: 'string', default: 'build/specialist/details.onnx' }, words: { type: 'string', default: 'build/specialist/tokenizer.json' }, out: { type: 'string' },
-  misses: { type: 'boolean', default: false }, wrong: { type: 'boolean', default: false }, main: { type: 'string' }, keep: { type: 'string' }, url: { type: 'string', default: 'http://127.0.0.1:11434/v1' },
+  misses: { type: 'boolean', default: false }, wrong: { type: 'boolean', default: false }, main: { type: 'string' }, 'answers-only': { type: 'boolean', default: false }, keep: { type: 'string' }, url: { type: 'string', default: 'http://127.0.0.1:11434/v1' },
 } });
 const MAIN = new Set(['name', 'organisation', 'address', 'email', 'phone', 'account', 'id', 'dob']);
 const MONTH = 'January|February|March|April|May|June|July|August|September|October|November|December';
@@ -67,17 +69,17 @@ const show = (title: string, c: Count) => console.log(`  ${title}\n    still rea
 
 const specialist = createSpecialist(() => ({ model: v.model, words: v.words })), signal = new AbortController().signal;
 const main = v.main ? createModelClient(Config.parse({ model: { base_url: v.url, name: v.main, timeout_seconds: 290 } })) : undefined;
-const WAYS = ['Fixed rules alone', 'Fixed rules and specialist', ...(main ? ['Fixed rules and main model', 'All three'] : [])];
+const WAYS = ['Fixed rules alone', 'Fixed rules and specialist', ...(main ? ['Fixed rules and main model', 'All three, without the second question', 'All three'] : [])];
 const result: Record<string, Record<string, Count>> = {};
-let chars = 0, ms = 0;
+let chars = 0, ms = 0, firstMs = 0, secondMs = 0, seconds = 0;
 /** Halfdoor holds these for the person, whatever was found. */
 const unfinished: string[] = [];
 const files = sets.flatMap(set => (JSON.parse(readFileSync(join(set, 'secrets.json'), 'utf8')) as { file: string; secrets: { value: string; kind: string; in?: string }[] }[]).map(f => ({
-  set, file: f.file, text: clean(readFileSync(join(set, 'files', f.file), 'utf8')), planted: f.secrets.filter(s => !s.in || s.in === 'text'), found: [] as Secret[], asked: [] as Secret[] })));
+  set, file: f.file, text: clean(readFileSync(join(set, 'files', f.file), 'utf8')), planted: f.secrets.filter(s => !s.in || s.in === 'text'), found: [] as Secret[], asked: [] as Secret[], extra: new Set<string>() })));
 const questions = new Map(sets.map(set => [set, existsSync(join(set, 'questions.json')) ? JSON.parse(readFileSync(join(set, 'questions.json'), 'utf8')) as Question[] : []]));
 
-await specialist.find('Warm up.', signal);
-for (const f of files) {
+if (!v['answers-only']) await specialist.find('Warm up.', signal);
+if (!v['answers-only']) for (const f of files) {
   const t = performance.now(), found = await specialist.find(f.text, signal);
   ms += performance.now() - t; chars += f.text.length;
   if (!found.complete) throw new Error(`The check did not finish for ${f.file}.`);
@@ -86,33 +88,44 @@ for (const f of files) {
 specialist.close();
 
 if (main) {
-  interface Kept { main: string; path: string; secrets: Secret[]; complete: boolean }
+  interface Kept { main: string; path: string; secrets: Secret[]; complete: boolean; extra: string[]; firstMs: number; secondMs: number }
   const kept = new Map((v.keep && existsSync(v.keep) ? readFileSync(v.keep, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l) as Kept) : []).filter(k => k.main === v.main).map(k => [k.path, k]));
   const context = Math.min(8192, (await main.probe()).context_tokens);
   for (const f of files) {
     const path = `${basename(f.set)}/${f.file}`;
     let reply = kept.get(path);
     if (!reply) {
-      const { secrets, complete } = await modelSecrets(f.text, main, context, signal);
-      reply = { main: v.main!, path, secrets, complete };
+      // What only the second question about health found, and the time each question took.
+      const first = new Set<string>(), second = new Set<string>();
+      let firstMs = 0, secondMs = 0;
+      const { secrets, complete } = await modelSecrets(f.text, { ...main, chat: async r => {
+        const about = r.system.startsWith('You mark private details about health'), t = performance.now(), answer = await main.chat(r);
+        if (about) secondMs += performance.now() - t; else firstMs += performance.now() - t;
+        if (r.system.startsWith('You mark')) try { for (const x of (JSON.parse(answer.text) as { found: { text: string }[] }).found) (about ? second : first).add(clean(x.text).trim()) } catch { /* modelSecrets counts it as not finished */ }
+        return answer;
+      } }, context, signal);
+      reply = { main: v.main!, path, secrets, complete, extra: [...second].filter(x => !first.has(x)), firstMs, secondMs };
       if (v.keep) appendFileSync(v.keep, JSON.stringify(reply) + '\n');
     }
-    f.asked = reply.secrets;
+    f.asked = reply.secrets; f.extra = new Set(reply.extra);
+    firstMs += reply.firstMs; secondMs += reply.secondMs; seconds += +(reply.secondMs > 0);
     if (!reply.complete) unfinished.push(f.file);
   }
 }
 
+if (v['answers-only']) { console.log(`Saved the main model's answers for ${files.length} files, ${unfinished.length} of them not finished. First questions ${(firstMs / 1000).toFixed(0)} seconds, second question ${(secondMs / 1000).toFixed(0)} seconds in ${seconds} files.`); process.exit() }
 for (const set of sets) {
   const counts = result[basename(set)] = Object.fromEntries(WAYS.map(w => [w, none()]));
   for (const f of files.filter(f => f.set === set)) {
-    const rules = patternSecrets(f.text), ways = [rules, [...f.found, ...rules], [...f.asked, ...rules], [...f.asked, ...f.found, ...rules]];
+    const rules = patternSecrets(f.text), ways = [rules, [...f.found, ...rules], [...f.asked, ...rules], [...f.asked.filter(s => !(s.kind === 'health' && f.extra.has(s.value))), ...f.found, ...rules], [...f.asked, ...f.found, ...rules]];
     WAYS.forEach((w, i) => count(counts[w]!, f.file, f.text, f.planted, ways[i]!, questions.get(f.set)!.filter(q => q.file === f.file)));
   }
   console.log(`\n${set}`);
   for (const w of WAYS) show(w, counts[w]!);
-  if (v.misses) for (const w of WAYS.slice(1)) console.log(`  Still readable with "${w}":\n${counts[w]!.misses.map(m => `    ${m}`).join('\n')}`);
-  if (v.wrong) console.log(`  Hidden by mistake with "${WAYS[1]}":\n    ${counts[WAYS[1]!]!.wrong.join(', ')}\n  Hidden as health by mistake:\n    ${counts[WAYS[1]!]!.hurt.join(', ')}`);
+  if (v.misses) for (const w of WAYS.slice(1)) if (!v.main || w === 'All three') console.log(`  Still readable with "${w}":\n${counts[w]!.misses.map(m => `    ${m}`).join('\n')}`);
+  if (v.wrong) console.log(`  Hidden by mistake with "${WAYS.at(-1)}":\n    ${counts[WAYS.at(-1)!]!.wrong.join(', ')}\n  Hidden as health by mistake:\n    ${counts[WAYS.at(-1)!]!.hurt.join(', ')}`);
 }
 if (main) console.log(`\nThe main model's search did not finish for ${unfinished.length} files${unfinished.length ? `: ${unfinished.join(', ')}` : ''}.`);
+if (main) console.log(`\nMain model: ${(firstMs / 1000 / files.length).toFixed(1)} seconds a file without the second question. That one was asked for ${seconds} of ${files.length} files and added ${(secondMs / 1000 / Math.max(1, seconds)).toFixed(1)} seconds to each.`);
 console.log(`\nSpecialist: ${(3 * ms / chars).toFixed(2)} seconds for 3,000 characters on this computer.`);
 if (v.out) writeFileSync(v.out, JSON.stringify(result, null, 1));
