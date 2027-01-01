@@ -5,21 +5,21 @@
   </picture>
 </h1>
 
-**Private files stay in. Claude still helps.**
+**Work with Claude privately. Claude only sees what you allow.**
 
-Claude plans the work, and AI models running on your own computer go through the files. You get through more, and private files stay on your machine: Claude sees only the text you release.
+Halfdoor is for people who have held back from using Claude because of where their files would go. An AI model on your own computer reads your private files. You check what it found and choose what Claude gets. Claude does the hard thinking with that.
 
 Free and open source. An independent project, not made or endorsed by Anthropic.
 
-> **Early version. Use invented or public files only for now.** Nobody outside the project has reviewed its security yet. See [what it can't protect](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md).
+> **Early version. Use invented or public files only for now.** Nobody outside the project has reviewed its security yet. What you type to Claude and what you release does go to Claude, hiding details can miss some, and Halfdoor controls only what goes through it. See [what it can't protect](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md).
 
-## Two reasons to use it
+## What it's for
 
-**Get more done.** Some jobs are one question asked of every file in a folder: sort these, pull the dates out of those, summarize each one. Claude plans the job and hands it to local models, which work through the files, several at once if your computer can. Claude then works from their results instead of reading every file itself. In our test, a small model went through 40 invented contracts in 84 seconds on one Mac and got 33 fully right, so [check what matters](#how-good-is-it).
+**Use Claude on private work.** Put client files, contracts or personal records in a private folder. The model on your computer reads them, and you see its answers before Claude does. Release them, edit them or hold them back. Names, contact details and account numbers start hidden. Claude can then compare, plan and write from what you released.
 
-**Keep private files private.** Put client files or personal records in a private folder. The local model reads them, and Claude gets only the text you release.
+**Get more done.** It also helps when nothing is secret. Some jobs are one question asked of every file in a folder: sort these, pull the dates out of those, summarize each one. Claude plans the job, and local models work through the files. In our test, a small model went through 40 invented contracts in 84 seconds on one Mac and got 33 fully right, so [check what matters](#how-good-is-it).
 
-You can use it for either one, or both. It works on folders on your computer, so you don't need to connect an email or cloud storage account to Claude. If you want answers from your mail too, you can [connect Gmail or Outlook](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/MAIL.md) to Halfdoor, read-only. That part is waiting for approval from Google and Microsoft.
+It works on folders on your computer, so you don't need to connect an email or cloud storage account to Claude. Reading [Gmail or Outlook](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/MAIL.md) through Halfdoor is built but not available yet.
 
 ## Why I'm building this
 

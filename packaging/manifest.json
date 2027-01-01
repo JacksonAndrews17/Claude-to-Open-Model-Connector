@@ -3,7 +3,7 @@
   "name": "halfdoor",
   "display_name": "Halfdoor",
   "version": "0.0.0",
-  "description": "Get more done by letting Claude plan the work and AI models on your own computer go through the files. Private folders stay there, and you approve what Claude sees.",
+  "description": "Work with Claude privately. An AI model on your own computer reads your private files, and Claude only sees what you allow.",
   "long_description": "You need Ollama or LM Studio with a downloaded model, open on this computer. Folders you choose here are private: you approve every piece of text before Claude sees it. Halfdoor controls only what goes through it, so read the private folder guide before you use one. This is an early version. Use invented or public files only.\n\nAn independent open source project, not made or endorsed by Anthropic.",
   "author": { "name": "JacksonAndrews17", "url": "https://github.com/JacksonAndrews17" },
   "repository": { "type": "git", "url": "https://github.com/JacksonAndrews17/Halfdoor" },
