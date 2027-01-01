@@ -23,18 +23,21 @@ import { createModelClient } from './model.ts';
 import { safeLine } from './patterns.ts';
 import { buildReceipt, prText } from './receipts.ts';
 import { stampCopy } from '../stamp/stamp.ts';
+import { createRecords } from './records.ts';
 import { loadRoles, prompts } from './roles.ts';
 import type { Role } from './roles.ts';
 import { listShape } from './schema.ts';
 import type { Shape } from './schema.ts';
 import { COPIES_FOLDER, createSources } from './sources.ts';
 import { UNCHOSEN } from '../setup.ts';
-import { budget, split, tokens } from './split.ts';
+import { budget, split, splitPages, tokens } from './split.ts';
 
 type Local = Extract<Actor, { kind: 'local' }>;
-interface Unit { id: string; index: number; rel: string; /** Private folders only: what Claude may call the file. */ alias?: string; part?: { n: number; of: number; range: [number, number] }; tries: number; hint?: string }
+interface Unit { id: string; index: number; rel: string; /** Private folders only: what Claude may call the file. */ alias?: string; part?: { n: number; of: number; /** Of its text. */ range?: [number, number]; /** Of a scan, which is not read until its turn. */ pages?: [number, number] }; tries: number; hint?: string }
 interface Failure { unit_id: string; /** What Claude may always see. */ file: string; /** The real name. Goes through safeName before it leaves. */ rel: string; error_code: ErrorCode }
 interface Job {
+  /** Started by the person, such as the practice. Claude never gets its results. */
+  person?: true;
   id: string; source: string; mode: Mode; label: string; status: JobStatus; error?: ErrorCode;
   total: number; queue: Unit[]; running: Map<number, AbortController>; cancelled: number;
   /** Open folders only. The desk keeps what a private job released. */
@@ -257,8 +260,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       // The settings as they are now: a folder that was removed, or got its own stricter settings, is not read under the old ones.
       const from = sources;
       if (from.get(j.source).root !== run.root) throw new LwError('path_blocked', 'That folder has moved.');
-      const whole = await from.read(j.source, u.rel);
-      const text = u.part ? whole.slice(...u.part.range) : whole;
+      const { text: whole, scanned } = await from.readAll(j.source, u.rel, { pages: u.part?.pages, signal: abort.signal });
+      const text = u.part?.range ? whole.slice(...u.part.range) : whole;
       if (!live()) return;
       log.append({ type: 'unit.started', ...base, metrics: { chars_in: text.length } });
       const p = prompts(run.role, run.instruction, text, run.shape?.one);
@@ -282,7 +285,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       if (j.mode === 'private') {
         decide = await desk.review({
           job_id: j.id, unit_id: u.id, item_id: result.item_id, file: u.rel, alias: result.file, ...(result.part && { part: result.part }),
-          source_text: text, answer: items ? { items } : { text: reply.text.trim() }, model: run.model, context: run.context, signal: abort.signal,
+          source_text: text, ...(scanned && { scanned }), answer: items ? { items } : { text: reply.text.trim() }, model: run.model, context: run.context, signal: abort.signal,
         });
         if (!live()) return;
       }
@@ -336,13 +339,14 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     const s = sources.all().find(x => x.id === j.source);
     if (j.mode === 'private') {
       if (!s?.ready) throw new LwError(s?.not_ready_reason ?? 'unknown_source', 'This folder is not available any more, so its results are held.');
-      if (!desk.has(j.id)) throw new LwError('server_restarted', 'Results from private folders are kept in memory only, and Halfdoor has restarted since. Run the job again if you still need them.');
+      if (!desk.has(j.id)) throw new LwError('server_restarted', 'Results from private folders are kept in memory only. They are gone because Halfdoor restarted or the person deleted old records. Run the job again if you still need them.');
       return desk.results(j.id);
     }
     if (!s || s.mode === 'private') throw new LwError('private_mode_unavailable', 'This folder is private now, so its results are held.');
     if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', 'This folder needs the person\'s confirmation before results can be sent.');
     const f = join(jobsDir, `${j.id}.jsonl`);
-    if (!j.results.length && j.done && existsSync(f)) j.results = readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l) as ResultItem);
+    if (!j.results.length && j.done && !existsSync(f)) throw new LwError('unknown_job', 'The results of this job were deleted from this computer. Run the job again if you still need them.');
+    if (!j.results.length && j.done) j.results = readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l) as ResultItem);
     return j.results;
   }
 
@@ -376,6 +380,16 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     lastNames = text;
   }
 
+  // Made before the first job, so an automatic deletion never meets one that is starting.
+  const records = createRecords({
+    home, log, now,
+    onDeleted({ jobs: gone, names }) {
+      if (names) lastNames = '';
+      // What is still in memory goes too, or Claude could fetch it again.
+      for (const id of gone) { const j = jobs.get(id); if (j) j.results = []; desk.forget(id) }
+    },
+  });
+
   /** What could be sent now, without the checks in resultsOf. */
   const ready = (j: Job) => j.mode === 'open' ? j.results : desk.stopped ? [] : desk.results(j.id);
 
@@ -383,7 +397,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const stopLooking = () => { for (const s of scans.values()) s.cancelled = true; scans.clear() };
 
   const core: LocalCore = {
-    desk, levels: gate, preview, copies, asks, folders,
+    desk, levels: gate, preview, copies, records, asks, folders,
     get holding() { return numbers.inUse || copies.size > 0 },
     about(id) { const s = sources.all().find(x => x.id === id), size = s && sources.peek(s); return { broad: s?.broad ?? false, left_out: s?.left_out ?? [], ...(size && { size }) } },
     settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: cfg.approval.max_release_chars }),
@@ -470,16 +484,16 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         for (const f of files) {
           if (i.split === 'per_file') { add(f); continue }
           // An unreadable file still becomes a unit, so its failure is counted and shown.
-          const text = await sources.read(s.id, f).catch(() => '');
-          const parts = split(text, room.text);
-          if (parts.length < 2) add(f); else parts.forEach((range, k) => add(f, { n: k + 1, of: parts.length, range }));
+          const { text, pages } = await sources.readAll(s.id, f, { outline: true }).catch(() => ({ text: '', pages: undefined }));
+          const parts = pages ? splitPages(pages, room.text).map(p => ({ pages: p })) : split(text, room.text).map(range => ({ range }));
+          if (parts.length < 2) add(f); else parts.forEach((p, k) => add(f, { n: k + 1, of: parts.length, ...p }));
         }
         if (stopped) throw new LwError('floor_stopped', 'The person pressed Stop everything. Only they can start work again.');
 
         const id = `job_${Math.max(0, ...[...jobs.keys()].map(num)) + 1}`, label = safeLine(i.label, 120);
         const j: Job = {
           id, source: s.id, mode: s.mode, label, status: 'queued', total: units.length, queue: [...units], running: new Map(),
-          cancelled: 0, results: [], failures: [], failed: 0, done: 0, withheld: 0, wake: new Set(),
+          cancelled: 0, results: [], failures: [], failed: 0, done: 0, withheld: 0, wake: new Set(), ...(c.person && { person: true }),
           run: { role, instruction: asked.text, ...(shape && { shape }), root: s.root, model: use.model, modelName: use.name, context },
         };
         jobs.set(id, j);
@@ -494,7 +508,9 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
 
     async checkJob(c, i, signal) {
       reload(); called(c, 'check_job', i.job_id);
-      const j = getJob(i.job_id), until = Date.now() + i.wait_seconds * 1000;
+      const j = getJob(i.job_id);
+      if (j.person && !c.person) throw new LwError('unknown_job', 'The person started this job for themselves, so its results are not for you.');
+      const until = Date.now() + i.wait_seconds * 1000;
       while (!ENDED.has(j.status) && !signal?.aborted && !page(ready(j), i.after).more) {
         const left = until - Date.now();
         if (left <= 0) break;
@@ -599,7 +615,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     async close() {
       if (closed) return;
       for (const j of jobs.values()) end(j, 'failed', server, 'server_restarted');
-      closed = true; preview.forget(); clearTimeout(probeTimer); stopLooking(); desk.close(); gate.close(); log.close();
+      closed = true; preview.forget(); clearTimeout(probeTimer); stopLooking(); desk.close(); gate.close(); records.close(); log.close();
     },
   };
   return core;

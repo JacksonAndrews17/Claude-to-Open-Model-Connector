@@ -311,7 +311,7 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
     const row = (key, c, added, extra) => el('li', null, added ? el('label', null, el('span', { class: 'badge' }, '\u2713 Added'), el('bdi', null, c.name))
       : el('label', null, el('input', { type: 'checkbox', 'data-id': 'pick-' + key, checked: a.chosen.has(key), on: { change: (e) => { if (e.target.checked) a.chosen.set(key, c); else a.chosen.delete(key); a.confirm = false; error = ''; draw(); } } }), el('bdi', null, c.name)), extra);
     if (a.confirm) return [el('h3', null, 'Let the local model read this much?'),
-      box('warn', p('The model on this computer may read documents anywhere in it: text, Word, PDF and CSV files. Claude can\'t. You pick the files for every job, and nothing goes to Claude until you approve it.'),
+      box('warn', p('The model on this computer may read documents anywhere in it: text, Word, PDF, Excel and CSV files, and saved emails. Claude can\'t. You pick the files for every job, and nothing goes to Claude until you approve it.'),
         p('Left out: system files, app data, hidden files, other people\'s accounts, and anything named like a password or key. A password written inside an ordinary document is not noticed.'),
         p('Your computer may ask you to allow access to places such as Desktop and Documents. The name it shows may be \u201cnode\u201d.')),
       el('div', { class: 'row' }, button('sure', 'Yes, add it', () => addChosen(true), { class: 'primary' }), button('unsure', 'Go back', () => { a.confirm = false; draw(); }))];

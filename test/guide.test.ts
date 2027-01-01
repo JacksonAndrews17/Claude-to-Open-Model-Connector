@@ -196,6 +196,7 @@ test('the whole way: model, practice, block', async t => {
   const { events } = await p.core.floorEvents({ after: 0, limit: 500 });
   assert.equal(events.find(e => e.type === 'job.queued')!.actor.kind, 'person');
   assert.ok(!events.some(e => e.type.startsWith('claude.') && 'job_id' in e), 'the log never says Claude did this');
+  await assert.rejects(p.core.checkJob({ app: 'x' }, { job_id: job!.job_id, after: 0, wait_seconds: 0 }), { code: 'unknown_job' }, 'Claude cannot fetch what was approved');
 
   assert.equal((await p.post('remove-practice')).status, 200);
   assert.deepEqual(loadConfig(p.home).sources, []); assert.equal(existsSync(join(p.userHome, 'Halfdoor practice')), false);

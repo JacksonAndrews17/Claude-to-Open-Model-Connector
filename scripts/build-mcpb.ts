@@ -40,13 +40,18 @@ function common(dir: string): void {
   cpSync(join(ROOT, 'dashboard', 'halfdoor-floor-3d.html'), join(dir, 'dashboard', 'halfdoor-floor-3d.html'));
   cpSync(join(ROOT, 'dist'), join(dir, 'dist'), { recursive: true, filter: f => !f.endsWith('.d.ts') && !f.includes(join('dist', 'fake-model')) });
   run('npm', ['ci', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund'], dir);
-  // Only one file of this package is used, and the rest is 30 MB.
-  const pdf = join(dir, 'node_modules', '@cantoo', 'pdf-lib'), slim = `${pdf}.slim`;
-  mkdirSync(join(slim, 'dist'), { recursive: true });
-  for (const f of ['package.json', 'LICENSE.md', 'dist/pdf-lib.min.js']) cpSync(join(pdf, f), join(slim, f));
-  rmSync(pdf, { recursive: true });
-  cpSync(slim, pdf, { recursive: true });
-  rmSync(slim, { recursive: true });
+  // Only these files of the big packages are used, and the rest is 70 MB.
+  for (const [name, files] of Object.entries({
+    '@cantoo/pdf-lib': ['package.json', 'LICENSE.md', 'dist/pdf-lib.min.js'],
+    'tesseract.js-core': ['package.json', 'LICENSE', 'index.js', 'tesseract-core-simd-lstm.js', 'tesseract-core-simd-lstm.wasm'],
+    '@tesseract.js-data/eng': ['package.json', 'README.md', 'index.js', '4.0.0_best_int/eng.traineddata.gz'],
+  })) {
+    const full = join(dir, 'node_modules', name), slim = `${full}.slim`;
+    for (const f of files) cpSync(join(full, f), join(slim, f), { recursive: true });
+    rmSync(full, { recursive: true });
+    cpSync(slim, full, { recursive: true });
+    rmSync(slim, { recursive: true });
+  }
 }
 
 async function runtime(dir: string, target: string): Promise<void> {

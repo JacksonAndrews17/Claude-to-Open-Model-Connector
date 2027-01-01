@@ -11,7 +11,7 @@
       if (gen !== generation) return;
       token = res.token;
       connected = true;
-      lastCount = lastDrafts = -1; bypassSig = '';
+      lastCount = lastDrafts = -1; bypassSig = dueSig = '';
       cards.clear(); jobViews.clear(); folderViews.clear(); draftViews.clear(); pending.clear(); askViews.clear();
       frame();
       first = wish || '';

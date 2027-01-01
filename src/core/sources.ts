@@ -4,12 +4,12 @@ import { lstat, open, readdir, realpath, stat } from 'node:fs/promises';
 import { extname, isAbsolute, join, relative, sep } from 'node:path';
 import { LwError } from '../contract/common.ts';
 import type { Config } from '../contract/config.ts';
-import type { ReadySource, SourceFile, Sources } from './api.ts';
+import type { ReadOptions, ReadySource, SourceFile, Sources } from './api.ts';
 import { folderProblem, holds, isBroad, spot, spotter } from './config.ts';
 import type { Spot } from './config.ts';
 import { needsConfirmation, readConfirmed } from './confirm.ts';
-import { extract } from './extract.ts';
-import type { DocumentKind } from './extract.ts';
+import { DOCUMENT_KINDS, extractAll, PICTURES } from './extract.ts';
+import type { DocumentKind, Reply } from './extract.ts';
 import { looksSecret, systemPlace, thisMachine } from './protected.ts';
 
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -22,11 +22,14 @@ const TEXT = new Set(('txt md csv tsv json jsonl yaml yml xml html htm log rst t
   + 'js mjs cjs jsx ts mts cts tsx py rb go rs java kt kts c h cc cpp hpp cs swift m mm php pl lua r scala clj ex exs erl hs ml dart '
   + 'sh bash zsh fish ps1 bat sql css scss sass less vue svelte toml ini cfg conf gradle proto graphql tf').split(' '));
 // Read through extract.ts, in a separate process.
-const DOCUMENTS = new Set<string>(['pdf', 'docx'] satisfies DocumentKind[]);
-// A whole home folder is full of files that programs made, so there only documents count.
-const PAPERS = new Set('txt md csv tsv tex pdf docx'.split(' '));
+const DOCUMENTS = new Set<string>(DOCUMENT_KINDS);
+/** Smaller pictures are icons and logos, not pages. They are skipped, and counted as skipped. */
+const MIN_PICTURE_BYTES = 4 * 1024;
+// A whole home folder is full of files that programs made, so there only documents count. Pictures
+// are left out: nearly all of them would be photos.
+const PAPERS = new Set('txt md csv tsv tex pdf docx xlsx xlsm eml msg'.split(' '));
 // Type names are shown to Claude, so only well-known ones are used. A made-up extension could carry private words.
-const OTHER_TYPES = new Set('pdf doc docx xls xlsx ppt pptx odt ods odp rtf pages numbers key png jpg jpeg gif heic webp tif tiff bmp svg mp3 mp4 mov wav m4a zip gz tar dmg eml msg'.split(' '));
+const OTHER_TYPES = new Set('pdf doc docx xls xlsx xlsm ppt pptx odt ods odp rtf pages numbers key png jpg jpeg gif heic webp tif tiff bmp svg mp3 mp4 mov wav m4a zip gz tar dmg eml msg'.split(' '));
 
 // O_NOFOLLOW_ANY on macOS refuses a link anywhere in the path. Node has no name for it.
 const OPEN_FLAGS = constants.O_RDONLY | constants.O_NONBLOCK
@@ -127,6 +130,7 @@ export function createSources(config: Config, home: string, scans: Scans = new M
         const real = e.isSymbolicLink() ? await resolveFile(src, rel) : join(dir, e.name);
         const s = await stat(real);
         if (!s.isFile() || s.nlink > 1) throw unreadable();
+        if (s.size < MIN_PICTURE_BYTES && (PICTURES as readonly string[]).includes(ext)) throw unsupported();
         scan.files.push({ rel, bytes: s.size });
       } catch {
         scan.skipped++;
@@ -186,7 +190,7 @@ export function createSources(config: Config, home: string, scans: Scans = new M
     return { files: scan.done ? scan.files : [...scan.files].sort(byName), skipped: scan.skipped, types: { ...scan.types }, counting: !scan.done, cut: scan.cut };
   }
 
-  async function read(id: string, rel: string): Promise<string> {
+  async function readAll(id: string, rel: string, { signal, ...o }: ReadOptions = {}): Promise<Reply> {
     const src = get(id);
     if (!src.ready) {
       throw src.not_ready_reason === 'needs_confirmation'
@@ -202,8 +206,8 @@ export function createSources(config: Config, home: string, scans: Scans = new M
 
     const bytes = await readBytes(real);
     const kind = extOf(real);
-    if (DOCUMENTS.has(kind)) return extract(bytes, kind as DocumentKind);
-    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { throw unreadable(); }
+    if (DOCUMENTS.has(kind)) return extractAll(bytes, { kind: kind as DocumentKind, ...o }, { signal });
+    try { return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes) }; } catch { throw unreadable(); }
   }
 
   /** The bytes of a file that resolveFile allowed, checked again on the open file itself. */
@@ -247,7 +251,7 @@ export function createSources(config: Config, home: string, scans: Scans = new M
   }
 
   return {
-    all, get, list, read,
+    all, get, list, readAll, read: async (id, rel) => (await readAll(id, rel)).text,
     peek(src) {
       const scan = scans.get(key(src as Place));
       return scan && { files: scan.files.length, counting: !scan.done, unopened: scan.unopened, cut: scan.cut };

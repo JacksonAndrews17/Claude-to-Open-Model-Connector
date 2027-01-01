@@ -121,7 +121,7 @@ Open the approval page, then the **Folders** tab, and press **Choose what to add
 For a whole home folder, drive or computer:
 
 - **You pick the files for each job.** Claude can suggest words to look for in names. You see what matches, and choose. Claude learns only how many files you gave it.
-- **It reads documents only:** text, CSV, PDF and Word files.
+- **It reads documents only:** text, CSV, PDF, Word and Excel files, and saved emails. Photos are left out, so add their own folder if you want those read.
 - **Left out:** system folders, app data, hidden files and other people's accounts.
 - **It always stays private.** It can't be made open or set to `bypass`.
 - **A deny rule for all of it would stop Claude Code from working.** In step 1, add a rule for each folder inside it that matters, such as Documents.

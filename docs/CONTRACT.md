@@ -88,13 +88,14 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 - **The approval page** is on `127.0.0.1` at a port chosen at start. `halfdoor review` opens it. Its address is never written down or returned to a caller.
 - **The table for big jobs.** Once a job has five or more short answers waiting, the page shows them as rows, flagged ones first. A row shows all of the text Claude would get. An answer that a row can't show in full stays a full card. A tick keeps the hash of the text in that row, and a row that changes loses its tick. The page sends the ticked hashes, and if one no longer matches, nothing is released. There is no "tick all".
 - **The model** must be on this computer.
+- **Anything read from a picture** (a photo, or a PDF page that pictures cover by half or more) is flagged `scanned` and waits for the person at every level, `bypass` and "approve the rest" included. Code that could send file text to Claude must use `readAll()` in [`sources.ts`](../src/core/sources.ts) and honor `scanned`.
 
 ### Which files may be read
 
 - **Adding and removing folders** happens on the approval page, or in the install form. Claude has no tool for it. New folders are private and ask about every item.
 - **A folder inside another** is allowed when the outer one is private. The inner one keeps its own settings, and is left out of the outer one. The outer one's own words count in it too.
 - **A private folder that vanishes from the settings file** stays closed, even inside another, until the person includes it on the page. Otherwise an edit could put its files under looser rules.
-- **A broad folder** is a whole home folder, drive or computer. It is always private, never `bypass`, and only documents count: txt, md, csv, tsv, tex, pdf and docx. System folders, app data and other accounts are left out ([`protected.ts`](../src/core/protected.ts)).
+- **A broad folder** is a whole home folder, drive or computer. It is always private, never `bypass`, and only documents count: txt, md, csv, tsv, tex, pdf, docx, xlsx, xlsm, eml and msg. Pictures are left out, because nearly all would be photos. System folders, app data and other accounts are left out ([`protected.ts`](../src/core/protected.ts)).
 - **Never read, in any folder:** hidden files, `node_modules`, and files or folders named like a store of passwords or keys. Only names are checked. Program code is exempt, because `login.ts` holds no password.
 - **The person picks the files** for a job in a broad folder, for a `find` where names are hidden, and when a private folder has more than 2,000 files. `start_job` waits up to 40 seconds for them, then says `needs_confirmation`. That answer and its wait are the same whether or not anything matched. Calling again with the same `source` and `find` uses what they picked. A request lasts an hour, in memory.
 - **Listing** runs in the background and stops at 200,000 files. A list that took more than two seconds to make is kept for five minutes or longer, so a new file may take that long to appear. Every file is checked again when it is read.
@@ -154,6 +155,19 @@ The approval page can show the person what Claude would get from one file ([`src
 
 An `open` folder needs the person's confirmation before it can be used, because another program could edit the settings file. Until then it reports `needs_confirmation`.
 
+## The record, and deleting old records
+
+Only the approval page reaches these. Claude has no tool for them.
+
+- **The record** counts from `events.jsonl`, for a period and optionally one folder or job. The stored text gives only the markers, such as `[name 1]`, and the lists of names. The record says when that text is gone. It lists what was sent, never that it was safe.
+- **The rule** is in `records.json`: `mode` (`off`, `ask` or `auto`), `keep_days` and `kinds`. Without the file the mode is `off`. A file that can't be read counts as `off`, and the page says so. Only the page writes it. Turning on `auto`, or making it delete more, needs confirmation.
+- **What can go:** lines of `received.jsonl`, files in `jobs/` and files in `receipts/`, matched by exact name. Never the person's files, the settings, `numbers.json` or any other file.
+- **`events.jsonl` is never trimmed.** `seq` and job numbers carry on from it, and the record is counted from it.
+- **Age:** a job's text and results are as old as the last time the job ended or Claude read from it. A receipt is as old as the day it was made. A job that is running or waiting keeps everything.
+- **Once deleted,** Claude can't fetch those results again, also not from memory.
+- **When:** `auto` and `ask` are checked at start, every hour while the helper runs, and when the rule changes. Nothing happens while Halfdoor is closed.
+- **Events:** `records.deleted` holds the cut-off, the kinds and counts. `records.rule_changed` holds the rule.
+
 ## Data folder
 
 `~/.halfdoor`, or `HALFDOOR_HOME`. Readable only by the person's own account.
@@ -169,6 +183,7 @@ An `open` folder needs the person's confirmation before it can be used, because 
 | `numbers.json` | How far the numbers in labels have got. Nothing about what they stand for |
 | `received.jsonl` | The exact text Claude received, with time, job and size. Names shown by `list_sources` have no job |
 | `receipts/` | One file per receipt |
+| `records.json` | When to delete old records. Missing until the person chooses |
 | `run.sock` | How each Claude window reaches the background process |
 | `daemon.lock` | Keeps a second background process from starting |
 | `daemon.log` | Start-up and crash messages from the background process |

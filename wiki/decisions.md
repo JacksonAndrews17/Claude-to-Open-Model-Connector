@@ -73,5 +73,14 @@
 | 2027-01-01 | The practice job is started by the person and its results never go to Claude | It shows real approving with nothing at stake. The log says a person started it |
 | 2027-01-01 | The Claude Code rules are written only on a click, after showing them, with a backup of the old file | Editing that file by hand was the hardest step, and it belongs to another program |
 | 2027-01-01 | No Claude Code rule is written for a whole home folder, drive or computer. The page suggests adding the folders inside that matter | Claude Code could then not open any project there |
+| 2027-01-01 | Nothing is deleted until the person chooses, and then only the received text, open-folder results and receipts | They asked for control over how long to keep records and a mode that asks first. A record of what Claude received should never vanish by surprise |
+| 2027-01-01 | The activity log is never trimmed | Job numbers and `seq` carry on from it, and the one-page record is counted from it, so the record survives deleting the text |
+| 2027-01-01 | The deletion rule has its own file, written only by the approval page | Claude gets no tool for it, and an unreadable rule deletes nothing |
+| 2027-01-01 | The one-page record says what it leaves out | It shows what was sent. It can't show that the text was safe to send |
+| 2027-01-01 | An answer from a scan waits for the person at every approval level, `bypass` included | A misread name can't be matched, so the hiding can't be trusted with it |
+| 2027-01-01 | Scans are read with Tesseract's WebAssembly core directly, not through tesseract.js | tesseract.js needs worker threads, and allowing those weakens Node's lock-down |
+| 2027-01-01 | A PDF page half covered by pictures counts as a scan, even if it has text | That text is usually another program's reading of the picture, with the same mistakes |
+| 2027-01-01 | Scans are split by page, and read only when their turn comes | Reading a whole folder of scans before answering `start_job` would take minutes |
+| 2027-01-01 | Excel reading is our own code. Email uses postal-mime and msgreader | We already had the zip and XML parts, and a sheet needs little more. Email formats are older and stranger |
 | 2027-01-01 | A preview runs the same hiding code as a real answer, and leaves no event | Two copies of the code could disagree. An event would tell Claude when someone is checking a file |
 | 2027-01-01 | Words tried in a preview are not saved until the person keeps them, and can only add hiding | Trying a word should be safe, and should not change real answers |
