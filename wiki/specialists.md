@@ -73,6 +73,22 @@ The specialist reads each file first and is closed before the main model starts,
 
 **Speed and memory on that Mac.** 1.2 seconds for 3,000 characters, which passes the 2 second mark. At most 1.02 million KB of memory, which is about the 1 GB mark and not clearly under it. It is stopped after two minutes without work.
 
+## Health words, pass mark written 2027-01-01 before the run
+
+Health was the weakest part, so the fixed rules now look for it too ([`health.ts`](../src/private/health.ts)): medicines, illnesses, treatments, aids, test results, and ways of saying it without naming an illness. Clear words are always hidden. Words with an everyday meaning too, such as "surgery", "scan" or "alcohol", are hidden only in a text that also has a clear one. In a text with no clear word, the small model must be surer before something counts as health, because it took flour for a medicine and a flood for an illness.
+
+The rules were chosen on files seen before: the online version's sets one to six and eight, `fixtures/private` and `fixtures/contracts`. There, 24 of 448 health details stay readable. That figure is too good, because the rules were fitted to those files.
+
+The final figure comes from `fixtures/health-fresh`: 30 invented files, 18 with health in them and 12 without, 372 health details and 90 questions. A helper wrote them without seeing any of the rules, and whoever wrote the rules had not read them. One run, rules and specialist, no main model:
+
+| What | Pass |
+|---|---|
+| Health details still readable | 25% or less. The online version's list left 23 to 29% on files it had not seen |
+| Ordinary words hidden as health, in files with no health in them | 0.3% or less |
+| The same, in files with health in them | 2% or less |
+| Questions about something else, where a passage needed for the answer loses words to this | 3 of 72 or fewer |
+| Names, addresses and numbers still readable | No more than before the change |
+
 ## Other models tried
 
 All on the choosing files with the fixed rules, no main model. "Wrong" is ordinary words hidden by mistake. Each model was tried at several cut-offs and the best trade is shown.

@@ -3,6 +3,7 @@
  * Pass one is fixed patterns, pass two is the local model. Both miss things. This helps a
  * person review text. It does not make text safe by itself.
  */
+import { healthWords } from './health.ts';
 import { LwError } from '../contract/index.ts';
 import type { ModelClient } from '../core/api.ts';
 import { findPatterns } from '../core/patterns.ts';
@@ -67,9 +68,22 @@ export function patternSecrets(whole: string): Secret[] {
   return [
     ...findPatterns(text).map(p => ({ kind: KIND[p.label] ?? 'other', value: text.slice(p.start, p.end) })),
     ...EXTRA.flatMap(([re, kind]) => [...text.matchAll(re)].map(m => ({ kind, value: m[0].trim() }))),
+    ...healthWords(text),
     ...namedBodies(text).map(o => ({ kind: 'organisation' as const, ...o })),
     ...(BIRTH.test(text) ? [...text.matchAll(DATE)].filter(m => !plainDate(text, m.index, m.index + m[0].length)).map(m => ({ kind: 'id' as const, value: m[0] })) : []),
   ];
+}
+
+/** The text folded last, and its letters and digits alone. Every detail is looked for in the same text, one after the other. */
+let folded: { text: string; f: ReturnType<typeof fold>; solid: string; /** Where each character of `solid` is in `f.s`. */ at: number[] } | undefined;
+function foldOnce(text: string) {
+  if (folded?.text !== text) {
+    const f = fold(text), at: number[] = [];
+    let solid = '';
+    for (const m of f.s.matchAll(/[\p{L}\p{N}]+/gu)) { solid += m[0]; for (let i = 0; i < m[0].length; i++) at.push(m.index + i) }
+    folded = { text, f, solid, at };
+  }
+  return folded;
 }
 
 /** Lower case, no accents, with the position each character came from. */
@@ -91,28 +105,30 @@ const COMMON = new Set(('the and for of mr mrs ms miss mx dr prof professor sir 
   + 'energy water gas electricity internet insurance rent mortgage tax medical repair '
   + 'street road avenue lane drive close court place way unit flat floor north south east west united kingdom client tenant landlord customer supplier').split(' '));
 const words = (s: string) => fold(s).s.match(/[\p{L}\p{N}]+/gu) ?? [];
-const NOT_WORD = '[^\\p{L}\\p{N}]';
 
 /** Every place a secret appears in the text: whole, respaced, in other capitals or without accents, or by part of a name. */
 export function locate(text: string, secret: Secret): Span[] {
-  const f = fold(text), out: Span[] = [];
-  const add = (re: RegExp, ok: (original: string) => boolean = () => true) => {
-    for (const m of f.s.matchAll(re)) {
-      const span = { start: f.from[m.index]!, end: f.to[m.index + m[0].length - 1]! };
-      if (ok(text.slice(span.start, span.end))) out.push(span);
+  const { f, solid, at } = foldOnce(text), out: Span[] = [];
+  /** Finds letters and digits in this order with at most `gap` other characters between two of them. Written out, because a pattern for this took half a second a page. */
+  const add = (chars: string, free: boolean, gap: (between: string) => boolean, ok: (original: string) => boolean = () => true) => {
+    for (let i = solid.indexOf(chars); i >= 0;) {
+      const last = i + chars.length - 1, first = at[i]!, end = at[last]!;
+      let fits = free || ((i === 0 || at[i - 1] !== first - 1) && (last + 1 === solid.length || at[last + 1] !== end + 1));
+      for (let n = i; fits && n < last; n++) if (at[n + 1]! > at[n]! + 1) fits = gap(f.s.slice(at[n]! + 1, at[n + 1]));
+      if (fits && ok(text.slice(f.from[first], f.to[end]))) out.push({ start: f.from[first]!, end: f.to[end]! });
+      i = solid.indexOf(chars, fits ? last + 1 : i + 1);
     }
   };
   const whole = (value: string) => {
-    const w = words(value), chars = [...w.join('')];
-    if (chars.length < 2) return;
-    if (w.length === 1 && chars.length < 6) return part(w[0]!, value);
-    const loose = chars.join(`${NOT_WORD}{0,3}`), free = chars.length >= 8;
-    add(new RegExp(free ? loose : `(?<![\\p{L}\\p{N}])${loose}(?![\\p{L}\\p{N}])`, 'gu'));
+    const w = words(value), chars = w.join('');
+    if ([...chars].length < 2) return;
+    if (w.length === 1 && [...chars].length < 6) return part(chars, value);
+    add(chars, [...chars].length >= 8, between => [...between].length <= 3);
   };
   /** One short word. "Will" the person starts with a capital and "will" the verb does not. */
   const part = (w: string, original: string) => {
     const lower = /^\p{Ll}/u.test(original);
-    add(new RegExp(`(?<![\\p{L}\\p{N}])${w}(?![\\p{L}\\p{N}])`, 'gu'), t => lower || w.length >= 6 || !/^\p{Ll}/u.test(t));
+    add(w, false, () => false, t => lower || w.length >= 6 || !/^\p{Ll}/u.test(t));
   };
   whole(secret.value);
   if (secret.kind === 'name' || secret.kind === 'organisation') {
@@ -122,7 +138,13 @@ export function locate(text: string, secret: Secret): Span[] {
   if (secret.kind === 'name') {
     // "H. A." for Hana Abara. The full stops keep ordinary capitals such as "UK" visible.
     const first = words(secret.value).filter(w => !COMMON.has(w)).map(w => w[0]);
-    if (first.length > 1 && first.length < 5) add(new RegExp(`(?<![\\p{L}\\p{N}])${first.join('\\. ?')}\\.`, 'gu'), t => !/\p{Ll}/u.test(t));
+    if (first.length > 1 && first.length < 5) {
+      const initials = new RegExp(`(?<![\\p{L}\\p{N}])${first.join('\\. ?')}\\.`, 'gu');
+      if (solid.includes(first.join(''))) for (const m of f.s.matchAll(initials)) {
+        const span = { start: f.from[m.index]!, end: f.to[m.index + m[0].length - 1]! };
+        if (!/\p{Ll}/u.test(text.slice(span.start, span.end))) out.push(span);
+      }
+    }
   }
   if (secret.kind === 'address') for (const p of secret.value.split(/[,\n]/)) if (words(p).join('').length >= 5) whole(p);
   return out;
