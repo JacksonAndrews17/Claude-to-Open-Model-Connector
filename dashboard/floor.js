@@ -28,7 +28,6 @@ const ENDS = { 'job.done': 'done', 'job.failed': 'failed', 'job.cancelled': 'can
 
 /** @param {string} role */
 export function roleName(role) { return ROLES[role] ?? (role ? role[0].toUpperCase() + role.slice(1).replaceAll('-', ' ') : 'Worker'); }
-/** @param {string} level */
 /** The person's own folder names. Only the app gives them, to the floor on its Home screen. */
 const FOLDER_NAMES = {};
 export function nameFolders(names) { for (const [id, name] of Object.entries(names ?? {})) FOLDER_NAMES[id] = String(name); }
