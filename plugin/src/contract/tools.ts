@@ -76,6 +76,7 @@ export const Setup = z.strictObject({
   suggested_model: z.strictObject({ name: z.string(), installed: z.boolean(), download_gb: z.number().optional(), about: z.string() }).optional(),
   download: z.strictObject({ name: z.string(), state: z.enum(['running', 'done', 'failed', 'cancelled']), percent: Count, message: z.string().optional() }).optional(),
   halfdoor_app: z.enum(['installed', 'not_installed']).optional().describe('Halfdoor\'s own window, as an app. Optional for the person.'),
+  privacy_check: z.enum(['ready', 'missing', 'downloading', 'failed']).describe('A small model that looks for private details in every answer, beside the main one. The desktop download includes it. missing: everything else still works, with one check fewer.'),
   practice: z.enum(['not_run', 'ready', 'running', 'waiting', 'done']).describe('waiting: answers are waiting for the person in the review window.'),
   practice_job: z.strictObject({ source: SourceId, label: z.string(), role: RoleId, split: z.enum(['per_file', 'per_chunk']), instruction: z.string() }).optional().describe('Arguments for start_job.'),
   folders: Count.describe('Folders of their own, without the practice letters.'),
@@ -94,10 +95,10 @@ export const TOOLS = {
   },
   set_up: {
     title: 'Do a setup step',
-    description: 'Do one setup step the person has just agreed to. model_app: open the app that runs the model, or its download page if it is not installed. model: use a model on this computer, or download the suggested one (several GB). stop_download. halfdoor_app: show the button that adds Halfdoor\'s own app to this computer. practice: put three made-up letters in place for a first try. folder: open the computer\'s own folder chooser, where the person picks a folder to add as private. You are not told its name or place. Installs nothing by itself.',
+    description: 'Do one setup step the person has just agreed to. model_app: open the app that runs the model, or its download page if it is not installed. model: use a model on this computer, or download the suggested one (several GB). stop_download. privacy_check: download the small model that looks for private details (87 MB, once). halfdoor_app: show the button that adds Halfdoor\'s own app to this computer. practice: put three made-up letters in place for a first try. folder: open the computer\'s own folder chooser, where the person picks a folder to add as private. You are not told its name or place. Installs nothing by itself.',
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     input: z.strictObject({
-      step: z.enum(['model_app', 'model', 'stop_download', 'halfdoor_app', 'practice', 'folder']),
+      step: z.enum(['model_app', 'model', 'stop_download', 'privacy_check', 'halfdoor_app', 'practice', 'folder']),
       model: z.string().min(1).max(200).optional().describe('Only for the step model, and only to use another one than suggested.'),
     }),
     output: Setup,

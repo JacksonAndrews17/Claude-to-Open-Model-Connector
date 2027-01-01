@@ -14,7 +14,9 @@ import { budget, split, tokens } from '../core/split.ts';
 import { askFile, changeAnswer, piecesToDrop, readPrompt, readWish, searchWords, sortAsk, talk } from './chat-model.ts';
 import type { Ask, KindOfAsk } from './chat-model.ts';
 import type { Desk } from './desk.ts';
-import { clean, KINDS, locate, modelSecrets, patternSecrets } from './redact.ts';
+import { clean, KINDS, locate, patternSecrets } from './redact.ts';
+import { searchBoth } from './specialist-host.ts';
+import type { Specialist } from './specialist-host.ts';
 import type { Secret } from './redact.ts';
 import type { ChatFound, ChatReply, ChatState, ChatTurn, PageItem } from './types.ts';
 import { MAX_WISHES, readWishes, tidyWish, writeWishes } from './wishes.ts';
@@ -86,6 +88,7 @@ export function createChat(o: {
   /** The settings now. Throws if the model is not on this computer. */ use: () => { sources: Sources; model: ModelClient };
   folderName: (s: ReadySource) => string;
   /** The chat stopped using the model, so jobs can have all of it again. */ onFree?: () => void;
+  /** The small model that only finds private details. */ specialist?: Specialist;
 }): Chat {
   let turns: ChatTurn[] = [], current: AbortController | undefined, doing = '', next = 1;
 
@@ -124,7 +127,7 @@ export function createChat(o: {
     if ((out.match(LABEL) ?? []).some(l => l !== '[hidden]' && !labels.has(l))) return { text: 'I mixed up the hidden details, so I threw my version away. Press Edit to change it yourself.', unsure: true };
     const extra = added(i.text, out);
     // Words that are new may be private ones, so they are checked like any answer.
-    const found = extra.length ? (await modelSecrets(out.replace(LABEL, ' '), a.model, a.context, a.signal)).secrets : [];
+    const found = extra.length ? (await searchBoth(out.replace(LABEL, ' '), a, o.specialist)).secrets : [];
     out = o.desk.reword(i.key, i.hash, out, found);
     if (out === i.text) return { text: 'I didn\u2019t manage to change anything. Try saying it another way, or press Edit to change it yourself.', unsure: true };
     return {
@@ -135,7 +138,7 @@ export function createChat(o: {
 
   async function check(a: Ask, i: PageItem): Promise<ChatReply> {
     const text = i.text, bare = text.replace(LABEL, m => ' '.repeat(m.length));
-    const { secrets, complete } = await modelSecrets(text, a.model, a.context, a.signal);
+    const { secrets, complete } = await searchBoth(text, a, o.specialist);
     const details: string[] = [];
     for (const s of [...secrets, ...patternSecrets(bare)] as Secret[]) for (const at of locate(bare, s)) {
       const v = bare.slice(at.start, at.end).trim();
@@ -291,7 +294,7 @@ export function createChat(o: {
       if (fresh.length) {
         const a = await ready(new AbortController().signal);
         for (const text of fresh) {
-          const { secrets, complete } = await modelSecrets(text, a.model, a.context, a.signal);
+          const { secrets, complete } = await searchBoth(text, a, o.specialist);
           if (!complete) throw new LwError('model_error', 'The model could not check this for private details, so it was not saved. Try again.');
           had.set(text, { text, details: [...secrets, ...patternSecrets(text).map(x => ({ kind: KINDS.find(k => k === x.kind) ?? 'other' as const, value: x.value.slice(0, 200) }))].slice(0, 60) });
         }

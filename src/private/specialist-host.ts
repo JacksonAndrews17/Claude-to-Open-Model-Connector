@@ -5,12 +5,12 @@
  */
 import { spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
-import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import type { Finds } from './desk.ts';
-import { clean } from './redact.ts';
+import type { ModelClient } from '../core/api.ts';
+import { clean, modelSecrets } from './redact.ts';
 import { fromMarks } from './specialist.ts';
 import type { Mark } from './specialist.ts';
 import { pieces } from './specialist-model.ts';
@@ -23,9 +23,14 @@ export interface Specialist {
 /** Where the model and its word pieces are, or nothing if they are not on this computer. */
 export type ModelFiles = () => { model: string; words: string } | undefined;
 
+/** What the main model and the specialist find. Each only adds to the other. They run side by side, because the main model uses the graphics chip and this one a single processor core. */
+export async function searchBoth(text: string, a: { model: ModelClient; context: number; signal: AbortSignal }, specialist?: Specialist): Promise<Finds> {
+  const [main, extra] = await Promise.all([modelSecrets(text, a.model, a.context, a.signal), specialist?.find(text, a.signal)]);
+  return { secrets: [...main.secrets, ...extra?.secrets ?? []], complete: main.complete && extra?.complete !== false };
+}
+
 interface Helper { ask(text: string): Promise<Mark[]>; stop(): void; readonly gone: boolean }
 
-const require = createRequire(import.meta.url);
 const isMark = (m: unknown, length: number): m is Mark => {
   const { start, end, label, score } = (m ?? {}) as Partial<Mark>;
   return Number.isInteger(start) && Number.isInteger(end) && start! >= 0 && end! > start! && end! <= length && typeof label === 'string' && typeof score === 'number';
@@ -34,7 +39,7 @@ const isMark = (m: unknown, length: number): m is Mark => {
 function startHelper(files: { model: string; words: string }, o: { script?: string; quietMs: number }): Helper {
   const ext = import.meta.url.endsWith('.ts') ? 'ts' : 'js', code = fileURLToPath(new URL('..', import.meta.url));
   const script = o.script ?? fileURLToPath(new URL(`./specialist-child.${ext}`, import.meta.url));
-  const home = (name: string) => dirname(dirname(require.resolve(name)));
+  const home = (name: string) => dirname(dirname(fileURLToPath(import.meta.resolve(name))));
   const readable = [code, join(code, '..', 'package.json'), home('onnxruntime-web/wasm'), home('@huggingface/tokenizers'), files.model, files.words, script];
   const child: ChildProcess = spawn(process.execPath, [
     '--permission', ...readable.map(p => `--allow-fs-read=${p}`), '--max-old-space-size=1024', '--disallow-code-generation-from-strings', '--no-warnings', script, files.model, files.words,
@@ -76,9 +81,10 @@ export function createSpecialist(files: ModelFiles, { script, idleMs = 120_000, 
     for (const [start, end] of pieces(text)) {
       signal.throwIfAborted();
       if (closed) return { secrets: [], complete: false };
-      if (!helper || helper.gone) helper = startHelper(where, { ...(script && { script }), quietMs });
-      try { for (const m of await helper.ask(text.slice(start, end))) marks.push({ ...m, start: start + m.start, end: start + m.end }) }
-      catch { complete = false; break } // What it found so far is still hidden.
+      try {
+        if (!helper || helper.gone) helper = startHelper(where, { ...(script && { script }), quietMs });
+        for (const m of await helper.ask(text.slice(start, end))) marks.push({ ...m, start: start + m.start, end: start + m.end });
+      } catch { complete = false; break } // What it found so far is still hidden.
     }
     return { secrets: fromMarks(text, marks), complete };
   }

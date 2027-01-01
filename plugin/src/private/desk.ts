@@ -12,8 +12,10 @@ import type { Levels } from './levels.ts';
 import { finder } from './extras.ts';
 import { createNumbers } from './numbers.ts';
 import type { Numbers } from './numbers.ts';
-import { clean, createHider, hideIn, locate, modelSecrets, patternSecrets, shownKind } from './redact.ts';
+import { clean, createHider, hideIn, locate, patternSecrets, shownKind } from './redact.ts';
 import type { Secret } from './redact.ts';
+import { searchBoth } from './specialist-host.ts';
+import type { Specialist } from './specialist-host.ts';
 import { createKey } from './key.ts';
 import type { Key } from './key.ts';
 import { groupOf, hiding, hides, safeName, samePrivacy, strictest } from './rules.ts';
@@ -96,6 +98,8 @@ export function createDesk(o: {
   numbers?: Numbers; now?: () => Date; onChange?: (job_id: string) => void;
   /** Something needs the person. */
   onWaiting?: () => void;
+  /** The small model that only finds private details, whichever main model is used. */
+  specialist?: Specialist;
 }): Desk {
   const { levels, emit, now = () => new Date(), numbers = createNumbers() } = o;
   const jobs = new Map<string, Job>();
@@ -251,8 +255,8 @@ export function createDesk(o: {
 
     async find(a) {
       const source = clean(a.source_text), raw = clean(show(a.answer));
-      const found = await modelSecrets(source, a.model, a.context, a.signal);
-      const again = raw === source ? { secrets: [], complete: true } : await modelSecrets(raw, a.model, a.context, a.signal);
+      const found = await searchBoth(source, a, o.specialist);
+      const again = raw === source ? { secrets: [], complete: true } : await searchBoth(raw, a, o.specialist);
       return { secrets: [...found.secrets, ...again.secrets, ...patternSecrets(source), ...patternSecrets(raw)], complete: found.complete && again.complete };
     },
 

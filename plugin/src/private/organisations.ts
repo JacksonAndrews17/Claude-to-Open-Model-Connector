@@ -56,6 +56,9 @@ function reader(given: string) {
 
 const unique = <T extends NamedBody>(all: T[]): T[] => [...new Map(all.reverse().map(b => [b.value, b])).values()].reverse();
 
+/** The words of a name that are not also ordinary words in this text. */
+export const bodyParts = (text: string, value: string): string[] => reader(text).body(value).parts;
+
 /** Names that their own form gives away. */
 export function namedBodies(given: string): NamedBody[] {
   const { text, trim, body } = reader(given), out: NamedBody[] = [];

@@ -76,6 +76,8 @@ To erase everything, disconnect any mailbox first, because deleting the folder d
 
 If you agree to download a model, Halfdoor asks Ollama on your computer to fetch a model, and Ollama contacts its own servers. Your files are not part of that.
 
+The small model that looks for private details comes inside the desktop download. With the Claude Code plugin, Halfdoor downloads it once from its GitHub releases page, only after you say yes, and refuses a file that is not exactly the expected one. It runs on your computer and sends nothing.
+
 Installing from GitHub or npm shares the usual connection details with those services.
 
 ## Children

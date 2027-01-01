@@ -194,11 +194,12 @@ Each private source has `privacy`: `folder_name` and `file_names` (`hidden` or `
 
 ### How details are found
 
-Three searches run over the file and again over the answer, and anything one of them finds is hidden ([`redact.ts`](../src/private/redact.ts)).
+Four searches run over the file and again over the answer, and anything one of them finds is hidden ([`redact.ts`](../src/private/redact.ts)).
 
 1. **Fixed rules:** contact details and numbers by their form, and organizations by how they are written ([`organisations.ts`](../src/private/organisations.ts)): a capitalised name ending in a word such as Holdings or Society, or anything a contract gives a role, such as "(the Supplier)".
 2. **The model reads the text** and lists private details. Now and then a small model answers that there are none, even for an agreement that names both parties.
 3. **The model sorts what is left.** Every capitalised phrase the first two did not catch goes to it as a short list, and it must say for each one whether it is a name. If that question fails, the answer is marked `check_incomplete` and waits for the person.
+4. **A small specialist model** that only finds private details reads the same text, whichever main model is chosen ([`specialist-host.ts`](../src/private/specialist-host.ts)). It runs at the same time, in a locked-down process of its own, and only ever adds to what is hidden. If it stops halfway, the answer is `check_incomplete`. If it is not on this computer, which happens only with the Claude Code plugin before its one download, the other three still run and `setup_status` says `privacy_check: missing`. How it was chosen and how much it misses: [specialist models](../wiki/specialists.md).
 
 ### Presets
 
