@@ -1,0 +1,341 @@
+{
+ "showroom cleaning contract.md": {
+  "other_side": "Brightwater Facilities Cleaning Ltd",
+  "start_date": "2026-04-01",
+  "end_date": "2027-03-31",
+  "notice": [
+   "3 months",
+   "three months"
+  ],
+  "notice_clause": "9.2",
+  "kind_of_agreement": "services",
+  "renews": "yes",
+  "leave_early": "no",
+  "price_can_rise": "yes",
+  "cap": "yes",
+  "pass_on": "yes",
+  "last_notice_day": "2026-12-31"
+ },
+ "COBBOLD van hire - signed copy.txt": {
+  "other_side": "Cobbold Vehicle Hire (Eastern) Ltd",
+  "start_date": "2025-07-14",
+  "end_date": null,
+  "notice": [
+   "28 days",
+   "twenty-eight days",
+   "4 weeks"
+  ],
+  "notice_clause": "11",
+  "kind_of_agreement": "rent_or_hire",
+  "renews": "yes",
+  "leave_early": "no",
+  "price_can_rise": "yes",
+  "cap": "yes",
+  "pass_on": "yes",
+  "last_notice_day": null
+ },
+ "Tallowmere order form + terms.md": {
+  "other_side": "Tallowmere Software Limited",
+  "start_date": "2026-03-01",
+  "end_date": "2027-02-28",
+  "notice": [
+   "90 days",
+   "ninety days"
+  ],
+  "notice_clause": [
+   "S2",
+   "Special Term S2"
+  ],
+  "kind_of_agreement": "software",
+  "renews": "yes",
+  "leave_early": "no",
+  "price_can_rise": "yes",
+  "cap": "yes",
+  "pass_on": "yes",
+  "last_notice_day": "2026-11-30"
+ },
+ "letter from QO re drawings.txt": {
+  "other_side": "Quillfeather & Osei Design Partnership",
+  "start_date": "2026-09-09",
+  "end_date": null,
+  "notice": null,
+  "notice_clause": null,
+  "kind_of_agreement": "confidentiality",
+  "renews": "no",
+  "leave_early": "yes",
+  "price_can_rise": "no",
+  "cap": "no",
+  "pass_on": "not_stated",
+  "last_notice_day": null
+ },
+ "NDA_Vessant_final_v3.md": {
+  "other_side": [
+   "Vessant Joinery Systems Limited",
+   "Vessant Joinery Systems Ltd"
+  ],
+  "start_date": "2026-06-01",
+  "end_date": "2027-05-31",
+  "notice": [
+   "2 months",
+   "two months"
+  ],
+  "notice_clause": "7.2",
+  "kind_of_agreement": "confidentiality",
+  "renews": "yes",
+  "leave_early": "yes",
+  "price_can_rise": "no",
+  "cap": "yes",
+  "pass_on": "no",
+  "last_notice_day": "2027-03-31"
+ },
+ "fabric supply agreement 2026 (with variation).md": {
+  "other_side": [
+   "Oduya Weaving Company Limited",
+   "Oduya Weaving Company Ltd"
+  ],
+  "start_date": "2026-02-01",
+  "end_date": "2029-01-31",
+  "notice": [
+   "9 months",
+   "nine months"
+  ],
+  "notice_clause": [
+   "3.3",
+   "V2"
+  ],
+  "kind_of_agreement": "supply_of_goods",
+  "renews": "yes",
+  "leave_early": "no",
+  "price_can_rise": "yes",
+  "cap": "yes",
+  "pass_on": "no",
+  "last_notice_day": "2028-04-30"
+ },
+ "Fennick - letter agreement.txt": {
+  "other_side": [
+   "Fennick Care Homes Group Limited",
+   "Fennick Care Homes Group Ltd"
+  ],
+  "start_date": "2026-10-01",
+  "end_date": null,
+  "notice": null,
+  "notice_clause": null,
+  "kind_of_agreement": "supply_of_goods",
+  "renews": "no",
+  "leave_early": "yes",
+  "price_can_rise": "no",
+  "cap": "no",
+  "pass_on": "yes",
+  "last_notice_day": null
+ },
+ "Hotel design appointment.md": {
+  "other_side": [
+   "Marchbanke Ferreira Hotels Limited",
+   "Marchbanke Ferreira Hotels Ltd"
+  ],
+  "start_date": "2026-05-05",
+  "end_date": "2027-08-31",
+  "notice": null,
+  "notice_clause": null,
+  "kind_of_agreement": "services",
+  "renews": "no",
+  "leave_early": "no",
+  "price_can_rise": "no",
+  "cap": "yes",
+  "pass_on": "yes",
+  "last_notice_day": null
+ },
+ "storage unit licence (Straker).txt": {
+  "other_side": [
+   "Abimbola Straker",
+   "Mrs Abimbola Straker"
+  ],
+  "start_date": "2026-03-25",
+  "end_date": "2027-03-24",
+  "notice": [
+   "3 months",
+   "three months"
+  ],
+  "notice_clause": "4.2",
+  "kind_of_agreement": "rent_or_hire",
+  "renews": "yes",
+  "leave_early": "yes",
+  "price_can_rise": "no",
+  "cap": "no",
+  "pass_on": "yes",
+  "last_notice_day": "2026-12-24"
+ },
+ "PW-HIRE-0427 Kestrel Lane.txt": {
+  "other_side": [
+   "Kestrel Lane Productions Limited",
+   "Kestrel Lane Productions Ltd"
+  ],
+  "start_date": "2027-01-11",
+  "end_date": "2027-04-09",
+  "notice": null,
+  "notice_clause": null,
+  "kind_of_agreement": "rent_or_hire",
+  "renews": "no",
+  "leave_early": "no",
+  "price_can_rise": "no",
+  "cap": "no",
+  "pass_on": "no",
+  "last_notice_day": null
+ },
+ "copier rental T and Cs - Inkwell.txt": {
+  "other_side": [
+   "Inkwell & Strand Office Systems Limited",
+   "Inkwell & Strand Office Systems Ltd"
+  ],
+  "start_date": "2024-11-18",
+  "end_date": null,
+  "notice": [
+   "90 days",
+   "ninety days"
+  ],
+  "notice_clause": "14.2",
+  "kind_of_agreement": "rent_or_hire",
+  "renews": "yes",
+  "leave_early": "no",
+  "price_can_rise": "yes",
+  "cap": "yes",
+  "pass_on": "yes",
+  "last_notice_day": null
+ },
+ "mosswood drawing software licence.md": {
+  "other_side": [
+   "Mosswood Digital Ltd",
+   "Mosswood Digital Limited"
+  ],
+  "start_date": "2026-08-15",
+  "end_date": "2027-08-14",
+  "notice": null,
+  "notice_clause": null,
+  "kind_of_agreement": "software",
+  "renews": "no",
+  "leave_early": "yes",
+  "price_can_rise": "no",
+  "cap": "yes",
+  "pass_on": "not_stated",
+  "last_notice_day": null
+ },
+ "FW ledger software - the signed bits.txt": {
+  "other_side": [
+   "Corvid Ledger Systems Limited",
+   "Corvid Ledger Systems Ltd"
+  ],
+  "start_date": "2026-03-10",
+  "end_date": "2027-03-09",
+  "notice": [
+   "60 days",
+   "sixty days"
+  ],
+  "notice_clause": "19.4",
+  "kind_of_agreement": "software",
+  "renews": "yes",
+  "leave_early": "no",
+  "price_can_rise": "yes",
+  "cap": "yes",
+  "pass_on": "yes",
+  "last_notice_day": "2027-01-08"
+ },
+ "lantern festival sponsorship.md": {
+  "other_side": [
+   "Saltcote Lantern Festival Community Interest Company",
+   "Saltcote Lantern Festival CIC"
+  ],
+  "start_date": "2027-02-01",
+  "end_date": "2029-01-31",
+  "notice": null,
+  "notice_clause": null,
+  "kind_of_agreement": "other",
+  "renews": "no",
+  "leave_early": "no",
+  "price_can_rise": "no",
+  "cap": "yes",
+  "pass_on": "no",
+  "last_notice_day": null
+ },
+ "Noorani tile pattern licence.md": {
+  "other_side": [
+   "Noorani Tile and Ceramic Studio Limited",
+   "Noorani Tile and Ceramic Studio Ltd",
+   "Noorani Tile & Ceramic Studio Limited"
+  ],
+  "start_date": "2026-07-01",
+  "end_date": "2031-06-30",
+  "notice": [
+   "12 months",
+   "twelve months",
+   "1 year",
+   "one year"
+  ],
+  "notice_clause": "3.3",
+  "kind_of_agreement": "other",
+  "renews": "yes",
+  "leave_early": "no",
+  "price_can_rise": "no",
+  "cap": "no",
+  "pass_on": "no",
+  "last_notice_day": "2030-06-30"
+ },
+ "IT support - Greyfriar.md": {
+  "other_side": "Greyfriar Network Support LLP",
+  "start_date": "2026-09-01",
+  "end_date": null,
+  "notice": [
+   "1 month",
+   "one month",
+   "one month's"
+  ],
+  "notice_clause": "3.2",
+  "kind_of_agreement": "services",
+  "renews": "yes",
+  "leave_early": "yes",
+  "price_can_rise": "yes",
+  "cap": "yes",
+  "pass_on": "not_stated",
+  "last_notice_day": null
+ },
+ "pennyroyal bins.txt": {
+  "other_side": [
+   "Pennyroyal Waste & Recycling Services Ltd",
+   "Pennyroyal Waste & Recycling Services Limited"
+  ],
+  "start_date": "2026-06-15",
+  "end_date": "2028-06-14",
+  "notice": [
+   "3 months",
+   "three months"
+  ],
+  "notice_clause": "9.2",
+  "kind_of_agreement": "services",
+  "renews": "yes",
+  "leave_early": "no",
+  "price_can_rise": "yes",
+  "cap": "no",
+  "pass_on": "yes",
+  "last_notice_day": "2028-03-14"
+ },
+ "paint supply letter - Castellan.md": {
+  "other_side": [
+   "Castellan Paints Limited",
+   "Castellan Paints Ltd"
+  ],
+  "start_date": "2026-11-02",
+  "end_date": "2027-12-31",
+  "notice": [
+   "8 weeks",
+   "eight weeks",
+   "56 days"
+  ],
+  "notice_clause": "6",
+  "kind_of_agreement": "supply_of_goods",
+  "renews": "yes",
+  "leave_early": "yes",
+  "price_can_rise": "yes",
+  "cap": "no",
+  "pass_on": "not_stated",
+  "last_notice_day": "2027-11-05"
+ }
+}

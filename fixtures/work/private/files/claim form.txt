@@ -1,0 +1,33 @@
+HOUSEHOLD CLAIM - NOTIFICATION
+Alderney Shield Insurance
+
+Claim ref: AS-HH-2026-118304
+Policy number: HH7729-05512
+Policyholder: MS ROSALIND MBEKI-THORNE
+Date of birth: 1971-11-30
+Risk address: 118 Harbour View, Saltmarsh, SM3 2EE
+Contact: 07700 900190 / r.mbekithorne@example.com
+
+Date of incident: 17 January 2026
+Type: escape of water
+
+Description (as given by phone): Pipe under the bath split overnight. Water came through kitchen ceiling. Kitchen units swollen, flooring lifted, laptop ruined. Policyholder turned off stopcock at about 6am. She was alone; partner Devon works away.
+
+Estimated loss:
+- kitchen units £3,200
+- flooring £850
+- laptop £640
+- drying equipment hire £275
+Total £4,965
+
+Excess applicable £350.
+
+Vulnerability flag: YES. Policyholder uses a powered wheelchair and home oxygen; prioritise drying and alternative accommodation.
+
+Loss adjuster appointed: K. Ramanathan of Fairclough Adjusting, visit 21 January a.m.
+
+Payment details (on file): sort 99-99-17 a/c 73300281
+
+Handler note 19/01: Ros rang, very upset, says damp smell affecting breathing. Offered hotel at up to £110 per night. She declined, staying with brother Anthony Mbeki.
+
+Handler: J. Pettibone, ext 4402

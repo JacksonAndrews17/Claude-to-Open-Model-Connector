@@ -1,0 +1,22 @@
+---------- Forwarded message ----------
+From: Dee <shopfloor@tarnbeck.example.com>
+Subject: FW: your pennywhistle order
+
+this came to the shop inbox not yours. boxes arrived fine, one corner squashed but nothing broken. D x
+
+> From: accounts@pennywhistle.test
+> PENNYWHISTLE PACKAGING LTD
+> Invoice number: 21207
+> Invoice date: 24 November 2026
+> Bill to: Tarnbeck Kiln Supplies, 3 Weir Lane, Otterby
+>
+> (amounts ex VAT)
+> Mailer boxes, double wall, qty 750 ........ 315.00
+> Honeycomb wrap, 4 rolls ................... 52.80
+> Carriage .................................. 9.95
+> Total before VAT .......................... 377.75
+> VAT (20%) ................................. 75.55
+> AMOUNT PAYABLE ............................ £453.30
+>
+> 30 day terms. Payment to sort code 99-99-71, account number 60385529.
+> Thank you for your business!

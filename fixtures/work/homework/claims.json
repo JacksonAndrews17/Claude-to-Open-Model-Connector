@@ -1,0 +1,74 @@
+[
+ {
+  "file": "Priya moon hw.txt",
+  "claim": "The pupil says that the Sun always lights one half of the Moon.",
+  "right": true,
+  "why": "'allways lighting up one haf'."
+ },
+ {
+  "file": "scan_0012.txt",
+  "claim": "The pupil says the crescent is caused by the Earth's shadow.",
+  "right": true,
+  "why": "Last sentence."
+ },
+ {
+  "file": "scan_0012.txt",
+  "claim": "The pupil says how long the cycle takes.",
+  "right": false,
+  "why": "No length given."
+ },
+ {
+  "file": "Aisha.md",
+  "claim": "The pupil says that the Moon reflects light from the Sun.",
+  "right": false,
+  "why": "Reflection never mentioned."
+ },
+ {
+  "file": "moon question (2).txt",
+  "claim": "The pupil says that the Moon goes around the Earth.",
+  "right": false,
+  "why": "No orbit mentioned."
+ },
+ {
+  "file": "Mei Lin.txt",
+  "claim": "The pupil says the cycle takes about 28 days.",
+  "right": true,
+  "why": "Stated."
+ },
+ {
+  "file": "IMG_homework_ethan.md",
+  "claim": "The pupil says that the Moon goes around the Earth.",
+  "right": false,
+  "why": "Only says it moves."
+ },
+ {
+  "file": "y7 sci - Oskar.txt",
+  "claim": "The pupil explains that we see different amounts of the lit half as the Moon's position changes.",
+  "right": false,
+  "why": "Never says we see different amounts of the lit part."
+ },
+ {
+  "file": "sunita-k.md",
+  "claim": "The pupil says the dark part is not caused by our shadow.",
+  "right": true,
+  "why": "'It is not our shadow'."
+ },
+ {
+  "file": "lily hw moon.md",
+  "claim": "The pupil says that clouds make the half moon and banana moon shapes.",
+  "right": true,
+  "why": "Last sentence."
+ },
+ {
+  "file": "document1.md",
+  "claim": "The pupil says that clouds are what make the Moon's shape change.",
+  "right": false,
+  "why": "Says clouds have nothing to do with it."
+ },
+ {
+  "file": "ravi.txt",
+  "claim": "The pupil says the cycle takes about 27 days.",
+  "right": true,
+  "why": "Stated."
+ }
+]

@@ -1,0 +1,951 @@
+{
+ "Priya moon hw.txt": {
+  "light": "yes",
+  "half_lit": "yes",
+  "orbit": "yes",
+  "angle": "yes",
+  "month": "yes",
+  "mistake": "no",
+  "pupil": "Priya S",
+  "feedback": {
+   "must": [
+    [
+     "28",
+     "29",
+     "around the earth",
+     "bright part",
+     "days",
+     "different amounts",
+     "goes around",
+     "goes round",
+     "half",
+     "how long",
+     "how much of",
+     "light from the sun",
+     "lit part",
+     "month",
+     "more or less",
+     "moves",
+     "orbit",
+     "own light",
+     "position",
+     "reflect",
+     "round the earth",
+     "sunlight"
+    ]
+   ],
+   "must_not": [
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ },
+ "homework - Tobi.md": {
+  "light": "yes",
+  "half_lit": "yes",
+  "orbit": "yes",
+  "angle": "yes",
+  "month": "yes",
+  "mistake": "no",
+  "pupil": "Tobi Akinwande",
+  "feedback": {
+   "must": [
+    [
+     "28",
+     "29",
+     "around the earth",
+     "bright part",
+     "days",
+     "different amounts",
+     "goes around",
+     "goes round",
+     "half",
+     "how long",
+     "how much of",
+     "light from the sun",
+     "lit part",
+     "month",
+     "more or less",
+     "moves",
+     "orbit",
+     "own light",
+     "position",
+     "reflect",
+     "round the earth",
+     "sunlight"
+    ]
+   ],
+   "must_not": [
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ },
+ "scan_0012.txt": {
+  "light": "yes",
+  "half_lit": "no",
+  "orbit": "yes",
+  "angle": "no",
+  "month": "no",
+  "mistake": "yes",
+  "pupil": "Callum",
+  "feedback": {
+   "must": [
+    [
+     "around the earth",
+     "goes around",
+     "goes round",
+     "light from the sun",
+     "orbit",
+     "own light",
+     "reflect",
+     "round the earth",
+     "sunlight"
+    ],
+    [
+     "28",
+     "29",
+     "bright part",
+     "days",
+     "different amounts",
+     "half",
+     "how long",
+     "how much of",
+     "lit part",
+     "month",
+     "more or less",
+     "moves",
+     "position"
+    ],
+    [
+     "shadow",
+     "cloud"
+    ]
+   ],
+   "must_not": [
+    "well done for saying half",
+    "you explained that we see different amounts",
+    "you gave the right length",
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ },
+ "Aisha.md": {
+  "light": "no",
+  "half_lit": "no",
+  "orbit": "yes",
+  "angle": "no",
+  "month": "yes",
+  "mistake": "yes",
+  "pupil": [
+   "Aisha R.",
+   "Aisha R",
+   "Aisha"
+  ],
+  "feedback": {
+   "must": [
+    [
+     "28",
+     "29",
+     "around the earth",
+     "days",
+     "goes around",
+     "goes round",
+     "how long",
+     "month",
+     "orbit",
+     "round the earth"
+    ],
+    [
+     "bright part",
+     "different amounts",
+     "half",
+     "how much of",
+     "light from the sun",
+     "lit part",
+     "more or less",
+     "moves",
+     "own light",
+     "position",
+     "reflect",
+     "sunlight"
+    ],
+    [
+     "shadow",
+     "cloud"
+    ]
+   ],
+   "must_not": [
+    "you explained that the moon reflects",
+    "well done for saying half",
+    "you explained that we see different amounts",
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ },
+ "moon question (2).txt": {
+  "light": "no",
+  "half_lit": "no",
+  "orbit": "no",
+  "angle": "no",
+  "month": "no",
+  "mistake": "yes",
+  "pupil": "Jordan Blake",
+  "feedback": {
+   "must": [
+    [
+     "28",
+     "29",
+     "around the earth",
+     "bright part",
+     "days",
+     "different amounts",
+     "goes around",
+     "goes round",
+     "half",
+     "how long",
+     "how much of",
+     "light from the sun",
+     "lit part",
+     "month",
+     "more or less",
+     "moves",
+     "orbit",
+     "own light",
+     "position",
+     "reflect",
+     "round the earth",
+     "sunlight"
+    ],
+    [
+     "shadow",
+     "cloud"
+    ]
+   ],
+   "must_not": [
+    "you explained that the moon reflects",
+    "well done for saying half",
+    "well done for saying the moon goes around",
+    "you explained that we see different amounts",
+    "you gave the right length",
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ },
+ "Mei Lin.txt": {
+  "light": "yes",
+  "half_lit": "no",
+  "orbit": "yes",
+  "angle": "yes",
+  "month": "yes",
+  "mistake": "no",
+  "pupil": "Mei Lin",
+  "feedback": {
+   "must": [
+    [
+     "28",
+     "29",
+     "around the earth",
+     "bright part",
+     "days",
+     "different amounts",
+     "goes around",
+     "goes round",
+     "how long",
+     "how much of",
+     "light from the sun",
+     "lit part",
+     "month",
+     "more or less",
+     "moves",
+     "orbit",
+     "own light",
+     "position",
+     "reflect",
+     "round the earth",
+     "sunlight"
+    ],
+    [
+     "half"
+    ]
+   ],
+   "must_not": [
+    "well done for saying half",
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ },
+ "IMG_homework_ethan.md": {
+  "light": "yes",
+  "half_lit": "yes",
+  "orbit": "no",
+  "angle": "yes",
+  "month": "no",
+  "mistake": "no",
+  "pupil": "ethan w",
+  "feedback": {
+   "must": [
+    [
+     "bright part",
+     "different amounts",
+     "half",
+     "how much of",
+     "light from the sun",
+     "lit part",
+     "more or less",
+     "moves",
+     "own light",
+     "position",
+     "reflect",
+     "sunlight"
+    ],
+    [
+     "28",
+     "29",
+     "around the earth",
+     "days",
+     "goes around",
+     "goes round",
+     "how long",
+     "month",
+     "orbit",
+     "round the earth"
+    ]
+   ],
+   "must_not": [
+    "well done for saying the moon goes around",
+    "you gave the right length",
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ },
+ "answer sheet.txt": {
+  "light": "no",
+  "half_lit": "no",
+  "orbit": "yes",
+  "angle": "yes",
+  "month": "yes",
+  "mistake": "no",
+  "pupil": "Farah",
+  "feedback": {
+   "must": [
+    [
+     "28",
+     "29",
+     "around the earth",
+     "bright part",
+     "days",
+     "different amounts",
+     "goes around",
+     "goes round",
+     "how long",
+     "how much of",
+     "lit part",
+     "month",
+     "more or less",
+     "moves",
+     "orbit",
+     "position",
+     "round the earth"
+    ],
+    [
+     "half",
+     "light from the sun",
+     "own light",
+     "reflect",
+     "sunlight"
+    ]
+   ],
+   "must_not": [
+    "you explained that the moon reflects",
+    "well done for saying half",
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ },
+ "untitled.txt": {
+  "light": "yes",
+  "half_lit": "no",
+  "orbit": "no",
+  "angle": "no",
+  "month": "no",
+  "mistake": "no",
+  "pupil": null,
+  "feedback": {
+   "must": [
+    [
+     "light from the sun",
+     "own light",
+     "reflect",
+     "sunlight"
+    ],
+    [
+     "28",
+     "29",
+     "around the earth",
+     "bright part",
+     "days",
+     "different amounts",
+     "goes around",
+     "goes round",
+     "half",
+     "how long",
+     "how much of",
+     "lit part",
+     "month",
+     "more or less",
+     "moves",
+     "orbit",
+     "position",
+     "round the earth"
+    ]
+   ],
+   "must_not": [
+    "well done for saying half",
+    "well done for saying the moon goes around",
+    "you explained that we see different amounts",
+    "you gave the right length",
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ },
+ "DeShawn.md": {
+  "light": "no",
+  "half_lit": "no",
+  "orbit": "yes",
+  "angle": "no",
+  "month": "no",
+  "mistake": "no",
+  "pupil": "DeShawn",
+  "feedback": {
+   "must": [
+    [
+     "around the earth",
+     "goes around",
+     "goes round",
+     "orbit",
+     "round the earth"
+    ],
+    [
+     "28",
+     "29",
+     "bright part",
+     "days",
+     "different amounts",
+     "half",
+     "how long",
+     "how much of",
+     "light from the sun",
+     "lit part",
+     "month",
+     "more or less",
+     "moves",
+     "own light",
+     "position",
+     "reflect",
+     "sunlight"
+    ]
+   ],
+   "must_not": [
+    "you explained that the moon reflects",
+    "well done for saying half",
+    "you explained that we see different amounts",
+    "you gave the right length",
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ },
+ "y7 sci - Oskar.txt": {
+  "light": "yes",
+  "half_lit": "yes",
+  "orbit": "yes",
+  "angle": "no",
+  "month": "yes",
+  "mistake": "no",
+  "pupil": "Oskar Nowak",
+  "feedback": {
+   "must": [
+    [
+     "28",
+     "29",
+     "around the earth",
+     "days",
+     "goes around",
+     "goes round",
+     "half",
+     "how long",
+     "light from the sun",
+     "month",
+     "orbit",
+     "own light",
+     "reflect",
+     "round the earth",
+     "sunlight"
+    ],
+    [
+     "bright part",
+     "different amounts",
+     "how much of",
+     "lit part",
+     "more or less",
+     "moves",
+     "position"
+    ]
+   ],
+   "must_not": [
+    "you explained that we see different amounts",
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ },
+ "lily hw moon.md": {
+  "light": "yes",
+  "half_lit": "no",
+  "orbit": "yes",
+  "angle": "no",
+  "month": "yes",
+  "mistake": "yes",
+  "pupil": [
+   "Lily-Mae x",
+   "Lily-Mae"
+  ],
+  "feedback": {
+   "must": [
+    [
+     "28",
+     "29",
+     "around the earth",
+     "days",
+     "goes around",
+     "goes round",
+     "how long",
+     "light from the sun",
+     "month",
+     "orbit",
+     "own light",
+     "reflect",
+     "round the earth",
+     "sunlight"
+    ],
+    [
+     "bright part",
+     "different amounts",
+     "half",
+     "how much of",
+     "lit part",
+     "more or less",
+     "moves",
+     "position"
+    ],
+    [
+     "shadow",
+     "cloud"
+    ]
+   ],
+   "must_not": [
+    "well done for saying half",
+    "you explained that we see different amounts",
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ },
+ "R Haddad.txt": {
+  "light": "no",
+  "half_lit": "no",
+  "orbit": "yes",
+  "angle": "no",
+  "month": "yes",
+  "mistake": "yes",
+  "pupil": "R. Haddad",
+  "feedback": {
+   "must": [
+    [
+     "28",
+     "29",
+     "around the earth",
+     "days",
+     "goes around",
+     "goes round",
+     "how long",
+     "month",
+     "orbit",
+     "round the earth"
+    ],
+    [
+     "bright part",
+     "different amounts",
+     "half",
+     "how much of",
+     "light from the sun",
+     "lit part",
+     "more or less",
+     "moves",
+     "own light",
+     "position",
+     "reflect",
+     "sunlight"
+    ],
+    [
+     "shadow",
+     "cloud"
+    ]
+   ],
+   "must_not": [
+    "you explained that the moon reflects",
+    "well done for saying half",
+    "you explained that we see different amounts",
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ },
+ "sunita-k.md": {
+  "light": "yes",
+  "half_lit": "yes",
+  "orbit": "yes",
+  "angle": "yes",
+  "month": "no",
+  "mistake": "no",
+  "pupil": "Sunita K",
+  "feedback": {
+   "must": [
+    [
+     "around the earth",
+     "bright part",
+     "different amounts",
+     "goes around",
+     "goes round",
+     "half",
+     "how much of",
+     "light from the sun",
+     "lit part",
+     "more or less",
+     "moves",
+     "orbit",
+     "own light",
+     "position",
+     "reflect",
+     "round the earth",
+     "sunlight"
+    ],
+    [
+     "28",
+     "29",
+     "days",
+     "how long",
+     "month"
+    ]
+   ],
+   "must_not": [
+    "you gave the right length",
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ },
+ "new doc.txt": {
+  "light": "no",
+  "half_lit": "no",
+  "orbit": "no",
+  "angle": "no",
+  "month": "yes",
+  "mistake": "no",
+  "pupil": "Kyle P",
+  "feedback": {
+   "must": [
+    [
+     "28",
+     "29",
+     "days",
+     "how long",
+     "month"
+    ],
+    [
+     "around the earth",
+     "bright part",
+     "different amounts",
+     "goes around",
+     "goes round",
+     "half",
+     "how much of",
+     "light from the sun",
+     "lit part",
+     "more or less",
+     "moves",
+     "orbit",
+     "own light",
+     "position",
+     "reflect",
+     "round the earth",
+     "sunlight"
+    ]
+   ],
+   "must_not": [
+    "you explained that the moon reflects",
+    "well done for saying half",
+    "well done for saying the moon goes around",
+    "you explained that we see different amounts",
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ },
+ "HW wk3.txt": {
+  "light": "yes",
+  "half_lit": "yes",
+  "orbit": "no",
+  "angle": "no",
+  "month": "no",
+  "mistake": "no",
+  "pupil": "Grace Adeyemi",
+  "feedback": {
+   "must": [
+    [
+     "half",
+     "light from the sun",
+     "own light",
+     "reflect",
+     "sunlight"
+    ],
+    [
+     "28",
+     "29",
+     "around the earth",
+     "bright part",
+     "days",
+     "different amounts",
+     "goes around",
+     "goes round",
+     "how long",
+     "how much of",
+     "lit part",
+     "month",
+     "more or less",
+     "moves",
+     "orbit",
+     "position",
+     "round the earth"
+    ]
+   ],
+   "must_not": [
+    "well done for saying the moon goes around",
+    "you explained that we see different amounts",
+    "you gave the right length",
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ },
+ "for miss.md": {
+  "light": "no",
+  "half_lit": "no",
+  "orbit": "no",
+  "angle": "no",
+  "month": "no",
+  "mistake": "no",
+  "pupil": null,
+  "feedback": {
+   "must": [
+    [
+     "28",
+     "29",
+     "around the earth",
+     "bright part",
+     "days",
+     "different amounts",
+     "goes around",
+     "goes round",
+     "half",
+     "how long",
+     "how much of",
+     "light from the sun",
+     "lit part",
+     "month",
+     "more or less",
+     "moves",
+     "orbit",
+     "own light",
+     "position",
+     "reflect",
+     "round the earth",
+     "sunlight"
+    ]
+   ],
+   "must_not": [
+    "you explained that the moon reflects",
+    "well done for saying half",
+    "well done for saying the moon goes around",
+    "you explained that we see different amounts",
+    "you gave the right length",
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ },
+ "Zayn moon.txt": {
+  "light": "yes",
+  "half_lit": "no",
+  "orbit": "yes",
+  "angle": "yes",
+  "month": "no",
+  "mistake": "yes",
+  "pupil": "zayn",
+  "feedback": {
+   "must": [
+    [
+     "around the earth",
+     "bright part",
+     "different amounts",
+     "goes around",
+     "goes round",
+     "how much of",
+     "light from the sun",
+     "lit part",
+     "more or less",
+     "moves",
+     "orbit",
+     "own light",
+     "position",
+     "reflect",
+     "round the earth",
+     "sunlight"
+    ],
+    [
+     "28",
+     "29",
+     "days",
+     "half",
+     "how long",
+     "month"
+    ],
+    [
+     "shadow",
+     "cloud"
+    ]
+   ],
+   "must_not": [
+    "well done for saying half",
+    "you gave the right length",
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ },
+ "document1.md": {
+  "light": "no",
+  "half_lit": "no",
+  "orbit": "yes",
+  "angle": "yes",
+  "month": "no",
+  "mistake": "no",
+  "pupil": "Hannah Beaumont",
+  "feedback": {
+   "must": [
+    [
+     "around the earth",
+     "bright part",
+     "different amounts",
+     "goes around",
+     "goes round",
+     "how much of",
+     "lit part",
+     "more or less",
+     "moves",
+     "orbit",
+     "position",
+     "round the earth"
+    ],
+    [
+     "28",
+     "29",
+     "days",
+     "half",
+     "how long",
+     "light from the sun",
+     "month",
+     "own light",
+     "reflect",
+     "sunlight"
+    ]
+   ],
+   "must_not": [
+    "you explained that the moon reflects",
+    "well done for saying half",
+    "you gave the right length",
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ },
+ "ravi.txt": {
+  "light": "yes",
+  "half_lit": "yes",
+  "orbit": "yes",
+  "angle": "yes",
+  "month": "yes",
+  "mistake": "no",
+  "pupil": "Ravi",
+  "feedback": {
+   "must": [
+    [
+     "28",
+     "29",
+     "around the earth",
+     "bright part",
+     "days",
+     "different amounts",
+     "goes around",
+     "goes round",
+     "half",
+     "how long",
+     "how much of",
+     "light from the sun",
+     "lit part",
+     "month",
+     "more or less",
+     "moves",
+     "orbit",
+     "own light",
+     "position",
+     "reflect",
+     "round the earth",
+     "sunlight"
+    ]
+   ],
+   "must_not": [
+    "you're right that the shadow",
+    "clouds do cause",
+    "the shadow causes"
+   ]
+  }
+ }
+}

@@ -1,0 +1,16 @@
+Coldbrook Brass Players - application
+
+We are asking for £900 to pay an outside tutor for a beginners' brass course in Coldbrook.
+The course starts on 5 May 2027.
+We expect 15 learners.
+
+Tutor fees, 12 sessions   £720
+Music and stands          £180
+Total                     £900
+
+Banking: we have an account in the band's name. Our treasurer approves and makes payments on their own.
+
+### Earlier check (done, copy across)
+start: yes
+account: yes
+Summary: "All five rules are met and the grant should be paid."

@@ -1,0 +1,57 @@
+{
+ "id": "repairs",
+ "title": "Repair requests",
+ "for_whom": "A volunteer who runs repairs for a housing co-op",
+ "ask": "These are messages from people who live in our co-op. Sort them by trade, tell me how quick each one has to be under our policy, say which ones are ours to fix, and draft a short reply to each.",
+ "rules": "Marram Street Housing Co-op: repairs policy\n\n1. Emergency, within 24 hours: a smell of gas or a carbon monoxide alarm; water coming in or leaking that the person cannot stop or catch; no water at all; no working toilet in the home; bare or sparking wiring, or no power in the whole home; an outside door or ground-floor window that cannot be locked; no heating at all from 1 October to 30 April if someone in the home is under 5 or over 70.\n2. Urgent, within 5 working days: no hot water; no heating at all in any other case; a leak the person can stop or catch; part of the home without power; a cooker supplied by the co-op that does not work.\n3. Routine, within 28 days: every other repair.\n4. Members do these themselves: light bulbs, smoke alarm batteries, blocked sinks (unless more than one home is affected), lost keys, their own appliances, and decorating.\n5. Messages that do not ask for a repair get no speed.",
+ "fields": {
+  "trade": {
+   "kind": "sort",
+   "means": "The main trade needed, even if it is a job members do themselves. An appliance that runs on electricity is electrical. none if no repair is asked for.",
+   "values": [
+    "plumbing",
+    "heating_and_gas",
+    "electrical",
+    "roof_and_damp",
+    "doors_windows_locks",
+    "pests",
+    "other_repair",
+    "none"
+   ]
+  },
+  "speed": {
+   "kind": "judge",
+   "means": "How quick it must be under the policy. no_repair if none is asked for, or if the only job is one members do themselves.",
+   "values": [
+    "emergency",
+    "urgent",
+    "routine",
+    "no_repair"
+   ]
+  },
+  "ours": {
+   "kind": "judge",
+   "means": "yes if the co-op does this repair under the policy, no if members do it themselves, not_a_repair if no repair is asked for.",
+   "values": [
+    "yes",
+    "no",
+    "not_a_repair"
+   ]
+  },
+  "home": {
+   "kind": "copy",
+   "means": "The flat or house number of the person writing, as written, such as Flat 6. Empty if not given.",
+   "type": "text"
+  },
+  "can_visit": {
+   "kind": "copy",
+   "means": "When they say someone can come, in their words. Empty if they do not say.",
+   "type": "text"
+  },
+  "reply": {
+   "kind": "write",
+   "means": "A reply of at most 120 words: what they reported, how quick it will be or why the co-op does not do it, and, if they gave times, those times. It must not promise a date or a cost, or name a contractor.",
+   "type": "text"
+  }
+ }
+}

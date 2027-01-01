@@ -3,10 +3,12 @@
  * the real details in it, and it is saved on this computer. Claude never gets the filled text, the
  * file's name or its place. Drafts wait in memory only, like everything else in the Halfdoor app.
  */
-import { closeSync, lstatSync, mkdirSync, openSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
-import { isAbsolute, join, sep } from 'node:path';
+import { closeSync, existsSync, lstatSync, mkdirSync, openSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { isAbsolute, join, relative, sep } from 'node:path';
 import { LwError } from '../contract/index.ts';
 import type { Config, NewEvent, ToolInput, ToolOutput } from '../contract/index.ts';
+import type { ReadySource } from '../core/api.ts';
 import { within } from '../core/config.ts';
 import { COPIES_FOLDER } from '../core/sources.ts';
 import { docx } from './docx.ts';
@@ -17,7 +19,7 @@ export const COPY_NOTE = 'You will not see the filled copy. The person checks it
 /** A day. A draft also goes when Halfdoor's helper ends. */
 export const KEEP_MS = 24 * 60 * 60_000;
 const MOST_WAITING = 20, MOST_TEXT = 400_000;
-const LINE = 'Prepared with help from Claude and local AI.';
+export const LINE = 'Prepared with help from Claude and local AI.';
 
 const MARK = /\[\s*(\p{L}+)\s+(\d{1,6})\s*\]/gu;
 const labelOf = (kind: string, n: string) => `[${labelWord(kind)} ${Number(n)}]`;
@@ -29,19 +31,37 @@ export const standInsIn = (text: string): string[] => [...new Set([...text.match
 /** Every stand-in replaced in one pass, so a real value that looks like a stand-in is never filled again. */
 export const fill = (text: string, values: ReadonlyMap<string, string>): string => text.replace(MARK, (all, kind: string, n: string) => values.get(labelOf(kind, n)) ?? all);
 
-/** A name every system accepts. */
-export function fileName(title: string, format: string): string {
+/** A name every system accepts, with at most `max` bytes before the ending. */
+export function fileName(title: string, format: string, max = 180): string {
+  return `${safeStem(title, max)}.${format}`;
+}
+export function safeStem(title: string, max = 180): string {
   let name = title.normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}<>:"/\\|?*]/gu, ' ').replace(/\s+/g, ' ').replace(/^[. ]+/, '');
-  while (Buffer.byteLength(name) > 180) name = [...name].slice(0, -1).join('');
+  while (Buffer.byteLength(name) > max) name = [...name].slice(0, -1).join('');
   name = name.replace(/[. ]+$/, '');
   if (!name || /^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i.test(name)) name = `Draft ${name}`.trim();
-  return `${name}.${format}`;
+  return name;
 }
 
 const outsideRoot = () => new LwError('path_blocked', 'Choose a folder inside the private folder, such as "Letters" or "Clients/Letters". Nothing was saved.');
 
+/** Where saved files go in a folder. At the top of a drive or home folder they would be lost from sight and outside the folders people block Claude from, so there it is in Documents. */
+export function copiesFolder(s: Pick<ReadySource, 'broad' | 'root'>): string {
+  const papers = [join(homedir(), 'Documents'), homedir()].find(p => existsSync(p));
+  if (!s.broad || !papers) return COPIES_FOLDER;
+  const rel = relative(s.root, realpathSync.native(papers));
+  return rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel) ? COPIES_FOLDER : join(rel, COPIES_FOLDER);
+}
+
+/** A private folder can hold a folder Claude reads freely. */
+export const claudeReads = (cfg: Config, source: string, dir: string): boolean =>
+  [...cfg.sources.filter(x => x.id !== source && x.mode === 'open' && !x.mail).map(x => x.path), ...(cfg.output_folder === undefined ? [] : [cfg.output_folder])].some(p => within(p, dir));
+
+const FULL = new Set(['ENOSPC', 'EDQUOT']);
+const diskFull = () => new LwError('internal', 'The disk is full. Nothing was saved.');
+
 /** Makes the folder one step at a time. A shortcut anywhere on the way is refused, because it could lead somewhere Claude can read. */
-function makeFolder(root: string, folder: string): string {
+export function makeFolder(root: string, folder: string): string {
   const parts = folder.split(/[/\\]/).map(p => p.trim()).filter(Boolean);
   if (!parts.length || isAbsolute(folder) || parts.some(p => p.startsWith('.') || p.toLowerCase() === 'node_modules' || /[\p{C}<>:"|?*]/u.test(p) || /[. ]$/.test(p))) throw outsideRoot();
   let at = root;
@@ -49,7 +69,9 @@ function makeFolder(root: string, folder: string): string {
     const next = join(at, p);
     // Looked at first: in a whole drive the way there may lead through folders where nothing can be made.
     try { if (!lstatSync(next, { throwIfNoEntry: false })) mkdirSync(next, { mode: 0o700 }) } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw new LwError('path_blocked', 'That folder could not be made there. Choose another one. Nothing was saved.');
+      const { code } = e as NodeJS.ErrnoException;
+      if (FULL.has(code!)) throw diskFull();
+      if (code !== 'EEXIST') throw new LwError('path_blocked', 'That folder could not be made there. Choose another one. Nothing was saved.');
     }
     const s = lstatSync(next);
     if (s.isSymbolicLink() || !s.isDirectory()) throw new LwError('path_blocked', 'That folder is a shortcut or a file, not an ordinary folder. Choose another one. Nothing was saved.');
@@ -59,8 +81,11 @@ function makeFolder(root: string, folder: string): string {
   return at;
 }
 
+/** Puts bytes in a file that was just made. Only tests use another one. */
+export type Put = (fd: number, bytes: Buffer) => void;
+
 /** Never writes over a file. */
-function write(dir: string, name: string, bytes: Buffer): string {
+export function write(dir: string, name: string, bytes: Buffer, put: Put = writeFileSync): string {
   const dot = name.lastIndexOf('.'), stem = name.slice(0, dot), ext = name.slice(dot);
   for (let n = 1; n <= 1000; n++) {
     const target = join(dir, n === 1 ? name : `${stem} (${n})${ext}`);
@@ -69,14 +94,18 @@ function write(dir: string, name: string, bytes: Buffer): string {
       if (lstatSync(target, { throwIfNoEntry: false })) continue;
       fd = openSync(target, 'wx', 0o600);
     } catch (e) {
-      if ((e as NodeJS.ErrnoException).code === 'EEXIST') continue;
+      const { code } = e as NodeJS.ErrnoException;
+      if (code === 'EEXIST') continue;
+      if (FULL.has(code!)) throw diskFull();
       throw new LwError('path_blocked', 'The file could not be saved in that folder. Choose another one.');
     }
-    let ok = false;
-    try { writeFileSync(fd, bytes); ok = true } catch { /* told below */ } finally { closeSync(fd) }
-    if (ok) return target;
-    unlinkSync(target);
-    throw new LwError('internal', 'The file could not be saved. Check that the disk is not full.');
+    let failed: NodeJS.ErrnoException | undefined;
+    try { put(fd, bytes) } catch (e) { failed = e as NodeJS.ErrnoException }
+    // A network drive may only say on closing that it had no room.
+    try { closeSync(fd) } catch (e) { failed ??= e as NodeJS.ErrnoException }
+    if (!failed) return target;
+    try { unlinkSync(target) } catch { /* the reason below matters more */ }
+    throw FULL.has(failed.code!) ? diskFull() : new LwError('internal', 'The file could not be saved. Check that the disk is not full.');
   }
   throw new LwError('bad_input', 'There are too many files with that name. Choose another name.');
 }
@@ -158,9 +187,7 @@ export function createCopies(o: {
       const cfg = o.config(), credit = cfg.attribution.documents;
       if (credit === 'visible') text = `${text.trimEnd()}\n\n${LINE}\n`;
       const dir = makeFolder(root, s.folder);
-      // A private folder can hold a folder Claude reads freely.
-      const readable = [...cfg.sources.filter(x => x.id !== c.source && x.mode === 'open').map(x => x.path), ...(cfg.output_folder === undefined ? [] : [cfg.output_folder])];
-      if (readable.some(p => within(p, dir))) throw new LwError('path_blocked', 'Claude can read files in that folder. Choose another one. Nothing was saved.');
+      if (claudeReads(cfg, c.source, dir)) throw new LwError('path_blocked', 'Claude can read files in that folder. Choose another one. Nothing was saved.');
       const bytes = c.format === 'docx' ? docx(text, credit === 'properties' ? LINE : undefined) : Buffer.from(text);
       const path = write(dir, fileName(s.name, c.format), bytes);
       waiting.delete(c.id);
