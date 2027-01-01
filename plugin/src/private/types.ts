@@ -1,5 +1,6 @@
 /** What the approval page and the private-mode code agree on. Everything here stays on this computer. */
-import type { ApprovalLevel, DetailGroup, ErrorCode, Find, Mode, Privacy, RecordKind } from '../contract/index.ts';
+import type { ApprovalLevel, DetailGroup, ErrorCode, Find, Mode, Privacy, RecordKind, SourceKind } from '../contract/index.ts';
+import type { MailState } from '../mail/mail.ts';
 
 export type Kind = 'name' | 'organisation' | 'address' | 'email' | 'phone' | 'account' | 'id' | 'number' | 'link' | 'health' | 'code' | 'other'
   // Found only when the person asked for them. `hidden` is one of the person's own words.
@@ -68,7 +69,7 @@ export interface PageCopy {
 }
 
 export interface PageFolder {
-  source: string; path: string; mode: Mode; level: ApprovalLevel;
+  source: string; kind: SourceKind; path: string; mode: Mode; level: ApprovalLevel;
   bypass_ends_at?: string;
   /** What the settings file asks for but nobody has confirmed. It has no effect until confirmed here. */
   asked_for?: { mode: Mode; level: ApprovalLevel };
@@ -105,6 +106,8 @@ export interface PageState {
   everywhere: string[];
   /** The real details behind stand-ins Claude was given are still in memory. */
   names_kept: boolean;
+  /** Mailboxes, which are in `folders` too. */
+  mail?: MailState;
   /** Old records wait for the person's yes. Only in "ask" mode, and not after "Not now". */
   records_due?: DeletePlan;
 }
@@ -184,6 +187,13 @@ export interface ClaudeRecord {
  *   POST /api/mode          {source, mode, confirm}   -> {ok}      private to open needs confirm: true
  *   POST /api/privacy       {source, change, confirm} -> {ok}      change: any of folder_name, file_names, hide, words.
  *                                                             A list replaces the old one. Showing more needs confirm: true
+ *   GET  /api/mail-folders?source=mail-1              -> {folders: {id, name}[]}   asks the mail service, so it can take a few seconds
+ *   POST /api/mail-connect  {provider, read?, keep, source?} -> {ok}  opens the company's sign-in page. `source` signs in again. Watch `mail` in the state
+ *   POST /api/mail-cancel   {}                        -> {ok}      gives up waiting for a sign-in, or clears its `problem`
+ *   POST /api/mail-choose   {source, change, confirm} -> {ok}      change: any of read, folders, days, most, only, never. Reading more, and the
+ *                                                             first choice, need confirm: true. read can only go from full to details here
+ *   POST /api/mail-signout  {source}                  -> {ok}
+ *   POST /api/mail-disconnect {source}                -> {ok}      signs out and forgets the mailbox's settings
  *   GET  /api/record?from=&to=&source=&job=           -> ClaudeRecord    from and to are ISO times; source and job are optional
  *   GET  /api/records                                 -> RecordsState
  *   GET  /api/records-plan?days=30&kinds=received,results -> DeletePlan  days 0 means everything up to now

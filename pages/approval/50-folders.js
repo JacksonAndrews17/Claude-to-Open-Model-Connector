@@ -10,7 +10,7 @@
       nodes.push(view.node);
     }
     if (!nodes.length) nodes.push(ui.noFolders || (ui.noFolders = el('p', { class: 'empty' }, 'No folders are set up yet.')));
-    arrange(ui.folderList, nodes);
+    arrange(ui.folderList, mailArrange(nodes));
   }
 
   function drawFolder(view) {
@@ -56,15 +56,18 @@
     } else {
       out.push(el('div', { class: 'row' }, button('Make this a private folder', () => { pending.delete(f.source); act('md' + f.source, '/api/mode', { source: f.source, mode: 'private', confirm: false }, 'The folder is now private.'); }, { class: 'primary', fid: 'mode' })));
     }
-    out.push(el('div', { class: 'job-actions' }, el('div', { class: 'row' }, button('Remove this folder\u2026', () => choose({ kind: 'remove' }, 'back'), { fid: 'remove' }))));
-    if (p && p.kind === 'remove') out.push(yesNo('Confirm removing this folder', el('strong', null, 'Remove this folder from Halfdoor?'),
-      'Your files stay where they are. Halfdoor forgets the folder\'s settings and its list of words, and stops any job running on it.' + (f.inside ? ' Its files will then follow the settings of the folder around it.' : ''),
-      'Yes, remove it', () => { pending.delete(f.source); act('rm' + f.source, '/api/folder-remove', { source: f.source, confirm: true }, 'Folder removed.'); redraw('remove'); },
-      () => { pending.delete(f.source); redraw('remove'); }));
+    if (f.kind !== 'mail') {
+      out.push(el('div', { class: 'job-actions' }, el('div', { class: 'row' }, button('Remove this folder\u2026', () => choose({ kind: 'remove' }, 'back'), { fid: 'remove' }))));
+      if (p && p.kind === 'remove') out.push(yesNo('Confirm removing this folder', el('strong', null, 'Remove this folder from Halfdoor?'),
+        'Your files stay where they are. Halfdoor forgets the folder\'s settings and its list of words, and stops any job running on it.' + (f.inside ? ' Its files will then follow the settings of the folder around it.' : ''),
+        'Yes, remove it', () => { pending.delete(f.source); act('rm' + f.source, '/api/folder-remove', { source: f.source, confirm: true }, 'Folder removed.'); redraw('remove'); },
+        () => { pending.delete(f.source); redraw('remove'); }));
+    }
+    if (f.kind === 'mail') mailCard(view, f, out);
     if (state.folders.length > 3) {
       // With many folders each one is a line to open. One that needs an answer is open already.
-      const asks = p || f.left_out.length || f.bypass_ends_at || (f.asked_for && !leftAlone.has(f.source + JSON.stringify(f.asked_for)));
-      const more = el('details', { class: 'fold' }, el('summary', { 'data-fid': 'fold' }, bdi(f.path), el('br'), el('span', { class: 'muted' },
+      const asks = p || f.left_out.length || f.bypass_ends_at || (f.asked_for && !leftAlone.has(f.source + JSON.stringify(f.asked_for))) || (f.kind === 'mail' && mailNeeds(f));
+      const more = el('details', { class: 'fold' }, el('summary', { 'data-fid': 'fold' }, f.kind === 'mail' ? mailTitle(f) : bdi(f.path), el('br'), el('span', { class: 'muted' },
         (f.mode === 'private' ? LEVEL_NAME[f.level] : 'Open folder') + (f.size ? ' \u00b7 ' + filesText(f.size.files) + (f.size.counting ? ' so far' : '') : '') + (f.warnings.length ? ' \u00b7 \u26a0 ' + (f.warnings.length === 1 ? '1 warning' : f.warnings.length + ' warnings') : ''))), ...out.splice(1));
       more.open = !!(view.unfolded || asks);
       more.addEventListener('toggle', () => { view.unfolded = more.open; });

@@ -30,6 +30,8 @@ import { loadRoles, prompts } from './roles.ts';
 import type { Role } from './roles.ts';
 import { listShape } from './schema.ts';
 import type { Shape } from './schema.ts';
+import { createMail } from '../mail/mail.ts';
+import type { MailOptions } from '../mail/mail.ts';
 import { COPIES_FOLDER, createSources } from './sources.ts';
 import { UNCHOSEN } from '../setup.ts';
 import { budget, split, splitPages, tokens } from './split.ts';
@@ -59,6 +61,8 @@ export interface CoreOptions {
   home: string; version?: string; now?: () => Date;
   /** How long to wait for a model app that went away before failing its jobs. */
   offlineGraceMs?: number; offlineProbeMs?: number;
+  /** For tests: a stand-in for Google and Microsoft. */
+  mail?: Pick<MailOptions, 'hosts' | 'keeper' | 'openBrowser'>;
   /** How long start_job waits for the person to pick files, and for a big folder to be looked through. */
   pickWaitMs?: number;
 }
@@ -76,9 +80,10 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     const s = ['config.json', 'confirmed.json'].map(f => { try { const x = statSync(join(home, f)); return `${x.mtimeMs}:${x.size}:${x.ino}` } catch { return '-' } }).join();
     if (s === stamp) return;
     const next = loadConfig(home);
-    cfg = next; sources = createSources(next, home, scans); model = createModelClient(next); stamp = s;
+    cfg = next; sources = createSources(next, home, scans, mail); model = createModelClient(next); stamp = s;
     levels?.folders(); // Notes any setting that became stricter.
   };
+  const mail = createMail({ home, now, apps: () => cfg.mail_apps, emit: e => { log.append(e) }, onRemoved: id => { removed(id); reload() }, ...o.mail });
   reload();
 
   const log = openEventLog(join(home, 'events.jsonl'), now);
@@ -126,17 +131,19 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     forget(k);
     return search;
   }
+  /** Nothing about a source that is gone stays in memory. Its id may be used again. */
+  function removed(source: string) {
+    for (const j of jobs.values()) if (j.source === source) end(j, 'cancelled', { kind: 'person' });
+    asks.drop(source); for (const k of searches.keys()) if (JSON.parse(k)[0] === source) forget(k);
+    desk.forgetNames(source); copies.clear(source); preview.forget();
+  }
   const folders = createFolders({
     home, levels: gate, emit: e => { log.append(e) },
-    onChange(removed) {
-      if (removed !== undefined) {
-        for (const j of jobs.values()) if (j.source === removed) end(j, 'cancelled', { kind: 'person' });
-        asks.drop(removed); for (const k of searches.keys()) if (JSON.parse(k)[0] === removed) forget(k);
-        desk.forgetNames(removed); copies.clear(removed); preview.forget();
-      }
+    onChange(gone) {
+      if (gone !== undefined) removed(gone);
       reload();
       // The person is here now, in case the system asks them whether we may look inside.
-      for (const s of sources.all()) if (s.ready && !sources.peek(s)) void sources.list(s.id, 0).catch(() => {});
+      for (const s of sources.all()) if (s.ready && s.kind === 'folder' && !sources.peek(s)) void sources.list(s.id, 0).catch(() => {});
     },
   });
   recover();
@@ -156,6 +163,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       const s = sources.get(id);
       if (stopped) throw new LwError('floor_stopped', 'Everything is stopped. Only the person can allow work again.');
       if (!s.ready) throw new LwError(s.not_ready_reason ?? 'path_blocked', 'That private folder is not available any more.');
+      if (s.kind === 'mail') throw new LwError('bad_input', 'A mailbox has no folder to save a draft in, and Halfdoor cannot change a mailbox. Write the draft for a private folder, or leave the real details for the person to fill in.');
       if (s.mode !== 'private') throw new LwError('bad_input', 'That folder is open now, so Claude can read what is saved in it.');
       return s.root;
     },
@@ -289,7 +297,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       // The settings as they are now: a folder that was removed, or got its own stricter settings, is not read under the old ones.
       const from = sources;
       if (from.get(j.source).root !== run.root) throw new LwError('path_blocked', 'That folder has moved.');
-      const { text: whole, scanned } = await from.readAll(j.source, u.rel, { pages: u.part?.pages, signal: abort.signal });
+      const { text: whole, scanned } = await from.readAll(j.source, u.rel, { pages: u.part?.pages, signal: abort.signal }), known = from.known(j.source, u.rel);
       const text = u.part?.range ? whole.slice(...u.part.range) : whole;
       if (!live()) return;
       log.append({ type: 'unit.started', ...base, metrics: { chars_in: text.length } });
@@ -314,7 +322,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       if (j.mode === 'private') {
         decide = await desk.review({
           job_id: j.id, unit_id: u.id, item_id: result.item_id, file: u.rel, alias: result.file, ...(result.part && { part: result.part }),
-          source_text: text, ...(scanned && { scanned }), answer: items ? { items } : { text: reply.text.trim() }, model: run.model, context: run.context, signal: abort.signal,
+          source_text: text, known, ...(scanned && { scanned }), answer: items ? { items } : { text: reply.text.trim() }, model: run.model, context: run.context, signal: abort.signal,
         });
         if (!live()) return;
       }
@@ -426,18 +434,18 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const stopLooking = () => { for (const s of scans.values()) s.cancelled = true; scans.clear() };
 
   const core: LocalCore = {
-    desk, levels: gate, preview, copies, records, asks, folders,
-    get holding() { return numbers.inUse || copies.size > 0 },
+    desk, levels: gate, preview, copies, records, asks, folders, mail,
+    get holding() { return numbers.inUse || copies.size > 0 || mail.holding() },
     about(id) { const s = sources.all().find(x => x.id === id), size = s && sources.peek(s); return { broad: s?.broad ?? false, left_out: s?.left_out ?? [], ...(size && { size }) } },
     settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: cfg.approval.max_release_chars }),
 
     async listSources(c) {
       reload(); called(c, 'list_sources');
       let room = MOST_NAME_CHARS;
-      const listed = await Promise.all(sources.all().map(async s => ({ s, l: await sources.list(s.id, LOOK_MS).catch(() => undefined) })));
+      const listed = await Promise.all(sources.all().map(async s => ({ s, ...await sources.list(s.id, LOOK_MS).then(l => ({ l, e: undefined }), (e: unknown) => ({ l: undefined, e })) })));
       const out = {
-        sources: listed.map(({ s, l }) => {
-          const ready = s.ready && !!l, why = s.not_ready_reason ?? 'unreadable_file' as const;
+        sources: listed.map(({ s, l, e }) => {
+          const ready = s.ready && !!l, why = s.not_ready_reason ?? (s.kind === 'mail' && e instanceof LwError ? e.code : 'unreadable_file' as const);
           const p = s.mode === 'private' ? visible(s.id) : undefined;
           const names = ready && (!p || p.file_names === 'shown') ? [] as string[] : undefined;
           for (const f of names ? l!.files.slice(0, MOST_NAMES) : []) {
@@ -446,7 +454,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
             names!.push(n);
           }
           return {
-            source: s.id, mode: s.mode, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }),
+            source: s.id, kind: s.kind, mode: s.mode, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }),
             ready, ...(!ready && { not_ready_reason: why }), files: l?.files.length ?? 0, file_types: l?.types ?? {}, ...((l?.counting || l?.cut) && { still_counting: true }), ...(s.broad && { person_picks_files: true }),
             ...(p && { file_names: p.file_names, hidden_details: p.hide }),
             ...(p?.folder_name === 'shown' && { folder_name: safeName(p, basename(s.path)) }), ...(names && { names }),
@@ -468,7 +476,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         if (s.mode === 'private' && !modelIsHere()) {
           throw new LwError('private_mode_unavailable', 'Private folders only use a model on this computer, and the settings point to another one. Nothing was read.');
         }
-        if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', 'The person needs to confirm this folder first. They do that on the approval page, which open_page can open for them.');
+        if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', s.not_ready_reason === 'sign_in_needed' ? 'This mailbox is not signed in. The person can sign in on the approval page, which open_page can open for them.'
+          : 'The person needs to confirm this folder first. They do that on the approval page, which open_page can open for them.');
         const role = loadRoles(home).get(i.role);
         if (!role) throw new LwError('unknown_role', `There is no role called ${i.role}. Roles: ${[...loadRoles(home).keys()].join(', ')}.`);
         const shape = i.output_schema && listShape(i.output_schema);
@@ -477,6 +486,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         const asked = s.mode === 'private' ? numbers.of(s.id).fill(i.instruction) : { text: i.instruction, used: [] };
         const stands_for = asked.used.map(({ label, value }) => ({ label, value }));
         // What is inside a private file is for the person to share, even as a count.
+        // A message has no file type to go by.
+        if (s.kind === 'mail' && i.find?.file_types) { const { file_types: _, ...find } = i.find; i = { ...i, find } }
         let pick = !!hush && (s.broad || (!!i.find && (hush.file_names === 'hidden' || i.find.look_in === 'text_and_names'))), files: string[] = [], skipped = 0;
         let search: ToolOutput<'start_job'>['search'];
         if (!pick) {
@@ -652,7 +663,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     async close() {
       if (closed) return;
       for (const j of jobs.values()) end(j, 'failed', server, 'server_restarted');
-      closed = true; preview.forget(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); gate.close(); records.close(); log.close();
+      closed = true; preview.forget(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); gate.close(); records.close(); mail.close(); log.close();
     },
   };
   return core;

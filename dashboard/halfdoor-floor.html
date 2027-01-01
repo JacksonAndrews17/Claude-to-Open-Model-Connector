@@ -173,6 +173,7 @@ const ERRORS = {
   model_error: 'the local model reported a problem', cloud_model_refused: 'the model is not on this computer, so it was not used',
   bad_format: 'the answer was not in the right format', unreadable_file: 'the file could not be read',
   unsupported_type: 'this type of file is not supported', too_large: 'the file is too large',
+  sign_in_needed: 'the mailbox needs you to sign in again', mail_unavailable: 'the mail service did not answer',
   path_blocked: 'the file is outside the allowed folder', still_searching: 'the files were still being searched', unknown_source: 'that folder is not set up',
   unknown_job: 'that job does not exist', unknown_role: 'that worker role does not exist',
   bad_schema: 'the requested answer layout was not valid', bad_input: 'the request was not valid',
@@ -541,6 +542,11 @@ function describe(event, state) {
     case 'claude.received': return `Claude received ${chars(event.chars)} from job "${label}".`;
     case 'claude.step': return `Claude says: "${event.text}"`;
     case 'receipt.created': return `A receipt was saved for job "${label}".`;
+    case 'mail.changed': return {
+      connected: `You connected a mailbox. Claude knows it as "${event.source_id}".`, signed_in: `You signed in to mailbox "${event.source_id}" again.`,
+      signed_out: `You signed out of mailbox "${event.source_id}". Halfdoor can no longer read it.`, reading: `You changed what Halfdoor may read in mailbox "${event.source_id}".`,
+      disconnected: `You disconnected mailbox "${event.source_id}".`,
+    }[event.change];
     case 'copy.waiting': return `A draft for folder "${event.source_id}" is waiting for you to check it with the real details filled in.`;
     case 'copy.saved': return 'You saved a draft with the real details filled in. Claude did not get that version.';
     case 'copy.discarded': return event.actor.kind === 'person' ? 'You discarded a draft.' : 'A waiting draft was dropped after a day.';

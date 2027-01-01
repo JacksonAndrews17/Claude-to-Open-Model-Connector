@@ -48,8 +48,10 @@
         if (gen !== generation || mine !== listing) return;
         if (e.status === 401) { gate('expired'); return; }
         setText(count, 'The files could not be listed. ' + (e.status ? plain(e.message) : ''));
-      }
+      } finally { reword(); }
     }
+    // A mailbox is previewed the same way, but holds messages.
+    function reword() { if (view.folder.kind === 'mail') mailReword(node); }
     find.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(loadFiles, 250); });
 
     const trial = () => {
@@ -76,6 +78,7 @@
       shown = null; stale.hidden = true; out.replaceChildren();
       stop.hidden = false;
       setText(status, 'The model on this computer is reading the file. A long file can take a few minutes.');
+      reword();
       try {
         const r = await call('POST', '/api/preview', body, mine, PREVIEW_MS);
         if (gen !== generation || mine !== running) return;
@@ -91,7 +94,7 @@
         else if (mine.signal.aborted) setText(status, 'Stopped. No preview was made.');
         else fail('Could not reach the page\'s program.');
       } finally {
-        if (mine === running) { running = null; stop.hidden = true; applyEnabled(); }
+        if (mine === running) { running = null; stop.hidden = true; applyEnabled(); reword(); }
       }
     }
 

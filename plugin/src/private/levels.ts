@@ -2,13 +2,10 @@
  * Which approval level each private folder really has. The settings file can only ask for a
  * looser level; it takes effect once the person confirms it on the local page.
  */
-import { randomUUID } from 'node:crypto';
-import { readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { APPROVAL_LEVELS, LwError } from '../contract/index.ts';
 import type { ApprovalLevel, Config, Mode, NewEvent, Privacy, SourceConfig } from '../contract/index.ts';
-import { folderProblem, holds, isBroad, loadConfig, spotter } from '../core/config.ts';
+import { editConfig, folderProblem, holds, isBroad, loadConfig, rootOf, spotter } from '../core/config.ts';
 import { confirmSource, readConfirmed } from '../core/confirm.ts';
-import { configPath, replaceFile } from '../core/home.ts';
 import { readEverywhere, writeEverywhere } from './everywhere.ts';
 import { looser, samePrivacy, STANDARD, strictest, tidy } from './rules.ts';
 
@@ -51,7 +48,7 @@ export function createLevels(o: { home: string; emit: (e: NewEvent) => void; now
 
   function look(src: SourceConfig, config: Config = loadConfig(home), at = spotter(), everyone = everywhere(config)) {
     // Folders around this one, the nearest first.
-    const around = config.sources.filter(o => o.id !== src.id && o.mode === 'private' && holds(at(o.path), at(src.path)))
+    const around = src.mail ? [] : config.sources.filter(o => !o.mail && o.id !== src.id && o.mode === 'private' && holds(at(o.path), at(src.path)))
       .sort((a, b) => at(b.path).real.length - at(a.path).real.length);
     const own = lookAlone(src, around.length > 0);
     const known = readConfirmed(home), outer = around.flatMap(o => [...o.privacy?.words ?? [], ...known.find(c => c.source_id === o.id && c.real_path === at(o.path).real)?.privacy?.words ?? []]);
@@ -63,7 +60,7 @@ export function createLevels(o: { home: string; emit: (e: NewEvent) => void; now
   /** `remember` writes down even an untouched folder, so that taking it out of the settings file cannot put its files under the rules of the folder around it. */
   function lookAlone(src: SourceConfig, remember: boolean) {
     let root: string | undefined;
-    try { root = realpathSync.native(src.path) } catch { /* not there now: nothing is confirmed for it */ }
+    try { root = rootOf(src) } catch { /* not there now: nothing is confirmed for it */ }
     // The path counts too: giving a folder a new id in the settings file must not lose the words.
     const known = readConfirmed(home).filter(x => x.source_id === src.id || x.real_path === (root ?? src.path));
     const c = root === undefined ? undefined : known.find(x => x.source_id === src.id && x.real_path === root);
@@ -72,6 +69,8 @@ export function createLevels(o: { home: string; emit: (e: NewEvent) => void; now
     // An open folder made private, or one that moved or is missing, starts from the standard choices but keeps the person's own words.
     const agreedTo = c?.mode === 'private' ? c.privacy ?? STANDARD : known.reduce((p, x) => strictest(p, x.privacy ?? STANDARD), STANDARD);
     const wanted = src.privacy ?? STANDARD, privacy = strictest(wanted, agreedTo);
+    // A mailbox's name is its owner's address.
+    if (src.mail) privacy.folder_name = 'hidden';
     // A stricter setting in the file is taken at once and for good, so a later edit cannot quietly undo it.
     if (root && src.mode === 'private' && (c ? c.mode === 'open' || rank(base) < rank(c.approval_level) || !samePrivacy(privacy, agreedTo) : remember || !samePrivacy(privacy, STANDARD))) {
       confirmSource(home, { ...src, approval_level: base, privacy }, root, now());
@@ -100,14 +99,7 @@ export function createLevels(o: { home: string; emit: (e: NewEvent) => void; now
     return s;
   };
 
-  function save(id: string, change: Partial<SourceConfig>) { rewrite(raw => { Object.assign(raw.sources.find(s => s.id === id)!, change) }) }
-  function rewrite(edit: (raw: { sources: SourceConfig[]; words_everywhere?: string[] }) => void) {
-    const path = configPath(home), raw = JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, '')) as Parameters<typeof edit>[0];
-    edit(raw);
-    const tmp = `${path}.${randomUUID()}.tmp`;
-    try { writeFileSync(tmp, JSON.stringify(raw, null, 2) + '\n', { mode: 0o600, flag: 'wx' }); replaceFile(tmp, path) }
-    finally { rmSync(tmp, { force: true }) }
-  }
+  const save = (id: string, change: Partial<SourceConfig>) => editConfig(home, raw => { Object.assign(raw.sources.find(s => s.id === id)!, change) });
 
   const view = (src: SourceConfig, ...shared: [Config?, ReturnType<typeof spotter>?, string[]?]): FolderLevel => {
     const { root, base, openAgreed, privacy, fileLooser, inside } = look(src, ...shared), b = active(src, root, base);
@@ -131,7 +123,7 @@ export function createLevels(o: { home: string; emit: (e: NewEvent) => void; now
       if (to.words.length > MAX_EVERYWHERE) throw new LwError('bad_input', `You can hide up to ${MAX_EVERYWHERE} words in every folder.`);
       if (samePrivacy(from, to)) return;
       if (looser(from, to) && confirm !== true) throw new LwError('needs_confirmation', 'This shows Claude more, so it needs your confirmation.');
-      rewrite(raw => { raw.words_everywhere = to.words });
+      editConfig(home, raw => { raw.words_everywhere = to.words });
       writeEverywhere(home, to.words);
       for (const s of config.sources) if (s.mode === 'private') {
         emit({ type: 'gate.privacy_changed', actor: { kind: 'person' }, source_id: s.id, setting: 'hide' });
@@ -142,6 +134,7 @@ export function createLevels(o: { home: string; emit: (e: NewEvent) => void; now
       const src = find(id), { root, base, privacy: from } = look(src);
       if (src.mode !== 'private') throw new LwError('bad_input', 'This folder is open, so these settings do nothing. Make it private first.');
       if (!root) throw new LwError('path_blocked', 'This folder could not be found on this computer.');
+      if (src.mail && change.folder_name === 'shown') throw new LwError('bad_input', 'The address of a mailbox is never shown to Claude.');
       const to = tidy({ ...from, ...change });
       if (to.words.length > Math.max(MAX_WORDS, from.words.length)) throw new LwError('bad_input', `You can hide up to ${MAX_WORDS} of your own words.`);
       if (samePrivacy(from, to)) return;
@@ -163,6 +156,7 @@ export function createLevels(o: { home: string; emit: (e: NewEvent) => void; now
       // Compared with the lasting level too: going from a short bypass to `auto` is stricter now but looser afterwards.
       if (rank(to) > rank(base) && confirm !== true) throw new LwError('needs_confirmation', 'This level checks less, so it needs your confirmation.');
       if (to === 'bypass') {
+        if (src.mail) throw new LwError('bad_input', 'Bypass hides nothing, so it is not available for a mailbox.');
         if (isBroad(root)) throw new LwError('bad_input', 'Bypass is for a folder of invented files, so it cannot be used on a whole home folder, drive or computer.');
         const m = minutes ?? loadConfig(home).approval.bypass_minutes;
         if (!Number.isInteger(m) || m < 1 || m > MAX_BYPASS_MINUTES) throw new LwError('bad_input', 'Choose between 1 minute and 8 hours.');
@@ -187,10 +181,11 @@ export function createLevels(o: { home: string; emit: (e: NewEvent) => void; now
       const src = find(id), { root, base, openAgreed, privacy } = look(src);
       if (!root) throw new LwError('path_blocked', 'This folder could not be found on this computer.');
       if (to === 'open') {
+        if (src.mail) throw new LwError('bad_input', 'A mailbox is always private.');
         if (src.mode === 'open' && openAgreed) return;
         const config = loadConfig(home), at = spotter(), problem = folderProblem(src.path, home, config.output_folder, 'open');
         if (problem) throw new LwError('bad_input', `This folder cannot be open, because it ${problem}.`);
-        if (config.sources.some(x => x.id !== id && holds(at(src.path), at(x.path)))) throw new LwError('bad_input', 'Another of your folders is inside this one, so this one has to stay private.');
+        if (config.sources.some(x => x.id !== id && !x.mail && holds(at(src.path), at(x.path)))) throw new LwError('bad_input', 'Another of your folders is inside this one, so this one has to stay private.');
         if (confirm !== true) throw new LwError('needs_confirmation', 'An open folder sends full results and real file names to Claude, so it needs your confirmation.');
         end(id, base, 'person');
         const kept = strictest(STANDARD, privacy);

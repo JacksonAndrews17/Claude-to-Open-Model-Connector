@@ -19,13 +19,46 @@ export const Privacy = z.strictObject({
 });
 export type Privacy = z.infer<typeof Privacy>;
 
+export const MailProvider = z.enum(['google', 'microsoft']);
+export type MailProvider = z.infer<typeof MailProvider>;
+
+/** An email address, or a whole domain such as "example.com". */
+export const MailMatch = z.string().trim().toLowerCase().max(320).regex(/^(?:[^\s@<>",;:(){}\\]+@)?[^\s@<>",;:(){}\\]+\.[^\s@<>",;:(){}\\]+$/, 'needs to be an email address or a domain such as example.com');
+
+/** One mailbox, and how much of it Halfdoor may read. Nothing is read until the person confirms exactly this on the local page. */
+export const MailScope = z.strictObject({
+  provider: MailProvider,
+  address: z.string().trim().toLowerCase().min(3).max(320),
+  /** `details` leaves the text of messages out: only sender, recipients, date and subject are read. */
+  read: z.enum(['full', 'details']).default('full'),
+  folders: z.array(z.strictObject({ id: z.string().min(1).max(512), name: z.string().max(200) })).max(50).default([]),
+  days: z.number().int().min(1).max(3650).default(30),
+  /** The newest messages first, up to this many. */
+  most: z.number().int().min(1).max(500).default(100),
+  /** When not empty, only messages to or from these. */
+  only: z.array(MailMatch).max(200).default([]),
+  /** Messages to or from these are never read. Wins over `only`. */
+  never: z.array(MailMatch).max(200).default([]),
+});
+export type MailScope = z.infer<typeof MailScope>;
+/** Stands where a folder has its path. */
+export const mailPath = (m: Pick<MailScope, 'provider' | 'address'>) => `mail:${m.provider}:${m.address}`;
+
+/** The app registration Halfdoor signs in with. Neither value is a secret in an app people install. */
+const MailApp = z.strictObject({ client_id: z.string().min(1).max(300), client_secret: z.string().min(1).max(300).optional() });
+export type MailApp = z.infer<typeof MailApp>;
+
 export const SourceConfig = z.strictObject({
   id: SourceId,
   path: z.string().min(1),
   mode: Mode.default('private'),
   approval_level: ApprovalLevel.default('ask_every'),
   privacy: Privacy.optional(),
-});
+  mail: MailScope.optional(),
+})
+  .refine(s => s.mail ? s.path === mailPath(s.mail) : !s.path.startsWith('mail:'), { path: ['mail'], message: 'does not match "path"' })
+  // A mailbox is always private: most of what is in it was written by other people.
+  .transform(s => s.mail ? { ...s, mode: 'private' as const } : s);
 export type SourceConfig = z.infer<typeof SourceConfig>;
 
 /** ~/.halfdoor/config.json. See docs/CONTRACT.md for what each field means. */
@@ -53,5 +86,7 @@ export const Config = z.strictObject({
     documents: z.enum(['visible', 'properties', 'log_only']).default('properties'),
   }).prefault({}),
   output_folder: z.string().min(1).optional(),
+  /** Someone's own app registrations, used instead of Halfdoor's. */
+  mail_apps: z.strictObject({ google: MailApp.optional(), microsoft: MailApp.optional() }).optional(),
 });
 export type Config = z.infer<typeof Config>;

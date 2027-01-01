@@ -48,6 +48,7 @@
       if (after.length && after.some((n, i) => itemNodes[i] !== n)) shiftedAt = Date.now();
       arrange(view.items, itemNodes);
       renderJobActions(view, j);
+      if (state.folders.find((f) => f.source === j.source)?.kind === 'mail') mailReword(view.node);
     }
 
     for (const [key, card] of cards) if (!seen.has(key)) { cards.delete(key); shiftedAt = Date.now(); if (card.observer) card.observer.disconnect(); }
@@ -76,7 +77,7 @@
         ' Sent to Claude so far: ' + j.released + '. Kept back: ' + j.withheld + '.'),
       el('dl', { class: 'facts' },
         el('dt', null, 'Claude asked for'), el('dd', null, safe(j.instruction), standsFor(j.stands_for)),
-        el('dt', null, 'Folder'), el('dd', null, bdi(j.source), folder ? [' (', bdi(folder.path), ')'] : null),
+        folder?.kind === 'mail' ? mailJobFacts(folder) : [el('dt', null, 'Folder'), el('dd', null, bdi(j.source), folder ? [' (', bdi(folder.path), ')'] : null)],
         el('dt', null, 'Review level'), el('dd', null, LEVEL_NAME[j.level] || plain(j.level)),
         j.failures?.length ? [el('dt', null, 'No answer from'), el('dd', null, j.failures.slice(0, 20).map((f, i) => [i ? '\n' : '', bdi(f.file), ': ' + (FAILED[f.code] || 'something went wrong')]),
           j.failures.length > 20 ? '\nand ' + (j.failures.length - 20) + ' more' : '', '\nClaude is told these failed, but not why.')] : null));

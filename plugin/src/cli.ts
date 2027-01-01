@@ -66,6 +66,10 @@ async function confirm(id: string | undefined) {
   const config = loadConfig(home);
   const found = createSources(config, home).get(id);
   const source = config.sources.find(s => s.id === id)!;
+  if (source.mail) {
+    say(`"${id}" is a mailbox. Choose what may be read in it on the approval page: ${how('review')}`);
+    return;
+  }
   if (found.not_ready_reason === 'path_blocked') {
     throw new LwError('path_blocked', 'This folder cannot be used: it is missing, or it is a place Halfdoor will not read. Run: ' + how('doctor'));
   }

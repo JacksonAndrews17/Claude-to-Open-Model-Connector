@@ -9,6 +9,8 @@ import type { Copies } from '../private/copies.ts';
 import type { Desk } from '../private/desk.ts';
 import type { Folders } from '../private/folders.ts';
 import type { Levels } from '../private/levels.ts';
+import type { Secret } from '../private/redact.ts';
+import type { Mail } from '../mail/mail.ts';
 import type { Records } from './records.ts';
 import type { Preview } from '../private/preview.ts';
 
@@ -32,14 +34,14 @@ export interface Core {
   resume(): Promise<void>;
   /** True while any job is queued, running or waiting for approval. The daemon uses it to decide when to exit. */
   busy(): boolean;
-  /** True while Claude has labels, such as [name 3], that would stop working if the process ended. */
+  /** True while ending the process would lose something: what a label Claude was given, such as [name 3], stands for, or a sign-in kept only in memory. */
   readonly holding?: boolean;
   close(): Promise<void>;
 }
 
 /** The core itself, in the background process. The page and the web server need more than Claude's tools do. */
 export interface LocalCore extends Core {
-  desk: Desk; levels: Levels; copies: Copies; records: Records; asks: Asks; folders: Folders;
+  desk: Desk; levels: Levels; copies: Copies; records: Records; mail: Mail; asks: Asks; folders: Folders;
   /** What the page shows about a folder's size and reach. */
   about(source: string): { broad: boolean; left_out: string[]; size?: { files: number; counting: boolean; unopened: number; cut: boolean } };
   /** For the person's own page. Claude has no way to it. */
@@ -67,8 +69,9 @@ export interface ReadySource {
   path: string;
   mode: 'open' | 'private';
   approval_level: Config['sources'][number]['approval_level'];
+  kind: 'folder' | 'mail';
   ready: boolean;
-  not_ready_reason?: 'needs_confirmation' | 'path_blocked';
+  not_ready_reason?: 'needs_confirmation' | 'path_blocked' | 'sign_in_needed';
   /** A whole home folder, drive or computer. */
   broad: boolean;
   /** Private folders inside this one that are no longer in the settings. They stay closed until the person says otherwise. */
@@ -89,6 +92,8 @@ export interface Sources {
   peek(s: ReadySource): { files: number; counting: boolean; unopened: number; cut: boolean } | undefined;
   /** Re-checks the real path at read time. Throws path_blocked, unreadable_file or too_large. */
   read(id: string, rel: string): Promise<string>;
+  /** Private details known for certain, such as who a message is from. To hide, on top of what the search finds. */
+  known(id: string, rel: string): Secret[];
   /** The same, and whether any of it was read from a picture. Use this one for anything that could reach Claude: such an answer must wait for the person. */
   readAll(id: string, rel: string, o?: ReadOptions): Promise<Reply>;
 }

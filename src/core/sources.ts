@@ -3,7 +3,8 @@ import type { Dirent } from 'node:fs';
 import { lstat, open, readdir, realpath, stat } from 'node:fs/promises';
 import { extname, isAbsolute, join, relative, sep } from 'node:path';
 import { LwError } from '../contract/common.ts';
-import type { Config } from '../contract/config.ts';
+import type { Config, MailScope } from '../contract/config.ts';
+import type { Secret } from '../private/redact.ts';
 import type { ReadOptions, ReadySource, SourceFile, Sources } from './api.ts';
 import { folderProblem, holds, isBroad, spot, spotter } from './config.ts';
 import type { Spot } from './config.ts';
@@ -48,6 +49,14 @@ const unreadable = () => new LwError('unreadable_file', 'A file could not be rea
 const tooLarge = (max: number) => new LwError('too_large', `A file is larger than ${max / 1024 / 1024} MB.`);
 const unsupported = () => new LwError('unsupported_type', 'That type of file is not supported.');
 
+/** Reads mailboxes. Given only to the background helper, which holds the sign-ins. */
+export interface MailReader {
+  signedIn(path: string): boolean;
+  list(scope: MailScope): Promise<{ files: SourceFile[]; skipped: number; types: Record<string, number> }>;
+  read(scope: MailScope, rel: string): Promise<string>;
+  known(scope: MailScope, rel: string): Secret[];
+}
+
 /** The most files one folder is counted to. Past this the list is cut short and says so. */
 export const MAX_LISTED = 200_000;
 /** iCloud and OneDrive leave a stand-in that takes no room on the disk. Very small real files can look the same, so they don't count. */
@@ -64,20 +73,24 @@ export type Scans = Map<string, Scan>;
 
 interface Place extends ReadySource { /** Other private folders and Halfdoor's own folders inside this one. */ out: Spot[] }
 
-export function createSources(config: Config, home: string, scans: Scans = new Map()): Sources {
+export function createSources(config: Config, home: string, scans: Scans = new Map(), mail?: MailReader): Sources {
   const machine = thisMachine();
 
   function ready(s: Config['sources'][number], at = spotter(), confirmed = readConfirmed(home)): Place {
-    const base = { id: s.id, path: s.path, root: s.path, mode: s.mode, approval_level: s.approval_level, broad: false, left_out: [] as string[], out: [] as Spot[] };
-    const no = (reason: 'needs_confirmation' | 'path_blocked', root = base.root): Place =>
+    const base = { id: s.id, path: s.path, root: s.path, mode: s.mode, approval_level: s.approval_level, kind: s.mail ? 'mail' as const : 'folder' as const, broad: false, left_out: [] as string[], out: [] as Spot[] };
+    const no = (reason: NonNullable<ReadySource['not_ready_reason']>, root = base.root): Place =>
       ({ ...base, root, ready: false, not_ready_reason: reason });
+    if (s.mail) {
+      if (needsConfirmation(s, s.path, home)) return no('needs_confirmation');
+      return mail?.signedIn(s.path) ? { ...base, ready: true } : no('sign_in_needed');
+    }
     try {
       if (!isAbsolute(s.path)) return no('path_blocked');
       const root = realpathSync.native(s.path), me = at(root);
       // Checked again here: a folder can be swapped for a link after the settings were loaded.
       if (!statSync(root).isDirectory() || folderProblem(root, home, config.output_folder, s.mode)) return no('path_blocked', root);
       for (const o of config.sources) {
-        if (o === s) continue;
+        if (o === s || o.mail) continue;
         const other = at(o.path), inside = holds(me, other), around = holds(other, me);
         if ((inside && (around || s.mode === 'open')) || (around && o.mode === 'open')) return no('path_blocked', root);
         if (inside) base.out.push(other);
@@ -85,7 +98,7 @@ export function createSources(config: Config, home: string, scans: Scans = new M
       for (const own of [home, config.output_folder]) if (own !== undefined && holds(me, at(own))) base.out.push(at(own));
       // A private folder that vanished from the settings file stays closed, or an edit could put its files under looser rules.
       for (const c of confirmed) {
-        if (c.mode !== 'private' || config.sources.some(o => at(o.path).real === c.real_path)) continue;
+        if (c.mode !== 'private' || c.mail || c.real_path.startsWith('mail:') || config.sources.some(o => !o.mail && at(o.path).real === c.real_path)) continue;
         const gone = at(c.real_path);
         if (gone.real !== me.real && holds(me, gone)) { base.out.push(gone); base.left_out.push(gone.real) }
       }
@@ -103,6 +116,18 @@ export function createSources(config: Config, home: string, scans: Scans = new M
     const s = config.sources.find(x => x.id === id);
     if (!s) throw new LwError('unknown_source', 'There is no folder with that id.');
     return ready(s);
+  }
+
+  const scopeOf = (id: string) => config.sources.find(x => x.id === id)?.mail;
+  /** The mailbox's scope, once it may be read. Asked again for every message, so a narrower choice stops a running job. */
+  function mailbox(id: string, scope: MailScope): { scope: MailScope; mail: MailReader } {
+    const src = get(id);
+    if (!src.ready || !mail) {
+      throw src.not_ready_reason === 'needs_confirmation'
+        ? new LwError('needs_confirmation', 'The person has not chosen what may be read in this mailbox yet. They do that on the approval page.')
+        : new LwError('sign_in_needed', 'This mailbox is not signed in. The person can sign in on the approval page.');
+    }
+    return { scope, mail };
   }
 
   /** The real file behind root/rel, if it is one that may be read. */
@@ -179,20 +204,32 @@ export function createSources(config: Config, home: string, scans: Scans = new M
     return scan;
   }
 
+  /** What `p` gives, or nothing if that takes longer than `wait`. */
+  async function within<T>(p: Promise<T>, wait: number): Promise<T | undefined> {
+    if (wait === Infinity) return p;
+    let timer: NodeJS.Timeout | undefined;
+    return Promise.race([p, new Promise<undefined>(ok => { timer = setTimeout(ok, wait, undefined) })]).finally(() => clearTimeout(timer));
+  }
+
   async function list(id: string, wait = Infinity) {
+    const scope = scopeOf(id);
+    if (scope) {
+      const m = mailbox(id, scope), asked = m.mail.list(m.scope);
+      asked.catch(() => {}); // It may fail after we stopped waiting.
+      const l = await within(asked, wait);
+      return l ? { ...l, counting: false, cut: false } : { files: [], skipped: 0, types: {}, counting: true, cut: false };
+    }
     const src = get(id);
     // Counting an unconfirmed folder is fine; read() still refuses it.
     if (src.not_ready_reason === 'path_blocked') throw blocked();
     const scan = scanOf(src);
-    if (wait === Infinity) await scan.finished;
-    else {
-      let timer: NodeJS.Timeout | undefined;
-      await Promise.race([scan.finished, new Promise<void>(ok => { timer = setTimeout(ok, wait) })]).finally(() => clearTimeout(timer));
-    }
+    await within(scan.finished, wait);
     return { files: scan.done ? scan.files : [...scan.files].sort(byName), skipped: scan.skipped, types: { ...scan.types }, counting: !scan.done, cut: scan.cut };
   }
 
   async function readAll(id: string, rel: string, { signal, ...o }: ReadOptions = {}): Promise<Reply> {
+    const scope = scopeOf(id);
+    if (scope) { const m = mailbox(id, scope); return { text: await m.mail.read(m.scope, rel), scanned: false } }
     const src = get(id);
     if (!src.ready) {
       throw src.not_ready_reason === 'needs_confirmation'
@@ -254,6 +291,7 @@ export function createSources(config: Config, home: string, scans: Scans = new M
 
   return {
     all, get, list, readAll, read: async (id, rel) => (await readAll(id, rel)).text,
+    known: (id, rel) => { const s = scopeOf(id); return s && mail ? mail.known(s, rel) : [] },
     peek(src) {
       const scan = scans.get(key(src as Place));
       return scan && { files: scan.files.length, counting: !scan.done, unopened: scan.unopened, cut: scan.cut };

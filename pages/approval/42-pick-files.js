@@ -36,7 +36,7 @@
     const go = (at) => { view.at = at; view.error = ''; loadPick(view, 'up'); };
     const send = async (paths, matching, best) => {
       const r = await ask('POST', '/api/pick', { id: a.id, paths, matching, best: !!best });
-      if (r.data) { say(filesText(r.data.files) + ' given to this job. Tell Claude you have picked, if it has stopped waiting.', true); poll(); } else { view.error = r.error || ''; again(); }
+      if (r.data) { say((state.folders.some((f) => f.source === a.source && f.kind === 'mail') ? number(r.data.files) + (r.data.files === 1 ? ' message' : ' messages') : filesText(r.data.files)) + ' given to this job. Tell Claude you have picked, if it has stopped waiting.', true); poll(); } else { view.error = r.error || ''; again(); }
     };
     const inside = (p) => [...view.ticked].some((t) => t !== p && p.startsWith(t + '/'));
     const name = (p) => p.slice(p.lastIndexOf('/') + 1);
@@ -48,12 +48,13 @@
     const has = !!a.find, deep = has && a.find.look_in === 'text_and_names', s = l && l.search;
     const most = has ? a.find.max_files : 0, some = has && l && l.matching > most;
     const closed = s ? [s.unread && filesText(s.unread) + (s.unread === 1 ? ' has' : ' have') + ' pages that could not be searched, such as scans', s.away && filesText(s.away) + (s.away === 1 ? ' is' : ' are') + ' kept only in the cloud and ' + (s.away === 1 ? 'was' : 'were') + ' left there'].filter(Boolean) : [];
+    const box = state.folders.find((f) => f.source === a.source && f.kind === 'mail');
     swap(view.node, [
       el('h2', null, 'Pick the files for: ', bdi(a.label)),
       el('p', null, (deep ? 'Halfdoor looks for the words below inside your files, on this computer. ' : '') + 'The model has read nothing yet. It will read only what you pick here, and answers still follow your review level.'),
       el('dl', { class: 'facts' },
         el('dt', null, 'Claude asked for'), el('dd', null, safe(a.instruction), standsFor(a.stands_for)),
-        el('dt', null, 'Folder'), el('dd', null, bdi(a.source), ' (', bdi(a.path), ')'),
+        box ? mailJobFacts(box) : [el('dt', null, 'Folder'), el('dd', null, bdi(a.source), ' (', bdi(a.path), ')')],
         has ? [el('dt', null, deep ? 'Words to look for' : 'Names to look for'), el('dd', null, a.find.words.map((m, i) => [i ? (a.find.match === 'all' ? ' and ' : ' or ') : '', '\u201c', bdi(m), '\u201d']), a.find.file_types ? ', in ' + a.find.file_types.join(', ') + ' files only' : '')] : null),
       !l ? el('p', null, view.error ? '' : 'Looking through the folder\u2026') : [
         el('p', { class: 'muted' }, filesText(l.total) + ' in this folder' + (has ? ', ' + number(l.matching) + (deep ? ' with these words' : ' with a matching name or folder') : '') + '.' + (l.counting ? ' Still looking\u2026' : '') + ' One job can take ' + number(a.most) + '. Claude is not told these numbers, only how many files you give it.'),
@@ -75,4 +76,5 @@
       el('div', { class: 'row' },
         view.ticked.size ? button('Use what I picked', () => send([...view.ticked], false), { class: has && l && l.matching ? null : 'primary', needs: 'release', fid: 'use' }) : null,
         button('Give it no files', () => act('none' + a.id, '/api/pick-none', { id: a.id }, 'Turned down. The model read nothing.'), { fid: 'none' }))], fid);
+    if (box) mailReword(view.node);
   }

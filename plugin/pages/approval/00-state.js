@@ -29,7 +29,8 @@
 
   const FAILED = {
     bad_format: 'the model did not answer in the right format', unreadable_file: 'the file could not be read', unsupported_type: 'this type of file is not supported',
-    too_large: 'too long for this model', model_timeout: 'the model took too long', model_error: 'the model app reported an error', path_blocked: 'the file is not allowed'
+    too_large: 'too long for this model', model_timeout: 'the model took too long', model_error: 'the model app reported an error', path_blocked: 'the file is not allowed',
+    sign_in_needed: 'the mailbox needs you to sign in again', mail_unavailable: 'the mail service did not answer'
   };
 
   const GROUP_NAME = {

@@ -62,6 +62,7 @@ function addFolder(d: Draft, home: string, path: string, own = false): string | 
   try { real = realpathSync.native(path) } catch { throw new LwError('path_blocked', 'That folder does not exist or cannot be opened.') }
   const at = spotter(), me = at(real);
   for (const s of d.sources) {
+    if (s.path.startsWith('mail:')) continue;
     const o = at(s.path), covered = holds(o, me), around = holds(me, o);
     if (covered && (around || !own)) return false;
     if (covered && s.mode === 'open') throw new LwError('path_blocked', 'That folder is inside an open folder. Make the open one private first.');

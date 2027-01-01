@@ -2,7 +2,7 @@
 
   function frame() {
     const u = ui = {};
-    const tabNames = [['waiting', 'Waiting'], ['drafts', 'Drafts'], ['folders', 'Folders'], ['received', 'What Claude received']];
+    const tabNames = [['waiting', 'Waiting'], ['drafts', 'Drafts'], ['folders', 'Folders and mail'], ['received', 'What Claude received']];
     u.tabs = {}; u.panels = {};
     const list = el('div', { class: 'tabs wrap', role: 'tablist', 'aria-label': 'Views' });
     for (const [id, label] of tabNames) {
@@ -49,7 +49,7 @@
     u.folderList = el('div');
     u.adder = el('section', { class: 'folder' });
     u.everywhere = el('section', { class: 'folder' });
-    u.panels.folders.append(el('h2', { class: 'sr' }, 'Folders'),
+    u.panels.folders.append(el('h2', { class: 'sr' }, 'Folders and mail'),
       el('p', { class: 'box warn' }, 'This page controls only what goes through Halfdoor. If Claude can control your browser or screen, it could press these buttons, so don\'t let it while this page is open.'),
       u.adder, u.everywhere, u.folderList);
 

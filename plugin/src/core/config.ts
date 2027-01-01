@@ -1,11 +1,13 @@
-import { readFileSync, realpathSync, statSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { isIPv4 } from 'node:net';
 import { homedir, userInfo } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { LwError } from '../contract/common.ts';
 import type { Mode } from '../contract/common.ts';
 import { Config } from '../contract/config.ts';
-import { configPath } from './home.ts';
+import type { SourceConfig } from '../contract/config.ts';
+import { configPath, replaceFile } from './home.ts';
 import { looksSecret } from './protected.ts';
 
 const FULL = process.platform === 'win32' ? ', such as C:/Users/you/Contracts' : ' starting with /';
@@ -60,6 +62,9 @@ export function isBroad(path: string): boolean {
   return process.platform === 'darwin' && fold(dirname(s.real)) === '/volumes';
 }
 
+/** The real path of a source. A mailbox has none, so its own name stands in. */
+export const rootOf = (s: SourceConfig): string => s.mail ? s.path : realpathSync.native(s.path);
+
 /** Why a folder may not be a source, or undefined. A private one may hold the data or output folder, which are then left out. */
 export function folderProblem(path: string, home: string, output?: string, mode: Mode = 'private'): string | undefined {
   const s = spot(path), data = spot(home), out = output === undefined ? undefined : spot(output);
@@ -69,6 +74,16 @@ export function folderProblem(path: string, home: string, output?: string, mode:
   if (holds(data, s) || (mode === 'open' && holds(s, data))) return 'overlaps the Halfdoor data folder. Choose a different folder';
   if (out && (holds(out, s) || (mode === 'open' && holds(s, out)))) return 'overlaps the output folder. Keep the two apart';
   return undefined;
+}
+
+/** Changes the settings file as the person wrote it, so nothing they did not set is filled in. */
+export function editConfig(home: string, edit: (raw: { sources: SourceConfig[] } & Record<string, unknown>) => void): void {
+  const path = configPath(home), raw = JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, '')) as { sources: SourceConfig[] } & Record<string, unknown>;
+  raw.sources ??= [];
+  edit(raw);
+  const tmp = `${path}.${randomUUID()}.tmp`;
+  try { writeFileSync(tmp, JSON.stringify(raw, null, 2) + '\n', { mode: 0o600, flag: 'wx' }); replaceFile(tmp, path) }
+  finally { rmSync(tmp, { force: true }) }
 }
 
 export function checkModelUrl(model: Pick<Config['model'], 'base_url' | 'allow_local_network'>): URL {
@@ -108,11 +123,15 @@ export function loadConfig(home: string): Config {
 
   const output = config.output_folder;
   if (output !== undefined && !isAbsolute(output)) throw invalid(`In the settings, "output_folder" must be a full path${FULL}.`);
-  const seen = new Set<string>(), find = spotter(), spots: Spot[] = [];
+  const seen = new Set<string>(), find = spotter(), spots: Spot[] = [], folders: SourceConfig[] = [];
   for (const [n, s] of config.sources.entries()) {
     const name = `In the settings, the folder "${s.id}" ("sources.${n}.path")`;
     if (seen.has(s.id)) throw invalid(`In the settings, two folders have the id "${s.id}". Give each folder its own id.`);
     seen.add(s.id);
+    if (s.mail) {
+      if (config.sources.slice(0, n).some(o => o.path === s.path)) throw invalid(`In the settings, "${s.id}" is a mailbox that is already listed.`);
+      continue;
+    }
     if (!isAbsolute(s.path)) throw invalid(`${name} must be a full path${FULL}.`);
     try {
       const problem = folderProblem(s.path, home, output, s.mode);
@@ -120,10 +139,10 @@ export function loadConfig(home: string): Config {
       const at = find(s.path);
       const clash = spots.findIndex((o, k) => {
         const inO = holds(o, at), inAt = holds(at, o);
-        return (inO && inAt) || (inO && config.sources[k]!.mode === 'open') || (inAt && s.mode === 'open');
+        return (inO && inAt) || (inO && folders[k]!.mode === 'open') || (inAt && s.mode === 'open');
       });
-      if (clash >= 0) throw invalid(`${name} overlaps the folder "${config.sources[clash]!.id}". Two folders must not be the same, and only a private folder may hold another one.`);
-      spots.push(at);
+      if (clash >= 0) throw invalid(`${name} overlaps the folder "${folders[clash]!.id}". Two folders must not be the same, and only a private folder may hold another one.`);
+      spots.push(at); folders.push(s);
     } catch (e) {
       if (e instanceof LwError) throw e;
       throw invalid(`${name} could not be checked. Make sure your account can open it.`);

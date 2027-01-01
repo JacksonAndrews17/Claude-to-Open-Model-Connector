@@ -39,6 +39,11 @@ What Halfdoor cannot do or protect. Updated whenever a test finds something.
 - **Adding a file to a chat goes around it.** Typing `@`, dragging a file in, or using Quick Entry on a Mac gives the file, or what is on your screen, straight to Claude. Private mode does not see it.
 - **Your browser sees the approval page.** Browser extensions that can read every page can read private text on it.
 - **Cloud models are spotted by name and by asking Ollama.** Another model app that quietly sends requests elsewhere would not be noticed.
+- **Mail has not been tried with a real mailbox.** Gmail and Outlook were tested with stand-in services and invented messages. Keeping a sign-in has not been tried on a real Mac or Windows PC.
+- **A kept mail sign-in can be read by other programs running as you.** It is encrypted, and another program under your account can ask the system for the key. Leave "stay signed in" off if that worries you.
+- **Claude's own mail connectors go around Halfdoor.** If one is turned on, Claude can read that mail directly.
+- **Shown subject lines can say a lot.** The model does not check them. Only your own words and details with a fixed pattern are hidden in them.
+- **Mail attachments are not read,** and only the newest 1,000 messages in each folder are looked at. Work accounts often need an administrator to approve Halfdoor first.
 - **Turning a folder private does not take back what Claude already received.**
 - **Word files lose some things.** Headers, footers, comments and pictures are not read. The worker sees the body text.
 - **PDFs lose their layout.** Columns and tables come through as plain lines and can be jumbled. Password-protected PDFs and unusual files have not been tested.

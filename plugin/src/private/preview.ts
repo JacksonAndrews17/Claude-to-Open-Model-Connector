@@ -82,9 +82,11 @@ export function createPreview(o: {
         if (signal.aborted || o.stopped()) throw cancelled();
         // An unfinished check is tried again next time.
         keep(found.finds.complete ? found : undefined);
+        // A message's own sender and recipients are known without the model, as in a real job.
+        const known = (sources.known?.(source, file) ?? []).filter(k => !found.finds.secrets.includes(k));
         return {
           ...o.desk.preview({
-            source, file, source_text: text, ...(scanned && { scanned }), answer: { text: found.answer }, finds: found.finds, words, asked: !!task,
+            source, file, source_text: text, ...(scanned && { scanned }), answer: { text: found.answer }, finds: { ...found.finds, secrets: [...found.finds.secrets, ...known] }, words, asked: !!task,
           }),
           ...(ranges.length > 1 && { part: { n: part, of: ranges.length } }),
         };

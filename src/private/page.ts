@@ -1,6 +1,5 @@
 /** Serves the approval page on this computer only. See types.ts for the calls it answers. */
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { execFile } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -8,10 +7,12 @@ import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
-import { ApprovalLevel, DetailGroup, LwError, Mode, Naming, PrivateWord, RecordKind, RECORD_KINDS } from '../contract/index.ts';
+import { ApprovalLevel, DetailGroup, LwError, MailProvider, MailScope, Mode, Naming, PrivateWord, RecordKind, RECORD_KINDS } from '../contract/index.ts';
 import { receivedPath } from '../core/home.ts';
 import { buildRecord } from '../core/record.ts';
 import type { Records } from '../core/records.ts';
+import type { Mail } from '../mail/mail.ts';
+import { openInBrowser } from './browser.ts';
 import type { Asks } from './asks.ts';
 import type { Copies } from './copies.ts';
 import type { Desk } from './desk.ts';
@@ -31,7 +32,7 @@ export function approvalHtml(): string {
 const CODE_MS = 60_000, SEEN_MS = 10_000, REOPEN_MS = 3_000, MAX_BODY = 1_000_000;
 
 export interface PageOptions {
-  home: string; desk: Desk; levels: Levels; copies: Copies; records: Records; preview?: Preview;
+  home: string; desk: Desk; levels: Levels; copies: Copies; mail?: Mail; records: Records; preview?: Preview;
   /** Left out in tests of the other parts. */
   asks?: Asks; folders?: Folders; about?: (source: string) => Pick<PageFolder, 'broad' | 'left_out' | 'size'>;
   settings: () => { model: string; bypass_minutes: number; max_release_chars: number };
@@ -45,14 +46,6 @@ export interface PageOptions {
 /** What the page shows first: `tab:folders`, `folder:<source>`, `job:<job_id>` or `item:<job_id>/<item_id>`. Only the person's own floor sets it, never Claude. */
 export const SHOW = /^(?:tab:(?:waiting|drafts|folders|received)|folder:[a-z0-9][a-z0-9_-]{0,63}|job:job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
 export interface Page { port: number; /** Opens the page in the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Opens the dashboard, which needs no code because it only shows counts. */ openFloor(): void; /** Opens it unless one is already up. */ nudge(): void; close(): Promise<void> }
-
-/** Fixed program paths and no shell, so nothing in the settings or environment picks what runs. */
-export function openInBrowser(url: string): void {
-  const [cmd, args] = process.platform === 'darwin' ? ['/usr/bin/open', [url]] as const
-    : process.platform === 'win32' ? [`${process.env.SystemRoot ?? 'C:\\Windows'}\\System32\\rundll32.exe`, ['url.dll,FileProtocolHandler', url]] as const
-    : ['/usr/bin/xdg-open', [url]] as const;
-  execFile(cmd, args, () => { /* no message: it would hold the address */ });
-}
 
 const secret = () => randomBytes(32).toString('base64url');
 const same = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y) };
@@ -79,6 +72,12 @@ const Body = {
     source, confirm: z.boolean().default(false),
     change: z.strictObject({ folder_name: Naming, file_names: Naming, hide: z.array(DetailGroup).max(20), words: z.array(PrivateWord).max(1000) }).partial(),
   }),
+  'mail-connect': z.strictObject({ provider: MailProvider, read: MailScope.shape.read.unwrap().optional(), keep: z.boolean().default(false), source: source.optional() }),
+  'mail-choose': z.strictObject({
+    source, confirm: z.boolean().default(false),
+    change: z.strictObject({ read: MailScope.shape.read.unwrap(), folders: MailScope.shape.folders.unwrap(), days: MailScope.shape.days.unwrap(), most: MailScope.shape.most.unwrap(), only: MailScope.shape.only.unwrap(), never: MailScope.shape.never.unwrap() }).partial(),
+  }),
+  'mail-source': z.strictObject({ source }),
   everywhere: z.strictObject({ words: z.array(PrivateWord).max(1000), confirm: z.boolean().default(false) }),
   'folder-add': z.strictObject({ paths: z.array(z.string().min(1).max(4096)).min(1).max(200), confirm: z.boolean().default(false) }),
   'folder-remove': z.strictObject({ source, confirm: z.boolean().default(false) }),
@@ -114,14 +113,15 @@ export async function startPage(o: PageOptions): Promise<Page> {
     return list;
   };
 
-  const state = (): PageState => {
+  const state = async (): Promise<PageState> => {
     const s = o.settings(), due = records.due();
     return {
       ...(due && { records_due: due }),
       server_time: new Date(now()).toISOString(), stopped: desk.stopped, model: s.model,
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
       jobs: desk.jobs(), copies: copies.list(), names_kept: desk.namesKept, asks: o.asks?.waiting() ?? [], everywhere: levels.everywhere(),
-      folders: levels.folders().map(f => ({ ...f, broad: false, left_out: [], ...o.about?.(f.source), warnings: f.mode === 'private' ? warnings(f.path) : [] })),
+      folders: levels.folders().map(f => ({ ...f, broad: false, left_out: [], ...o.about?.(f.source), kind: f.path.startsWith('mail:') ? 'mail' as const : 'folder' as const, warnings: f.mode === 'private' && !f.path.startsWith('mail:') ? warnings(f.path) : [] })),
+      ...(o.mail && { mail: await o.mail.state() }),
     };
   };
   const received = (): Received[] => {
@@ -192,8 +192,9 @@ export async function startPage(o: PageOptions): Promise<Page> {
     };
     if (!post) {
       const query = Object.fromEntries(url.searchParams);
-      if (name === 'state') return send(res, 200, state());
+      if (name === 'state') return send(res, 200, await state());
       if (name === 'source') return send(res, 200, desk.source(url.searchParams.get('item') ?? ''));
+      if (name === 'mail-folders' && o.mail) return send(res, 200, { folders: await o.mail.folders(url.searchParams.get('source') ?? '') });
       const ask = (k: string) => url.searchParams.get(k) ?? '';
       if (name === 'places' && o.folders) return send(res, 200, { places: await o.folders.places() });
       if (name === 'browse' && o.folders) return send(res, 200, await o.folders.browse(ask('path') || undefined));
@@ -226,6 +227,11 @@ export async function startPage(o: PageOptions): Promise<Page> {
         levels.changePrivacy(b.source, Object.fromEntries(Object.entries(b.change).filter(([, v]) => v !== undefined)), { confirm: b.confirm });
         break;
       }
+      case 'mail-connect': o.mail?.connect(read(Body['mail-connect'])); break;
+      case 'mail-cancel': o.mail?.cancel(); break;
+      case 'mail-choose': { const b = read(Body['mail-choose']); o.mail?.choose(b.source, Object.fromEntries(Object.entries(b.change).filter(([, v]) => v !== undefined)), { confirm: b.confirm }); break }
+      case 'mail-signout': await o.mail?.signOut(read(Body['mail-source']).source); break;
+      case 'mail-disconnect': await o.mail?.disconnect(read(Body['mail-source']).source); break;
       case 'records-rule': { const { confirm, ...rule } = read(Body['records-rule']); records.setRule(rule, confirm); break }
       case 'records-delete': { const b = read(Body['records-delete']); records.remove(b.before, b.kinds, b.confirm); break }
       case 'records-later': records.later(); break;

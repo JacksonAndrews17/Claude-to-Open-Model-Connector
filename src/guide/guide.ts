@@ -13,7 +13,7 @@ import { LwError } from '../contract/index.ts';
 import type { LocalCore } from '../core/api.ts';
 import { loadConfig } from '../core/config.ts';
 import { createModelClient } from '../core/model.ts';
-import { openInBrowser } from '../private/page.ts';
+import { openInBrowser } from '../private/browser.ts';
 import { otherRoutes } from '../private/routes.ts';
 import { addPractice, chooseModel, findModels, removeFolder, UNCHOSEN } from '../setup.ts';
 import type { Found } from '../setup.ts';
@@ -110,7 +110,7 @@ export function createGuide(o: GuideOptions): Guide {
     } };
   }
 
-  const roots = () => loadConfig(home).sources.filter(s => s.mode === 'private' && s.id !== PRACTICE_ID).map(s => s.path);
+  const roots = () => loadConfig(home).sources.filter(s => !s.mail && s.mode === 'private' && s.id !== PRACTICE_ID).map(s => s.path);
 
   async function state(): Promise<GuideState> {
     const list = await apps(), { model } = loadConfig(home), platform = o.platform ?? process.platform;
@@ -125,7 +125,7 @@ export function createGuide(o: GuideOptions): Guide {
       ...(download && { download }),
       ...(model.name !== UNCHOSEN && { model: { name: model.name, ...(app && { app: app.app }), ready: !!app } }),
       practice: await practice(),
-      folders: core.levels.folders().filter(f => f.source !== PRACTICE_ID).map(f => ({
+      folders: core.levels.folders().filter(f => f.source !== PRACTICE_ID && !f.path.startsWith('mail:')).map(f => ({
         source: f.source, path: f.path, private: f.mode === 'private', warnings: f.mode === 'private' ? otherRoutes(f.path, o) : [],
       })),
       block: planBlock(roots(), o),

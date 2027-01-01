@@ -1,31 +1,50 @@
 # Privacy policy
 
-Halfdoor, in effect from 31 December 2026.
+Halfdoor, in effect from 1 January 2027.
 
-**The short version:** Halfdoor runs on your computer. The people who make it receive nothing: no files, no usage data, no error reports. Text you release goes to Claude, and from then on Anthropic's terms apply to it.
+**The short version:** Halfdoor runs on your computer. The people who make it receive no files, no messages and no error reports. If you connect a mailbox, Google and Microsoft can show them totals, such as how many people signed in. Text you release goes to Claude, and from then on Anthropic's terms apply to it.
 
 ## What it handles
 
 | What | Where it goes |
 |---|---|
 | Files in the folders you choose | Read on your computer and sent to the model app at the address in your settings. By default that is on the same computer |
+| Messages in a mailbox, only if you connect one | Fetched from Google or Microsoft straight to your computer, and read by the model app there. See [Mailboxes](#mailboxes) |
 | Results from an open folder, with file names | To the Claude app you are using |
-| Results from a private folder | Held in memory until released under the approval level you chose, then sent to the Claude app |
+| Results from a private folder or a mailbox | Held in memory until released under the approval level you chose, then sent to the Claude app |
 | Names of private folders and files | Stand-ins go to the Claude app. Real names go only if you choose to show them |
 | Activity: job names, counts, sizes, times | To the Claude app when it asks, and to the dashboard on your computer |
 | What you type to Claude | To Anthropic, as with any chat. Halfdoor receives only the instructions Claude passes on |
 
 Automatic redaction misses things. It helps you review. It does not make text anonymous. See [LIMITATIONS.md](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md).
 
+## Mailboxes
+
+You can connect a Gmail or Outlook mailbox. Nothing is connected unless you do it, and nothing is read until you choose what may be.
+
+- **Services contacted.** For Gmail: `accounts.google.com`, `oauth2.googleapis.com` and `gmail.googleapis.com`. For Outlook: `login.microsoftonline.com` and `graph.microsoft.com`. Your computer talks to them directly. Nothing passes through us.
+- **Permission asked for.** One of two, which you choose. Whole messages: Google's `gmail.readonly` or Microsoft's `Mail.Read`. Only sender, recipients, date and subject: `gmail.metadata` or `Mail.ReadBasic`. For Outlook it also asks for your basic profile and to stay connected. It cannot send, change or delete mail.
+- **What is read.** Messages in the folders, dates and senders you chose, when a job or a preview needs them. Attachments are never opened.
+- **What is saved.** The mailbox's address and your choices, until you disconnect it. Messages are held in memory and not saved. An answer you release is saved as text Claude received, like any other.
+- **Your sign-in.** Kept in memory until Halfdoor restarts or 8 hours pass without use. If you choose to stay signed in, it is encrypted in the `.halfdoor` folder with a key held by your operating system. It never goes to Claude or a log.
+- **What Claude gets.** Answers released under your approval level, counts, and subject lines only if you choose to show them. It never gets the mailbox's address from Halfdoor, and can't search the mailbox by itself. It can suggest words to look for. The search runs on your computer, and you see the matches and choose which messages the model reads. If you show subject lines, a search of those alone runs without asking you.
+- **What the makers see.** Halfdoor is registered with Google and Microsoft by the person who maintains it. Google shows that person daily totals: how many people signed in, how many requests were made and how many failed. It doesn't say who you are or what was read. Microsoft's pages don't spell out what it shows. We don't collect anything ourselves.
+- **Disconnecting.** The Disconnect button deletes the sign-in and your choices. For Gmail it also asks Google to withdraw the permission. For Outlook you do that in your Microsoft account. If you connect the same Gmail account again with the smaller permission, Google may still list the wider one, so disconnect first. [How](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/MAIL.md#disconnect).
+
+Halfdoor's use and transfer of information received from Google APIs to any other app will adhere to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements. The use of information received from Google Workspace scopes will adhere to the [Google User Data Policy](https://developers.google.com/workspace/workspace-api-user-data-developer-policy), including the Limited Use requirements.
+
+Data from Google Workspace APIs is not used to develop, improve or train AI or machine learning models by Halfdoor or its makers. What Anthropic may do with text you release depends on your Claude plan and its privacy settings. Before you connect a mailbox, turn off the setting that lets your chats improve Claude.
+
 ## What it stores
 
 All of it is on your computer, in the `.halfdoor` folder in your home folder, readable only by your account:
 
-- your settings, including folder paths and any words you asked to have hidden, in plain text
+- your settings, including folder paths, the address of any mailbox you connected, what may be read in it, and any words you asked to have hidden, in plain text
 - a log of activity, without file names or contents
 - a copy of the text Claude received, including any folder and file names you chose to show
 - results from open folders
 - receipts
+- your mailbox sign-in, encrypted, if you chose to stay signed in
 - a technical log
 
 If you use the setup page to block Claude Code, it adds the paths of your private folders to Claude Code's own settings file and keeps a copy of the old file beside it. Claude Code may be able to read those paths.
@@ -38,14 +57,15 @@ Apart from those, it does not store private text that was never released. Your m
 
 Until you delete it. On the approval page you can have Halfdoor delete old copies of what Claude received, results from open folders and receipts: when you press the button, after asking you, or automatically after a number of days you choose. Automatic deletion is off unless you turn it on, and runs only while Halfdoor is running. The activity log and your settings stay. Deleting here does not delete anything from Claude or from backups of your computer.
 
-To erase everything, stop your jobs, close the Claude app and delete the `.halfdoor` folder. Uninstalling the plugin or extension does not delete it. The steps are under [Remove it](https://github.com/JacksonAndrews17/Halfdoor/blob/main/README.md#remove-it).
+To erase everything, disconnect any mailbox first, because deleting the folder does not withdraw the permission at Google or Microsoft or remove the key your system holds for a kept sign-in. Then stop your jobs, close the Claude app and delete the `.halfdoor` folder. Uninstalling the plugin or extension does not delete it. The steps are under [Remove it](https://github.com/JacksonAndrews17/Halfdoor/blob/main/README.md#remove-it).
 
 ## Who else gets it
 
 - **Anthropic** receives what the Claude app receives, under [its privacy policy](https://www.anthropic.com/legal/privacy).
 - **Your model app** receives the files' text. Halfdoor refuses models it can recognize as cloud models. It cannot tell if another app quietly sends requests elsewhere.
-- **A model on another computer** is used only if you turn that on, and never for private folders.
-- **Nobody else.** There are no analytics, no advertising and no sale of data. Nothing is used to train a model.
+- **Google or Microsoft**, if you connect a mailbox, sees that Halfdoor signed in and which messages it asked for. It gets no answers and nothing from your folders.
+- **A model on another computer** is used only if you turn that on, and never for private folders or mailboxes.
+- **Nobody else.** There are no analytics, no advertising and no sale of data. Nothing is used by us to train a model.
 
 If you press Download on the setup page, Halfdoor asks Ollama on your computer to fetch a model, and Ollama contacts its own servers. Your files are not part of that.
 

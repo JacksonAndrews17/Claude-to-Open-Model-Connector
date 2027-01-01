@@ -34,7 +34,7 @@ const receipt = {
   claude_says: { did: ['read'], checked: [], not_checked: ['nothing known'] },
 };
 const core: Core = {
-  listSources: async c => { callers.push(c.app); return { sources: [{ source: 'docs', mode: 'open', ready: true, files: 1, file_types: { txt: 1 } }] } },
+  listSources: async c => { callers.push(c.app); return { sources: [{ source: 'docs', kind: 'folder', mode: 'open', ready: true, files: 1, file_types: { txt: 1 } }] } },
   startJob: async () => ({ job_id: 'job_1', units: 1, skipped: 0, mode: 'open' }),
   checkJob: (_c, i, signal) => new Promise(done => {
     const value = {

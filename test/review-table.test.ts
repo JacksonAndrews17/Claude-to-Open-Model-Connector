@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import { LwError } from '../src/contract/index.ts';
@@ -65,4 +65,14 @@ test('the page carries the table, with its script and style allowed to run', asy
   assert.ok(body.includes('const ReviewTable') && body.includes('.rt-bar'));
   assert.ok(!body.includes('__NONCE__') && !/__(STYLES|PARTS)__/.test(body));
   for (const m of body.matchAll(/<script nonce="[^"]+">([^]*?)<\/script>/g)) assert.doesNotThrow(() => new Function(m[1]!));
+});
+
+test('no two parts of the page use the same name, because they share one scope', () => {
+  const dir = new URL('../pages/approval/', import.meta.url), seen = new Map<string, string>();
+  for (const f of readdirSync(dir).filter(x => x.endsWith('.js'))) {
+    for (const [, name] of readFileSync(new URL(f, dir), 'utf8').matchAll(/^ {2}(?:(?:async )?function|const|let) (\w+)/gm)) {
+      assert.equal(seen.get(name!), undefined, `${name} is in ${seen.get(name!)} and in ${f}`);
+      seen.set(name!, f);
+    }
+  }
 });

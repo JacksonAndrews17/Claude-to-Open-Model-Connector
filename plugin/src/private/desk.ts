@@ -27,6 +27,7 @@ export interface DeskJob { job_id: string; label: string; instruction: string; s
 export interface Answer {
   job_id: string; unit_id: string; item_id: string;
   /** Real name, for the page. */ file: string; alias: string; part?: string;
+  /** Details known to be private without searching, such as the people a message is from and to. */ known?: Secret[];
   source_text: string; /** Some of it was read from a picture. */ scanned?: boolean; answer: { items: Record<string, unknown>[] } | { text: string };
   model: ModelClient; context: number; signal: AbortSignal;
 }
@@ -105,8 +106,9 @@ export function createDesk(o: {
   }
 
   /** Without `look`, this is a real answer in its job. With it, a preview, whose numbers are thrown away so that it uses none of the folder's. */
-  function prepare(a: Answer, secrets: Secret[], extra: Flag[], look?: { privacy: Privacy }): Item {
+  function prepare(a: Answer, found: Secret[], extra: Flag[], look?: { privacy: Privacy }): Item {
     const from = jobs.get(a.job_id)?.source ?? '', privacy = look?.privacy ?? levels.privacy(from), source = clean(a.source_text);
+    const secrets = [...found, ...(a.known ?? []).filter(k => !found.includes(k))];
     const h = createHider(secrets, { ...hiding(privacy, source), ...(!look && { label: numbers.of(from).label }) }), structured = 'items' in a.answer;
     const safe = 'items' in a.answer ? { items: hideIn(a.answer.items, h) as Record<string, unknown>[] } : { text: h.hide(clean(a.answer.text)) };
     const text = show(safe), hidden = h.hidden(), key = `${a.job_id}/${a.item_id}`;

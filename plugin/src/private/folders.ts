@@ -41,7 +41,7 @@ export function createFolders(o: { home: string; levels: Levels; emit: (e: NewEv
   const { home, levels, emit, onChange } = o;
   const current = () => { try { return loadConfig(home).sources } catch { return [] } };
   /** Whether this very folder is already in the settings. */
-  const added = () => { const at = spotter(), have = current().map(s => at(s.path)); return (p: string) => { try { const x = at(p); return have.some(h => holds(h, x) && holds(x, h)) } catch { return false } } };
+  const added = () => { const at = spotter(), have = current().filter(s => !s.mail).map(s => at(s.path)); return (p: string) => { try { const x = at(p); return have.some(h => holds(h, x) && holds(x, h)) } catch { return false } } };
 
   return {
     async places() {
@@ -87,6 +87,7 @@ export function createFolders(o: { home: string; levels: Levels; emit: (e: NewEv
     remove(source, { confirm = false } = {}) {
       const s = current().find(x => x.id === source);
       if (!s) throw new LwError('unknown_source', 'There is no folder with that name in the settings.');
+      if (s.mail) throw new LwError('bad_input', 'Disconnect a mailbox to remove it.');
       if (confirm !== true) throw new LwError('needs_confirmation', 'Removing a folder also forgets its settings and its words, so it needs your confirmation.');
       let real = s.path;
       try { real = realpathSync.native(s.path) } catch { /* gone from the disk */ }
@@ -98,7 +99,7 @@ export function createFolders(o: { home: string; levels: Levels; emit: (e: NewEv
 
     include(source, path, { confirm = false } = {}) {
       const s = current().find(x => x.id === source), at = spotter();
-      if (!s || !holds(at(s.path), at(path))) throw new LwError('bad_input', 'That folder is not inside this one.');
+      if (!s || s.mail || !holds(at(s.path), at(path))) throw new LwError('bad_input', 'That folder is not inside this one.');
       if (confirm !== true) throw new LwError('needs_confirmation', 'This puts the folder under the settings of the one around it, so it needs your confirmation.');
       forgetSource(home, { real_path: path });
       emit({ type: 'folder.added', actor: { kind: 'person' }, source_id: source });

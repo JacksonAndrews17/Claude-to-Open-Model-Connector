@@ -84,6 +84,12 @@
 | 2027-01-01 | Excel reading is our own code. Email uses postal-mime and msgreader | We already had the zip and XML parts, and a sheet needs little more. Email formats are older and stranger |
 | 2027-01-01 | A preview runs the same hiding code as a real answer, and leaves no event | Two copies of the code could disagree. An event would tell Claude when someone is checking a file |
 | 2027-01-01 | Words tried in a preview are not saved until the person keeps them, and can only add hiding | Trying a word should be safe, and should not change real answers |
+| 2027-01-01 | Mail is read through Halfdoor's own read-only sign-in, as one more private source | The same review, hiding and limits as files. Claude never gets the address |
+| 2027-01-01 | What may be read in a mailbox must equal what the person confirmed, or nothing is read | Claude Code can edit the settings file, so an edit must never widen it |
+| 2027-01-01 | A mail sign-in is forgotten on restart unless the person asks to keep it | A kept one can be read by any program running as the same person |
+| 2027-01-01 | Senders and recipients are hidden without asking the model | The headers already say who they are |
+| 2027-01-01 | Attachments are not read | They would need their own choice and their own warning |
+| 2027-01-01 | The website for Google's review should use a domain the owner has | Google asks for one, and a `github.io` address was refused in a recent report |
 | 2027-01-01 | A search inside private files always waits for the person, at every level. Until they pick, Claude is told nothing about what it found | Claude writes the words, so even "nothing matched" is a fact about the files |
 | 2027-01-01 | Searching keeps no index | It would be a second copy of private text on the disk. 10,000 short text files took about 4 seconds without one |
 | 2027-01-01 | A search skips files that seem to be only in the cloud | Opening them would download someone's whole cloud drive |

@@ -47,6 +47,10 @@ async function checkFolders(config: Config, home: string, say: Say): Promise<Rea
   const all = sources.all();
   if (!all.length) say('WARNING', 'No folders are set up. Add one under "sources" in the settings file.');
   for (const s of all) {
+    if (s.kind === 'mail') {
+      say(s.not_ready_reason === 'needs_confirmation' ? 'PROBLEM' : 'NOTE', `Mailbox "${s.id}": ${s.not_ready_reason === 'needs_confirmation' ? 'choose what may be read in it' : 'its sign-in is shown'} on the approval page. To open it, run: ${command('review')}`);
+      continue;
+    }
     const name = `Folder "${s.id}" (${s.root})`;
     let files: string;
     try { const l = await sources.list(s.id, LOOK_MS); files = `${l.files.length.toLocaleString('en')}${l.counting || l.cut ? ' or more' : ''} readable files` }
@@ -136,7 +140,7 @@ const readJson = (path: string): any => {
 function checkClaude(folders: ReadySource[], say: Say): void {
   const settings = readJson(join(homedir(), '.claude', 'settings.json'));
   const rules: unknown = settings?.permissions?.deny;
-  const secret = folders.filter(f => f.mode === 'private');
+  const secret = folders.filter(f => f.mode === 'private' && f.kind === 'folder');
   if (secret.length && process.platform === 'win32') {
     say('WARNING', 'Claude Code can run commands, and a command can open files that a "deny" rule only hides from its Read tool. Its sandbox does not run on Windows itself. Run Claude Code inside WSL2 with the sandbox on, or do not use it on this computer.');
   } else if (secret.length && settings?.sandbox?.enabled !== true) {
