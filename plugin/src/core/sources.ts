@@ -124,8 +124,8 @@ export function createSources(config: Config, home: string, scans: Scans = new M
     const src = get(id);
     if (!src.ready || !mail) {
       throw src.not_ready_reason === 'needs_confirmation'
-        ? new LwError('needs_confirmation', 'The person has not chosen what may be read in this mailbox yet. They do that on the approval page.')
-        : new LwError('sign_in_needed', 'This mailbox is not signed in. The person can sign in on the approval page.');
+        ? new LwError('needs_confirmation', 'The person has not chosen what may be read in this mailbox yet. They do that in the Halfdoor app.')
+        : new LwError('sign_in_needed', 'This mailbox is not signed in. The person can sign in in the Halfdoor app.');
     }
     return { scope, mail };
   }

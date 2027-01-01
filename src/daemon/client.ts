@@ -7,7 +7,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { LwError } from '../contract/index.ts';
-import type { ErrorCode } from '../contract/index.ts';
+import type { ErrorCode, ToolInput, ToolOutput } from '../contract/index.ts';
 import type { Core } from '../core/api.ts';
 import { ensureHome, replaceFile } from '../core/home.ts';
 import { starter } from '../setup.ts';
@@ -25,9 +25,9 @@ export const START_ERROR_FILE = 'daemon.error.json';
 
 // Windows checks a program the first time it runs, which can take a while.
 const WAIT_MS = process.platform === 'win32' ? 30_000 : 10_000;
-const NO_START = 'The Halfdoor background helper did not start. To find out why, the person can run the "doctor" command in their own terminal. The log is daemon.log in the data folder.';
+const NO_START = 'The Halfdoor background helper did not start. Ask the person to quit this app completely, open it again and try once more. If that doesn\'t help, restarting the computer usually does.';
 /** Safe to send twice. The others may have been carried out before the connection dropped. */
-const REPEATABLE = new Set(['listSources', 'checkJob', 'floorStatus', 'floorEvents']);
+const REPEATABLE = new Set(['listSources', 'checkJob', 'floorStatus', 'floorEvents', 'setupStatus']);
 
 /**
  * The Node.js that runs the helper. Windows can't delete a program that is running, so a helper
@@ -74,6 +74,9 @@ export interface Client extends Core {
   openFloor(): Promise<void>;
   /** Opens the setup page. Works before anything is set up. */
   openSetup(): Promise<void>;
+  /** Setup from the chat. These work before anything is set up too. */
+  setupStatus(i: ToolInput<'setup_status'>): Promise<ToolOutput<'setup_status'>>;
+  setUp(i: ToolInput<'set_up'>): Promise<ToolOutput<'set_up'>>;
 }
 
 /** A client that does not touch the helper until it is first used. */
@@ -179,6 +182,8 @@ export function createClient(o: ConnectOptions): Client {
     showApproval: async () => { await call('showApproval', {}) },
     openFloor: async () => { await call('openFloor', {}) },
     openSetup: async () => { starter(home); await call('openSetup', {}) },
+    setupStatus: async i => { starter(home); return call('setupStatus', i) },
+    setUp: async i => { starter(home); return call('setUp', i) },
     /** Only the helper knows this, and only the helper asks. */
     busy: () => false,
     /** Drops this connection. The helper and its jobs carry on. */
