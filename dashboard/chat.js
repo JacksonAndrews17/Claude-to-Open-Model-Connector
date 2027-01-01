@@ -17,7 +17,7 @@ export function cardView(status, jobId, unread = null) {
   const jobs = jobId ? status.jobs.filter(j => j.job_id === jobId) : status.jobs, busy = jobs.filter(j => CARD_BUSY.includes(j.status));
   const last = jobs.at(-1), title = jobId || jobs.length === 1 ? last?.label ?? 'Halfdoor' : busy.length === 1 ? busy[0].label : 'Halfdoor';
   const sum = k => (busy.length ? busy : jobs.slice(-1)).reduce((n, j) => n + j.progress[k], 0);
-  if (jobId && !last) return { title, line: 'This job is over and is no longer on the floor.', way: null, acts: [], live: false };
+  if (jobId && !last) return { title, line: 'This job is over and is no longer shown.', way: null, acts: [], live: false };
   if (!last) return { title, line: 'Ready. Your computer will do the reading, and you decide what Claude gets.', way: null, acts: ['practice', 'folder'], live: false };
   const units = sum('units'), done = sum('done'), failed = sum('failed'), waiting = sum('waiting_approval'), withheld = sum('withheld'), reading = sum('running');
   const ready = Math.max(0, done - waiting - withheld), read = done + failed;

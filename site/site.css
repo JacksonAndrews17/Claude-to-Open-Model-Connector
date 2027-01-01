@@ -1,11 +1,11 @@
 html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-h4{margin:0;font:600 18px/1.2 "Barlow Semi Condensed",Barlow,system-ui,sans-serif}
+h4{margin:0;font:600 18px/1.2 system-ui,sans-serif}
 .s-skip{position:absolute;left:8px;top:-100px;z-index:10;background:var(--bg);color:var(--ink);padding:12px 16px}
 .s-skip:focus{top:8px}
 main:focus{outline:0}
 .s-nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;padding-block:10px}
-.s-name{display:inline-flex;align-items:center;font:600 24px/1.2 "Barlow Semi Condensed",Barlow,system-ui,sans-serif}
+.s-name{display:inline-flex;align-items:center;font:600 24px/1.2 system-ui,sans-serif}
 .s-links{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
 .s-links a,.s-tap{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
 .s-links a:not(.btn){color:inherit}

@@ -116,7 +116,7 @@ const ASKS = () => `<div class="asks">${Object.entries(PLAY_JOBS).map(([k, j]) =
 function coach() {
   if (kind !== 'play' || !floor.jobs.size) return '';
   const n = floor.door.waiting, last = [...floor.jobs.values()].at(-1), answer = feed.job(last.id)?.answer;
-  const text = n ? (chosen === 'door' || chosen?.startsWith('file:') ? '' : 'A result is at the red door. Click the door to decide what Claude gets.')
+  const text = n ? (chosen === 'door' || chosen?.startsWith('file:') ? '' : 'A result is at the door. Click the door to decide what Claude gets.')
     : answer ? (tried.has('desk') || chosen === 'door' ? '' : 'Claude has what it needs. Click Claude to see every word it received.')
       : !chosen && !tried.size ? 'Click a worker or a numbered sheet to see what is happening to it.' : '';
   return text ? `<p class="coach">${sign('working')}<span>${text}</span></p>` : '';
@@ -155,7 +155,7 @@ function review(f) {
   return `<div class="paper out"><h3>Claude will receive exactly this</h3><p>${esc(u.sends).replace(/\[(?:name|address|email|phone|account) \d+\]/g, m => `<mark class="hid">${m}</mark>`)}</p></div>
     <div class="paper"><h3>Your file: ${esc(u.doc.name)}</h3><p>${marked(playParts(u.doc.text), hide)}</p>${playParts(u.doc.text).some(p => p.kind === 'hidden' && playHides(p, hide)) ? '<p class="soft"><mark class="own">Marked</mark> details were found and are kept from Claude.</p>' : ''}</div>
     ${u.flags.length ? `<ul class="flags">${u.flags.map(x => `<li>${sign('problem')}${esc(x)}</li>`).join('')}</ul>` : `<p class="soft">The checks see no problem in what Claude will receive. They miss things, so read it yourself before you approve.</p>`}
-    ${late ? '<p>This folder asks once per job. You can decide when every file has been read.</p>' : `<div class="row decide">${act('approve', `${sign('approved')}Approve`, 'yes', f.key)}${act('edit', 'Edit', '', f.key)}${act('reject', `${sign('rejected')}Reject`, 'no', f.key)}</div>`}`;
+    ${late ? '<p>This folder asks once per job. You can decide when every file has been read.</p>' : `<div class="row decide">${act('reject', 'Reject', 'no', f.key)}${act('edit', 'Edit', '', f.key)}${act('approve', 'Approve', 'yes', f.key)}</div>`}`;
 }
 /** After a decision, says plainly if the checks had missed something. */
 function learn(f, how, text) {
@@ -300,7 +300,7 @@ const PLACES = ['desk', 'door', 'hatch', 'bin'];
 function drawLabels() {
   const f = floor, n = f.door.waiting, bin = [...f.files.values()].filter(x => x.at === 'bin').length;
   const list = [
-    ...[...f.sources.values()].slice(0, 6).map(s => { const q = [...f.files.values()].filter(x => x.at === 'folder' && jobOf(x)?.source === s.id).length; return [`folder:${s.id}`, s.id, s.level === 'bypass' ? 'Checks are off' : q ? `${plural(q, 'file')} in line` : s.mode === 'private' ? 'Private' : 'Open', `${s.mode}${s.level === 'bypass' ? ' call' : ''}`, s.mode === 'private' ? 'door' : 'auto']; }),
+    ...[...f.sources.values()].slice(0, 6).map(s => { const q = [...f.files.values()].filter(x => x.at === 'folder' && jobOf(x)?.source === s.id).length; return [`folder:${s.id}`, folderName(s.id), s.level === 'bypass' ? 'Checks are off' : q ? `${plural(q, 'file')} in line` : s.mode === 'private' ? 'Private' : 'Open', `${s.mode}${s.level === 'bypass' ? ' call' : ''}`, s.mode === 'private' ? 'door' : 'auto']; }),
     ...f.workers.map(w => [w.id, w.role ? workerName(w) : `Worker ${w.num}`, w.unit ? `File ${w.unit.index}` : { failed: !active().length ? 'Free' : w.last ? `File ${w.last.index} failed` : 'Failed', waiting: 'Free', idle: 'Free' }[w.state] ?? STATES[w.state] ?? '', w.state, w.unit || w.state === 'failed' || w.state === 'offline' ? w.state : '']),
     ['door', n ? `${count(n)} for you` : 'Approval door', n ? 'Review' : 'Nothing waits', n ? 'call' : '', n ? 'waiting' : ''],
     ['bin', 'Not sent', bin ? count(bin) : 'Empty'], ['hatch', 'Open hatch', 'No approval'],
@@ -386,7 +386,7 @@ function tick() {
   }
   if (sure === 'all') alerts.push(`<div class="band alert plain"><p>Stop everything? Every job is cancelled, and nothing that waits is sent.</p><div class="row">${act('stop', 'Yes, stop everything')}${act('unsure', 'Keep going')}</div></div>`);
   if (floor.stopped) alerts.push(`<div class="band alert plain"><p>Everything is stopped. ${kind === 'live' ? 'To start again, open the review window.' : 'No job runs until you let work start again.'}</p>${kind === 'play' ? act('resume', 'Start again') : canOpen() ? act('page', 'Open the review window') : ''}</div>`);
-  if (trouble || old) alerts.push(`<div class="band alert plain"><p>${esc(trouble?.message ?? 'No news from Halfdoor.')} ${contact ? `This is the floor as it was ${duration(Date.now() - contact)} ago.` : ''}${trouble?.retrying ? ' Trying again.' : ''}</p></div>`);
+  if (trouble || old) alerts.push(`<div class="band alert plain"><p>${esc(trouble?.message ?? 'No news from Halfdoor.')} ${contact ? `This is how it was ${duration(Date.now() - contact)} ago.` : ''}${trouble?.retrying ? ' Trying again.' : ''}</p></div>`);
   put('alerts', alerts.join(''));
   $('plan').classList.toggle('stale', old || (!!trouble && kind === 'live'));
 
@@ -412,7 +412,7 @@ function decide(key, how, text) {
   }
   held = false;
   draw();
-  // From here one Tab reaches Approve, and nothing is approved by a second press of the same key.
+  // From here Tab reaches the buttons, and nothing is approved by a second press of the same key.
   ($('panel').querySelector('.sub') ?? $('panel')).focus({ preventScroll: true });
   bring();
 }
@@ -521,6 +521,8 @@ if (local) {
   for (const e of document.querySelectorAll('[data-public]')) e.remove();
   // The person's own floor shows their work and nothing else. The guide is folded away below it.
   document.body.classList.add('own');
+  // The Halfdoor app opens this page as its own window.
+  if (new URLSearchParams(location.search).get('in') === 'app') document.title = 'Live view';
   $('guide').open = false;
   document.querySelector('.head').append($('what'), $('b-view').parentElement);
   live(localReader(), 1000, 5000);

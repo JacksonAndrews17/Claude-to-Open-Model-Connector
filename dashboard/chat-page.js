@@ -1,7 +1,7 @@
 // Runs the card: draws it, keeps it fresh while there is news, and wires its buttons.
 
 const at = id => document.getElementById(id);
-const TEXT = { review: 'Review', floor: 'Show the floor', tell: 'Tell Claude to continue', practice: CARD_SAYS.practice, folder: CARD_SAYS.folder };
+const TEXT = { review: 'Review', floor: 'Open live view', tell: 'Tell Claude to continue', practice: CARD_SAYS.practice, folder: CARD_SAYS.folder };
 const FAST = 2500, SLOW = 10000, QUIET_AFTER = 10 * 60000;
 let jobId = null, timer = null, busy = false, seen = true, ended = false, can = {}, since = 0, drawn = '', told = false, fails = 0, known = false;
 
@@ -27,8 +27,8 @@ function dress(c) {
 }
 
 const STACK = '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M12 14h30l8 8v32H12z" fill="#b8cdd8"/><path d="M8 8h30l8 8v34H8z" fill="#fff"/><path d="M38 8v8h8z" fill="#b8cdd8"/><path d="M15 24h22M15 31h24M15 38h18" stroke="#7b8d98" stroke-width="3"/></svg>';
-const DOOR = '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 4h44v54H8z" fill="#12222c"/><path d="M13 30h34v28H13z" fill="#e2bd85"/><path d="M10 27h40v6H10z" fill="#c3965a"/><circle cx="41" cy="44" r="3" fill="#12222c"/></svg>';
-const DESK = '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M6 8h48v34H30L18 54V42H6z" fill="#ffd23f"/><path d="M15 20h30M15 29h22" stroke="#12222c" stroke-width="4"/></svg>';
+const DOOR = '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 58V24a20 20 0 0 1 40 0v34z" fill="#fff"/><path d="M15 31v-7a15 15 0 0 1 30 0v7z" fill="#ffd23f"/><path d="M15 34h30v24H15z" fill="#12222c"/><circle cx="39" cy="44" r="2.500" fill="#ffd23f"/></svg>';
+const DESK = '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M6 8h48v34H30L18 54V42H6z" fill="#fff"/><path d="M15 20h30M15 29h22" stroke="#1d6f94" stroke-width="4"/></svg>';
 function picture(w) {
   const stop = (art, n, text, cls = '') => `<div class="${cls}">${art}<b>${n.toLocaleString('en-US')}</b><span>${text}</span></div>`;
   const crew = `<p class="crew">${(w.workers.length ? w.workers : [null]).map(r => workerArt(r, r ? 'working' : w.asleep ? 'offline' : 'idle')).join('')}</p>`;
@@ -91,7 +91,7 @@ function say(text, by = 'news') { at('note').textContent = text; at('note').hidd
 
 const PRESS = {
   review: async () => { await host.tool('open_page', { page: 'approval' }); say('The review window is open on your screen.', 'press'); },
-  floor: async () => { await host.tool('open_page', { page: 'dashboard' }); say('The floor is open in your browser.', 'press'); },
+  floor: async () => { await host.tool('open_page', { page: 'dashboard' }); say('The live view is open on your screen.', 'press'); },
 };
 const send = text => host.ask('ui/message', { role: 'user', content: [{ type: 'text', text }] }).then(r => { if (r?.isError) throw new Error('refused'); });
 at('acts').addEventListener('click', async e => {
@@ -107,7 +107,7 @@ at('acts').addEventListener('click', async e => {
       if (act === 'tell') { told = true; b.remove(); } else say('Sent to Claude.', 'press');
     }
   } catch {
-    say({ review: 'The review window did not open. Ask Claude: “Open the Halfdoor review window.”', floor: 'The floor did not open. Ask Claude: “Show me the Halfdoor floor.”', tell: 'That did not send. Type to Claude: “Carry on.”' }[act] ?? `That did not send. Type it to Claude: “${CARD_SAYS[act]}”`, 'press');
+    say({ review: 'The review window did not open. Ask Claude: “Open the Halfdoor review window.”', floor: 'The live view did not open. Ask Claude: “Show me the Halfdoor live view.”', tell: 'That did not send. Type to Claude: “Carry on.”' }[act] ?? `That did not send. Type it to Claude: “${CARD_SAYS[act]}”`, 'press');
   }
   b.disabled = false;
   look();

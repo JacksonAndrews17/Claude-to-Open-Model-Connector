@@ -19,12 +19,6 @@ export const PAGES = {
   privacy: at('site/privacy.html'),
 };
 
-const FONTS: [family: string, weight: number, file: string][] = [
-  ['Barlow', 400, 'barlow-latin-400-normal'],
-  ['Barlow', 600, 'barlow-latin-600-normal'],
-  ['Barlow Semi Condensed', 600, 'barlow-semi-condensed-latin-600-normal'],
-];
-
 export const three = () => {
   const js = buildSync({ entryPoints: [fileURLToPath(at('dashboard/three-parts.js'))], bundle: true, minify: true, format: 'iife', globalName: 'THREE', write: false, legalComments: 'none', target: 'es2022' }).outputFiles[0]!.text;
   return `/*\nthree.js\n${text('node_modules/three/LICENSE').trim()}\n*/\n${js.replaceAll('</script', '<\\/script')}`;
@@ -55,12 +49,9 @@ export function markdown(md: string): string {
 }
 
 export function buildPage(which: keyof typeof PAGES): string {
-  const fonts = FONTS.map(([family, weight, file]) =>
-    `@font-face{font-family:"${family}";font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${readFileSync(at(`dashboard/fonts/${file}.woff2`)).toString('base64')}) format("woff2")}`).join('\n');
   const solid = which === 'full' || which === 'site', files = which === 'chat' ? ['art', 'chat', 'chat-page'] : ['floor', 'sources', 'play', 'art', ...(solid ? ['scene'] : []), 'app'];
   const script = files.map(f => dash(`${f}.js`).replace(/^export /gm, '')).join('\n');
   const parts: Record<string, string> = {
-    '/*FONTS*/': `/* Barlow, Copyright 2017 The Barlow Project Authors, SIL Open Font License 1.1 */\n${fonts}`,
     '/*STYLE*/': dash(which === 'chat' ? 'chat.css' : 'style.css'),
     '/*SITE*/': which === 'site' || which === 'privacy' ? text('site/site.css') : '',
     '<!--POLICY-->': which === 'privacy' ? markdown(text('PRIVACY.md')) : '',

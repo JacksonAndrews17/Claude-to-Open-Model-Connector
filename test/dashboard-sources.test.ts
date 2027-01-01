@@ -206,8 +206,8 @@ test('claude reader: payload, text block, plain errors', async () => {
   };
   assert.match((await failing('server_not_connected')).plain, /not connected on this computer/);
   const no = await failing('not_in_manifest');
-  assert.deepEqual([no.plain, no.retry], ['You chose not to let this page read the floor.', false]);
+  assert.deepEqual([no.plain, no.retry], ['You chose not to let this page show your live view.', false]);
   const slow = await failing('rate_limited');
   assert.deepEqual([slow.retry, slow.retryAfterMs], [undefined, 5]);
-  assert.equal((await failing('upstream_error')).plain, 'Could not read the floor.');
+  assert.equal((await failing('upstream_error')).plain, 'Could not reach Halfdoor.');
 });

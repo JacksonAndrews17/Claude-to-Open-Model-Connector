@@ -1,19 +1,19 @@
 /* The card in the chat. It wears the chat's own colors and font, with Halfdoor's as the fallback. */
-:root{color-scheme:light dark;--ink:var(--color-text-primary,light-dark(#12222c,#eef4f7));--soft:var(--color-text-secondary,light-dark(#4a5b66,#a9bac4));--paper:var(--color-background-primary,light-dark(#fff,#1d2b33));--hot:light-dark(#c23310,#ff8a66)}
+:root{color-scheme:light dark;--ink:var(--color-text-primary,light-dark(#12222c,#eef4f7));--soft:var(--color-text-secondary,light-dark(#4a5b66,#a9bac4));--focus:light-dark(#1d6f94,#8fd0ee)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:transparent;color:var(--ink);font:16px/1.4 var(--font-sans,system-ui,sans-serif)}
 #card{padding:16px;display:grid;gap:12px}
 h1{margin:0;font-size:16px;font-weight:600;line-height:1.3;display:flex;gap:8px;align-items:center}h1 img{flex:none}h1 span{overflow-wrap:anywhere}
 p{margin:0}#line{font-size:20px;line-height:1.25}#note{font-size:14px;color:var(--soft)}
-#way{display:grid;grid-template-columns:1fr minmax(0,1.5fr) 1fr 1fr;background:light-dark(#1d6d92,#123f55);color:#fff;border-radius:10px;padding:12px 8px 10px;text-align:center}
+#way{display:grid;grid-template-columns:1fr minmax(0,1.5fr) 1fr 1fr;background:light-dark(#1d6f94,#123f55);color:#fff;border-radius:14px;padding:12px 8px 10px;text-align:center}
 #way div{display:grid;grid-template-rows:64px auto auto;justify-items:center;padding:0 4px}
 #way svg{height:60px;width:auto;max-width:100%;align-self:end;display:block}#way b{font-size:20px;line-height:1.2;font-weight:600}#way span{font-size:14px;line-height:1.25}
 #way .crew{display:flex;justify-content:center;gap:2px;align-self:end;padding:0;width:100%}#way .crew svg{height:auto;flex:0 1 84px}
-#way .call{background:#d63a14;border-radius:8px;margin:-6px 0;padding:6px 4px}
+#way .call{background:#ffd23f;color:#12222c;border-radius:8px;margin:-6px 0;padding:6px 4px}
 #way.old{opacity:.5}
 #acts{display:flex;flex-wrap:wrap;gap:8px}
-button{font:600 16px/1.2 var(--font-sans,system-ui,sans-serif);min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--color-border-primary,light-dark(#12222c66,#eef4f766));background:transparent;color:var(--ink);cursor:pointer;text-align:left}
-button.main{background:var(--ink);border-color:var(--ink);color:var(--paper)}button.hot{background:#c23310;border-color:#c23310;color:#fff}button:disabled{opacity:.55;cursor:default}
-:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button{font:600 16px/1.2 var(--font-sans,system-ui,sans-serif);min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--color-border-primary,light-dark(#12222c66,#eef4f766));background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+button.main,button.hot{background:light-dark(#1d6f94,#8fd0ee);border-color:light-dark(#1d6f94,#8fd0ee);color:light-dark(#fff,#0b171e)}button.main:hover,button.hot:hover{background:light-dark(#165a79,#b0dff5)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 @media (max-width:420px){#way span{font-size:13px}#way b{font-size:18px}#line{font-size:18px}#acts button{flex:1 1 100%;text-align:center}}

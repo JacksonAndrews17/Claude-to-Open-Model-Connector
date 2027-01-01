@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Halfdoor</title>
 <style>/* The card in the chat. It wears the chat's own colors and font, with Halfdoor's as the fallback. */
-:root{color-scheme:light dark;--ink:var(--color-text-primary,light-dark(#12222c,#eef4f7));--soft:var(--color-text-secondary,light-dark(#4a5b66,#a9bac4));--paper:var(--color-background-primary,light-dark(#fff,#1d2b33));--hot:light-dark(#c23310,#ff8a66)}
+:root{color-scheme:light dark;--ink:var(--color-text-primary,light-dark(#12222c,#eef4f7));--soft:var(--color-text-secondary,light-dark(#4a5b66,#a9bac4));--focus:light-dark(#1d6f94,#8fd0ee)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:transparent;color:var(--ink);font:16px/1.4 var(--font-sans,system-ui,sans-serif)}
 #card{padding:16px;display:grid;gap:12px}
 h1{margin:0;font-size:16px;font-weight:600;line-height:1.3;display:flex;gap:8px;align-items:center}h1 img{flex:none}h1 span{overflow-wrap:anywhere}
 p{margin:0}#line{font-size:20px;line-height:1.25}#note{font-size:14px;color:var(--soft)}
-#way{display:grid;grid-template-columns:1fr minmax(0,1.5fr) 1fr 1fr;background:light-dark(#1d6d92,#123f55);color:#fff;border-radius:10px;padding:12px 8px 10px;text-align:center}
+#way{display:grid;grid-template-columns:1fr minmax(0,1.5fr) 1fr 1fr;background:light-dark(#1d6f94,#123f55);color:#fff;border-radius:14px;padding:12px 8px 10px;text-align:center}
 #way div{display:grid;grid-template-rows:64px auto auto;justify-items:center;padding:0 4px}
 #way svg{height:60px;width:auto;max-width:100%;align-self:end;display:block}#way b{font-size:20px;line-height:1.2;font-weight:600}#way span{font-size:14px;line-height:1.25}
 #way .crew{display:flex;justify-content:center;gap:2px;align-self:end;padding:0;width:100%}#way .crew svg{height:auto;flex:0 1 84px}
-#way .call{background:#d63a14;border-radius:8px;margin:-6px 0;padding:6px 4px}
+#way .call{background:#ffd23f;color:#12222c;border-radius:8px;margin:-6px 0;padding:6px 4px}
 #way.old{opacity:.5}
 #acts{display:flex;flex-wrap:wrap;gap:8px}
-button{font:600 16px/1.2 var(--font-sans,system-ui,sans-serif);min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--color-border-primary,light-dark(#12222c66,#eef4f766));background:transparent;color:var(--ink);cursor:pointer;text-align:left}
-button.main{background:var(--ink);border-color:var(--ink);color:var(--paper)}button.hot{background:#c23310;border-color:#c23310;color:#fff}button:disabled{opacity:.55;cursor:default}
-:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button{font:600 16px/1.2 var(--font-sans,system-ui,sans-serif);min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--color-border-primary,light-dark(#12222c66,#eef4f766));background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+button.main,button.hot{background:light-dark(#1d6f94,#8fd0ee);border-color:light-dark(#1d6f94,#8fd0ee);color:light-dark(#fff,#0b171e)}button.main:hover,button.hot:hover{background:light-dark(#165a79,#b0dff5)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 @media (max-width:420px){#way span{font-size:13px}#way b{font-size:18px}#line{font-size:18px}#acts button{flex:1 1 100%;text-align:center}}
 </style>
 </head>
@@ -36,13 +36,13 @@ button.main{background:var(--ink);border-color:var(--ink);color:var(--paper)}but
 <script>{
 // Original drawings: wooden peg workers at plywood benches. Every function returns an SVG string.
 
-const PAINT = { reader: '#e8573a', sorter: '#f3b61f', summarizer: '#7a5cc9', checker: '#2f9e79', redactor: '#33424d', coder: '#d94f8a' };
+const PAINT = { reader: '#ffcb2e', sorter: '#dfe8ec', summarizer: '#7cc6e6', checker: '#f0ad16', redactor: '#3d4d58', coder: '#5d87c9' };
 const TOOLS = {
   reader: '<circle cx="150" cy="106" r="9" fill="#cfeaf6" stroke="#12222c" stroke-width="4"/><path d="M157 112l9 7" stroke="#12222c" stroke-width="5" stroke-linecap="round"/>',
-  sorter: '<g stroke="#12222c" stroke-width="2"><path fill="#e8573a" d="M137 97h34l2 7h-38z"/><path fill="#fff" d="M135 104h38l2 7h-42z"/><path fill="#4fb0d8" d="M133 111h42l2 7h-46z"/></g>',
+  sorter: '<g stroke="#12222c" stroke-width="2"><path fill="#1d6f94" d="M137 97h34l2 7h-38z"/><path fill="#fff" d="M135 104h38l2 7h-42z"/><path fill="#4fb0d8" d="M133 111h42l2 7h-46z"/></g>',
   summarizer: '<g fill="none" stroke="#12222c" stroke-width="3.5" stroke-linecap="round"><path d="M146 97l18 15M164 97l-18 15"/><circle cx="143" cy="115" r="4"/><circle cx="167" cy="115" r="4"/></g>',
-  checker: '<path d="M144 116h24v-6h-24z" fill="#12222c"/><path d="M151 110l2-9h6l2 9z" fill="#9c713c"/><circle cx="156" cy="97" r="6" fill="#d63a14"/>',
-  redactor: '<path d="M138 115h34" stroke="#12222c" stroke-width="6"/><path d="M146 107l20-10 3 6-20 9z" fill="#e8573a" stroke="#12222c" stroke-width="2"/>',
+  checker: '<path d="M144 116h24v-6h-24z" fill="#12222c"/><path d="M151 110l2-9h6l2 9z" fill="#9c713c"/><circle cx="156" cy="97" r="6" fill="#b3261e"/>',
+  redactor: '<path d="M138 115h34" stroke="#12222c" stroke-width="6"/><path d="M146 107l20-10 3 6-20 9z" fill="#1d6f94" stroke="#12222c" stroke-width="2"/>',
 };
 const PENCIL = '<path d="M140 113l24-11 3 5-24 11-6 0z" fill="#f3b61f" stroke="#12222c" stroke-width="2"/>';
 const SHEET = '<path d="M84 96h32l5 22H79z" fill="#fff" stroke="#12222c" stroke-width="2"/>';
@@ -63,19 +63,19 @@ function workerArt(role, state) {
   const off = state === 'offline', paint = off ? '#8b9aa3' : PAINT[role] ?? '#4fb0d8';
   const on = {
     working: SHEET + LINES + hands(76, 124, 104),
-    retrying: SHEET + '<path d="M108 103a9 8 0 1 0 2 7" fill="none" stroke="#d63a14" stroke-width="3.5"/><path d="M112 98v9h-9z" fill="#d63a14"/>' + hands(76, 124, 104),
-    failed: SHEET + '<path d="M92 101l16 13M108 101l-16 13" stroke="#d63a14" stroke-width="4.5"/>',
-    waiting: '<path d="M66 100V66" stroke="#9c713c" stroke-width="4"/><path d="M66 66h-26l7 8-7 8h26z" fill="#d63a14" stroke="#12222c" stroke-width="2"/>',
+    retrying: SHEET + '<path d="M108 103a9 8 0 1 0 2 7" fill="none" stroke="#b3261e" stroke-width="3.5"/><path d="M112 98v9h-9z" fill="#b3261e"/>' + hands(76, 124, 104),
+    failed: SHEET + '<path d="M92 101l16 13M108 101l-16 13" stroke="#b3261e" stroke-width="4.5"/>',
+    waiting: '<path d="M66 100V66" stroke="#9c713c" stroke-width="4"/><path d="M66 66h-26l7 8-7 8h26z" fill="#ffcb2e" stroke="#12222c" stroke-width="2"/>',
   }[state] ?? '';
   return `<svg viewBox="0 0 200 150" aria-hidden="true"><ellipse cx="100" cy="145" rx="96" ry="5" fill="#0a2230" opacity=".35"/>${peg(100, paint, off ? 'shut' : on && state !== 'waiting' ? 'down' : 'open', 'peg' + ++artId)}${bench(4, 196)}${off ? '' : role ? TOOLS[role] ?? PENCIL : ''}${on}</svg>`;
 }
 /** Small signs. Each has its own shape, so none depends on color. */
 function sign(name) {
   const s = {
-    approved: '<circle cx="10" cy="10" r="9" fill="#2f7f5b"/><path d="M5 10.5l3.5 3.5L15 7" fill="none" stroke="#fff" stroke-width="2.5"/>',
-    edited: '<circle cx="10" cy="10" r="9" fill="#2f7f5b"/><path d="M6 14l1-3 6-6 2 2-6 6z" fill="#fff"/>',
-    auto: '<path d="M10 0l10 10-10 10L0 10z" fill="#1d6d92"/><path d="M5.500 7l3.500 3-3.500 3zM10.500 7l3.500 3-3.500 3z" fill="#fff"/>',
-    rejected: '<path d="M2 2h16v16H2z" fill="#b52c0a"/><path d="M6 6l8 8M14 6l-8 8" stroke="#fff" stroke-width="2.500"/>',
+    approved: '<circle cx="10" cy="10" r="9" fill="#1d6f94"/><path d="M5 10.5l3.5 3.5L15 7" fill="none" stroke="#fff" stroke-width="2.5"/>',
+    edited: '<circle cx="10" cy="10" r="9" fill="#1d6f94"/><path d="M6 14l1-3 6-6 2 2-6 6z" fill="#fff"/>',
+    auto: '<path d="M10 0l10 10-10 10L0 10z" fill="#1d6f94"/><path d="M5.500 7l3.500 3-3.500 3zM10.500 7l3.500 3-3.500 3z" fill="#fff"/>',
+    rejected: '<path d="M2 2h16v16H2z" fill="#12222c"/><path d="M6 6l8 8M14 6l-8 8" stroke="#fff" stroke-width="2.500"/>',
     expired: '<path d="M3 1h14l-5 9 5 9H3l5-9z" fill="none" stroke="currentColor" stroke-width="2"/>',
     idle: '<circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.500"/>',
     working: '<path d="M4 2l14 8-14 8z" fill="currentColor"/>',
@@ -87,7 +87,7 @@ function sign(name) {
     queued: '<path d="M10 3a7 7 0 1 0 .1 0M10 6v5h4" fill="none" stroke="currentColor" stroke-width="2"/>',
     work: '<path d="M4 1h9l4 4v14H4z" fill="none" stroke="currentColor" stroke-width="2"/>',
     door: '<path d="M4 1h12v18H4z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12.500" cy="10" r="1.500" fill="currentColor"/>',
-    problem: '<path d="M10 1l9.500 18H.5z" fill="var(--hot)"/><path d="M10 7v6M10 15v2" stroke="var(--bg)" stroke-width="2.200"/>',
+    problem: '<path d="M10 1l9.500 18H.5z" fill="var(--bad)"/><path d="M10 7v6M10 15v2" stroke="var(--bg)" stroke-width="2.200"/>',
     system: '<circle cx="10" cy="10" r="4" fill="currentColor"/>',
   }[name] ?? '';
   return `<svg viewBox="0 0 20 20" aria-hidden="true">${s}</svg>`;
@@ -112,7 +112,7 @@ function cardView(status, jobId, unread = null) {
   const jobs = jobId ? status.jobs.filter(j => j.job_id === jobId) : status.jobs, busy = jobs.filter(j => CARD_BUSY.includes(j.status));
   const last = jobs.at(-1), title = jobId || jobs.length === 1 ? last?.label ?? 'Halfdoor' : busy.length === 1 ? busy[0].label : 'Halfdoor';
   const sum = k => (busy.length ? busy : jobs.slice(-1)).reduce((n, j) => n + j.progress[k], 0);
-  if (jobId && !last) return { title, line: 'This job is over and is no longer on the floor.', way: null, acts: [], live: false };
+  if (jobId && !last) return { title, line: 'This job is over and is no longer shown.', way: null, acts: [], live: false };
   if (!last) return { title, line: 'Ready. Your computer will do the reading, and you decide what Claude gets.', way: null, acts: ['practice', 'folder'], live: false };
   const units = sum('units'), done = sum('done'), failed = sum('failed'), waiting = sum('waiting_approval'), withheld = sum('withheld'), reading = sum('running');
   const ready = Math.max(0, done - waiting - withheld), read = done + failed;
@@ -169,7 +169,7 @@ function hostLink(win, on) {
 // Runs the card: draws it, keeps it fresh while there is news, and wires its buttons.
 
 const at = id => document.getElementById(id);
-const TEXT = { review: 'Review', floor: 'Show the floor', tell: 'Tell Claude to continue', practice: CARD_SAYS.practice, folder: CARD_SAYS.folder };
+const TEXT = { review: 'Review', floor: 'Open live view', tell: 'Tell Claude to continue', practice: CARD_SAYS.practice, folder: CARD_SAYS.folder };
 const FAST = 2500, SLOW = 10000, QUIET_AFTER = 10 * 60000;
 let jobId = null, timer = null, busy = false, seen = true, ended = false, can = {}, since = 0, drawn = '', told = false, fails = 0, known = false;
 
@@ -195,8 +195,8 @@ function dress(c) {
 }
 
 const STACK = '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M12 14h30l8 8v32H12z" fill="#b8cdd8"/><path d="M8 8h30l8 8v34H8z" fill="#fff"/><path d="M38 8v8h8z" fill="#b8cdd8"/><path d="M15 24h22M15 31h24M15 38h18" stroke="#7b8d98" stroke-width="3"/></svg>';
-const DOOR = '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 4h44v54H8z" fill="#12222c"/><path d="M13 30h34v28H13z" fill="#e2bd85"/><path d="M10 27h40v6H10z" fill="#c3965a"/><circle cx="41" cy="44" r="3" fill="#12222c"/></svg>';
-const DESK = '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M6 8h48v34H30L18 54V42H6z" fill="#ffd23f"/><path d="M15 20h30M15 29h22" stroke="#12222c" stroke-width="4"/></svg>';
+const DOOR = '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 58V24a20 20 0 0 1 40 0v34z" fill="#fff"/><path d="M15 31v-7a15 15 0 0 1 30 0v7z" fill="#ffd23f"/><path d="M15 34h30v24H15z" fill="#12222c"/><circle cx="39" cy="44" r="2.500" fill="#ffd23f"/></svg>';
+const DESK = '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M6 8h48v34H30L18 54V42H6z" fill="#fff"/><path d="M15 20h30M15 29h22" stroke="#1d6f94" stroke-width="4"/></svg>';
 function picture(w) {
   const stop = (art, n, text, cls = '') => `<div class="${cls}">${art}<b>${n.toLocaleString('en-US')}</b><span>${text}</span></div>`;
   const crew = `<p class="crew">${(w.workers.length ? w.workers : [null]).map(r => workerArt(r, r ? 'working' : w.asleep ? 'offline' : 'idle')).join('')}</p>`;
@@ -259,7 +259,7 @@ function say(text, by = 'news') { at('note').textContent = text; at('note').hidd
 
 const PRESS = {
   review: async () => { await host.tool('open_page', { page: 'approval' }); say('The review window is open on your screen.', 'press'); },
-  floor: async () => { await host.tool('open_page', { page: 'dashboard' }); say('The floor is open in your browser.', 'press'); },
+  floor: async () => { await host.tool('open_page', { page: 'dashboard' }); say('The live view is open on your screen.', 'press'); },
 };
 const send = text => host.ask('ui/message', { role: 'user', content: [{ type: 'text', text }] }).then(r => { if (r?.isError) throw new Error('refused'); });
 at('acts').addEventListener('click', async e => {
@@ -275,7 +275,7 @@ at('acts').addEventListener('click', async e => {
       if (act === 'tell') { told = true; b.remove(); } else say('Sent to Claude.', 'press');
     }
   } catch {
-    say({ review: 'The review window did not open. Ask Claude: “Open the Halfdoor review window.”', floor: 'The floor did not open. Ask Claude: “Show me the Halfdoor floor.”', tell: 'That did not send. Type to Claude: “Carry on.”' }[act] ?? `That did not send. Type it to Claude: “${CARD_SAYS[act]}”`, 'press');
+    say({ review: 'The review window did not open. Ask Claude: “Open the Halfdoor review window.”', floor: 'The live view did not open. Ask Claude: “Show me the Halfdoor live view.”', tell: 'That did not send. Type to Claude: “Carry on.”' }[act] ?? `That did not send. Type it to Claude: “${CARD_SAYS[act]}”`, 'press');
   }
   b.disabled = false;
   look();
