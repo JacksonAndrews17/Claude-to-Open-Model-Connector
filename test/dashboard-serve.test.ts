@@ -51,6 +51,10 @@ test('page: marker, CSP and headers', async () => {
   assert.equal(r.headers['cache-control'], 'no-store');
   assert.equal(r.headers['cross-origin-resource-policy'], 'same-origin');
   assert.equal(r.headers['access-control-allow-origin'], undefined);
+  const framed = await call('/floor?in=home'), rule = String(framed.headers['content-security-policy']);
+  assert.match(rule, /^sandbox allow-scripts; default-src 'none'/, 'no address of its own, so it can reach nothing');
+  assert.ok(!/connect-src|allow-same-origin/.test(rule));
+  assert.match(rule, /frame-ancestors http:\/\/127\.0\.0\.1:\d+;/, 'only the app can show it');
   assert.ok((await call('/floor', { port: plain })).body.includes('content="local">'));
 });
 

@@ -119,7 +119,7 @@ try {
     say('Halfdoor should now be open.');
   } else if (command === 'dashboard') {
     await client().openFloor();
-    say('Live view should now be open.');
+    say('Halfdoor should now be open.');
   } else if (command === 'confirm') await confirm(argument);
   else if (command === 'doctor') {
     const { runDoctor } = await import('./doctor.ts');

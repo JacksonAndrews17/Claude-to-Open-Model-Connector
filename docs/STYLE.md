@@ -38,7 +38,7 @@ One style for the app, the card in the chat, the live view and the website. The 
 
 - Say what happens, in plain sentences. No file paths, ids, code, JSON or model names on an ordinary screen. Anything technical that has to stay goes under **Advanced**.
 - "The Halfdoor app" is all of it. "The review window" is the same app when it opens by itself because an answer is waiting.
-- Screens: Review, Folders, Mail, Privacy, History, and Live view.
+- Screens: Home, Review, Folders, Mail, Privacy, History. The app opens on Home, which shows the live view. When an answer waits and Halfdoor or Claude opens the window, it is small and starts on Review.
 - "Waiting for you", "Send this answer to Claude?", "Claude will receive exactly this", "Not sent".
 - Buttons say what happens: **Don't send**, **Edit**, **Send to Claude**. Not "Approve" or "Reject".
 - The app ends with "Done. Go back to Claude to see the answer."
