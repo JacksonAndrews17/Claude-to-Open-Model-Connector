@@ -535,6 +535,7 @@ function describe(event, state) {
     t.cancelled && `${t.cancelled} not done`].filter(Boolean).join(', ');
   switch (type) {
     case 'job.queued': return `${actor?.kind === 'person' ? 'You started' : 'Claude asked for'} a new job: ${event.label} (${files(event.units)}${event.skipped ? `, ${event.skipped} skipped` : ''}).`;
+    case 'job.with_person': return `${actor?.kind === 'person' ? 'You started' : 'Claude asked for'} a job whose results stay with you: ${event.label}. Its progress is in the Halfdoor app only.`;
     case 'job.done': return `Job "${label}" finished: ${tally}.`;
     case 'job.failed': return `Job "${label}" failed because ${plainError(event.error_code)}: ${tally}.`;
     case 'job.cancelled': return `${{ person: 'You', claude: 'Claude', server: 'The server' }[actor.kind]} cancelled job "${label}": ${tally}.`;

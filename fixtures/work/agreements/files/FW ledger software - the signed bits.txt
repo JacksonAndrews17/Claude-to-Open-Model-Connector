@@ -1,0 +1,103 @@
+From: Dee Mensah <d.mensah@pellworth.example.com>
+To: contracts@pellworth.example.com
+Date: Tue, 8 Dec 2026 09:14
+Subject: FW: accounts package - the signed bits
+
+Filing this where it should have gone in March. Sorry. Below is what Corvid sent over, copied out of the PDF because the PDF is 40MB of scans. The order confirmation first, then the terms. I have not changed anything. I do still think the posting screen is slow but that is another conversation.
+
+Dee
+
+----- Forwarded message -----
+From: Nkem Achebe <onboarding@corvidledger.example.com>
+Date: 10 March 2026 16:02
+Subject: Welcome to Corvid Ledger - your confirmation
+
+Hi Dee,
+
+Great to have you on board. Your confirmation is below. Anything wrong, reply within 5 days.
+
+ORDER CONFIRMATION CL-4410
+Subscriber: Pellworth Interiors Ltd
+Provider: Corvid Ledger Systems Limited
+Package: Ledger Plus with stock module, 4 users
+Billing: ANNUAL
+Annual charge: GBP 2,196.00 + VAT
+Go-live / Commencement: 10 March 2026
+Initial Term ends: 9 March 2027
+Invoice due: 7 days from date of issue
+
+Best wishes, Nkem
+
+----- Terms of Subscription (CLS-T v7) -----
+
+1 MEANINGS
+1.1 Provider: Corvid Ledger Systems Limited. Subscriber: the business named in the confirmation. Platform: the online accounting software.
+
+2 RIGHT TO USE
+2.1 The Provider grants the Subscriber the right to use the Platform for its own business for as long as the subscription runs.
+2.2 Each user has a personal login.
+
+3 SUBSCRIBER'S JOB
+3.1 The Subscriber is responsible for the accuracy of entries and for filing its own tax returns.
+3.2 The Subscriber shall keep passwords secret.
+
+4 AVAILABILITY
+4.1 We target 99% uptime. Planned maintenance is on Sunday evenings.
+4.2 Bank feeds depend on third parties and are not guaranteed.
+
+5 SUPPORT
+5.1 Phone support on 01632 960233, 9 to 5 working days.
+
+6 CHARGES
+6.1 Charges are payable as stated on the confirmation.
+6.2 The Provider may revise its charges at any time on not less than 45 days' notice by email. A revised charge takes effect on the date in the notice, even if that falls within a term already paid for, and any difference is invoiced.
+6.3 Late payment may lead to the login being locked after 14 days' warning.
+
+7 DATA
+7.1 Subscriber data belongs to the Subscriber.
+7.2 After the subscription ends data is kept for 6 months in read-only form.
+
+8 SECURITY
+8.1 Data is encrypted in transit and at rest.
+
+9 WARRANTY
+9.1 The Platform is provided with reasonable care and skill. We do not promise it is error free.
+
+10 LIMIT OF LIABILITY
+10.1 Our entire liability to you arising out of this subscription is capped at the charges you have paid in the 12 months before the event.
+10.2 Nothing limits liability for fraud or for death or personal injury.
+
+11 ASSIGNMENT
+11.1 We may transfer this subscription, or have any part of the service performed by others, without asking you.
+11.2 You may transfer it only with our written consent.
+
+12 TERM AND RENEWAL
+12.1 The subscription begins on the commencement date and runs for the Initial Term. It then renews for successive periods of 12 months. Either party may stop renewal by giving 30 days' written notice before the end of the current period.
+12.2 Subscribers cannot cancel part way through a period and no refunds are given.
+
+13 SUSPENSION
+13.1 We may suspend access at once if we suspect misuse.
+
+14 TERMINATION FOR CAUSE
+14.1 Either party may terminate if the other materially breaches these terms and fails to cure within 30 days.
+
+15 CONFIDENTIALITY
+15.1 Each side keeps the other's business information private.
+
+16 PUBLICITY
+16.1 We will not use your name in marketing without permission.
+
+17 CHANGES
+17.1 We may update features. We will not remove core bookkeeping functions during a paid period.
+
+18 NOTICES
+18.1 Notices to us go to accounts@corvidledger.example.com from a registered user's address.
+
+19 ADDITIONAL PROVISIONS
+19.1 Training videos are free.
+19.2 The stock module is licensed on the same basis as the core Platform.
+19.3 Where billing is monthly, clause 12.1 applies unchanged.
+19.4 Where billing is annual, and despite clause 12.1, the Subscriber must give not less than 60 days' written notice before the end of the current period if it does not wish to renew. The Provider's period of notice remains 30 days.
+19.5 English law applies.
+
+----- end -----

@@ -1,0 +1,21 @@
+LINDQVIST KERAMIKBEDARF GMBH
+Toepfergasse (Werk 2), Musterstadt
+
+RECHNUNG / INVOICE   Nr. LK-2026-0931
+Datum / Date: 17.11.2026
+Kunde / Customer: Tarnbeck Kiln Supplies, 3 Weir Lane, Otterby, UK
+
+All amounts in EUR, net of VAT. Export supply: VAT rate 0%.
+
+Pos  Menge  Artikel                          Betrag EUR
+ 1    12    Pyrometric cone sets / Kegel          294,00
+ 2     3    Kiln shelves SiC / Platten            567,00
+ 3     1    Fracht / Freight                       45,00
+      --    Rabatt 10% on Pos 2                   -56,70
+
+Netto / Net                                       849,30
+MwSt / VAT 0%                                       0,00
+Gesamt / Total EUR                                849,30
+
+Zahlbar bis / Payable by: 17.12.2026
+IBAN DE00 0000 0000 1234 5678 90

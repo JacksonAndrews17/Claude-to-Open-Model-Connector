@@ -1,0 +1,25 @@
+VOICEMAIL LOG - Hedgerow Veterinary Surgery
+transcribed by reception, Monday
+
+07:14
+"Hello it's Wendy Tranter from Crabtree Farm. Bramble has been sick all night, she's the spaniel. Can somebody ring me back, 07700 900622. Thank you."
+
+07:40
+"Morning, Sunil Bhattacharya here, I need a repeat of the insulin for the cat, Pickle. Client number HV-3307. I'll collect after five."
+
+08:02
+"This is Mags. You know. The woman with the goats behind the railway station. One of them's limping. I've no credit so I'll call again."
+
+08:19
+"Wendy Tranter again, she's brought up something that looks like a sock, cancel the panic, but I'd still like her seen. I can't drive till the operation on my foot heals so my neighbour Ken Obafemi will bring her. His number is 07700 900623."
+
+09:05
+"Hi, Fenwold Pet Insurance calling about claim FW-88213 for a Mrs Dalgleish's rabbit. We need the clinical history from March. Email it to claims@fenwold.example.com please."
+
+09:30
+"Message for the vet, it's Mr Petrakis. The bill was £312.80 and I was told about £200. I'd like it looked at. I'm not paying the extra until someone explains it."
+
+10:11
+"Delivery driver. Parcel for you, nobody at the back door. I'll try at two."
+
+To do: ring Wendy first; book Bramble 11.30; insulin to dispensary; Petrakis to practice manager. Surgery closes 6.30, out of hours go to the emergency line.

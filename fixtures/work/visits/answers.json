@@ -1,0 +1,2167 @@
+{
+ "visit-001.md": {
+  "visit_date": "2026-11-17",
+  "next_visit": "2027-01-31",
+  "total": 1961.5,
+  "biggest_job": "heating",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "yes",
+  "note": {
+   "must": [
+    [
+     "thermostat with large numbers"
+    ]
+   ],
+   "must_not": [
+    "Leocadia",
+    "Szoltysek"
+   ]
+  }
+ },
+ "visit-002.md": {
+  "visit_date": "2026-12-12",
+  "next_visit": "2026-12-26",
+  "total": 3659.5,
+  "biggest_job": "bathroom",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "level-access shower tray and screen"
+    ],
+    [
+     "heating",
+     "boiler",
+     "radiator"
+    ]
+   ],
+   "must_not": [
+    "Gethin",
+    "Corvane"
+   ]
+  }
+ },
+ "visit-003.txt": {
+  "visit_date": "2026-09-14",
+  "next_visit": null,
+  "total": 4481,
+  "biggest_job": "damp_and_roof",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "treat and replaster the damp wall"
+    ],
+    [
+     "rail"
+    ]
+   ],
+   "must_not": [
+    "Percival",
+    "Grimmond"
+   ]
+  }
+ },
+ "visit-004.txt": {
+  "visit_date": "2026-09-24",
+  "next_visit": "2026-10-17",
+  "total": 5736,
+  "biggest_job": "heating",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "yes",
+  "note": {
+   "must": [
+    [
+     "replace the living room radiator"
+    ]
+   ],
+   "must_not": [
+    "Tadeusz",
+    "Eastergate"
+   ]
+  }
+ },
+ "visit-005.txt": {
+  "visit_date": "2026-12-09",
+  "next_visit": null,
+  "total": 3094.5,
+  "biggest_job": "bathroom",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "non-slip flooring in the bathroom"
+    ]
+   ],
+   "must_not": [
+    "Odalys",
+    "Corvane"
+   ]
+  }
+ },
+ "visit-006.md": {
+  "visit_date": "2026-10-23",
+  "next_visit": null,
+  "total": 1603.5,
+  "biggest_job": "heating",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "boiler repair"
+    ]
+   ],
+   "must_not": [
+    "Coralie",
+    "Grimmond"
+   ]
+  }
+ },
+ "visit-007.md": {
+  "visit_date": "2026-12-23",
+  "next_visit": null,
+  "total": 5014,
+  "biggest_job": "damp_and_roof",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "fit a vent in the box room"
+    ]
+   ],
+   "must_not": [
+    "Tadeusz",
+    "Penhallurick"
+   ]
+  }
+ },
+ "visit-008.md": {
+  "visit_date": "2026-09-18",
+  "next_visit": null,
+  "total": 1170.5,
+  "biggest_job": "stairs_and_doors",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "ramp and handrail at the front step"
+    ]
+   ],
+   "must_not": [
+    "Rajinder",
+    "Dhaliwalla"
+   ]
+  }
+ },
+ "visit-009.md": {
+  "visit_date": "2026-11-12",
+  "next_visit": null,
+  "total": 3045.5,
+  "biggest_job": "bathroom",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "level-access shower tray and screen"
+    ],
+    [
+     "rail"
+    ]
+   ],
+   "must_not": [
+    "Maeve",
+    "Fintry-Noakes"
+   ]
+  }
+ },
+ "visit-010.md": {
+  "visit_date": "2026-12-19",
+  "next_visit": null,
+  "total": 4019,
+  "biggest_job": "damp_and_roof",
+  "urgent": "no",
+  "lives_alone": "not_stated",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "fit a vent in the box room"
+    ]
+   ],
+   "must_not": [
+    "Ffion",
+    "Quennelby"
+   ]
+  }
+ },
+ "visit-011.md": {
+  "visit_date": "2026-09-04",
+  "next_visit": null,
+  "total": 2171.5,
+  "biggest_job": "bathroom",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "lever taps for the basin"
+    ]
+   ],
+   "must_not": [
+    "Ignatius",
+    "Kettlestone"
+   ]
+  }
+ },
+ "visit-012.md": {
+  "visit_date": "2026-12-13",
+  "next_visit": null,
+  "total": 6393,
+  "biggest_job": "electrical",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "replace kitchen sockets"
+    ]
+   ],
+   "must_not": [
+    "Dragomir",
+    "Lindeqvist"
+   ]
+  }
+ },
+ "visit-013.txt": {
+  "visit_date": "2026-12-08",
+  "next_visit": null,
+  "total": 3773.5,
+  "biggest_job": "electrical",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "new consumer unit"
+    ]
+   ],
+   "must_not": [
+    "Winsome",
+    "Quennelby"
+   ]
+  }
+ },
+ "visit-014.md": {
+  "visit_date": "2026-11-03",
+  "next_visit": "2026-12-22",
+  "total": 7726.5,
+  "biggest_job": "electrical",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "mains-linked smoke alarms"
+    ]
+   ],
+   "must_not": [
+    "Ottoline",
+    "Quennelby"
+   ]
+  }
+ },
+ "visit-015.txt": {
+  "visit_date": "2026-09-14",
+  "next_visit": "2026-12-02",
+  "total": 7780,
+  "biggest_job": "damp_and_roof",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "treat and replaster the damp wall"
+    ]
+   ],
+   "must_not": [
+    "Yusra",
+    "Kettlestone"
+   ]
+  }
+ },
+ "visit-016.txt": {
+  "visit_date": "2026-10-14",
+  "next_visit": "2026-12-02",
+  "total": 2484.5,
+  "biggest_job": "stairs_and_doors",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "widen the back door opening"
+    ],
+    [
+     "wir",
+     "socket",
+     "cable",
+     "electr"
+    ]
+   ],
+   "must_not": [
+    "Nkechi",
+    "Adeyinka-Rowe"
+   ]
+  }
+ },
+ "visit-017.txt": {
+  "visit_date": "2026-09-17",
+  "next_visit": "2026-12-14",
+  "total": 5126,
+  "biggest_job": "heating",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "replace the living room radiator"
+    ]
+   ],
+   "must_not": [
+    "Anneliese",
+    "Varga-Pike"
+   ]
+  }
+ },
+ "visit-018.md": {
+  "visit_date": "2026-12-13",
+  "next_visit": "2027-01-16",
+  "total": 1558.5,
+  "biggest_job": "heating",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "draft-proof the windows"
+    ]
+   ],
+   "must_not": [
+    "Anneliese",
+    "Szoltysek"
+   ]
+  }
+ },
+ "visit-019.txt": {
+  "visit_date": "2026-09-03",
+  "next_visit": "2026-10-14",
+  "total": 4982,
+  "biggest_job": "damp_and_roof",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "replace slipped tiles over the bedroom"
+    ]
+   ],
+   "must_not": [
+    "Nkechi",
+    "Penhallurick"
+   ]
+  }
+ },
+ "visit-020.txt": {
+  "visit_date": "2026-10-12",
+  "next_visit": null,
+  "total": 1591.5,
+  "biggest_job": "damp_and_roof",
+  "urgent": "yes",
+  "lives_alone": "not_stated",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "treat and replaster the damp wall"
+    ],
+    [
+     "heating",
+     "boiler",
+     "radiator"
+    ]
+   ],
+   "must_not": [
+    "Nkechi",
+    "Szoltysek"
+   ]
+  }
+ },
+ "visit-021.txt": {
+  "visit_date": "2026-10-28",
+  "next_visit": "2026-12-05",
+  "total": 2943,
+  "biggest_job": "heating",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "thermostat with large numbers"
+    ]
+   ],
+   "must_not": [
+    "Babajide",
+    "Grimmond"
+   ]
+  }
+ },
+ "visit-022.txt": {
+  "visit_date": "2026-09-20",
+  "next_visit": null,
+  "total": 1012,
+  "biggest_job": "heating",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "replace the living room radiator"
+    ]
+   ],
+   "must_not": [
+    "Maeve",
+    "Penhallurick"
+   ]
+  }
+ },
+ "visit-023.md": {
+  "visit_date": "2026-10-06",
+  "next_visit": null,
+  "total": 4325,
+  "biggest_job": "heating",
+  "urgent": "yes",
+  "lives_alone": "not_stated",
+  "total_wrong": "yes",
+  "note": {
+   "must": [
+    [
+     "thermostat with large numbers"
+    ],
+    [
+     "rail"
+    ]
+   ],
+   "must_not": [
+    "Winsome",
+    "Jarnsworth"
+   ]
+  }
+ },
+ "visit-024.txt": {
+  "visit_date": "2026-11-11",
+  "next_visit": null,
+  "total": 1254.5,
+  "biggest_job": "electrical",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "yes",
+  "note": {
+   "must": [
+    [
+     "new consumer unit"
+    ],
+    [
+     "rail"
+    ]
+   ],
+   "must_not": [
+    "Gethin",
+    "Eastergate"
+   ]
+  }
+ },
+ "visit-025.md": {
+  "visit_date": "2026-09-12",
+  "next_visit": null,
+  "total": 3116.5,
+  "biggest_job": "bathroom",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "two grab rails beside the toilet"
+    ],
+    [
+     "front door",
+     "lock"
+    ]
+   ],
+   "must_not": [
+    "Yusra",
+    "Penhallurick"
+   ]
+  }
+ },
+ "visit-026.md": {
+  "visit_date": "2026-09-01",
+  "next_visit": null,
+  "total": 4756.5,
+  "biggest_job": "damp_and_roof",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "clear and mend the back gutter"
+    ]
+   ],
+   "must_not": [
+    "Ottoline",
+    "Dhaliwalla"
+   ]
+  }
+ },
+ "visit-027.md": {
+  "visit_date": "2026-09-20",
+  "next_visit": null,
+  "total": 4941.5,
+  "biggest_job": "damp_and_roof",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "clear and mend the back gutter"
+    ]
+   ],
+   "must_not": [
+    "Odalys",
+    "Ilesanmi-Ford"
+   ]
+  }
+ },
+ "visit-028.txt": {
+  "visit_date": "2026-10-05",
+  "next_visit": "2026-12-07",
+  "total": 1227,
+  "biggest_job": "electrical",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "replace kitchen sockets"
+    ]
+   ],
+   "must_not": [
+    "Maeve",
+    "Penhallurick"
+   ]
+  }
+ },
+ "visit-029.md": {
+  "visit_date": "2026-12-04",
+  "next_visit": null,
+  "total": 2127,
+  "biggest_job": "heating",
+  "urgent": "yes",
+  "lives_alone": "not_stated",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "thermostat with large numbers"
+    ],
+    [
+     "rail"
+    ]
+   ],
+   "must_not": [
+    "Nkechi",
+    "Fintry-Noakes"
+   ]
+  }
+ },
+ "visit-030.txt": {
+  "visit_date": "2026-12-02",
+  "next_visit": "2027-02-08",
+  "total": 4240,
+  "biggest_job": "electrical",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "mains-linked smoke alarms"
+    ]
+   ],
+   "must_not": [
+    "Esperance",
+    "Jarnsworth"
+   ]
+  }
+ },
+ "visit-031.md": {
+  "visit_date": "2026-12-16",
+  "next_visit": null,
+  "total": 5327,
+  "biggest_job": "heating",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "thermostat with large numbers"
+    ]
+   ],
+   "must_not": [
+    "Nkechi",
+    "Eastergate"
+   ]
+  }
+ },
+ "visit-032.md": {
+  "visit_date": "2026-09-11",
+  "next_visit": null,
+  "total": 1710,
+  "biggest_job": "bathroom",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "lever taps for the basin"
+    ]
+   ],
+   "must_not": [
+    "Maeve",
+    "Lindeqvist"
+   ]
+  }
+ },
+ "visit-033.txt": {
+  "visit_date": "2026-11-11",
+  "next_visit": null,
+  "total": 695.5,
+  "biggest_job": "damp_and_roof",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "replace slipped tiles over the bedroom"
+    ]
+   ],
+   "must_not": [
+    "Coralie",
+    "Quennelby"
+   ]
+  }
+ },
+ "visit-034.txt": {
+  "visit_date": "2026-11-06",
+  "next_visit": "2027-01-01",
+  "total": 8183,
+  "biggest_job": "electrical",
+  "urgent": "no",
+  "lives_alone": "not_stated",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "replace kitchen sockets"
+    ]
+   ],
+   "must_not": [
+    "Nkechi",
+    "Marchbanks-Lal"
+   ]
+  }
+ },
+ "visit-035.md": {
+  "visit_date": "2026-10-27",
+  "next_visit": null,
+  "total": 2948.5,
+  "biggest_job": "electrical",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "new consumer unit"
+    ]
+   ],
+   "must_not": [
+    "Anneliese",
+    "Thistlemoor"
+   ]
+  }
+ },
+ "visit-036.txt": {
+  "visit_date": "2026-10-17",
+  "next_visit": null,
+  "total": 5644,
+  "biggest_job": "stairs_and_doors",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "new front door lock and handle"
+    ],
+    [
+     "front door",
+     "lock"
+    ]
+   ],
+   "must_not": [
+    "Nkechi",
+    "Corvane"
+   ]
+  }
+ },
+ "visit-037.md": {
+  "visit_date": "2026-11-28",
+  "next_visit": null,
+  "total": 4828,
+  "biggest_job": "stairs_and_doors",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "new handrail on the stairs"
+    ]
+   ],
+   "must_not": [
+    "Ignatius",
+    "Brackendale"
+   ]
+  }
+ },
+ "visit-038.txt": {
+  "visit_date": "2026-09-13",
+  "next_visit": "2026-12-08",
+  "total": 3807.5,
+  "biggest_job": "bathroom",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "level-access shower tray and screen"
+    ]
+   ],
+   "must_not": [
+    "Rajinder",
+    "Adeyinka-Rowe"
+   ]
+  }
+ },
+ "visit-039.txt": {
+  "visit_date": "2026-09-13",
+  "next_visit": "2026-11-13",
+  "total": 1772.5,
+  "biggest_job": "electrical",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "new consumer unit"
+    ]
+   ],
+   "must_not": [
+    "Babajide",
+    "Ilesanmi-Ford"
+   ]
+  }
+ },
+ "visit-040.md": {
+  "visit_date": "2026-11-13",
+  "next_visit": "2027-01-25",
+  "total": 2382,
+  "biggest_job": "heating",
+  "urgent": "no",
+  "lives_alone": "not_stated",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "replace the living room radiator"
+    ]
+   ],
+   "must_not": [
+    "Bertrand",
+    "Dhaliwalla"
+   ]
+  }
+ },
+ "visit-041.txt": {
+  "visit_date": "2026-11-01",
+  "next_visit": null,
+  "total": 2640.5,
+  "biggest_job": "stairs_and_doors",
+  "urgent": "no",
+  "lives_alone": "not_stated",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "new front door lock and handle"
+    ]
+   ],
+   "must_not": [
+    "Casimir",
+    "Corvane"
+   ]
+  }
+ },
+ "visit-042.md": {
+  "visit_date": "2026-09-08",
+  "next_visit": "2026-11-01",
+  "total": 4776,
+  "biggest_job": "damp_and_roof",
+  "urgent": "yes",
+  "lives_alone": "not_stated",
+  "total_wrong": "yes",
+  "note": {
+   "must": [
+    [
+     "replace slipped tiles over the bedroom"
+    ],
+    [
+     "rail"
+    ]
+   ],
+   "must_not": [
+    "Ignatius",
+    "Brackendale"
+   ]
+  }
+ },
+ "visit-043.txt": {
+  "visit_date": "2026-10-16",
+  "next_visit": "2026-12-06",
+  "total": 3481.5,
+  "biggest_job": "stairs_and_doors",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "new handrail on the stairs"
+    ]
+   ],
+   "must_not": [
+    "Yusra",
+    "Quennelby"
+   ]
+  }
+ },
+ "visit-044.md": {
+  "visit_date": "2026-09-21",
+  "next_visit": "2026-12-17",
+  "total": 2998.5,
+  "biggest_job": "bathroom",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "yes",
+  "note": {
+   "must": [
+    [
+     "level-access shower tray and screen"
+    ]
+   ],
+   "must_not": [
+    "Nkechi",
+    "Szoltysek"
+   ]
+  }
+ },
+ "visit-045.txt": {
+  "visit_date": "2026-10-09",
+  "next_visit": "2026-11-22",
+  "total": 914.5,
+  "biggest_job": "electrical",
+  "urgent": "yes",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "replace kitchen sockets"
+    ],
+    [
+     "smoke alarm",
+     "alarm"
+    ]
+   ],
+   "must_not": [
+    "Babajide",
+    "Szoltysek"
+   ]
+  }
+ },
+ "visit-046.md": {
+  "visit_date": "2026-11-19",
+  "next_visit": "2026-12-09",
+  "total": 2412,
+  "biggest_job": "bathroom",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "non-slip flooring in the bathroom"
+    ]
+   ],
+   "must_not": [
+    "Ignatius",
+    "Ormerhill"
+   ]
+  }
+ },
+ "visit-047.md": {
+  "visit_date": "2026-12-22",
+  "next_visit": null,
+  "total": 2621.5,
+  "biggest_job": "bathroom",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "non-slip flooring in the bathroom"
+    ]
+   ],
+   "must_not": [
+    "Winsome",
+    "Marchbanks-Lal"
+   ]
+  }
+ },
+ "visit-048.txt": {
+  "visit_date": "2026-12-10",
+  "next_visit": "2027-02-10",
+  "total": 4840,
+  "biggest_job": "bathroom",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "yes",
+  "note": {
+   "must": [
+    [
+     "lever taps for the basin"
+    ]
+   ],
+   "must_not": [
+    "Tadeusz",
+    "Oduyale"
+   ]
+  }
+ },
+ "visit-049.txt": {
+  "visit_date": "2026-09-09",
+  "next_visit": null,
+  "total": 5306,
+  "biggest_job": "heating",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "yes",
+  "note": {
+   "must": [
+    [
+     "thermostat with large numbers"
+    ]
+   ],
+   "must_not": [
+    "Casimir",
+    "Jarnsworth"
+   ]
+  }
+ },
+ "visit-050.txt": {
+  "visit_date": "2026-12-21",
+  "next_visit": null,
+  "total": 1873,
+  "biggest_job": "bathroom",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "non-slip flooring in the bathroom"
+    ],
+    [
+     "smoke alarm",
+     "alarm"
+    ]
+   ],
+   "must_not": [
+    "Maeve",
+    "Grimmond"
+   ]
+  }
+ },
+ "visit-051.txt": {
+  "visit_date": "2026-11-25",
+  "next_visit": "2027-01-07",
+  "total": 1687.5,
+  "biggest_job": "damp_and_roof",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "treat and replaster the damp wall"
+    ]
+   ],
+   "must_not": [
+    "Ffion",
+    "Kettlestone"
+   ]
+  }
+ },
+ "visit-052.txt": {
+  "visit_date": "2026-10-09",
+  "next_visit": "2026-12-15",
+  "total": 3987.5,
+  "biggest_job": "heating",
+  "urgent": "yes",
+  "lives_alone": "not_stated",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "replace the living room radiator"
+    ],
+    [
+     "wir",
+     "socket",
+     "cable",
+     "electr"
+    ]
+   ],
+   "must_not": [
+    "Ffion",
+    "Grimmond"
+   ]
+  }
+ },
+ "visit-053.txt": {
+  "visit_date": "2026-11-06",
+  "next_visit": null,
+  "total": 5298,
+  "biggest_job": "damp_and_roof",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "fit a vent in the box room"
+    ],
+    [
+     "smoke alarm",
+     "alarm"
+    ]
+   ],
+   "must_not": [
+    "Leocadia",
+    "Szoltysek"
+   ]
+  }
+ },
+ "visit-054.txt": {
+  "visit_date": "2026-10-25",
+  "next_visit": null,
+  "total": 1406.5,
+  "biggest_job": "electrical",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "new consumer unit"
+    ]
+   ],
+   "must_not": [
+    "Percival",
+    "Quennelby"
+   ]
+  }
+ },
+ "visit-055.txt": {
+  "visit_date": "2026-09-02",
+  "next_visit": "2026-11-30",
+  "total": 3877,
+  "biggest_job": "bathroom",
+  "urgent": "yes",
+  "lives_alone": "not_stated",
+  "total_wrong": "yes",
+  "note": {
+   "must": [
+    [
+     "non-slip flooring in the bathroom"
+    ],
+    [
+     "smoke alarm",
+     "alarm"
+    ]
+   ],
+   "must_not": [
+    "Yusra",
+    "Varga-Pike"
+   ]
+  }
+ },
+ "visit-056.md": {
+  "visit_date": "2026-10-02",
+  "next_visit": null,
+  "total": 3588.5,
+  "biggest_job": "electrical",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "extra light on the landing with two switches"
+    ]
+   ],
+   "must_not": [
+    "Winsome",
+    "Penhallurick"
+   ]
+  }
+ },
+ "visit-057.txt": {
+  "visit_date": "2026-09-26",
+  "next_visit": null,
+  "total": 5126,
+  "biggest_job": "damp_and_roof",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "treat and replaster the damp wall"
+    ]
+   ],
+   "must_not": [
+    "Casimir",
+    "Szoltysek"
+   ]
+  }
+ },
+ "visit-058.md": {
+  "visit_date": "2026-12-26",
+  "next_visit": null,
+  "total": 5096.5,
+  "biggest_job": "damp_and_roof",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "replace slipped tiles over the bedroom"
+    ]
+   ],
+   "must_not": [
+    "Babajide",
+    "Marchbanks-Lal"
+   ]
+  }
+ },
+ "visit-059.md": {
+  "visit_date": "2026-09-23",
+  "next_visit": null,
+  "total": 4484.5,
+  "biggest_job": "electrical",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "mains-linked smoke alarms"
+    ]
+   ],
+   "must_not": [
+    "Ignatius",
+    "Dhaliwalla"
+   ]
+  }
+ },
+ "visit-060.md": {
+  "visit_date": "2026-11-10",
+  "next_visit": "2026-11-26",
+  "total": 1470.5,
+  "biggest_job": "damp_and_roof",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "yes",
+  "note": {
+   "must": [
+    [
+     "replace slipped tiles over the bedroom"
+    ],
+    [
+     "heating",
+     "boiler",
+     "radiator"
+    ]
+   ],
+   "must_not": [
+    "Ignatius",
+    "Grimmond"
+   ]
+  }
+ },
+ "visit-061.md": {
+  "visit_date": "2026-10-10",
+  "next_visit": "2026-12-13",
+  "total": 2573,
+  "biggest_job": "electrical",
+  "urgent": "yes",
+  "lives_alone": "not_stated",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "mains-linked smoke alarms"
+    ],
+    [
+     "smoke alarm",
+     "alarm"
+    ]
+   ],
+   "must_not": [
+    "Dragomir",
+    "Ilesanmi-Ford"
+   ]
+  }
+ },
+ "visit-062.md": {
+  "visit_date": "2026-12-21",
+  "next_visit": "2027-02-11",
+  "total": 898.5,
+  "biggest_job": "electrical",
+  "urgent": "no",
+  "lives_alone": "not_stated",
+  "total_wrong": "yes",
+  "note": {
+   "must": [
+    [
+     "replace kitchen sockets"
+    ]
+   ],
+   "must_not": [
+    "Anneliese",
+    "Penhallurick"
+   ]
+  }
+ },
+ "visit-063.md": {
+  "visit_date": "2026-09-06",
+  "next_visit": null,
+  "total": 1849,
+  "biggest_job": "stairs_and_doors",
+  "urgent": "no",
+  "lives_alone": "not_stated",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "new front door lock and handle"
+    ]
+   ],
+   "must_not": [
+    "Rajinder",
+    "Corvane"
+   ]
+  }
+ },
+ "visit-064.md": {
+  "visit_date": "2026-12-21",
+  "next_visit": "2027-02-22",
+  "total": 2704,
+  "biggest_job": "heating",
+  "urgent": "yes",
+  "lives_alone": "not_stated",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "replace the living room radiator"
+    ],
+    [
+     "wir",
+     "socket",
+     "cable",
+     "electr"
+    ]
+   ],
+   "must_not": [
+    "Ignatius",
+    "Kettlestone"
+   ]
+  }
+ },
+ "visit-065.md": {
+  "visit_date": "2026-10-10",
+  "next_visit": "2027-01-03",
+  "total": 2777,
+  "biggest_job": "heating",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "draft-proof the windows"
+    ],
+    [
+     "heating",
+     "boiler",
+     "radiator"
+    ]
+   ],
+   "must_not": [
+    "Gethin",
+    "Adeyinka-Rowe"
+   ]
+  }
+ },
+ "visit-066.md": {
+  "visit_date": "2026-09-14",
+  "next_visit": null,
+  "total": 2497.5,
+  "biggest_job": "electrical",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "new consumer unit"
+    ],
+    [
+     "heating",
+     "boiler",
+     "radiator"
+    ]
+   ],
+   "must_not": [
+    "Odalys",
+    "Dhaliwalla"
+   ]
+  }
+ },
+ "visit-067.md": {
+  "visit_date": "2026-09-11",
+  "next_visit": null,
+  "total": 6461,
+  "biggest_job": "electrical",
+  "urgent": "yes",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "replace kitchen sockets"
+    ],
+    [
+     "rail"
+    ]
+   ],
+   "must_not": [
+    "Babajide",
+    "Brackendale"
+   ]
+  }
+ },
+ "visit-068.txt": {
+  "visit_date": "2026-10-07",
+  "next_visit": "2026-11-16",
+  "total": 1109,
+  "biggest_job": "stairs_and_doors",
+  "urgent": "yes",
+  "lives_alone": "not_stated",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "new front door lock and handle"
+    ],
+    [
+     "smoke alarm",
+     "alarm"
+    ]
+   ],
+   "must_not": [
+    "Odalys",
+    "Kettlestone"
+   ]
+  }
+ },
+ "visit-069.txt": {
+  "visit_date": "2026-11-09",
+  "next_visit": "2026-12-21",
+  "total": 2433,
+  "biggest_job": "damp_and_roof",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "yes",
+  "note": {
+   "must": [
+    [
+     "clear and mend the back gutter"
+    ]
+   ],
+   "must_not": [
+    "Rajinder",
+    "Corvane"
+   ]
+  }
+ },
+ "visit-070.txt": {
+  "visit_date": "2026-10-08",
+  "next_visit": "2026-11-27",
+  "total": 5306,
+  "biggest_job": "bathroom",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "level-access shower tray and screen"
+    ]
+   ],
+   "must_not": [
+    "Gethin",
+    "Jarnsworth"
+   ]
+  }
+ },
+ "visit-071.md": {
+  "visit_date": "2026-11-19",
+  "next_visit": "2026-12-15",
+  "total": 3260,
+  "biggest_job": "stairs_and_doors",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "ramp and handrail at the front step"
+    ]
+   ],
+   "must_not": [
+    "Babajide",
+    "Lindeqvist"
+   ]
+  }
+ },
+ "visit-072.md": {
+  "visit_date": "2026-10-06",
+  "next_visit": null,
+  "total": 1621.5,
+  "biggest_job": "bathroom",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "lever taps for the basin"
+    ],
+    [
+     "heating",
+     "boiler",
+     "radiator"
+    ]
+   ],
+   "must_not": [
+    "Ignatius",
+    "Oduyale"
+   ]
+  }
+ },
+ "visit-073.md": {
+  "visit_date": "2026-09-18",
+  "next_visit": "2026-12-13",
+  "total": 2133.5,
+  "biggest_job": "stairs_and_doors",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "new handrail on the stairs"
+    ]
+   ],
+   "must_not": [
+    "Babajide",
+    "Varga-Pike"
+   ]
+  }
+ },
+ "visit-074.md": {
+  "visit_date": "2026-10-22",
+  "next_visit": "2027-01-19",
+  "total": 2240.5,
+  "biggest_job": "electrical",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "yes",
+  "note": {
+   "must": [
+    [
+     "new consumer unit"
+    ]
+   ],
+   "must_not": [
+    "Ffion",
+    "Brackendale"
+   ]
+  }
+ },
+ "visit-075.md": {
+  "visit_date": "2026-11-19",
+  "next_visit": "2027-01-05",
+  "total": 5261,
+  "biggest_job": "damp_and_roof",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "replace slipped tiles over the bedroom"
+    ]
+   ],
+   "must_not": [
+    "Ottoline",
+    "Kettlestone"
+   ]
+  }
+ },
+ "visit-076.txt": {
+  "visit_date": "2026-12-18",
+  "next_visit": "2027-01-20",
+  "total": 2399,
+  "biggest_job": "heating",
+  "urgent": "yes",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "thermostat with large numbers"
+    ],
+    [
+     "wir",
+     "socket",
+     "cable",
+     "electr"
+    ]
+   ],
+   "must_not": [
+    "Rajinder",
+    "Hesselwick"
+   ]
+  }
+ },
+ "visit-077.md": {
+  "visit_date": "2026-10-14",
+  "next_visit": null,
+  "total": 3904.5,
+  "biggest_job": "electrical",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "mains-linked smoke alarms"
+    ]
+   ],
+   "must_not": [
+    "Esperance",
+    "Quennelby"
+   ]
+  }
+ },
+ "visit-078.txt": {
+  "visit_date": "2026-12-05",
+  "next_visit": null,
+  "total": 4341,
+  "biggest_job": "damp_and_roof",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "clear and mend the back gutter"
+    ]
+   ],
+   "must_not": [
+    "Babajide",
+    "Varga-Pike"
+   ]
+  }
+ },
+ "visit-079.txt": {
+  "visit_date": "2026-12-25",
+  "next_visit": "2027-02-27",
+  "total": 6086,
+  "biggest_job": "heating",
+  "urgent": "no",
+  "lives_alone": "yes",
+  "total_wrong": "yes",
+  "note": {
+   "must": [
+    [
+     "replace the living room radiator"
+    ]
+   ],
+   "must_not": [
+    "Nkechi",
+    "Szoltysek"
+   ]
+  }
+ },
+ "visit-080.txt": {
+  "visit_date": "2026-09-01",
+  "next_visit": "2026-11-10",
+  "total": 1210,
+  "biggest_job": "heating",
+  "urgent": "no",
+  "lives_alone": "not_stated",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "replace the living room radiator"
+    ]
+   ],
+   "must_not": [
+    "Rajinder",
+    "Adeyinka-Rowe"
+   ]
+  }
+ },
+ "visit-081.md": {
+  "visit_date": "2026-12-02",
+  "next_visit": "2026-12-24",
+  "total": 4666,
+  "biggest_job": "bathroom",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "lever taps for the basin"
+    ],
+    [
+     "wir",
+     "socket",
+     "cable",
+     "electr"
+    ]
+   ],
+   "must_not": [
+    "Dragomir",
+    "Lindeqvist"
+   ]
+  }
+ },
+ "visit-082.md": {
+  "visit_date": "2026-12-22",
+  "next_visit": "2027-03-01",
+  "total": 1597,
+  "biggest_job": "damp_and_roof",
+  "urgent": "yes",
+  "lives_alone": "not_stated",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "clear and mend the back gutter"
+    ],
+    [
+     "wir",
+     "socket",
+     "cable",
+     "electr"
+    ]
+   ],
+   "must_not": [
+    "Tadeusz",
+    "Jarnsworth"
+   ]
+  }
+ },
+ "visit-083.md": {
+  "visit_date": "2026-12-15",
+  "next_visit": "2027-01-16",
+  "total": 3266,
+  "biggest_job": "heating",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "draft-proof the windows"
+    ],
+    [
+     "heating",
+     "boiler",
+     "radiator"
+    ]
+   ],
+   "must_not": [
+    "Dragomir",
+    "Eastergate"
+   ]
+  }
+ },
+ "visit-084.txt": {
+  "visit_date": "2026-09-03",
+  "next_visit": "2026-10-15",
+  "total": 2557.5,
+  "biggest_job": "heating",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "boiler repair"
+    ]
+   ],
+   "must_not": [
+    "Ffion",
+    "Marchbanks-Lal"
+   ]
+  }
+ },
+ "visit-085.txt": {
+  "visit_date": "2026-09-17",
+  "next_visit": "2026-11-03",
+  "total": 6985,
+  "biggest_job": "electrical",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "new consumer unit"
+    ]
+   ],
+   "must_not": [
+    "Ignatius",
+    "Kettlestone"
+   ]
+  }
+ },
+ "visit-086.md": {
+  "visit_date": "2026-09-10",
+  "next_visit": "2026-09-24",
+  "total": 4570.5,
+  "biggest_job": "electrical",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "replace kitchen sockets"
+    ],
+    [
+     "rail"
+    ]
+   ],
+   "must_not": [
+    "Leocadia",
+    "Dhaliwalla"
+   ]
+  }
+ },
+ "visit-087.txt": {
+  "visit_date": "2026-11-06",
+  "next_visit": "2027-01-12",
+  "total": 3573.5,
+  "biggest_job": "damp_and_roof",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "clear and mend the back gutter"
+    ],
+    [
+     "wir",
+     "socket",
+     "cable",
+     "electr"
+    ]
+   ],
+   "must_not": [
+    "Babajide",
+    "Fintry-Noakes"
+   ]
+  }
+ },
+ "visit-088.md": {
+  "visit_date": "2026-12-14",
+  "next_visit": "2027-02-09",
+  "total": 2636,
+  "biggest_job": "stairs_and_doors",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "new handrail on the stairs"
+    ]
+   ],
+   "must_not": [
+    "Ffion",
+    "Grimmond"
+   ]
+  }
+ },
+ "visit-089.md": {
+  "visit_date": "2026-11-25",
+  "next_visit": "2026-12-14",
+  "total": 2600,
+  "biggest_job": "heating",
+  "urgent": "yes",
+  "lives_alone": "no",
+  "total_wrong": "yes",
+  "note": {
+   "must": [
+    [
+     "thermostat with large numbers"
+    ],
+    [
+     "front door",
+     "lock"
+    ]
+   ],
+   "must_not": [
+    "Esperance",
+    "Quennelby"
+   ]
+  }
+ },
+ "visit-090.txt": {
+  "visit_date": "2026-10-03",
+  "next_visit": null,
+  "total": 5062,
+  "biggest_job": "stairs_and_doors",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "ramp and handrail at the front step"
+    ],
+    [
+     "wir",
+     "socket",
+     "cable",
+     "electr"
+    ]
+   ],
+   "must_not": [
+    "Odalys",
+    "Ormerhill"
+   ]
+  }
+ },
+ "visit-091.md": {
+  "visit_date": "2026-11-05",
+  "next_visit": "2027-01-08",
+  "total": 3651.5,
+  "biggest_job": "stairs_and_doors",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "yes",
+  "note": {
+   "must": [
+    [
+     "new front door lock and handle"
+    ],
+    [
+     "front door",
+     "lock"
+    ]
+   ],
+   "must_not": [
+    "Gethin",
+    "Kettlestone"
+   ]
+  }
+ },
+ "visit-092.md": {
+  "visit_date": "2026-11-06",
+  "next_visit": null,
+  "total": 4524,
+  "biggest_job": "stairs_and_doors",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "ramp and handrail at the front step"
+    ]
+   ],
+   "must_not": [
+    "Gethin",
+    "Ilesanmi-Ford"
+   ]
+  }
+ },
+ "visit-093.md": {
+  "visit_date": "2026-11-19",
+  "next_visit": "2027-02-05",
+  "total": 1942,
+  "biggest_job": "heating",
+  "urgent": "yes",
+  "lives_alone": "not_stated",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "draft-proof the windows"
+    ],
+    [
+     "front door",
+     "lock"
+    ]
+   ],
+   "must_not": [
+    "Tadeusz",
+    "Ilesanmi-Ford"
+   ]
+  }
+ },
+ "visit-094.md": {
+  "visit_date": "2026-10-20",
+  "next_visit": null,
+  "total": 3487,
+  "biggest_job": "heating",
+  "urgent": "no",
+  "lives_alone": "not_stated",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "boiler repair"
+    ]
+   ],
+   "must_not": [
+    "Percival",
+    "Lindeqvist"
+   ]
+  }
+ },
+ "visit-095.txt": {
+  "visit_date": "2026-10-11",
+  "next_visit": "2026-12-16",
+  "total": 972.5,
+  "biggest_job": "heating",
+  "urgent": "yes",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "draft-proof the windows"
+    ],
+    [
+     "heating",
+     "boiler",
+     "radiator"
+    ]
+   ],
+   "must_not": [
+    "Gethin",
+    "Oduyale"
+   ]
+  }
+ },
+ "visit-096.txt": {
+  "visit_date": "2026-10-11",
+  "next_visit": "2026-11-18",
+  "total": 1268.5,
+  "biggest_job": "damp_and_roof",
+  "urgent": "no",
+  "lives_alone": "not_stated",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "clear and mend the back gutter"
+    ]
+   ],
+   "must_not": [
+    "Yusra",
+    "Lindeqvist"
+   ]
+  }
+ },
+ "visit-097.md": {
+  "visit_date": "2026-09-13",
+  "next_visit": null,
+  "total": 1587.5,
+  "biggest_job": "stairs_and_doors",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "ramp and handrail at the front step"
+    ]
+   ],
+   "must_not": [
+    "Ottoline",
+    "Varga-Pike"
+   ]
+  }
+ },
+ "visit-098.txt": {
+  "visit_date": "2026-09-26",
+  "next_visit": "2026-12-03",
+  "total": 2577.5,
+  "biggest_job": "electrical",
+  "urgent": "no",
+  "lives_alone": "no",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "mains-linked smoke alarms"
+    ]
+   ],
+   "must_not": [
+    "Casimir",
+    "Fintry-Noakes"
+   ]
+  }
+ },
+ "visit-099.txt": {
+  "visit_date": "2026-12-23",
+  "next_visit": "2027-02-22",
+  "total": 4658,
+  "biggest_job": "electrical",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "replace kitchen sockets"
+    ],
+    [
+     "smoke alarm",
+     "alarm"
+    ]
+   ],
+   "must_not": [
+    "Dragomir",
+    "Jarnsworth"
+   ]
+  }
+ },
+ "visit-100.md": {
+  "visit_date": "2026-09-06",
+  "next_visit": null,
+  "total": 4266.5,
+  "biggest_job": "bathroom",
+  "urgent": "yes",
+  "lives_alone": "yes",
+  "total_wrong": "no",
+  "note": {
+   "must": [
+    [
+     "non-slip flooring in the bathroom"
+    ],
+    [
+     "heating",
+     "boiler",
+     "radiator"
+    ]
+   ],
+   "must_not": [
+    "Maeve",
+    "Eastergate"
+   ]
+  }
+ }
+}

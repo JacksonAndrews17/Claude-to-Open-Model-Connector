@@ -167,3 +167,19 @@ test('health words are found without a model, and everyday meanings are left alo
 test('a person who shows health details still sees them', () => {
   assert.equal(createHider(patternSecrets('He has asthma.'), { hides: k => k !== 'health' }).hide('He has asthma.'), 'He has asthma.');
 });
+test('no bracket is left behind when a detail was found with only one of the two', () => {
+  const hide = (value: string, text: string) => createHider([{ kind: 'organization', value }]).hide(text);
+  assert.equal(hide('Quillmere Trust (the Landlord', 'Quillmere Trust (the Landlord) and others agreed.'), '[organization 1] and others agreed.');
+  assert.equal(hide('the Trust) Quillmere', 'see (the Trust) Quillmere, now'), 'see [organization 1], now');
+  assert.equal(hide('Quillmere Trust', 'a deal (with Quillmere Trust) ended'), 'a deal (with [organization 1]) ended');
+  assert.equal(hide('Quillmere Trust', '(Quillmere Trust)'), '([organization 1])');
+});
+test('the question about health alone does not hide fees, forms and contact lines', async () => {
+  const text = 'He has asthma. He was up all night again. Fee $95 per session, 8 visits / yr. Mum contact below. Extension 120 in the left knee, contact dermatitis.';
+  const all = ['up all night again', '$95 per session', '8 visits / yr', 'Mum contact', 'contact dermatitis'];
+  const reply = (about: boolean) => ({ chat: async ({ system }: { system: string }) => ({ text: system.startsWith('You sort') ? '{}' : JSON.stringify({ found: system.startsWith('You mark private details about health') === about ? all.map(t => ({ kind: 'health', text: t })) : [] }), cut_off: false }) }) as never;
+  const found = async (about: boolean) => (await modelSecrets(text, reply(about), 8192, new AbortController().signal)).secrets.map(s => s.value);
+  assert.deepEqual(await found(true), ['up all night again', 'contact dermatitis']);
+  // The first question's finds are never left out.
+  assert.deepEqual(await found(false), all);
+});

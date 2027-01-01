@@ -1,0 +1,27 @@
+Fernleigh Fine Foods Ltd,Unit 9 Orchard Trading Estate,Marlbury MB2 6TT,orders@example.com,01632 960145
+Prepared for,The Copper Kettle Deli,Attn: Hannah Birkett,Account CK-0931,
+Valid from,1 February 2027,to,30 April 2027,
+
+code,product,pack,case price GBP,min order,lead time days,notes
+FF-101,Mature cheddar block,2 x 2.5 kg,38.40,1,2,
+FF-102,Soft goat cheese log,6 x 1 kg,52.10,1,3,price up 4% on last list
+FF-110,Smoked streaky bacon,10 x 500 g,31.75,2,2,
+FF-114,Honey roast ham,2 x 3 kg,44.00,1,2,
+FF-120,Sourdough starter culture,12 x 50 g,28.80,1,7,made to order
+FF-131,Cold pressed rapeseed oil,6 x 1 L,27.30,1,4,
+FF-140,Ginger & lemon cordial,12 x 500 ml,33.60,1,4,
+FF-141,Elderflower tonic,24 x 200 ml,18.90,2,4,
+FF-150,Chilli jam,12 x 220 g,29.40,1,5,
+FF-151,Piccalilli,12 x 300 g,26.40,1,5,discontinued after April
+FF-160,Dark chocolate tiffin,24 x 80 g,30.00,1,3,
+FF-170,Oat & seed crackers,18 x 150 g,34.20,1,6,
+FF-182,Decaf ground coffee,8 x 227 g,36.80,1,3,
+FF-183,House espresso beans,6 x 1 kg,79.50,1,3,roasted Mondays
+
+Terms,Payment 30 days from invoice,,,
+Carriage,"Free over £150, otherwise £12.50",,,
+Delivery days,Tuesday and Friday,,,
+Returns,Report shorts or damages within 24 hours of delivery,,,
+Your discount,6% on orders over £400,,,
+Your rep,Gareth Lowe,gareth.lowe@example.com,07700 900873,
+Bank,Sort 00-44-08,Account 71203964,Ref your account code,

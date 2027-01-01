@@ -30,6 +30,7 @@ const METHODS: Record<string, { tool?: ToolName; run: Run }> = {
   listSources: { tool: 'list_sources', run: (core, c) => core.listSources(c) },
   startJob: { tool: 'start_job', run: (core, c, p, signal) => core.startJob(c, p, signal) },
   checkJob: { tool: 'check_job', run: (core, c, p, signal) => core.checkJob(c, p, signal) },
+  listScores: { tool: 'list_scores', run: core => core.listScores() },
   cancelJob: { tool: 'cancel_job', run: (core, c, p) => core.cancelJob(c, p) },
   floorStatus: { tool: 'floor_status', run: core => core.floorStatus() },
   floorEvents: { tool: 'floor_events', run: (core, _c, p) => core.floorEvents(p) },

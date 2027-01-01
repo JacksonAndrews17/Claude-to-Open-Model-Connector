@@ -10,6 +10,7 @@ What the MCP server, dashboard, the Halfdoor app and tests agree on. The code in
 | [`tools.ts`](../src/contract/tools.ts) | The tools: inputs, outputs, hints and limits |
 | [`receipt.ts`](../src/contract/receipt.ts) | The receipt |
 | [`config.ts`](../src/contract/config.ts) | The settings file |
+| [`work.ts`](../src/contract/work.ts) | Jobs with steps: a step, a score, a result, and what the parts that plan, run, save and keep them agree on |
 
 Every object is strict: an unknown field is an error. That is deliberate. A field nobody
 agreed to is how private text would leak into the log.
@@ -77,6 +78,42 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 - `stamp_copy` takes only a file already in the output folder and writes a new copy beside it.
 
 - **`list_tasks`** gives the [ready-made tasks](../src/tasks/tasks.ts): without `task` the list, with it the arguments for `start_job`. They are fixed text and give no extra access. Each is also an MCP prompt, so a person can pick it from a menu in apps that show prompts. Like `floor_status`, it is not logged.
+
+## Jobs with steps
+
+The shapes are in [`work.ts`](../src/contract/work.ts). **Being built for 0.6.0:** `start_job` refuses `steps`, `trial`, `redo` and `results_to: person` until the engine is there, and `list_scores` is empty. [Stand-ins](../src/fake-model/work.ts) give fixed answers in the same shapes.
+
+- **A step** names a kind of work (`copy`, `sort`, `judge`, `write` or `check`) and never a model. Who does it is the most local helper likely to do it well: the local model, Halfdoor's own code, Claude, then the person. Claude's choice beats that suggestion, and the person's choice beats both.
+- **Code** is a closed list with settings: `sum`, `compare`, `date_difference`, `duplicates`, `in_file`, `sort_rows`, `join` and `fill_template`. There is no way to give it a formula or a program. Labels such as `[amount 2]` are refused in it, because comparing a hidden amount with a number would reveal it.
+- **Checks feed nothing.** No other step can use one, so a check can never change an answer.
+- **Steps for Claude or the person come last.** In a private folder, one for Claude can only mean work from text that was released. Nothing is sent for it.
+- **`results_to`.** `claude` is what every job did before: answers go to Claude, in a private folder through the approval desk. `person` keeps them in the Halfdoor app. Left out, it is:
+
+| Job | Open folder | Private folder |
+|---|---|---|
+| One instruction | `claude` | `claude` |
+| Steps, with `trial` | `claude` | `claude`, through the approval desk |
+| Steps, over every file | `claude` | `person`, and `claude` is refused |
+
+- **A job with `results_to: person` tells Claude one fixed thing.** Its status is always `with_person`, its counts never change, and the log has one event, `job.with_person`. Nothing says whether it started, failed, was doubtful, was done again, ended or was saved. Claude writes the instructions and the checks, so any of those would answer a question it chose.
+- **Only the person starts** a full run of a private folder, in the app.
+- **`redo` and `view: to_check`** are for open folders only.
+- **Scores** are a suggestion, never a lock. `list_scores` leaves out anything that rests on a private folder. It does not say so, but this page does.
+
+### Saving results
+
+[`src/files`](../src/files) turns a finished job into new files, when the person asks for it in the app. `createSaver` is the `Saver` of `work.ts`.
+
+- **What it makes:** a table (`.xlsx`, `.csv`), a document for each file or one document with everything (`.docx`, `.md`, `.txt`). Rows can also be written out as documents, and documents listed in a table.
+- **Where:** in `Halfdoor finished copies` inside the folder the job read, open or private. Jobs skip any folder with that name. More than one file gets a folder of its own inside it. In a whole home folder, drive or computer it goes in Documents, or at the top if Claude reads Documents.
+- **A mailbox** has no folder, so `save` takes the id of a private folder as its last argument.
+- **Refused:** private results in a folder that is open now, a place Claude reads, and shortcuts. Nothing is overwritten: a taken name becomes `name (2)`.
+- **All or nothing.** If one file can't be written, for example because the disk is full, the ones before it are removed again.
+- **Nothing goes missing quietly.** A table has the columns File and To check, and a row for each file that failed or gave nothing. Several documents come with one called `Files to check`, and one document starts with that list. A single document with no failed or empty file is saved as it is, without a list.
+- **Gaps** that a template could not fill stay as `{{name}}`, are marked yellow in Word, and are counted in `gaps`.
+- **No cell is a formula.** In Excel, text is stored as text. In CSV, text that starts like a formula gets a `'` in front, and line breaks become ` / `. Numbers stay numbers, negative ones too. Numbers with leading zeros or more than 15 digits stay text in Excel.
+- **Note about AI help:** follows `attribution.documents`. In Excel, `visible` adds a second sheet. A CSV file has no place for a note, so it gets none.
+- **No event, and nothing for Claude.** Errors are for the person's screen only.
 
 ## Setup in the chat
 

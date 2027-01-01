@@ -89,6 +89,25 @@ The final figure comes from `fixtures/health-fresh`: 30 invented files, 18 with 
 | Questions about something else, where a passage needed for the answer loses words to this | 3 of 72 or fewer |
 | Names, addresses and numbers still readable | No more than before the change |
 
+**Result, one run: the health mark was missed.** 202 of 372 health details stayed readable (54.3%), against 303 (81.5%) before the change. The other marks were met: no ordinary word hidden as health in the files without health, 17 of 3,530 (0.5%) in the others, 1 of 72 questions spoiled, and 20 of 359 names, addresses and numbers readable, as before.
+
+### A second question to the main model
+
+Missed details were mostly everyday wording, such as "couldn't do the buttons", which no word list can hold. So when the fixed rules find a health word, the main model is now asked a second time, only about health. The rules also gained shorthand and phrases from these 30 files, so the files no longer count as unseen.
+
+On the same files with qwen3.5:4b and all checks on, 12 of 372 health details stayed readable, and 102 without the second question. It also hid 519 of 3,530 ordinary words in the health files (14.7%) and spoiled 4 of 72 questions. Its finds about fees, forms and contact lines are now left out. Trying a broader version of that rule on the saved answers gave 13 of 372, 485 words (13.7%) and 2 questions. A limit on the length of a find hid fewer words but left up to 46 details readable, so there is none.
+
+### Second set, pass mark written 2027-01-01 before the run
+
+`fixtures/health-fresh-2`: 30 more invented files by a helper who saw none of the rules, 340 health details, 72 questions about other things. Nobody who wrote the rules has read them. One run.
+
+| What | Fixed rules and small model | With qwen3.5:4b too |
+|---|---|---|
+| Health details still readable | 25% or less | 10% or less |
+| Ordinary words hidden as health, files with no health | 0.3% or less | 0.3% or less |
+| The same, files with health | 2% or less | 2% or less. The files already seen say this will be missed |
+| Questions about something else spoiled | 3 of 72 or fewer | 3 of 72 or fewer |
+
 ## Other models tried
 
 All on the choosing files with the fixed rules, no main model. "Wrong" is ordinary words hidden by mistake. Each model was tried at several cut-offs and the best trade is shown.

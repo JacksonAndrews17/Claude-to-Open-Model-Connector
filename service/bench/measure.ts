@@ -1,5 +1,6 @@
 /**
- * Measures the two small models the page uses, without a browser: node bench/measure.ts first|second|third|fourth|fifth|contracts|desktop [save.json]
+ * Measures the two small models the page uses, without a browser: node bench/measure.ts first|second|third|fourth|fifth|contracts|health|desktop [save.json]
+ * `health` is the 30 files the desktop version's health figure comes from.
  * `desktop` is the files the desktop version's leak figures come from, so there only the hiding is measured
  * It runs the page's own code. Lines: is every passage the question needs among the lines picked? Details: what is still
  * readable in the whole document, and in the lines that would be sent, if the person changes nothing.
@@ -36,7 +37,7 @@ async function kept<T>(kind: string, input: unknown, work: () => Promise<T>): Pr
 const rank = await loadRanker(ort, file(MODELS.ranker), words(MODELS.rankerWords)), mark = await loadSpecialist(ort, file(MODELS.details), words(MODELS.detailsWords));
 interface Ask { file: string; question: string; look_for: string[]; needed: string[] }
 interface Known { file: string; secrets: { kind: string; value: string }[] }
-const folder = at(set === 'desktop' ? '../../fixtures/private-fresh/' : `sets/${set}/`);
+const folder = at(set === 'desktop' ? '../../fixtures/private-fresh/' : set === 'health' ? '../../fixtures/health-fresh/' : `sets/${set}/`);
 const contracts = set === 'contracts' ? makeContracts(40) : undefined;
 const asks: Ask[] = contracts ? contracts.map(c => ({ file: c.name, question: 'Which clauses let a party terminate or cancel the agreement with less than 30 days notice? Give the clause number and the notice period in days.', look_for: ['a party may terminate the agreement on notice', 'number of days notice to cancel or end the agreement'], needed: [] })) : set === 'desktop' || set === 'sixth' || set === 'eighth' ? [] : JSON.parse(readFileSync(new URL('questions.json', folder), 'utf8'));
 const groups = new Set(['names', 'contact', 'numbers', 'health'] as const), known: Known[] = contracts ? [] : JSON.parse(readFileSync(new URL('secrets.json', folder), 'utf8'));
@@ -64,6 +65,7 @@ for (const f of names) {
 }
 let whole = 0, share = 0, lines = 0; const sent: object[] = [], missed: string[] = [];
 for (const a of mine) {
+  a.look_for ??= [];
   const text = read(a.file), all = toLines(text), want = [a.question, ...a.look_for], near = all.map((_, i) => around(all, i)), picked = offer(all, await kept('pick', [want, near], () => rank(want, near)));
   // For a question about health the page asks whether to show health details. This counts as a yes.
   const plain = join(all, picked), asked = aboutHealth(want), list = pieces(plain, { groups: asked ? new Set([...groups].filter(g => g !== 'health')) : groups, words: [], shown: new Set(), found: found.get(a.file)! }), out = result(list), miss = a.needed.filter(n => !flat(plain).includes(flat(n)));

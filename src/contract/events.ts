@@ -39,6 +39,8 @@ export const Event = z.discriminatedUnion('type', [
     ...job, actor: z.discriminatedUnion('kind', [Claude, Person]), source_id: SourceId, role: RoleId, label: z.string().max(120),
     units: Count, skipped: Count, approval_level: ApprovalLevel.optional(),
   }),
+  /** A job whose results stay with the person. Nothing more is ever logged about it: not its start, its end, its failures or its size. */
+  ev('job.with_person', { ...job, actor: z.discriminatedUnion('kind', [Claude, Person]), source_id: SourceId, label: z.string().max(120) }),
   ev('job.started', { ...job, actor: Server }),
   ev('job.done', { ...job, actor: Server, totals: Totals }),
   ev('job.failed', { ...job, actor: Server, totals: Totals, error_code: ErrorCode }),
