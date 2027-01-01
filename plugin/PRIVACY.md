@@ -52,7 +52,9 @@ Apart from those, it does not store private text that was never released. Your m
 
 ## How long it is kept
 
-Until you delete it. Nothing is deleted automatically. To erase everything, stop your jobs, close the Claude app and delete the `.halfdoor` folder. Uninstalling the plugin or extension does not delete it. The steps are under [Remove it](https://github.com/JacksonAndrews17/Halfdoor/blob/main/README.md#remove-it).
+Until you delete it. On the approval page you can have Halfdoor delete old copies of what Claude received, results from open folders and receipts: when you press the button, after asking you, or automatically after a number of days you choose. Automatic deletion is off unless you turn it on, and runs only while Halfdoor is running. The activity log and your settings stay. Deleting here does not delete anything from Claude or from backups of your computer.
+
+To erase everything, stop your jobs, close the Claude app and delete the `.halfdoor` folder. Uninstalling the plugin or extension does not delete it. The steps are under [Remove it](https://github.com/JacksonAndrews17/Halfdoor/blob/main/README.md#remove-it).
 
 ## Who else gets it
 

@@ -11,6 +11,7 @@ import type { Folders } from '../private/folders.ts';
 import type { Levels } from '../private/levels.ts';
 import type { Secret } from '../private/redact.ts';
 import type { Mail } from '../mail/mail.ts';
+import type { Records } from './records.ts';
 import type { Preview } from '../private/preview.ts';
 
 /** Which Claude app is calling, from the MCP handshake. Such as "claude-code". */
@@ -40,7 +41,7 @@ export interface Core {
 
 /** The core itself, in the background process. The page and the web server need more than Claude's tools do. */
 export interface LocalCore extends Core {
-  desk: Desk; levels: Levels; copies: Copies; mail: Mail; asks: Asks; folders: Folders;
+  desk: Desk; levels: Levels; copies: Copies; records: Records; mail: Mail; asks: Asks; folders: Folders;
   /** What the page shows about a folder's size and reach. */
   about(source: string): { broad: boolean; left_out: string[]; size?: { files: number; counting: boolean; unopened: number; cut: boolean } };
   /** For the person's own page. Claude has no way to it. */

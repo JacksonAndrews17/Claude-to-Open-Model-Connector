@@ -55,6 +55,8 @@ export interface Desk {
   results(job_id: string): ResultItem[];
   /** Forgets everything not yet released. */
   drop(job_id: string): void;
+  /** Forgets an ended job altogether, released text included. */
+  forget(job_id: string): void;
   /** The person changed this folder's level, so an earlier "approve the rest" no longer applies. */
   levelChanged(source: string): void;
   /** What each stand-in in this folder's released text stands for. */
@@ -274,6 +276,7 @@ export function createDesk(o: {
       return j.released.map(({ result, alias }) => shown ? result : { ...result, file: alias });
     },
     drop(id) { const j = jobs.get(id); if (j) { j.withheld += j.waiting.size; j.waiting.clear(); j.running = false } },
+    forget(id) { jobs.delete(id) },
     levelChanged(source) { for (const j of jobs.values()) if (j.source === source) j.rest = false },
     names: source => keys.get(source)?.all() ?? new Map(),
     get namesKept() { return [...keys.values()].some(k => k.all().size) },

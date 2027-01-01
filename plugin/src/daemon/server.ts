@@ -158,7 +158,7 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
 /** The one web server on this computer: the approval page, and room for the dashboard. */
 async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions['openBrowser']): Promise<Page> {
   const page = await startPage({
-    home, desk: core.desk, levels: core.levels, copies: core.copies, mail: core.mail, preview: core.preview, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, stop: core.stopEverything, resume: core.resume,
+    home, desk: core.desk, levels: core.levels, copies: core.copies, mail: core.mail, preview: core.preview, records: core.records, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, stop: core.stopEverything, resume: core.resume,
     ...(openBrowser && { openBrowser }),
     also: floorRoutes({ core, openApproval: show => page.open(show) }),
   });

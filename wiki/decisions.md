@@ -68,6 +68,10 @@
 | 2027-01-01 | The approval page's script is kept in parts under `pages/approval/`, joined when the page is served | Several features add to it at once |
 | 2027-01-01 | Short answers of a big job are reviewed in one table, flagged first, each with its own tick and no "tick all" | The aim is less to read, not approving without reading |
 | 2026-12-31 | Every pull request runs the tests on Windows and Linux, and starts the Windows desktop file | Nobody on the project has a Windows computer at hand |
+| 2027-01-01 | Nothing is deleted until the person chooses, and then only the received text, open-folder results and receipts | They asked for control over how long to keep records and a mode that asks first. A record of what Claude received should never vanish by surprise |
+| 2027-01-01 | The activity log is never trimmed | Job numbers and `seq` carry on from it, and the one-page record is counted from it, so the record survives deleting the text |
+| 2027-01-01 | The deletion rule has its own file, written only by the approval page | Claude gets no tool for it, and an unreadable rule deletes nothing |
+| 2027-01-01 | The one-page record says what it leaves out | It shows what was sent. It can't show that the text was safe to send |
 | 2027-01-01 | An answer from a scan waits for the person at every approval level, `bypass` included | A misread name can't be matched, so the hiding can't be trusted with it |
 | 2027-01-01 | Scans are read with Tesseract's WebAssembly core directly, not through tesseract.js | tesseract.js needs worker threads, and allowing those weakens Node's lock-down |
 | 2027-01-01 | A PDF page half covered by pictures counts as a scan, even if it has text | That text is usually another program's reading of the picture, with the same mistakes |

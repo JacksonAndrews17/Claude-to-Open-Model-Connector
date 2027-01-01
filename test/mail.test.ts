@@ -300,7 +300,7 @@ for (const provider of BOTH) {
 test('the page calls need the token, and the first choice needs confirming', async t => {
   const r = await room(t), urls: string[] = [];
   await r.connect('google');
-  const page = await startPage({ home: r.home, desk: r.core.desk, levels: r.core.levels, copies: r.core.copies, preview: r.core.preview, mail: r.mail, settings: r.core.settings, routes: () => [], openBrowser: u => { urls.push(u) }, stop: async () => {}, resume: async () => {} });
+  const page = await startPage({ home: r.home, desk: r.core.desk, levels: r.core.levels, copies: r.core.copies, records: r.core.records, preview: r.core.preview, mail: r.mail, settings: r.core.settings, routes: () => [], openBrowser: u => { urls.push(u) }, stop: async () => {}, resume: async () => {} });
   t.after(() => page.close());
   const person = await signIn({ page, urls } as unknown as Parameters<typeof signIn>[0]);
   for (const [method, path] of [['GET', 'mail-folders?source=mail-1'], ['POST', 'mail-connect'], ['POST', 'mail-cancel'], ['POST', 'mail-choose'], ['POST', 'mail-signout'], ['POST', 'mail-disconnect']]) {

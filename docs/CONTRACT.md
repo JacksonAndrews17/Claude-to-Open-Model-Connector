@@ -170,6 +170,19 @@ A source can be a Gmail or Outlook mailbox instead of a folder ([`src/mail`](../
 - **Disconnecting** cancels the mailbox's jobs and forgets its labels, because its id can be used again.
 - **No finished copies.** There is no folder to save one in.
 
+## The record, and deleting old records
+
+Only the approval page reaches these. Claude has no tool for them.
+
+- **The record** counts from `events.jsonl`, for a period and optionally one folder or job. The stored text gives only the markers, such as `[name 1]`, and the lists of names. The record says when that text is gone. It lists what was sent, never that it was safe.
+- **The rule** is in `records.json`: `mode` (`off`, `ask` or `auto`), `keep_days` and `kinds`. Without the file the mode is `off`. A file that can't be read counts as `off`, and the page says so. Only the page writes it. Turning on `auto`, or making it delete more, needs confirmation.
+- **What can go:** lines of `received.jsonl`, files in `jobs/` and files in `receipts/`, matched by exact name. Never the person's files, the settings, `numbers.json` or any other file.
+- **`events.jsonl` is never trimmed.** `seq` and job numbers carry on from it, and the record is counted from it.
+- **Age:** a job's text and results are as old as the last time the job ended or Claude read from it. A receipt is as old as the day it was made. A job that is running or waiting keeps everything.
+- **Once deleted,** Claude can't fetch those results again, also not from memory.
+- **When:** `auto` and `ask` are checked at start, every hour while the helper runs, and when the rule changes. Nothing happens while Halfdoor is closed.
+- **Events:** `records.deleted` holds the cut-off, the kinds and counts. `records.rule_changed` holds the rule.
+
 ## Data folder
 
 `~/.halfdoor`, or `HALFDOOR_HOME`. Readable only by the person's own account.
@@ -186,6 +199,7 @@ A source can be a Gmail or Outlook mailbox instead of a folder ([`src/mail`](../
 | `numbers.json` | How far the numbers in labels have got. Nothing about what they stand for |
 | `received.jsonl` | The exact text Claude received, with time, job and size. Names shown by `list_sources` have no job |
 | `receipts/` | One file per receipt |
+| `records.json` | When to delete old records. Missing until the person chooses |
 | `run.sock` | How each Claude window reaches the background process |
 | `daemon.lock` | Keeps a second background process from starting |
 | `daemon.log` | Start-up and crash messages from the background process |

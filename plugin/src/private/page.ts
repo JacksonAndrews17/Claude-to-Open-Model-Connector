@@ -7,8 +7,10 @@ import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
-import { ApprovalLevel, DetailGroup, LwError, MailProvider, MailScope, Mode, Naming, PrivateWord } from '../contract/index.ts';
+import { ApprovalLevel, DetailGroup, LwError, MailProvider, MailScope, Mode, Naming, PrivateWord, RecordKind, RECORD_KINDS } from '../contract/index.ts';
 import { receivedPath } from '../core/home.ts';
+import { buildRecord } from '../core/record.ts';
+import type { Records } from '../core/records.ts';
 import type { Mail } from '../mail/mail.ts';
 import { openInBrowser } from './browser.ts';
 import type { Asks } from './asks.ts';
@@ -30,7 +32,7 @@ export function approvalHtml(): string {
 const CODE_MS = 60_000, SEEN_MS = 10_000, REOPEN_MS = 3_000, MAX_BODY = 1_000_000;
 
 export interface PageOptions {
-  home: string; desk: Desk; levels: Levels; copies: Copies; mail?: Mail; preview?: Preview;
+  home: string; desk: Desk; levels: Levels; copies: Copies; mail?: Mail; records: Records; preview?: Preview;
   /** Left out in tests of the other parts. */
   asks?: Asks; folders?: Folders; about?: (source: string) => Pick<PageFolder, 'broad' | 'left_out' | 'size'>;
   settings: () => { model: string; bypass_minutes: number; max_release_chars: number };
@@ -51,7 +53,16 @@ const same = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.fr
 const Pick = z.strictObject({ key: z.string().max(80), hash: z.string().max(80) });
 const Items = z.array(Pick).max(2000);
 const source = z.string().max(80);
+const Kinds = z.array(RecordKind).max(RECORD_KINDS.length);
+const Days = z.coerce.number().int().min(0).max(3650);
+const When = z.iso.datetime();
+const Query = {
+  record: z.strictObject({ from: When, to: When, source: source.optional(), job: z.string().max(40).optional() }),
+  plan: z.strictObject({ days: Days, kinds: z.preprocess(v => String(v).split(',').filter(Boolean), Kinds.min(1)) }),
+};
 const Body = {
+  'records-rule': z.strictObject({ mode: z.enum(['off', 'ask', 'auto']), keep_days: z.number().int().min(1).max(3650), kinds: Kinds, confirm: z.boolean().default(false) }),
+  'records-delete': z.strictObject({ before: When, kinds: Kinds.min(1), confirm: z.boolean().default(false) }),
   approve: z.strictObject({ items: Items.min(1) }),
   'approve-rest': z.strictObject({ job_id: z.string().max(40), items: Items }),
   edit: Pick.extend({ text: z.string() }),
@@ -83,7 +94,7 @@ const Body = {
 };
 
 export async function startPage(o: PageOptions): Promise<Page> {
-  const { desk, levels, copies, now = Date.now, openBrowser = openInBrowser, routes = otherRoutes } = o;
+  const { desk, levels, copies, records, now = Date.now, openBrowser = openInBrowser, routes = otherRoutes } = o;
   const html = approvalHtml();
   let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, opened = 0, port = 0;
   const warned = new Map<string, { at: number; list: string[] }>();
@@ -103,8 +114,9 @@ export async function startPage(o: PageOptions): Promise<Page> {
   };
 
   const state = async (): Promise<PageState> => {
-    const s = o.settings();
+    const s = o.settings(), due = records.due();
     return {
+      ...(due && { records_due: due }),
       server_time: new Date(now()).toISOString(), stopped: desk.stopped, model: s.model,
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
       jobs: desk.jobs(), copies: copies.list(), names_kept: desk.namesKept, asks: o.asks?.waiting() ?? [], everywhere: levels.everywhere(),
@@ -173,7 +185,13 @@ export async function startPage(o: PageOptions): Promise<Page> {
     const given = req.headers['x-lw-token'];
     if (!token || typeof given !== 'string' || !same(given, token)) return refuse(res, 401, 'This page is not signed in.');
     seen = now();
+    const checked = <T>(s: z.ZodType<T>, v: unknown): T => {
+      const p = s.safeParse(v);
+      if (!p.success) throw new LwError('bad_input', 'The request could not be read.');
+      return p.data;
+    };
     if (!post) {
+      const query = Object.fromEntries(url.searchParams);
       if (name === 'state') return send(res, 200, await state());
       if (name === 'source') return send(res, 200, desk.source(url.searchParams.get('item') ?? ''));
       if (name === 'mail-folders' && o.mail) return send(res, 200, { folders: await o.mail.folders(url.searchParams.get('source') ?? '') });
@@ -183,14 +201,13 @@ export async function startPage(o: PageOptions): Promise<Page> {
       if (name === 'pick' && o.asks) return send(res, 200, await o.asks.look(ask('id'), ask('at')));
       if (name === 'files' && o.preview) return send(res, 200, await o.preview.files(url.searchParams.get('source') ?? '', url.searchParams.get('find') ?? ''));
       if (name === 'received') return send(res, 200, { entries: received() });
+      if (name === 'record') return send(res, 200, buildRecord(records.events(), o.home, checked(Query.record, query), new Date(now())));
+      if (name === 'records') return send(res, 200, records.state());
+      if (name === 'records-plan') { const q = checked(Query.plan, query); return send(res, 200, records.plan(q.days, q.kinds)) }
       return refuse(res, 404, 'There is nothing here.');
     }
     const raw = await body(req);
-    const read = <T>(s: z.ZodType<T>): T => {
-      const p = s.safeParse(raw);
-      if (!p.success) throw new LwError('bad_input', 'The request could not be read.');
-      return p.data;
-    };
+    const read = <T>(s: z.ZodType<T>): T => checked(s, raw);
     const need = <T>(x: T | undefined): T => { if (!x) throw new LwError('internal', 'This is not available here.'); return x };
     switch (name) {
       case 'everywhere': { const b = read(Body.everywhere); levels.changeEverywhere(b.words, { confirm: b.confirm }); break }
@@ -215,6 +232,9 @@ export async function startPage(o: PageOptions): Promise<Page> {
       case 'mail-choose': { const b = read(Body['mail-choose']); o.mail?.choose(b.source, Object.fromEntries(Object.entries(b.change).filter(([, v]) => v !== undefined)), { confirm: b.confirm }); break }
       case 'mail-signout': await o.mail?.signOut(read(Body['mail-source']).source); break;
       case 'mail-disconnect': await o.mail?.disconnect(read(Body['mail-source']).source); break;
+      case 'records-rule': { const { confirm, ...rule } = read(Body['records-rule']); records.setRule(rule, confirm); break }
+      case 'records-delete': { const b = read(Body['records-delete']); records.remove(b.before, b.kinds, b.confirm); break }
+      case 'records-later': records.later(); break;
       case 'copy-save': return send(res, 200, { ok: true, saved: copies.save(read(Body['copy-save'])) });
       case 'copy-discard': copies.discard(read(Body['copy-discard']).copy_id); break;
       case 'forget-names': copies.clear(); desk.forgetNames(); break;

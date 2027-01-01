@@ -122,7 +122,8 @@ A page opens in your browser with the exact text waiting to go to Claude. Approv
 - **Preview a file.** Pick a file in a private folder and see it with its details hidden, or see the answer to a question as Claude would get it. Try out words to hide. No job runs and Claude gets nothing. [How to preview](docs/PRIVATE-FOLDERS.md#preview-a-file).
 - **Mail.** Choose which folders, people and dates your local model may read in Gmail or Outlook, and review what Claude gets, as with a private folder. Halfdoor can't send, change or delete mail. [Connecting a mailbox](docs/MAIL.md).
 - **Letters with the real names in.** Claude can write with stand-ins such as `[name 1]`. Your computer fills in the real details, you check the draft on the approval page, and it saves a Word or text file in your private folder. Claude never gets the filled version.
-- **See what Claude received.** The approval page lists it, word for word.
+- **See what Claude received.** The approval page lists it, word for word. It can also make a one-page record to print or save as a PDF, for a client or manager. The record shows what was sent, not that it was safe to send.
+- **Delete old records.** Halfdoor keeps its copies until you choose otherwise. On the same page you can delete them, be asked when they get old, or have them deleted after a number of days you pick. Your own files are never touched.
 - **Dashboard.** A picture of who is doing what. Click a file, worker or folder to see more, cancel a job, or stop everything. It holds counts and times, never file names or contents. Approving happens only on the approval page.
 
 Everything else Halfdoor saves is in a folder called `.halfdoor` in your home folder. Delete that folder to erase it. Letters you saved stay in your private folder, under `Halfdoor finished copies` unless you chose another place.

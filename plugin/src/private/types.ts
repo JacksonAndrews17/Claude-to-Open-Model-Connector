@@ -1,5 +1,5 @@
 /** What the approval page and the private-mode code agree on. Everything here stays on this computer. */
-import type { ApprovalLevel, DetailGroup, ErrorCode, Mode, Privacy, SourceKind } from '../contract/index.ts';
+import type { ApprovalLevel, DetailGroup, ErrorCode, Mode, Privacy, RecordKind, SourceKind } from '../contract/index.ts';
 import type { MailState } from '../mail/mail.ts';
 
 export type Kind = 'name' | 'organisation' | 'address' | 'email' | 'phone' | 'account' | 'id' | 'number' | 'link' | 'health' | 'code' | 'other'
@@ -107,6 +107,8 @@ export interface PageState {
   names_kept: boolean;
   /** Mailboxes, which are in `folders` too. */
   mail?: MailState;
+  /** Old records wait for the person's yes. Only in "ask" mode, and not after "Not now". */
+  records_due?: DeletePlan;
 }
 
 export interface PageSource { text: string; marks: { start: number; end: number; kind: 'private' | 'quoted' }[] }
@@ -132,6 +134,41 @@ export interface PagePreview {
 /** One line of received.jsonl: what Claude actually got. */
 export interface Received { ts: string; /** Missing when Claude listed the folders and was shown names. */ job_id?: string; mode: Mode; chars: number; results: unknown[] }
 
+/** When old records go. `off` deletes nothing. `ask` waits for a yes on the page. `auto` does not. */
+export interface DeleteRule { mode: 'off' | 'ask' | 'auto'; keep_days: number; kinds: RecordKind[] }
+
+/** What a deletion would remove. Send `before` and `kinds` back to delete exactly this. */
+export interface DeletePlan { before: string; kinds: RecordKind[]; counts: Record<RecordKind, number> }
+
+export interface RecordsState {
+  rule: DeleteRule;
+  /** The saved rule could not be read, so nothing is deleted until the person chooses again. */
+  broken: boolean;
+  /** The last time anything was deleted. */
+  last?: { ts: string; by: 'person' | 'server'; counts: Record<RecordKind, number> };
+}
+
+export interface RecordCounts {
+  /** Answers the local model finished, and pieces that failed. */ answered: number; failed: number;
+  approved: number; edited: number; rejected: number; expired: number;
+  /** Released by a rule with nobody looking, after hiding. */ unseen: number;
+  /** Released while bypass was on: nothing hidden or checked. */ bypassed: number;
+  /** What Claude collected. The same answer read twice counts twice. */ sent: number; chars: number;
+}
+export interface RecordJob extends RecordCounts { job_id: string; label: string; source: string; mode: Mode; /** At the start of the job. */ level?: ApprovalLevel; first: string; last: string }
+
+/** The one-page record. Counts come from the activity log, so they survive deleting the text. */
+export interface ClaudeRecord {
+  made_at: string; from: string; to: string; source?: string; job_id?: string;
+  /** Newest first. */ jobs: RecordJob[]; totals: RecordCounts; models: string[];
+  /** Real folder and file names Claude was shown in lists of private folders. Missing when one job was asked for. */
+  names?: { times: number; names: number };
+  /** How often each marker, such as "[name 1]", stands in the text Claude received. Only from text still kept. */
+  markers: Record<string, number>;
+  /** Jobs whose exact text was deleted, so `markers` leaves them out. */ text_gone: number;
+  /** Lists of names from before this moment were deleted, and the period starts earlier. */ names_gone_before?: string;
+}
+
 /*
  * HTTP API of the approval page. JSON both ways. Every call except the first two needs the
  * header `x-lw-token`. Errors: {"error": {"code", "message"}} with a plain-English message.
@@ -156,6 +193,12 @@ export interface Received { ts: string; /** Missing when Claude listed the folde
  *                                                             first choice, need confirm: true. read can only go from full to details here
  *   POST /api/mail-signout  {source}                  -> {ok}
  *   POST /api/mail-disconnect {source}                -> {ok}      signs out and forgets the mailbox's settings
+ *   GET  /api/record?from=&to=&source=&job=           -> ClaudeRecord    from and to are ISO times; source and job are optional
+ *   GET  /api/records                                 -> RecordsState
+ *   GET  /api/records-plan?days=30&kinds=received,results -> DeletePlan  days 0 means everything up to now
+ *   POST /api/records-rule   {mode, keep_days, kinds, confirm} -> {ok}   `auto` that deletes more than before needs confirm: true
+ *   POST /api/records-delete {before, kinds, confirm} -> {ok}      always needs confirm: true
+ *   POST /api/records-later {}                        -> {ok}      in "ask" mode, asks again in a week
  *   POST /api/everywhere    {words, confirm}         -> {ok}      replaces the list. Removing a word needs confirm: true
  *   GET  /api/places                                  -> {places: PagePlace[]}   usual places and drives
  *   GET  /api/browse?path=                            -> PageBrowse   folders inside one folder. No path: the home folder
