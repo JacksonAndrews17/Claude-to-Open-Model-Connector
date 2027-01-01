@@ -25,14 +25,14 @@
 <a class="s-skip" href="#main">Skip to the main content</a>
 <nav class="band s-nav" aria-label="Main">
   <span class="s-name"><img class="mark" src="<!--ICON-->" alt="" width="36" height="36">Halfdoor</span>
-  <div class="s-links"><a href="#summary">Summary</a><a href="#limits">Limits</a><a href="privacy.html">Privacy policy</a><a href="https://github.com/JacksonAndrews17/Halfdoor">GitHub</a><a class="btn main" href="https://github.com/JacksonAndrews17/Halfdoor#install">Install</a></div>
+  <div class="s-links"><a href="#summary">Summary</a><a href="#limits">Limits</a><a href="privacy.html">Privacy policy</a><a href="https://github.com/JacksonAndrews17/Halfdoor">GitHub</a><a class="btn main" href="#setup">Install</a></div>
 </nav>
 
 <main id="main" tabindex="-1">
 <div class="band s-hero"><div class="s-pitch">
   <h1>Work with Claude privately.</h1>
   <p class="s-lead"><strong>Claude only sees what you allow.</strong> An AI model on your own computer reads your private files. You decide what goes to Claude.</p>
-  <div class="row"><a class="btn main" href="https://github.com/JacksonAndrews17/Halfdoor#install">Install</a><a class="btn" href="#floor">Try the demo</a></div>
+  <div class="row"><a class="btn main" href="#setup">Install</a><a class="btn" href="#floor">Try the demo</a></div>
   <p class="soft">Free and open source. Text you release does go to Claude, and hiding details can miss some. <a href="#limits">See the limits</a>.</p>
 </div>
 <figure class="s-show">
@@ -123,9 +123,14 @@
 
 <section class="band" id="setup" aria-labelledby="setup-title">
   <h2 id="setup-title">Set it up on your computer</h2>
+  <p class="sub">You need the <a href="https://claude.com/download">Claude desktop app</a>. The Mac file is the same for every Mac.</p>
+  <div class="s-get">
+    <div><a class="btn main" href="https://github.com/JacksonAndrews17/Halfdoor/releases/latest/download/Halfdoor-Mac.mcpb">Download for Mac</a><p class="soft">92 MB. Tested on one Mac with Apple silicon, not on Intel.</p></div>
+    <div><a class="btn" href="https://github.com/JacksonAndrews17/Halfdoor/releases/latest/download/Halfdoor-Windows.mcpb">Download for Windows</a><p class="soft">46 MB. Experimental: not tried on a real PC yet.</p></div>
+  </div>
   <ol class="steps">
     <li><strong>Get a model app.</strong> Install Ollama or LM Studio and leave it open. We tested with Ollama.</li>
-    <li><strong>Install Halfdoor.</strong> Download the file for your computer and open it. The <a href="https://github.com/JacksonAndrews17/Halfdoor#install">install steps</a> are on GitHub.</li>
+    <li><strong>Install Halfdoor.</strong> Double-click the file you downloaded and choose Install. Leave the form empty. Something not working? See the <a href="https://github.com/JacksonAndrews17/Halfdoor#install">install help</a>.</li>
     <li><strong>Say to Claude “Set up Halfdoor”.</strong> Claude walks you through it in the chat and asks before each step: a model that suits your computer, a practice run on made-up letters, and your first folder. On a Mac, a message may say “node” wants to access your files. That is Halfdoor.</li>
     <li><strong>Block the other ways in.</strong> Claude can have other routes to a private folder. The <a href="https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md">private folder guide</a> closes them and ends with a test. Don’t skip it.</li>
     <li><strong>Ask Claude.</strong> For example: “Use Halfdoor to tell me what each letter in my folder asks for.”</li>

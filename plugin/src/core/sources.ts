@@ -55,6 +55,7 @@ export interface MailReader {
   list(scope: MailScope): Promise<{ files: SourceFile[]; skipped: number; types: Record<string, number> }>;
   read(scope: MailScope, rel: string): Promise<string>;
   known(scope: MailScope, rel: string): Secret[];
+  sender(scope: MailScope, rel: string): string | undefined;
 }
 
 /** The most files one folder is counted to. Past this the list is cut short and says so. */
@@ -292,6 +293,7 @@ export function createSources(config: Config, home: string, scans: Scans = new M
   return {
     all, get, list, readAll, read: async (id, rel) => (await readAll(id, rel)).text,
     known: (id, rel) => { const s = scopeOf(id); return s && mail ? mail.known(s, rel) : [] },
+    sender: (id, rel) => { const s = scopeOf(id); return s && mail?.sender(s, rel) },
     peek(src) {
       const scan = scans.get(key(src as Place));
       return scan && { files: scan.files.length, counting: !scan.done, unopened: scan.unopened, cut: scan.cut };
