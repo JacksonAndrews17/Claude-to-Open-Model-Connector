@@ -12,9 +12,9 @@ import { LwError, WORK_KINDS, WorkKind } from '../contract/index.ts';
 import type { KindScore, Mode, Scores } from '../contract/index.ts';
 import type { ModelClient } from '../core/api.ts';
 import { ensureHome, replaceFile } from '../core/home.ts';
-import { loadRoles, prompts } from '../core/roles.ts';
 import { listShape } from '../core/schema.ts';
-import { budget } from '../core/split.ts';
+import { askStep } from '../work/ask.ts';
+import type { ReadyStep } from '../work/ask.ts';
 import { Facts, noticesChange, readFacts } from './facts.ts';
 import { guess, MARKS_NEEDED, measured, minutesFor } from './rules.ts';
 import type { Tally } from './rules.ts';
@@ -22,10 +22,8 @@ import { fields, markRows, markText, TASKS } from './tasks.ts';
 import type { Task } from './tasks.ts';
 import { TESTED } from './tested.ts';
 
-/** Raise this when the tasks change. Older checks then count as not done. */
-const SET = 1;
-/** Which built-in role does each kind of work. */
-export const ROLE_FOR: Readonly<Record<WorkKind, string>> = { copy: 'reader', sort: 'sorter', judge: 'reader', write: 'summarizer', check: 'checker' };
+/** Raise this when the tasks change, or what the model is told for a step (KIND in work/ask.ts). Older checks then count as not done. */
+const SET = 2;
 
 const Count = z.strictObject({ right: z.number().int().min(0), of: z.number().int().min(1), when: z.iso.date().optional() }).refine(t => t.right <= t.of);
 const PerKind = z.partialRecord(WorkKind, Count);
@@ -145,13 +143,16 @@ export function createScores(o: ScoresOptions): LocalScores {
   }
 
   async function one(t: Task, model: ModelClient, context: number, signal: AbortSignal): Promise<boolean> {
-    // The same wording and limits as a real job, without the person's own wishes.
-    const role = loadRoles(home).get(ROLE_FOR[t.kind])!, shape = t.kind === 'write' ? undefined : listShape(fields(t)), p = prompts(role, t.ask, t.text, shape?.one);
-    const reply = await model.chat({ system: p.system, user: p.user, ...(shape && { schema: shape.schema }), max_tokens: budget(context, p.system + t.ask).answer, signal });
-    if (reply.cut_off) return false;
-    if (t.kind === 'write') return markText(t, reply.text);
-    const rows = shape!.parse(reply.text);
-    return !!rows && markRows(t, rows);
+    // A real step, with the same wording and limits, and without the person's own wishes.
+    const shape = t.kind === 'write' ? undefined : listShape(fields(t));
+    try {
+      const { out } = await askStep({ kind: t.kind, asked: t.ask, ...(shape && { shape }) } as ReadyStep, { model, context, signal, wishes: '' }, { text: t.text, earlier: [] });
+      return t.kind === 'write' ? 'texts' in out && markText(t, out.texts.join('\n')) : 'rows' in out && markRows(t, out.rows);
+    } catch (e) {
+      // An answer nobody could use is a wrong one. It says nothing about the model app.
+      if (e instanceof LwError && (e.code === 'bad_format' || e.code === 'too_large')) return false;
+      throw e;
+    }
   }
 
   async function go(r: Run, model: ModelClient): Promise<void> {

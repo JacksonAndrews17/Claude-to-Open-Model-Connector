@@ -17,6 +17,7 @@ import type { FormTask, Task, WriteTask } from '../src/scores/tasks.ts';
 import { finish, job, me, setup } from './helpers.ts';
 import { startPage } from '../src/private/page.ts';
 import { call } from './private-helpers.ts';
+import { KIND } from '../src/work/ask.ts';
 
 const until = async (ok: () => unknown, ms = 5000) => { const end = Date.now() + ms; while (!ok()) { if (Date.now() > end) assert.fail('took too long'); await new Promise(r => setTimeout(r, 5)) } };
 const rowsOf = (t: FormTask) => t.want.map(w => Object.fromEntries(Object.entries(w).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v])));
@@ -41,12 +42,12 @@ async function ollama(t: TestContext, o: { name?: string } = {}) {
 }
 /** `age` lets the next refresh ask again. */
 function make(t: TestContext, origin: string, o: Partial<ScoresOptions> & { answer?: (user: string) => string; name?: string } = {}) {
-  const home = mkdtempSync(join(tmpdir(), 'hd-scores-')), asked: string[] = [];
-  const model: ModelClient = { async chat({ user }) { asked.push(user); return { text: (o.answer ?? right)(user), cut_off: false } }, async probe() { return { context_tokens: 8192 } } };
+  const home = mkdtempSync(join(tmpdir(), 'hd-scores-')), asked: string[] = [], told: string[] = [];
+  const model: ModelClient = { async chat({ system, user }) { asked.push(user); told.push(system); return { text: (o.answer ?? right)(user), cut_off: false } }, async probe() { return { context_tokens: 8192 } } };
   const open = () => createScores({ home, use: () => ({ model, name: o.name ?? 'brand-new', origin }), needed: () => false, stopped: () => false, pauseMs: 2, ...o });
   let s = open();
   t.after(() => { s.close(); rmSync(home, { recursive: true, force: true }) });
-  return { home, asked, get s() { return s }, restart() { s.close(); s = open() }, file: () => readFileSync(join(home, 'scores.json'), 'utf8') };
+  return { home, asked, told, get s() { return s }, restart() { s.close(); s = open() }, file: () => readFileSync(join(home, 'scores.json'), 'utf8') };
 }
 const of = (list: KindScore[], kind: string) => list.find(s => s.kind === kind)!;
 
@@ -188,6 +189,17 @@ test('real work goes first, a stop keeps finished kinds, and Claude sees no chec
   m.s.stop();
   assert.deepEqual([m.s.running, m.s.page()!.check!.state], [false, 'stopped']);
   for (const list of [m.s.forPerson('brand-new'), m.s.forClaude('brand-new')]) assert.deepEqual([of(list, 'copy').basis, of(list, 'sort').basis], ['short_check', 'guess'], 'half a kind doesn\u2019t count');
+});
+
+test('the check tells the model what a real step tells it, and a check made with other words no longer counts', async t => {
+  const m = make(t, (await ollama(t)).origin);
+  await m.s.refresh(); m.s.start(); await until(() => !m.s.running);
+  assert.equal(of(m.s.forPerson('brand-new'), 'copy').basis, 'short_check');
+  assert.equal(m.told.length, 100);
+  TASKS.forEach((x, i) => assert.ok(m.told[i]!.startsWith(KIND[x.kind]), x.kind));
+  writeFileSync(join(m.home, 'scores.json'), m.file().replace(/"set":\d+/, '"set":1'));
+  m.restart();
+  assert.equal(of(m.s.forPerson('brand-new'), 'copy').basis, 'guess');
 });
 
 test('unusable answers count as wrong, and a model app that fails ends the check', async t => {
