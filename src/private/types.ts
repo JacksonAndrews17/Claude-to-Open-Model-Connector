@@ -101,6 +101,8 @@ export interface PageBrowse { path: string; parent?: string; folders: { name: st
 
 export interface PageState {
   server_time: string; stopped: boolean; model: string;
+  /** Goes up when the person asks for the window while it is already open. */
+  show: number;
   approval: { bypass_minutes: number; max_release_chars: number };
   /** Starting choices by kind of paperwork, and the sentence shown with them. */
   presets: readonly Preset[]; preset_note: string;

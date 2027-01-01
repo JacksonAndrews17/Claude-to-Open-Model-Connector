@@ -97,7 +97,7 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
         // On the person's screen. The address is not in the answer.
         if (asked.data.method === 'openSetup') page.openSetup?.();
         else if (asked.data.method === 'openFloor') page.openFloor();
-        else if (asked.data.method === 'showApproval') page.nudge();
+        else if (asked.data.method === 'showApproval') page.nudge(true);
         else page.open();
         return send(res, 200, { ok: true, result: null });
       }

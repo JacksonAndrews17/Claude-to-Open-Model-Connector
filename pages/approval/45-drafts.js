@@ -38,7 +38,6 @@
     }
     for (const id of draftViews.keys()) if (!state.copies.some((d) => d.copy_id === id)) draftViews.delete(id);
     arrange(ui.drafts, nodes);
-    ui.noDrafts.hidden = nodes.length > 0;
     ui.forget.hidden = !state.names_kept && !nodes.length;
     setText(ui.kept, 'Halfdoor remembers what the stand-ins Claude was given stand for, in memory only. It forgets when it closes, which happens after about 4 hours without use. If you forget them now, the drafts above go too, and Claude has to run a job again before it can use a stand-in.');
   }
@@ -105,7 +104,7 @@
       const body = { copy_id: d.copy_id, values: view.chosen, name: name.value, folder: place.value };
       if (view.edited !== null) body.text = view.edited;
       const done = await act(d.copy_id, '/api/copy-save', body, 'Saved.');
-      if (done && ui) ui.saved.replaceChildren(el('p', { class: 'box', tabindex: '-1' }, '\u2713 Saved: ', bdi(done.saved), '. Claude was not told where it is or what it says.'));
+      if (done && ui) say('Saved: ' + done.saved + '. Claude was not told where it is or what it says.', true);
     }, { class: 'primary', needs: 'release' });
     const drop = button('Discard', () => act(d.copy_id, '/api/copy-discard', { copy_id: d.copy_id }, 'Discarded.'));
 
