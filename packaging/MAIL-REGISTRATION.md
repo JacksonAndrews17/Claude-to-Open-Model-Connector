@@ -6,6 +6,8 @@ Accepting terms, signing in and paying are for the owner to do.
 
 ## Microsoft
 
+Done on 1 January 2027. The steps are here for anyone registering their own copy.
+
 1. Sign in to [entra.microsoft.com](https://entra.microsoft.com). It needs a directory, which comes with a free Azure account.
 2. Go to **App registrations**, then **New registration**.
 3. Name: `Halfdoor`. Account types: **any organizational directory and personal Microsoft accounts**.
@@ -35,14 +37,23 @@ Both permissions are in Google's most protected group, "restricted", so the app 
 
 ### Before submitting
 
-- [ ] The website is live, with the privacy policy as a normal page on the same domain. Both are built: `site/index.html` and `site/privacy.html`
-- [ ] The website is on a domain you own and have proved you own in [Google Search Console](https://search.google.com/search-console), with the same Google account
+- [ ] `https://halfdoor.app` is live, with the privacy policy as a normal page on the same domain. Both are built: `site/index.html` and `site/privacy.html`
+- [ ] You have proved you own `halfdoor.app` in [Google Search Console](https://search.google.com/search-console), with the same Google account that owns the project. Choose **Domain**, and add the text record it gives you where the domain's settings are kept
+- [ ] The **Branding** page in Google Auth Platform holds the values below
 - [ ] The home page says what Halfdoor does with mail and links to the privacy policy
 - [ ] Name and logo match on the website, the sign-in page and the app
 - [ ] The demo video is on YouTube, unlisted is fine
 - [ ] `PRIVACY.md` still matches the app
 
-**Use a domain of your own.** Google asks for a home page "hosted on a verified domain you own". One developer [reported in October 2026](https://discuss.google.dev/t/google-oauth-domain-not-found-for-verified-github-pages-domain/404025) that Google's console refused a `github.io` address that Search Console had accepted. Nobody had answered. GitHub Pages can serve a domain of your own.
+| Branding field | Value |
+| --- | --- |
+| App name | `Halfdoor` |
+| Application home page | `https://halfdoor.app` |
+| Privacy policy | `https://halfdoor.app/privacy.html` |
+| Terms of service | Leave empty. Halfdoor has none of its own beyond its license |
+| Authorized domain | `halfdoor.app` |
+
+Use this address and not the `github.io` one. Google asks for a home page "hosted on a verified domain you own", and one developer [reported in October 2026](https://discuss.google.dev/t/google-oauth-domain-not-found-for-verified-github-pages-domain/404025) that its console refused a `github.io` address.
 
 ### Cost and time
 
