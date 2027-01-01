@@ -1,0 +1,123 @@
+/**
+ * Finds private details in the person's text. Runs only in their browser, never on the server.
+ * It uses the same patterns as the desktop version and a guess at names, and takes what the model in the browser found as `found`.
+ */
+import { finder } from '../../src/private/extras.ts';
+import { clean, locate, patternSecrets, shownKind } from '../../src/private/redact.ts';
+import type { Secret } from '../../src/private/redact.ts';
+import type { Kind } from '../../src/private/types.ts';
+
+export const GROUPS = { names: 'Names', contact: 'Contact details', numbers: 'Numbers and references', dates: 'Dates', amounts: 'Amounts' } as const;
+export type Group = keyof typeof GROUPS;
+const GROUP: Partial<Record<Kind, Group>> = {
+  name: 'names', organisation: 'names', address: 'contact', email: 'contact', phone: 'contact', link: 'contact',
+  account: 'numbers', id: 'numbers', number: 'numbers', code: 'numbers', date: 'dates', amount: 'amounts',
+};
+
+/** A piece of the text. With `key` it is one private detail. The same detail has the same key and label everywhere. `maybe` is a word to point out, left as it is. */
+export interface Piece { text: string; key?: string; label?: string; hidden?: boolean; maybe?: boolean }
+export interface Choices { groups: ReadonlySet<Group>; /** Words the person asked to hide. */ words: readonly string[]; /** Keys the person chose to show. */ shown: ReadonlySet<string>; /** What the model in the browser found. */ found?: readonly Secret[] }
+
+const CAP = "\\p{Lu}[\\p{L}\\p{M}]*(?:['’-][\\p{L}\\p{M}]+)*";
+const RUN = new RegExp(`(?<![\\p{L}\\p{N}])${CAP}(?:[ \\t]+(?:(?:de|del|de la|van|van der|von|bin|al|of|and|&)[ \\t]+)?${CAP}){0,4}(?![\\p{L}\\p{N}])`, 'gu');
+// Capitalized words that are not names. Guessing too much is safer than too little, so the list is short.
+const NOT_NAMES = new Set((
+  'a an the this that these those it its i we you he she they my our your his her their if in on at by for from to of and or but not no yes as is are was were be been '
+  + 'will would shall should may might must can could do does did has have had there here when where while who what which why how all any each every both either neither such other '
+  + 'please thank thanks dear hello hi regards sincerely faithfully yours best kind subject re note notes also however therefore after before during until since under over between within without '
+  + 'monday tuesday wednesday thursday friday saturday sunday january february march april june july august september october november december jan feb mar apr jun jul aug sep sept oct nov dec '
+  + 'agreement contract tenancy lease section clause schedule appendix article part page table invoice receipt statement letter report summary date time name address phone email telephone mobile total amount '
+  + 'tenant landlord client customer supplier patient employee employer buyer seller party parties company bank account number reference ref court notice term terms payment rent deposit signed signature '
+  + 'mr mrs ms miss mx dr prof professor sir madam uk us usa eu gbp usd eur vat pdf id ok faq ceo cfo hr it new first second third next last one two three four five six seven eight nine ten '
+  + 'english british american french german spanish european internet god ai claude halfdoor').split(' '));
+const plain = (w: string) => NOT_NAMES.has(w.toLowerCase());
+
+/** Capitalized words that look like names. It can't know, so it also catches some places and products. `maybe` holds words that could be a name or just start a sentence. */
+export function guessNames(text: string): { names: Secret[]; maybe: string[] } {
+  const small = new Set(text.replace(/\S*@\S+|https?:\S+|www\.\S+/g, ' ').match(/(?<![\p{L}\p{N}])\p{Ll}[\p{L}\p{M}]+/gu) ?? []), names = new Set<string>(), maybe = new Set<string>();
+  for (const m of text.matchAll(RUN)) {
+    let parts = m[0].split(/[ \t]+/);
+    const before = text.slice(Math.max(0, m.index - 3), m.index), after = text.slice(m.index + m[0].length), starts = m.index === 0 || /[.!?:;\n"“(•*#|-]\s*$/.test(before);
+    const line = text.slice(text.lastIndexOf('\n', m.index - 1) + 1).split('\n', 1)[0]!, heading = !/\p{Ll}/u.test(line) || /^#/.test(line);
+    while (parts.length && (plain(parts[0]!) || (starts && parts.length > 1 && small.has(parts[0]!.toLowerCase())))) parts = parts.slice(1);
+    while (parts.length && (plain(parts.at(-1)!) || /^\p{Ll}|^&$/u.test(parts.at(-1)!))) parts.pop();
+    const value = parts.join(' '), one = parts.length === 1;
+    if (value.replace(/[^\p{L}]/gu, '').length < 2 || (one && small.has(value.toLowerCase()))) continue;
+    // Alone on its line, as in a signature or "Hana,".
+    const alone = one && line.replace(/,\s*$/, '').trim() === value && !heading;
+    if (heading || (one && starts && parts[0] === m[0] && !alone) || (starts && /^[ \t]*:/.test(after))) maybe.add(value); else names.add(value);
+  }
+  return { names: [...names].map(value => ({ kind: 'name', value })), maybe: [...maybe].filter(v => !names.has(v)) };
+}
+
+// Only pointed out, never hidden by itself: a list this short would give a false sense of safety.
+const HEALTH = /(?<!\p{L})(?:\p{L}{4,}(?:itis|aemia|emia|osis|oma)|asthma\p{L}*|cancer|diabet\p{L}+|dementia|depress(?:ion|ed)|anxiety|autis\p{L}+|adhd|hiv|stroke|epilep\p{L}+|migraines?|pregnan\p{L}+|miscarriage|surgery|operation|chemotherapy|dialysis|disab\p{L}+|wheelchair|walking frame|insulin|warfarin|antidepressants?|medication|diagnos\p{L}+|counselling|counseling|therapy|ptsd|post-traumatic|stress disorder|addiction|drinking|sick leave|had a fall|heart (?:attack|failure|condition)|fibrillation|infection)(?!\p{L})/giu;
+const MORE_PHONES = /\(\d{3,5}\)[ .-]?\d{3,8}(?:[ .-]?\d{2,4})?(?!\d)/g;
+
+const words = (s: string) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+/** Text that already looks like one of our labels is changed, so it can't be taken for one. */
+const LOOKALIKE = /\[(\p{L}+ \d+)\]/gu;
+
+export function prepare(raw: string): string { return clean(raw).replace(LOOKALIKE, '($1)') }
+
+/** Splits text into plain pieces and private details. `text` must come from prepare(). */
+export function pieces(text: string, { groups, words: own, shown, found = [] }: Choices): Piece[] {
+  const secrets = new Map<string, Secret>();
+  const guess = guessNames(text), phones = [...text.matchAll(MORE_PHONES)].map(m => ({ kind: 'phone' as const, value: m[0] }));
+  for (const s of [...found, ...patternSecrets(text), ...phones, ...guess.names].sort((a, b) => b.value.length - a.value.length)) {
+    const key = words(s.value).join(' ');
+    if (key && !secrets.has(key)) secrets.set(key, s);
+  }
+  // "Ms Abara" and "Hana Abara" are one person, unless two longer names could both be meant.
+  const home = new Map<string, string>();
+  for (const [key, s] of secrets) {
+    if (s.kind !== 'name') continue;
+    const mine = key.split(' ').filter(w => !NOT_NAMES.has(w)), fits = [...secrets].filter(([k, o]) => o.kind === 'name' && k !== key && !home.has(k) && mine.length > 0 && k.split(' ').length > mine.length && mine.every(w => k.split(' ').includes(w)));
+    if (fits.length === 1) home.set(key, fits[0]![0]);
+  }
+  const spans: { start: number; end: number; kind: Kind; key: string }[] = [];
+  for (const [key, s] of secrets) {
+    const group = GROUP[s.kind];
+    if (group && !groups.has(group)) continue;
+    for (const p of locate(text, s)) spans.push({ ...p, kind: shownKind(s), key: home.get(key) ?? key });
+  }
+  for (const e of finder({ dates: groups.has('dates'), amounts: groups.has('amounts'), words: [...own], source: text })(text)) spans.push({ start: e.start, end: e.end, kind: e.kind, key: `${e.kind}:${e.key}` });
+  // The person's own words win over a guess. After that the longest wins, as in the desktop version.
+  spans.sort((a, b) => a.start - b.start || b.end - a.end);
+  const merged: typeof spans = [];
+  for (const p of spans) {
+    const last = merged.at(-1);
+    if (last && p.start < last.end) { if (p.kind === 'hidden' || shown.has(last.key)) { last.key = p.key; last.kind = p.kind } last.end = Math.max(last.end, p.end) } else merged.push({ ...p });
+  }
+  const maybe = [...text.matchAll(HEALTH)].map(m => ({ start: m.index, end: m.index + m[0].length }));
+  if (groups.has('names')) for (const value of guess.maybe) for (const p of locate(text, { kind: 'other', value })) if (/^\p{Lu}/u.test(text.slice(p.start, p.end))) maybe.push(p);
+  maybe.sort((a, b) => a.start - b.start || b.end - a.end);
+  const out: Piece[] = [], labels = new Map<string, string>(), count = new Map<string, number>();
+  let at = 0;
+  const rest = (to: number) => {
+    for (const m of maybe) if (m.start >= at && m.end <= to) {
+      if (m.start > at) out.push({ text: text.slice(at, m.start) });
+      out.push({ text: text.slice(m.start, m.end), maybe: true }); at = m.end;
+    }
+    if (to > at) out.push({ text: text.slice(at, to) });
+  };
+  for (const p of merged) {
+    rest(p.start);
+    let label = labels.get(p.key);
+    if (!label) { const n = (count.get(p.kind) ?? 0) + 1; count.set(p.kind, n); labels.set(p.key, label = `[${p.kind} ${n}]`) }
+    out.push({ text: text.slice(p.start, p.end), key: p.key, label, hidden: !shown.has(p.key) });
+    at = p.end;
+  }
+  rest(text.length);
+  return out;
+}
+
+export const result = (list: readonly Piece[]): string => list.map(p => p.hidden ? p.label! : p.text).join('');
+
+/** Puts the real details back into Claude's answer. The fullest way a detail was written is used each time. */
+export function fillBack(answer: string, list: readonly Piece[]): { text: string; missing: string[] } {
+  const real = new Map<string, string>(), missing = new Set<string>();
+  for (const p of list) if (p.hidden && p.text.length > (real.get(p.label!) ?? '').length) real.set(p.label!, p.text);
+  const text = answer.replace(/\[(?:name|organisation|address|email|phone|account|id|number|link|code|other|date|amount|hidden) \d+\]/g, l => { const r = real.get(l); if (r === undefined) missing.add(l); return r ?? l });
+  return { text, missing: [...missing] };
+}

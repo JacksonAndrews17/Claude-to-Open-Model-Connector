@@ -1,0 +1,14 @@
+{
+  "name": "halfdoor-online",
+  "private": true,
+  "type": "module",
+  "description": "The part of Halfdoor that runs on a website. Its other packages come from the folder above.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "node build.ts",
+    "start": "node serve.ts"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.4.0"
+  }
+}
