@@ -135,3 +135,16 @@ test('a set answer of a ready-made task shows, and one Claude wrote itself does 
   assert.equal(hide('kind: rent_or_mortgage', org('rent_or_mortgage')), 'kind: rent_or_mortgage');
   assert.doesNotMatch(hide('kind: larkspur_or_fennimore', org('larkspur_or_fennimore')), /larkspur/);
 });
+
+test('a past date in a file that never says "birth" shows only when the words before it explain it', async () => {
+  const now = new Date(2027, 5, 1), signal = new AbortController().signal;
+  const run = async (text: string, date: string) => {
+    const model = { chat: async ({ system }: { system: string }) => ({ text: system.startsWith('You sort') ? '{}' : JSON.stringify({ found: [{ kind: 'address', text: date }] }), cut_off: false }) } as never;
+    const { secrets } = await modelSecrets(text, model, 8192, signal, now);
+    return createHider([...secrets, ...patternSecrets(text)]).hide(text).includes(date);
+  };
+  for (const [text, date] of [['pip, 14 June 2026', '14 June 2026'], ['our daughter came on 14 June 2026.', '14 June 2026'], ['pip | 14/06/2026 | ducklings', '14/06/2026'], ['report on pip 2026-06-14', '2026-06-14'],
+    ['baby due 3 August 2027', '3 August 2027'], ['pip starts, aged 1, 14 May 2026', '14 May 2026'], ['pip 05/07/2027', '05/07/2027']] as const) assert.equal(await run(text, date), false, text);
+  for (const [text, date] of [['we took nothing, and will take £40 on 2 May 2027', '2 May 2027'], ['the cost is £9 per child. Please pay by **20 January 2027**', '20 January 2027'], ['Invoice date: 3 February 2027', '3 February 2027'],
+    ['cover ends on 9 April 2027', '9 April 2027'], ['see you 9 August 2027', '9 August 2027'], ['see you 13/08/2027', '13/08/2027']] as const) assert.equal(await run(text, date), true, text);
+});
