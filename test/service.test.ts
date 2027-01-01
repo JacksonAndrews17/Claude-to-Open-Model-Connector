@@ -10,7 +10,7 @@ import { serve } from '../service/serve.ts';
 import { fromLink, LINK_MINUTES, lock, matchCode, newSession, parts, toLink, unlock, validId } from '../service/src/box.ts';
 import { fillBack, gather, pieces, prepare, result } from '../service/src/details.ts';
 import type { Choices } from '../service/src/details.ts';
-import { answerPrompt, notesPrompt, PART, split } from '../service/src/prompt.ts';
+import { copied, notesPrompt, PART, readNotes, split } from '../service/src/prompt.ts';
 import { createService } from '../service/src/server.ts';
 import { memoryStore } from '../service/src/store.ts';
 
@@ -44,21 +44,21 @@ test('Claude asks, the person sends, Claude collects, and it is gone when taken 
   try {
     await client.connect(new StreamableHTTPClientTransport(new URL(`${origin}/mcp`)));
     const { tools } = await client.listTools();
-    assert.deepEqual(tools.map(t => t.name).sort(), ['ask_private_document', 'get_private_answer']);
+    assert.deepEqual(tools.map(t => t.name).sort(), ['ask_private_document', 'get_private_lines']);
     for (const t of tools) { assert.ok(t.title); assert.equal(t.annotations?.readOnlyHint, true); assert.ok(t.description!.length < 800) }
     const call = async (name: string, args: Record<string, unknown>) => await client.callTool({ name, arguments: args }) as { isError?: boolean; structuredContent?: Record<string, string>; content: { text?: string }[] };
     const { link, session, code } = (await call('ask_private_document', { question: 'How much notice?' })).structuredContent!;
     assert.deepEqual(fromLink(new URL(link!).hash), { session, question: 'How much notice?' });
     assert.equal(await matchCode(session!), code);
-    assert.equal((await call('get_private_answer', { session })).structuredContent!.status, 'nothing_yet');
+    assert.equal((await call('get_private_lines', { session })).structuredContent!.status, 'nothing_yet');
     const at = `${origin}/api/text/${parts(session!).id}`, put = async (from: string) => (await fetch(at, { method: 'PUT', headers: { origin: from }, body: await lock(session!, '[name 1] gives 14 days.') })).status;
     assert.equal(await put('https://elsewhere.test'), 403);
     assert.equal(await put(origin), 204);
-    assert.deepEqual((({ status, answer }) => ({ status, answer }))((await call('get_private_answer', { session })).structuredContent!), { status: 'ready', answer: '[name 1] gives 14 days.' });
+    assert.deepEqual((({ status, lines }) => ({ status, lines }))((await call('get_private_lines', { session })).structuredContent!), { status: 'ready', lines: '[name 1] gives 14 days.' });
     const wrong = `${parts(session!).id}.${'A'.repeat(43)}`;
-    assert.equal((await call('get_private_answer', { session: wrong })).isError, true);
+    assert.equal((await call('get_private_lines', { session: wrong })).isError, true);
     assert.equal((await fetch(at, { method: 'DELETE', headers: { origin } })).status, 204);
-    assert.equal((await call('get_private_answer', { session })).structuredContent!.status, 'nothing_yet');
+    assert.equal((await call('get_private_lines', { session })).structuredContent!.status, 'nothing_yet');
   } finally { await client.close(); await close() }
 });
 
@@ -120,7 +120,15 @@ test('a document is read in small parts and nothing is lost between them', () =>
   assert.deepEqual(split(' \n '), []);
   // Offered a way out while taking notes, the small model takes it every time.
   assert.doesNotMatch(notesPrompt('Q', 'D'), /none|nothing found/i);
-  assert.match(answerPrompt('Q', 'N'), /Nothing found/);
+});
+
+test('notes are read a line at a time, and a line the document does not say is marked', () => {
+  assert.deepEqual(readNotes('- 7. Notice. Either party may leave.\n  On 14 days notice.\n\n* Clause 9: Pay.\n- 7. Notice. Either party may leave.'), ['7. Notice. Either party may leave. On 14 days notice.', 'Clause 9: Pay.', '7. Notice. Either party may leave.']);
+  const doc = '7. Notice. Either party may leave on fourteen (14)\ndays\u2019 notice.\n\n8. Payment. Within 30 days.';
+  assert.ok(copied("Clause 7: Either party may leave on fourteen (14) days' notice.", doc));
+  assert.ok(copied('7. Notice. Either party may leave on fourteen (14) days\u2019 notice.', doc));
+  assert.ok(!copied('Clause 7: Either party may leave on 40 days notice.', doc));
+  assert.ok(!copied('Clause 8: Payment. Within 3 days.', doc));
 });
 
 test('the online version type-checks', () => {

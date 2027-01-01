@@ -1,0 +1,57 @@
+# How Halfdoor online protects people, and what it can't stop
+
+For anyone who wants to check it. The code is small: `src/` is the server, `page/` is the page.
+
+## The promise
+
+The document stays in the person's browser. Claude gets only the text they saw and sent.
+
+## Who holds what
+
+| | The document | The approved text | The key |
+|---|---|---|---|
+| The person's browser | Yes | Yes | Yes, in the link |
+| Our server | Never | Locked, for 10 minutes at most. Readable for the moment Claude collects it | For that same moment, never stored |
+| Our storage provider | Never | Locked | Never |
+| Claude and Anthropic | Never | Yes, once collected. Also the question and the link | Yes, in the chat |
+| Hugging Face | Never | Never | Never. It sees an internet address and which model file was fetched |
+
+Anyone who can read the chat can use the link and session in it for as long as they work: 60 minutes to send, and 10 more to collect.
+
+## What keeps the promise
+
+- **The browser enforces it, not just our code.** The page's content security policy allows connections only to this site and to Hugging Face's download hosts, no inline scripts, no frames and no forms.
+- **The server has nowhere to put a document.** It takes one thing from the page: up to 12,000 characters of locked text, under an id it signed itself.
+- **The text is locked in the browser** with AES-256-GCM and tied to its id. The key is random, 256 bits long, and sits after the `#` in the link, which browsers don't send when they open a page.
+- **Everything expires by itself.** The storage deletes the text, so it goes even if our server stops.
+- **What is shown is what is sent.** The page draws the exact pieces it will send. Document text is only ever added to the page as text, never as HTML.
+- **A model's words are checked.** Each picked line is compared with the document, and any that isn't word for word is pointed out.
+- **The model is pinned** to one exact version, so a later change to it can't reach people unnoticed.
+
+## What someone could try
+
+| Attempt | What happens |
+|---|---|
+| Hide instructions in a document, to make the small model leak it | The model has no tools and no network. It can only put text on the page, where the person sees it before sending |
+| Hide instructions in a document, to steer Claude | If the person sends such a line, Claude sees it. The tool tells Claude to treat it as part of the file. That helps and is not a guarantee |
+| Have Claude ask for everything | The person sees the question and what it brought back. There is a size limit |
+| Guess or change a link | Ids carry 96 random bits and a 128-bit signature. A wrong key opens nothing |
+| Steal the storage | It holds only locked text from the last 10 minutes |
+| Send text from another website | Refused. The browser says which site a request comes from |
+| Fill up the storage | Each link holds one small text and expires. Making links is free, so the host's request limits must be on |
+| **Send someone a link made in the attacker's own chat**, so their text goes to the attacker | Not prevented. The page shows a code to compare with the chat and says to close it if the link came from anyone else |
+
+## What it can't stop
+
+- **Missed details.** Hiding is a guess made by rules and small models. It misses some, most often health details and descriptions. Reading before sending is the real protection.
+- **Us.** We serve the page, so a dishonest or hacked Halfdoor could serve a different one. The source is public, but a browser can't prove that it got that source. The same goes for whoever controls the domain or the host. Someone who can't accept that should use the desktop version.
+- **Us, at the moment of collection.** The key passes through our server when Claude collects the text. We don't record it, and that is a promise, not something the design prevents.
+- **The rest of the computer.** A harmful browser extension or program can read any page, this one too.
+- **What happens after sending.** The text is then in a Claude chat, under Anthropic's terms.
+- **Wrong or missing lines.** The model can overlook one. Claude is told to say so.
+
+It makes nothing anonymous, and it is not a way to meet a legal duty.
+
+## Reporting a problem
+
+[Privately on GitHub](https://github.com/JacksonAndrews17/Halfdoor/security/advisories/new).

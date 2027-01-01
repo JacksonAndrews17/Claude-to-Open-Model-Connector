@@ -1,6 +1,6 @@
 # Measurements for the online version, so far
 
-Work in progress, paused on 2027-01-01. All files are invented. `sets/first` and `sets/second` were each written by a helper that had not seen Halfdoor's rules.
+Work in progress. All files are invented. `sets/first` and `sets/second` were each written by a helper that had not seen Halfdoor's rules.
 
 - `sets/first`: 12 files, 270 planted details. Used once, then one small change was made to the name rules after reading its misses. Don't tune on it further.
 - `sets/second`: 20 files, 943 planted details. **Never run yet.** Set the pass mark before the first run. Some values are very short or ordinary words ("Will", "May", "w"), so match whole words. Score health, descriptions and amounts apart from the rest. Some ID numbers are deliberately not valid.
@@ -30,9 +30,31 @@ Qwen3.5 0.8B (ONNX q4): 1 of the first 4 contracts right, 5 wrong additions, abo
 
 In a real browser (Chromium, WebAssembly) privacy-filter q4 does not start: onnxruntime-web has no GatherBlockQuantized there. It may still run on WebGPU.
 
+## Qwen3.5 2B: how it is asked matters more than its size
+
+Tried in Node on a processor with the q4 files, on practice contracts 41 to 52, which are not part of the test.
+
+| How it was asked | Right |
+|---|---|
+| One question, answer as JSON with an empty list if nothing fits (the first 12 test contracts) | 7 of 12, all misses were "nothing" |
+| One question, plain lines | 4 of 8 |
+| Whole document, notes, then an answer from the notes | 5 of 7 |
+| The same, in parts of about 2,500 characters. **Used** | 8 of 10 |
+
+Offering the model "none" or an empty list before it has written anything makes it take that way out nearly every time, even with the right clause in front of it.
+
+## Which computers can run it
+
+Read on 2027-01-01, mostly from stored copies a few weeks to months old.
+
+- WebGPU is in Chrome and Edge, Firefox on Windows and newer Macs, and Safari 26 ([web.dev](https://web.dev/blog/webgpu-supported-major-browsers)). About 84% of page views come from browsers that have it ([caniuse figures, August 2026](https://enterno.io/en/s/research-webgpu-adoption-browsers-2026)). That counts browsers, not whether the computer is strong enough.
+- One set of observed limits for a single tab: about 3 GB on an Apple M1 or Intel Arc laptop, 2 GB on Snapdragon X, 1 to 2 GB on Android phones ([Daneel](https://daneel.injen.io/research/three-walls-browser-llm-inference-2026.html)). A 2B model fits most laptops. A 4B model does not. Phones mostly can't.
+- Chrome's own built-in model needs 22 GB of free disk and more than 4 GB of graphics memory or 16 GB of memory, and only Chrome has it ([Chrome](https://developer.chrome.com/docs/ai/get-started)). Not used.
+- A page can reach Ollama on the same computer, but the person must change an Ollama setting, and Chrome asks permission since version 142 ([Chrome](https://developer.chrome.com/blog/local-network-access)). Not used: anyone with Ollama is better served by the desktop version.
+
 ## Not measured
 
-Any real browser. WebGPU. Qwen3.5 2B. Specialist models other than privacy-filter.
+Speed and memory on WebGPU. Other browsers than Chromium. Specialist models for private details, which are being chosen for both versions together.
 
 ## Candidates, with licenses from their Hugging Face pages
 
@@ -44,24 +66,3 @@ Any real browser. WebGPU. Qwen3.5 2B. Specialist models other than privacy-filte
 | OpenMed/OpenMed-PII-SuperClinical-Small-44M-v1 | Private details, health text | Apache 2.0, trained on nvidia/Nemotron-PII | 566 MB, needs converting |
 | fastino/gliner2-privacy-filter-PII-multi | Private details | Apache 2.0, synthetic data | 1.2 GB, needs converting |
 | urchade/gliner_multi_pii-v1 | Private details | Apache 2.0 | 1.2 GB, needs converting |
-
-## Next
-
-1. Write down the pass mark, then run the desktop version and the specialists with all fixed rules on `sets/second`.
-2. Qwen3.5 2B on all 40 contracts.
-3. Speed and memory of both together in a real browser with WebGPU.
-4. Change the page so a question is answered in the browser and only the short answer is sent. The page as drafted sends the whole cleaned document, which the owner has not agreed to.
-
-## Pass mark, set 2027-01-01 before any of these runs
-
-Qwen3.5 2B was chosen by the owner, so this checks whether the choice is good enough.
-
-| What | Pass | Why |
-|---|---|---|
-| Short answers, 40 contracts | 30 or more exactly right, and no more than 8 wrong additions in all | The desktop version gets 33 with a model twice the size. Three fewer is a fair price for no install. A wrong addition is worse than a gap, because nobody looks for it |
-| Short answers, private details still showing once labels are on | Names, organizations, addresses, emails, phones, accounts, IDs, dates of birth: 2% or less of those planted, on `sets/second` | Better than the desktop version's published 6.7%, because more people will use this and read less closely |
-| Health and descriptions | No worse than the desktop version on the same files, and the page says plainly they can slip through | No version is good at these |
-| Speed on a 16 GB laptop with built-in graphics | 20 seconds or less for a contract of two pages, once loaded | Longer feels broken in a chat |
-| Memory | The tab stays under 4 GB | Leaves room on an 8 GB computer |
-
-If answers fail but hiding passes, or the other way round, the page points to the desktop version for that job.

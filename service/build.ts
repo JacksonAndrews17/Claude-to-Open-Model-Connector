@@ -18,7 +18,7 @@ const light: Plugin = { name: 'light', setup(b) {
 export const page = (title: string, md: string) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} · Halfdoor</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"></head>
 <body><header class="bar"><a class="brand" href="/"><img src="/icon.svg" alt="" width="28" height="28">Halfdoor</a></header><main><article class="doc">${markdown(md)}</article></main>
-<footer><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="https://github.com/JacksonAndrews17/Halfdoor">Source code</a></footer></body></html>\n`;
+<footer><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="/security">Security</a><a href="https://github.com/JacksonAndrews17/Halfdoor">Source code</a></footer></body></html>\n`;
 
 /** `parts` leaves out the model workers, which need this folder's own packages. */
 export async function buildSite({ out = OUT, models = true, bench = false } = {}): Promise<void> {
@@ -29,7 +29,7 @@ export async function buildSite({ out = OUT, models = true, bench = false } = {}
   });
   for (const f of ['index.html', 'style.css']) copyFileSync(here(`page/${f}`), join(out, f));
   copyFileSync(here('../dashboard/logo/halfdoor-icon.svg'), join(out, 'icon.svg'));
-  for (const [f, title] of [['how', 'How it works'], ['privacy', 'Privacy']] as const) writeFileSync(join(out, `${f}.html`), page(title, readFileSync(here(`${f.toUpperCase()}.md`), 'utf8')));
+  for (const [f, title] of [['how', 'How it works'], ['privacy', 'Privacy'], ['security', 'Security']] as const) writeFileSync(join(out, `${f}.html`), page(title, readFileSync(here(`${f.toUpperCase()}.md`), 'utf8')));
   if (models) for (const f of ['mjs', 'wasm']) copyFileSync(join(dirname(here('node_modules/onnxruntime-web/package.json')), 'dist', `ort-wasm-simd-threaded.asyncify.${f}`), join(out, 'ort', `ort-wasm-simd-threaded.asyncify.${f}`));
   if (bench) copyFileSync(here('bench/browser.html'), join(out, 'bench.html'));
 }
@@ -44,7 +44,7 @@ export async function buildVercel(models = true): Promise<string> {
   writeFileSync(join(out, 'config.json'), JSON.stringify({ version: 3, routes: [
     { src: '/(.*)', headers: HEADERS, continue: true },
     { src: '/(ort/.*|part-.*)', headers: { 'cache-control': 'public, max-age=86400' }, continue: true },
-    { src: '/(mcp|api/.*)', dest: '/server' }, { handle: 'filesystem' }, { src: '/(how|privacy)', dest: '/$1.html' }, { src: '/.*', status: 404 },
+    { src: '/(mcp|api/.*)', dest: '/server' }, { handle: 'filesystem' }, { src: '/(how|privacy|security)', dest: '/$1.html' }, { src: '/.*', status: 404 },
   ] }, null, 2));
   return out;
 }

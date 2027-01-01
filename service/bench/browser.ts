@@ -24,7 +24,7 @@ if (todo.includes('answer')) {
   try {
     await h.start();
     await say({ reader: 'ready', load_ms: Math.round(performance.now() - t) });
-    for (const c of files.contracts.slice(0, limit)) { const at = performance.now(), r = await h.ask(CONTRACT_QUESTION, c.text); await say({ contract: c.name, ms: Math.round(performance.now() - at), answer: r.text }) }
+    for (const c of files.contracts.slice(0, limit)) { const at = performance.now(), r = await h.ask(CONTRACT_QUESTION, c.text); await say({ contract: c.name, ms: Math.round(performance.now() - at), notes: r.map(n => n.text), own: r.filter(n => n.own).length }) }
   } catch (e) { await say({ reader: 'failed', loaded, error: String(e) }) }
 }
 await say({ finished: true }); document.title = 'Finished';

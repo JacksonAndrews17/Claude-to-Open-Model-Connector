@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Halfdoor</title>
-<meta name="description" content="Ask Claude about a private document. It stays in your browser, and Claude only gets the answer you send.">
+<meta name="description" content="Ask Claude about a private document. It stays in your browser, and Claude only gets the lines you send.">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
@@ -20,7 +20,7 @@
 
   <section id="start">
     <h1>Work with Claude privately</h1>
-    <p class="lead">A small model in this browser reads your document and writes a short answer. You check it. Claude only gets the answer you send.</p>
+    <p class="lead">A small model in this browser reads your document and picks out the lines Claude needs. You check them. Claude only gets what you send.</p>
     <p class="small" id="belongs" hidden>This page belongs to the chat that shows code <b></b>. If you didn't get the link from your own chat with Claude, close this page.</p>
     <div class="card">
       <label for="question">What Claude would like to know</label>
@@ -59,13 +59,13 @@
   </section>
 
   <section id="review" hidden>
-    <h1 id="review-title" tabindex="-1">Send this answer to Claude?</h1>
+    <h1 id="review-title" tabindex="-1">Send these lines to Claude?</h1>
     <p class="lead" id="asked"></p>
     <div class="columns">
       <div>
         <div class="card sheet">
           <div class="row"><h2>Claude will receive exactly this</h2><button id="edit" type="button">Edit</button></div>
-          <div id="text" role="group" aria-label="The answer, as Claude will get it"></div>
+          <div id="text" role="group" aria-label="What Claude will get"></div>
           <div id="editing" hidden><label for="draft">Your changes</label><textarea id="draft" rows="8"></textarea><div class="row end"><button id="save" type="button">Done editing</button></div></div>
           <p class="small" id="tally"></p>
         </div>
@@ -81,7 +81,7 @@
         <ul id="words" aria-label="Words you chose to hide"></ul>
       </aside>
     </div>
-    <p class="caution"><b>Read it before you send it.</b> The model can get things wrong, and hiding can miss things, above all health details and descriptions that give someone away.</p>
+    <p class="caution"><b>Read it before you send it.</b> Hiding can miss things, above all health details and descriptions that give someone away. The model can also leave out a line that matters.</p>
     <div class="row actions">
       <button id="back" type="button">Don't send</button>
       <button class="main wide" id="send" type="button">Send to Claude</button>
@@ -106,7 +106,7 @@
 
   <p class="more">Whole folders, mail, scans or a stronger model? <a href="https://halfdoor.app">Get Halfdoor for your computer</a></p>
 </main>
-<footer><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="https://github.com/JacksonAndrews17/Halfdoor">Source code</a></footer>
+<footer><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="/security">Security</a><a href="https://github.com/JacksonAndrews17/Halfdoor">Source code</a></footer>
 <noscript><p class="notice">This page needs JavaScript, because all the work happens in your browser.</p></noscript>
 </body>
 </html>

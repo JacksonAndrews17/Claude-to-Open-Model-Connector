@@ -2,6 +2,7 @@ import { fromLink, lock, matchCode, MAX_CHARS, parts } from '../src/box.ts';
 import { fillBack, gather, GROUPS, pieces, prepare, result } from '../src/details.ts';
 import type { Group, Piece } from '../src/details.ts';
 import type { Secret } from '../../src/private/redact.ts';
+import { NOTHING } from '../src/prompt.ts';
 import { read, Say } from './files.ts';
 import { Helper, Stopped } from './helper.ts';
 
@@ -48,15 +49,16 @@ async function answer(raw: string[]) {
   screen('work'); state('Getting ready', 'Starting the model in your browser.', 0);
   helper.onload = (done, first) => state(first ? 'Downloading the model' : 'Getting ready', first ? `${Math.round(done * 100)}% of 1.5 GB. Your browser keeps it, so this happens once. Keep this page open.` : 'Starting the model in your browser.', done * 100);
   try {
-    const out: string[] = []; let cut = false;
+    const out: string[] = []; let own = 0;
     await helper.start();
     let before = 0;
     for (const [i, d] of docs.entries()) {
-      const a = await helper.ask(question, d, (done, of) => state('Reading', `The model in your browser is reading ${label(i)}. Nothing has been sent.`, 95 * (before + d.length * (done + .3) / (of + 1)) / size));
+      const a = await helper.ask(question, d, (done, of) => state('Reading', `The model in your browser is reading ${label(i)}. Nothing has been sent.`, 95 * (before + d.length * (done + .3) / of) / size));
       if (mine !== run) return;
-      before += d.length; cut ||= a.cut;
+      before += d.length; own += a.filter(n => n.own).length;
+      const text = a.map(n => `- ${n.text}`).join('\n') || NOTHING;
       // Names of files can be private too, so Claude gets numbers.
-      out.push(docs.length === 1 ? a.text : `Document ${i + 1}:\n${a.text}`);
+      out.push(docs.length === 1 ? text : `Document ${i + 1}:\n${text}`);
     }
     state('Hiding private details', 'Looking for names, contact details and other things to hide.', 95);
     found = docs.flatMap(gather);
@@ -65,7 +67,7 @@ async function answer(raw: string[]) {
     text = prepare(out.join('\n\n') || 'Nothing found.').trim(); shown = new Set();
     $('asked').textContent = question; $('source').textContent = docs.map((d, i) => docs.length > 1 ? `Document ${i + 1}\n\n${d}` : d).join('\n\n\n');
     edit(false); screen('review'); draw();
-    if (cut) notice('The answer got too long and was cut off. Ask for less, or split the document.');
+    if (own) notice(`${count(own, 'line')} may not be word for word from your document. Check ${own === 1 ? 'it' : 'them'} before you send.`);
   } catch (e) {
     if (mine !== run || e instanceof Stopped) return;
     console.warn(e); cannot(e instanceof Error && e.message === 'no-gpu');
@@ -98,7 +100,7 @@ const problem = async (r: Response) => ((await r.json().catch(() => ({}))) as { 
 async function send() {
   const out = result(list);
   if (!out.trim()) return notice('There is nothing to send.');
-  if (session && out.length > MAX_CHARS) return notice('That answer is too long to send. Press Edit and make it shorter.');
+  if (session && out.length > MAX_CHARS) return notice('That is too long to send. Press Edit and make it shorter.');
   button('send').disabled = true;
   try {
     if (session) {
@@ -116,7 +118,7 @@ async function send() {
 }
 async function undo() {
   try { const r = await fetch(api(), { method: 'DELETE' }); if (!r.ok) return notice(await problem(r)) } catch { return notice("It couldn't be taken back. Check your connection and try again.") }
-  screen('review'); notice('Our copy is deleted. If Claude had already collected the answer, Claude still has it.');
+  screen('review'); notice('Our copy is deleted. If Claude had already collected it, Claude still has it.');
 }
 function fill() {
   const reply = box('answer').value, { text: out, missing } = fillBack(reply, sent);
@@ -161,8 +163,8 @@ document.addEventListener('selectionchange', () => {
 
 if (link) { box('question').value = link.question; void matchCode(link.session).then(c => { for (const id of ['code', 'belongs']) { $(id).hidden = false; $(id).querySelector('b')!.textContent = c } }) }
 else {
-  button('send').textContent = 'Copy the answer'; document.querySelector('label[for=question]')!.textContent = 'What do you want to know?';
-  if (location.hash.length > 1) notice('This link is not complete. Ask Claude for a new one, or carry on here and copy the answer yourself.');
+  button('send').textContent = 'Copy these lines'; document.querySelector('label[for=question]')!.textContent = 'What do you want to know?';
+  if (location.hash.length > 1) notice('This link is not complete. Ask Claude for a new one, or carry on here and copy the lines yourself.');
 }
 void helper.canRun().then(ok => { if (!ok) cannot(true) });
 void helper.kept().then(yes => { $('first').hidden = yes });

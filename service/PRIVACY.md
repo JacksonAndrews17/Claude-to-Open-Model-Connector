@@ -11,20 +11,20 @@ Your document. Your browser opens it, and a model running in your browser reads 
 | What | When | How long we keep it |
 |---|---|---|
 | The question Claude wants to ask | When Claude asks for a link | We don't keep it. It goes back to Claude inside the link |
-| The answer you approved, with the details you hid already taken out | When you press Send to Claude | 10 minutes after you send it, or until you press Take it back |
+| The lines you approved, with the details you hid already taken out | When you press Send to Claude | 10 minutes after you send it, or until you press Take it back |
 
-Your browser locks the answer before it leaves. We store it locked, without the key. The key is in your link, and Claude shows it to our server when it collects the answer. So for that moment our server can read the answer. We don't record it.
+Your browser locks the text before it leaves. We store it locked, without the key. The key is in your link, and Claude shows it to our server when it collects the text. So for that moment our server can read it. We don't record it.
 
 ## What we don't do
 
 - We have no accounts and ask for no name or email.
-- We keep no log of questions, answers or links, and use no cookies, ads or trackers.
+- We keep no log of questions, text or links, and use no cookies, ads or trackers.
 - We don't use anything for training.
 - We don't sell or share anything.
 
 ## Others involved
 
-- **Claude** receives the answer you send, and your chat. [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy) covers both.
+- **Claude** receives the text you send, and your chat. [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy) covers both.
 - **Hugging Face** is where your browser downloads the model from. Like any site, it sees your internet address and which file was asked for. It never sees your document.
 - **Our host** runs the server and, like any host, handles internet addresses to deliver pages and stop abuse.
 
@@ -34,7 +34,7 @@ The model stays in your browser's storage so it doesn't have to be downloaded ag
 
 ## Your choices
 
-You can send nothing, change what is hidden, or press Take it back within 10 minutes. If Claude has already collected the answer, it stays in your chat until you delete it there.
+You can send nothing, change what is hidden, or press Take it back within 10 minutes. If Claude has already collected the text, it stays in your chat until you delete it there.
 
 ## Questions
 
