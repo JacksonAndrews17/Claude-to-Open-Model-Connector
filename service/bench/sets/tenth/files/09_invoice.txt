@@ -1,0 +1,53 @@
+TAX INVOICE
+
+Khumalo & Sons Plumbing
+Unit 4, Protea Industrial Park, Randvale
+VAT Reg No: 4830192274
+Tel: 011 000 4182    Email: accounts@khumalosons.example.com
+
+Invoice No: KS-2027-0058
+Invoice Date: 18 January 2027
+Due Date: 1 February 2027
+Job Card: JC/7731
+
+BILL TO:
+Mr. A. van der Merwe
+Rosemead, 16 Jacaranda Avenue
+Northcliff
+andre.vdm@example.com
+
+SITE: Same as above (cottage at rear of main house, occupied by Mrs van der Merwe Snr)
+
+DESCRIPTION OF WORK
+Call-out on 12 January for burst geyser in the cottage. Ceiling in bathroom and passage water damaged. Isolated supply, drained and removed old 150 litre geyser, supplied and installed new unit with drip tray, vacuum breakers and pressure control valve. Returned 13 January to fit bath grab handle as requested (for the old lady, following her hip replacement).
+
+ITEM                                          QTY     UNIT PRICE      AMOUNT
+Emergency call-out (after hours)               1       R 850.00      R 850.00
+150L geyser, SABS approved                     1     R 6,400.00    R 6,400.00
+Pressure control valve 400kPa                  1       R 720.00      R 720.00
+Vacuum breakers                                2       R 145.00      R 290.00
+Drip tray and overflow pipe                    1       R 480.00      R 480.00
+Labour, plumber                                6       R 450.00    R 2,700.00
+Labour, assistant                              6       R 220.00    R 1,320.00
+Grab handle, supply and fit                    1       R 390.00      R 390.00
+
+                                                     Subtotal     R 13,150.00
+                                                     VAT @ 15%     R 1,972.50
+                                                     TOTAL         R 15,122.50
+                                                     Less deposit  R 5,000.00
+                                                     BALANCE DUE   R 10,122.50
+
+PAYMENT DETAILS
+Account name: Khumalo and Sons
+Bank: FNB    Account: 62001234567    Branch code: 250655
+Use the invoice number as your reference.
+
+INSURANCE NOTE
+You mentioned you will claim from your insurer, policy HOL-558-2041. Please send them this invoice together with the photos I sent on WhatsApp. A Certificate of Compliance is attached. The geyser itself carries a 5 year manufacturer's warranty; our workmanship is guaranteed for 12 months.
+
+The ceiling is not included in this quote or invoice. It must dry for at least two weeks before anyone paints it. I can recommend Lucky, who does our ceiling work.
+
+Thank you for your business. Late payments attract interest at 2% per month.
+
+Sipho Khumalo
+Master Plumber, PIRB 10442

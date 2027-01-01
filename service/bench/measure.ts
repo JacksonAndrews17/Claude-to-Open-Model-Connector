@@ -1,5 +1,5 @@
 /**
- * Measures the two small models the page uses, without a browser: node bench/measure.ts first|second|third|fourth|fifth|contracts|health|health2|desktop [save.json]
+ * Measures the two small models the page uses, without a browser: node bench/measure.ts first|second|third|fourth|fifth|…|tenth|contracts|health|health2|desktop [save.json]
  * `health` and `health2` are the 30 files each that the desktop version's health figures come from.
  * `desktop` is the files the desktop version's leak figures come from, so there only the hiding is measured
  * It runs the page's own code. Lines: is every passage the question needs among the lines picked? Details: what is still
