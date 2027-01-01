@@ -53,9 +53,11 @@
   let ui = null;
   let uid = 0;
   let lastCount = -1;
+  let lastDrafts = -1;
   const cards = new Map();     // item key -> card
   const jobViews = new Map();  // job id -> view
   const folderViews = new Map();
+  const draftViews = new Map(); // copy id -> view
   const pending = new Map();   // folder source -> what is being confirmed
   const leftAlone = new Set();
   const busy = new Set();

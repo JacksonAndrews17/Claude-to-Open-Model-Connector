@@ -52,6 +52,7 @@ const core: Core = {
   floorEvents: async () => ({ events: [{ v: 1, seq: 1, ts: '2026-01-01T00:00:00.000Z', type: 'floor.stopped', actor: { kind: 'person' } }], last_seq: 1, more: false }),
   sayStep: async () => { throw new Error('private detail') },
   getReceipt: async () => ({ receipt: receipt as any, pr_text: 'text' }),
+  fillNames: async () => ({ copy_id: 'copy_1', status: 'waiting_for_person', stand_ins: 1, note: 'x' }),
   stampCopy: async (_c, i) => ({ file: `${i.file} copy`, setting: 'properties', where: 'At the top.' }),
   stopEverything: async () => {}, resume: async () => {}, busy: () => false, close: async () => {},
 };
@@ -93,6 +94,7 @@ for (const [era, mode] of [['modern', { pin: '2026-07-28' }], ['legacy', 'legacy
         ['floor_events', {}],
         ['get_receipt', { job_id: 'job_1', did: ['read'], checked: [], not_checked: ['nothing known'] }],
         ['stamp_copy', { file: 'a.md', receipt_id: 'rcpt_1' }],
+        ['fill_names', { source: 'docs', title: 'x', text: '[name 1]' }],
         ['open_page', { page: 'dashboard' }],
         ['open_page', { page: 'approval' }],
       ];

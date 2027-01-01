@@ -2,7 +2,7 @@
 
   function frame() {
     const u = ui = {};
-    const tabNames = [['waiting', 'Waiting'], ['folders', 'Folders'], ['received', 'What Claude received']];
+    const tabNames = [['waiting', 'Waiting'], ['drafts', 'Drafts'], ['folders', 'Folders'], ['received', 'What Claude received']];
     u.tabs = {}; u.panels = {};
     const list = el('div', { class: 'tabs wrap', role: 'tablist', 'aria-label': 'Views' });
     for (const [id, label] of tabNames) {
@@ -10,10 +10,10 @@
         click: () => showTab(id),
         keydown: (e) => {
           const i = tabNames.findIndex((t) => t[0] === id);
-          const j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? 2 : null;
+          const j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabNames.length - 1 : null;
           if (j === null) return;
           e.preventDefault();
-          const next = tabNames[(j + 3) % 3][0];
+          const next = tabNames[(j + tabNames.length) % tabNames.length][0];
           showTab(next);
           u.tabs[next].focus();
         }
@@ -34,6 +34,16 @@
       el('h2', null, 'Nothing is waiting for you'),
       el('p', null, 'When a job in a private folder has something for Claude, it appears here with the exact words Claude would get. Nothing is sent from a held item until you approve it. Keep this page open.'));
     u.panels.waiting.append(el('h2', { class: 'sr' }, 'Waiting'), u.empty, u.jobs);
+
+    u.drafts = el('div');
+    u.noDrafts = el('div', { class: 'empty' },
+      el('h2', null, 'No drafts are waiting'),
+      el('p', null, 'When Claude writes a letter with stand-ins such as [name 1], it appears here with the real details filled in. You check it and save it on this computer. Claude never gets the filled version.'));
+    u.saved = el('div', { role: 'status' });
+    u.kept = el('p');
+    u.forget = el('div', { class: 'job-actions', hidden: true }, u.kept,
+      el('div', { class: 'row' }, button('Forget real details now', () => act('forget', '/api/forget-names', {}, 'Forgotten. Drafts that were waiting are gone too.'))));
+    u.panels.drafts.append(el('h2', { class: 'sr' }, 'Drafts'), u.saved, u.noDrafts, u.drafts, u.forget);
 
     u.folderList = el('div');
     u.panels.folders.append(el('h2', { class: 'sr' }, 'Folders'),
@@ -76,12 +86,22 @@
     if (ui.model.dataset.v !== state.model) { ui.model.dataset.v = state.model; ui.model.replaceChildren('Review before it leaves. Model on this computer: ', bdi(state.model)); }
     renderBypass();
     renderJobs();
+    renderDrafts();
     renderFolders();
     const count = state.jobs.reduce((n, j) => n + j.items.length, 0);
+    const drafts = state.copies.length;
+    if (drafts !== lastDrafts) {
+      // Nothing else needs the person, so show what does. Never while they are on another task.
+      if (drafts && !count && lastDrafts < 1 && tab === 'waiting' && !first) showTab('drafts');
+      if (drafts > lastDrafts) say(drafts === 1 ? '1 draft is waiting.' : drafts + ' drafts are waiting.');
+      lastDrafts = drafts;
+      setText(ui.tabs.drafts, drafts ? 'Drafts (' + drafts + ')' : 'Drafts');
+      lastCount = -1;
+    }
     if (count !== lastCount) {
       lastCount = count;
       setText(ui.tabs.waiting, count ? 'Waiting (' + count + ')' : 'Waiting');
-      document.title = (count ? '(' + count + ') ' : '') + 'Halfdoor: review';
+      document.title = (count + drafts ? '(' + (count + drafts) + ') ' : '') + 'Halfdoor: review';
       say(count === 0 ? 'Nothing is waiting.' : count === 1 ? '1 item is waiting.' : count + ' items are waiting.');
     }
     if (first) { const wish = first; first = ''; showFirst(wish); }

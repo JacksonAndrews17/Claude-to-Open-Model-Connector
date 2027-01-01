@@ -22,6 +22,7 @@ const run: Record<Tool, (core: Client, c: Caller, i: any, signal: AbortSignal) =
   say_step: (core, c, i) => core.sayStep(c, i),
   get_receipt: (core, c, i) => core.getReceipt(c, i),
   stamp_copy: (core, c, i) => core.stampCopy(c, i),
+  fill_names: (core, c, i) => core.fillNames(c, i),
   open_page: async (core, _c, { page }) => {
     await (page === 'dashboard' ? core.openFloor() : core.showApproval());
     return { page, note: page === 'dashboard' ? 'The dashboard should now be open in the browser.' : 'The approval page should be open in the browser. If one was already open, it was left as it is.' };

@@ -5,6 +5,7 @@ import {
 } from '../contract/index.ts';
 import type { Actor, Config, ErrorCode, Event, JobStatus, Mode, Origin, Progress, ResultItem, ToolName } from '../contract/index.ts';
 import type { Caller, LocalCore, ModelClient, Sources } from './api.ts';
+import { createCopies } from '../private/copies.ts';
 import { createDesk } from '../private/desk.ts';
 import { createLevels } from '../private/levels.ts';
 import type { Levels } from '../private/levels.ts';
@@ -70,7 +71,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
 
   const log = openEventLog(join(home, 'events.jsonl'), now);
   const jobs = new Map<string, Job>();
-  let stopped = false, lastReceipt = 0, charsToClaude = 0;
+  let stopped = false, lastReceipt = 0, lastCopy = 0, charsToClaude = 0;
   const gate = levels = createLevels({ home, emit: e => { log.append(e) }, now, onChange: id => desk.levelChanged(id) });
   const desk = createDesk({
     levels: gate, numbers, emit: e => { log.append(e) }, now, expiresMinutes: () => cfg.approval.expires_minutes, maxChars: () => cfg.approval.max_release_chars,
@@ -88,6 +89,18 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   });
   recover();
   if (stopped) desk.stop();
+  const copies = createCopies({
+    names: id => desk.names(id), config: () => { reload(); return cfg }, emit: e => { log.append(e) }, now, lastId: lastCopy,
+    onWaiting: () => core.onWaiting?.(),
+    root: id => {
+      reload();
+      const s = sources.get(id);
+      if (stopped) throw new LwError('floor_stopped', 'Everything is stopped. Only the person can allow work again.');
+      if (!s.ready) throw new LwError(s.not_ready_reason ?? 'path_blocked', 'That private folder is not available any more.');
+      if (s.mode !== 'private') throw new LwError('bad_input', 'That folder is open now, so Claude can read what is saved in it.');
+      return s.root;
+    },
+  });
   gate.folders();
   log.append({ type: 'server.started', actor: server, version: o.version ?? '0.0.1' });
 
@@ -110,6 +123,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         j.cancelled = e.totals.cancelled;
         if (e.type === 'job.failed') j.error = e.error_code;
       } else if (e.type === 'receipt.created') lastReceipt = Math.max(lastReceipt, num(e.receipt_id));
+      else if (e.type === 'copy.waiting') lastCopy = Math.max(lastCopy, num(e.copy_id));
       else if (e.type === 'claude.received') charsToClaude += e.chars;
       else if (e.type === 'floor.stopped') stopped = true;
       else if (e.type === 'floor.resumed') stopped = false;
@@ -336,8 +350,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const ready = (j: Job) => j.mode === 'open' ? j.results : desk.stopped ? [] : desk.results(j.id);
 
   const core: LocalCore = {
-    desk, levels: gate, preview,
-    get holding() { return numbers.inUse },
+    desk, levels: gate, preview, copies,
+    get holding() { return numbers.inUse || copies.size > 0 },
     settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: cfg.approval.max_release_chars }),
 
     async listSources(c) {
@@ -507,11 +521,18 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       return made;
     },
 
+    async fillNames(c, i) {
+      reload(); called(c, 'fill_names');
+      if (stopped) throw new LwError('floor_stopped', 'The person pressed Stop everything. Only they can start work again.');
+      if (sources.get(i.source).mode === 'open') throw new LwError('bad_input', 'That folder is open, so nothing in it was hidden and there is nothing to fill in.');
+      return copies.add(i);
+    },
+
     cancelForPerson(id) { end(getJob(id), 'cancelled', { kind: 'person' }) },
 
     async stopEverything() {
       preview.forget();
-      if (!stopped) { stopped = true; desk.stop(); log.append({ type: 'floor.stopped', actor: { kind: 'person' } }) }
+      if (!stopped) { stopped = true; copies.clear(); desk.stop(); log.append({ type: 'floor.stopped', actor: { kind: 'person' } }) }
       for (const j of jobs.values()) end(j, 'cancelled', { kind: 'person' });
     },
     async resume() {
