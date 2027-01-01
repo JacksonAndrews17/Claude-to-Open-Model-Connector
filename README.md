@@ -19,7 +19,7 @@ Free and open source. An independent project, not made or endorsed by Anthropic.
 
 **Get more done.** It also helps when nothing is secret. Some jobs are one question asked of every file in a folder: sort these, pull the dates out of those, summarize each one. Claude plans the job, and local models work through the files. In our test, a small model went through 40 invented contracts in 84 seconds on one Mac and got 33 fully right, so [check what matters](#how-good-is-it).
 
-It works on folders on your computer, so you don't need to connect an email or cloud storage account to Claude. Reading [Gmail or Outlook](docs/MAIL.md) through Halfdoor is optional, and each one works once Halfdoor is registered with that company. The approval page shows which are ready.
+It works on folders on your computer, so you don't need to connect an email or cloud storage account to Claude. Reading [Outlook](docs/MAIL.md) through Halfdoor is optional and read-only. Gmail is switched off until Halfdoor is registered with Google.
 
 ## Why I'm building this
 
@@ -181,6 +181,7 @@ We have since fixed one cause, dates of birth in tables, and have not measured a
 | On Windows, in automated tests with a stand-in model: the desktop file unpacked and run up to approval, and the plugin | A real Windows PC, the Claude app on Windows, or a real model there |
 | Reading scans, Excel files and saved emails, in automated tests with invented files | Real scans, and these files with a real model |
 | The setup page, file search, previews, filled-in letters, the record of what Claude received and adding a whole drive, in automated tests with invented files and a stand-in model | Any of these in the Claude app on a Mac or PC |
+| The 12 ready-made tasks, with `qwen3.5:4b` on short invented files, outside the Claude app | Ready-made tasks on real paperwork, on long files, or from the Claude app's own menu |
 | Gmail and Outlook, in automated tests with stand-in services and invented messages | A real mailbox |
 | | Someone who isn't technical installing it from this page |
 
