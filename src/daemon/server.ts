@@ -14,6 +14,7 @@ import { createGuide } from '../guide/guide.ts';
 import { appInstalled, refreshApp } from '../private/install.ts';
 import { startPage } from '../private/page.ts';
 import type { Page, PageOptions } from '../private/page.ts';
+import { makeWindowApp } from '../private/window.ts';
 import { ensureHome } from '../core/home.ts';
 import { START_ERROR_FILE } from './client.ts';
 import { acquireLock } from './lock.ts';
@@ -242,7 +243,7 @@ export async function runDaemon(o: {
     core = await makeCore({ home, version });
     if ('desk' in core) page = await serveWeb(core, home, o.openBrowser);
     // After an update, the app in the Applications folder or Start menu still points at the old copy.
-    if (page) setImmediate(() => { try { refreshApp({ home }) } catch { console.error('the app could not be updated') } });
+    if (page) setImmediate(() => { try { refreshApp({ home }) } catch { console.error('the app could not be updated') } void makeWindowApp(home) });
     const daemon = await startDaemon({ core, ...(page && { page }), socketPath: newSocketPath(home), version, ...(idleMs !== undefined && { idleMs }) });
     rmSync(report, { force: true });
     const end = () => void daemon.close();
