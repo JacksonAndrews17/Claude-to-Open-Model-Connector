@@ -471,13 +471,13 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       try {
         reload();
         if (stopped) throw new LwError('floor_stopped', 'The person pressed Stop everything. Only they can start work again.');
-        if (cfg.model.name === UNCHOSEN) throw new LwError('model_offline', 'No local model is chosen yet. The person can choose one on the setup page, which open_page can open for them.');
+        if (cfg.model.name === UNCHOSEN) throw new LwError('model_offline', 'No local model is chosen yet. Call setup_status to see what is left to set up, and offer to do it together.');
         const s = sources.get(i.source);
         if (s.mode === 'private' && !modelIsHere()) {
           throw new LwError('private_mode_unavailable', 'Private folders only use a model on this computer, and the settings point to another one. Nothing was read.');
         }
-        if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', s.not_ready_reason === 'sign_in_needed' ? 'This mailbox is not signed in. The person can sign in on the approval page, which open_page can open for them.'
-          : 'The person needs to confirm this folder first. They do that on the approval page, which open_page can open for them.');
+        if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', s.not_ready_reason === 'sign_in_needed' ? 'This mailbox is not signed in. The person can sign in in the Halfdoor app, which open_page can open for them.'
+          : 'The person needs to confirm this folder first. They do that in the Halfdoor app, which open_page can open for them.');
         const role = loadRoles(home).get(i.role);
         if (!role) throw new LwError('unknown_role', `There is no role called ${i.role}. Roles: ${[...loadRoles(home).keys()].join(', ')}.`);
         const shape = i.output_schema && listShape(i.output_schema);
@@ -518,7 +518,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
           const shown = [...new Map([...stands_for, ...also].map(x => [x.label, x])).values()];
           const chosen = await asks.choose({ source: s.id, path: s.root, label: safeLine(i.label, 120), instruction: i.instruction, stands_for: shown, ...(find && { find }) }, pickWaitMs, signal);
           if (signal?.aborted) throw new LwError('cancelled', 'The request was cancelled.');
-          if (!chosen) throw new LwError('needs_confirmation', 'The person has to pick the files for this job on the approval page, which should be open in their browser. Nothing has started. Tell them, and when they say they have picked, call start_job again with the same source and find.');
+          if (!chosen) throw new LwError('needs_confirmation', 'The person has to pick the files for this job in the Halfdoor app, which should be open on their screen. Nothing has started. Tell them, and when they say they have picked, call start_job again with the same source and find.');
           files = chosen; skipped = 0;
           reload();
           const again = sources.get(s.id);

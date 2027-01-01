@@ -1,7 +1,7 @@
 /**
  * Finished copies. Claude drafts with stand-ins such as "[name 1]", the person checks the draft with
  * the real details in it, and it is saved on this computer. Claude never gets the filled text, the
- * file's name or its place. Drafts wait in memory only, like everything else on the approval page.
+ * file's name or its place. Drafts wait in memory only, like everything else in the Halfdoor app.
  */
 import { closeSync, lstatSync, mkdirSync, openSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, sep } from 'node:path';
@@ -12,7 +12,7 @@ import { COPIES_FOLDER } from '../core/sources.ts';
 import { docx } from './docx.ts';
 import type { PageCopy, StandIn } from './types.ts';
 
-export const COPY_NOTE = 'You will not see the filled copy. The person checks it on the approval page, which should now be open, and saves it on their computer. Do not look for the file or try to open it.';
+export const COPY_NOTE = 'You will not see the filled copy. The person checks it in the Halfdoor app, which should now be open, and saves it on their computer. Do not look for the file or try to open it.';
 /** A day. A draft also goes when Halfdoor's helper ends. */
 export const KEEP_MS = 24 * 60 * 60_000;
 const MOST_WAITING = 20, MOST_TEXT = 400_000;

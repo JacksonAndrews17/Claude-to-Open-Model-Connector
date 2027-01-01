@@ -70,7 +70,12 @@
 | 2026-12-31 | Every pull request runs the tests on Windows and Linux, and starts the Windows desktop file | Nobody on the project has a Windows computer at hand |
 | 2027-01-01 | Setup is its own page with its own one-time code, apart from the approval page | A mistake in one can't release text from the other |
 | 2027-01-01 | The setup page downloads only models on a short list in the code | A page that could make Ollama fetch any name would be a way in |
-| 2027-01-01 | The practice job is started by the person and its results never go to Claude | It shows real approving with nothing at stake. The log says a person started it |
+| 2027-01-01 | Claude sets Halfdoor up in the chat with `setup_status` and `set_up`. The setup page stays for what the chat can't do | People start in the chat, and a separate page felt like a test tool |
+| 2027-01-01 | Claude may open the computer's own folder chooser, and never learns what was picked. The project owner approved it | Typing or clicking through a path on a web page was the clumsiest step. The person still does the picking |
+| 2027-01-01 | The live floor appears inside the chat as an MCP App, with the browser as the fallback | It comes with the install, so nobody needs a shared artifact, which could only be live for its owner |
+| 2027-01-01 | Claude mentions Halfdoor once when someone holds back a private file or asks about local models, with its limits, and drops it after a no | It should be there when it helps. Directory rules also forbid promotion and broad triggers |
+| 2027-01-01 | A practice started in the chat is an ordinary job, and Claude gets what the person approves | Seeing exactly what reached Claude is the best lesson |
+| 2027-01-01 | On the setup page, the practice job is started by the person and its results never go to Claude | It shows real approving with nothing at stake. The log says a person started it |
 | 2027-01-01 | The Claude Code rules are written only on a click, after showing them, with a backup of the old file | Editing that file by hand was the hardest step, and it belongs to another program |
 | 2027-01-01 | No Claude Code rule is written for a whole home folder, drive or computer. The page suggests adding the folders inside that matter | Claude Code could then not open any project there |
 | 2027-01-01 | Nothing is deleted until the person chooses, and then only the received text, open-folder results and receipts | They asked for control over how long to keep records and a mode that asks first. A record of what Claude received should never vanish by surprise |

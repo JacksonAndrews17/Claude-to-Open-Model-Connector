@@ -60,7 +60,8 @@ const core: Core = {
 let daemon: Daemon;
 const realError = console.error;
 const opened: string[] = [];
-const page = { openFloor: () => opened.push('floor'), openSetup: () => opened.push('setup'), nudge: () => opened.push('nudge'), open: () => opened.push('open'), close: async () => {} } as unknown as Page;
+const setup = { ready: false, next: 'practice', say: 'x', computer: { system: 'mac', memory_gb: 16 }, app: { state: 'open', name: 'Ollama' }, practice: 'not_run', folders: 0 };
+const page = { setup: { status: async () => setup, step: async (i: { step: string }) => { opened.push(i.step); return setup } }, openFloor: () => opened.push('floor'), openSetup: () => opened.push('setup'), nudge: () => opened.push('nudge'), open: () => opened.push('open'), close: async () => {} } as unknown as Page;
 
 before(async () => {
   console.error = () => {};
@@ -98,6 +99,9 @@ for (const [era, mode] of [['modern', { pin: '2026-07-28' }], ['legacy', 'legacy
         ['open_page', { page: 'dashboard' }],
         ['open_page', { page: 'approval' }],
         ['open_page', { page: 'setup' }],
+        ['setup_status', {}],
+        ['set_up', { step: 'practice' }],
+        ['show_floor', {}],
       ];
       for (const [name, args] of good) {
         const r = await call(name, args);
@@ -106,7 +110,10 @@ for (const [era, mode] of [['modern', { pin: '2026-07-28' }], ['legacy', 'legacy
         assert.equal(r.content.length, 1);
       }
       assert.equal(callers.at(-1), `app-${era}`);
-      assert.deepEqual(opened.splice(0), ['floor', 'nudge', 'setup']);
+      assert.deepEqual(opened.splice(0), ['floor', 'nudge', 'setup', 'practice', 'floor'], 'without MCP Apps, the floor opens in the browser');
+      const floor = tools.find(t => t.name === 'show_floor')!._meta as { ui: { resourceUri: string } };
+      const { contents: [drawn] } = await client.readResource({ uri: floor.ui.resourceUri });
+      assert.equal(drawn!.mimeType, 'text/html;profile=mcp-app'); assert.match((drawn as { text: string }).text, /^<!doctype html>/i);
 
       const failure = async (name: string, args: Record<string, unknown>) => {
         const r = await call(name, args);
@@ -147,3 +154,16 @@ test('stdout carries only protocol messages, and the server ends when its input 
     assert.equal(callers.at(-1), 'raw');
   } finally { if (child.exitCode === null) child.kill('SIGKILL') }
 });
+
+for (const [era, mode] of [['modern', { pin: '2026-07-28' }], ['legacy', 'legacy']] as const) {
+  test(`an app that can draw pages gets the floor in the chat, ${era} protocol`, async () => {
+    const client = new Client({ name: 'x', version: '1' }, { versionNegotiation: { mode }, capabilities: { extensions: { 'io.modelcontextprotocol/ui': { mimeTypes: ['text/html;profile=mcp-app'] } } } });
+    await client.connect(new StdioClientTransport({ command: process.execPath, args: [CLI, 'mcp'], env, stderr: 'inherit' }));
+    try {
+      opened.length = 0;
+      const r = await client.callTool({ name: 'show_floor', arguments: {} });
+      assert.equal((r.structuredContent as { shown: string }).shown, 'chat');
+      assert.deepEqual(opened, []);
+    } finally { await client.close() }
+  });
+}

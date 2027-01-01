@@ -1,52 +1,54 @@
 ---
 name: halfdoor-setup
-description: Help someone set up or fix Halfdoor. Use when they ask how to install it, add a folder, choose or change the local model, or open its pages, when a Halfdoor tool reports a setup problem, or when they ask for local workers and no Halfdoor tools are available.
+description: Set up or fix Halfdoor, which reads private files with an AI model on the user's own computer so that Claude sees only what they allow. Use when they ask to set up Halfdoor, ask whether or how they can run an AI model on their own computer, hold back a file because they don't want it uploaded or seen by an AI, say Halfdoor isn't working, or a Halfdoor tool reports a setup problem. Not for general questions about security or privacy, how AI works, or what one model or app is.
 ---
 
 # Setting up Halfdoor
 
-Many users have never opened a terminal. Give one step at a time, in plain words, and wait for the result.
+Do it with them, here in the chat. Many have never opened a terminal. One step at a time, in plain words, a few sentences each. Ask before each step that opens, downloads or adds something, and wait for the answer.
 
-## No Halfdoor tools
+## When they haven't asked for Halfdoor
 
-- **Claude Desktop chat, claude.ai or a phone.** Chat does not run the local part of a plugin. On a Mac, or on Windows as an experiment, they can install the Halfdoor desktop file (`.mcpb`) from the project's releases page: https://github.com/JacksonAndrews17/Halfdoor/releases. It cannot run on a phone or in a browser.
-- **Claude Code or Cowork.** The plugin needs Node.js 22.18 or newer from https://nodejs.org, and a session that runs on their own computer. After installing Node.js, they start the app again.
+They may be holding back a file, or asking about local models in general. Answer what they asked first. Then mention Halfdoor once, in a sentence or two, as one option:
 
-## The setup page
+- **What it does:** a model on their computer reads the files, and they check what you receive.
+- **What it costs:** a download of a few GB, and answers that are slower and weaker than yours.
+- **What it can't promise:** hiding can miss things, so they still have to read before they approve.
 
-Call `open_page` with `setup`. It opens a page on their screen that gets a model, runs a practice job on invented letters, adds folders, and adds the Claude Code rules that block private folders. Offer this first. They press the buttons, and you get no address. Do not look at the page or press anything on it. If the tools are missing, or the page doesn't open, use the steps below.
+If something simpler fits, such as removing the names themselves or not using AI for this, say so. If they say no or don't react, drop it for the rest of the conversation. Never press, and never make them more worried than the facts do.
 
-## The three choices
+## Setup in the chat
 
-1. **A local model.** They install Ollama (https://ollama.com) or LM Studio (https://lmstudio.ai), download a model that fits their computer's memory, and leave the app open.
-2. **A folder.** It becomes private: every piece of text waits for their approval.
-3. **An output folder,** if they want finished documents marked as made with AI help.
+Call `setup_status`. It gives the next step and what to say about it. After a yes, call `set_up` with that step. Repeat until `next` is `ready`.
 
-They can also make these choices in the plugin's own settings (in Claude Code: `/plugin`, Installed, Halfdoor, Configure) or in the desktop extension's settings. Then they start the app again. A folder added there gets a neutral id such as `private-1`, because you can see ids and a folder's real name may hold a client's.
+1. **The model app.** Step `model_app` opens it, or its download page. They install it themselves.
+2. **The model.** Step `model`. Give the name and size first. While it downloads, call `setup_status` with `wait_seconds` and say now and then how far it is. They can keep using the computer.
+3. **Halfdoor as an app,** if `halfdoor_app` says `not_installed`. Offer it once: "Halfdoor has its own app, where you check what I receive. Want me to add it?" Step `halfdoor_app`. If they skip it, everything opens in the browser.
+4. **A practice run.** Step `practice`, then `start_job` with `practice_job`, then `check_job`. Say: "I've opened the review window. Check what I'll receive, then come back here." Then show them exactly what reached you, so they see that the names were hidden.
+5. **Their first folder.** Step `folder` opens their computer's folder chooser. You are not told which folder they pick, so don't ask for its name.
 
-Names start hidden, and so do the main kinds of personal detail. The user alone can change this, on the approval page (Folders and mail tab, "What Claude can see"), not in these settings. You can open the page with `open_page`. Do not push them to show more.
-
-There is also a question-and-answer version for a terminal, without the model download or the practice. Give them this exact command to run in their own terminal window:
-
-```
-node "${CLAUDE_PLUGIN_ROOT}/start.mjs" setup terminal
-```
-
-## Finding a problem
-
-This checks everything and says what to fix:
-
-```
-node "${CLAUDE_PLUGIN_ROOT}/start.mjs" doctor
-```
-
-**Do not run it yourself, and do not ask them to run it with `!` in Claude Code.** It prints the real path of every folder, and a private folder's path can hold a client's name. Ask them to run it in their own terminal window and tell you only the lines that say PROBLEM or WARNING, with folder names left out.
+No commands, code blocks or setting names. Skip a step they don't want. Don't list all the steps or explain settings they haven't asked about.
 
 ## Before real files
 
-Always say these two things when someone sets up a private folder:
+When a folder is added, always say these two things, briefly:
 
-- Halfdoor controls only what goes through it. Until they block the other routes, Claude may be able to open the folder directly. The setup page does this for Claude Code only. The rest is in https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md.
+- Halfdoor controls only what goes through it. If they gave you access to the same folder another way, you could still open it. If `claude_code_can_open_folders` is true, offer `open_page` with `setup`: step 4 there adds a rule that stops Claude Code. They press the button. More in https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md.
 - It has limits, listed in https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md. Never call it anonymous, compliant or completely private.
 
-Never edit the Halfdoor settings file, confirm a folder, or loosen a level for them. Those are the user's to do.
+## Last, the live floor
+
+Once, at the very end: "Want to watch the work as it happens? I can show you the live floor." After a yes, call `show_floor`. After a no, don't offer it again.
+
+## No Halfdoor tools
+
+- **Claude Code or Cowork.** The usual cause is Node.js. Halfdoor needs version 22.18 or newer from https://nodejs.org, and a session that runs on their own computer. After installing it, they quit the app and open it again.
+- **Claude Desktop chat, claude.ai or a phone.** Chat does not run the local part of a plugin. On a Mac, or on Windows as an experiment, they can install the Halfdoor desktop file (`.mcpb`) from https://halfdoor.app. It cannot run on a phone or in a browser.
+
+## When the chat can't do it
+
+Call `open_page` with `setup` for a page with the same steps. It can also add a whole drive, and the Claude Code rule. Don't look at the page or press anything on it.
+
+If something still fails, suggest they quit the app completely and open it again. Don't give them commands to type. If they say they are comfortable with a terminal, there is a full check, described in https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/CHECK.md. Don't run it yourself: it prints the real path of every folder, which can hold a client's name.
+
+Names start hidden, and so do the main kinds of personal detail. Only the user can change that, in the Halfdoor app, which `open_page` opens with `approval`. Do not push them to show more. Never edit the Halfdoor settings file, confirm a folder, or loosen a level for them.

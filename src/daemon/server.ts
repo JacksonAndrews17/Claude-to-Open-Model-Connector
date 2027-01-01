@@ -9,6 +9,7 @@ import { LwError, TOOLS } from '../contract/index.ts';
 import type { ToolName } from '../contract/index.ts';
 import type { Caller, Core, LocalCore } from '../core/api.ts';
 import { floorRoutes } from '../dashboard/serve.ts';
+import type { Chat } from '../guide/chat.ts';
 import { createGuide } from '../guide/guide.ts';
 import { startPage } from '../private/page.ts';
 import type { Page, PageOptions } from '../private/page.ts';
@@ -68,7 +69,7 @@ const answering = (socketPath: string) => new Promise<boolean>(done => {
 });
 
 /** The local pages. `busy` is true while the setup page is in use. */
-export type Pages = Page & { openSetup?(): void; busy?(): boolean };
+export type Pages = Page & { openSetup?(): void; setup?: Chat; busy?(): boolean; /** Halfdoor's own app, once it can be added. */ openInstall?(): void; installed?(): boolean };
 
 export async function startDaemon(o: { core: Core; socketPath: string; version: string; idleMs?: number; page?: Pages }): Promise<Daemon> {
   const { core, socketPath, version, page, idleMs = 15 * 60_000 } = o;
@@ -100,6 +101,12 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
         else if (asked.data.method === 'showApproval') page.nudge();
         else page.open();
         return send(res, 200, { ok: true, result: null });
+      }
+      if (asked.success && (asked.data.method === 'setupStatus' || asked.data.method === 'setUp')) {
+        if (!page?.setup) throw new LwError('internal', 'The local pages are not running.');
+        const given = <T>(s: z.ZodType<T>) => { const p = s.safeParse(asked.data.params ?? {}); if (!p.success) throw new LwError('bad_input', 'The request did not have the expected fields.'); return p.data };
+        const result = asked.data.method === 'setUp' ? await page.setup.step(given(TOOLS.set_up.input)) : await page.setup.status(given(TOOLS.setup_status.input));
+        return send(res, 200, { ok: true, result: TOOLS.setup_status.output.parse(result) });
       }
       if (!asked.success || !Object.hasOwn(METHODS, asked.data.method)) throw new LwError('bad_input', 'Unknown request.');
       const { tool, run } = METHODS[asked.data.method]!;
@@ -163,16 +170,17 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
 /** The one web server on this computer: the approval page, and room for the dashboard. */
 async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions['openBrowser']): Promise<Pages> {
   const guide = createGuide({
-    home, core, port: () => page.port, openApproval: show => page.open(show), openFloor: () => page.openFloor(), ...(openBrowser && { openBrowser }),
+    home, core, port: () => page.port, openApproval: show => page.open(show), openFloor: () => page.openFloor(),
+    halfdoorApp: () => page.openInstall && page.installed ? { open: page.openInstall, installed: page.installed } : undefined, ...(openBrowser && { openBrowser }),
   });
   const floor = floorRoutes({ core, openApproval: show => page.open(show) });
-  const page: Page = await startPage({
+  const page: Pages = await startPage({
     home, desk: core.desk, levels: core.levels, copies: core.copies, mail: core.mail, preview: core.preview, records: core.records, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, stop: core.stopEverything, resume: core.resume,
     ...(openBrowser && { openBrowser }),
     also: (req, res) => guide.handle(req, res) || floor(req, res),
   });
   core.onWaiting = () => page.nudge();
-  return { ...page, openSetup: guide.open, busy: guide.busy, close: () => { guide.close(); return page.close() } };
+  return { ...page, openSetup: guide.open, setup: guide.chat, busy: guide.busy, close: () => { guide.close(); return page.close() } };
 }
 
 /**
