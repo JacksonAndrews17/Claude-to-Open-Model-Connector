@@ -232,6 +232,8 @@ function deskText() {
   const f = floor, got = [...f.files.values()].filter(x => x.got && x.at === 'desk').length, has = [];
   if (got) has.push(plural(got, 'result')); else if (f.charsToClaude) has.push(`${count(f.charsToClaude)} characters`);
   if (kind === 'play' ? [...f.sources.keys()].some(id => feed.names(id).length) : namesGiven(f).some(s => s.names === 'given' || s.names === 'had')) has.push('file names');
+  const ready = [...f.files.values()].filter(x => !x.got && x.at === 'desk').length; // Sent, and Claude has not asked for them yet.
+  if (!has.length && ready) return `can collect ${plural(ready, 'result')}`;
   return has.length ? `has ${has.join(' and ')}` : whole && !f.desk.asked ? 'has nothing yet' : 'has no results yet';
 }
 function namesCard() {
