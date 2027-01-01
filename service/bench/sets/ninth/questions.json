@@ -1,0 +1,1206 @@
+[
+ {
+  "file": "01_parking_permit_letter.txt",
+  "question": "What will it cost to keep my permit next year, and by when do I need to renew?",
+  "look_for": [
+   "new price",
+   "expiry date"
+  ],
+  "needed": [
+   "expires on 31 December 2026",
+   "first permit rises from £58 to £64"
+  ],
+  "answer": "£64 for a first permit; renew before the current one expires on 31 December 2026."
+ },
+ {
+  "file": "01_parking_permit_letter.txt",
+  "question": "What is changing about parking on my street?",
+  "look_for": [
+   "controlled hours",
+   "shared bays"
+  ],
+  "needed": [
+   "will run from 8am to 8pm, Monday to Saturday",
+   "will become shared use, so non-residents may park there for up to two hours"
+  ],
+  "answer": "Controlled hours extend to 8am-8pm Monday to Saturday, and three bays become shared use with a two hour limit for non-residents."
+ },
+ {
+  "file": "01_parking_permit_letter.txt",
+  "question": "If I get a new car, can I move the permit across?",
+  "look_for": [
+   "transfer rule",
+   "fee"
+  ],
+  "needed": [
+   "You can transfer a permit to a new vehicle once a year without charge; after that a £15 administration fee applies."
+  ],
+  "answer": "Yes, once a year free, then £15 per transfer."
+ },
+ {
+  "file": "02_school_camp_email.txt",
+  "question": "How much is camp and when is it due?",
+  "look_for": [
+   "cost",
+   "payment deadline"
+  ],
+  "needed": [
+   "The total is $185 per student.",
+   "Pay by Friday 26 February"
+  ],
+  "answer": "$185, due by Friday 26 February."
+ },
+ {
+  "file": "02_school_camp_email.txt",
+  "question": "What should my child pack?",
+  "look_for": [
+   "packing list",
+   "banned items"
+  ],
+  "needed": [
+   "sleeping bag and pillow",
+   "raincoat (a real one, not a hoodie)",
+   "No phones, smart watches or energy drinks."
+  ],
+  "answer": "Sleeping bag, pillow, two pairs of shoes, a real raincoat, togs, towel, sunhat, sunscreen, drink bottle and nut-free baking; no phones, smart watches or energy drinks."
+ },
+ {
+  "file": "02_school_camp_email.txt",
+  "question": "My child has an inhaler. What do I need to do?",
+  "look_for": [
+   "medicine instructions",
+   "form deadline"
+  ],
+  "needed": [
+   "The yellow form must come back by 19 February.",
+   "Inhalers and adrenaline pens stay with the child AND a spare comes to me."
+  ],
+  "answer": "Return the yellow health form by 19 February; the child keeps the inhaler and a spare goes to the teacher."
+ },
+ {
+  "file": "03_vet_reminder.txt",
+  "question": "How do I give the ear medicine and for how long?",
+  "look_for": [
+   "drop dose",
+   "tablet dose"
+  ],
+  "needed": [
+   "5 drops in each ear once daily for 10 days",
+   "half a tablet with food, once daily for 5 days, then stop"
+  ],
+  "answer": "Five drops per ear daily for 10 days, plus half a tablet with food daily for 5 days."
+ },
+ {
+  "file": "03_vet_reminder.txt",
+  "question": "Is my dog overweight, and what should I change?",
+  "look_for": [
+   "weight",
+   "food amount"
+  ],
+  "needed": [
+   "Weight 31.4 lb, up 2.8 lb since last July.",
+   "Please cut his daily kibble from 1 1/2 cups to 1 1/4 cups"
+  ],
+  "answer": "Yes, 31.4 lb against a target of about 28 lb; reduce kibble to 1 1/4 cups a day and count treats."
+ },
+ {
+  "file": "03_vet_reminder.txt",
+  "question": "What appointments are coming up?",
+  "look_for": [
+   "recheck",
+   "vaccines and tests"
+  ],
+  "needed": [
+   "Please book an ear recheck in 12 to 14 days.",
+   "Rabies booster: due March 3, 2027",
+   "Heartworm test: due April 2027"
+  ],
+  "answer": "Ear recheck in 12-14 days, rabies booster on March 3, heartworm test in April, and a dental cleaning recommended in spring."
+ },
+ {
+  "file": "04_gp_referral_letter.txt",
+  "question": "What did the blood test show?",
+  "look_for": [
+   "result",
+   "diagnosis"
+  ],
+  "needed": [
+   "Your blood results show that your HbA1c is 51 mmol/mol.",
+   "A level of 48 or above on two separate tests points to type 2 diabetes."
+  ],
+  "answer": "HbA1c of 51, after 49 in September, so type 2 diabetes has been diagnosed."
+ },
+ {
+  "file": "04_gp_referral_letter.txt",
+  "question": "How should I take the new tablets?",
+  "look_for": [
+   "dose",
+   "when to stop"
+  ],
+  "needed": [
+   "Start metformin 500 mg once a day with your evening meal.",
+   "increase to twice a day",
+   "stop the metformin and phone us the same day"
+  ],
+  "answer": "500 mg with the evening meal, going to twice daily after two weeks if no stomach upset; stop and phone if vomiting."
+ },
+ {
+  "file": "04_gp_referral_letter.txt",
+  "question": "What appointments or checks do I still need to sort out?",
+  "look_for": [
+   "blood test",
+   "home readings"
+  ],
+  "needed": [
+   "Book a blood test with our nurse, Aoife, for early March.",
+   "I would like two weeks of home readings before deciding anything.",
+   "I have also referred you for retinal screening."
+  ],
+  "answer": "A blood test in early March, two weeks of home blood pressure readings, retinal screening and the education programme."
+ },
+ {
+  "file": "05_netball_group_chat.txt",
+  "question": "Where and when is tonight's game now?",
+  "look_for": [
+   "new venue",
+   "new time"
+  ],
+  "needed": [
+   "indoor court 2 at Marlow Bay Leisure Centre, 7.45 not 6.30"
+  ],
+  "answer": "Indoor court 2 at the leisure centre at 7.45."
+ },
+ {
+  "file": "05_netball_group_chat.txt",
+  "question": "How much do I owe for the season and when?",
+  "look_for": [
+   "fee",
+   "due date"
+  ],
+  "needed": [
+   "$96 each for the autumn season, due to me by the 19th.",
+   "$12 a game for fill ins, cash is fine"
+  ],
+  "answer": "$96 by the 19th for members; fill-ins pay $12 a game."
+ },
+ {
+  "file": "05_netball_group_chat.txt",
+  "question": "Who is playing which position?",
+  "look_for": [
+   "positions"
+  ],
+  "needed": [
+   "you can be GK. Priya WA, Aroha C, I'll do GD"
+  ],
+  "answer": "Mel is GK, Priya WA, Aroha C and Tash GD."
+ },
+ {
+  "file": "06_society_water_notice.txt",
+  "question": "When will we have no water, and what should we do beforehand?",
+  "look_for": [
+   "cleaning date and hours",
+   "preparation"
+  ],
+  "needed": [
+   "Sunday, 17 January 2027, from 9.00 a.m. to 3.00 p.m.",
+   "Please fill sufficient water the previous evening."
+  ],
+  "answer": "No water on 17 January from 9 to 3; fill water the evening before."
+ },
+ {
+  "file": "06_society_water_notice.txt",
+  "question": "What are the new water timings?",
+  "look_for": [
+   "morning slot",
+   "evening slot"
+  ],
+  "needed": [
+   "Morning: 6.00 a.m. to 8.30 a.m.",
+   "Evening: 6.30 p.m. to 8.00 p.m."
+  ],
+  "answer": "From 18 January, 6.00-8.30 a.m. and 6.30-8.00 p.m."
+ },
+ {
+  "file": "06_society_water_notice.txt",
+  "question": "How much maintenance is due and what if I pay late?",
+  "look_for": [
+   "amount and due date",
+   "late interest"
+  ],
+  "needed": [
+   "Quarterly maintenance of Rs. 7,350 for January to March is payable by 31 January.",
+   "Interest at 18% per annum applies after that date."
+  ],
+  "answer": "Rs. 7,350 by 31 January, with 18% yearly interest after that."
+ },
+ {
+  "file": "07_pharmacy_transfer_note.txt",
+  "question": "Is there a problem with how the thyroid pill is being taken?",
+  "look_for": [
+   "interaction",
+   "what to change"
+  ],
+  "needed": [
+   "the levothyroxine and the calcium tablets she buys herself should be at least four hours apart",
+   "Move calcium to lunch."
+  ],
+  "answer": "Yes, calcium was taken at the same time; keep them four hours apart by moving calcium to lunch."
+ },
+ {
+  "file": "07_pharmacy_transfer_note.txt",
+  "question": "When can I pick up the blister pack?",
+  "look_for": [
+   "pickup day",
+   "first date"
+  ],
+  "needed": [
+   "Blister packs: free, weekly, ready every Friday after 2.",
+   "First one is ready this Friday."
+  ],
+  "answer": "Every Friday after 2, starting this Friday."
+ },
+ {
+  "file": "07_pharmacy_transfer_note.txt",
+  "question": "What do I still have to do?",
+  "look_for": [
+   "to-do list"
+  ],
+  "needed": [
+   "ask Dr. Mehta's office to send last blood results to pharmacy",
+   "cancel auto-refill at the old pharmacy",
+   "find out if the benefits plan covers the new glasses"
+  ],
+  "answer": "Get blood results sent, cancel the old auto-refill, tell Simran the days, and check glasses coverage."
+ },
+ {
+  "file": "08_garage_invoice.csv",
+  "question": "How much do I still have to pay and how can I pay it?",
+  "look_for": [
+   "balance",
+   "payment methods"
+  ],
+  "needed": [
+   "Balance due on collection,4520.25",
+   "Card or EFT only, no cash."
+  ],
+  "answer": "R4,520.25 on collection, by card or EFT."
+ },
+ {
+  "file": "08_garage_invoice.csv",
+  "question": "Is there anything I need to fix urgently?",
+  "look_for": [
+   "urgent repair",
+   "cost"
+  ],
+  "needed": [
+   "We strongly recommend replacement within 1 000 km. Quote R4 900 incl. water pump.",
+   "Timing belt has not been changed on record"
+  ],
+  "answer": "Yes, the timing belt, within 1,000 km, quoted at R4,900 including the water pump."
+ },
+ {
+  "file": "08_garage_invoice.csv",
+  "question": "How long are the new parts guaranteed?",
+  "look_for": [
+   "warranty period"
+  ],
+  "needed": [
+   "Parts fitted are guaranteed for 6 months or 10 000 km, whichever comes first."
+  ],
+  "answer": "6 months or 10,000 km."
+ },
+ {
+  "file": "09_renovation_notes.md",
+  "question": "How much have we paid so far and what is the next payment?",
+  "look_for": [
+   "paid stages",
+   "next stage"
+  ],
+  "needed": [
+   "| Deposit on signing | 20 | $7,720 | paid 12 Feb |",
+   "| Start of wet works | 40 | $15,440 | paid 2 Mar |",
+   "| Carpentry delivery | 35 | $13,510 | due when cabinets arrive |"
+  ],
+  "answer": "$23,160 paid; next is $13,510 when the cabinets arrive."
+ },
+ {
+  "file": "09_renovation_notes.md",
+  "question": "When are workers allowed to make noise?",
+  "look_for": [
+   "permitted hours"
+  ],
+  "needed": [
+   "Noisy works only Mon–Fri 9am to 5pm. No hacking on Saturdays."
+  ],
+  "answer": "Weekdays 9am to 5pm only."
+ },
+ {
+  "file": "09_renovation_notes.md",
+  "question": "What is the warranty on the work?",
+  "look_for": [
+   "workmanship",
+   "waterproofing"
+  ],
+  "needed": [
+   "12 months on workmanship, 5 years on waterproofing. Report in writing with photos."
+  ],
+  "answer": "12 months workmanship and 5 years waterproofing."
+ },
+ {
+  "file": "10_care_home_rota.csv",
+  "question": "Which shifts still need covering this week?",
+  "look_for": [
+   "agency gap",
+   "reason"
+  ],
+  "needed": [
+   "Agency (TBC),,,,,,N,N",
+   "Fri 15 and Sat 16 nights: Callum cannot cover (family wedding)."
+  ],
+  "answer": "Friday 15 and Saturday 16 nights, awaiting agency confirmation by Wednesday noon."
+ },
+ {
+  "file": "10_care_home_rota.csv",
+  "question": "What do night staff need to watch out for with residents?",
+  "look_for": [
+   "repositioning",
+   "falls",
+   "meds keys"
+  ],
+  "needed": [
+   "is on two-hourly repositioning overnight; chart must be signed each time.",
+   "Sensor mat to be checked at the start of every night shift."
+  ],
+  "answer": "Two-hourly repositioning in room 14, sensor mat check for room 6, and only Joy or Fatima hold medication keys."
+ },
+ {
+  "file": "10_care_home_rota.csv",
+  "question": "What are the shift times?",
+  "look_for": [
+   "early",
+   "late",
+   "night"
+  ],
+  "needed": [
+   "E = 07:00-14:30,L = 14:00-21:30,N = 21:00-07:30"
+  ],
+  "answer": "Early 7:00-14:30, late 14:00-21:30, night 21:00-7:30."
+ },
+ {
+  "file": "11_deposit_deductions_letter.txt",
+  "question": "How much of my deposit are they keeping, and for what?",
+  "look_for": [
+   "items",
+   "total",
+   "balance"
+  ],
+  "needed": [
+   "Professional oven clean: £65.00",
+   "Carpet in the rear bedroom: £180.00",
+   "Replacement of one fob for the communal door: £35.00",
+   "Rent: £212.88",
+   "Total proposed deductions: £492.88"
+  ],
+  "answer": "£492.88: oven £65, carpet £180, fob £35, rent £212.88; £657.12 comes back."
+ },
+ {
+  "file": "11_deposit_deductions_letter.txt",
+  "question": "How do I dispute something and what is the deadline?",
+  "look_for": [
+   "what to send",
+   "date"
+  ],
+  "needed": [
+   "please tell us which one and why, and send any evidence you have",
+   "by 8 March 2027"
+  ],
+  "answer": "Say which item and why with evidence by 8 March; otherwise use the scheme's free resolution service within three months."
+ },
+ {
+  "file": "11_deposit_deductions_letter.txt",
+  "question": "Are they charging me for the marks on the walls?",
+  "look_for": [
+   "wall marks"
+  ],
+  "needed": [
+   "We are not proposing any charge for the marks on the hallway walls, which we consider fair wear and tear after two years"
+  ],
+  "answer": "No, those are treated as fair wear and tear."
+ },
+ {
+  "file": "12_discharge_summary.txt",
+  "question": "Which medicines changed and what should I stop taking?",
+  "look_for": [
+   "changed",
+   "new",
+   "stop"
+  ],
+  "needed": [
+   "Furosemide: now 40 mg TWICE a day (was 20 mg once).",
+   "Dapagliflozin 10 mg once each morning.",
+   "Potassium chloride 20 mEq once a day with food.",
+   "Ibuprofen and naproxen (including over-the-counter)."
+  ],
+  "answer": "Furosemide is now 40 mg twice daily; dapagliflozin and potassium are new; stop ibuprofen and naproxen."
+ },
+ {
+  "file": "12_discharge_summary.txt",
+  "question": "When should I call the nurse?",
+  "look_for": [
+   "weight gain",
+   "symptoms"
+  ],
+  "needed": [
+   "you gain 3 lb in one day or 5 lb in one week",
+   "you need more pillows to breathe at night",
+   "you are dizzy when standing"
+  ],
+  "answer": "If weight rises 3 lb in a day or 5 in a week, ankles or belly swell, breathing needs more pillows, or dizziness on standing."
+ },
+ {
+  "file": "12_discharge_summary.txt",
+  "question": "What appointments do I have coming up?",
+  "look_for": [
+   "clinic",
+   "blood test",
+   "cardiology"
+  ],
+  "needed": [
+   "Heart failure clinic: Friday 03/12/2027 at 10:20 a.m.",
+   "Blood test (kidney function and potassium): Monday 03/15/2027",
+   "Cardiology (Dr. Anand): 04/06/2027 at 2:00 p.m."
+  ],
+  "answer": "Heart failure clinic 12 March, blood test 15 March, primary care within 2 weeks, cardiology 6 April."
+ },
+ {
+  "file": "13_job_offer.txt",
+  "question": "What is the pay package?",
+  "look_for": [
+   "salary",
+   "bonus",
+   "on-call"
+  ],
+  "needed": [
+   "Base salary of $128,000 per annum",
+   "discretionary annual bonus of up to 8% of base salary",
+   "attracts an allowance of $320 per rostered week"
+  ],
+  "answer": "$128,000 plus super, up to 8% bonus and $320 per on-call week."
+ },
+ {
+  "file": "13_job_offer.txt",
+  "question": "How much notice would either side have to give?",
+  "look_for": [
+   "probation notice",
+   "after probation"
+  ],
+  "needed": [
+   "either party may end the employment with two weeks' written notice",
+   "After probation, the notice period is five weeks."
+  ],
+  "answer": "Two weeks during the six-month probation, five weeks after."
+ },
+ {
+  "file": "13_job_offer.txt",
+  "question": "Can I go to a competitor if I leave?",
+  "look_for": [
+   "restraint terms"
+  ],
+  "needed": [
+   "For six months after leaving, you must not solicit clients you worked with in your final year.",
+   "This does not stop you from working for a competitor."
+  ],
+  "answer": "Yes, but you cannot solicit recent clients for six months."
+ },
+ {
+  "file": "14_loan_restructure_letter.txt",
+  "question": "What will I pay each month under the new arrangement?",
+  "look_for": [
+   "interest-only period",
+   "new instalment"
+  ],
+  "needed": [
+   "During this period you will pay interest only, of approximately KES 3,124 per month.",
+   "From September 2027 the instalment will be KES 12,900 per month."
+  ],
+  "answer": "About KES 3,124 from June to August, then KES 12,900 from September."
+ },
+ {
+  "file": "14_loan_restructure_letter.txt",
+  "question": "What do I have to do for the approval to take effect, and by when?",
+  "look_for": [
+   "addendum",
+   "guarantors"
+  ],
+  "needed": [
+   "You must sign the enclosed addendum before 31st May 2027.",
+   "must each sign the consent form"
+  ],
+  "answer": "Sign the addendum before 31 May and have both guarantors sign consent."
+ },
+ {
+  "file": "14_loan_restructure_letter.txt",
+  "question": "Can I still borrow from them while this is running?",
+  "look_for": [
+   "restriction",
+   "exceptions"
+  ],
+  "needed": [
+   "You may not apply for a new development loan or top-up until at least six instalments have been paid at the new rate.",
+   "Emergency loans of up to KES 20,000 and school fees loans remain available"
+  ],
+  "answer": "No new development loan or top-up until six new instalments are paid; emergency and school fees loans remain."
+ },
+ {
+  "file": "15_condo_agm_minutes.md",
+  "question": "Are condo fees going up?",
+  "look_for": [
+   "increase",
+   "start date",
+   "special assessment"
+  ],
+  "needed": [
+   "4.5% fee increase effective 1 July 2027 and **no special assessment** this year"
+  ],
+  "answer": "Yes, 4.5% from 1 July; no special assessment this year."
+ },
+ {
+  "file": "15_condo_agm_minutes.md",
+  "question": "When will the elevator be out and what should I do if that is a problem?",
+  "look_for": [
+   "dates",
+   "notify"
+  ],
+  "needed": [
+   "The north elevator will be out of service for about six weeks from 7 June.",
+   "should tell management by 14 May"
+  ],
+  "answer": "About six weeks from 7 June; tell management by 14 May."
+ },
+ {
+  "file": "15_condo_agm_minutes.md",
+  "question": "What are the new visitor parking rules?",
+  "look_for": [
+   "registration",
+   "maximum stay"
+  ],
+  "needed": [
+   "From 1 May, visitors must register plates at the front desk",
+   "Maximum stay is 48 hours, or seven nights per month per unit."
+  ],
+  "answer": "Register plates at the front desk from 1 May; 48 hours or seven nights a month maximum."
+ },
+ {
+  "file": "16_school_fees_circular.txt",
+  "question": "How much do I owe in total and how much must be paid before resumption?",
+  "look_for": [
+   "total due",
+   "minimum",
+   "deadline"
+  ],
+  "needed": [
+   "The total now due from you is therefore N404,500.",
+   "At least 70% of the total must be paid on or before resumption, and the balance not later than 28th May."
+  ],
+  "answer": "N404,500; at least 70% by resumption and the rest by 28 May."
+ },
+ {
+  "file": "16_school_fees_circular.txt",
+  "question": "When does my boarder child go back and what should they bring?",
+  "look_for": [
+   "date and time",
+   "items"
+  ],
+  "needed": [
+   "Resumption for boarders is Sunday, 25th April, between 12 noon and 5.00 p.m.",
+   "Two sets of white bedsheets, one mosquito net, a bucket, toiletries, and provisions not exceeding one medium carton."
+  ],
+  "answer": "25 April, noon to 5, with bedsheets, net, bucket, toiletries and provisions."
+ },
+ {
+  "file": "16_school_fees_circular.txt",
+  "question": "When is visiting day and the parents' meeting?",
+  "look_for": [
+   "visiting day",
+   "forum"
+  ],
+  "needed": [
+   "Visiting Sunday: 23rd May (2.00 p.m. to 5.00 p.m.)",
+   "Parents' Forum: Saturday, 19th June, 10.00 a.m."
+  ],
+  "answer": "Visiting is 23 May 2-5 p.m.; Parents' Forum 19 June at 10."
+ },
+ {
+  "file": "17_insurance_claim_emails.txt",
+  "question": "Is the water damage covered and what will I have to pay myself?",
+  "look_for": [
+   "coverage",
+   "deductible",
+   "exclusions"
+  ],
+  "needed": [
+   "sudden and accidental discharge of water from a household system is a covered peril",
+   "Your deductible is $1,500.",
+   "The policy does not pay to replace the failed supply line itself"
+  ],
+  "answer": "Yes; $1,500 deductible, and the failed line itself is not paid."
+ },
+ {
+  "file": "17_insurance_claim_emails.txt",
+  "question": "What do I need to send the adjuster and by when?",
+  "look_for": [
+   "documents",
+   "date"
+  ],
+  "needed": [
+   "What I need from you by June 21:",
+   "Photos of every damaged area",
+   "The plumber's invoice and, if possible, the failed part",
+   "The mitigation company's moisture readings",
+   "An itemized list of damaged personal property with approximate age"
+  ],
+  "answer": "Photos, plumber's invoice and part, moisture readings and a property list by June 21."
+ },
+ {
+  "file": "17_insurance_claim_emails.txt",
+  "question": "Can I claim for meals while the kitchen is unusable?",
+  "look_for": [
+   "coverage",
+   "how calculated"
+  ],
+  "needed": [
+   "your policy includes Additional Living Expense coverage",
+   "it pays the difference between what you normally spend on food and what you are spending now"
+  ],
+  "answer": "Yes, the extra over normal food spending; keep receipts."
+ },
+ {
+  "file": "18_rental_inspection_report.md",
+  "question": "What do we, the tenants, have to do after the inspection?",
+  "look_for": [
+   "tasks",
+   "deadline"
+  ],
+  "needed": [
+   "| Clean mould with diluted bleach or mould spray | Tenants | by 27 August |",
+   "| Clean heat pump filters | Tenants | by 27 August |"
+  ],
+  "answer": "Clean the mould and heat pump filters by 27 August."
+ },
+ {
+  "file": "18_rental_inspection_report.md",
+  "question": "Is anything being done about the bathroom mould problem?",
+  "look_for": [
+   "cause",
+   "repair",
+   "date"
+  ],
+  "needed": [
+   "The extractor fan switches on but moves very little air",
+   "| Replace bathroom extractor fan | Owner (quote requested) | by 10 September |"
+  ],
+  "answer": "The weak extractor fan is to be replaced by 10 September."
+ },
+ {
+  "file": "18_rental_inspection_report.md",
+  "question": "When is the plumber coming?",
+  "look_for": [
+   "date",
+   "time"
+  ],
+  "needed": [
+   "will come on Tuesday 17 August between 8 and 10 am"
+  ],
+  "answer": "Tuesday 17 August, 8-10 am."
+ },
+ {
+  "file": "19_choir_membership_list.csv",
+  "question": "How much are subscriptions and when are they due?",
+  "look_for": [
+   "amount",
+   "instalments",
+   "deadline"
+  ],
+  "needed": [
+   "Annual subscription is €90, or €45 for students and unwaged.",
+   "Half may be paid now and half in January. Deadline for first payment is 30 September."
+  ],
+  "answer": "€90 (€45 concession), first payment by 30 September."
+ },
+ {
+  "file": "19_choir_membership_list.csv",
+  "question": "What are the details for the festival?",
+  "look_for": [
+   "date",
+   "meeting time",
+   "dress"
+  ],
+  "needed": [
+   "Saturday 16 October. Meet at the hall 8.30am.",
+   "Black trousers or skirt, teal scarf."
+  ],
+  "answer": "16 October, meet 8.30am, black with teal scarf."
+ },
+ {
+  "file": "19_choir_membership_list.csv",
+  "question": "Are there any needs the committee should plan around for members?",
+  "look_for": [
+   "dietary",
+   "seating",
+   "large print"
+  ],
+  "needed": [
+   "Coeliac - check catering",
+   "Large print copies please",
+   "needs a chair"
+  ],
+  "answer": "Gluten-free catering, large print copies, and a chair for a member with a pacemaker."
+ },
+ {
+  "file": "20_dad_care_chat.txt",
+  "question": "When is the memory clinic appointment and what should we bring?",
+  "look_for": [
+   "date and time",
+   "preparation"
+  ],
+  "needed": [
+   "Tuesday 5 October at 11.15",
+   "They want a list of examples with dates, and someone who sees him often to come along"
+  ],
+  "answer": "5 October 11.15, with dated examples and someone who sees him often."
+ },
+ {
+  "file": "20_dad_care_chat.txt",
+  "question": "Why do we need to do the power of attorney quickly?",
+  "look_for": [
+   "capacity",
+   "alternative"
+  ],
+  "needed": [
+   "while he can still understand it",
+   "we'd have to go to the sheriff court for guardianship, which takes months and costs a lot more"
+  ],
+  "answer": "It must be done while he understands it, otherwise a slow, costly guardianship is needed."
+ },
+ {
+  "file": "20_dad_care_chat.txt",
+  "question": "Who is looking after him on which days this week?",
+  "look_for": [
+   "rota"
+  ],
+  "needed": [
+   "Mon me, Tue me, Wed Euan (evening), Thu Morag after shift, Fri me, Sat Euan all day, Sun Morag"
+  ],
+  "answer": "Kirsty Mon, Tue, Fri; Euan Wed evening and Sat; Morag Thu and Sun."
+ },
+ {
+  "file": "21_lease_agreement.txt",
+  "question": "When is rent late and what is the penalty?",
+  "look_for": [
+   "grace period",
+   "fee"
+  ],
+  "needed": [
+   "A payment received after the seventh day of the month is late.",
+   "The late fee is $75 or 5% of the overdue amount, whichever is greater"
+  ],
+  "answer": "After the 7th; $75 or 5% of the overdue amount, whichever is more."
+ },
+ {
+  "file": "21_lease_agreement.txt",
+  "question": "What does it cost to break the lease early?",
+  "look_for": [
+   "notice",
+   "fee",
+   "exceptions"
+  ],
+  "needed": [
+   "giving 60 days' written notice and paying a fee equal to two months' rent",
+   "This fee does not apply where the law allows early termination without penalty"
+  ],
+  "answer": "60 days' notice and two months' rent, unless the law allows penalty-free termination."
+ },
+ {
+  "file": "21_lease_agreement.txt",
+  "question": "Can we get a second pet?",
+  "look_for": [
+   "pet limit",
+   "fees"
+  ],
+  "needed": [
+   "One cat or one dog under 35 pounds is permitted with a signed pet addendum",
+   "$300 non-refundable fee and $35 monthly pet rent"
+  ],
+  "answer": "No, only one cat or one small dog is allowed, and a cat is already listed."
+ },
+ {
+  "file": "22_home_insurance_renewal.txt",
+  "question": "How much is the premium going up and why?",
+  "look_for": [
+   "old and new price",
+   "reasons"
+  ],
+  "needed": [
+   "Last year you paid £486.20.",
+   "Your renewal premium is £534.75",
+   "higher cost of building materials and labour, and the claim you made in January for storm damage to the garage roof"
+  ],
+  "answer": "From £486.20 to £534.75, due to building costs and the January storm claim."
+ },
+ {
+  "file": "22_home_insurance_renewal.txt",
+  "question": "Which excesses apply and has anything changed?",
+  "look_for": [
+   "excess amounts",
+   "change"
+  ],
+  "needed": [
+   "Standard excess: £250",
+   "Escape of water: £450",
+   "Subsidence: £1,000",
+   "The excess has risen from £350 to £450."
+  ],
+  "answer": "Standard and accidental damage £250, water £450 (up from £350), subsidence £1,000."
+ },
+ {
+  "file": "22_home_insurance_renewal.txt",
+  "question": "What happens to cover if we go away for a long time?",
+  "look_for": [
+   "unoccupancy limit",
+   "winter conditions"
+  ],
+  "needed": [
+   "If your home is empty for more than 30 consecutive days, cover for theft, vandalism and escape of water stops.",
+   "keep the heating at a minimum of 12 degrees or drain the water system while away"
+  ],
+  "answer": "After 30 days empty, theft, vandalism and water cover stop; in winter keep heating at 12 degrees or drain the system."
+ },
+ {
+  "file": "23_bank_statement.csv",
+  "question": "Why didn't we get bonus interest this month?",
+  "look_for": [
+   "reason",
+   "balances"
+  ],
+  "needed": [
+   "Bonus interest was not paid this month because the balance did not grow over the month."
+  ],
+  "answer": "The balance fell over the month."
+ },
+ {
+  "file": "23_bank_statement.csv",
+  "question": "How much did we spend on childcare in October?",
+  "look_for": [
+   "childcare debits"
+  ],
+  "needed": [
+   "02/10/2027,Direct debit Sunbeam Childcare Wattle Flat,BERTOLINI-MENON MIA,612.00",
+   "19/10/2027,Direct debit Sunbeam Childcare Wattle Flat,BERTOLINI-MENON MIA,612.00"
+  ],
+  "answer": "$1,224 in two payments of $612."
+ },
+ {
+  "file": "23_bank_statement.csv",
+  "question": "How much have we paid off on the home loan this month and what is still owing?",
+  "look_for": [
+   "repayments",
+   "balance"
+  ],
+  "needed": [
+   "HL REPAYMENT,\"2,380.00\"",
+   "EXTRA REPAYMENT,\"1,000.00\"",
+   "Balance at 31/10/2027,\"318,442.10\""
+  ],
+  "answer": "$3,380 paid; $318,442.10 owing."
+ },
+ {
+  "file": "24_employment_contract.txt",
+  "question": "What is the notice period?",
+  "look_for": [
+   "probation notice",
+   "after confirmation"
+  ],
+  "needed": [
+   "During probation, either side may end the employment with 15 days' notice.",
+   "After confirmation, the notice period on either side is 60 days."
+  ],
+  "answer": "15 days during probation, 60 days after confirmation."
+ },
+ {
+  "file": "24_employment_contract.txt",
+  "question": "Do I have to pay back the joining bonus if I leave?",
+  "look_for": [
+   "amount",
+   "condition"
+  ],
+  "needed": [
+   "joining bonus of Rs. 1,50,000",
+   "If you resign or are dismissed for misconduct within 12 months of joining, you must repay it in full."
+  ],
+  "answer": "Yes, all Rs. 1,50,000 if you leave within 12 months."
+ },
+ {
+  "file": "24_employment_contract.txt",
+  "question": "What documents should I bring on my first day?",
+  "look_for": [
+   "document list"
+  ],
+  "needed": [
+   "Original degree certificate and mark sheets; relieving letter from your previous employer; last three salary slips; two passport photographs; a cancelled cheque for salary credit; and your provident fund account number."
+  ],
+  "answer": "Degree certificate and mark sheets, relieving letter, three salary slips, two photos, a cancelled cheque and PF number."
+ },
+ {
+  "file": "25_student_support_plan.txt",
+  "question": "What extra help will my child get with reading?",
+  "look_for": [
+   "lessons",
+   "frequency",
+   "goal"
+  ],
+  "needed": [
+   "structured phonics lessons four times a week, 30 minutes, in a group of three",
+   "read a list of 40 words with short vowels, blends and digraphs with 90% accuracy (baseline: 58%)"
+  ],
+  "answer": "Phonics four times a week for 30 minutes in a group of three, aiming for 90% accuracy."
+ },
+ {
+  "file": "25_student_support_plan.txt",
+  "question": "What accommodations apply during tests and class?",
+  "look_for": [
+   "extra time",
+   "reading aloud",
+   "breaks"
+  ],
+  "needed": [
+   "Extra time (up to 50%) on assessments, in a quieter space",
+   "No unplanned reading aloud",
+   "Movement breaks about every 20 minutes"
+  ],
+  "answer": "Up to 50% extra time in a quiet space, no surprise reading aloud, breaks every 20 minutes and others."
+ },
+ {
+  "file": "25_student_support_plan.txt",
+  "question": "How should we handle homework that ends in tears?",
+  "look_for": [
+   "time limit",
+   "what to do"
+  ],
+  "needed": [
+   "Reading homework will be limited to ten minutes, with parents reading alternate pages.",
+   "If homework causes distress, stop and send a note; there is no penalty."
+  ],
+  "answer": "Keep it to ten minutes, share the reading, and stop with a note if it causes distress."
+ },
+ {
+  "file": "26_residents_association_minutes.md",
+  "question": "What is being done about the flooding, and when?",
+  "look_for": [
+   "survey finding",
+   "clearance date",
+   "repair timing"
+  ],
+  "needed": [
+   "Clearance is booked for the week of 22 November.",
+   "The repair to the collapsed section needs a separate budget and is unlikely before spring."
+  ],
+  "answer": "The culvert will be cleared the week of 22 November; the collapsed section waits until spring at earliest."
+ },
+ {
+  "file": "26_residents_association_minutes.md",
+  "question": "How much money does the association have and what did we agree to spend?",
+  "look_for": [
+   "balance",
+   "defibrillator cabinet",
+   "vote"
+  ],
+  "needed": [
+   "**Balance carried forward: £1,580.73**",
+   "spending up to £350 on a defibrillator cabinet",
+   "**Carried**, 19 for, 1 against, 3 abstentions."
+  ],
+  "answer": "£1,580.73; up to £350 for a defibrillator cabinet was approved."
+ },
+ {
+  "file": "26_residents_association_minutes.md",
+  "question": "Until when can I comment on the chandlery conversion?",
+  "look_for": [
+   "deadline",
+   "how"
+  ],
+  "needed": [
+   "is open for comments until 18 November",
+   "Residents are encouraged to comment individually on the council website."
+  ],
+  "answer": "18 November, individually on the council website."
+ },
+ {
+  "file": "27_specialist_report.txt",
+  "question": "What is the diagnosis?",
+  "look_for": [
+   "condition",
+   "severity"
+  ],
+  "needed": [
+   "Seropositive, erosive rheumatoid arthritis with high disease activity (DAS28 5.6)."
+  ],
+  "answer": "Erosive, seropositive rheumatoid arthritis with high disease activity."
+ },
+ {
+  "file": "27_specialist_report.txt",
+  "question": "How do I take the new medicines?",
+  "look_for": [
+   "weekly drug",
+   "folic acid",
+   "steroid taper"
+  ],
+  "needed": [
+   "Methotrexate 15 mg once WEEKLY, on Mondays",
+   "Folic acid 5 mg once weekly, on Wednesdays.",
+   "Prednisone 10 mg daily for two weeks, then 7.5 mg for two weeks, then 5 mg until review.",
+   "Hydroxychloroquine 200 mg daily."
+  ],
+  "answer": "Methotrexate weekly on Mondays, folic acid Wednesdays, tapering prednisone, hydroxychloroquine daily."
+ },
+ {
+  "file": "27_specialist_report.txt",
+  "question": "What adjustments at work are supported?",
+  "look_for": [
+   "duration",
+   "limits"
+  ],
+  "needed": [
+   "temporary adjusted duties for eight to twelve weeks: no heavy lifting over 10 kg, help with valves and hose couplings, and a later start on mornings when stiffness is severe"
+  ],
+  "answer": "For 8-12 weeks: no lifting over 10 kg, help with valves and couplings, later starts on bad mornings."
+ },
+ {
+  "file": "28_accident_witness_statement.txt",
+  "question": "How did the accident happen?",
+  "look_for": [
+   "time and place",
+   "forklift",
+   "fall"
+  ],
+  "needed": [
+   "A forklift came out of the warehouse from my left. I did not hear a horn.",
+   "My left foot went off the edge of the dock between the truck and the bay. I fell about four feet"
+  ],
+  "answer": "Stepping back from a forklift that gave no horn, the driver fell about four feet off the loading dock."
+ },
+ {
+  "file": "28_accident_witness_statement.txt",
+  "question": "What evidence suggests the warehouse knew about a hazard?",
+  "look_for": [
+   "broken light",
+   "earlier report"
+  ],
+  "needed": [
+   "the overhead light above bay 4 not lit",
+   "I had mentioned it to Terrence on a previous visit, about February 25, and he said a work order was in."
+  ],
+  "answer": "The bay light was out and had been reported to the supervisor about two weeks earlier."
+ },
+ {
+  "file": "28_accident_witness_statement.txt",
+  "question": "How has the injury affected earnings and ability to work?",
+  "look_for": [
+   "time off",
+   "pay rates",
+   "permanent limit"
+  ],
+  "needed": [
+   "I was off work completely from March 11 to September 13.",
+   "doing dispatch in the office, at $21.00 an hour. As a driver I earned $27.40 an hour",
+   "I should not lift more than 25 pounds overhead with my left arm, permanently."
+  ],
+  "answer": "Six months off, now on lower-paid light duty, with a permanent overhead lifting limit."
+ },
+ {
+  "file": "29_probate_solicitor_letter.txt",
+  "question": "Who gets the house and the field?",
+  "look_for": [
+   "house",
+   "field"
+  ],
+  "needed": [
+   "Rose Cottage and its garden pass to you, Cathal, and Deirdre in equal shares.",
+   "passes to your brother, Eoin Brophy"
+  ],
+  "answer": "The house goes equally to the two executors; the field goes to Eoin."
+ },
+ {
+  "file": "29_probate_solicitor_letter.txt",
+  "question": "What do I need to send the solicitor and how soon?",
+  "look_for": [
+   "documents",
+   "deadline"
+  ],
+  "needed": [
+   "Please return within 14 days:",
+   "a certified copy of your passport or driving licence",
+   "a utility bill dated within the last three months",
+   "the enclosed acceptance of executorship, signed and witnessed"
+  ],
+  "answer": "Within 14 days: certified ID, utility bill, PPS number, bank details, signed acceptance and possible claimants."
+ },
+ {
+  "file": "29_probate_solicitor_letter.txt",
+  "question": "What should we do about the empty house in the meantime?",
+  "look_for": [
+   "insurance",
+   "water and heating",
+   "visits"
+  ],
+  "needed": [
+   "notify the home insurer that it is unoccupied",
+   "have the water turned off and the heating set to protect against frost",
+   "check it at least weekly and keep a note of visits"
+  ],
+  "answer": "Tell the insurer, turn off water, protect against frost, redirect post and check weekly."
+ },
+ {
+  "file": "30_event_planning_notes.md",
+  "question": "Which vendor balances are still owing and when are they due?",
+  "look_for": [
+   "venue",
+   "caterer",
+   "dates"
+  ],
+  "needed": [
+   "| Bellwood Great House | venue + tables | 620,000 | 310,000 | 310,000 | 6 Jan |",
+   "| Yard Spice Catering | buffet, 125 heads | 875,000 | 250,000 | 625,000 | 22 Jan |",
+   "| Petals by Nadine | flowers | 140,000 | 70,000 | 70,000 | 28 Jan |"
+  ],
+  "answer": "Venue 310,000 by 6 Jan, caterer 625,000 by 22 Jan, flowers 70,000 by 28 Jan, plus coordinator, DJ and photographer."
+ },
+ {
+  "file": "30_event_planning_notes.md",
+  "question": "What food or access needs should the caterer and venue know about?",
+  "look_for": [
+   "allergy",
+   "diabetes",
+   "wheelchair",
+   "vegetarian"
+  ],
+  "needed": [
+   "shellfish allergy, severe",
+   "uses a wheelchair: table 1, near the ramp",
+   "9 vegetarian/Ital meals confirmed."
+  ],
+  "answer": "A severe shellfish allergy, a wheelchair user at table 1, a diabetic guest and nine vegetarian meals."
+ },
+ {
+  "file": "30_event_planning_notes.md",
+  "question": "What do we need for the marriage licence and by when?",
+  "look_for": [
+   "documents",
+   "deadline"
+  ],
+  "needed": [
+   "he needs proof he's been on the island at least 24 hours before applying, plus passport",
+   "birth certificate and proof of single status. Apply by 14 January."
+  ],
+  "answer": "Proof of 24 hours on the island, passport, birth certificate and proof of single status, by 14 January."
+ }
+]

@@ -130,3 +130,11 @@ After the fifth set the rules for hiding were reworked on `sets/sixth` (40 files
 - Names, organizations, addresses, contact details, numbers and birth dates still readable in the lines before the person checks: 2% at most.
 - Claude's answers from the lines alone: at least 68 of 90 right, and at most 9 wrong.
 - Health details have no mark. The figure is reported.
+
+Hiding passed: none of 335 names, addresses, numbers and birth dates was readable in the lines, and 1 of 510 in the whole files. Health details: 15 of 63 readable (24%). **The answers missed their mark**: 58 of 90 right, 32 incomplete, none wrong. In 23 a needed line had not been picked, and in 9 a label hid the very thing that was asked, nearly always about health.
+
+Changes after that: up to five lines for each thing asked, where they score close to the best one; whole short lists and small tables; the next message in a chat; and the date of a letter when the text says "within 14 days". Everything needed is now picked for 92% of the 366 questions seen so far, up from 84%, and 42% of a document is offered on average, up from 29%. Most of these files are one page or less. When a question is about health, the page now says that the health details are hidden and offers to show them.
+
+## Pass mark for the ninth set, written 2027-01-01 before its first run
+
+`sets/ninth` has 30 files of 200 to 1,500 words and 90 questions, unseen by anyone who works on the rules. The marks stay the same: at most 2% of names, addresses, numbers and birth dates readable before the person checks, at least 68 of 90 answers right, and at most 9 wrong. For a question about health the test counts the person as saying yes to showing health details.

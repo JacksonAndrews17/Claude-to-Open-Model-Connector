@@ -1,0 +1,40 @@
+field,value
+Business,Kgosi & Daughters Auto Clinic (Pty) Ltd
+Street address,"31 Marula Avenue, Witfontein, Polokwane, 0699"
+Telephone,010 000 5538
+Email,service@kgosiauto.example.co.za
+VAT number,4990123456
+Invoice number,INV-2027-0318
+Invoice date,2027-03-18
+Customer,Mr Sipho Mabuza
+Customer cell,060 000 2291
+Customer email,sipho.mabuza@example.com
+Vehicle,2016 Toyota Corolla 1.6
+Registration,DKR 482 L
+VIN,AHT00000X00123456
+Odometer in,148 220 km
+Technician,Lerato
+,
+line item,amount (ZAR)
+Major service (150 000 km) labour,1850.00
+Engine oil 5W-30 4.2 L,612.00
+Oil filter,145.00
+Air filter,268.00
+Spark plugs x4,520.00
+Brake fluid flush,390.00
+Front brake pads (replaced - 2 mm remaining),1140.00
+Wiper blades pair,310.00
+Subtotal,5235.00
+VAT 15%,785.25
+Total due,6020.25
+Deposit paid 2027-03-16,-1500.00
+Balance due on collection,4520.25
+,
+notes,detail
+Urgent,"Timing belt has not been changed on record and is past the interval. We strongly recommend replacement within 1 000 km. Quote R4 900 incl. water pump."
+Advisory,"Rear tyres 3 mm tread; plan to replace in the next six months. Left rear shock showing slight oil seep."
+Battery,"Tested at 71% health; fine for now."
+Warranty,"Parts fitted are guaranteed for 6 months or 10 000 km, whichever comes first."
+Next service,"165 000 km or March 2028"
+Collection,"Ready from 16:00 on 18 March. Gate closes 17:30. Card or EFT only, no cash."
+Banking,"Khanya Bank, account 62000114477, branch 250655, use invoice number as reference"

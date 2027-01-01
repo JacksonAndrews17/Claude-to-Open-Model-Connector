@@ -32,15 +32,18 @@ export function toLines(text: string, whole = WHOLE): string[] {
 /** What the small model reads to judge one line: the line with a little of what stands before and after it. */
 export const around = (lines: readonly string[], i: number): string => [lines[i - 1]?.slice(-160), lines[i], lines[i + 1]?.slice(0, 160)].filter(Boolean).join(' ');
 
-/** For each thing asked, this many lines. And never more than this many lines in all. */
-export const EACH = 3, MOST_LINES = 15;
+/**
+ * For each thing asked, up to EACH lines. After the first SURE_OF, a line must score within NEAR of the best one. Never more
+ * than MOST_LINES before lists and tables are completed. Chosen on the six seen sets of questions, see bench/MEASUREMENTS.md.
+ */
+export const EACH = 5, MOST_LINES = 18, SURE_OF = 2, NEAR = 4;
 /**
  * The lines to offer, in the order of the document. `scores` has one row for each thing asked and one number for each line.
  * Every row gets its best line before any row gets its second, so that no part of the question is left out.
  */
 export function choose(scores: readonly (readonly number[])[], each = EACH, most = MOST_LINES): number[] {
   const orders = scores.map(s => s.map((_, i) => i).sort((a, b) => s[b]! - s[a]!)), out = new Set<number>();
-  for (let n = 0; n < each; n++) for (const o of orders) if (o[n] !== undefined && out.size < most) out.add(o[n]!);
+  for (let n = 0; n < each; n++) for (const [k, o] of orders.entries()) if (o[n] !== undefined && out.size < most && (n < SURE_OF || scores[k]![o[n]!]! > scores[k]![o[0]!]! - NEAR)) out.add(o[n]!);
   return [...out].sort((a, b) => a - b);
 }
 const cells = (l: string) => l.split(/\||\t|,(?=\S)/).length;
@@ -57,10 +60,42 @@ export function topRow(lines: readonly string[], i: number): number | undefined 
   while (at > 0 && cells(lines[at - 1]!) === n) at--;
   return at === i ? undefined : at;
 }
+const ITEM = /^\s*(?:[-*•>☐☑✓□]|\[[ x]?\]|\(?\d{1,2}[.)]\s|\(?[a-z]\)\s)/i, LIST = 12;
+/** The rest of a short list, with the line that opens it. Half a list of what to bring is a wrong answer. */
+export function wholeList(lines: readonly string[], i: number): number[] {
+  const item = (n: number) => lines[n] !== undefined && ITEM.test(lines[n]!);
+  let from = i, to = i;
+  if (!item(i)) { if (!/[:：]\s*$/.test(lines[i]!)) return []; to = i + 1; if (!item(to)) return lines[to] === undefined ? [] : [to]; from = to }
+  while (item(from - 1)) from--;
+  while (item(to + 1)) to++;
+  if (to - from >= LIST) return [];
+  if (from > 0 && lines[from - 1]!.length < 200) from--;
+  return Array.from({ length: to - from + 1 }, (_, n) => from + n);
+}
+/** All of a small table once two of its rows were picked, because such a question compares or adds up. */
+function smallTable(lines: readonly string[], i: number, picked: ReadonlySet<number>): number[] {
+  const n = cells(lines[i]!);
+  if (n < 3) return [];
+  let from = i, to = i;
+  while (from > 0 && cells(lines[from - 1]!) === n) from--;
+  while (to + 1 < lines.length && cells(lines[to + 1]!) === n) to++;
+  const rows = Array.from({ length: to - from + 1 }, (_, k) => from + k);
+  return rows.length <= 16 && rows.filter(r => picked.has(r)).length > 2 ? rows : [];
+}
+const MESSAGE = /^(?:\[?\d{1,4}[\d/.:, -]*(?:[ap]m)?\]?\s*(?:-\s*)?)?(?:~\s*)?[^:\n]{1,30}?:\s/i;
+const WITHIN = /\b(?:within|in the next|no later than|after|from)\b[^.]{0,30}\b(?:days?|weeks?|months?)\b|\b(?:days?|weeks?|months?) (?:of|from) (?:the date|this|receipt)|\b(?:today|tomorrow|yesterday|this week|next week|next month)\b/i;
+const DATED = /^(?:date\b.*\d|sent:.*\d|dated\b.*\d|(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,? )?\d{1,2}(?:st|nd|rd|th)? \p{L}{3,9},? \d{4}$|\p{L}{3,9} \d{1,2},? \d{4}$|[^.!?]{0,40}, \d{1,2} \p{L}{3,9} \d{4}$|\d{1,2}[./-]\d{1,2}[./-]\d{2,4}$)/iu;
 /** What is offered to the person: the chosen lines, with what they need to make sense. */
-export function offer(lines: readonly string[], scores: readonly (readonly number[])[]): number[] {
-  const out = new Set(choose(scores));
-  for (const i of [...out]) { const top = topRow(lines, i); if (top !== undefined) out.add(top); for (const n of twins(lines, i).slice(0, 30)) out.add(n) }
+export function offer(lines: readonly string[], scores: readonly (readonly number[])[], each = EACH, most = MOST_LINES): number[] {
+  const first = choose(scores, each, most), out = new Set(first), chat = lines.length > 7 && lines.filter(l => MESSAGE.test(l)).length > lines.length * .7;
+  for (const i of first) {
+    const top = topRow(lines, i); if (top !== undefined) out.add(top);
+    for (const n of [...twins(lines, i).slice(0, 30), ...wholeList(lines, i), ...smallTable(lines, i, new Set(first))]) out.add(n);
+    // The next message is often the answer.
+    if (chat && i + 1 < lines.length) out.add(i + 1);
+  }
+  // "Within 14 days" means nothing without the date on the letter.
+  if ([...out].some(i => WITHIN.test(lines[i]!))) for (const i of lines.flatMap((l, n) => l.length < 80 && DATED.test(l) ? [n] : []).slice(0, 2)) out.add(i);
   return [...out].sort((a, b) => a - b);
 }
 /** The lines as they are sent. A gap shows where something was left out. */

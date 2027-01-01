@@ -16,7 +16,7 @@ import type { Secret } from '../../src/private/redact.ts';
 import { fromMarks } from '../../src/private/specialist.ts';
 import { loadSpecialist, pieces as parts } from '../../src/private/specialist-model.ts';
 import { FILES } from '../build.ts';
-import { gather, pieces, prepare, result } from '../src/details.ts';
+import { aboutHealth, gather, pieces, prepare, result } from '../src/details.ts';
 import { MODELS } from '../src/files.ts';
 import { raised } from '../src/spot.ts';
 import { around, join, offer, toLines } from '../src/lines.ts';
@@ -65,10 +65,11 @@ for (const f of names) {
 let whole = 0, share = 0, lines = 0; const sent: object[] = [], missed: string[] = [];
 for (const a of mine) {
   const text = read(a.file), all = toLines(text), want = [a.question, ...a.look_for], near = all.map((_, i) => around(all, i)), picked = offer(all, await kept('pick', [want, near], () => rank(want, near)));
-  const plain = join(all, picked), list = pieces(plain, { groups, words: [], shown: new Set(), found: found.get(a.file)! }), out = result(list), miss = a.needed.filter(n => !flat(plain).includes(flat(n)));
+  // For a question about health the page asks whether to show health details. This counts as a yes.
+  const plain = join(all, picked), asked = aboutHealth(want), list = pieces(plain, { groups: asked ? new Set([...groups].filter(g => g !== 'health')) : groups, words: [], shown: new Set(), found: found.get(a.file)! }), out = result(list), miss = a.needed.filter(n => !flat(plain).includes(flat(n)));
   if (!miss.length) whole++; else missed.push(`${a.file}: ${a.question} | ${miss.join(' | ')}`);
   share += plain.length / text.length; lines += picked.length; sent.push({ ...a, lines: out });
-  for (const s of known.find(k => k.file === a.file)?.secrets ?? []) { const r = show(s.value, plain, out); if (r && IDENTITY.has(s.kind) && pointed(s.value, list)) hinted++; if (r !== undefined) add(`sent ${IDENTITY.has(s.kind) ? 'identity' : s.kind}`, r) }
+  for (const s of known.find(k => k.file === a.file)?.secrets ?? []) { const r = show(s.value, plain, out); if (r && IDENTITY.has(s.kind) && pointed(s.value, list)) hinted++; if (r !== undefined && !(asked && s.kind === 'health')) add(`sent ${IDENTITY.has(s.kind) ? 'identity' : s.kind}`, r) }
 }
 if (mine.length) console.log(`${set}: everything needed was picked for ${whole} of ${mine.length} questions. ${(lines / mine.length).toFixed(1)} lines, ${Math.round(100 * share / mine.length)}% of the document on average.`);
 console.log('Still readable:', Object.entries(count).map(([k, [l, n]]) => `${k} ${l} of ${n} (${(100 * l / n).toFixed(1)}%)`).join(', '), `Of the identifying ones in the lines, ${hinted} were underlined as maybe private.`);
