@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halfdoor</title>
+<meta name="description" content="Ask Claude about a private document. It stays in your browser, and Claude only gets the lines you send.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/page.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="https://halfdoor.app"><img src="/icon.svg" alt="" width="28" height="28">Halfdoor</a>
+  <p class="code" id="code" hidden>Code <b></b></p>
+</header>
+<main>
+  <p class="notice" id="notice" role="alert" hidden></p>
+
+  <section id="start">
+    <h1>Work with Claude privately</h1>
+    <p class="lead">Your document stays in this browser. Halfdoor finds the lines Claude needs and hides private details. You check them, and Claude only gets what you send.</p>
+    <p class="small" id="belongs" hidden>This page belongs to the chat that shows code <b></b>. If you didn't get the link from your own chat with Claude, close this page.</p>
+    <div class="card">
+      <label for="question">What Claude would like to know</label>
+      <textarea id="question" rows="3" maxlength="1500"></textarea>
+    </div>
+    <div class="card" id="drop">
+      <div class="open">
+        <button class="main" id="choose" type="button">Open a document</button>
+        <p>or drop it here. Word, PDF or text. It stays in your browser.</p>
+      </div>
+      <input id="files" type="file" multiple hidden accept=".docx,.pdf,.txt,.md,.csv,.tsv,.eml,text/plain">
+      <details><summary>Paste text instead</summary>
+        <label for="paste">Your text</label>
+        <textarea id="paste" rows="6" spellcheck="false"></textarea>
+        <div class="row end"><button id="use-paste" type="button" disabled>Continue</button></div>
+      </details>
+    </div>
+    <p class="small" id="first">The first time, your browser downloads what it needs (111 MB) and keeps it. After that it starts in seconds.</p>
+  </section>
+
+  <section id="cannot" hidden>
+    <div class="card center">
+      <h1 id="cannot-title" tabindex="-1">Halfdoor couldn't read it here</h1>
+      <p id="cannot-text"></p>
+      <div class="row middle"><a class="button main" href="https://halfdoor.app">Get Halfdoor for your computer</a><button id="retry" type="button">Try again</button></div>
+    </div>
+  </section>
+
+  <section id="work" hidden>
+    <div class="card center">
+      <h1 id="work-title" tabindex="-1">Getting ready</h1>
+      <p id="work-text" aria-live="polite"></p>
+      <progress id="bar" max="100" value="0" aria-label="Progress"></progress>
+      <div class="row middle"><button id="stop" type="button">Stop</button></div>
+    </div>
+  </section>
+
+  <section id="review" hidden>
+    <h1 id="review-title" tabindex="-1">Send these lines to Claude?</h1>
+    <p class="lead" id="asked"></p>
+    <div class="columns">
+      <div>
+        <div class="card sheet">
+          <div class="row"><h2>Claude will receive exactly this</h2></div>
+          <div id="text" role="group" aria-label="What Claude will get"></div>
+          <p id="none" hidden>No lines are chosen. Open your document below and tap the lines Claude may see.</p>
+          <p class="small" id="tally"></p>
+        </div>
+        <details class="card" id="whole"><summary>Add or take out lines</summary><p class="small">This is your whole document. Only you see it. Tap a line to add it or take it out.</p><div id="source"></div></details>
+      </div>
+      <aside class="card">
+        <h2>Hide</h2>
+        <div id="groups"></div>
+        <form id="add">
+          <label for="word">Always hide this</label>
+          <div class="row"><input id="word" autocomplete="off" spellcheck="false" placeholder="A word or a name"><button>Hide</button></div>
+        </form>
+        <ul id="words" aria-label="Words you chose to hide"></ul>
+      </aside>
+    </div>
+    <p class="caution"><b>Read it before you send it.</b> Hiding can miss things, above all health details and descriptions that give someone away. Halfdoor can also leave out a line that matters.</p>
+    <div class="row actions">
+      <button id="back" type="button">Don't send</button>
+      <button class="main wide" id="send" type="button">Send to Claude</button>
+    </div>
+  </section>
+
+  <section id="done" hidden>
+    <div class="card center">
+      <svg class="tick" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M15 25l6.5 6.5L34 18"/></svg>
+      <h1 id="done-title" tabindex="-1">Done. Go back to Claude and say it's sent.</h1>
+      <p id="done-text"></p>
+      <div class="row middle"><button id="undo" type="button">Take it back</button><button id="again" type="button">Send something else</button></div>
+    </div>
+    <div class="card">
+      <h2>Put the real details back</h2>
+      <p>Claude uses labels such as [name 1]. Paste Claude's reply here and Halfdoor puts the real names back. This happens in your browser. Keep this page open until then.</p>
+      <label for="answer">Claude's reply</label>
+      <textarea id="answer" rows="5" spellcheck="false"></textarea>
+      <div id="filled" hidden><h3>With the real details</h3><div id="filled-text"></div><p class="small" id="filled-note"></p><div class="row end"><button id="copy" type="button">Copy</button></div></div>
+    </div>
+  </section>
+
+  <p class="more">Whole folders, mail, scans or a stronger model? <a href="https://halfdoor.app">Get Halfdoor for your computer</a></p>
+</main>
+<footer><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="/security">Security</a><a href="https://github.com/JacksonAndrews17/Halfdoor">Source code</a></footer>
+<noscript><p class="notice">This page needs JavaScript, because all the work happens in your browser.</p></noscript>
+</body>
+</html>

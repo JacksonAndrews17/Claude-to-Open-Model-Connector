@@ -1,0 +1,27 @@
+Tallgrass Valley Electric — Live Chat Transcript
+Saved Aug 9
+
+[10:02] System: You are connected with an agent. Chat ID TVE-5580-QK
+[10:02] Agent Marisol: Hi, thanks for contacting us. Can I get your name and account number?
+[10:03] Customer: Dwayne Okwuosa. Account 7702 4419 008
+[10:03] Agent Marisol: And the service address?
+[10:04] Customer: 1906 Cutbank Road, Apt 3, Harlan Springs, KS 00418
+[10:05] Agent Marisol: Thank you, Mr. Okwuosa. What can I help with?
+[10:05] Customer: My July bill is $412.60. June was $138. Nothing changed.
+[10:07] Agent Marisol: I see the July read was estimated, not actual. Our meter reader couldn't access the meter on July 22.
+[10:08] Customer: That's the locked side gate. My landlord, Mr. Fairweather, changed the padlock.
+[10:09] Agent Marisol: Understood. An estimated read uses last summer's usage, and the unit had a different tenant then.
+[10:10] Customer: So I'm paying for someone else's air conditioner?
+[10:11] Agent Marisol: In effect the estimate reflects their habits. Any overpayment is corrected at the next actual read. You can also send a photo of the meter showing the reading and today's date, and we'll rebill July within 10 business days.
+[10:12] Customer: Do I have to pay the 412 in the meantime? Due date is Aug 15.
+[10:13] Agent Marisol: I've put a dispute hold on the disputed amount until Sept 5. Please still pay $140 by Aug 15 to avoid the late fee of 1.5% per month.
+[10:14] Customer: ok. Also my mom lives with me and uses an oxygen concentrator. Can you shut us off?
+[10:15] Agent Marisol: Please apply for our Medical Priority program. With a doctor's certification we can't disconnect for 90 days, and it renews. It doesn't cancel the charges though.
+[10:16] Customer: Where do I send it
+[10:16] Agent Marisol: Email medical@tallgrassvalley.example.com or fax 620-555-0117. The form is on your account page.
+[10:17] Customer: And the photo?
+[10:17] Agent Marisol: Reply to the confirmation we're sending to d.okwuosa@example.net
+[10:18] Customer: Can you switch me to the fixed monthly plan too
+[10:19] Agent Marisol: Budget billing needs 12 months of history at the address. You've been there 5 months, so you can enroll next March.
+[10:20] Customer: alright. thanks
+[10:20] Agent Marisol: You're welcome. Your case number is DSP-2281904.

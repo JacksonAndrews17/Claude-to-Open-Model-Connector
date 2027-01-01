@@ -1,0 +1,14 @@
+Emp ID,Surname,Forename,Known as,Role,Site,Start date,FTE,Annual salary (USD),DOB,Work email,Mobile,Line manager,Notes
+HV-0012,Okafor,Chidinma,Chi,General Manager,Harbor,2017-03-06,1.0,91500,1984-07-19,chi.okafor@example.com,(207) 555-0142,,
+HV-0019,Lindqvist,Bjorn,Bear,Head Chef,Harbor,2018-08-20,1.0,74000,1979-01-02,bjorn@example.com,(207) 555-0117,Chi,Food safety cert expires 2027-02-28
+HV-0027,Nguyen,Thanh,Tommy,Sous Chef,Harbor,2021-05-10,1.0,56200,1993-11-30,tnguyen@example.com,(207) 555-0163,Bear,
+HV-0031,Whitcomb,Hope,,Server,Harbor,2022-06-01,0.6,24100,2001-04-14,hope.w@example.com,(207) 555-0188,Dee,"Requested no Sundays"
+HV-0033,Marchetti,Deanna,Dee,Floor Supervisor,Harbor,2019-10-15,1.0,48900,1990-09-09,dee@example.com,(207) 555-0109,Chi,"Return from maternity leave 2027-01-11, 4-day week agreed"
+HV-0040,Baptiste,Jean-Marc,JM,Bartender,Hilltop,2023-02-13,0.8,31200,1998-12-25,jm.b@example.com,(603) 555-0131,Rosa,
+HV-0041,Delgado,Rosario,Rosa,Site Manager,Hilltop,2020-01-27,1.0,62750,1987-05-03,rosa.d@example.com,(603) 555-0174,Chi,
+HV-0044,Yazzie,Shawna,,Line Cook,Hilltop,2024-04-22,1.0,38500,2000-02-17,syazzie@example.com,(603) 555-0126,Rosa,"Light duties until 2027-02-01 (wrist surgery)"
+HV-0047,Price,Will,,Dishwasher,Hilltop,2025-07-07,0.5,17400,2007-08-08,willp@example.com,(603) 555-0195,Rosa,"Under 21: cannot serve alcohol at Hilltop per house policy"
+HV-0048,Abernathy,Grace,Gracie,Host,Harbor,2026-03-16,0.4,14900,2004-10-21,gracie.a@example.com,(207) 555-0151,Dee,
+HV-0050,Haddad,Samir,Sam,Line Cook,Harbor,2026-09-01,1.0,39000,1995-06-12,samir.h@example.com,(207) 555-0137,Bear,"Probation ends 2027-03-01"
+,,,,,,,,,,,,,
+Company: Harborview Table Group LLC,EIN 00-4471928,Export run 2026-12-30 by C. Okafor,,,,,,,,,,,

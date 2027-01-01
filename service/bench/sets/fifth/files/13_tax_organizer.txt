@@ -1,0 +1,40 @@
+REDBUD TAX SERVICE — Client Organizer, Tax Year 2026
+Preparer: Gwendolyn Pruitt, EA    (502) 555-0166    gwen@redbudtax.example.com
+
+CLIENT
+Taxpayer: Rafael J. Quintanilla      SSN: 900-00-4821      DOB 03/14/1984
+Spouse: Mei-Ling Quintanilla         SSN: 900-00-5937      DOB 11/02/1986
+Address: 418 Persimmon Loop, Dry Fork, KY 00702
+Dependents: Lucia (8), Tomás (3)
+
+FILING STATUS: Married filing jointly
+
+INCOME (attach all forms)
+W-2, Rafael, Blue Anvil Fabrication: wages $61,240, federal withholding $5,880
+W-2, Mei-Ling, Dry Fork Unified Schools: wages $38,905, federal withholding $2,410
+1099-NEC, Mei-Ling, weekend tutoring: $4,300   (no tax withheld)
+1099-INT, savings: $212
+Unemployment: none
+Sold any investments or crypto? Rafa says no.
+
+DEDUCTIONS AND CREDITS
+Mortgage interest (1098): $7,115
+Property tax: $1,940
+Charity: $650 (Our Lady of the Ridge parish; receipts yes)
+Medical out of pocket: $3,870, mostly Tomás's ear tube surgery and speech therapy
+Childcare: Sprouts Corner Preschool, EIN 00-7654321, paid $6,200
+Educator expenses, Mei-Ling: $410
+Student loan interest: $880
+Energy improvement: heat pump installed May, cost $9,400, invoice attached
+
+ESTIMATED PAYMENTS MADE: none
+
+BANKING FOR REFUND
+Routing 000000518   Account 7731920045 (checking)
+
+PREPARER NOTES
+- Tutoring income means self-employment tax applies. Ask for mileage log and supply receipts; these reduce it.
+- Last year they owed $1,120 and paid a small penalty. Suggest Mei-Ling raises withholding on the new W-4 or pays quarterly: April 15, June 15, Sept 15, Jan 15.
+- Standard deduction will almost certainly beat itemizing here.
+- Missing: 1098 for student loan, childcare receipt showing Lucia's after-school portion.
+- Fee: $325, due at signing. Documents needed by March 20 or we file an extension. An extension gives more time to file, not more time to pay.

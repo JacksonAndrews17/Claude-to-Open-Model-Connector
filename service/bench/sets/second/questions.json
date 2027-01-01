@@ -1,0 +1,775 @@
+[
+ {
+  "file": "01_tenancy_letter.txt",
+  "question": "By what date does the signed renewal form need to be returned?",
+  "look_for": [
+   "date the signed renewal form must be returned",
+   "deadline for returning the renewal form",
+   "return by date for the signed form"
+  ],
+  "needed": [
+   "please sign and return the enclosed form by 1 December"
+  ]
+ },
+ {
+  "file": "01_tenancy_letter.txt",
+  "question": "What would the new rent be, when is it due each month, and how long is the extension?",
+  "look_for": [
+   "new rent amount for the extension",
+   "when the rent is due each month",
+   "length or duration of the lease extension"
+  ],
+  "needed": [
+   "is happy to offer a further twelve months",
+   "from £1,145 to £1,210 per calendar month, payable on the 15th"
+  ]
+ },
+ {
+  "file": "01_tenancy_letter.txt",
+  "question": "If the tenants decide to move out, how much warning must they give, and when does the current lease run out?",
+  "look_for": [
+   "notice the tenants must give to move out",
+   "notice period for ending the tenancy",
+   "date the current lease or tenancy ends"
+  ],
+  "needed": [
+   "If you would rather leave, we need two months' written notice",
+   "Your current fixed term ends on 14 January 2027"
+  ]
+ },
+ {
+  "file": "02_gp_referral.txt",
+  "question": "What drug is the patient allergic to?",
+  "look_for": [
+   "drug the patient is allergic to",
+   "medicine allergy or adverse reaction",
+   "allergic reaction to a named drug"
+  ],
+  "needed": [
+   "Allergies: penicillin (rash)"
+  ]
+ },
+ {
+  "file": "02_gp_referral.txt",
+  "question": "What signs and blood results point to the need for a rheumatology opinion?",
+  "look_for": [
+   "signs and symptoms that need a rheumatology opinion",
+   "blood test results indicating rheumatology referral",
+   "reason for referral to rheumatology"
+  ],
+  "needed": [
+   "symmetrical pain and stiffness in the small joints of both hands",
+   "rheumatoid factor positive, anti-CCP",
+   "there is synovitis of the 2nd and 3rd MCP joints bilaterally"
+  ]
+ },
+ {
+  "file": "02_gp_referral.txt",
+  "question": "Why hasn't the family doctor prescribed anti-inflammatory steroids yet?",
+  "look_for": [
+   "why steroids have not been prescribed",
+   "anti-inflammatory or steroid treatment not yet started",
+   "reason the GP has not prescribed steroid medication"
+  ],
+  "needed": [
+   "I have not started steroids in view of her diabetes"
+  ]
+ },
+ {
+  "file": "03_email_thread.txt",
+  "question": "Why was the customer contact slow to reply?",
+  "look_for": [
+   "reason for the delay in replying",
+   "why the customer was slow to respond",
+   "reason the contact did not answer promptly"
+  ],
+  "needed": [
+   "I've been off with my migraines again"
+  ]
+ },
+ {
+  "file": "03_email_thread.txt",
+  "question": "Why is the customer refusing to pay, and what do they want?",
+  "look_for": [
+   "why the customer refuses to pay",
+   "reason for withholding payment or dispute",
+   "what the customer wants in return"
+  ],
+  "needed": [
+   "we dispute invoice PW-10877",
+   "Half the cake boxes arrived",
+   "Please credit us"
+  ]
+ },
+ {
+  "file": "03_email_thread.txt",
+  "question": "How much money is owed, and how was paying it in chunks proposed to work?",
+  "look_for": [
+   "total amount owed",
+   "how the payment plan in instalments would work",
+   "monthly or weekly instalments to clear the debt"
+  ],
+  "needed": [
+   "the amount is £2,864.50",
+   "three instalments of £954.83"
+  ]
+ },
+ {
+  "file": "04_whatsapp_export.txt",
+  "question": "What is the spending limit for the gift exchange?",
+  "look_for": [
+   "spending limit for the gift exchange",
+   "maximum price or budget for presents",
+   "how much each gift may cost"
+  ],
+  "needed": [
+   "budget is a tenner"
+  ]
+ },
+ {
+  "file": "04_whatsapp_export.txt",
+  "question": "Who is working which shift now that the swap has been agreed?",
+  "look_for": [
+   "shift swap agreed between staff",
+   "who is working which shift now",
+   "rota change after the swap"
+  ],
+  "needed": [
+   "Bea covers 23rd, Kofi does NYE instead"
+  ]
+ },
+ {
+  "file": "04_whatsapp_export.txt",
+  "question": "Where is the festive get-together being held, and who is in charge of the singing?",
+  "look_for": [
+   "venue or location of the Christmas party",
+   "who is leading or in charge of the singing",
+   "where the festive gathering is held"
+  ],
+  "needed": [
+   "Christmas party is at mine, 3 Saddlers Mews",
+   "Jun is doing the karaoke"
+  ]
+ },
+ {
+  "file": "05_cv.txt",
+  "question": "What notice period does the applicant have?",
+  "look_for": [
+   "notice period the applicant must work",
+   "how much notice the candidate has to give",
+   "time needed before starting, notice required from current employer"
+  ],
+  "needed": [
+   "Notice period: none"
+  ]
+ },
+ {
+  "file": "05_cv.txt",
+  "question": "What has the candidate managed in their most senior job, and what were they paid?",
+  "look_for": [
+   "achievements or results in the most senior role",
+   "salary or pay in the most senior job",
+   "what the candidate delivered in their senior position"
+  ],
+  "needed": [
+   "Senior Quantity Surveyor, Ironbark Construction",
+   "Managed cost plans of up to £6m",
+   "Salary on leaving: £52,500"
+  ]
+ },
+ {
+  "file": "05_cv.txt",
+  "question": "Why is there a recent gap in their work history?",
+  "look_for": [
+   "gap in employment history",
+   "reason for the break from work",
+   "period out of work and why"
+  ],
+  "needed": [
+   "after eighteen months' leave to care for my father"
+  ]
+ },
+ {
+  "file": "06_hr_grievance.txt",
+  "question": "When is the next meeting and where?",
+  "look_for": [
+   "date and time of the next meeting",
+   "where the next meeting will take place",
+   "venue or location of the meeting"
+  ],
+  "needed": [
+   "Next meeting: 16 December, room 2B"
+  ]
+ },
+ {
+  "file": "06_hr_grievance.txt",
+  "question": "What outcome is the employee asking for?",
+  "look_for": [
+   "outcome or remedy the employee is asking for",
+   "what the employee wants to happen",
+   "resolution requested by the worker"
+  ],
+  "needed": [
+   "He asked to move to days, for Craig",
+   "to receive training, and for the £600 to be paid"
+  ]
+ },
+ {
+  "file": "06_hr_grievance.txt",
+  "question": "What has the worker accused their boss of doing?",
+  "look_for": [
+   "accusation made against the manager",
+   "misconduct or wrongdoing alleged against the boss",
+   "what the worker says the supervisor did"
+  ],
+  "needed": [
+   "Craig has mocked him for praying during",
+   "called him \"the professor\" because he wears thick glasses",
+   "refused his request to swap shifts for a dialysis"
+  ]
+ },
+ {
+  "file": "07_bank_letter.txt",
+  "question": "Which company was the stopped payment meant for?",
+  "look_for": [
+   "company the stopped payment was intended for",
+   "payee of the cancelled or stopped payment",
+   "who the blocked payment was meant to pay"
+  ],
+  "needed": [
+   "The payment was to a company called",
+   "Brightpath Recovery Services, which we do not recognise"
+  ]
+ },
+ {
+  "file": "07_bank_letter.txt",
+  "question": "What did the society block or cancel, and when will a replacement card come?",
+  "look_for": [
+   "card or account the society blocked or cancelled",
+   "what was cancelled or frozen by the society",
+   "when the replacement card will arrive"
+  ],
+  "needed": [
+   "we stopped a payment of £3,480.00",
+   "We have also cancelled your debit card ending 4471",
+   "your address within five working days"
+  ]
+ },
+ {
+  "file": "07_bank_letter.txt",
+  "question": "What should the customer do if the scammer phones again?",
+  "look_for": [
+   "what to do if the scammer calls again",
+   "advice if the fraudster phones back",
+   "instructions if contacted again by the caller"
+  ],
+  "needed": [
+   "If you receive another call, hang up and ring the number on the back"
+  ]
+ },
+ {
+  "file": "08_invoice.txt",
+  "question": "How long should the newly painted ramp be left before anyone uses it?",
+  "look_for": [
+   "drying or curing time before the ramp can be used",
+   "how long paint must be left to dry",
+   "when the newly painted ramp is safe to use"
+  ],
+  "needed": [
+   "paint on the ramp needs another week before"
+  ]
+ },
+ {
+  "file": "08_invoice.txt",
+  "question": "How much is still owed, which sort code should it go to, and what reference should be quoted?",
+  "look_for": [
+   "amount still outstanding or owed",
+   "sort code for the payment",
+   "reference to quote with the payment"
+  ],
+  "needed": [
+   "BALANCE DUE                                              £4,724.00",
+   "Sort code 08-61-44",
+   "Please quote 2026-0142"
+  ]
+ },
+ {
+  "file": "08_invoice.txt",
+  "question": "How long is the guarantee on the work, and who do you message about defects?",
+  "look_for": [
+   "length of the guarantee or warranty on the work",
+   "who to contact about defects or faults",
+   "contact for reporting problems with the work"
+  ],
+  "needed": [
+   "Warranty: 12 months on workmanship",
+   "Any snags, text Inés on 07700 900720"
+  ]
+ },
+ {
+  "file": "09_us_offer.txt",
+  "question": "What is the yearly base pay being offered?",
+  "look_for": [
+   "annual base salary offered",
+   "yearly pay or base salary",
+   "salary per year in the offer"
+  ],
+  "needed": [
+   "Your annual base salary will be $187,500"
+  ]
+ },
+ {
+  "file": "09_us_offer.txt",
+  "question": "What must happen for the job offer to go through, and by when does it need to be signed?",
+  "look_for": [
+   "conditions that must be met before the offer proceeds",
+   "what is needed for the job offer to go ahead",
+   "deadline for signing the offer or contract"
+  ],
+  "needed": [
+   "This offer depends on a background check and on Form I-9",
+   "Please sign below and return by December 18"
+  ]
+ },
+ {
+  "file": "09_us_offer.txt",
+  "question": "If the new hire quits early, do they have to give any money back?",
+  "look_for": [
+   "repayment if the new hire leaves early",
+   "clawback or money to be returned on early resignation",
+   "whether the employee must repay training costs or sign-on bonus if they quit early"
+  ],
+  "needed": [
+   "signing bonus of $20,000, repayable if you leave within"
+  ]
+ },
+ {
+  "file": "10_school_report.txt",
+  "question": "What is the pupil's reading age?",
+  "look_for": [
+   "pupil's reading age",
+   "reading level or age-equivalent reading ability",
+   "child's reading age assessment result"
+  ],
+  "needed": [
+   "age: 11 years 2 months"
+  ]
+ },
+ {
+  "file": "10_school_report.txt",
+  "question": "What does the teacher want the child to work on next term?",
+  "look_for": [
+   "targets or next steps for next term",
+   "what the child should work on next",
+   "focus area for the coming term set by the teacher"
+  ],
+  "needed": [
+   "Use paragraphs consistently",
+   "Check answers before handing in",
+   "Join one lunchtime club (choir, perhaps"
+  ]
+ },
+ {
+  "file": "10_school_report.txt",
+  "question": "What has been going on at home that might explain the child's upset this term?",
+  "look_for": [
+   "problems at home affecting the child",
+   "family circumstances or events behind the child's upset",
+   "home changes that could explain the child's distress"
+  ],
+  "needed": [
+   "Summer's parents have separated",
+   "On some Mondays she arrives tired and tearful"
+  ]
+ },
+ {
+  "file": "11_solicitor_letter.txt",
+  "question": "How long is there to respond to the proposal?",
+  "look_for": [
+   "deadline to respond to the proposal",
+   "time allowed for a reply to the offer",
+   "how long to consider and respond"
+  ],
+  "needed": [
+   "Please let us have your reply within 21 days"
+  ]
+ },
+ {
+  "file": "11_solicitor_letter.txt",
+  "question": "How is it proposed to split the house and provide for the children?",
+  "look_for": [
+   "how the house is to be divided",
+   "arrangements for the children's provision or maintenance",
+   "housing and child support split between the parents"
+  ],
+  "needed": [
+   "Net proceeds to be divided 60:40 in our client's favour",
+   "Leela (born 2 February",
+   "2019) of £780 per month"
+  ]
+ },
+ {
+  "file": "11_solicitor_letter.txt",
+  "question": "What piece of jewellery left by a dead relative does the client want back, and where is it thought to be?",
+  "look_for": [
+   "piece of jewellery the client wants back",
+   "ring or necklace left by a deceased relative",
+   "where the jewellery is believed to be kept"
+  ],
+  "needed": [
+   "the return of her late mother's gold bangles",
+   "held in your client's safe deposit box, number 118"
+  ]
+ },
+ {
+  "file": "12_care_plan.txt",
+  "question": "When is the next review of the plan?",
+  "look_for": [
+   "date of the next review of the plan",
+   "when the care plan will be reviewed",
+   "next review meeting date"
+  ],
+  "needed": [
+   "Next review: 5 January 2027"
+  ]
+ },
+ {
+  "file": "12_care_plan.txt",
+  "question": "What usually happens in the late afternoon and how should staff calm the resident?",
+  "look_for": [
+   "what usually happens in the late afternoon",
+   "behaviour or agitation in the late afternoon (sundowning)",
+   "how staff should calm and reassure the resident",
+   "de-escalation or calming techniques for the resident"
+  ],
+  "needed": [
+   "Becomes distressed around 4pm and may try to leave",
+   "finds that asking him about the 1987 gale usually settles him",
+   "Do not correct"
+  ]
+ },
+ {
+  "file": "12_care_plan.txt",
+  "question": "Should staff try to resuscitate if the resident's heart stops?",
+  "look_for": [
+   "whether to attempt resuscitation if the heart stops",
+   "CPR or resuscitation decision",
+   "do not resuscitate instruction"
+  ],
+  "needed": [
+   "DNACPR in place, signed by Dr Obi"
+  ]
+ },
+ {
+  "file": "13_insurance_claim.txt",
+  "question": "What is the repair expected to cost, and at which garage?",
+  "look_for": [
+   "expected cost of the repair",
+   "estimate for the repair bill",
+   "garage or workshop carrying out the repair"
+  ],
+  "needed": [
+   "Estimated repair: £1,920 at Glenvarroch Motors"
+  ]
+ },
+ {
+  "file": "13_insurance_claim.txt",
+  "question": "How did the collision happen, and where and when?",
+  "look_for": [
+   "how the collision or crash happened",
+   "where the accident took place",
+   "date and time of the collision"
+  ],
+  "needed": [
+   "quad without looking, same as he always does",
+   "his back wheel",
+   "Incident date and time: 26/11/2026, about 16:40",
+   "junction of Kirk Brae and the Strathyre Farm track"
+  ]
+ },
+ {
+  "file": "13_insurance_claim.txt",
+  "question": "Is there any issue with the driver's sight that the insurer needs to know about?",
+  "look_for": [
+   "eyesight or vision problem of the driver",
+   "sight issue the insurer must be told about",
+   "driver's visual impairment or condition affecting sight"
+  ],
+  "needed": [
+   "he had a cataract operation",
+   "told about any condition affecting eyesight"
+  ]
+ },
+ {
+  "file": "14_minutes.txt",
+  "question": "When is the next committee meeting?",
+  "look_for": [
+   "date of the next committee meeting",
+   "when the committee next meets",
+   "next committee meeting time"
+  ],
+  "needed": [
+   "Next meeting: 1 February 2027"
+  ]
+ },
+ {
+  "file": "14_minutes.txt",
+  "question": "What was decided about the people who are behind with their fees, especially the one who lost their job?",
+  "look_for": [
+   "decision on members who owe fees or subscriptions",
+   "arrears policy for members behind with payments",
+   "decision about the member who lost their job and unpaid fees"
+  ],
+  "needed": [
+   "Plot 7 (Mr Colin Drabble)",
+   "Agreed to waive half and",
+   "not to discuss it outside the committee"
+  ]
+ },
+ {
+  "file": "14_minutes.txt",
+  "question": "What was stolen in the break-ins, and what is the crime number?",
+  "look_for": [
+   "items stolen in the break-ins",
+   "property taken in the burglaries",
+   "crime reference or incident number"
+  ],
+  "needed": [
+   "Two strimmers and a rotavator taken",
+   "Police reference TW-4471-26"
+  ]
+ },
+ {
+  "file": "15_customers.csv",
+  "question": "Which customer has a serious nut allergy?",
+  "look_for": [
+   "customer with a nut allergy",
+   "serious allergy to nuts",
+   "name of the person with the nut allergy"
+  ],
+  "needed": [
+   "MB-1003,Colette,Marchetti-Dubois,colette.md@example.com,01632 960103,\"Flat 9, Corbel House, Redfern Cross\",1955-12-01,£126.00,0045,nonnacolette,severe nut allergy"
+  ]
+ },
+ {
+  "file": "15_customers.csv",
+  "question": "Which customers have food-related health needs, and what are they?",
+  "look_for": [
+   "food allergies or intolerances of customers",
+   "dietary or medical needs related to food",
+   "which customers need special diets and why"
+  ],
+  "needed": [
+   "MB-1003,Colette,Marchetti-Dubois,colette.md@example.com,01632 960103,\"Flat 9, Corbel House, Redfern Cross\",1955-12-01,£126.00,0045,nonnacolette,severe nut allergy",
+   "MB-1007,Noor,Haddad,noor.haddad@example.com,07700 900107,\"88 Tollgate Street, Redfern Cross\",1993-11-14,£37.10,5508,noorh,coeliac",
+   "MB-1013,Yusra,Al-Amin,y.alamin@mail.example.org,07700 900113,\"40 Fuller's Row, Lower Redfern\",1963-02-28,£88.10,6354,yusra_aa,diabetic; asks for sugar-free range"
+  ]
+ },
+ {
+  "file": "15_customers.csv",
+  "question": "Is anyone on the list a child, and do their mum or dad agree to it?",
+  "look_for": [
+   "child on the list or under age",
+   "parent or guardian consent for the child",
+   "whether a parent agreed to the child's participation"
+  ],
+  "needed": [
+   "MB-1012,Devon,May,devon.may@inbox.test,07700 900112,\"Caravan 3, Hilltop Farm, Redfern Park\",2008-10-02,£6.75,4019,dmay08,under 18 - parent consent on file"
+  ]
+ },
+ {
+  "file": "16_handwritten_note.txt",
+  "question": "How much should the boiler engineer be paid, and from where?",
+  "look_for": [
+   "fee or payment for the boiler engineer",
+   "how much the engineer should be paid",
+   "which budget or fund pays for the engineer"
+  ],
+  "needed": [
+   "Pay him £85 out of the tea caddy"
+  ]
+ },
+ {
+  "file": "16_handwritten_note.txt",
+  "question": "What should happen if the banned visitor shows up, and why?",
+  "look_for": [
+   "what to do if the banned visitor arrives",
+   "reason the visitor is banned",
+   "instructions for staff when a barred person turns up"
+  ],
+  "needed": [
+   "if DAVE turns up do NOT let him in",
+   "court order now and the police number is on the fridge"
+  ]
+ },
+ {
+  "file": "16_handwritten_note.txt",
+  "question": "What jobs need doing for the pet and on the phone to the chemist?",
+  "look_for": [
+   "tasks needed for the pet",
+   "phone call to the chemist or pharmacy",
+   "jobs to do for the animal"
+  ],
+  "needed": [
+   "feed Biscuit (half a tin) and let him out the back",
+   "ring the pharmacy, 01632 960920",
+   "and ask if the inhaler is in"
+  ]
+ },
+ {
+  "file": "17_supplier_contract.txt",
+  "question": "What is the price per kilo of coffee, and how long is it fixed?",
+  "look_for": [
+   "price per kilo of coffee",
+   "how long the coffee price is fixed",
+   "fixed price period for the supply"
+  ],
+  "needed": [
+   "The price is £14.20 per kg, fixed until 30 November 2027"
+  ]
+ },
+ {
+  "file": "17_supplier_contract.txt",
+  "question": "How can the agreement be ended by either side or early by the supplier?",
+  "look_for": [
+   "how either party can end the agreement",
+   "termination or early exit by the supplier",
+   "notice needed to end the contract"
+  ],
+  "needed": [
+   "Either party may end it on 60 days'",
+   "The Supplier may end it immediately if two payments are missed"
+  ]
+ },
+ {
+  "file": "17_supplier_contract.txt",
+  "question": "If the café fails to pay, is someone else on the hook, and for how much?",
+  "look_for": [
+   "guarantor or person liable if the café does not pay",
+   "who is on the hook for the debt",
+   "guarantee amount or liability limit"
+  ],
+  "needed": [
+   "Mr Ikaika Kahananui of 71 Heron Drive, Hensby, guarantees",
+   "obligations up to £5,000"
+  ]
+ },
+ {
+  "file": "18_visa_support.txt",
+  "question": "What is the researcher's annual salary?",
+  "look_for": [
+   "researcher's annual salary",
+   "yearly pay of the researcher",
+   "salary per year for the research post"
+  ],
+  "needed": [
+   "Her gross annual salary is £44,263"
+  ]
+ },
+ {
+  "file": "18_visa_support.txt",
+  "question": "Why does the researcher want their mother to visit, and for how long?",
+  "look_for": [
+   "reason the researcher wants the mother to visit",
+   "purpose of the parent's visit",
+   "length or duration of the visit"
+  ],
+  "needed": [
+   "Dr Pham is expecting their first child in",
+   "wishes her mother to stay from March to August to help her after"
+  ]
+ },
+ {
+  "file": "18_visa_support.txt",
+  "question": "Who is going to pay for the parent's trip, and is there money to cover it?",
+  "look_for": [
+   "who will pay for the trip",
+   "funding or cost of the parent's travel",
+   "money available to cover the journey"
+  ],
+  "needed": [
+   "Pham will meet all costs of the visit",
+   "has savings of £12,900"
+  ]
+ },
+ {
+  "file": "19_complaint.txt",
+  "question": "Which bus and time did the incident happen on?",
+  "look_for": [
+   "bus route or number of the incident",
+   "time the incident happened on the bus",
+   "which bus and what time"
+  ],
+  "needed": [
+   "on Friday 11 December on the",
+   "number 42 from Cwm Isaf to the town, the one due at 10.15"
+  ]
+ },
+ {
+  "file": "19_complaint.txt",
+  "question": "What is the writer asking the company to do to put things right?",
+  "look_for": [
+   "what the writer wants the company to do to remedy the problem",
+   "redress or compensation requested",
+   "action asked of the company to put things right"
+  ],
+  "needed": [
+   "I want an apology, a refund of the £18 taxi",
+   "assurance that the driver will be spoken to"
+  ]
+ },
+ {
+  "file": "19_complaint.txt",
+  "question": "Did the passenger get ill or miss anything as a result of being put off?",
+  "look_for": [
+   "passenger becoming ill after being put off",
+   "missed appointment or losses from being put off the bus",
+   "consequences for the passenger of being removed"
+  ],
+  "needed": [
+   "appointment at the eye clinic",
+   "I have since come down with a chest infection"
+  ]
+ },
+ {
+  "file": "20_probate_note.txt",
+  "question": "When should the hospice doctor be chased?",
+  "look_for": [
+   "when to chase the hospice doctor",
+   "follow-up date or time to contact the doctor",
+   "deadline to chase the doctor"
+  ],
+  "needed": [
+   "Diary to chase Dr Ferreira 7 January"
+  ]
+ },
+ {
+  "file": "20_probate_note.txt",
+  "question": "Why might the later will be challenged?",
+  "look_for": [
+   "grounds for challenging the later will",
+   "reasons the later will could be contested",
+   "doubts about validity of the later will, such as capacity or undue influence"
+  ],
+  "needed": [
+   "changed his will in August while on morphine",
+   "leaving the cottage at 4 Weir End to",
+   "The witnesses to the August will were the carer's"
+  ]
+ },
+ {
+  "file": "20_probate_note.txt",
+  "question": "What actions did the lawyer note as still needing to be done?",
+  "look_for": [
+   "actions the lawyer says remain outstanding",
+   "tasks still to be completed",
+   "next steps listed by the solicitor"
+  ],
+  "needed": [
+   "Lodge caveat today",
+   "Write to Ms Ndlovu c/o Kindred Hands",
+   "Diary to chase Dr Ferreira 7 January",
+   "Bill interim £750 plus VAT"
+  ]
+ }
+]
