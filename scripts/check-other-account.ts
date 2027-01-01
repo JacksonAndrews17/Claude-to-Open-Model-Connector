@@ -47,7 +47,7 @@ try {
   delete env.PSModulePath; // Set by the newer PowerShell that starts this step, and it breaks the built-in one.
   execFileSync('powershell', ['-NoProfile', '-Command', `$ErrorActionPreference = 'Stop'
 $c = New-Object System.Management.Automation.PSCredential('${user}', (ConvertTo-SecureString $env:HD_PASSWORD -AsPlainText -Force))
-Start-Process -FilePath '${process.execPath}' -ArgumentList '${attack}' -WorkingDirectory '${base}' -Credential $c -WindowStyle Hidden`], { env, stdio: 'inherit', timeout: 45_000 });
+Start-Process -FilePath '${process.execPath}' -ArgumentList '${attack}' -WorkingDirectory '${base}' -Credential $c -WindowStyle Hidden`], { env, stdio: 'inherit', timeout: 150_000 }); // The first sign-in makes the account's profile, which took over 45 s on a slow machine.
   for (let i = 0; i < 60 && !readFileSync(said, 'utf8').endsWith('}'); i++) await sleep(250);
   const r = JSON.parse(readFileSync(said, 'utf8'));
   console.log(r);

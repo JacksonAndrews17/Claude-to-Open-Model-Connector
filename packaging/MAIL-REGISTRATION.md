@@ -29,7 +29,7 @@ Personal accounts can then connect. Many work accounts need their administrator 
 
 Testing needs no website. Each sign-in ends after 7 days.
 
-Before both ids go into `src/mail/apps.ts`, try them in your own settings file ([how](../docs/MAIL.md#using-your-own-registration)).
+Try the id in your own settings file first ([how](../docs/MAIL.md#using-your-own-registration)). Put Google's id into `src/mail/apps.ts` only after the review, because until then Google turns away everyone who isn't on the list.
 
 ## Google, for everyone
 

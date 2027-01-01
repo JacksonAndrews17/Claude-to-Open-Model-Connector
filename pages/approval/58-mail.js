@@ -169,7 +169,7 @@
     const redraw = (fid) => { t.sig = ''; mailDrawTop(); applyEnabled(); if (fid) mailFocus(t.node, fid); };
     const rows = m.providers.map(({ provider, ready }) => {
       const label = MAIL_NAME[provider], company = MAIL_COMPANY[provider];
-      if (!ready) return el('p', { class: 'muted' }, label + ': Halfdoor isn\'t registered with ' + company + ' yet, so you cannot connect it.');
+      if (!ready) return el('p', { class: 'muted' }, label + ': coming soon. ' + company + ' has to approve Halfdoor first.');
       const open = t.open === provider && !m.signing_in;
       const head = el('div', { class: 'row' }, button('Connect ' + label, () => { t.open = open ? null : provider; t.error = ''; redraw('mc-' + provider); }, { fid: 'mc-' + provider }));
       head.firstChild.setAttribute('aria-expanded', String(open));
