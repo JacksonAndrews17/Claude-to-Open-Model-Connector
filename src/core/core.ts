@@ -40,6 +40,7 @@ import { loadRoles, prompts } from './roles.ts';
 import type { Role } from './roles.ts';
 import { listShape } from './schema.ts';
 import type { Shape } from './schema.ts';
+import { createScores } from '../scores/scores.ts';
 import { createMail } from '../mail/mail.ts';
 import type { MailOptions } from '../mail/mail.ts';
 import { COPIES_FOLDER, createSources } from './sources.ts';
@@ -133,6 +134,11 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       mailStays(sources.all().some(s => s.id === folder && s.kind === 'mail'));
       return { sources, model };
     },
+  });
+  const scores = createScores({
+    home, now, stopped: () => stopped || closed,
+    use() { reload(); return cfg.model.name === UNCHOSEN ? undefined : { model, name: cfg.model.name, origin: new URL(cfg.model.base_url).origin } },
+    needed: () => preview.running || chat.running || [...jobs.values()].some(j => !ENDED.has(j.status) && (j.queue.length > 0 || j.running.size > 0)),
   });
   const asks = createAsks({ sources: () => sources, onAsk: () => core.onWaiting?.() });
   /** Searches Claude may see the outcome of. A long one goes on between calls, so asking again picks it up. */
@@ -465,7 +471,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const stopLooking = () => { for (const s of scans.values()) s.cancelled = true; scans.clear() };
 
   const core: LocalCore = {
-    desk, levels: gate, preview, chat, copies, records, asks, folders, mail,
+    desk, levels: gate, preview, chat, scores, copies, records, asks, folders, mail,
     get holding() { return numbers.inUse || copies.size > 0 || mail.holding() },
     about(id) { const s = sources.all().find(x => x.id === id), size = s && sources.peek(s); return { broad: s?.broad ?? false, left_out: s?.left_out ?? [], ...(size && { size }) } },
     settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: unreadChars(home, cfg), ...(online === false && { model_off: true }) }),
@@ -627,7 +633,10 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
 
     async listScores() {
       reload();
-      return { model: cfg.model.name, scores: [] };
+      const { name } = cfg.model;
+      if (name === UNCHOSEN) return { model: name, scores: [] };
+      await scores.refresh();
+      return { model: name, scores: scores.forClaude(name) };
     },
 
     async cancelJob(c, i) {
@@ -700,18 +709,18 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     cancelForPerson(id) { end(getJob(id), 'cancelled', { kind: 'person' }) },
 
     async stopEverything() {
-      preview.forget(); chat.stop();
+      preview.forget(); chat.stop(); scores.stop();
       if (!stopped) { stopped = true; copies.clear(); desk.stop(); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); log.append({ type: 'floor.stopped', actor: { kind: 'person' } }) }
       for (const j of jobs.values()) end(j, 'cancelled', { kind: 'person' });
     },
     async resume() {
       if (stopped) { stopped = false; desk.resume(); log.append({ type: 'floor.resumed', actor: { kind: 'person' } }) }
     },
-    busy: () => preview.running || chat.running || [...jobs.values()].some(j => !ENDED.has(j.status)) || asks.waiting().length > 0 || (sweepSearches(), searches.size > 0),
+    busy: () => preview.running || chat.running || scores.running || [...jobs.values()].some(j => !ENDED.has(j.status)) || asks.waiting().length > 0 || (sweepSearches(), searches.size > 0),
     async close() {
       if (closed) return;
       for (const j of jobs.values()) end(j, 'failed', server, 'server_restarted');
-      closed = true; preview.forget(); chat.clear(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); specialist.close(); gate.close(); records.close(); mail.close(); log.close();
+      closed = true; scores.close(); preview.forget(); chat.clear(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); specialist.close(); gate.close(); records.close(); mail.close(); log.close();
     },
   };
   return core;
