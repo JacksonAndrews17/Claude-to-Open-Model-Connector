@@ -8,7 +8,7 @@ Setting up well **lowers the risk that Claude reads a private file directly. It 
 
 ## What private mode covers
 
-Private mode covers only what goes through Halfdoor. A model on your computer reads the files. Claude gets only the text released under the folder's approval level, sees made-up file names such as `file_012` unless you [choose to show the real ones](#choose-what-claude-can-see), and gets error codes instead of full error messages.
+Private mode covers only what goes through Halfdoor. A model on your computer, or on [another one at home](#use-a-model-on-another-computer-at-home) if you turn that on, reads the files. Claude gets only the text released under the folder's approval level, sees made-up file names such as `file_012` unless you [choose to show the real ones](#choose-what-claude-can-see), and gets error codes instead of full error messages.
 
 It does **not** cover:
 
@@ -133,7 +133,7 @@ If you have a stronger computer, it can do the reading. Most people don't need t
 2. In Halfdoor, open **Settings**, then the model that reads your files, then **On another computer at home**. Type the other computer's address, such as `192.168.1.20`.
 3. Choose a model, read what will travel, and confirm.
 
-Every screen then shows that your files are read there, with a button to go back. If the other computer is off, jobs stop. Halfdoor doesn't switch by itself. If its address changes, set it up again, or give it a fixed address in your router. Mail is never read there.
+Every screen then shows that your files are read there, with a button to go back. Going back ends jobs that are being read there, and can't undo what was sent. The model app there may keep its own logs. If the other computer is off, jobs stop. Halfdoor doesn't switch by itself. If its address changes, set it up again, or give it a fixed address in your router. Mail is never read there.
 
 ## Review in a terminal
 

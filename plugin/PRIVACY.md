@@ -54,7 +54,7 @@ If you add Halfdoor to your apps, it makes a small starter on your computer: in 
 
 While Halfdoor runs, its history can show you your own file names next to what Claude received. Those names are in memory only.
 
-What you say in the private chat, and what the model on your computer answers, is in memory only. Claude can't see it. It is gone when you press Clear or Halfdoor closes.
+What you say in the private chat, and what the model answers, is in memory only in Halfdoor. Claude can't see it. It is gone when you press Clear or Halfdoor closes.
 
 Letters you choose to save, with the real details filled in, go in your own private folder and stay there until you delete them.
 
@@ -71,7 +71,7 @@ To erase everything, disconnect any mailbox first, because deleting the folder d
 - **Anthropic** receives what the Claude app receives, under [its privacy policy](https://www.anthropic.com/legal/privacy).
 - **Your model app** receives the files' text. Halfdoor refuses models it can recognize as cloud models. It cannot tell if another app quietly sends requests elsewhere.
 - **Google or Microsoft**, if you connect a mailbox, sees that Halfdoor signed in and which messages it asked for. It gets no answers and nothing from your folders.
-- **Another computer in your home,** only if you turn that on and confirm it. The text of files you use, private folders included, then goes to the model app on that computer over your home network, and the answers come back. This is usually not encrypted, and Halfdoor tells you before you agree. Every screen shows when it is on. Mail is never sent there. Halfdoor keeps that computer's address and the number of its network card, to recognize it.
+- **Another computer in your home,** only if you turn that on and confirm it. The full text of files you use, private folders included, then goes to the model app on that computer over your home network, before anything is hidden. So do the names and words you asked to hide, when the model is asked to look for them, and what you write in the private chat. This is usually not encrypted, and Halfdoor tells you before you agree. That model app may keep its own logs, which Halfdoor can't check or delete. Turning it off ends jobs that are being read there. It can't undo what was sent. Every screen shows when it is on. Mail is never sent there. Halfdoor keeps that computer's address and the number of its network card, to recognize it.
 - **Nobody else.** There are no analytics, no advertising and no sale of data. Nothing is used by us to train a model.
 
 If you agree to download a model, Halfdoor asks Ollama on your computer to fetch a model, and Ollama contacts its own servers. Your files are not part of that.

@@ -15,7 +15,7 @@ Free and open source. An independent project, not made or endorsed by Anthropic.
 
 ## What it's for
 
-**Use Claude on private work.** Put client files, contracts or personal records in a private folder. The model on your computer reads them, and you see its answers before Claude does. Release them, edit them or hold them back. Names, contact details and account numbers start hidden. Claude can then compare, plan and write from what you released.
+**Use Claude on private work.** Put client files, contracts or personal records in a private folder. The model on your computer (or on a second one at home, if you turn that on) reads them, and you see its answers before Claude does. Release them, edit them or hold them back. Names, contact details and account numbers start hidden. Claude can then compare, plan and write from what you released.
 
 **Get more done.** It also helps when nothing is secret. Some jobs are one question asked of every file in a folder: sort these, pull the dates out of those, summarize each one. Claude plans the job, and local models work through the files. In our test, a small model went through 40 invented contracts in 84 seconds on one Mac and got 33 fully right, so [check what matters](#how-good-is-it).
 
@@ -128,7 +128,7 @@ Don't use Claude Code on Windows with a private folder. The protection that keep
 ## Stay in control
 
 - **The Halfdoor app.** It opens by itself when an answer is waiting, and holds your folders, mail, settings and history. You can add it to your apps, or ask Claude to open it. Claude can't press anything in it for you. Prefer a terminal? [Review there instead](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#review-in-a-terminal).
-- **Private chat.** A bar at the bottom of the app lets you talk to the model on your computer. Ask about your own files, have an answer changed before Claude gets it, or say how you want answers written. Claude can't see the chat, and nothing in it is sent unless you send it.
+- **Private chat.** A bar at the bottom of the app lets you talk to the model that reads your files. Ask about your own files, have an answer changed before Claude gets it, or say how you want answers written. Claude can't see the chat, and nothing in it is sent unless you send it.
 - **Stop everything.** One button in the app stops every job. Answers that were waiting for you are dropped, not sent.
 - **How often it checks with you.** You read every answer until you choose otherwise, for one folder or all of them. Only you can change it, also for folders you add later. Answers from scans always wait for you. [What each choice does](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#how-often-halfdoor-checks-with-you).
 - **What Claude can see.** For each private folder you choose whether names are shown, which kinds of detail are hidden, and your own words to hide, in one folder or in all of them. Hidden details get a number, such as `[name 3]`, so Claude can still follow who is who. Names, contact details, account numbers and health details start hidden, and dates and amounts start shown. Hiding helps you review. It misses things. [Choose what Claude can see](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#choose-what-claude-can-see).

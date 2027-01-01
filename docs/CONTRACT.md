@@ -148,7 +148,7 @@ Off unless the person turns it on in Settings ([`other-computer.ts`](../src/priv
 - **Not encrypted,** unless the address starts with `https://`. The app says so.
 - **Mail is never sent there.** Mailboxes need a model on this computer.
 - **Always in view.** Every screen of the app shows where files are read, with a button to go back.
-- **No silent change.** If the other computer doesn't answer, the job fails. Halfdoor never picks another model by itself. Going back, or choosing a model on this computer, ends the agreement.
+- **No silent change.** If the other computer doesn't answer, the job fails. Halfdoor never picks another model by itself. Going back, or choosing a model on this computer, ends the agreement and the jobs that were being read there.
 - **The private chat starts empty** when it is turned on, so nothing said before goes there.
 
 ### An install form that comes back empty
