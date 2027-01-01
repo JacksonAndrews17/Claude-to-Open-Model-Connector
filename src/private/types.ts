@@ -150,7 +150,7 @@ export interface PagePreview {
 }
 
 /** One line of received.jsonl: what Claude actually got. */
-export interface Received { ts: string; /** Missing when Claude listed the folders and was shown names. */ job_id?: string; mode: Mode; chars: number; results: unknown[] }
+export interface Received { ts: string; /** Missing when Claude listed the folders and was shown names. */ job_id?: string; mode: Mode; chars: number; results: unknown[]; /** What the job was called and where it read, if the log still says. */ label?: string; source?: string }
 
 /** When old records go. `off` deletes nothing. `ask` waits for a yes on the page. `auto` does not. */
 export interface DeleteRule { mode: 'off' | 'ask' | 'auto'; keep_days: number; kinds: RecordKind[] }
@@ -237,6 +237,9 @@ export interface ClaudeRecord {
  *   POST /api/terminal-allow {id}                     -> {ok}      lets the terminal that is asking show what waits
  *   POST /api/terminal-deny {id}                      -> {ok}      and no other may ask for a minute
  *   POST /api/terminal-off  {}                        -> {ok}      disconnects it
+ *   GET  /api/guard                                   -> BlockPlan  the rules that keep Claude Code out of private folders
+ *   POST /api/guard         {sandbox}                 -> {ok}      adds them
+ *   POST /api/live-view     {}                        -> {ok}      opens the live view in its own window
  *   POST /api/stop          {}                        -> {ok}
  *   POST /api/resume        {}                        -> {ok}
  *   POST /api/app-install   {}                        -> {ok, where}  adds Halfdoor to this computer's apps. `where` is a sentence saying where

@@ -72,7 +72,7 @@
       function drawRow(t, row, item, list) {
         const card = row.card;
         const name = plain(item.file) + (item.part ? ', ' + plain(item.part) : '');
-        row.box = el('input', { type: 'checkbox', 'aria-label': 'I read this. Approve ' + name, on: {
+        row.box = el('input', { type: 'checkbox', 'aria-label': 'I read this. Send ' + name, on: {
           click: (e) => { if (justMoved()) { e.preventDefault(); say('The list just moved. Check the row, then tick it again.', true); } },
           change: () => { row.ticked = row.box.checked ? item.hash : null; mark(t, row); },
           keydown: (e) => {
@@ -97,7 +97,7 @@
             notice),
           first,
           el('td', { class: 'rt-act', rowspan: lines }, el('div', { class: 'row' }, row.toggle,
-            button('Reject', async () => {
+            button('Don\u2019t send', async () => {
               if (justMoved()) { say('The list just moved. Check the row, then press again.', true); return; }
               if (await act(card.key, '/api/reject', { key: card.key }, 'Not sent.')) flow.tally(false);
             }))))];
@@ -135,7 +135,7 @@
         const soonest = t.order.map((k) => t.rows.get(k)).filter((r) => !r.card.gone).map((r) => r.item.expires_at).sort()[0];
         const words = ticks.length + ' of ' + t.rows.size + ' ticked.' + (soonest ? ' The first of these expires ' + left(soonest) + '.' : '') + ' Anything you leave is not sent.';
         if (t.barText.textContent !== words) t.barText.textContent = words;
-        t.send.textContent = ticks.length ? 'Approve the ' + ticks.length + ' ticked' : 'Approve ticked rows';
+        t.send.textContent = ticks.length ? 'Send the ' + ticks.length + ' ticked to Claude' : 'Send ticked rows to Claude';
         for (const b of [t.send, t.clear]) b.toggleAttribute('data-off', !ticks.length);
         applyEnabled();
       }
@@ -145,7 +145,7 @@
         if (!ticks.length) return;
         if (ticks.some((r) => r.card.edit)) { say('Save or cancel your edit first.', true); return; }
         // The hash was taken when the row was ticked, so a row that changed since is refused.
-        if (await act('job' + t.job, '/api/approve', { items: ticks.map((r) => ({ key: r.card.key, hash: r.ticked })) }, 'Approved ' + ticks.length + '.')) flow.tally(true, ticks.length);
+        if (await act('job' + t.job, '/api/approve', { items: ticks.map((r) => ({ key: r.card.key, hash: r.ticked })) }, 'Sent ' + ticks.length + ' to Claude.')) flow.tally(true, ticks.length);
       }
 
       function start(view, job) {
@@ -203,7 +203,7 @@
           shut(row.card);
           const item = j.items.find((i) => i.key === key);
           // It becomes a card again. If the text changed on the way, say so.
-          if (item) { buildCard(row.card, item, itemSig(item)); if (itemSig(item) !== row.sig) { showNotice(row.card, 'This item just changed. Read it again before you decide.'); moved(1300); } }
+          if (item) { buildCard(row.card, item, itemSig(item)); if (itemSig(item) !== row.sig) { showNotice(row.card, 'This answer just changed. Read it again before you decide.'); moved(1300); } }
         }
 
         if (!t.full && t.columns.length !== p.columns.length || !t.head.childElementCount) {

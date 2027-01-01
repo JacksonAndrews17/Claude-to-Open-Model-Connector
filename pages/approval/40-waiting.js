@@ -40,7 +40,7 @@
       for (const card of gone) {
         card.gone = true;
         seen.add(card.key);
-        showNotice(card, 'This item is no longer waiting (it expired or was decided). Your typing is kept here so you can copy it. It cannot be sent.');
+        showNotice(card, 'This answer is no longer waiting (it expired or was decided). Your typing is kept here so you can copy it. It cannot be sent.');
         card.save.setAttribute('data-off', '');
         if (!card.row) itemNodes.push(card.node);
       }
@@ -73,8 +73,8 @@
       el('summary', null, el('span', { class: 'muted' }, 'Claude asked: '), bdi(j.label || j.job_id)),
       el('dl', { class: 'facts' },
         el('dt', null, 'In full'), el('dd', null, safe(j.instruction), standsFor(j.stands_for)),
-        folder?.kind === 'mail' ? mailJobFacts(folder) : [el('dt', null, 'Folder'), el('dd', null, bdi(j.source), folder ? [' (', bdi(folder.path), ')'] : null)],
-        el('dt', null, 'Review level'), el('dd', null, LEVEL_NAME[j.level] || plain(j.level)),
+        folder?.kind === 'mail' ? mailJobFacts(folder) : [el('dt', null, 'Folder'), el('dd', null, bdi(folder ? folderName(folder) : j.source))],
+        el('dt', null, 'Your choice'), el('dd', null, LEVEL_NAME[j.level] || plain(j.level)),
         el('dt', null, 'So far'), el('dd', null, j.released + ' sent to Claude, ' + j.withheld + ' not sent. ' + (j.running ? 'Still reading, so more may come.' : 'All files are read.')),
         j.failures?.length ? [el('dt', null, 'No answer from'), el('dd', null, j.failures.slice(0, 20).map((f, i) => [i ? '\n' : '', bdi(f.file), ': ' + (FAILED[f.code] || 'something went wrong')]),
           j.failures.length > 20 ? '\nand ' + (j.failures.length - 20) + ' more' : '', '\nClaude is told these failed, but not why.')] : null));
@@ -90,22 +90,22 @@
     const out = [];
     const shown = () => view.job.items.map((i) => ({ key: i.key, hash: cards.get(i.key).hash }));
     const redo = () => { view.actionSig = ''; renderJobActions(view, view.job); applyEnabled(); };
-    if (j.rest_approved) out.push(el('p', { class: 'box warn' }, 'You approved the rest of this job. Later results go to Claude without waiting for you.'));
-    if (n && j.level === 'ask_per_job' && j.running) out.push(el('p', null, 'This folder asks once per job. The full list is ready to review when the job finishes.'));
+    if (j.rest_approved) out.push(el('p', { class: 'box warn' }, 'You chose to send the rest of this job. Later answers go to Claude without waiting for you.'));
+    if (n && j.level === 'ask_per_job' && j.running) out.push(el('p', null, 'You read this job as one list. It is ready when all the files are read.'));
     if (editing && n) out.push(el('p', { class: 'muted' }, 'Finish or cancel your edit to use the buttons for the whole job.'));
     const row = el('div', { class: 'row' });
     if (n && !editing && j.level === 'ask_per_job' && !j.running) {
-      row.append(button(n === 1 ? 'Approve 1 item' : 'Approve all ' + n + ' items', async () => { if (await act('job' + j.job_id, '/api/approve', { items: shown() }, 'Approved.')) flow.tally(true, n); }, { class: 'primary', needs: 'release', guard: '1', fid: 'all' }));
+      row.append(button(n === 1 ? 'Send 1 answer to Claude' : 'Send all ' + n + ' answers to Claude', async () => { if (await act('job' + j.job_id, '/api/approve', { items: shown() }, 'Sent to Claude.')) flow.tally(true, n); }, { class: 'primary', needs: 'release', guard: '1', fid: 'all' }));
     }
     if (n && !editing && !j.rest_approved && !view.confirming) {
-      row.append(button('Approve the rest without asking\u2026', () => { view.confirming = true; redo(); view.actions.querySelector('[data-fid=back]').focus(); }, { class: 'quiet', needs: 'release', fid: 'rest' }));
+      row.append(button('Send the rest of this job without asking\u2026', () => { view.confirming = true; redo(); view.actions.querySelector('[data-fid=back]').focus(); }, { class: 'quiet', needs: 'release', fid: 'rest' }));
     }
     out.push(row);
     if (view.confirming && n && !editing && !j.rest_approved) {
-      out.push(el('div', { class: 'box warn', role: 'group', 'aria-label': 'Confirm approving the rest of this job' },
-        el('p', null, 'This sends the ' + (n === 1 ? '1 item' : n + ' items') + ' shown now, and every later result from this job, ', el('strong', null, 'including results you have not seen yet'), '.'),
+      out.push(el('div', { class: 'box warn', role: 'group', 'aria-label': 'Confirm sending the rest of this job' },
+        el('p', null, 'This sends the ' + (n === 1 ? '1 answer' : n + ' answers') + ' waiting now, and every later answer from this job, ', el('strong', null, 'including ones you have not seen yet'), '.'),
         el('div', { class: 'row' },
-          button('Yes, approve all of it', () => { view.confirming = false; act('job' + j.job_id, '/api/approve-rest', { job_id: j.job_id, items: shown() }, 'Approved the rest of this job.').then((ok) => { if (ok) flow.tally(true, n); }); redo(); }, { class: 'primary', needs: 'release', guard: '1', fid: 'yes' }),
+          button('Yes, send all of it', () => { view.confirming = false; act('job' + j.job_id, '/api/approve-rest', { job_id: j.job_id, items: shown() }, 'Sent. The rest of this job goes to Claude too.').then((ok) => { if (ok) flow.tally(true, n); }); redo(); }, { class: 'loosen', needs: 'release', guard: '1', fid: 'yes' }),
           button('Go back', () => { view.confirming = false; redo(); const b = view.actions.querySelector('[data-fid=rest]'); if (b) b.focus(); }, { needs: '', fid: 'back' }))));
     }
     view.actions.className = n ? 'job-actions' : '';
@@ -130,7 +130,7 @@
       else {
         const hadFocus = card.node.contains(document.activeElement);
         buildCard(card, item, sig);
-        showNotice(card, 'This item just changed. Read it again before you decide.');
+        showNotice(card, 'This answer just changed. Read it again before you decide.');
         shiftedAt = Date.now() + 1300;
         if (hadFocus) card.title.focus({ preventScroll: true });
       }
@@ -179,7 +179,7 @@
     card.edit = false;
     card.source = null;
     card.pre = null;
-    card.title = el('h2', { tabindex: '-1' }, 'Send this to Claude?');
+    card.title = el('h2', { tabindex: '-1' }, 'Send this answer to Claude?');
     card.expiry = el('p', { class: 'muted small' });
     card.notice = el('p', { class: 'box warn', role: 'alert', hidden: true });
     const limit = state.approval.max_release_chars;
@@ -196,19 +196,20 @@
     const doubt = item.flags.some((f) => f === 'checker_failed' || f === 'scanned' || f === 'check_incomplete');
     const compare = el('details', { class: 'compare', open: doubt || undefined, on: { toggle: () => scrollToQuote(card) } }, el('summary', null, 'Compare with your file'),
       el('p', { class: 'legend' }, el('mark', { class: 'm-private' }, 'Private detail'), ' ', el('mark', { class: 'm-quoted' }, 'Used in the answer')), card.sourceBox);
+    const seen = stillShowing(item);
     const many = item.hidden.length > 4;
     const list = el('ul', { class: 'hidden-list' }, item.hidden.map((h) => el('li', null, el('span', { class: 'v' }, bdi(h.value)), el('span', { class: 'muted' }, 'Claude sees'), el('mark', { class: 'ph' }, plain(h.label)))));
     const hidden = item.hidden.length
       ? el('details', { class: 'hides', open: !many || undefined }, el('summary', null, item.hidden.length === 1 ? '1 private detail hidden' : item.hidden.length + ' private details hidden'), list)
       : el('p', { class: 'muted' }, 'Nothing needed hiding.');
-    card.approve = button('Approve', async () => { if (await act(card.key, '/api/approve', { items: [{ key: card.key, hash: card.hash }] }, 'Approved.')) flow.tally(true); }, { class: 'primary', needs: 'release', guard: '1' });
+    card.approve = button('Send to Claude', async () => { if (await act(card.key, '/api/approve', { items: [{ key: card.key, hash: card.hash }] }, 'Sent to Claude.')) flow.tally(true); }, { class: 'primary', needs: 'release', guard: '1' });
     card.actions = el('div', { class: 'decide' },
-      button('Reject', async () => { if (await act(card.key, '/api/reject', { key: card.key }, 'Not sent.')) flow.tally(false); }, { class: 'no', guard: '1' }),
+      button('Don\u2019t send', async () => { if (await act(card.key, '/api/reject', { key: card.key }, 'Not sent.')) flow.tally(false); }, { class: 'no', guard: '1' }),
       button('Edit', () => startEdit(card), { fid: 'edit' }), card.approve);
     card.node.replaceChildren(
       el('p', { class: 'from' }, 'From ', el('b', null, bdi(item.file)), item.part ? [', ', bdi(item.part)] : null),
-      card.title, card.notice, ...(reasons ? [reasons] : []), card.left, hidden,
-      el('p', { class: 'muted small' }, 'Hiding can miss things, so read it before you approve.'),
+      card.title, card.notice, ...(reasons ? [reasons] : []), card.left, seen, hidden,
+      el('p', { class: 'muted small' }, 'Hiding can miss things, so read it before you send it.'),
       compare, card.expiry, card.actions);
     if (card.observer) card.observer.disconnect();
     card.observer = new IntersectionObserver((entries) => {
@@ -217,6 +218,19 @@
       loadSource(card);
     }, { rootMargin: '300px' });
     card.observer.observe(card.node);
+  }
+
+  /**
+   * What is still readable and looks like a name, an amount or a number, listed so that the eye lands on it. It is a
+   * plain pattern, not a check: it says what to look at, never that the rest is fine.
+   */
+  function stillShowing(item) {
+    const text = item.text.replace(/\[[a-z]+(?: \d+)?\]/g, '\u0000'), found = [];
+    for (const re of [/[\p{L}\d.+-]+@[\p{L}\d-]+\.[\p{L}\d.-]+/gu, /[$\u00a3\u20ac]\s?\d[\d,.]*\d|[$\u00a3\u20ac]\s?\d/gu, /(?<![\p{L}\d])(?:\d[ -]?){6,}(?![\p{L}\d])/gu,
+      /(?<![\p{L}\d])\p{Lu}[\p{Ll}\u2019'-]+(?: (?:of|and|&|de|van) | )\p{Lu}[\p{Ll}\u2019'-]+(?: \p{Lu}[\p{Ll}\u2019'-]+)*/gu]) {
+      for (const m of text.match(re) || []) { const t = m.trim().replace(/[.,]$/, ''); if (!found.includes(t)) found.push(t); }
+    }
+    return found.length ? el('p', { class: 'showing' }, el('strong', null, 'Claude can read: '), found.slice(0, 8).map((t) => [el('span', { class: 'seen' }, bdi(t)), ' ']), found.length > 8 ? 'and ' + (found.length - 8) + ' more.' : null) : '';
   }
 
   async function loadSource(card) {
@@ -326,7 +340,7 @@
       check();
       say('Selected words replaced with [hidden].');
     }, { needs: '' });
-    card.save = button('Save and approve', async () => {
+    card.save = button('Send my version', async () => {
       if (card.item.structured) {
         let ok = false;
         try { ok = Array.isArray(JSON.parse(area.value)); } catch (e) { /* not valid */ }
@@ -337,7 +351,7 @@
           return;
         }
       }
-      const done = await act(card.key, '/api/edit', { key: card.key, hash: card.hash, text: area.value }, 'Your version was approved.');
+      const done = await act(card.key, '/api/edit', { key: card.key, hash: card.hash, text: area.value }, 'Your version was sent to Claude.');
       if (done) { card.edit = false; flow.tally(true); }
     }, { class: 'primary', needs: 'release', guard: '1' });
     card.changed = changed;
@@ -363,7 +377,7 @@
     card.save.setAttribute('data-off', '');
     card.changed.hidden = false;
     card.changed.replaceChildren(
-      el('p', { class: 'box warn', role: 'alert' }, 'This item changed while you were editing. Your typing is kept. Read the new version below before you save.'),
+      el('p', { class: 'box warn', role: 'alert' }, 'This answer changed while you were editing. Your typing is kept. Read the new version below before you save.'),
       el('div', { class: 'text' }, outgoing(item.text)),
       el('div', { class: 'row' }, button('I have read it. Keep my text', () => {
         card.hash = item.hash;

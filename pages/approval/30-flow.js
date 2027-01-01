@@ -59,7 +59,6 @@
       }
       ui.due.hidden = tab === 'waiting' && !!step;
       const where = list.indexOf(step);
-      setText(ui.count, !step ? '' : left === 1 ? '1 waiting for you' : left + ' waiting for you');
       ui.bar.firstChild.style.width = left + done ? Math.round(100 * done / (left + done)) + '%' : '0';
       drawNav(where, list.length);
       drawEnd(!step);
@@ -92,7 +91,7 @@
       if (sig === endSig) return;
       endSig = sig;
       const some = approved + kept > 0, status = el('p', { class: 'muted', role: 'status' });
-      const sent = approved ? approved + ' approved' : '', not = kept ? kept + ' not sent' : '';
+      const sent = approved ? approved + ' sent to Claude' : '', not = kept ? kept + ' not sent' : '';
       const title = running.length ? 'That\u2019s everything for now' : some ? 'Done' : 'Nothing is waiting for you';
       const text = running.length ? 'Halfdoor is still reading. This window comes back when the next answer is ready.'
         : approved ? 'Go back to Claude to see the answer.' : some ? 'Go back to Claude to carry on.'
@@ -127,7 +126,7 @@
     };
   })();
 
-  // Approve from the keyboard. It presses the same button, so the same checks apply.
+  // Sending from the keyboard. It presses the same button, so the same checks apply.
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || !(e.metaKey || e.ctrlKey) || e.repeat || !ui) return;
     const card = flow.card();

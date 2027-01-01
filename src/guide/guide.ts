@@ -13,6 +13,7 @@ import { LwError } from '../contract/index.ts';
 import type { LocalCore } from '../core/api.ts';
 import { loadConfig } from '../core/config.ts';
 import { createModelClient } from '../core/model.ts';
+import { openInBrowser } from '../private/browser.ts';
 import { appShell, browserOnly, openOr } from '../private/window.ts';
 import { otherRoutes } from '../private/routes.ts';
 import { addPractice, chooseModel, findModels, removeFolder, UNCHOSEN } from '../setup.ts';
@@ -58,7 +59,7 @@ export interface GuideOptions extends BlockOptions {
   system?: System; openSite?: (url: string) => void; pollMs?: number;
   halfdoorApp?: () => HalfdoorApp | undefined;
 }
-export interface Guide { handle(req: IncomingMessage, res: ServerResponse): boolean; open(): void; /** Setup from the chat. */ chat: Chat; /** A page is up or a download is running, so the helper must not stop. */ busy(): boolean; close(): void }
+export interface Guide { handle(req: IncomingMessage, res: ServerResponse): boolean; open(): void; /** Keeps Claude Code out of private folders, for the app's Privacy screen. */ guard: { plan(): BlockPlan; add(sandbox: boolean): void }; /** Setup from the chat. */ chat: Chat; /** A page is up or a download is running, so the helper must not stop. */ busy(): boolean; close(): void }
 
 const Body = {
   session: z.strictObject({ code: z.string().max(200) }),
@@ -253,7 +254,7 @@ export function createGuide(o: GuideOptions): Guide {
   }
 
   return {
-    open, chat,
+    open, chat, guard: { plan: () => planBlock(roots(), o), add: sandbox => applyBlock(roots(), sandbox, o) },
     busy: () => pull.busy() || chat.busy() || now() - seen < SEEN_MS * 6,
     close() { pull.cancel(); chat.close(); signedIn(); token = code = undefined },
     handle(req, res) {

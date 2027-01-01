@@ -15,7 +15,7 @@
     if (mailUi === ui) return;
     mailUi = ui;
     mailBoxes.clear();
-    mailTop = { node: el('section', { class: 'mb', 'aria-label': 'Mailboxes' }), sig: '', open: null, forms: {}, error: '', removed: null, problem: '' };
+    mailTop = { node: el('section', { class: 'mb card', 'aria-label': 'Connect a mailbox' }), sig: '', open: null, forms: {}, error: '', removed: null, problem: '' };
   }
 
   function mailAccount(f) {
@@ -53,31 +53,16 @@
     }
   }
 
-  /** Turns the folder card just drawn into a mailbox card. */
-  function mailCard(view, f, out) {
-    mailStart();
-    const a = mailAccount(f);
-    const box = el('div', null, out);
-    box.querySelector('h3').replaceChildren(a.name + ': ', bdi(a.address));
-    const facts = box.querySelector('.facts');
-    const [where, value] = facts.children;
-    where.textContent = 'Account';
-    value.replaceChildren(bdi(a.address), ' (' + a.name + ')');
-    facts.append(el('dt', null, 'Claude calls it'), el('dd', null, bdi(f.source)));
-    // A mailbox is always private, never bypassed, and its address is never shown to Claude.
-    box.querySelector('[data-fid=mode]')?.parentElement.remove();
-    box.querySelector('[data-fid=lv-bypass]')?.closest('li').remove();
-    box.querySelector('[data-fid=pv-folder_name]')?.closest('li').remove();
-    const names = box.querySelector('[data-fid=pv-names]');
+  /** The same "What Claude can see" choices, in the words of a mailbox. Its address is never shown to Claude, so that choice is not there. */
+  function mailSeen(node, f) {
+    node.querySelector('[data-fid=pv-folder_name]')?.closest('li').remove();
+    const names = node.querySelector('[data-fid=pv-names]');
     if (names) names.textContent = 'Subject lines: ' + (f.privacy.file_names === 'shown' ? 'shown' : 'hidden');
-    mailReword(box);
-    const names2 = names?.parentElement.querySelector('p.muted');
-    if (names2) names2.textContent = MAIL_SUBJECTS + ' Shown subject lines start with the date received.';
-    facts.after(mailBoxFor(f.source).node);
-    out.splice(0, out.length, ...box.childNodes);
+    mailReword(node);
+    const note = names?.parentElement.querySelector('p.muted');
+    if (note) note.textContent = MAIL_SUBJECTS + ' Shown subject lines start with the date received.';
   }
 
-  const mailTitle = (f) => { const a = mailAccount(f); return [a.name + ': ', bdi(a.address)]; };
   const mailNeeds = (f) => { const b = state.mail?.boxes.find((x) => x.source === f.source); return !b || !b.chosen || !b.signed_in; };
 
   function mailJobFacts(f) {
@@ -138,14 +123,13 @@
 
   /* ---------- the Mailboxes section: connecting ---------- */
 
-  /** Folder cards, then the Mailboxes section, then the mailbox cards. */
-  function mailArrange(nodes) {
+  /** The list of mailboxes with the way to connect one under it, or the one that is open. */
+  function mailArrange(nodes, one) {
     if (!state.mail) return nodes;
     mailStart();
-    const isBox = new Set(state.folders.filter((f) => f.kind === 'mail').map((f) => folderViews.get(f.source)?.node));
     for (const box of state.mail.boxes) mailDrawBox(mailBoxFor(box.source), box);
     mailDrawTop();
-    return [...nodes.filter((n) => !isBox.has(n)), mailTop.node, ...nodes.filter((n) => isBox.has(n))];
+    return one ? nodes : [...nodes, mailTop.node];
   }
 
   function mailWaiting(signing, fid) {
@@ -169,7 +153,7 @@
   function mailDrawTop() {
     const m = state.mail, t = mailTop;
     if ((m.problem || '') !== t.problem) { t.problem = m.problem || ''; if (t.problem) say(t.problem, true); }
-    const sig = JSON.stringify([m.providers, m.can_keep, m.signing_in, m.problem, t.open, t.error, t.removed]);
+    const sig = JSON.stringify([m.providers, m.boxes.length, m.can_keep, m.signing_in, m.problem, t.open, t.error, t.removed]);
     if (sig === t.sig) return;
     t.sig = sig;
     const redraw = (fid) => { t.sig = ''; mailDrawTop(); applyEnabled(); if (fid) mailFocus(t.node, fid); };
@@ -194,8 +178,8 @@
           button('Cancel', () => { t.open = null; t.error = ''; redraw('mc-' + provider); }, { needs: '', fid: 'mc-back' })))];
     });
     mailFill(t.node, [
-      el('h2', null, 'Mailboxes'),
-      el('p', null, 'Let your local model read mail for Claude\'s jobs. You choose what may be read, and you review what Claude gets.'),
+      el('h3', null, m.boxes.length ? 'Connect another mailbox' : 'Connect a mailbox'),
+      el('p', { class: 'muted' }, 'You sign in on the company\u2019s own page, in your browser. Halfdoor can only read. It can\u2019t send, change or delete anything.'),
       m.signing_in ? mailWaiting(m.signing_in, 'mc-wait') : null,
       m.problem ? el('div', { class: 'box bad' }, el('p', null, safe(m.problem)),
         el('div', { class: 'row' }, button('Dismiss', () => mailSend('mail-cancel', '/api/mail-cancel', {}, () => {}), { fid: 'mc-dismiss' }))) : null,
@@ -381,14 +365,14 @@
               mailBoxes.delete(v.source);
               if (leftover) mailTop.removed = a.provider;
               say('Mailbox disconnected.', true);
-              ui.tabs.folders.focus({ preventScroll: true });
+              ui.tabs.mail.focus({ preventScroll: true });
             }
           }, { class: 'stop', fid: 'mb-yes' }),
           button('Keep it connected', () => back('mb-off'), { needs: '', fid: 'mb-no' })));
     }
     const waiting = m.signing_in && m.signing_in.source === v.source;
     return [
-      el('h4', null, 'Sign-in'),
+      el('h3', { class: 'next' }, 'Sign-in'),
       el('p', { class: 'muted' }, !box.signed_in ? 'Not signed in.' : box.kept ? 'Signed in. The sign-in is kept on this computer.' : 'Signed in until Halfdoor restarts, or until 8 hours without use.'),
       waiting ? mailWaiting(m.signing_in, 'mb-wait') : null,
       waiting ? null : el('div', { class: 'row' },
@@ -421,14 +405,14 @@
     const confirm = v.confirm && el('div', { class: 'box warn', role: 'group', 'aria-label': 'Confirm letting Halfdoor read more' },
       el('p', null, el('strong', null, box.chosen ? 'Let Halfdoor read more?' : 'Let Halfdoor read these messages?')),
       mailSummary(Object.assign({}, s, v.confirm.change)),
-      el('p', null, 'Your local model reads them when a job needs them. What Claude gets still follows the review level and your hiding choices.'),
+      el('p', null, 'Your local model reads them when a job needs them. What Claude gets still follows your choices further down.'),
       el('div', { class: 'row' },
         button('Yes, let Halfdoor read these', () => mailSave(v, v.confirm.change, true), { class: 'loosen', fid: 'mb-yes2' }),
         button('Go back', () => { v.confirm = null; mailRedraw(v, 'mb-save'); }, { needs: '', fid: 'mb-back' })));
     const last = box.last;
 
     mailFill(v.node, [
-      el('h4', null, 'What Halfdoor may read'),
+      el('h3', null, 'What Halfdoor may read'),
       box.chosen
         ? mailSummary(s)
         : el('p', { class: 'box warn' }, 'Nothing can be read until you choose below and confirm.'),
@@ -438,10 +422,11 @@
         box.signed_in ? null : el('p', { class: 'muted' }, 'Sign in again to load the list.'),
         listed ? listed.map((f) => mailCheckFor(v, f).node) : s.folders.map((f) => mailCheckFor(v, f).node),
         load ? el('div', { class: 'row' }, load) : null),
-      v.days.node, v.most.node, v.only.node, v.never.node,
+      v.days.node, v.most.node,
       s.read === 'full'
         ? el('fieldset', null, el('legend', null, el('strong', null, 'How much of each message')), v.full.node, v.details.node)
         : el('p', null, 'How much of each message: only sender, recipients, date and subject.'),
+      (() => { const m = el('details', { open: (v.more ?? (s.only.length + s.never.length > 0)) || undefined, on: { toggle: () => { v.more = m.open; } } }, el('summary', null, 'Only some people, or never some people'), v.only.node, v.never.node); return m; })(),
       el('p', { class: 'muted' }, 'Attachments are never read.'),
       mailError(v.error),
       confirm || el('div', { class: 'row' }, button(box.chosen ? 'Save these choices' : 'Let Halfdoor read these', () => mailPressSave(v), { class: 'primary', fid: 'mb-save' })),

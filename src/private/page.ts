@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { ApprovalLevel, DetailGroup, LwError, MailProvider, MailScope, Mode, Naming, PrivateWord, RecordKind, RECORD_KINDS } from '../contract/index.ts';
 import { receivedPath } from '../core/home.ts';
+import type { BlockPlan } from '../guide/block.ts';
 import { buildRecord } from '../core/record.ts';
 import type { Records } from '../core/records.ts';
 import type { Mail } from '../mail/mail.ts';
@@ -44,6 +45,8 @@ export interface PageOptions {
   settings: () => { model: string; bypass_minutes: number; max_release_chars: number };
   /** The person's stop and start buttons. */
   stop: () => Promise<void>; resume: () => Promise<void>;
+  /** Rules that keep Claude Code out of private folders. */
+  guard?: { plan(): BlockPlan; add(sandbox: boolean): void };
   openBrowser?: (url: string) => void; now?: () => number;
   /** Left out: Halfdoor's own window, or only `openBrowser` when that is given. `fallbackMs` is how long a window has to sign in. */
   shell?: Shell; fallbackMs?: number;
@@ -101,6 +104,7 @@ const Body = {
     source, file: z.string().min(1).max(4096), part: z.number().int().min(1).max(100_000).optional(),
     instruction: z.string().max(4000).optional(), words: z.array(PrivateWord).max(MAX_TRIAL_WORDS).optional(),
   }),
+  guard: z.strictObject({ sandbox: z.boolean() }),
   mode: z.strictObject({ source, mode: Mode, confirm: z.boolean().default(false) }),
 };
 
@@ -151,8 +155,9 @@ export async function startPage(o: PageOptions): Promise<Page> {
   const received = (): Received[] => {
     let text = '';
     try { text = readFileSync(receivedPath(o.home), 'utf8') } catch { return [] }
+    const jobs = new Map(records.events().flatMap(e => e.type === 'job.queued' ? [[e.job_id, { label: e.label, source: e.source_id }] as const] : []));
     return text.split('\n').filter(Boolean).slice(-200).reverse().flatMap(l => {
-      try { const { ts, job_id, mode, chars, results } = JSON.parse(l) as Received; return [{ ts, job_id, mode, chars, results }] } catch { return [] }
+      try { const { ts, job_id, mode, chars, results } = JSON.parse(l) as Received; return [{ ts, job_id, mode, chars, results, ...(job_id && jobs.get(job_id)) }] } catch { return [] }
     });
   };
 
@@ -249,6 +254,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       if (name === 'browse' && o.folders) return send(res, 200, await o.folders.browse(ask('path') || undefined));
       if (name === 'pick' && o.asks) return send(res, 200, await o.asks.look(ask('id'), ask('at')));
       if (name === 'files' && o.preview) return send(res, 200, await o.preview.files(url.searchParams.get('source') ?? '', url.searchParams.get('find') ?? ''));
+      if (name === 'guard' && o.guard) return send(res, 200, o.guard.plan());
       if (name === 'received') return send(res, 200, { entries: received() });
       if (name === 'record') return send(res, 200, buildRecord(records.events(), o.home, checked(Query.record, query), new Date(now())));
       if (name === 'records') return send(res, 200, records.state());
@@ -303,6 +309,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
         return send(res, 200, made);
       }
       case 'preview-forget': o.preview?.forget(); break;
+      case 'guard': need(o.guard).add(read(Body.guard).sandbox); break;
       case 'live-view': openFloor(); break;
       case 'app-install': return send(res, 200, { ok: true, where: app.install() });
       case 'stop': await o.stop(); break;
