@@ -28,6 +28,8 @@ The desktop version's model (Qwen3.5 4B, ONNX q4, not Ollama) was started on the
 
 Qwen3.5 0.8B (ONNX q4): 1 of the first 4 contracts right, 5 wrong additions, about 10 to 18 seconds each on a processor. Stopped early, so this rules nothing out. The desktop version got 33 of 40 with Qwen3.5 4B in Ollama.
 
+In a real browser (Chromium, WebAssembly) privacy-filter q4 does not start: onnxruntime-web has no GatherBlockQuantized there. It may still run on WebGPU.
+
 ## Not measured
 
 Any real browser. WebGPU. Qwen3.5 2B. Specialist models other than privacy-filter.
@@ -49,3 +51,17 @@ Any real browser. WebGPU. Qwen3.5 2B. Specialist models other than privacy-filte
 2. Qwen3.5 2B on all 40 contracts.
 3. Speed and memory of both together in a real browser with WebGPU.
 4. Change the page so a question is answered in the browser and only the short answer is sent. The page as drafted sends the whole cleaned document, which the owner has not agreed to.
+
+## Pass mark, set 2027-01-01 before any of these runs
+
+Qwen3.5 2B was chosen by the owner, so this checks whether the choice is good enough.
+
+| What | Pass | Why |
+|---|---|---|
+| Short answers, 40 contracts | 30 or more exactly right, and no more than 8 wrong additions in all | The desktop version gets 33 with a model twice the size. Three fewer is a fair price for no install. A wrong addition is worse than a gap, because nobody looks for it |
+| Short answers, private details still showing once labels are on | Names, organizations, addresses, emails, phones, accounts, IDs, dates of birth: 2% or less of those planted, on `sets/second` | Better than the desktop version's published 6.7%, because more people will use this and read less closely |
+| Health and descriptions | No worse than the desktop version on the same files, and the page says plainly they can slip through | No version is good at these |
+| Speed on a 16 GB laptop with built-in graphics | 20 seconds or less for a contract of two pages, once loaded | Longer feels broken in a chat |
+| Memory | The tab stays under 4 GB | Leaves room on an 8 GB computer |
+
+If answers fail but hiding passes, or the other way round, the page points to the desktop version for that job.

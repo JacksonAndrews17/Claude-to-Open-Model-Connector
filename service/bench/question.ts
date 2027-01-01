@@ -1,0 +1,2 @@
+/** The question the desktop version was measured with, and the form its answer takes there. */
+export const CONTRACT_QUESTION = 'List every clause that lets a party terminate or cancel the agreement with LESS THAN 30 days notice. Give the clause number and the notice period in days. Leave out clauses with 30 days or more, and periods that are not termination notice, such as payment or inspection.\nAnswer with JSON only, in this form: {"items":[{"clause":"7","notice_days":14}]}. If nothing matches, answer {"items":[]}.';

@@ -67,7 +67,7 @@ async function helper(asked: boolean) {
   const mine = ++run, bar = $<HTMLProgressElement>('helper-bar');
   const state = (words: string, value?: number, go = '') => { $('helper-text').textContent = words; bar.hidden = value === undefined; if (value !== undefined) bar.value = value; button('helper-go').hidden = !go; if (go) button('helper-go').textContent = go };
   state('Starting the helper. You can carry on meanwhile.', 0);
-  worker ??= new Worker('/worker.js', { type: 'module' });
+  worker ??= new Worker('/finder.js', { type: 'module' });
   const broken = () => { worker?.terminate(); worker = undefined; state("The helper couldn't run in this browser. It needs about 3 GB of free memory and a good connection the first time. The quick check still works, so read the text with extra care.", undefined, 'Try again') };
   worker.onerror = broken;
   worker.onmessage = ({ data: m }: MessageEvent<Note>) => {
