@@ -1,0 +1,91 @@
+{
+ "id": "agreements",
+ "title": "Agreements",
+ "for_whom": "Someone who looks after contracts at a small firm",
+ "ask": "Go through these agreements and make me a table of the dates and terms that matter, including the last day we can give notice to stop each one rolling on or ending on time.",
+ "fields": {
+  "other_side": {
+   "kind": "copy",
+   "means": "The full name of the party that is not Pellworth Interiors Ltd.",
+   "type": "text"
+  },
+  "start_date": {
+   "kind": "copy",
+   "means": "The date the agreement starts.",
+   "type": "date"
+  },
+  "end_date": {
+   "kind": "copy",
+   "means": "The last day of the first or only fixed term, only if that date is printed. Empty otherwise.",
+   "type": "date"
+  },
+  "notice": {
+   "kind": "copy",
+   "means": "How much notice Pellworth must give to stop it at the end of the term, such as 90 days or 3 months. Empty if none is needed or stated. If it can also be ended at any time under another clause, give the notice for the end of the term and not that one.",
+   "type": "text"
+  },
+  "notice_clause": {
+   "kind": "copy",
+   "means": "The number of the clause that sets that notice, such as 12.2. Empty if no notice is needed or stated.",
+   "type": "text"
+  },
+  "kind_of_agreement": {
+   "kind": "sort",
+   "means": "What it is for.",
+   "values": [
+    "supply_of_goods",
+    "services",
+    "rent_or_hire",
+    "software",
+    "confidentiality",
+    "other"
+   ]
+  },
+  "renews": {
+   "kind": "judge",
+   "means": "Does it carry on by itself after the first term unless someone stops it?",
+   "values": [
+    "yes",
+    "no"
+   ]
+  },
+  "leave_early": {
+   "kind": "judge",
+   "means": "Can Pellworth end it during the fixed term without giving a reason and without the other side having done something wrong?",
+   "values": [
+    "yes",
+    "no"
+   ]
+  },
+  "price_can_rise": {
+   "kind": "judge",
+   "means": "Can the other side raise the price during the agreement without Pellworth agreeing at the time?",
+   "values": [
+    "yes",
+    "no"
+   ]
+  },
+  "cap": {
+   "kind": "judge",
+   "means": "Is there an upper limit on what the other side would have to pay Pellworth if things go wrong? A limit only on what Pellworth would pay does not count.",
+   "values": [
+    "yes",
+    "no"
+   ]
+  },
+  "pass_on": {
+   "kind": "judge",
+   "means": "May the other side hand the work, any part of it, or the agreement to someone else without asking Pellworth first?",
+   "values": [
+    "yes",
+    "no",
+    "not_stated"
+   ]
+  },
+  "last_notice_day": {
+   "kind": "check",
+   "means": "Worked out: end_date minus the notice. Days are counted back from end_date; months go back to the same day number, or to the last day of a shorter month. Empty if end_date or notice is empty.",
+   "type": "date"
+  }
+ }
+}

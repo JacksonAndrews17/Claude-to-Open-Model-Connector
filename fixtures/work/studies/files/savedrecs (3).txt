@@ -1,0 +1,6 @@
+TITLE: Whole-school physical activity and the sleep of young pupils: results of a large cluster trial
+AUTHORS: Mbeki, L.; Thornquist, A.; Varadarajan, P.; Oyelaran, D.
+SOURCE: Larkspur Bulletin of Child and School Health
+YEAR: 2022
+
+ABSTRACT: Few trials of school activity programmes have been large enough to detect small effects on sleep. Thirty-two primary schools were randomly allocated, in equal numbers, to a whole-school activity programme or to continue as before. The programme combined a daily run-or-walk circuit, movement in classroom lessons and a weekly outdoor afternoon, and was delivered over one full school year. At the start, 1040 children aged 5 to 7 years were enrolled. Parents reported bedtime, wake time and night waking using a one-week diary completed at baseline and again at the end of the year. Diaries at both points were returned for 744 children (72%). Average sleep duration rose slightly in programme schools and fell slightly in comparison schools, giving a difference of 6 minutes per night (95% CI -1 to 13). Night waking did not differ. Teachers reported that the daily circuit was the part most often kept up, while the outdoor afternoon was frequently cancelled in poor weather. We conclude that any effect of the programme on sleep duration is likely to be small.

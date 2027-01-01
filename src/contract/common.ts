@@ -35,7 +35,7 @@ export const combineOrigins = (...o: Origin[]): Origin =>
   o.length > 0 && o.every(x => x === o[0]) ? o[0]! : 'mixed';
 
 /** Kinds of paperwork that ready-made tasks and hiding presets are grouped by. */
-export const TaskField = z.enum(['law', 'accounting', 'health', 'home']);
+export const TaskField = z.enum(['law', 'accounting', 'health', 'home', 'teaching', 'charity', 'research', 'office']);
 export type TaskField = z.infer<typeof TaskField>;
 export const TaskId = z.string().regex(/^[a-z][a-z0-9-]{0,39}$/);
 /** Where a source's text comes from. */
@@ -62,7 +62,8 @@ export const ErrorCode = z.enum([
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
-export const JobStatus = z.enum(['queued', 'running', 'waiting_approval', 'done', 'failed', 'cancelled']);
+/** `with_person`: the results stay with the person. It is the only status such a job ever has for Claude. */
+export const JobStatus = z.enum(['queued', 'running', 'waiting_approval', 'done', 'failed', 'cancelled', 'with_person']);
 export type JobStatus = z.infer<typeof JobStatus>;
 
 export const Count = z.number().int().nonnegative();

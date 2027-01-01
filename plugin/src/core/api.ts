@@ -13,7 +13,9 @@ import type { Secret } from '../private/redact.ts';
 import type { Mail } from '../mail/mail.ts';
 import type { Records } from './records.ts';
 import type { Chat } from '../private/chat.ts';
+import type { KeptStore } from '../tasks/kept.ts';
 import type { Preview } from '../private/preview.ts';
+import type { LocalScores } from '../scores/scores.ts';
 
 /** Which Claude app is calling, from the MCP handshake. Such as "claude-code". */
 export interface Caller { app: string; /** Started by the person on the setup page, and logged as theirs. Only code in the helper can set it. */ person?: true }
@@ -22,6 +24,7 @@ export interface Core {
   listSources(c: Caller): Promise<ToolOutput<'list_sources'>>;
   startJob(c: Caller, i: ToolInput<'start_job'>, signal?: AbortSignal): Promise<ToolOutput<'start_job'>>;
   checkJob(c: Caller, i: ToolInput<'check_job'>, signal?: AbortSignal): Promise<ToolOutput<'check_job'>>;
+  listScores(): Promise<ToolOutput<'list_scores'>>;
   cancelJob(c: Caller, i: ToolInput<'cancel_job'>): Promise<ToolOutput<'cancel_job'>>;
   floorStatus(): Promise<ToolOutput<'floor_status'>>;
   floorEvents(i: ToolInput<'floor_events'>): Promise<ToolOutput<'floor_events'>>;
@@ -30,6 +33,8 @@ export interface Core {
   stampCopy(c: Caller, i: ToolInput<'stamp_copy'>): Promise<ToolOutput<'stamp_copy'>>;
   /** Holds a draft for the person to fill in and save. */
   fillNames(c: Caller, i: ToolInput<'fill_names'>): Promise<ToolOutput<'fill_names'>>;
+  /** Jobs kept for next time. Missing in tests that don't need them. */
+  kept?: KeptStore;
   /** The person's stop button. Cancels every job and refuses new ones until resume(). */
   stopEverything(): Promise<void>;
   resume(): Promise<void>;
@@ -49,6 +54,8 @@ export interface LocalCore extends Core {
   preview: Preview;
   /** The person's private chat with the local model. Claude has no way to it. */
   chat: Chat;
+  /** How well the model is likely to do each kind of work, and the short check. Claude gets only `forClaude`. */
+  scores: LocalScores;
   /** `model_off`: the model app did not answer when it was last asked. */
   settings(): { model: string; model_off?: boolean; model_saves?: 'ask' | 'agreed'; /** Where Ollama saved texts earlier. */ saved_at?: string; bypass_minutes: number; max_release_chars: number };
   /** Asks the model app again now, such as after it was updated. */
