@@ -1,9 +1,17 @@
 /** Runs alone in a locked-down process. Bytes in on stdin, one JSON object out on stdout. */
 import { Socket } from 'node:net';
 import { posix } from 'node:path';
-import { crc32, inflateRawSync } from 'node:zlib';
+import type { Job, Reply } from './extract.ts';
+import { pdfPage, picture } from './ocr.ts';
+import { all, elements, kid, unzip, val, xml } from './office.ts';
+import type { El } from './office.ts';
 
 class NoText extends Error {}
+class TooLong extends Error {}
+
+const job = JSON.parse(process.argv[2]!) as Job;
+/** A space before the JSON, so the parent knows a long scan is still being read. */
+const alive = () => process.stdout.write(' ');
 
 // Libraries print warnings, which would spoil the reply.
 for (const k of ['log', 'info', 'warn', 'error', 'debug'] as const) console[k] = () => {};
@@ -15,22 +23,30 @@ Object.assign(globalThis, { fetch: undefined, WebSocket: undefined, EventSource:
 
 /** A page with fewer visible characters than this is treated as a picture of a page. */
 const MIN_PAGE_CHARS = 16;
+/** A scan can carry a little typed text, such as a page stamp. With more than this, its text is what another program read from it. */
+const STAMP_CHARS = 200;
+/** Reading a picture takes about a second a page. */
+const MAX_SCAN_PAGES = 40;
 
-async function pdf(bytes: Buffer): Promise<string> {
+async function pdf(bytes: Buffer): Promise<Reply> {
   // A cut-off file can be partly recovered, which would lose pages without saying so.
   if (!bytes.subarray(0, 1024).includes('%PDF-') || !bytes.subarray(-2048).includes('%%EOF')) throw new Error('not a whole PDF');
   // unpdf carries its own build of pdf.js. Its canvas add-on is optional and is not installed.
-  const { getResolvedPDFJS } = await import('unpdf');
-  const { getDocument } = await getResolvedPDFJS();
+  const { getResolvedPDFJS, registerImageDecoders } = await import('unpdf');
+  registerImageDecoders();
+  const { getDocument, OPS } = await getResolvedPDFJS();
   const doc = await getDocument({
     data: new Uint8Array(bytes), stopAtErrors: true, enableXfa: false, disableFontFace: true,
-    useSystemFonts: false, useWorkerFetch: false, useWasm: false, verbosity: 0,
+    useSystemFonts: false, useWorkerFetch: false, useWasm: false, isOffscreenCanvasSupported: false, isImageDecoderSupported: false, verbosity: 0,
   }).promise;
+  const [first, last] = job.pages ?? [1, doc.numPages];
+  if (first > last || last > doc.numPages) throw new Error('no such page');
 
   const pages: string[] = [];
-  let readable = 0;
+  const sizes: (number | null)[] = [];
+  let readable = 0, scanned = false, pictures = 0;
   let size = 0;
-  for (let n = 1; n <= doc.numPages; n++) {
+  for (let n = first; n <= last; n++) {
     const page = await doc.getPage(n);
     let text = '';
     for (const item of (await page.getTextContent()).items) {
@@ -42,105 +58,31 @@ async function pdf(bytes: Buffer): Promise<string> {
       if (a.subtype === 'Widget' && value) text += `\n[Form field: ${value}]`;
     }
     text = text.trim();
-    if (text.replace(/\s/g, '').length >= MIN_PAGE_CHARS) readable++;
-    else text = `[Page ${n} has no readable text]${text && `\n${text}`}`;
+    const chars = text.replace(/\s/g, '').length;
+    // If the pictures cannot be looked at, the page counts as a scan: that is the careful guess.
+    const seen = await pdfPage(page, OPS).catch(() => undefined);
+    const scan = !seen || seen.scan;
+    const look = chars < (scan ? STAMP_CHARS : MIN_PAGE_CHARS) && seen?.any;
+    scanned ||= scan || !!look;
+    sizes.push(look ? null : text.length);
+    let words = '';
+    if (look && !job.outline) {
+      if (++pictures > MAX_SCAN_PAGES) throw new TooLong();
+      words = await seen!.read().catch(() => '');
+    }
+    if (words || chars >= MIN_PAGE_CHARS) readable++;
+    text = [text, words].filter(Boolean).join('\n');
+    if (!words && chars < (scan ? STAMP_CHARS : MIN_PAGE_CHARS)) text = `[Page ${n} has no readable text]${text && `\n${text}`}`;
     pages.push(text);
     if ((size += text.length) > 5 * 1024 * 1024) throw new Error('too much text');
     page.cleanup();
+    alive();
   }
-  if (!readable) throw new NoText();
-  return pages.join('\n\n');
+  if (job.outline && sizes.includes(null)) return { text: '', scanned, pages: sizes };
+  // A blank page in the middle of a scan is normal, so one part of a file may be empty.
+  if (!readable && !job.pages) throw new NoText();
+  return { text: pages.join('\n\n'), ...(scanned && { scanned }) };
 }
-
-// ---------- Zip ----------
-
-const MAX_UNZIPPED = 100 * 1024 * 1024;
-
-/** Reads a zip's list of files. Each part is inflated on request, never past the size it declares. */
-function unzip(zip: Buffer): (name: string) => Buffer | undefined {
-  const bad = () => new Error('bad zip');
-  let end = zip.length - 22;
-  while (end >= 0 && !(zip.readUInt32LE(end) === 0x06054b50 && end + 22 + zip.readUInt16LE(end + 20) === zip.length)) end--;
-  if (end < 0) throw bad();
-  const count = zip.readUInt16LE(end + 10);
-  let at = zip.readUInt32LE(end + 16);
-  const entries = new Map<string, { flags: number; method: number; crc: number; packed: number; size: number; local: number }>();
-  let total = 0;
-  for (let i = 0; i < count; i++) {
-    if (zip.readUInt32LE(at) !== 0x02014b50) throw bad();
-    const nameLength = zip.readUInt16LE(at + 28);
-    const name = zip.toString('utf8', at + 46, at + 46 + nameLength);
-    const entry = {
-      flags: zip.readUInt16LE(at + 8), method: zip.readUInt16LE(at + 10), crc: zip.readUInt32LE(at + 16),
-      packed: zip.readUInt32LE(at + 20), size: zip.readUInt32LE(at + 24), local: zip.readUInt32LE(at + 42),
-    };
-    // Two files with one name would let different programs see different documents.
-    if (entries.has(name) || (total += entry.size) > MAX_UNZIPPED) throw bad();
-    entries.set(name, entry);
-    at += 46 + nameLength + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32);
-  }
-  return name => {
-    const e = entries.get(name);
-    if (!e) return undefined;
-    if (e.flags & 1 || zip.readUInt32LE(e.local) !== 0x04034b50) throw bad();
-    const start = e.local + 30 + zip.readUInt16LE(e.local + 26) + zip.readUInt16LE(e.local + 28);
-    const packed = zip.subarray(start, start + e.packed);
-    const data = e.method === 0 ? packed
-      : e.method === 8 ? inflateRawSync(packed, { maxOutputLength: e.size || 1 }) : undefined;
-    if (!data || data.length !== e.size || crc32(data) !== e.crc) throw bad();
-    return data;
-  };
-}
-
-// ---------- XML ----------
-
-/** Element and attribute names are kept without their namespace prefix. */
-interface El { name: string; attrs: Record<string, string>; kids: (El | string)[] }
-
-const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
-const decode = (s: string) => s.replace(/&(#x?[0-9a-fA-F]+|\w+);/g, (all, e: string) =>
-  e[0] === '#' ? String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : ENTITIES[e] ?? all);
-const local = (name: string) => name.slice(name.indexOf(':') + 1);
-
-function xml(data: Buffer): El {
-  const source = new TextDecoder(data[0] === 0xff && data[1] === 0xfe ? 'utf-16le' : 'utf-8', { fatal: true }).decode(data);
-  const top: El = { name: '', attrs: {}, kids: [] };
-  const open = [top];
-  const names = [''];
-  const token = /<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<\?[\s\S]*?\?>|<\/([^\s>]+)\s*>|<([^\s/>!?]+)((?:\s+[^\s=/>]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|([^<]+)|(<)/g;
-  for (const [, cdata, closing, opening, attrs, selfClosing, text, stray] of source.matchAll(token)) {
-    const parent = open.at(-1)!;
-    // Also catches DOCTYPE, so no entity can be defined.
-    if (stray) throw new Error('bad xml');
-    if (cdata !== undefined) parent.kids.push(cdata);
-    else if (text !== undefined) parent.kids.push(decode(text));
-    else if (closing !== undefined) {
-      if (open.length < 2 || names.pop() !== closing) throw new Error('bad xml');
-      open.pop();
-      // Newer Word features come with an older copy beside them. Keep the newer one only.
-      if (parent.name === 'AlternateContent') {
-        const above = open.at(-1)!;
-        above.kids.pop();
-        for (const k of kid(parent, 'Choice')?.kids ?? []) above.kids.push(k);
-      }
-    } else if (opening !== undefined) {
-      const el: El = { name: local(opening), attrs: {}, kids: [] };
-      for (const [, key, a, b] of attrs!.matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) el.attrs[local(key!)] = decode(a ?? b!);
-      parent.kids.push(el);
-      if (!selfClosing) { open.push(el); names.push(opening); }
-    }
-  }
-  if (open.length !== 1) throw new Error('cut off xml');
-  return top;
-}
-
-const elements = (e: El | undefined): El[] => e ? e.kids.filter((k): k is El => typeof k !== 'string') : [];
-const all = (e: El | undefined, name: string) => elements(e).filter(k => k.name === name);
-function kid(e: El | undefined, ...path: string[]): El | undefined {
-  for (const name of path) e = elements(e).find(k => k.name === name);
-  return e;
-}
-const val = (e: El | undefined, ...path: string[]) => kid(e, ...path)?.attrs.val;
 
 // ---------- Word ----------
 //
@@ -365,14 +307,26 @@ function docx(bytes: Buffer): string {
 
 // ---------- Run ----------
 
+async function run(bytes: Buffer): Promise<Reply> {
+  switch (job.kind) {
+    case 'pdf': return pdf(bytes);
+    case 'docx': return { text: docx(bytes) };
+    case 'xlsx': case 'xlsm': return { text: (await import('./excel.ts')).xlsx(bytes) };
+    case 'eml': return { text: await (await import('./email.ts')).eml(bytes) };
+    case 'msg': return { text: (await import('./email.ts')).msg(bytes) };
+    case 'png': case 'jpg': case 'jpeg':
+      return job.outline ? { text: '', scanned: true, pages: [null] } : { text: await picture(bytes), scanned: true };
+  }
+}
+
 const chunks: Buffer[] = [];
 for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
-const bytes = Buffer.concat(chunks);
-let reply: { text: string } | { reason: 'no_text' };
+let reply: Reply | { reason: 'no_text' | 'too_long' };
 try {
-  reply = { text: process.argv[2] === 'pdf' ? await pdf(bytes) : docx(bytes) };
+  reply = await run(Buffer.concat(chunks));
+  if (!reply.text.trim() && !reply.pages) throw new NoText();
 } catch (e) {
-  if (!(e instanceof NoText)) process.exit(1);
-  reply = { reason: 'no_text' };
+  if (!(e instanceof NoText || e instanceof TooLong)) process.exit(1);
+  reply = { reason: e instanceof NoText ? 'no_text' : 'too_long' };
 }
 process.stdout.write(JSON.stringify(reply));

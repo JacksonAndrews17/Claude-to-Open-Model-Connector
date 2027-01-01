@@ -88,13 +88,14 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 - **The approval page** is on `127.0.0.1` at a port chosen at start. `halfdoor review` opens it. Its address is never written down or returned to a caller.
 - **The table for big jobs.** Once a job has five or more short answers waiting, the page shows them as rows, flagged ones first. A row shows all of the text Claude would get. An answer that a row can't show in full stays a full card. A tick keeps the hash of the text in that row, and a row that changes loses its tick. The page sends the ticked hashes, and if one no longer matches, nothing is released. There is no "tick all".
 - **The model** must be on this computer.
+- **Anything read from a picture** (a photo, or a PDF page that pictures cover by half or more) is flagged `scanned` and waits for the person at every level, `bypass` and "approve the rest" included. Code that could send file text to Claude must use `readAll()` in [`sources.ts`](../src/core/sources.ts) and honor `scanned`.
 
 ### Which files may be read
 
 - **Adding and removing folders** happens on the approval page, or in the install form. Claude has no tool for it. New folders are private and ask about every item.
 - **A folder inside another** is allowed when the outer one is private. The inner one keeps its own settings, and is left out of the outer one. The outer one's own words count in it too.
 - **A private folder that vanishes from the settings file** stays closed, even inside another, until the person includes it on the page. Otherwise an edit could put its files under looser rules.
-- **A broad folder** is a whole home folder, drive or computer. It is always private, never `bypass`, and only documents count: txt, md, csv, tsv, tex, pdf and docx. System folders, app data and other accounts are left out ([`protected.ts`](../src/core/protected.ts)).
+- **A broad folder** is a whole home folder, drive or computer. It is always private, never `bypass`, and only documents count: txt, md, csv, tsv, tex, pdf, docx, xlsx, xlsm, eml and msg. Pictures are left out, because nearly all would be photos. System folders, app data and other accounts are left out ([`protected.ts`](../src/core/protected.ts)).
 - **Never read, in any folder:** hidden files, `node_modules`, and files or folders named like a store of passwords or keys. Only names are checked. Program code is exempt, because `login.ts` holds no password.
 - **The person picks the files** for a job in a broad folder, for a `find` where names are hidden, and when a private folder has more than 2,000 files. `start_job` waits up to 40 seconds for them, then says `needs_confirmation`. That answer and its wait are the same whether or not anything matched. Calling again with the same `source` and `find` uses what they picked. A request lasts an hour, in memory.
 - **Listing** runs in the background and stops at 200,000 files. A list that took more than two seconds to make is kept for five minutes or longer, so a new file may take that long to appear. Every file is checked again when it is read.
