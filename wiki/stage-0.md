@@ -73,7 +73,7 @@ All files, people and details are invented. The worker is assumed to copy out th
 
 ### On a Mac, 1 January 2027: the figures to quote
 
-One run each on a Mac with an M-series chip. "With the check" adds the small model described in [specialists.md](specialists.md), new in 0.5.0.
+One run each on a Mac with an M-series chip. "With the check" adds the small model described in [specialists.md](specialists.md), new in 0.6.0.
 
 | Files | Model | `auto`, model by itself | `auto`, with the check | `ask_if_flagged`, with the check |
 |---|---|---|---|---|
