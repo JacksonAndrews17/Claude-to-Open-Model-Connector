@@ -40,6 +40,7 @@ Data from Google Workspace APIs is not used to develop, improve or train AI or m
 All of it is on your computer, in the `.halfdoor` folder in your home folder, readable only by your account:
 
 - your settings, including folder paths, the address of any mailbox you connected, what may be read in it, and any words you asked to have hidden, in plain text
+- your preferences for how answers are written, if you saved any, in plain text
 - a log of activity, without file names or contents
 - a copy of the text Claude received, including any folder and file names you chose to show
 - results from open folders
@@ -52,6 +53,8 @@ If you have Halfdoor block Claude Code, it adds the paths of your private folder
 If you add Halfdoor to your apps, it makes a small starter on your computer: in your own Applications folder on a Mac, in the Start menu on Windows, or in the applications menu on Linux. It holds the place where Halfdoor is installed and nothing about your files. You can remove it in Halfdoor, under Privacy. On Windows and Linux, Halfdoor's window is Edge or Chrome with a separate profile in `.halfdoor`, apart from your own browsing. If no such window can open, your normal browser is used.
 
 While Halfdoor runs, its history can show you your own file names next to what Claude received. Those names are in memory only.
+
+What you say in the private chat, and what the model on your computer answers, is in memory only. Claude can't see it. It is gone when you press Clear or Halfdoor closes.
 
 Letters you choose to save, with the real details filled in, go in your own private folder and stay there until you delete them.
 

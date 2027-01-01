@@ -19,6 +19,9 @@ import { appFor } from './install.ts';
 import type { AppInstaller } from './install.ts';
 import type { Asks } from './asks.ts';
 import type { Copies } from './copies.ts';
+import { MAX_ASK_CHARS } from './chat.ts';
+import type { Chat } from './chat.ts';
+import { KINDS_OF_ASK } from './chat-model.ts';
 import type { Desk } from './desk.ts';
 import type { Folders } from './folders.ts';
 import type { Levels } from './levels.ts';
@@ -27,6 +30,7 @@ import type { Pairing } from './pairing.ts';
 import { applyPreset, PRESET_NOTE, PRESETS } from './presets.ts';
 import { MAX_TRIAL_WORDS } from './preview.ts';
 import type { Preview } from './preview.ts';
+import { MAX_WISH_CHARS } from './wishes.ts';
 import { otherRoutes } from './routes.ts';
 import type { PageFolder, PageState, Received, TerminalState } from './types.ts';
 
@@ -39,7 +43,7 @@ export function approvalHtml(): string {
 const CODE_MS = 60_000, SEEN_MS = 10_000, REOPEN_MS = 3_000, ALIVE_MS = 4_000, MAX_BODY = 1_000_000;
 
 export interface PageOptions {
-  home: string; desk: Desk; levels: Levels; copies: Copies; mail?: Mail; records: Records; preview?: Preview;
+  home: string; desk: Desk; levels: Levels; copies: Copies; mail?: Mail; records: Records; preview?: Preview; chat?: Chat;
   /** Left out in tests of the other parts. */
   asks?: Asks; folders?: Folders; about?: (source: string) => Pick<PageFolder, 'broad' | 'left_out' | 'size'>;
   settings: () => { model: string; bypass_minutes: number; max_release_chars: number };
@@ -104,6 +108,8 @@ const Body = {
     source, file: z.string().min(1).max(4096), part: z.number().int().min(1).max(100_000).optional(),
     instruction: z.string().max(4000).optional(), words: z.array(PrivateWord).max(MAX_TRIAL_WORDS).optional(),
   }),
+  chat: z.strictObject({ text: z.string().trim().min(1).max(MAX_ASK_CHARS), about: Pick.optional(), source: source.optional(), as: z.enum(KINDS_OF_ASK).optional() }),
+  wishes: z.strictObject({ wishes: z.array(z.string().trim().min(1).max(MAX_WISH_CHARS)).max(50) }),
   guard: z.strictObject({ sandbox: z.boolean() }),
   mode: z.strictObject({ source, mode: Mode, confirm: z.boolean().default(false) }),
 };
@@ -278,6 +284,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       if (name === 'browse' && o.folders) return send(res, 200, await o.folders.browse(ask('path') || undefined));
       if (name === 'pick' && o.asks) return send(res, 200, await o.asks.look(ask('id'), ask('at')));
       if (name === 'files' && o.preview) return send(res, 200, await o.preview.files(url.searchParams.get('source') ?? '', url.searchParams.get('find') ?? ''));
+      if (name === 'chat' && o.chat) return send(res, 200, o.chat.state());
       if (name === 'guard' && o.guard) return send(res, 200, o.guard.plan());
       if (name === 'received') return send(res, 200, { entries: received() });
       if (name === 'record') return send(res, 200, buildRecord(records.events(), o.home, checked(Query.record, query), new Date(now())));
@@ -332,6 +339,10 @@ export async function startPage(o: PageOptions): Promise<Page> {
         if (!token || !same(given, token)) return refuse(res, 401, 'This page is not signed in.');
         return send(res, 200, made);
       }
+      case 'chat': { const c = need(o.chat); c.ask(read(Body.chat)); return send(res, 200, c.state()) }
+      case 'chat-stop': { const c = need(o.chat); c.stop(); return send(res, 200, c.state()) }
+      case 'chat-clear': { const c = need(o.chat); c.clear(); return send(res, 200, c.state()) }
+      case 'wishes': { const c = need(o.chat); await c.setWishes(read(Body.wishes).wishes); return send(res, 200, c.state()) }
       case 'preview-forget': o.preview?.forget(); break;
       case 'guard': need(o.guard).add(read(Body.guard).sandbox); break;
       case 'app-install': return send(res, 200, { ok: true, where: app.install() });

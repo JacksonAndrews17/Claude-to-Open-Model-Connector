@@ -202,7 +202,7 @@ export function hideIn(v: unknown, h: Hider): unknown {
   return out;
 }
 
-const KINDS = ['name', 'organisation', 'address', 'email', 'phone', 'account', 'id', 'number', 'link', 'health', 'other'] as const;
+export const KINDS = ['name', 'organisation', 'address', 'email', 'phone', 'account', 'id', 'number', 'link', 'health', 'other'] as const;
 const MOST = 60;
 const SCHEMA = {
   type: 'object', additionalProperties: false, required: ['found'],

@@ -3,6 +3,7 @@
   function privacyScreen(u) {
     u.overall = el('section', { class: 'card' });
     u.everywhere = el('section', { class: 'card' });
+    u.wishes = el('section', { class: 'card' });
     u.guard = el('section', { class: 'card', hidden: true });
     u.kept = el('p');
     u.forget = el('section', { class: 'card', hidden: true }, el('h3', null, 'Real names behind the labels'), u.kept,
@@ -13,7 +14,7 @@
       el('div', { class: 'card where' },
         el('div', null, el('strong', null, 'Stays on this computer'), el('p', null, 'Your files, the real names behind the labels, and the model that reads them.')),
         el('div', null, el('strong', null, 'Goes to Claude'), el('p', null, 'Answers you send, and answers your choice below lets through. Nothing else from your private folders.'))),
-      u.overall, u.everywhere, u.forget, u.guard, u.appCard,
+      u.overall, u.everywhere, u.wishes, u.forget, u.guard, u.appCard,
       el('details', { class: 'card' }, el('summary', null, 'Advanced'), el('dl', { class: 'facts' }, el('dt', null, 'Model in use'), u.model),
         el('p', { class: 'muted' }, 'These choices cover only what goes through Halfdoor. If Claude can control your screen or browser, it could press these buttons too, so don\u2019t let it while this window is open.')));
   }

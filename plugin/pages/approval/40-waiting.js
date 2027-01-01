@@ -334,12 +334,13 @@
     };
   }
 
-  function startEdit(card, hideFirst) {
+  /** `instead` is another version to start from, which the person's own model suggested. */
+  function startEdit(card, hideFirst, instead) {
     card.edit = true;
     card.editBase = card.item.text;
-    const fields = card.item.structured ? fieldEditor(card.item) : null;
+    const from = instead === undefined ? card.item : Object.assign({}, card.item, { text: instead }), fields = from.structured ? fieldEditor(from) : null;
     const area = fields ? fields.area : el('textarea', { spellcheck: 'false', 'aria-label': 'Text Claude will receive. You can change it.' });
-    if (!fields) area.value = hideFirst ? card.item.text.split(hideFirst).join('[hidden]') : card.item.text;
+    if (!fields) area.value = hideFirst ? from.text.split(hideFirst).join('[hidden]') : from.text;
     else if (hideFirst) fields.hideAll(hideFirst);
     const warning = el('div', { hidden: true });
     const error = el('p', { class: 'box bad', role: 'alert', hidden: true });
