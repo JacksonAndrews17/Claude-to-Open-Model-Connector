@@ -9,7 +9,8 @@ for (const which of Object.keys(PAGES) as (keyof typeof PAGES)[]) {
   test(`${which}: the built page is up to date. If not, run: npm run build:dashboard`, () => assert.ok(page === buildPage(which)));
 
   test(`${which}: loads nothing from the internet`, () => {
-    const markup = page.replace(/<script>[^]*?<\/script>/g, '');
+    // A canonical link only states the page's own address. Browsers don't fetch it.
+    const markup = page.replace(/<script>[^]*?<\/script>/g, '').replace(/<link rel="canonical" href="https:\/\/halfdoor\.app\/[\w.]*">/, '');
     assert.doesNotMatch(markup, /<(script|img|link|iframe)[^>]+(src|href)=["']?(https?:)?\/\//i);
     assert.doesNotMatch(markup, /url\((?!data:|#)|@import/);
   });
