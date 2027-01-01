@@ -1,4 +1,5 @@
 /** Runs the real workers on the invented files in a real browser. /bench.html?do=find,answer&files=40 */
+import { Helper } from '../page/helper.ts';
 import { CONTRACT_QUESTION } from './question.ts';
 const q = new URLSearchParams(location.search), todo = (q.get('do') ?? 'find,answer').split(','), log = document.getElementById('log')!;
 const say = async (line: object) => { log.textContent += `${JSON.stringify(line)}\n`; await fetch('/bench/result', { method: 'POST', body: JSON.stringify(line) }) };
@@ -18,8 +19,12 @@ if (todo.includes('find')) {
   if (!first.error) for (const f of files.sets.slice(0, limit)) { const r = await w.ask({ text: f.text }); await say({ find: f.file, set: f.set, chars: f.text.length, ms: r.ms, found: r.found, error: r.error }) }
 }
 if (todo.includes('answer')) {
-  const w = open('/reader.js'), t = performance.now(), first = await w.ask({ question: 'What color is the door?', text: 'The door is blue.', max: 20 });
-  await say({ reader: w.got, load_ms: Math.round(performance.now() - t), answer: first.answer, error: first.error });
-  if (!first.error) for (const c of files.contracts.slice(0, limit)) { const r = await w.ask({ question: CONTRACT_QUESTION, text: c.text, max: 300 }); await say({ contract: c.name, ms: r.ms, tokens: r.tokens, answer: r.answer, error: r.error }); if (r.error) break }
+  const h = new Helper(), t = performance.now(); let loaded = 0;
+  h.onload = done => { loaded = done; document.title = `${Math.round(done * 100)}% loaded` };
+  try {
+    await h.start();
+    await say({ reader: 'ready', load_ms: Math.round(performance.now() - t) });
+    for (const c of files.contracts.slice(0, limit)) { const at = performance.now(), r = await h.ask(CONTRACT_QUESTION, c.text); await say({ contract: c.name, ms: Math.round(performance.now() - at), answer: r.text }) }
+  } catch (e) { await say({ reader: 'failed', loaded, error: String(e) }) }
 }
 await say({ finished: true }); document.title = 'Finished';

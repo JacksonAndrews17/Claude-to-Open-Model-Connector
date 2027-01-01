@@ -10,7 +10,7 @@ import { serve } from '../service/serve.ts';
 import { fromLink, LINK_MINUTES, lock, matchCode, newSession, parts, toLink, unlock, validId } from '../service/src/box.ts';
 import { fillBack, gather, pieces, prepare, result } from '../service/src/details.ts';
 import type { Choices } from '../service/src/details.ts';
-import { PROMPT } from '../service/src/prompt.ts';
+import { answerPrompt, notesPrompt, PART, split } from '../service/src/prompt.ts';
 import { createService } from '../service/src/server.ts';
 import { memoryStore } from '../service/src/store.ts';
 
@@ -96,7 +96,7 @@ test('the person decides what is hidden, and a label typed in a document is not 
   assert.ok(!result(pieces(text, { ...choices, groups: new Set(['amounts'] as const) })).includes('£40'));
 });
 
-test('the page builds with a strict policy, and the browser model is told what the desktop one is', async () => {
+test('the page builds with a strict policy', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'hd-online-'));
   try {
     await buildSite({ out: dir, models: false });
@@ -109,8 +109,18 @@ test('the page builds with a strict policy, and the browser model is told what t
       assert.equal((await fetch(`${origin}/privacy`)).status, 200);
       assert.equal((await fetch(`${origin}/..%2f..%2fetc%2fpasswd`)).status, 404);
     } finally { await close() }
-    assert.ok(PROMPT.startsWith((JSON.parse(readFileSync('roles/reader.json', 'utf8')) as { prompt: string }).prompt.split(' If the file has nothing')[0]!));
   } finally { rmSync(dir, { recursive: true, force: true }) }
+});
+
+test('a document is read in small parts and nothing is lost between them', () => {
+  const doc = Array.from({ length: 60 }, (_, i) => `${i + 1}. Clause ${i + 1} says something about the blue gate and who paints it. ${'It goes on. '.repeat(i % 7)}`).join('\n\n'), parts = split(doc);
+  assert.ok(parts.length > 2 && parts.every(p => p.length <= PART + 2));
+  assert.equal(parts.join('').replace(/\s/g, ''), doc.replace(/\s/g, ''));
+  assert.ok(split('x'.repeat(10_000)).length >= 4);
+  assert.deepEqual(split(' \n '), []);
+  // Offered a way out while taking notes, the small model takes it every time.
+  assert.doesNotMatch(notesPrompt('Q', 'D'), /none|nothing found/i);
+  assert.match(answerPrompt('Q', 'N'), /Nothing found/);
 });
 
 test('the online version type-checks', () => {

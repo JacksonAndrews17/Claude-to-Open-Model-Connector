@@ -13,8 +13,8 @@ const SCREENS = ['start', 'cannot', 'work', 'review', 'done'] as const;
 
 /** From the link Claude gave. Without it the page still works, and the person copies the answer instead. */
 const link = fromLink(location.hash), session = link?.session;
-/** About 5 pages at a time. More in one go makes a small model miss things. */
-const PART = 12_000, MOST_PARTS = 12;
+/** About 25 pages. A browser would need many minutes for more. */
+const MOST = 75_000;
 const helper = new Helper();
 let docs: string[] = [], text = '', list: Piece[] = [], found: Secret[] = [], sent: Piece[] = [], run = 0;
 let groups = new Set<Group>(['names', 'contact', 'numbers', 'health']), words: string[] = [], shown = new Set<string>();
@@ -28,15 +28,6 @@ function screen(name: typeof SCREENS[number]) {
 
 // ---------- Opening and reading ----------
 const label = (i: number) => docs.length > 1 ? `Document ${i + 1}` : 'your document';
-function split(doc: string): string[] {
-  const out: string[] = [];
-  for (let at = 0; at < doc.length;) {
-    let end = Math.min(at + PART, doc.length);
-    if (end < doc.length) { const cut = Math.max(doc.lastIndexOf('\n\n', end), doc.lastIndexOf('\n', end)); if (cut > at + PART / 2) end = cut + 1 }
-    out.push(doc.slice(at, end)); at = end;
-  }
-  return out;
-}
 async function openFiles(files: readonly File[]) {
   if (!files.length) return;
   notice(); button('choose').disabled = true;
@@ -50,22 +41,22 @@ async function answer(raw: string[]) {
   const question = box('question').value.trim();
   if (question.length < 3) { notice('Write what you want to know first.'); box('question').focus(); return }
   docs = raw.map(d => prepare(d).trim()).filter(Boolean);
-  const work = docs.flatMap((d, i) => split(d).map((t, n, all) => ({ i, n, of: all.length, t })));
-  if (!work.length) return notice('There is no text in that.');
-  if (work.length > MOST_PARTS) return notice('That is too much for a browser. Open fewer pages, or use Halfdoor for your computer, which reads whole folders.');
+  const size = docs.reduce((n, d) => n + d.length, 0);
+  if (!size) return notice('There is no text in that.');
+  if (size > MOST) return notice('That is too much for a browser. Open fewer pages, or use Halfdoor for your computer, which reads whole folders.');
   const mine = ++run, bar = $<HTMLProgressElement>('bar'), state = (title: string, words: string, value: number) => { if (mine === run) { if ($('work-title').textContent !== title) $('work-title').textContent = title; $('work-text').textContent = words; bar.value = value } };
   screen('work'); state('Getting ready', 'Starting the model in your browser.', 0);
   helper.onload = (done, first) => state(first ? 'Downloading the model' : 'Getting ready', first ? `${Math.round(done * 100)}% of 1.5 GB. Your browser keeps it, so this happens once. Keep this page open.` : 'Starting the model in your browser.', done * 100);
   try {
     const out: string[] = []; let cut = false;
     await helper.start();
-    for (const [k, w] of work.entries()) {
-      state('Reading', `The model in your browser is reading ${label(w.i)}${w.of > 1 ? `, part ${w.n + 1} of ${w.of}` : ''}. Nothing has been sent.`, 100 * (k + .3) / work.length);
-      const a = await helper.ask(question, w.t); cut ||= a.cut;
+    let before = 0;
+    for (const [i, d] of docs.entries()) {
+      const a = await helper.ask(question, d, (done, of) => state('Reading', `The model in your browser is reading ${label(i)}. Nothing has been sent.`, 95 * (before + d.length * (done + .3) / (of + 1)) / size));
       if (mine !== run) return;
-      if (work.length === 1) out.push(a.text);
+      before += d.length; cut ||= a.cut;
       // Names of files can be private too, so Claude gets numbers.
-      else if (!/^nothing found\.?$/i.test(a.text)) out.push(`${docs.length > 1 ? `Document ${w.i + 1}` : ''}${docs.length > 1 && w.of > 1 ? ', ' : ''}${w.of > 1 ? `${docs.length > 1 ? 'part' : 'Part'} ${w.n + 1}` : ''}:\n${a.text}`);
+      out.push(docs.length === 1 ? a.text : `Document ${i + 1}:\n${a.text}`);
     }
     state('Hiding private details', 'Looking for names, contact details and other things to hide.', 95);
     found = docs.flatMap(gather);

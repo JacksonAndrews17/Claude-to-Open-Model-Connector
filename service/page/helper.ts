@@ -1,4 +1,5 @@
 /** Looks after the two workers: one reads and answers, one finds private details. Both run in this browser. */
+import { answerPrompt, notesPrompt, split } from '../src/prompt.ts';
 import type { Secret } from '../../src/private/redact.ts';
 
 type Note = { id?: number; loaded?: number; device?: string; error?: string; answer?: string; cut?: boolean; found?: Secret[]; ms?: number };
@@ -33,10 +34,17 @@ export class Helper {
   async start(): Promise<void> {
     this.#first = !await this.kept();
     void navigator.storage?.persist?.();
-    await this.#ask({ question: 'Reply with OK.', text: 'OK', max: 2 });
+    await this.#ask({ prompt: 'Reply with OK.', max: 2 });
     try { localStorage.setItem('model', 'kept') } catch {}
   }
-  async ask(question: string, text: string): Promise<{ text: string; cut: boolean }> { const r = await this.#ask({ question, text }); return { text: r.answer ?? '', cut: !!r.cut } }
+  /** Takes notes on each part, then answers from the notes. `step` says how many parts are done. */
+  async ask(question: string, doc: string, step: (done: number, of: number) => void = () => {}): Promise<{ text: string; cut: boolean }> {
+    const parts = split(doc), notes: string[] = [];
+    for (const [i, p] of parts.entries()) { step(i, parts.length); notes.push((await this.#ask({ prompt: notesPrompt(question, p), max: 350 })).answer ?? '') }
+    step(parts.length, parts.length);
+    const r = await this.#ask({ prompt: answerPrompt(question, notes.join('\n')), max: 500 });
+    return { text: r.answer ?? '', cut: !!r.cut };
+  }
   /** The small models that look for private details plug in here. Until one is chosen, only the fixed rules run. */
   async find(_text: string): Promise<Secret[]> { return [] }
   stop(): void { this.#fail(new Stopped()) }
