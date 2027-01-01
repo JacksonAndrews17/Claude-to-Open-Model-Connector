@@ -27,3 +27,25 @@ Small models that do one job for Halfdoor and always run, whichever main model t
 - **Cut-offs.** 0.3, or 0.5 for health, or 0.65 when a name is all everyday words in small letters or a number has no digit.
 - **On the choosing files** (36 files, 450 main details): 11 still readable (2.4%), against 186 (41.3%) with the fixed rules alone. Ordinary words hidden by mistake: 127 of 7,499, which is 112 more than the fixed rules (1.49%, right at the mark). Dates: 2 of 31, both by the fixed rules. Health: 19 of 33 still readable.
 
+## Final result, 2027-01-01: it helps a lot and misses the mark
+
+One run, after the choice above was committed. 32 files, 912 main details.
+
+| What | Mark | Result | |
+|---|---|---|---|
+| Main details still readable | 4% or less | **7.0%** (64 of 912). `sets/second` 8.5% (59 of 698), `organisations-fresh` 2.3% (5 of 214) | Missed |
+| Compared with the fixed rules alone | At most half | 64 against 431, so 85% fewer | Passed |
+| Ordinary words hidden by mistake, on top of the fixed rules | 1.5% or less | **1.8%** (120 of 6,609) | Missed |
+| Ordinary dates and lengths of time hidden by mistake | 2% or less | 48 of 143. The fixed rules alone hide 46 of them. The specialist added 2 (1.4%) | Missed, because of the fixed rules |
+| Health still readable | Fewer than the fixed rules alone | 62 of 96, against 92 | Passed |
+
+What it missed, and why it matters:
+
+- **Tables.** 20 of the 59 misses in `sets/second` are the last four digits of a card in one customer list, and 8 are usernames in the same list. The model sees numbers without the heading that explains them.
+- **Names in small letters or cut short** in chats: "mei", "kofs", "sunny", "uncle raj".
+- **Short places**: "Flat 1", "Room: 14", "Canada".
+- **Descriptions that point to one person** ("the one with the bright pink mini") and amounts of money. It isn't asked for these. 47 of 87 descriptions stayed readable.
+- **Health** stays weak. Two in three health details were still readable. Nobody should rely on it for that.
+
+These files have now been seen. They can be used to choose from here on, and the next final figure needs new ones.
+
