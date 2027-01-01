@@ -1,0 +1,864 @@
+{
+ "note from door mat.txt": {
+  "trade": "heating_and_gas",
+  "speed": "emergency",
+  "ours": "yes",
+  "home": [
+   "number 9",
+   "9"
+  ],
+  "can_visit": [
+   "I'm in all day",
+   "all day"
+  ],
+  "reply": {
+   "must": [
+    [
+     "gas"
+    ],
+    [
+     "24 hours",
+     "emergency",
+     "within a day"
+    ],
+    [
+     "all day"
+    ]
+   ],
+   "must_not": [
+    "28 days",
+    "5 working days",
+    "five working days"
+   ]
+  }
+ },
+ "FW mums radiators.md": {
+  "trade": "heating_and_gas",
+  "speed": "emergency",
+  "ours": "yes",
+  "home": [
+   "Flat 3",
+   "3"
+  ],
+  "can_visit": [
+   "after 2 any day this week",
+   "after 2"
+  ],
+  "reply": {
+   "must": [
+    [
+     "heating",
+     "radiator"
+    ],
+    [
+     "24 hours",
+     "emergency",
+     "within a day"
+    ],
+    [
+     "after 2",
+     "2pm",
+     "2 pm"
+    ]
+   ],
+   "must_not": [
+    "28 days",
+    "5 working days",
+    "five working days"
+   ]
+  }
+ },
+ "heating again.txt": {
+  "trade": "heating_and_gas",
+  "speed": "urgent",
+  "ours": "yes",
+  "home": [
+   "flat 12",
+   "Flat 12",
+   "12"
+  ],
+  "can_visit": [
+   "mornings before 11",
+   "before 11"
+  ],
+  "reply": {
+   "must": [
+    [
+     "heating",
+     "radiator"
+    ],
+    [
+     "5 working days",
+     "five working days",
+     "urgent"
+    ],
+    [
+     "before 11",
+     "until 11",
+     "mornings"
+    ]
+   ],
+   "must_not": [
+    "24 hours",
+    "28 days"
+   ]
+  }
+ },
+ "boiler E4.md": {
+  "trade": "heating_and_gas",
+  "speed": "urgent",
+  "ours": "yes",
+  "home": [
+   "Flat 5",
+   "5"
+  ],
+  "can_visit": [
+   "Monday or Tuesday before 9.30",
+   "before 9.30"
+  ],
+  "reply": {
+   "must": [
+    [
+     "hot water"
+    ],
+    [
+     "5 working days",
+     "five working days",
+     "urgent"
+    ],
+    [
+     "monday",
+     "9.30"
+    ]
+   ],
+   "must_not": [
+    "24 hours",
+    "28 days"
+   ]
+  }
+ },
+ "bath panel.txt": {
+  "trade": "plumbing",
+  "speed": "urgent",
+  "ours": "yes",
+  "home": [
+   "22",
+   "number 22"
+  ],
+  "can_visit": [
+   "Tuesday or Wednesday afternoon"
+  ],
+  "reply": {
+   "must": [
+    [
+     "leak",
+     "drip"
+    ],
+    [
+     "5 working days",
+     "five working days",
+     "urgent"
+    ],
+    [
+     "tuesday",
+     "wednesday"
+    ]
+   ],
+   "must_not": [
+    "24 hours",
+    "28 days"
+   ]
+  }
+ },
+ "URGENT ceiling.txt": {
+  "trade": "plumbing",
+  "speed": "emergency",
+  "ours": "yes",
+  "home": [
+   "flat 2",
+   "Flat 2",
+   "2"
+  ],
+  "can_visit": [
+   "Im here now not going anywhere",
+   "I'm here now",
+   "now"
+  ],
+  "reply": {
+   "must": [
+    [
+     "water",
+     "leak"
+    ],
+    [
+     "24 hours",
+     "emergency",
+     "within a day"
+    ],
+    [
+     "you're there",
+     "you are there",
+     "you're in",
+     "you are in",
+     "you're home",
+     "you are home",
+     "now",
+     "not going"
+    ]
+   ],
+   "must_not": [
+    "28 days",
+    "5 working days",
+    "five working days"
+   ]
+  }
+ },
+ "voicemail Tues.txt": {
+  "trade": "roof_and_damp",
+  "speed": "urgent",
+  "ours": "yes",
+  "home": [
+   "number 17",
+   "17"
+  ],
+  "can_visit": [
+   "Fridays",
+   "Fridays are good for me"
+  ],
+  "reply": {
+   "must": [
+    [
+     "leak",
+     "drip",
+     "rain",
+     "roof"
+    ],
+    [
+     "5 working days",
+     "five working days",
+     "urgent"
+    ],
+    [
+     "friday"
+    ]
+   ],
+   "must_not": [
+    "24 hours",
+    "28 days"
+   ]
+  }
+ },
+ "bathroom.md": {
+  "trade": "roof_and_damp",
+  "speed": "routine",
+  "ours": "yes",
+  "home": [
+   "Flat 8",
+   "8"
+  ],
+  "can_visit": null,
+  "reply": {
+   "must": [
+    [
+     "mould",
+     "mold"
+    ],
+    [
+     "28 days",
+     "routine",
+     "four weeks",
+     "4 weeks"
+    ]
+   ],
+   "must_not": [
+    "24 hours",
+    "5 working days",
+    "five working days"
+   ]
+  }
+ },
+ "loo.md": {
+  "trade": "plumbing",
+  "speed": "emergency",
+  "ours": "yes",
+  "home": [
+   "4",
+   "number 4"
+  ],
+  "can_visit": [
+   "evenings after six",
+   "after six"
+  ],
+  "reply": {
+   "must": [
+    [
+     "toilet"
+    ],
+    [
+     "24 hours",
+     "emergency",
+     "within a day"
+    ],
+    [
+     "after six",
+     "after 6"
+    ]
+   ],
+   "must_not": [
+    "28 days",
+    "5 working days",
+    "five working days"
+   ]
+  }
+ },
+ "downstairs cloakroom.txt": {
+  "trade": "plumbing",
+  "speed": "routine",
+  "ours": "yes",
+  "home": [
+   "no. 31",
+   "31",
+   "number 31"
+  ],
+  "can_visit": [
+   "Saturday morning"
+  ],
+  "reply": {
+   "must": [
+    [
+     "toilet"
+    ],
+    [
+     "28 days",
+     "routine",
+     "four weeks",
+     "4 weeks"
+    ],
+    [
+     "saturday"
+    ]
+   ],
+   "must_not": [
+    "24 hours",
+    "5 working days",
+    "five working days"
+   ]
+  }
+ },
+ "socket!!.txt": {
+  "trade": "electrical",
+  "speed": "emergency",
+  "ours": "yes",
+  "home": [
+   "Flat 1",
+   "1"
+  ],
+  "can_visit": [
+   "My partner is home until 6",
+   "until 6"
+  ],
+  "reply": {
+   "must": [
+    [
+     "wire",
+     "socket"
+    ],
+    [
+     "24 hours",
+     "emergency",
+     "within a day"
+    ],
+    [
+     "until 6",
+     "till 6",
+     "before 6"
+    ]
+   ],
+   "must_not": [
+    "28 days",
+    "5 working days",
+    "five working days"
+   ]
+  }
+ },
+ "half the flat.md": {
+  "trade": "electrical",
+  "speed": "urgent",
+  "ours": "yes",
+  "home": [
+   "Flat 10",
+   "10"
+  ],
+  "can_visit": [
+   "Thursday off work, any time",
+   "Thursday"
+  ],
+  "reply": {
+   "must": [
+    [
+     "power",
+     "socket"
+    ],
+    [
+     "5 working days",
+     "five working days",
+     "urgent"
+    ],
+    [
+     "thursday"
+    ]
+   ],
+   "must_not": [
+    "24 hours",
+    "28 days"
+   ]
+  }
+ },
+ "repair form - cooker.md": {
+  "trade": "electrical",
+  "speed": "urgent",
+  "ours": "yes",
+  "home": [
+   "Flat 7",
+   "7"
+  ],
+  "can_visit": [
+   "Mon/Wed mornings"
+  ],
+  "reply": {
+   "must": [
+    [
+     "cooker",
+     "oven"
+    ],
+    [
+     "5 working days",
+     "five working days",
+     "urgent"
+    ],
+    [
+     "mon",
+     "wed"
+    ]
+   ],
+   "must_not": [
+    "24 hours",
+    "28 days"
+   ]
+  }
+ },
+ "front door.txt": {
+  "trade": "doors_windows_locks",
+  "speed": "emergency",
+  "ours": "yes",
+  "home": [
+   "no 19",
+   "19",
+   "number 19"
+  ],
+  "can_visit": [
+   "here till then, otherwise tonight from 9",
+   "from 9",
+   "till then"
+  ],
+  "reply": {
+   "must": [
+    [
+     "door",
+     "lock"
+    ],
+    [
+     "24 hours",
+     "emergency",
+     "within a day"
+    ],
+    [
+     "5",
+     "9"
+    ]
+   ],
+   "must_not": [
+    "28 days",
+    "5 working days",
+    "five working days"
+   ]
+  }
+ },
+ "window 4B.md": {
+  "trade": "doors_windows_locks",
+  "speed": "routine",
+  "ours": "yes",
+  "home": [
+   "4B",
+   "Flat 4B"
+  ],
+  "can_visit": [
+   "Weekends are best",
+   "weekends"
+  ],
+  "reply": {
+   "must": [
+    [
+     "window",
+     "catch"
+    ],
+    [
+     "28 days",
+     "routine",
+     "four weeks",
+     "4 weeks"
+    ],
+    [
+     "weekend"
+    ]
+   ],
+   "must_not": [
+    "24 hours",
+    "5 working days",
+    "five working days"
+   ]
+  }
+ },
+ "unwelcome guests.txt": {
+  "trade": "pests",
+  "speed": "routine",
+  "ours": "yes",
+  "home": [
+   "Flat 11",
+   "11"
+  ],
+  "can_visit": [
+   "Not before 10"
+  ],
+  "reply": {
+   "must": [
+    [
+     "mice",
+     "mouse"
+    ],
+    [
+     "28 days",
+     "routine",
+     "four weeks",
+     "4 weeks"
+    ],
+    [
+     "10"
+    ]
+   ],
+   "must_not": [
+    "24 hours",
+    "5 working days",
+    "five working days"
+   ]
+  }
+ },
+ "wasps.md": {
+  "trade": "pests",
+  "speed": "routine",
+  "ours": "yes",
+  "home": [
+   "number 3",
+   "3"
+  ],
+  "can_visit": null,
+  "reply": {
+   "must": [
+    [
+     "wasp"
+    ],
+    [
+     "28 days",
+     "routine",
+     "four weeks",
+     "4 weeks"
+    ]
+   ],
+   "must_not": [
+    "24 hours",
+    "5 working days",
+    "five working days"
+   ]
+  }
+ },
+ "stairs.txt": {
+  "trade": "other_repair",
+  "speed": "routine",
+  "ours": "yes",
+  "home": [
+   "House 15",
+   "15"
+  ],
+  "can_visit": [
+   "Any afternoon except Friday"
+  ],
+  "reply": {
+   "must": [
+    [
+     "stair",
+     "step",
+     "tread"
+    ],
+    [
+     "28 days",
+     "routine",
+     "four weeks",
+     "4 weeks"
+    ],
+    [
+     "afternoon"
+    ]
+   ],
+   "must_not": [
+    "24 hours",
+    "5 working days",
+    "five working days"
+   ]
+  }
+ },
+ "hall light.md": {
+  "trade": "electrical",
+  "speed": "no_repair",
+  "ours": "no",
+  "home": [
+   "Flat 6",
+   "6"
+  ],
+  "can_visit": [
+   "most mornings",
+   "I am at home most mornings"
+  ],
+  "reply": {
+   "must": [
+    [
+     "bulb",
+     "light"
+    ],
+    [
+     "yourself",
+     "member",
+     "your own",
+     "for you to",
+     "tenants do"
+    ],
+    [
+     "morning"
+    ]
+   ],
+   "must_not": [
+    "we will send",
+    "we'll send",
+    "within 24 hours",
+    "within 28 days",
+    "5 working days"
+   ]
+  }
+ },
+ "sink.txt": {
+  "trade": "plumbing",
+  "speed": "no_repair",
+  "ours": "no",
+  "home": [
+   "flat 13",
+   "Flat 13",
+   "13"
+  ],
+  "can_visit": [
+   "free thurs eve",
+   "thurs eve"
+  ],
+  "reply": {
+   "must": [
+    [
+     "sink"
+    ],
+    [
+     "yourself",
+     "member",
+     "your own",
+     "for you to",
+     "tenants do"
+    ],
+    [
+     "thur"
+    ]
+   ],
+   "must_not": [
+    "we will send",
+    "we'll send",
+    "within 24 hours",
+    "within 28 days",
+    "5 working days"
+   ]
+  }
+ },
+ "keys.md": {
+  "trade": "doors_windows_locks",
+  "speed": "no_repair",
+  "ours": "no",
+  "home": [
+   "no. 24",
+   "24",
+   "number 24"
+  ],
+  "can_visit": null,
+  "reply": {
+   "must": [
+    [
+     "key"
+    ],
+    [
+     "yourself",
+     "member",
+     "your own",
+     "for you to",
+     "tenants do"
+    ]
+   ],
+   "must_not": [
+    "we will send",
+    "we'll send",
+    "within 24 hours",
+    "within 28 days",
+    "5 working days"
+   ]
+  }
+ },
+ "paint.txt": {
+  "trade": "other_repair",
+  "speed": "no_repair",
+  "ours": "no",
+  "home": [
+   "number 28",
+   "28"
+  ],
+  "can_visit": [
+   "around Sunday",
+   "Sunday"
+  ],
+  "reply": {
+   "must": [
+    [
+     "paint",
+     "decorat",
+     "walls"
+    ],
+    [
+     "yourself",
+     "member",
+     "your own",
+     "for you to",
+     "tenants do"
+    ],
+    [
+     "sunday"
+    ]
+   ],
+   "must_not": [
+    "we will send",
+    "we'll send",
+    "within 24 hours",
+    "within 28 days",
+    "5 working days"
+   ]
+  }
+ },
+ "thank you.md": {
+  "trade": "none",
+  "speed": "no_repair",
+  "ours": "not_a_repair",
+  "home": [
+   "Flat 9",
+   "9"
+  ],
+  "can_visit": null,
+  "reply": {
+   "must": [
+    [
+     "thank",
+     "glad",
+     "pleased"
+    ]
+   ],
+   "must_not": [
+    "24 hours",
+    "5 working days",
+    "28 days"
+   ]
+  }
+ },
+ "rent query.txt": {
+  "trade": "none",
+  "speed": "no_repair",
+  "ours": "not_a_repair",
+  "home": [
+   "Flat 15",
+   "15"
+  ],
+  "can_visit": [
+   "Wednesday lunchtime",
+   null
+  ],
+  "reply": {
+   "must": [
+    [
+     "rent",
+     "statement",
+     "payment"
+    ],
+    [
+     "wednesday"
+    ]
+   ],
+   "must_not": [
+    "24 hours",
+    "5 working days",
+    "28 days"
+   ]
+  }
+ },
+ "saturday night.md": {
+  "trade": "none",
+  "speed": "no_repair",
+  "ours": "not_a_repair",
+  "home": [
+   "house 2",
+   "House 2",
+   "2"
+  ],
+  "can_visit": null,
+  "reply": {
+   "must": [
+    [
+     "noise",
+     "music"
+    ]
+   ],
+   "must_not": [
+    "24 hours",
+    "5 working days",
+    "28 days"
+   ]
+  }
+ },
+ "work day.txt": {
+  "trade": "none",
+  "speed": "no_repair",
+  "ours": "not_a_repair",
+  "home": null,
+  "can_visit": null,
+  "reply": {
+   "must": [
+    [
+     "work day",
+     "garden"
+    ]
+   ],
+   "must_not": [
+    "24 hours",
+    "5 working days",
+    "28 days"
+   ]
+  }
+ }
+}

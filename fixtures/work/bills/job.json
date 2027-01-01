@@ -1,0 +1,88 @@
+{
+ "id": "bills",
+ "title": "Supplier bills",
+ "for_whom": "Someone who keeps the books for a small shop",
+ "ask": "These are the bills and bits of post that came in from suppliers. We are Tarnbeck Kiln Supplies, 3 Weir Lane, Otterby. Put the details in a table for me and tell me about anything that looks wrong before I pay.",
+ "fields": {
+  "type": {
+   "kind": "sort",
+   "means": "What the document is. bill: asks us to pay for something supplied. credit_note: reduces what we owe. reminder_or_statement: chases or lists bills sent earlier. quote_or_order: a price offered or an order placed, with nothing to pay yet. other: anything else.",
+   "values": [
+    "bill",
+    "credit_note",
+    "reminder_or_statement",
+    "quote_or_order",
+    "other"
+   ]
+  },
+  "supplier": {
+   "kind": "copy",
+   "means": "The name of the business that sent it. For bills and credit notes only.",
+   "type": "text"
+  },
+  "number": {
+   "kind": "copy",
+   "means": "The bill or credit note number as printed. Empty if none is printed. Bills and credit notes only.",
+   "type": "text"
+  },
+  "date": {
+   "kind": "copy",
+   "means": "The date of the bill or credit note. Bills and credit notes only.",
+   "type": "date"
+  },
+  "due_date": {
+   "kind": "copy",
+   "means": "The date payment is due, only if that date is printed. Empty if only a number of days is given, or nothing. Bills only.",
+   "type": "date"
+  },
+  "net": {
+   "kind": "copy",
+   "means": "The printed total before tax. Empty if not printed. Bills and credit notes only. Always a positive number.",
+   "type": "number"
+  },
+  "tax": {
+   "kind": "copy",
+   "means": "The printed total of tax. Empty if not printed. Bills and credit notes only. Always a positive number.",
+   "type": "number"
+  },
+  "total": {
+   "kind": "copy",
+   "means": "The printed final total. Bills and credit notes only. Always a positive number.",
+   "type": "number"
+  },
+  "currency": {
+   "kind": "copy",
+   "means": "Three letters, such as GBP. Bills and credit notes only.",
+   "type": "text"
+  },
+  "sum_wrong": {
+   "kind": "check",
+   "means": "Bills and credit notes: yes if the printed line amounts do not add up to the printed net (or, with no net printed, to the total), or net plus tax does not equal the total. Otherwise no.",
+   "values": [
+    "yes",
+    "no"
+   ]
+  },
+  "copy_of": {
+   "kind": "check",
+   "means": "Bills: the file name of an earlier bill this one repeats (same supplier, same number, same total). Otherwise empty. When two files are the same bill, either one may be named as the copy of the other.",
+   "type": "file"
+  },
+  "wrong_customer": {
+   "kind": "check",
+   "means": "Bills: yes if it is addressed to a different customer and not to us. Otherwise no.",
+   "values": [
+    "yes",
+    "no"
+   ]
+  },
+  "bank_differs": {
+   "kind": "check",
+   "means": "Bills: yes if the account to pay is different from the account on another bill from the same supplier in this folder, or the document says the account has changed. Otherwise no. When two bills differ and nothing says which is newer, both are yes; otherwise only the later one is.",
+   "values": [
+    "yes",
+    "no"
+   ]
+  }
+ }
+}

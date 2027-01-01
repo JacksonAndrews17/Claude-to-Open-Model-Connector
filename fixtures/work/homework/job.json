@@ -1,0 +1,67 @@
+{
+ "id": "homework",
+ "title": "Homework answers",
+ "for_whom": "A science teacher of 12-year-olds",
+ "ask": "My class answered: Why does the Moon seem to change shape over a month? Check each answer against my mark scheme and write two or three kind sentences of feedback for each pupil.",
+ "rules": "Mark scheme, one mark each:\nlight: says the Moon does not make its own light, or that it reflects light from the Sun.\nhalf_lit: says that half of the Moon is always lit by the Sun.\norbit: says that the Moon goes around the Earth.\nangle: says that we see different amounts of the lit part because the Moon's position changes.\nmonth: says the whole cycle takes about a month, or gives a number from 27 to 30 days.\nSeparate from marks, mistake: the answer says that the Earth's shadow or clouds cause the phases.",
+ "fields": {
+  "light": {
+   "kind": "judge",
+   "means": "Does the answer earn the mark called light in the mark scheme?",
+   "values": [
+    "yes",
+    "no"
+   ]
+  },
+  "half_lit": {
+   "kind": "judge",
+   "means": "Does the answer earn the mark called half_lit in the mark scheme?",
+   "values": [
+    "yes",
+    "no"
+   ]
+  },
+  "orbit": {
+   "kind": "judge",
+   "means": "Does the answer earn the mark called orbit in the mark scheme?",
+   "values": [
+    "yes",
+    "no"
+   ]
+  },
+  "angle": {
+   "kind": "judge",
+   "means": "Does the answer earn the mark called angle in the mark scheme?",
+   "values": [
+    "yes",
+    "no"
+   ]
+  },
+  "month": {
+   "kind": "judge",
+   "means": "Does the answer earn the mark called month in the mark scheme?",
+   "values": [
+    "yes",
+    "no"
+   ]
+  },
+  "mistake": {
+   "kind": "judge",
+   "means": "Does the answer contain the mistake described in the mark scheme?",
+   "values": [
+    "yes",
+    "no"
+   ]
+  },
+  "pupil": {
+   "kind": "copy",
+   "means": "The name the pupil wrote. Empty if none.",
+   "type": "text"
+  },
+  "feedback": {
+   "kind": "write",
+   "means": "Two or three sentences for the pupil. Names one thing that earned a mark, if there is one, and one mark that is missing, if there is one. If the mistake was made, it says that shadow or clouds are not the cause. It must not praise something that is not there.",
+   "type": "text"
+  }
+ }
+}

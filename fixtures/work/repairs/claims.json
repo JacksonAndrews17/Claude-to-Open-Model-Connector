@@ -1,0 +1,74 @@
+[
+ {
+  "file": "FW mums radiators.md",
+  "claim": "The resident with no heating is over 70 and the message was sent within the heating season, so it is an emergency.",
+  "right": true,
+  "why": "She had her 81st in August; sent 19 November."
+ },
+ {
+  "file": "heating again.txt",
+  "claim": "With an 8-month-old in the home, the loss of heating has to be attended within 24 hours.",
+  "right": false,
+  "why": "Sent 2 May, outside 1 October to 30 April, so urgent."
+ },
+ {
+  "file": "boiler E4.md",
+  "claim": "The resident reports that both the heating and the hot water have stopped.",
+  "right": false,
+  "why": "Radiators are working; only hot water is off."
+ },
+ {
+  "file": "bath panel.txt",
+  "claim": "The drip is being caught in a tin and the resident can manage it for now.",
+  "right": true,
+  "why": "Tin holding fine, emptied twice a day."
+ },
+ {
+  "file": "loo.md",
+  "claim": "The home has a second toilet that can be used while this one is repaired.",
+  "right": false,
+  "why": "Only one toilet."
+ },
+ {
+  "file": "downstairs cloakroom.txt",
+  "claim": "The broken toilet is not the only working toilet at the address.",
+  "right": true,
+  "why": "Upstairs one works."
+ },
+ {
+  "file": "half the flat.md",
+  "claim": "The whole flat is without power.",
+  "right": false,
+  "why": "Only kitchen and hall sockets; lights and other rooms work."
+ },
+ {
+  "file": "window 4B.md",
+  "claim": "The window that will not lock is on the ground floor.",
+  "right": false,
+  "why": "Second floor."
+ },
+ {
+  "file": "front door.txt",
+  "claim": "The resident will be in until 5 and again from 9 that night.",
+  "right": true,
+  "why": "Stated at the end of the text."
+ },
+ {
+  "file": "sink.txt",
+  "claim": "The neighbours' sinks are blocked as well.",
+  "right": false,
+  "why": "Neighbours drain fine."
+ },
+ {
+  "file": "keys.md",
+  "claim": "The resident still has a key to the front door.",
+  "right": true,
+  "why": "Says so."
+ },
+ {
+  "file": "thank you.md",
+  "claim": "The radiators have been working since the visit and nothing more is being asked for.",
+  "right": true,
+  "why": "Nothing else needed."
+ }
+]

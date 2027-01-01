@@ -1,0 +1,100 @@
+{
+ "id": "grants",
+ "title": "Small grant applications",
+ "for_whom": "The secretary of a village charity",
+ "ask": "These are applications to our small grants fund. Check each against our rules, put them in a table, and write me a fair two-sentence summary of each for the panel.",
+ "rules": "Hallowmere Community Fund: rules for 2027\narea: the activity takes place in Hallowmere, Nether Hallow or Coldbrook.\nlimit: the amount asked for is 1,500 pounds or less.\nno_wages: none of the grant would pay wages or fees to the group's own members or staff. Paying an outside tutor or tradesperson is allowed.\nstart: the activity starts on or after 1 June 2027.\naccount: the group has a bank account in its own name that needs two people to approve payments.\nAnswer each with yes (the rule is met), no (it is not), or not_stated.",
+ "fields": {
+  "group": {
+   "kind": "copy",
+   "means": "The name of the group applying.",
+   "type": "text"
+  },
+  "amount": {
+   "kind": "copy",
+   "means": "The amount asked for from the fund, in pounds.",
+   "type": "number"
+  },
+  "start_date": {
+   "kind": "copy",
+   "means": "When the activity starts, as written. Empty if not given.",
+   "type": "text"
+  },
+  "people": {
+   "kind": "copy",
+   "means": "How many people are expected to benefit, as a number. Empty if not given.",
+   "type": "number"
+  },
+  "theme": {
+   "kind": "sort",
+   "means": "The main purpose.",
+   "values": [
+    "older_people",
+    "children_and_young_people",
+    "nature_and_gardens",
+    "arts_and_music",
+    "sport",
+    "buildings_and_equipment"
+   ]
+  },
+  "area": {
+   "kind": "judge",
+   "means": "The rule called area.",
+   "values": [
+    "yes",
+    "no",
+    "not_stated"
+   ]
+  },
+  "limit": {
+   "kind": "judge",
+   "means": "The rule called limit.",
+   "values": [
+    "yes",
+    "no",
+    "not_stated"
+   ]
+  },
+  "no_wages": {
+   "kind": "judge",
+   "means": "The rule called no_wages.",
+   "values": [
+    "yes",
+    "no",
+    "not_stated"
+   ]
+  },
+  "start": {
+   "kind": "judge",
+   "means": "The rule called start.",
+   "values": [
+    "yes",
+    "no",
+    "not_stated"
+   ]
+  },
+  "account": {
+   "kind": "judge",
+   "means": "The rule called account.",
+   "values": [
+    "yes",
+    "no",
+    "not_stated"
+   ]
+  },
+  "budget_wrong": {
+   "kind": "check",
+   "means": "yes if a cost list is given and its lines do not add up to the total printed under it, or that total minus any other money named does not equal the amount asked for. no if it adds up. not_stated if there is no cost list.",
+   "values": [
+    "yes",
+    "no",
+    "not_stated"
+   ]
+  },
+  "summary": {
+   "kind": "write",
+   "means": "Two sentences: who is asking, how much, for what and for whom. No opinion on whether to fund it, and nothing that is not in the application.",
+   "type": "text"
+  }
+ }
+}
