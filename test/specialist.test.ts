@@ -109,10 +109,15 @@ test('it stops when idle, and a stopped job does not go on', async t => {
 
 test('its process can\'t read other files, write, start programs or see the environment', async t => {
   const secret = join(dir(t), 'secret.txt'); writeFileSync(secret, 'x');
+  // Windows gives every program a few variables of its own, such as PATH, so a marker shows whether ours are passed on.
+  process.env.HALFDOOR_TEST_MARKER = 'x'; t.after(() => { delete process.env.HALFDOOR_TEST_MARKER });
   const s = helper(t, `const no = f => { try { f(); return false } catch { return true } };
-    const ok = no(() => fs.readFileSync(${JSON.stringify(secret)})) && no(() => fs.writeFileSync(${JSON.stringify(secret + '2')}, 'x')) && no(() => cp.execFileSync('ls')) && no(() => new (process.getBuiltinModule('worker_threads').Worker)('1', { eval: true })) && no(() => Function('return 1')()) && !process.env.HOME && !process.env.PATH;
-    say({ id: r.id, marks: ok ? name(r, 'Locked Down') : [] })`);
-  assert.equal((await s.find('Locked Down', signal)).secrets.length, 1);
+    const blocked = { read: no(() => fs.readFileSync(${JSON.stringify(secret)})), write: no(() => fs.writeFileSync(${JSON.stringify(secret + '2')}, 'x')), program: no(() => cp.execFileSync(process.execPath, ['-v'])),
+      thread: no(() => new (process.getBuiltinModule('worker_threads').Worker)('1', { eval: true })), eval: no(() => Function('return 1')()), environment: !process.env.HALFDOOR_TEST_MARKER };
+    const open = Object.keys(blocked).filter(k => !blocked[k]);
+    say({ id: r.id, marks: name(r, open.length ? 'Open ' + open[0] : 'Locked Down') })`);
+  const { secrets } = await s.find('Locked Down. Open read, Open write, Open program, Open thread, Open eval, Open environment.', signal);
+  assert.deepEqual(secrets.map(x => x.value), ['Locked Down']);
   assert.equal(existsSync(`${secret}2`), false);
 });
 
