@@ -113,11 +113,13 @@ export async function startPage(o: PageOptions): Promise<Page> {
   const shell = o.shell ?? (o.openBrowser ? browserOnly(o.openBrowser) : appShell);
   let signedIn = () => { /* nothing was opened yet */ };
   const html = approvalHtml();
-  let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, opened = 0, port = 0, show = 1, wish = '', canFront = false, editing = false;
+  let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, looks = 0, opened = 0, port = 0, show = 1, wish = '', canFront = false, editing = false;
   const pairing = createPairing({ now, port: () => port, stops: () => desk.stops });
   const warned = new Map<string, { at: number; list: string[] }>();
 
+  let asking: NodeJS.Timeout | undefined;
   const open = (first?: string, quiet = false) => {
+    clearTimeout(asking);
     signedIn(); // An older address stops mattering once there is a newer one.
     signedIn = openOr(shell, () => {
       code = { value: secret(), until: now() + CODE_MS };
@@ -130,11 +132,10 @@ export async function startPage(o: PageOptions): Promise<Page> {
    * Asks a window that was there a moment ago. It looks every two seconds, so one that stays quiet was closed
    * with its own close button, and a new one has to open or the answers would wait unseen.
    */
-  let asking: NodeJS.Timeout | undefined;
   const orElse = (wanted: () => boolean, first?: string, quiet = false) => {
     clearTimeout(asking);
-    const asked = now();
-    asking = setTimeout(() => { if (seen <= asked && opened <= asked && wanted()) open(first, quiet) }, o.aliveMs ?? ALIVE_MS).unref();
+    const before = looks;
+    asking = setTimeout(() => { if (looks === before && wanted()) open(first, quiet) }, o.aliveMs ?? ALIVE_MS).unref();
   };
   const openFloor = () => {
     const url = `http://127.0.0.1:${port}/floor?in=app`;
@@ -247,7 +248,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       signedIn();
       o.preview?.forget();
       token = secret(); // Any page opened earlier stops working.
-      seen = now();
+      seen = now(); looks++;
       canFront = given.data.front; wish = ''; editing = false;
       return send(res, 200, { token });
     }
@@ -260,7 +261,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     const given = req.headers['x-lw-token'];
     if (typeof given === 'string' && pairing.check(given)) return fromTerminal(name, post, url, req, res);
     if (!token || typeof given !== 'string' || !same(given, token)) return refuse(res, 401, 'This page is not signed in.');
-    seen = now();
+    seen = now(); looks++;
     if (!post) {
       const query = Object.fromEntries(url.searchParams);
       if (name === 'state') { editing = url.searchParams.has('editing'); return send(res, 200, await state()) }
