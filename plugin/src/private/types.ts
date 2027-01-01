@@ -111,6 +111,8 @@ export interface PageState {
   presets: readonly Preset[]; preset_note: string;
   /** Whether Halfdoor is among this computer's apps, and whether it can add itself. */
   app: { installed: boolean; can_install: boolean };
+  /** Claude has given Halfdoor a job before, as far as the log goes back. */
+  started: boolean;
   jobs: PageJob[]; folders: PageFolder[]; asks: PageAsk[]; copies: PageCopy[];
   /** The person's own words, hidden in every private folder. */
   everywhere: string[];
@@ -239,7 +241,6 @@ export interface ClaudeRecord {
  *   POST /api/terminal-off  {}                        -> {ok}      disconnects it
  *   GET  /api/guard                                   -> BlockPlan  the rules that keep Claude Code out of private folders
  *   POST /api/guard         {sandbox}                 -> {ok}      adds them
- *   POST /api/live-view     {}                        -> {ok}      opens the live view in its own window
  *   POST /api/stop          {}                        -> {ok}
  *   POST /api/resume        {}                        -> {ok}
  *   POST /api/app-install   {}                        -> {ok, where}  adds Halfdoor to this computer's apps. `where` is a sentence saying where

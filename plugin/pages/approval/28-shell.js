@@ -3,18 +3,19 @@
   // On a Mac Halfdoor makes the window itself. Elsewhere it is Edge or Chrome without its bars, or a normal tab.
   const shell = (function () {
     const mac = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.halfdoor;
-    const SIZES = { card: [580, 780], table: [1180, 820], settings: [960, 780] };
-    let now = 'card';
+    const BIG = [1180, 820];
+    let big = null;
     const tell = (what) => { if (mac) mac.postMessage(what); else if (what === 'front') window.focus(); };
     return {
       tell,
       /** True when this window can come to the front when asked. */
       fronts: !!mac,
-      /** Only the window's own size. A browser tab ignores it. */
+      /** The window opened at the size its first screen needs. After that it only ever grows, so moving around never makes it jump. A browser tab ignores it. */
       fit(kind) {
-        if (kind === now) return;
-        now = kind;
-        const [w, h] = SIZES[kind];
+        if (big === null) { big = kind === 'big'; return; }
+        if (big || kind !== 'big') return;
+        big = true;
+        const [w, h] = BIG;
         if (mac) tell('size ' + w + ' ' + h);
         else if (!window.matchMedia('(display-mode: browser)').matches) window.resizeTo(Math.min(w, screen.availWidth), Math.min(h, screen.availHeight));
       },

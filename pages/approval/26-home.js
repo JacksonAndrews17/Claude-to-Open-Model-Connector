@@ -1,0 +1,63 @@
+  /* ---------- home ---------- */
+
+  /**
+   * The workshop, and around it what the person may want to do next. The picture is a page of its own in a
+   * sandboxed frame: it can't reach this one, its key or any private text. It asks for counts here, and can
+   * ask for a screen to be shown, which does no more than a link from the floor always did.
+   */
+  const FIRST_ASKS = ['Use Halfdoor to summarize the letters in my folder.', 'Use Halfdoor to list the amount and due date in each of my invoices.'];
+
+  const home = (function () {
+    let view = null, sig = '', held = [];
+
+    function build(u) {
+      view = { title: el('h2'), text: el('p', { class: 'lead' }), go: button('Review', () => showTab('waiting'), { class: 'primary big', needs: '' }), start: el('div') };
+      view.frame = el('iframe', { class: 'floor', sandbox: 'allow-scripts', src: '/floor?in=home', title: 'The workshop: who is working on what. Everything here is also written on this page.' });
+      view.box = el('div', { class: 'floor-box' }, view.frame);
+      u.panels.home.append(el('div', { class: 'home-head' }, el('div', { class: 'grow' }, view.title, view.text), view.go), view.box, view.start);
+      sig = ''; held = [];
+    }
+
+    async function answer(m) {
+      const back = (x) => view && view.frame.contentWindow && view.frame.contentWindow.postMessage(Object.assign({ halfdoor: 1, id: m.id }, x), '*'); // The frame has no address of its own to name.
+      const whole = (n) => (Number.isSafeInteger(n) && n >= 0 ? n : 0);
+      try {
+        back({ data: await call('GET', m.read === 'status' ? '/floor/status' : '/floor/events?after=' + whole(m.after) + '&limit=' + Math.min(500, whole(m.limit) || 200)) });
+      } catch (e) { back({ failed: true }); }
+    }
+
+    window.addEventListener('message', (e) => {
+      const m = e.data;
+      if (!view || !view.frame.contentWindow || e.source !== view.frame.contentWindow || !m || m.halfdoor !== 1) return;
+      if (m.ready) view.box.classList.add('ready');
+      else if (typeof m.open === 'string') showFirst(m.open);
+      else if (Number.isSafeInteger(m.id) && (m.read === 'status' || m.read === 'events')) { if (tab === 'home') answer(m); else if (held.length < 4) held.push(m); } // Nobody is looking, so it can wait.
+    });
+
+    function copied(text) {
+      const b = button('Copy', () => navigator.clipboard.writeText(text).then(() => { setText(b, 'Copied'); say('Copied. Paste it into your chat with Claude.'); }, () => say('Copying did not work. Type it into your chat with Claude.', true)), { needs: '', class: 'quiet' });
+      return el('li', null, el('span', { class: 'grow' }, text), b);
+    }
+
+    return {
+      build,
+      shown() { const list = held; held = []; for (const m of list) answer(m); },
+      draw() {
+        const n = flow.left(), jobs = state.jobs.filter((j) => j.running), fresh = !state.started, own = state.folders.length > 0;
+        const now = JSON.stringify([n, jobs.map((j) => j.label), fresh, own, state.stopped]);
+        if (now === sig) return;
+        sig = now;
+        setText(view.title, n ? (n === 1 ? '1 answer is' : n + ' answers are') + ' waiting for you' : state.stopped ? 'Everything is stopped' : jobs.length ? 'Working' : fresh ? 'Welcome to Halfdoor' : 'All quiet');
+        view.text.replaceChildren(n ? 'Claude can\u2019t see ' + (n === 1 ? 'it' : 'them') + ' until you send ' + (n === 1 ? 'it' : 'them') + '.'
+          : state.stopped ? 'Nothing goes to Claude until you start again.'
+          : jobs.length ? ['The model on this computer is reading for \u201c', bdi(jobs[0].label), '\u201d', jobs.length > 1 ? ' and ' + (jobs.length - 1) + ' more' : '', '.'].map((x) => x)
+          : fresh ? 'Your files are read here, on this computer. Claude gets only what you allow.'
+          : 'Nothing is waiting for you. Ask Claude when you need something from your files.');
+        view.go.hidden = !n;
+        view.start.replaceChildren(...(!fresh ? [] : [el('section', { class: 'card' },
+          el('h3', null, own ? 'Try it now' : 'First, add a folder'),
+          own ? el('p', null, 'Copy one of these into your chat with Claude. You see every answer here before Claude does.') : el('p', null, 'Pick one with files you would like help with. Nothing in it goes to Claude by itself.'),
+          own ? el('ul', { class: 'asks' }, FIRST_ASKS.map(copied)) : el('div', { class: 'row' }, button('Add a folder\u2026', () => { showTab('folders'); openAdder(); }, { class: 'primary' })))]));
+      }
+    };
+  })();

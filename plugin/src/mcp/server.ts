@@ -52,7 +52,7 @@ const run: Record<Tool, (core: Client, c: Caller, i: any, signal: AbortSignal, d
   open_page: async (core, _c, { page }) => {
     if (page === 'setup') { await core.openSetup(); return { page, note: 'Setup should now be open in its own window. The person does the steps there. You can\'t see it.' } }
     await (page === 'dashboard' ? core.openFloor() : core.showApproval());
-    return { page, note: page === 'dashboard' ? 'The live view should now be open on their screen.' : 'The review window should now be open on their screen. If it was open already, it was left as it is.' };
+    return { page, note: page === 'dashboard' ? 'Halfdoor should now be open on their screen, where they can watch the work.' : 'The review window should now be open on their screen. If it was open already, it was left as it is.' };
   },
 };
 

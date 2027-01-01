@@ -284,7 +284,7 @@ test('in a real terminal: private text is only ever on the second screen, and th
   const id = (await c.startJob(me, { ...job, instruction: 'Everything' })).job_id;
   const check = () => c.checkJob(me, { job_id: id, after: 0, wait_seconds: 0 });
   await until(async () => (await check()).status === 'waiting_approval', 'answers wait');
-  const port = Number(new URL(urls[0]!).port), token = (await call(port, 'POST', '/api/session', { code: urls[0]!.split('#')[1] })).json.token;
+  const port = Number(new URL(urls[0]!).port), token = (await call(port, 'POST', '/api/session', { code: urls[0]!.split(/[#&]/)[1] })).json.token;
   const page = (method: string, path: string, body?: object) => call(port, method, path, body, { 'x-lw-token': token });
 
   const start = (env: Record<string, string> = {}) => {
