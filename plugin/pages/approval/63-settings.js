@@ -110,7 +110,7 @@
     const group = ([name, list]) => { const r = list.filter(Boolean); return r.length ? el('section', null, name ? el('h3', { class: 'day' }, name) : el('div', { class: 'day' }), el('div', { class: 'card lines' }, r.map(row))) : null; };
     const resetBox = () => el('div', { class: 'box warn', role: 'group', 'aria-label': 'Put every setting back' }, el('p', null, el('strong', null, 'Put every setting back?')),
       el('p', null, 'Halfdoor will look and work as it did on the first day, and you will read every answer before Claude does. Your folders, mailboxes, own words, history and model stay.'),
-      el('div', { class: 'row' }, button('Put them back', async () => { asking = false; if (await act('settings', '/api/settings-reset', {}, 'Every setting is back to how it started.')) await load(); paint('to-reset'); home.draw(); }, { class: 'primary', fid: 'reset-yes' }),
+      el('div', { class: 'row' }, button('Put them back', async () => { asking = false; loosen = null; if (await act('settings', '/api/settings-reset', {}, 'Every setting is back to how it started.')) await load(); paint('to-reset'); home.draw(); }, { class: 'primary', fid: 'reset-yes' }),
         button('Cancel', () => { asking = false; paint('to-reset'); }, { class: 'quiet', needs: '' })));
 
     /* The model */
