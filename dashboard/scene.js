@@ -498,23 +498,7 @@ export function createScene(canvas, { dark = false, reduced = () => false, onfra
     resize(old.w, old.h);
     return url;
   }
-  /** The landing page's picture. scripts/make-poster.ts saves it to a file. */
-  function poster(w, h) {
-    const stage = new T.Scene(), cam = new T.PerspectiveCamera(20, w / h, .1, 80), key = new T.DirectionalLight('#fff3dd', 1.9);
-    stage.environment = scene.environment; stage.environmentIntensity = .42;
-    [['reader', 'working', -1.75, .5], ['sorter', 'waiting', 1.7, .9], ['summarizer', 'working', .25, -2.6]].forEach(([role, state, x, z], i) => { const s = station('p' + i); pose(s, { role, state }); s.group.position.set(x, 0, z); s.group.rotation.y = -x * .09; stage.add(s.group); });
-    const p = sheet(7, stage); p.position.set(-1.25, 3.3, -1.6); p.rotation.set(.8, .35, .15); p.scale.setScalar(1.15);
-    const m = mark('approved'); m.position.y = .04; p.add(m);
-    const floorShade = new T.Mesh(geo('shade-floor', () => new T.PlaneGeometry(14, 12).rotateX(-Math.PI / 2)), new T.ShadowMaterial({ opacity: .2 }));
-    floorShade.receiveShadow = true;
-    key.position.set(-6, 12, 8); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0006; key.shadow.normalBias = .03;
-    Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 });
-    stage.add(floorShade, key, new T.HemisphereLight('#fff', '#c9b06a', .6));
-    cam.position.set(-1.5, 6.4, 14.6); cam.lookAt(.02, 1.35, -.4);
-    renderer.setPixelRatio(1); renderer.setSize(w, h, false); renderer.render(stage, cam);
-    return canvas.toDataURL('image/webp', .9);
-  }
   canvas.addEventListener('webglcontextrestored', wake);
   setTheme(dark);
-  return { show, choose, hover, resize, setTheme, where, pick, portrait, poster, wake, turn(by) { yaw = Math.max(-.6, Math.min(.6, yaw + by)); frame(); }, face() { yaw = 0; frame(); }, get turned() { return yaw !== 0; }, get moving() { return tweens.size; } };
+  return { show, choose, hover, resize, setTheme, where, pick, portrait, wake, turn(by) { yaw = Math.max(-.6, Math.min(.6, yaw + by)); frame(); }, face() { yaw = 0; frame(); }, get turned() { return yaw !== 0; }, get moving() { return tweens.size; } };
 }

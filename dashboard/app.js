@@ -92,7 +92,7 @@ const tile = f => `<button type="button" class="tile ${f.state}" data-go="file:$
 const tiles = (list, most = 60) => list.length ? `<div class="tiles">${list.slice(0, most).map(tile).join('')}${list.length > most ? `<span>and ${count(list.length - most)} more</span>` : ''}</div>` : '';
 const go = (id, text, cls = '') => `<button type="button" class="${cls}" data-go="${esc(id)}">${text}</button>`;
 const act = (what, text, cls = '', of = '') => `<button type="button" class="${cls}" data-do="${what}" data-of="${esc(of)}">${text}</button>`;
-const pageNote = 'Only you can approve, reject or change these settings, and only in the review window.';
+const pageNote = 'Only you can approve, reject or change these settings, and only in the Halfdoor app.';
 const canOpen = () => kind === 'live' && link?.openApproval && (!local || local.dataset.approval);
 /** `show` is what the review window opens on. */
 const openButton = (text, show = '', hot = false) => canOpen() ? `<div>${act('page', text, hot ? 'main hot' : 'main', show)}</div>` : '';
@@ -181,7 +181,7 @@ function fileView(key) {
   const who = s => { const w = floor.workers.find(x => x.id === s.who); return s.state === 'reading' && w?.role ? `${workerName(w)} started reading` : STEP[s.state] ?? FILE[s.state][0]; };
   const steps = f.steps.map(s => `<li class="${s.state}">${sign(FILE[s.state][1])}<span>${esc(who(s))}</span><time>${time(s.at)}</time></li>`).join('') + (f.got && f.at === 'desk' ? `<li>${sign('claude')}<span>Claude collected it</span><time>${time(f.got)}</time></li>` : '');
   const sent = u?.sent !== undefined && f.at === 'desk' ? `<div class="paper out"><h3>Claude received</h3><p>${esc(u.sent)}</p></div>` : '';
-  return [`File ${f.index} of ${f.of}`, `<div class="row">${all[i - 1] ? go(`file:${all[i - 1].key}`, 'Previous') : ''}${all[i + 1] ? go(`file:${all[i + 1].key}`, 'Next') : ''}${go(`job:${f.jobId}`, 'Whole job')}</div>${lessonCard()}${names}<p class="state ${f.state}">${sign(FILE[f.state][1])}${FILE[f.state][0]}${f.state === 'failed' ? `. ${f.code === 'withheld' ? (kind === 'play' ? 'It is a photo with no text. Claude is told only that it failed.' : 'The reason is in Settings, in the review window.') : `The reason: ${esc(plainError(f.code))}.`}` : ''}${f.at === 'worker' && f.startedAt ? `, for <span data-since="${Number(f.startedAt)}"></span>` : ''}</p>
+  return [`File ${f.index} of ${f.of}`, `<div class="row">${all[i - 1] ? go(`file:${all[i - 1].key}`, 'Previous') : ''}${all[i + 1] ? go(`file:${all[i + 1].key}`, 'Next') : ''}${go(`job:${f.jobId}`, 'Whole job')}</div>${lessonCard()}${names}<p class="state ${f.state}">${sign(FILE[f.state][1])}${FILE[f.state][0]}${f.state === 'failed' ? `. ${f.code === 'withheld' ? (kind === 'play' ? 'It is a photo with no text. Claude is told only that it failed.' : 'You can see the reason in the Halfdoor app.') : `The reason: ${esc(plainError(f.code))}.`}` : ''}${f.at === 'worker' && f.startedAt ? `, for <span data-since="${Number(f.startedAt)}"></span>` : ''}</p>
     ${f.state === 'waiting' ? (u ? review(f) : `<p>${pageNote}</p>${openButton('Review', f.itemId ? `item:${f.jobId}/${f.itemId}` : `job:${f.jobId}`)}`) : ''}${sent}
     <h3>Its way so far</h3><ol class="steps2">${steps}</ol>`];
 }
@@ -218,7 +218,7 @@ function folderView(id) {
   const levels = kind === 'play' ? `<fieldset><legend>When should it ask you?</legend>${['ask_every', 'ask_per_job', 'ask_if_flagged', 'auto'].map(l => `<label class="opt"><input type="radio" name="level" value="${l}" data-of="${esc(id)}"${l === s.level ? ' checked' : ''}><span><b>${LEVEL_TEXT[l][0]}</b> ${LEVEL_TEXT[l][1]}</span></label>`).join('')}</fieldset>` : `<h3>When it asks you</h3><p>${at ? `<b>${at[0]}.</b> ${at[1]}` : 'Not known yet.'}</p>`;
   const list = !p ? '' : kind === 'play' ? `<fieldset><legend>What Claude can see: tick what to hide</legend>${[['file_names', 'File names', p.file_names === 'hidden'], ...['people', 'contact', 'numbers', 'health'].map(k => [k, HIDE[k], p.hide.includes(k)])].map(([k, t, on]) => `<label class="opt"><input type="checkbox" name="hide" value="${k}" data-of="${esc(id)}"${on ? ' checked' : ''}><span>${t}</span></label>`).join('')}<p class="soft">Hiding misses things, and most often health details.</p></fieldset>`
     : `<h3>What Claude can see</h3><ul class="hides">${[['This folder’s name', p.folder_name !== 'shown'], ['File names', p.file_names !== 'shown'], ...Object.entries(HIDE).map(([k, t]) => [t, p.hide.includes(k)])].map(([t, on]) => `<li>${sign(on ? 'door' : 'idle')}<span>${t}: <b>${on ? 'hidden' : 'shown'}</b></span></li>`).join('')}</ul><p class="soft">Hiding misses things.</p>`;
-  return [folderName(id), `<p class="state">${sign('door')}Private folder</p>${kind === 'play' ? `<p>Change a setting, then run a job to see what difference it makes. In the real app you change these in Settings.</p>${askFor}` : `<p>${pageNote}</p>`}${levels}${list}${kind === 'play' ? '' : openButton('Change these settings', `folder:${id}`)}${mine}`];
+  return [folderName(id), `<p class="state">${sign('door')}Private folder</p>${kind === 'play' ? `<p>Change a setting, then run a job to see what difference it makes. In the Halfdoor app you change these under Folders.</p>${askFor}` : `<p>${pageNote}</p>`}${levels}${list}${kind === 'play' ? '' : openButton('Change these settings', `folder:${id}`)}${mine}`];
 }
 /** What Claude has, in a few words. Says "nothing" only when that is certain. */
 function deskText() {
@@ -238,14 +238,14 @@ function namesCard() {
   if (!list.length) return whole && !floor.desk.asked ? '' : '<p class="soft">This page has not seen Claude ask for the list of folders.</p>';
   const say = { given: 'Claude has the names of files in it.', had: 'File names are hidden now, but Claude got them while the folder was open.', hidden: 'File names are hidden. Claude knows only how many files there are and their types.', unknown: 'Whether Claude has file names depends on this folder’s setting at the time.' };
   return `<h3>File names it has</h3><ul class="got">${list.map(s => `<li>${link(s)}<p>${say[s.names]}${s.folder ? ' It also has the folder’s real name.' : ''}</p></li>`).join('')}</ul>
-    <p class="soft">This goes by your settings now. If a private folder showed its names earlier, Claude may still have them. The names are not listed here, because other programs on this computer can read this page.${list.some(s => s.names === 'given' && floor.sources.get(s.id).mode === 'private') ? ' For private folders, Settings lists them under “What Claude received”.' : ''}</p>`;
+    <p class="soft">This goes by your settings now. If a private folder showed its names earlier, Claude may still have them. The names are not listed here, because other programs on this computer can read this page.${list.some(s => s.names === 'given' && floor.sources.get(s.id).mode === 'private') ? ' For private folders, The Halfdoor app lists them under History.' : ''}</p>`;
 }
 function deskView() {
   const f = floor, got = [...f.files.values()].filter(x => x.got).sort((a, b) => b.got - a.got), { asked, says } = f.desk;
   const each = kind === 'play' ? got.slice(0, 40).map(x => { const u = feed.file(x.key); return `<li>${go(`file:${x.key}`, esc(u.alias), 'text')}<p>${esc(u.sent)}</p></li>`; }).join('') : '';
   const last = [...f.jobs.values()].at(-1);
   return ['What Claude received', `<p><b class="num">${count(f.charsToClaude)}</b> characters of results${got.length ? `, from ${plural(got.length, 'file')}` : ''}. ${f.charsToClaude ? 'It did not get the files themselves.' : whole && !asked ? 'Nothing has reached Claude yet.' : 'No results have reached Claude yet.'}</p>
-    ${last ? answerCard(last) : ''}${each ? `<h3>Every word, newest first</h3><ul class="got">${each}</ul>` : tiles(got)}${namesCard()}${kind === 'live' && (got.length || namesGiven(f).some(s => s.names === 'given' && f.sources.get(s.id).mode === 'private')) ? `<p class="soft">The exact text of the results is in Settings, under “What Claude received”.</p>${openButton('See the exact text', 'tab:received')}` : ''}
+    ${last ? answerCard(last) : ''}${each ? `<h3>Every word, newest first</h3><ul class="got">${each}</ul>` : tiles(got)}${namesCard()}${kind === 'live' && (got.length || namesGiven(f).some(s => s.names === 'given' && f.sources.get(s.id).mode === 'private')) ? `<p class="soft">The exact text of the results is in the Halfdoor app, under History.</p>${openButton('See the exact text', 'tab:received')}` : ''}
     ${asked ? `<p class="soft">Last request: ${esc(asked.text)} ${time(asked.at)}</p>` : ''}${says && kind !== 'play' ? `<p class="soft">Claude says: “${esc(says.text)}”</p>` : ''}<p class="soft">This shows only what passed through Halfdoor. Anything typed into the chat reaches Claude too.</p>`];
 }
 function binView() {
@@ -385,7 +385,7 @@ function tick() {
     alerts.push(`<div class="band alert"><p>Checks are off for the folder ${folderName(s.id)}. Its results go to Claude without your review.${left}</p></div>`);
   }
   if (sure === 'all') alerts.push(`<div class="band alert plain"><p>Stop everything? Every job is cancelled, and nothing that waits is sent.</p><div class="row">${act('stop', 'Yes, stop everything')}${act('unsure', 'Keep going')}</div></div>`);
-  if (floor.stopped) alerts.push(`<div class="band alert plain"><p>Everything is stopped. ${kind === 'live' ? 'To start again, open the review window.' : 'No job runs until you let work start again.'}</p>${kind === 'play' ? act('resume', 'Start again') : canOpen() ? act('page', 'Open the review window') : ''}</div>`);
+  if (floor.stopped) alerts.push(`<div class="band alert plain"><p>Everything is stopped. ${kind === 'live' ? 'To start again, open the Halfdoor app.' : 'No job runs until you let work start again.'}</p>${kind === 'play' ? act('resume', 'Start again') : canOpen() ? act('page', 'Open the Halfdoor app') : ''}</div>`);
   if (trouble || old) alerts.push(`<div class="band alert plain"><p>${esc(trouble?.message ?? 'No news from Halfdoor.')} ${contact ? `This is how it was ${duration(Date.now() - contact)} ago.` : ''}${trouble?.retrying ? ' Trying again.' : ''}</p></div>`);
   put('alerts', alerts.join(''));
   $('plan').classList.toggle('stale', old || (!!trouble && kind === 'live'));

@@ -2,6 +2,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildSync } from 'esbuild';
+// @ts-expect-error plain JavaScript, inlined into the pages
+import { PICTURES, workerArt } from '../dashboard/art.js';
 
 const at = (p: string) => new URL(`../${p}`, import.meta.url);
 const text = (p: string) => readFileSync(at(p), 'utf8');
@@ -19,7 +21,7 @@ export const PAGES = {
   privacy: at('site/privacy.html'),
 };
 
-export const three = () => {
+const three = () => {
   const js = buildSync({ entryPoints: [fileURLToPath(at('dashboard/three-parts.js'))], bundle: true, minify: true, format: 'iife', globalName: 'THREE', write: false, legalComments: 'none', target: 'es2022' }).outputFiles[0]!.text;
   return `/*\nthree.js\n${text('node_modules/three/LICENSE').trim()}\n*/\n${js.replaceAll('</script', '<\\/script')}`;
 };
@@ -55,6 +57,7 @@ export function buildPage(which: keyof typeof PAGES): string {
     '/*STYLE*/': dash(which === 'chat' ? 'chat.css' : 'style.css'),
     '/*SITE*/': which === 'site' || which === 'privacy' ? text('site/site.css') : '',
     '<!--POLICY-->': which === 'privacy' ? markdown(text('PRIVACY.md')) : '',
+    ...(which === 'site' && { '<!--STACK-->': PICTURES.stack, '<!--DOOR-->': PICTURES.door, '<!--DESK-->': PICTURES.desk, '<!--CREW-->': workerArt('reader', 'working').replace(/peg\d+/g, 'peg-s') }),
     '<!--STAGE-->': dash('stage.html'),
     '<!--ABOUT-->': dash('about.html'),
     '<!--SCRIPT-->': `${solid ? `<script>${three()}</script>\n` : ''}<script>{\n${script}\n}</script>`,
