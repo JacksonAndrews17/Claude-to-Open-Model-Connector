@@ -15,7 +15,8 @@
     const KIND_OF = (label) => (/^\[([a-z]+)/.exec(label) || [])[1];
     let v = null, data = null, timer = 0, sent = false, seenId = 0, sig = '', askSig = '', used = new Map();
 
-    const narrow = () => window.matchMedia('(max-width:45.99rem)').matches;
+    /** The panel lies over the page, so it has to close before the person can go on there. */
+    const covers = () => window.matchMedia('(max-width:71.99rem)').matches;
     const cardNow = () => { const c = flow.card(); return c && !c.gone && c.hash ? c : null; };
     /** The card an earlier message was about, if that same text still waits. */
     const cardOf = (a) => { const c = a && cards.get(a.key); return c && !c.gone && c.hash === a.hash ? c : null; };
@@ -107,7 +108,7 @@
           if (!c) { say('That answer has changed or is gone.', true); return; }
           showTab('waiting'); flow.go('item', c.key);
           if (c.edit) stopEdit(c);
-          if (narrow()) show(false);
+          if (covers()) show(false);
           startEdit(c, undefined, t.version.text);
         }, { class: 'primary' })) : note('That answer was decided or has changed, so this version can\u2019t be used any more.'),
         card ? note('You can still change it, and nothing is sent until you press Send my version.') : null];
@@ -171,7 +172,7 @@
         t.hide ? hideView(t) : null, t.wish ? wishView(t) : null,
         (t.found || []).map(foundView),
         t.looked ? note(lookedText(t.looked)) : null,
-        t.screens ? el('div', { class: 'row' }, [['waiting', 'Review'], ['folders', 'Folders'], ['privacy', 'Privacy']].map(([id, name]) => button(name, () => { if (narrow()) show(false); showTab(id); }, { needs: '' }))) : null,
+        t.screens ? el('div', { class: 'row' }, [['waiting', 'Review'], ['folders', 'Folders'], ['privacy', 'Privacy']].map(([id, name]) => button(name, () => { if (covers()) show(false); showTab(id); }, { needs: '' }))) : null,
         t.own_words ? note('The model said this from what it knows, not from your files. It can be wrong.') : null);
     }
 

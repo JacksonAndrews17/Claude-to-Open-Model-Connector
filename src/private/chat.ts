@@ -285,7 +285,7 @@ export function createChat(o: {
     clear() { current?.abort(); if (current) { current = undefined; doing = ''; o.onFree?.() } turns = [] },
     wishes: () => readWishes(o.home),
     async setWishes(list) {
-      const want = [...new Map(list.map(tidyWish).filter(Boolean).map(t => [t.toLowerCase(), t])).values()], had = new Map(readWishes(o.home).map(w => [w.text, w]));
+      const want = list.map(tidyWish).filter((t, i, all) => t && all.findIndex(x => x.toLowerCase() === t.toLowerCase()) === i), had = new Map(readWishes(o.home).map(w => [w.text, w]));
       if (want.length > MAX_WISHES) throw new LwError('bad_input', `You can keep up to ${MAX_WISHES} of these. Remove one first.`);
       const fresh = want.filter(t => !had.has(t));
       if (fresh.length) {

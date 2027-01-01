@@ -209,6 +209,19 @@ The Halfdoor app can show the person what Claude would get from one file ([`src/
 
 An `open` folder needs the person's confirmation before it can be used, because another program could edit the settings file. Until then it reports `needs_confirmation`.
 
+### Private chat
+
+The person can talk to their own model in the Halfdoor app ([`src/private/chat.ts`](../src/private/chat.ts)).
+
+- **Claude never learns of it.** No tool, no event, nothing in `floor_status` or any file. Only the window's token reaches it, not a terminal's. It is in memory until the person presses Clear, a folder is removed or the helper ends, and at most 60 messages long.
+- **It can only suggest.** `chat.ts` has functions that read, and none that send, approve or change a setting. What the model returns is text or a suggestion. The page draws every button, and each does what the same button does elsewhere in the app. Nothing it offers shows Claude more.
+- **The person's own message decides what happens.** What sorts a message, and what turns it into a preference, never sees text from a file.
+- **Another version of an answer** is made from the text that is already hidden, and goes through the hiding again. It opens in Edit, and is sent only as the person's own version. A version with a label the answer never had is thrown away. New names and numbers are pointed out.
+- **"Leave out"** is done by code. The model only says which pieces are meant.
+- **Questions about files** look only in folders Halfdoor may read, not in mailboxes. An answer without a matching quote in the file is marked as unsure.
+- **Preferences** are wishes for how answers are written, in `preferences.json`. They go into the local model's prompt for private folders, from the next job on, and the person can change them under Privacy. They protect nothing, so anything that must stay hidden is offered as a hiding rule. Private details in a preference are hidden in every answer. An answer that repeats one gets the flag `repeats_wish` and waits at every level.
+- **One place at the model** is kept free for the chat while it runs.
+
 ### Mailboxes
 
 A source can be a Gmail or Outlook mailbox instead of a folder ([`src/mail`](../src/mail)). `list_sources` says which in `kind` (`folder` or `mail`). A message counts as a file.
@@ -247,6 +260,7 @@ Only the Halfdoor app reaches these. Claude has no tool for them.
 | `confirmed.json` | Folders, modes and privacy choices the person confirmed, own words included |
 | `mail-signin.json` | Mailbox sign-ins the person chose to keep, encrypted. Names no account |
 | `everywhere.json` | The person's own words to hide in every private folder |
+| `preferences.json` | How the person wants answers written, in their own words, and the private details found in those words |
 | `events.jsonl` | The event log |
 | `jobs/` | Results of open-folder jobs, with origin tags. Private results are never written here |
 | `roles/` | The person's own worker roles. Optional |

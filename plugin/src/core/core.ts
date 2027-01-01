@@ -13,7 +13,9 @@ import { createDesk } from '../private/desk.ts';
 import { createFolders } from '../private/folders.ts';
 import { createLevels } from '../private/levels.ts';
 import type { Levels } from '../private/levels.ts';
+import { createChat } from '../private/chat.ts';
 import { createPreview } from '../private/preview.ts';
+import { readWishes, wishText } from '../private/wishes.ts';
 import { createNumbers } from '../private/numbers.ts';
 import { safeName, STANDARD, strictest } from '../private/rules.ts';
 import { checkModelUrl, loadConfig } from './config.ts';
@@ -47,7 +49,7 @@ interface Job {
   /** Open folders only. The desk keeps what a private job released. */
   results: ResultItem[]; failures: Failure[]; failed: number; done: number; withheld: number;
   /** Missing for a job read back from the log after a restart. */
-  run?: { role: Role; instruction: string; shape?: Shape; /** The folder on disk when the job began. */ root: string; model: ModelClient; modelName: string; context: number };
+  run?: { role: Role; instruction: string; shape?: Shape; /** The folder on disk when the job began. */ root: string; model: ModelClient; modelName: string; context: number; /** How the person asked for answers to be written, as it was when the job began. */ wishes: string };
   wake: Set<() => void>;
 }
 interface Slot { n: number; state: 'idle' | 'working' | 'retrying'; since: string; role?: string; job?: string; unit?: { id: string; index: number; of: number } }
@@ -104,6 +106,15 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       return { sources, model, modelName: cfg.model.name };
     },
   });
+  const chat = createChat({
+    home, desk, stopped: () => stopped || closed, folderName: s => basename(s.path), onFree: () => pump(),
+    use() {
+      reload();
+      if (cfg.model.name === UNCHOSEN) throw new LwError('model_offline', 'No model is chosen yet. Finish setting up Halfdoor first.');
+      if (!modelIsHere()) throw new LwError('private_mode_unavailable', 'The settings point to a model on another computer, so this chat is off. Nothing was sent to it.');
+      return { sources, model };
+    },
+  });
   const asks = createAsks({ sources: () => sources, onAsk: () => core.onWaiting?.() });
   /** Searches Claude may see the outcome of. A long one goes on between calls, so asking again picks it up. */
   const searches = new Map<string, { search: Search; until: number }>();
@@ -135,7 +146,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   function removed(source: string) {
     for (const j of jobs.values()) if (j.source === source) end(j, 'cancelled', { kind: 'person' });
     asks.drop(source); for (const k of searches.keys()) if (JSON.parse(k)[0] === source) forget(k);
-    desk.forgetNames(source); copies.clear(source); preview.forget();
+    desk.forgetNames(source); copies.clear(source); preview.forget(); chat.clear();
   }
   const folders = createFolders({
     home, levels: gate, emit: e => { log.append(e) },
@@ -275,7 +286,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   function pump() {
     if (closed || stopped || online === false) return;
     while (slots.length < cfg.model.max_parallel) slots.push({ n: slots.length + 1, state: 'idle', since: now().toISOString() });
-    for (const slot of slots.slice(0, cfg.model.max_parallel)) {
+    // The person is waiting for the chat, so one place at the model is kept free for it.
+    for (const slot of slots.slice(0, cfg.model.max_parallel - (chat.running ? 1 : 0))) {
       if (slot.state !== 'idle') continue;
       const ready = [...jobs.values()].filter(j => j.queue.length && !ENDED.has(j.status));
       if (!ready.length) return;
@@ -301,8 +313,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       const text = u.part?.range ? whole.slice(...u.part.range) : whole;
       if (!live()) return;
       log.append({ type: 'unit.started', ...base, metrics: { chars_in: text.length } });
-      const p = prompts(run.role, run.instruction, text, run.shape?.one);
-      const room = budget(run.context, prompts(run.role, run.instruction, '', run.shape?.one).system + run.instruction);
+      const p = prompts(run.role, run.instruction, text, run.shape?.one, run.wishes);
+      const room = budget(run.context, prompts(run.role, run.instruction, '', run.shape?.one, run.wishes).system + run.instruction);
       if (tokens(text) > room.text) throw new LwError('too_large', 'The file is too long for this model.');
       const reply = await run.model.chat({
         system: p.system, user: u.hint ? `${p.user}\n\n${u.hint}` : p.user,
@@ -434,7 +446,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const stopLooking = () => { for (const s of scans.values()) s.cancelled = true; scans.clear() };
 
   const core: LocalCore = {
-    desk, levels: gate, preview, copies, records, asks, folders, mail,
+    desk, levels: gate, preview, chat, copies, records, asks, folders, mail,
     get holding() { return numbers.inUse || copies.size > 0 || mail.holding() },
     about(id) { const s = sources.all().find(x => x.id === id), size = s && sources.peek(s); return { broad: s?.broad ?? false, left_out: s?.left_out ?? [], ...(size && { size }) } },
     settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: cfg.approval.max_release_chars }),
@@ -508,7 +520,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         let context: number;
         try { context = (await use.model.probe()).context_tokens; setOnline(use.name) }
         catch (e) { if (e instanceof LwError && e.code === 'model_offline') setOnline(use.name, e.code); throw e }
-        const empty = prompts(role, asked.text, '', shape?.one), room = budget(context, empty.system + asked.text);
+        // Private folders only. In an open one nobody would notice an answer that repeats them.
+        const wishes = s.mode === 'private' ? readWishes(home) : [], empty = prompts(role, asked.text, '', shape?.one, wishText(wishes)), room = budget(context, empty.system + asked.text);
         if (room.text < 256) throw new LwError('too_large', 'The instruction is too long for this model.');
 
         if (pick) {
@@ -542,10 +555,10 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         const j: Job = {
           id, source: s.id, mode: s.mode, label, status: 'queued', total: units.length, queue: [...units], running: new Map(),
           cancelled: 0, results: [], failures: [], failed: 0, done: 0, withheld: 0, wake: new Set(), ...(c.person && { person: true }),
-          run: { role, instruction: asked.text, ...(shape && { shape }), root: s.root, model: use.model, modelName: use.name, context },
+          run: { role, instruction: asked.text, ...(shape && { shape }), root: s.root, model: use.model, modelName: use.name, context, wishes: wishText(wishes) },
         };
         jobs.set(id, j);
-        if (s.mode === 'private') desk.open({ job_id: id, label, instruction: i.instruction, source: s.id, named: asked.used.map(u => u.secret), stands_for });
+        if (s.mode === 'private') desk.open({ job_id: id, label, instruction: i.instruction, source: s.id, named: asked.used.map(u => u.secret), stands_for, wishes });
         called(c, 'start_job', id); logged = true;
         log.append({ type: 'job.queued', job_id: id, mode: s.mode, actor: c.person ? { kind: 'person' } : claude(c), source_id: s.id, role: role.id, label, units: units.length, skipped, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }) });
         for (const u of units) log.append({ type: 'unit.queued', job_id: id, mode: s.mode, actor: server, unit: { id: u.id, index: u.index, of: units.length } });
@@ -652,18 +665,18 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     cancelForPerson(id) { end(getJob(id), 'cancelled', { kind: 'person' }) },
 
     async stopEverything() {
-      preview.forget();
+      preview.forget(); chat.stop();
       if (!stopped) { stopped = true; copies.clear(); desk.stop(); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); log.append({ type: 'floor.stopped', actor: { kind: 'person' } }) }
       for (const j of jobs.values()) end(j, 'cancelled', { kind: 'person' });
     },
     async resume() {
       if (stopped) { stopped = false; desk.resume(); log.append({ type: 'floor.resumed', actor: { kind: 'person' } }) }
     },
-    busy: () => preview.running || [...jobs.values()].some(j => !ENDED.has(j.status)) || asks.waiting().length > 0 || (sweepSearches(), searches.size > 0),
+    busy: () => preview.running || chat.running || [...jobs.values()].some(j => !ENDED.has(j.status)) || asks.waiting().length > 0 || (sweepSearches(), searches.size > 0),
     async close() {
       if (closed) return;
       for (const j of jobs.values()) end(j, 'failed', server, 'server_restarted');
-      closed = true; preview.forget(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); gate.close(); records.close(); mail.close(); log.close();
+      closed = true; preview.forget(); chat.clear(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); gate.close(); records.close(); mail.close(); log.close();
     },
   };
   return core;
