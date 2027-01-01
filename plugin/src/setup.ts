@@ -11,6 +11,7 @@ import type { Config } from './contract/index.ts';
 import { folderProblem, holds, loadConfig, spotter } from './core/config.ts';
 import { readConfirmed } from './core/confirm.ts';
 import { configPath, ensureHome, replaceFile } from './core/home.ts';
+import { readAgreed, writeAgreed } from './private/agreed.ts';
 import { bothWays, formPath, readForm, writeForm } from './private/form.ts';
 import type { Form } from './private/form.ts';
 
@@ -104,6 +105,8 @@ export function starter(home: string): void {
 export function chooseModel(home: string, base_url: string, name: string): void {
   const d = draft(home)!, { context_tokens, ...rest } = d.model;
   // A size written for another model may not fit this one.
+  // Choosing one here ends the use of another computer.
+  if (/^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])[:/]/.test(base_url)) { delete rest.allow_local_network; if (readAgreed(home).other) writeAgreed(home, { other: undefined }) }
   save(home, { ...d, model: { ...rest, ...(d.model.name === name && context_tokens !== undefined && { context_tokens }), base_url, name } });
 }
 

@@ -100,7 +100,7 @@
       const title = running.length ? 'That\u2019s everything for now' : some ? 'Done' : 'Nothing is waiting for you';
       const text = running.length ? 'Halfdoor is still reading. This window comes back when the next answer is ready.'
         : approved ? 'Go back to Claude to see the answer.' : some ? 'Go back to Claude to carry on.'
-        : 'When Claude wants something from a private folder, you see it here first. Nothing leaves this computer until you say so.';
+        : 'When Claude wants something from a private folder, you see it here first. Nothing goes to Claude until you say so.';
       const back = el('button', { type: 'button', class: 'primary big', on: { click: () => shell.close(status) } }, 'Back to Claude');
       const h = el('h2', { tabindex: '-1' }, title), sums = el('div', null, some ? el('p', { class: 'muted' }, [sent, not].filter(Boolean).join(', ') + '.') : '');
       ui.empty.replaceChildren(

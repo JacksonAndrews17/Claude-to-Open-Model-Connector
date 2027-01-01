@@ -58,14 +58,14 @@
       draw() {
         load();
         const n = flow.left(), jobs = state.jobs.filter((j) => j.running), fresh = !state.started, own = state.folders.length > 0, model = state.model !== 'no-model-chosen';
-        const now = JSON.stringify([n, jobs.map((j) => j.label), fresh, own, model, state.stopped]);
+        const now = JSON.stringify([n, jobs.map((j) => j.label), fresh, own, model, state.stopped, !!state.other_computer]);
         if (now === sig) return;
         sig = now;
         setText(view.title, n ? (n === 1 ? '1 answer is' : n + ' answers are') + ' waiting for you' : state.stopped ? 'Everything is stopped' : jobs.length ? 'Working' : fresh ? 'Welcome to Halfdoor' : 'All quiet');
         view.text.replaceChildren(...[n ? 'Claude can\u2019t see ' + (n === 1 ? 'it' : 'them') + ' until you send ' + (n === 1 ? 'it' : 'them') + '.'
           : state.stopped ? 'Nothing goes to Claude until you start again.'
-          : jobs.length ? ['The model on this computer is reading for \u201c', bdi(jobs[0].label), '\u201d', jobs.length > 1 ? ' and ' + (jobs.length - 1) + ' more' : '', '.']
-          : fresh ? 'Your files are read here, on this computer. Claude gets only what you allow.'
+          : jobs.length ? [ModelWhere() + ' is reading for \u201c', bdi(jobs[0].label), '\u201d', jobs.length > 1 ? ' and ' + (jobs.length - 1) + ' more' : '', '.']
+          : fresh ? (state.other_computer ? '' : 'Your files are read here, on this computer. ') + 'Claude gets only what you allow.'
           : 'Nothing is waiting for you. Ask Claude when you need something from your files.'].flat().filter(Boolean));
         view.go.hidden = !n;
         view.start.replaceChildren(...(!fresh ? [] : [el('section', { class: 'card' },

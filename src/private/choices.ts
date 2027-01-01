@@ -9,7 +9,9 @@ import { z } from 'zod';
 import { LwError } from '../contract/common.ts';
 import { editConfig, loadConfig } from '../core/config.ts';
 import { ensureHome, replaceFile } from '../core/home.ts';
+import { readAgreed, writeAgreed } from './agreed.ts';
 import type { Levels } from './levels.ts';
+import { createOther } from './other-computer.ts';
 import { STANDARD } from './rules.ts';
 
 const Look = z.strictObject({
@@ -90,8 +92,11 @@ export function resetChoices(home: string, levels: Levels): void {
     levels.changePrivacy(f.source, { folder_name: 'hidden', file_names: 'hidden', hide: [...new Set([...f.privacy.hide, ...STANDARD.hide])] }, { confirm: false });
     } catch (e) { if (!(e instanceof LwError) || e.code !== 'path_blocked') throw e } // On a disk that isn't connected now.
   }
+  // The three that loosen a rule go too. Back to a model here, if there was one.
+  if (readAgreed(home).other?.before) createOther(home).stop();
+  writeAgreed(home, { other: undefined, start_level: undefined, unread_chars: undefined });
   editConfig(home, raw => {
-    for (const [part, keys] of [['model', ['max_parallel', 'timeout_seconds']], ['approval', ['expires_minutes']], ['attribution', ['documents']]] as const) {
+    for (const [part, keys] of [['model', ['max_parallel', 'timeout_seconds']], ['approval', ['expires_minutes', 'max_release_chars']], ['attribution', ['documents']]] as const) {
       const p = raw[part] as Record<string, unknown> | undefined;
       if (p) for (const k of keys) delete p[k];
     }

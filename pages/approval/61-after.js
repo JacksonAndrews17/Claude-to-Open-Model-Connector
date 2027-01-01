@@ -12,7 +12,7 @@
     if (other) hid.push(count(other, 'other detail', 'other details'));
     const sent = s.sent + s.alone;
     return [
-      ['Read here', count(s.read, 'answer', 'answers') + ' made on this computer' + (s.failed ? '. ' + count(s.failed, 'file', 'files') + ' gave no answer' : '')],
+      ['Read privately', count(s.read, 'answer', 'answers') + ' written by your own model' + (s.failed ? '. ' + count(s.failed, 'file', 'files') + ' gave no answer' : '')],
       ['Hidden', open ? 'Nothing, because this is an open folder' : hid.length ? andList(hid) : 'Nothing was found to hide in what was sent'],
       ['Sent to Claude', open ? 'Everything, because this is an open folder' : (sent ? count(sent, 'answer', 'answers') : 'Nothing') + (s.alone ? ', ' + number(s.alone) + ' without you reading ' + (s.alone === 1 ? 'it' : 'them') : '') + (s.edited ? ', ' + number(s.edited) + ' changed by you first' : '') + (s.kept ? '. ' + number(s.kept) + ' not sent' : '')]];
   }

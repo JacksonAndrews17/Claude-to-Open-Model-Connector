@@ -146,7 +146,7 @@ export const TOOLS = {
   },
   start_job: {
     title: 'Start a job',
-    description: 'Queue a job that runs one instruction over every file in a folder, on a model on this computer. Returns a job_id at once. Then call check_job until it finishes. Never use this for something you would decline to do yourself.',
+    description: 'Queue a job that runs one instruction over every file in a folder, on a model the person runs themselves. Returns a job_id at once. Then call check_job until it finishes. Never use this for something you would decline to do yourself.',
     annotations: write,
     input: z.strictObject({
       source: SourceId,

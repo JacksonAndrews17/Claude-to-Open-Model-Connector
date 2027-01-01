@@ -7,7 +7,7 @@ const LEVELS = {
 };
 const ERRORS = {
   model_offline: 'the local model was not running', model_timeout: 'the local model took too long',
-  model_error: 'the local model reported a problem', cloud_model_refused: 'the model is not on this computer, so it was not used',
+  model_error: 'the local model reported a problem', cloud_model_refused: 'the model runs somewhere you have not agreed to, so it was not used',
   bad_format: 'the answer was not in the right format', unreadable_file: 'the file could not be read',
   unsupported_type: 'this type of file is not supported', too_large: 'the file is too large',
   sign_in_needed: 'the mailbox needs you to sign in again', mail_unavailable: 'the mail service did not answer',
@@ -404,8 +404,8 @@ export function describe(event, state) {
     case 'records.deleted': return `Halfdoor deleted old records of its own${event.actor.kind === 'person' ? ', as you asked' : ', by the rule you set'}: ${event.counts.received + event.counts.results + event.counts.receipts} in all. Your files were not touched.`;
     case 'records.rule_changed': return event.mode === 'off' ? 'You chose to keep old records.'
       : `You chose to ${event.mode === 'ask' ? 'be asked about deleting' : 'automatically delete'} Halfdoor's own records older than ${event.keep_days} ${event.keep_days === 1 ? 'day' : 'days'}.`;
-    case 'model.online': return `The model on your computer is ready with ${event.max_parallel} ${event.max_parallel === 1 ? 'worker' : 'workers'}.`;
-    case 'model.offline': return unchosen(event.model) ? 'No model chosen yet.' : 'The model on your computer stopped responding.';
+    case 'model.online': return `Your model is ready with ${event.max_parallel} ${event.max_parallel === 1 ? 'worker' : 'workers'}.`;
+    case 'model.offline': return unchosen(event.model) ? 'No model chosen yet.' : 'Your model stopped responding.';
     case 'server.started': return 'The local server started.';
     case 'floor.stopped': return 'You stopped all work.';
     case 'floor.resumed': return 'You let work start again.';

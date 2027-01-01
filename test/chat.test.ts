@@ -210,7 +210,7 @@ test('while the chat runs, a job leaves one place at the model free', async t =>
   await core.startJob(me, job);
   while (chat.running) { most = Math.max(most, (await core.floorStatus()).workers.filter((w: { state: string }) => w.state !== 'idle').length); await new Promise(ok => setTimeout(ok, 1)) }
   assert.ok(most <= 1, `${most} of 2 places taken`);
-  await new Promise(ok => setTimeout(ok, 300));
+  for (let i = 0; i < 500 && core.desk.jobs()[0]!.items.length < 6; i++) await new Promise(ok => setTimeout(ok, 10));
   assert.ok(core.desk.jobs()[0]!.items.length === 6, 'the job goes on by itself afterwards');
   void s;
 });

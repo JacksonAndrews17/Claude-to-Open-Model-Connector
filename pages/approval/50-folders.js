@@ -64,12 +64,12 @@
   }
 
   function setHead(place, n) {
-    const head = ui[place + 'Head'], sig = String(!!n);
+    const head = ui[place + 'Head'], sig = !!n + '|' + !!state.other_computer;
     if (head.dataset.v === sig) return;
     head.dataset.v = sig;
     head.replaceChildren(...(place === 'folders'
-      ? [el('h2', null, 'Folders'), el('p', { class: 'lead' }, n ? 'The model on this computer can read these for you. Halfdoor never gives Claude the files.' : 'Add a folder, and the model on this computer can read it for you. Halfdoor never gives Claude the files.')]
-      : [el('h2', null, 'Mail'), el('p', { class: 'lead' }, 'Let the model on this computer read mail for you. You choose what it may read, and what Claude gets is up to you.')]));
+      ? [el('h2', null, 'Folders'), el('p', { class: 'lead' }, n ? ModelWhere() + ' can read these for you. Halfdoor never gives Claude the files.' : 'Add a folder, and your own model can read it for you. Halfdoor never gives Claude the files.')]
+      : [el('h2', null, 'Mail'), el('p', { class: 'lead' }, state.other_computer ? 'Your other computer is doing the reading now, and mail is never read there. Mail waits until you read on this computer again.' : 'Let your own model read mail for you. You choose what it may read, and what Claude gets is up to you.')]));
   }
 
   function drawRow(view) {

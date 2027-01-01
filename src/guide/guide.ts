@@ -15,6 +15,7 @@ import { loadConfig } from '../core/config.ts';
 import { createModelClient } from '../core/model.ts';
 import { openInBrowser } from '../private/browser.ts';
 import { appShell, browserOnly, openOr } from '../private/window.ts';
+import { modelPlace } from '../private/other-computer.ts';
 import { otherRoutes } from '../private/routes.ts';
 import type { PageModels } from '../private/types.ts';
 import { addPractice, chooseModel, findModels, removeFolder, UNCHOSEN } from '../setup.ts';
@@ -134,7 +135,8 @@ export function createGuide(o: GuideOptions): Guide {
 
   async function state(): Promise<GuideState> {
     const list = await apps(), { model } = loadConfig(home), platform = o.platform ?? process.platform;
-    const app = list.find(f => f.base_url === model.base_url && has(f, model.name));
+    // Whether another computer answers is for the job to say. Setup must not offer to swap the model for that.
+    const app = modelPlace(home, { model }) === 'agreed' ? { app: 'your other computer' } : list.find(f => f.base_url === model.base_url && has(f, model.name));
     let free: number | undefined;
     try { const d = statfsSync(userHome); free = d.bavail * d.bsize / GB } catch { /* not known */ }
     const best = suggest(memory), download = pull.now();

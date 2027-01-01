@@ -83,7 +83,7 @@ export function added(was: string, now: string): string[] {
 
 export function createChat(o: {
   home: string; desk: Pick<Desk, 'jobs' | 'source' | 'reword'>; stopped: () => boolean;
-  /** The settings now. Throws if the model is not on this computer. */ use: () => { sources: Sources; model: ModelClient };
+  /** The settings now. Throws if the model is not on this computer, or `folder` may not go where it is. */ use: (folder?: string) => { sources: Sources; model: ModelClient };
   folderName: (s: ReadySource) => string;
   /** The chat stopped using the model, so jobs can have all of it again. */ onFree?: () => void;
 }): Chat {
@@ -95,8 +95,8 @@ export function createChat(o: {
     for (const j of o.desk.jobs()) for (const i of j.items) if (i.key === about.key && i.hash === about.hash) return { ...i, folder: j.source };
     return undefined;
   };
-  const ready = async (signal: AbortSignal): Promise<Ask & { sources: Sources }> => {
-    const { sources, model } = o.use();
+  const ready = async (signal: AbortSignal, folder?: string): Promise<Ask & { sources: Sources }> => {
+    const { sources, model } = o.use(folder);
     return { sources, model, signal, context: (await model.probe()).context_tokens };
   };
   /** The person's last messages, so that "and when does it end?" makes sense. */
@@ -244,7 +244,7 @@ export function createChat(o: {
   async function reply(r: ChatRequest, signal: AbortSignal): Promise<ChatReply> {
     const i = open(r.about);
     if (r.as === 'why' && i) return why(i, r.text); // Known without the model.
-    const a = await ready(signal), kind = r.as ?? await sortAsk(a, r.text, !!i);
+    const a = await ready(signal, i?.folder), kind = r.as ?? await sortAsk(a, r.text, !!i);
     switch (kind) {
       case 'change': case 'leave_out': doing = 'Writing another version'; return i ? change(a, i, kind, r.text) : { text: 'Open the answer you mean under Review, then ask me again.' };
       case 'check': doing = 'Looking for private details'; return i ? check(a, i) : { text: 'Open the answer you mean under Review, then ask me again.' };

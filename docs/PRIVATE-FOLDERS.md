@@ -110,7 +110,7 @@ Halfdoor shows your private text so you can check it. **Do not let Claude contro
 
 ## How often Halfdoor checks with you
 
-You choose for each private folder, or for all of them at once in **Settings**. The first choice is where every new folder starts. Answers from scans and photos wait for you whatever you choose.
+You choose for each private folder, or for all of them at once in **Settings**. The first choice is where every new folder starts, unless you pick another start under **Settings**, **Advanced**. A whole drive or home folder always starts with the first. Answers from scans and photos wait for you whatever you choose.
 
 | Choice | What goes to Claude | Suits |
 |---|---|---|
@@ -119,11 +119,21 @@ You choose for each private folder, or for all of them at once in **Settings**. 
 | **Ask me only when something looks private** | Answers with nothing flagged go by themselves. The rest wait for you | Routine jobs |
 | **Don't ask me** | Everything, with the details Halfdoor finds hidden | Low-risk files |
 
-The last two rely on automatic hiding to catch everything, and it will not. Checking less needs your confirmation in the app. Checking more applies at once. Claude has no tool to change either.
+The last two rely on automatic hiding to catch everything, and it will not. Checking less needs your confirmation in the app. Checking more applies at once. Claude has no tool to change either. An answer longer than about 800 words waits for you in any case. You can raise that in the same place, to about 3,200 words at most.
 
 Under **Advanced** in a folder you can also **pause protection** for a set time (30 minutes unless changed, 8 hours at most). Nothing is hidden or held then, except answers from scans. Use it only with invented files.
 
 In the settings file these are `ask_every`, `ask_per_job`, `ask_if_flagged`, `auto` and `bypass`.
+
+## Use a model on another computer at home
+
+If you have a stronger computer, it can do the reading. Most people don't need this, and it is less private: the text of your files leaves your computer and crosses your home network, usually without encryption.
+
+1. On the other computer, let its model app be used from the network. In LM Studio that is [**Serve on Local Network**](https://lmstudio.ai/docs/developer/core/server/serve-on-network). Ollama explains its own way [here](https://docs.ollama.com/faq). Every device on your network can then use that model, so do this only on a network you trust.
+2. In Halfdoor, open **Settings**, then the model that reads your files, then **On another computer at home**. Type the other computer's address, such as `192.168.1.20`.
+3. Choose a model, read what will travel, and confirm.
+
+Every screen then shows that your files are read there, with a button to go back. If the other computer is off, jobs stop. Halfdoor doesn't switch by itself. If its address changes, set it up again, or give it a fixed address in your router. Mail is never read there.
 
 ## Review in a terminal
 
@@ -131,7 +141,7 @@ If you would rather stay in a terminal, run `halfdoor review --here` in your own
 
 ## Add more folders, a drive or the whole computer
 
-In Halfdoor, choose **Folders** and press **Add a folder**. Tick usual places such as Documents, find other folders, or choose your home folder, a drive or the whole computer. You can tick several at once. Everything you add starts private and asks about every item.
+In Halfdoor, choose **Folders** and press **Add a folder**. Tick usual places such as Documents, find other folders, or choose your home folder, a drive or the whole computer. You can tick several at once. Everything you add starts private and, unless you chose another start, asks about every item.
 
 For a whole home folder, drive or computer:
 

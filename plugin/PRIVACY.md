@@ -8,7 +8,7 @@ Halfdoor, in effect from 1 January 2027.
 
 | What | Where it goes |
 |---|---|
-| Files in the folders you choose | Read on your computer and sent to the model app at the address in your settings. By default that is on the same computer |
+| Files in the folders you choose | Read on your computer and sent to the model app at the address in your settings. That is on the same computer, unless you choose [another one at home](#who-else-gets-it) |
 | Messages in a mailbox, only if you connect one | Fetched from Google or Microsoft straight to your computer, and read by the model app there. See [Mailboxes](#mailboxes) |
 | Results from an open folder, with file names | To the Claude app you are using |
 | Results from a private folder or a mailbox | Held in memory until released under the approval level you chose, then sent to the Claude app |
@@ -71,7 +71,7 @@ To erase everything, disconnect any mailbox first, because deleting the folder d
 - **Anthropic** receives what the Claude app receives, under [its privacy policy](https://www.anthropic.com/legal/privacy).
 - **Your model app** receives the files' text. Halfdoor refuses models it can recognize as cloud models. It cannot tell if another app quietly sends requests elsewhere.
 - **Google or Microsoft**, if you connect a mailbox, sees that Halfdoor signed in and which messages it asked for. It gets no answers and nothing from your folders.
-- **A model on another computer** is used only if you turn that on, and never for private folders or mailboxes.
+- **Another computer in your home,** only if you turn that on and confirm it. The text of files you use, private folders included, then goes to the model app on that computer over your home network, and the answers come back. This is usually not encrypted, and Halfdoor tells you before you agree. Every screen shows when it is on. Mail is never sent there. Halfdoor keeps that computer's address and the number of its network card, to recognize it.
 - **Nobody else.** There are no analytics, no advertising and no sale of data. Nothing is used by us to train a model.
 
 If you agree to download a model, Halfdoor asks Ollama on your computer to fetch a model, and Ollama contacts its own servers. Your files are not part of that.

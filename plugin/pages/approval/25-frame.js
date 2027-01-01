@@ -36,7 +36,7 @@
     u.stopped = el('div', { class: 'banner bad', role: 'alert', hidden: true },
       u.stoppedText, button('Start again', () => act('resume', '/api/resume', {}, 'Started again.').then(() => setText(u.stoppedText, 'Everything is stopped. Nothing goes to Claude.'))));
     u.bypass = el('div', { role: 'alert' });
-    u.due = el('div'); u.gone = el('div', { role: 'alert' });
+    u.due = el('div'); u.gone = el('div', { role: 'alert' }); u.away = el('div');
 
     u.bar = el('div', { class: 'meter', 'aria-hidden': 'true' }, el('i'));
     u.asks = el('div'); u.jobs = el('div'); u.drafts = el('div'); u.empty = el('div', { class: 'end' });
@@ -60,7 +60,7 @@
           el('div', { class: 'brand' }, mark, el('h1', null, 'Halfdoor')),
           el('nav', { class: 'screens', 'aria-label': 'Screens' }, Object.values(u.tabs), u.more),
           el('div', { class: 'foot' }, u.status, u.stop)),
-        el('div', { class: 'body' }, u.bar, el('div', { class: 'banners' }, u.offline, u.stopped, u.bypass, u.gone, u.due),
+        el('div', { class: 'body' }, u.bar, el('div', { class: 'banners' }, u.offline, u.stopped, u.bypass, u.away, u.gone, u.due),
           el('main', null, Object.values(u.panels)), u.chat = el('div', { class: 'dock' }))),
       u.toast);
     chatPart.build(u);
@@ -92,6 +92,7 @@
     renderBypass();
     renderDue();
     renderGone();
+    renderAway();
     ui.fillFolders();
     renderAsks();
     renderJobs();
@@ -169,6 +170,20 @@
       el('span', { class: 'grow' }, 'Halfdoor\u2019s settings inside Claude no longer list ', list.map((f, i) => [i ? ', ' : '', '\u201c', bdi(folderName(f)), '\u201d']), '. An update can cause this. Keep ' + (one ? 'it' : 'them') + '? Claude can\u2019t use ' + (one ? 'it' : 'them') + ' until you choose.'),
       button(one ? 'Keep this folder' : 'Keep these folders', () => tell(true, 'Kept, with all your choices.')),
       button(one ? 'Remove it and forget its choices' : 'Remove them and forget their choices', () => tell(false, 'Removed from Halfdoor. Your files are untouched.'), { class: 'quiet' }))]));
+  }
+
+  /** True everywhere a sentence says where files are read. */
+  const modelWhere = () => (state && state.other_computer ? 'the model on your other computer' : 'the model on this computer');
+  const ModelWhere = () => modelWhere().replace('the', 'The');
+  /** Stays on every screen for as long as files are read somewhere else. */
+  function renderAway() {
+    const o = state.other_computer, sig = JSON.stringify(o || null);
+    if (ui.away.dataset.v === sig) return;
+    ui.away.dataset.v = sig;
+    ui.away.replaceChildren(...(!o ? [] : [el('div', { class: 'banner warn' },
+      el('span', { class: 'grow' }, o.agreed ? ['Your files are read on another computer, ', bdi(o.address), '. The connection is ' + (o.encrypted ? '' : 'not ') + 'encrypted.']
+        : ['The settings name a model on another computer, ', bdi(o.address), '. Private folders are not read there, because you have not agreed to it.']),
+      o.agreed ? button('Read here instead', () => act('away', '/api/other-stop', {}, 'Your files are read on this computer again.')) : button('Open Settings', () => { settings.go('models', true); showTab('settings'); }, { needs: '' }))]));
   }
 
   let bypassSig = '';

@@ -6,11 +6,13 @@
    */
   const settings = (function () {
     const PARENT = { main: null, checking: 'main', hiding: 'main', models: 'main', app: 'main', advanced: 'main', guard: 'advanced', wishes: 'advanced', pause: 'advanced' };
-    const TITLE = { main: 'Settings', checking: 'When Halfdoor checks with you', hiding: 'What is hidden from Claude', models: 'The model on this computer', app: 'Halfdoor in your apps', advanced: 'Advanced', guard: 'Keep Claude Code out', wishes: 'How answers are written', pause: 'Pause protection' };
+    const TITLE = { main: 'Settings', checking: 'When Halfdoor checks with you', hiding: 'What is hidden from Claude', models: 'The model that reads your files', app: 'Halfdoor in your apps', advanced: 'Advanced', guard: 'Keep Claude Code out', wishes: 'How answers are written', pause: 'Pause protection' };
     const LEAD = { main: 'Halfdoor works well without changing anything here.', advanced: 'For when you want it exactly your way.' };
     const DEFAULTS = { look: 'auto', home: '3d', waiting: 'open', front: false, key_send: 'enter', key_reject: 'off', length: 'as_asked' };
     const CMD = MAC ? '\u2318' : 'Ctrl+', KEYS = MAC ? { enter: 'Return', shift: 'Shift ', back: 'Delete' } : { enter: 'Enter', shift: 'Shift+', back: 'Backspace' };
     let page = 'main', data = null, models = null, rule = null, asking = false, words = '', view = null, timer = 0, seq = 0, trouble = '';
+    /** A looser choice that waits for a yes, and what is going on with another computer. */
+    let loosen = null, far = { typed: '', found: null, model: '', error: '', busy: false, sure: false };
 
     /* Controls */
     const save = async (change, done) => {
@@ -36,6 +38,22 @@
       for (const [a, v] of Object.entries({ role: 'switch', 'aria-checked': String(now(k)), ...named(k) })) b.setAttribute(a, v);
       return b;
     };
+    /** A choice that can loosen a rule. The stricter way counts at once, and the looser way asks first. */
+    const loose = (kind, list, value, path, field) => {
+      const all = list.some(([v]) => v === value) ? list : [...list, [value, 'About ' + number(Math.round(value / 5)) + ' words']];
+      const at = (v) => all.findIndex(([x]) => x === v), s = el('select', { 'data-fid': 's-' + kind, ...named(kind), on: { change: () => {
+        const to = all[s.selectedIndex];
+        if (kind === 'start' ? at(to[0]) > at(value) : to[0] > value) { loosen = { kind, to, path, field }; paint('back'); } else setLoose({ to, path, field }, false);
+      } } }, all.map(([v, label]) => option(String(v), label)));
+      s.selectedIndex = at(loosen && loosen.kind === kind ? loosen.to[0] : value);
+      return s;
+    };
+    async function setLoose(l, confirm) { loosen = null; if (await act('settings', l.path, { [l.field]: l.to[0], confirm }, 'Saved.')) await load(); view.list.dataset.v = ''; paint(); }
+    const LOOSER = {
+      start: (l) => ['Start new folders with \u201c' + l.to[1] + '\u201d?', [STOPS_CHECKING[l.to[0]], 'This is for folders you add from now on. The ones you have stay as they are.']],
+      chars: (l) => ['Let longer answers go unread?', ['Where you chose not to read every answer, one of up to ' + l.to[1].toLowerCase() + ' can then go to Claude without you seeing it. A longer answer has more room for a private detail that Halfdoor missed.']]
+    };
+    const looseBox = () => { const l = loosen, [title, text] = LOOSER[l.kind](l); return yesNo('Confirm checking less', el('strong', null, title), text, 'Yes, check less', () => setLoose(l, true), () => { loosen = null; paint('s-' + l.kind); }); };
     /** Opens a page, or does something. The whole row is the button. */
     const go = (to, value) => ({ to, value });
 
@@ -54,7 +72,7 @@
             ['hide', '', 'Names, addresses, numbers' + (n ? ' and ' + (n === 1 ? '1 word' : number(n) + ' words') + ' of your own' : ', and any words you add'), go('hiding'), 'What is hidden from Claude', 'redact words']]],
           ['This computer', [
             ['parallel', '', 'Balanced leaves room for your other programs', () => few('parallel', [[1, 'Light'], [2, 'Balanced'], [4, 'Full']]), 'How much power Halfdoor may use', 'speed slow fast'],
-            ['model', chosen ? '' : 'Choose one', chosen ? 'It reads your files here, not on the internet' : 'Halfdoor needs one to read your files', go('models'), 'The model on this computer', 'download ollama lm studio']]],
+            ['model', chosen ? '' : 'Choose one', chosen ? (state.other_computer ? 'On another computer at home' : 'On this computer, not on the internet') : 'Halfdoor needs one to read your files', go('models'), 'The model that reads your files', 'download ollama lm studio another computer network']]],
           ['The app', [
             ['waiting', '', '', () => many('waiting', [['open', 'Open the window'], data.can.icon ? ['icon', 'Only show the icon at the top'] : null, ['nothing', 'Do nothing']].filter(Boolean)), 'When an answer waits for you', 'notify popup icon menu bar tray'],
             ['look', '', '', () => few('look', [['auto', 'Like my computer'], ['light', 'Light'], ['dark', 'Dark']]), 'Appearance', 'theme color dark mode'],
@@ -69,6 +87,8 @@
             ['wishes', '', 'In your own words, such as \u201cuse plain English\u201d', go('wishes'), 'How answers are written', 'preferences style tone language'],
             ['length', '', 'Claude can still ask for something else', () => many('length', [['as_asked', 'What Claude asks for'], ['short', 'Short'], ['full', 'Detailed']]), 'Usual length of an answer', 'short long detailed']]],
           ['Checking and hiding', [
+            ['start', '', 'A whole drive always starts with every answer read', () => loose('start', LEVELS.slice(0, 4).map((l) => [l, LEVEL_NAME[l]]), data.start_level, '/api/start-level', 'level'), 'New folders start with', 'default level approve'],
+            ['chars', '', 'Longer ones always wait for you, whatever you chose', () => loose('chars', [1000, 2000, 4000, 8000, 16000].map((n) => [n, 'About ' + number(n / 5) + ' words']), data.unread_chars, '/api/unread-chars', 'chars'), 'Longest answer that may go unread', 'limit characters length size'],
             ['expires_minutes', '', 'They are then gone, and Claude never gets them', () => many('expires_minutes', [15, 30, 60, 120, 240, 480, 1440].map((v) => [v, minutes(v)]), minutes), 'Unread answers are dropped after', 'expire waiting'],
             ['guard', '', 'So it can\u2019t open your private folders by itself', go('guard'), 'Keep Claude Code out', 'coding terminal sandbox'],
             ['pause', state.folders.some((f) => f.level === 'bypass' || f.bypass_ends_at) ? 'Paused now' : '', 'For one folder and a short time. Asks you to confirm', go('pause'), 'Pause protection', 'bypass off']]],
@@ -101,7 +121,7 @@
       const d = models.download, going = d && d.state === 'running', here = models.apps.flatMap((a) => a.models.map((name) => [a.app, name]));
       const line = (name, text, side) => el('div', { class: 'line set' }, el('span', { class: 'grow' }, el('strong', null, bdi(name)), text ? el('span', { class: 'muted' }, text) : null), side);
       const inUse = () => el('span', { class: 'pill on' }, 'In use');
-      const missing = models.chosen && !models.chosen.ready;
+      const missing = models.chosen && !models.chosen.ready && !state.other_computer;
       const offers = models.offers.filter((o) => !o.installed);
       return [
         missing ? el('p', { class: 'box warn' }, 'The model Halfdoor uses, ', bdi(models.chosen.name), ', can\u2019t be reached now. Open ', models.chosen.app ? bdi(models.chosen.app) : 'the app it is in', ', or choose another one.') : null,
@@ -112,8 +132,32 @@
           : line('None found', 'Open Ollama or LM Studio, or ask Claude: \u201cSet up Halfdoor for me.\u201d', button('Look again', loadModels, { fid: 'm-look' })))),
         offers.length ? el('section', null, el('h3', { class: 'day' }, 'Good ones to add'), el('div', { class: 'card lines' }, offers.map((o) => line(o.name, [o.about, ' ', o.gb + ' GB to download.', o.fits ? '' : ' Too large for this computer.'].join(''),
           o.fits && !going ? button('Download', () => choose('/api/model-get', { name: o.name }, 'The download has started.'), { fid: 'm-get' + o.name }) : null)))) : null,
-        el('p', { class: 'muted' }, 'This computer has ' + models.memory_gb + ' GB of memory. A larger model makes fewer mistakes and is slower. Every model here runs on this computer.')];
+        el('p', { class: 'muted' }, 'This computer has ' + models.memory_gb + ' GB of memory. A larger model makes fewer mistakes and is slower. The models above run on this computer.'),
+        farPart()];
     }
+    /** A model on another computer in the person's home: look, choose, then say yes. */
+    function farPart() {
+      const f = far, o = state.other_computer, redo = (fid) => { view.list.dataset.m = ''; paint(fid); };
+      const title = el('h3', { class: 'day' }, 'On another computer at home');
+      if (o && o.agreed) return el('section', null, title, el('div', { class: 'card lines' }, line2(o.model, 'At ' + plain(o.address) + (o.encrypted ? ', encrypted' : ', not encrypted'), button('Stop using it', async () => { await choose('/api/other-stop', {}, 'Your files are read on this computer again.'); }, { fid: 'far-stop' }))));
+      const look = async () => { if (f.busy || !f.typed.trim()) return; Object.assign(f, { busy: true, error: '', found: null, sure: false }); redo(); const r = await ask('POST', '/api/other-look', { address: f.typed }); f.busy = false; f.found = r.data || null; f.model = r.data ? r.data.models[0] : ''; f.error = r.error || ''; redo(r.data ? 'far-model' : 'far-at'); };
+      const at = el('input', { type: 'text', 'data-fid': 'far-at', 'aria-label': 'Address of the other computer', placeholder: 'Such as 192.168.1.20', autocomplete: 'off', spellcheck: 'false', maxlength: '200', on: { input: () => { f.typed = at.value; }, keydown: (e) => { if (e.key === 'Enter') look(); } } });
+      at.value = f.typed;
+      const pick = f.found && el('select', { 'data-fid': 'far-model', 'aria-label': 'Model on that computer', on: { change: () => { f.model = pick.value; } } }, f.found.models.map((m) => option(m, m)));
+      if (pick) pick.value = f.model;
+      return el('section', null, title, el('div', { class: 'card' },
+        el('p', null, 'If you have a stronger computer at home, it can do the reading. Your files then leave this computer and travel over your home network. Most people don\u2019t need this.'),
+        el('details', f.typed || f.found ? { open: true } : null, el('summary', null, 'Set this up'),
+          el('p', null, 'On the other computer, allow the model app to be used from your network. In LM Studio this is \u201cServe on Local Network\u201d, and Ollama has the same choice in its settings. Any device on your network can then use that model.'),
+          el('div', { class: 'row tools' }, at, button(f.busy ? 'Looking\u2026' : 'Look for it', look, { fid: 'far-look' })),
+          f.error ? el('p', { class: 'box bad', role: 'alert' }, safe(f.error)) : null,
+          f.found && !f.sure ? el('div', { class: 'row tools' }, pick, button('Use this model\u2026', () => { f.sure = true; redo('back'); }, { fid: 'far-use' })) : null,
+          f.found && f.sure ? yesNo('Confirm reading on another computer', el('strong', null, 'Read your files on ', bdi(f.found.address), '?'), [
+            'The text of your private files, and the answers, will go between the two computers. ' + (f.found.encrypted ? 'The connection is encrypted.' : 'The connection is not encrypted, so someone else on your network, or who controls your router, could read it.'),
+            'Anyone who uses that computer may be able to see it too. Use only a computer and a network you trust, never a public one.', 'Mail is not read there. It waits until you read on this computer again.', 'Claude still gets only what you allow. A notice stays on every screen while this is on.'],
+            'Yes, use that computer', async () => { const done = await act('model', '/api/other-use', { origin: f.found.origin, name: f.model, confirm: true }, 'That computer reads your files from now on.'); if (done) far = { typed: '', found: null, model: '', error: '', busy: false, sure: false }; else f.sure = false; await loadModels(); redo(); }, () => { f.sure = false; redo('far-use'); }) : null)));
+    }
+    const line2 = (name, text, side) => el('div', { class: 'line set' }, el('span', { class: 'grow' }, el('strong', null, bdi(name)), el('span', { class: 'muted' }, text)), side);
     async function loadModels() {
       clearTimeout(timer);
       const gen = generation, mine = ++seq;
@@ -142,17 +186,17 @@
       if (!data && (page === 'main' || page === 'advanced')) { swap(view.list, [el('p', { class: 'muted' }, trouble || 'Loading\u2026')]); return; }
       if (page === 'main' || page === 'advanced') {
         // A list that is open would close if it were drawn again.
-        const sig = JSON.stringify([page, words, asking, data, rule, checks(), state.everywhere.length, state.model, state.app, state.folders.map((f) => [f.level, f.bypass_ends_at])]);
+        const sig = JSON.stringify([page, words, asking, loosen, !!state.other_computer, data, rule, checks(), state.everywhere.length, state.model, state.app, state.folders.map((f) => [f.level, f.bypass_ends_at])]);
         if (!fid && view.list.dataset.v === sig) return;
         view.list.dataset.v = sig;
         const all = rows(), find = page === 'advanced' ? words.trim().toLowerCase() : '';
         const hits = find && [...all.main, ...all.advanced].flatMap(([, l]) => l).filter((r) => r && r[0] !== 'advanced' && r[0] !== 'parallel' && find.split(/\s+/).every((w) => (r[4] + ' ' + r[2] + ' ' + r[5]).toLowerCase().includes(w)));
-        swap(view.list, find ? [hits.length ? group(['', hits]) : el('div', { class: 'card' }, el('p', null, 'No setting has these words.'))] : [all[page].map(group), asking && page === 'advanced' ? resetBox() : null], fid);
+        swap(view.list, find ? [loosen ? looseBox() : null, hits.length ? group(['', hits]) : el('div', { class: 'card' }, el('p', null, 'No setting has these words.'))] : [all[page].map((g) => [group(g), loosen && g[1].some((r) => r && r[0] === loosen.kind) ? looseBox() : null]), asking && page === 'advanced' ? resetBox() : null], fid);
         if (fid) view.list.querySelector('[data-fid="' + fid + '"]')?.scrollIntoView({ block: 'nearest' });
         return;
       }
       view.list.dataset.v = '';
-      if (page === 'models') { const sig = JSON.stringify([models, trouble]); if (view.list.dataset.m !== sig || !view.list.childElementCount) { view.list.dataset.m = sig; swap(view.list, modelsPage()); } return; }
+      if (page === 'models') { const sig = JSON.stringify([models, trouble, state.other_computer || null]); if (fid || view.list.dataset.m !== sig || !view.list.childElementCount) { view.list.dataset.m = sig; swap(view.list, modelsPage(), fid); } return; }
       delete view.list.dataset.m;
       if (page === 'pause') { const sig = JSON.stringify(secret().map((f) => [f.source, f.level])); if (view.list.dataset.p !== sig) { view.list.dataset.p = sig; swap(view.list, pausePage()); } return; }
       view.list.replaceChildren();
@@ -160,7 +204,7 @@
     /** To one of its pages. `quiet` when the tab is about to be shown anyway. */
     function open(to, quiet) {
       const from = page;
-      page = to; asking = false; words = view.find.value = '';
+      page = to; asking = false; loosen = null; words = view.find.value = '';
       delete view.list.dataset.p; delete view.list.dataset.m; view.list.dataset.v = '';
       if (quiet) return;
       shown();
@@ -197,7 +241,7 @@
         const fixed = {
           checking: u.overall,
           hiding: el('div', null, el('div', { class: 'card where' },
-            el('div', null, el('strong', null, 'Stays on this computer'), el('p', null, 'Your files, the real names behind the labels, and the model that reads them.')),
+            el('div', null, el('strong', null, 'Stays on this computer'), u.stays = el('p')),
             el('div', null, el('strong', null, 'Goes to Claude'), el('p', null, 'Answers you send, and answers your choices let through. Nothing else from your private folders.'))), u.everywhere, el('section', { class: 'card' }, el('h3', null, 'Kinds of detail'), el('p', null, 'Each folder has its own list, so a folder of recipes can hide less than one of contracts. Names, addresses, numbers and health details are hidden to begin with.'), el('div', { class: 'row' }, button('Choose a folder', () => showTab('folders'), { needs: '' }))), u.forget),
           guard: u.guard, wishes: u.wishes, app: u.appCard };
         view = { fixed, title: el('h2', { tabindex: '-1' }), lead: el('p', { class: 'lead muted' }), list: el('div'), back: button([el('span', { 'aria-hidden': 'true' }, '\u2039 '), el('span')], () => open(PARENT[page]), { class: 'quiet back', needs: '' }),
@@ -208,7 +252,7 @@
         load();
       },
       go: open, shown,
-      draw() { renderOverall(); dress(); paint(); },
+      draw() { setText(ui.stays, state.other_computer ? 'Your files and the real names behind the labels. While your other computer does the reading, the text of files you use also goes there, and nowhere else.' : 'Your files, the real names behind the labels, and the model that reads them.'); renderOverall(); dress(); paint(); },
       /** Nothing until it is known, so Home is not drawn twice. */
       chosen: () => (data ? data.choices : trouble ? DEFAULTS : null)
     };

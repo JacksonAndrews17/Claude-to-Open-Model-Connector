@@ -33,12 +33,12 @@
       w.about = el('p', { class: 'chat-about' });
       w.quick = el('div', { class: 'chat-quick' });
       w.where = el('select', { 'aria-label': 'Where to look for answers' });
-      w.input = el('textarea', { rows: '1', maxlength: '2000', 'aria-label': 'Message to the model on this computer', placeholder: 'Ask, or say what you want changed', on: {
+      w.input = el('textarea', { rows: '1', maxlength: '2000', 'aria-label': 'Message to your own model', placeholder: 'Ask, or say what you want changed', on: {
         input: grow, keydown: (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } } } });
       w.send = button('Ask', () => send(), { class: 'primary' });
       w.clear = button('Clear', () => { used.clear(); post('/api/chat-clear', {}).then(() => { say('Chat cleared.'); w.input.focus(); }); }, { class: 'quiet' });
       w.panel = el('section', { class: 'chat-panel', id: 'chat-panel', 'aria-label': 'Private chat', hidden: true },
-        el('header', null, el('div', { class: 'grow' }, el('h2', null, 'Private chat'), el('p', null, icon(LOCK), 'Only you and the model on this computer. Claude can\u2019t see it.')), w.clear,
+        el('header', null, el('div', { class: 'grow' }, el('h2', null, 'Private chat'), el('p', null, icon(LOCK), 'Only you and your own model. Claude can\u2019t see it.')), w.clear,
           el('button', { type: 'button', class: 'quiet', on: { click: () => show(false) } }, 'Close')),
         w.log, w.doing,
         el('div', { class: 'chat-ask' }, w.about, w.quick, w.where, el('div', { class: 'chat-row' }, w.input, w.send)));
@@ -200,9 +200,10 @@
     }
 
     function draw() {
+      if (v && state && !data) setText(v.barText, 'Ask ' + modelWhere());
       if (!v || !data || !state) return;
       const fresh = data.turns.length > 0 && data.turns.at(-1).id > seenId;
-      setText(v.barText, data.doing ? data.doing + '\u2026' : fresh ? 'The model has answered you' : 'Ask the model on this computer');
+      setText(v.barText, data.doing ? data.doing + '\u2026' : fresh ? 'The model has answered you' : 'Ask ' + modelWhere());
       v.bar.classList.toggle('fresh', fresh && !data.doing);
       v.doing.hidden = !data.doing;
       if (data.doing) setText(v.doingText, data.doing + (state.jobs.some((j) => j.running) ? '. The model is also busy with a job, so this can take longer.' : '\u2026'));
@@ -238,7 +239,7 @@
         const b = button(word, () => { if (box.value.trim()) save(done(box.value.trim()), b, 'Saved. It counts from the next job on.'); else box.focus(); }, { fid: value ? 'wish-save' : 'wish-new' });
         return el('div', { class: 'row' }, box, b);
       };
-      swap(ui.wishes, [        el('p', null, 'How the model on this computer should write its answers for Claude. They count for your private folders, from the next job on.'),
+      swap(ui.wishes, [        el('p', null, 'How your own model should write its answers for Claude. They count for your private folders, from the next job on.'),
         data.wishes.length ? el('ul', { class: 'levels' }, data.wishes.map((w, i) => (editing === i ? el('li', null, field(w, 'Change this preference', 'Save', (t) => data.wishes.map((x, k) => (k === i ? t : x))), button('Cancel', () => { editing = -1; drawWishes('wish-' + i); }, { class: 'quiet', needs: '' }))
           : el('li', null, el('div', null, bdi(w)), button('Change', () => { editing = i; drawWishes('wish-save'); }, { class: 'quiet', fid: 'wish-' + i }), (() => { const b = button('Remove', () => save(data.wishes.filter((x, k) => k !== i), b, 'Removed.'), { class: 'quiet no' }); return b; })())))) : null,
         data.wishes.length < 10 ? field('', 'New preference', 'Add', (t) => [...data.wishes, t]) : null,

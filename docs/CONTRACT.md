@@ -117,7 +117,7 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 - **Failures** say only `withheld`. The person sees the reason on the page.
 - **The app's page** is on `127.0.0.1` at a port chosen at start. `halfdoor review` opens it. Its address is never written down. The only caller that gets its port is a terminal the person said yes to.
 - **The table for big jobs.** Once a job has five or more short answers waiting, the page shows them as rows, flagged ones first. A row shows all of the text Claude would get. An answer that a row can't show in full stays a full card. A tick keeps the hash of the text in that row, and a row that changes loses its tick. The page sends the ticked hashes, and if one no longer matches, nothing is released. There is no "tick all".
-- **The model** must be on this computer.
+- **The model** must be on this computer, or on [the one other computer](#a-model-on-another-computer) the person agreed to.
 - **Anything read from a picture** (a photo, or a PDF page that pictures cover by half or more) is flagged `scanned` and waits for the person at every level, `bypass` and "send the rest" included. Code that could send file text to Claude must use `readAll()` in [`sources.ts`](../src/core/sources.ts) and honor `scanned`.
 
 - **The window** ([`window.ts`](../src/private/window.ts)) is Halfdoor's own, and the normal browser is the fallback, with a new code. One that opens by itself doesn't take the keyboard on a Mac. An open window is reused, and is never replaced while the person is typing.
@@ -133,9 +133,23 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 - **Nothing on `/api/settings` lets Claude see more**, so it needs no second yes. Choices that do stay on the calls for the approval level, privacy and pausing, which ask for one. A new setting that loosens anything belongs there.
 - **When an answer waits** the app can open, show only the icon at the top of a Mac's screen, or do nothing. The icon gets a number and nothing else. Where there is no icon, that choice counts as opening the window.
 - **Put every setting back** never loosens: each private folder is read answer by answer again, its names are hidden, and the usual kinds of detail are added to what it hides. Folders, own words, preferences, mail, records and the model stay.
-- **The model** can be any that an app on this computer has now. One that would run elsewhere is refused, as in setup.
+- **The model** can be any that an app on this computer has now. One that would run elsewhere is refused, as in setup. Another computer at home has [its own rules](#a-model-on-another-computer).
+- **Two choices loosen a rule for everything,** so they have calls of their own, and a looser pick is refused without `confirm`. `/api/start-level` is how a folder added in the app starts, `ask_every` unless changed. It never applies to a whole home folder or drive, a mailbox, the install form or a folder written into the settings file, and can't be a pause. `/api/unread-chars` is the longest answer that may go to Claude unread where the level allows that: 4,000 characters unless changed, 16,000 at most.
+- **What the person agreed to** is in `agreed.json` ([`agreed.ts`](../src/private/agreed.ts)). The settings file alone can make these stricter, never looser. Putting every setting back clears it.
 - **The summary after a job** holds counts only. It comes from the event log and from text that Claude may already have.
 - **Do this again** copies a sentence for the chat with the job's name and the folder's id, both of which Claude already has. Nothing starts by itself.
+
+### A model on another computer
+
+Off unless the person turns it on in Settings ([`other-computer.ts`](../src/private/other-computer.ts)). Then the text of private folders travels to another computer at home, so:
+
+- **Only the person** can turn it on, in the app: they type the address, see what answered, and say yes to a question that says what will travel and whether it is encrypted. Claude has no tool for it, and the settings file alone is refused for private folders.
+- **Only that computer.** The address must belong to a home network (`10.`, `172.16.` to `172.31.` or `192.168.`), and a name is turned into its number once. Its network card's address is kept in `agreed.json` and looked up again before every request with text in it. If it differs or can't be found, nothing is sent and the job ends with `model_offline`. This guards against the same address on another network. It does not stop someone who imitates the card.
+- **Not encrypted,** unless the address starts with `https://`. The app says so.
+- **Mail is never sent there.** Mailboxes need a model on this computer.
+- **Always in view.** Every screen of the app shows where files are read, with a button to go back.
+- **No silent change.** If the other computer doesn't answer, the job fails. Halfdoor never picks another model by itself. Going back, or choosing a model on this computer, ends the agreement.
+- **The private chat starts empty** when it is turned on, so nothing said before goes there.
 
 ### An install form that comes back empty
 
@@ -232,7 +246,7 @@ The Halfdoor app can show the person what Claude would get from one file ([`src/
 - It uses the desk's own `find` and `prepare`, as real answers do. Trial words are added to the words in force, so a preview can only hide more. Its label numbers are its own and thrown away: it uses up none of the folder's numbers, and Claude can't use them.
 - It is for the page only. There is no tool or event for it, and nothing goes in `received.jsonl`, `jobs/` or `floor_status`.
 - One runs at a time. Closing the request, a newer preview, a new page or Stop everything ends it. The last one is kept in memory for up to 10 minutes.
-- Private folders only, with the model on this computer.
+- Private folders only, with the same rules for the model as a job.
 
 An `open` folder needs the person's confirmation before it can be used, because another program could edit the settings file. Until then it reports `needs_confirmation`.
 

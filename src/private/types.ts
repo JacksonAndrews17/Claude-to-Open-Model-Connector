@@ -1,4 +1,5 @@
 /** What the approval page and the private-mode code agree on. Everything here stays on this computer. */
+import type { StartLevel } from './agreed.ts';
 import type { Choices, WorkChoices } from './choices.ts';
 import type { Preset } from './presets.ts';
 import type { ApprovalLevel, DetailGroup, ErrorCode, Find, Mode, Privacy, RecordKind, SourceKind } from '../contract/index.ts';
@@ -120,6 +121,9 @@ export interface PageState {
   jobs: PageJob[]; folders: PageFolder[]; asks: PageAsk[]; copies: PageCopy[];
   /** The person's own words, hidden in every private folder. */
   everywhere: string[];
+  /** How a folder that is added from now on starts. */ start_level: StartLevel;
+  /** The model is not on this computer. Shown on every screen. `agreed`: private folders may use it. */
+  other_computer?: { address: string; model: string; encrypted: boolean; agreed: boolean };
   /** Folders from the form in a Claude app, which came back empty. Claude can't use them until the person decides. */
   form_gone?: string[];
   /** The real details behind stand-ins Claude was given are still in memory. */
@@ -192,6 +196,7 @@ export interface JobSummary {
 /** Everything the Settings screen shows. */
 export interface PageSettings {
   choices: Choices; work: WorkChoices;
+  /** These two loosen a rule, so a looser one is refused without `confirm`. */ start_level: StartLevel; unread_chars: number;
   /** What this computer can do. */ can: { icon: boolean };
   /** Only with `?models=1`, because looking for them takes a moment. */ models?: PageModels;
 }
@@ -247,6 +252,11 @@ export interface ClaudeRecord {
  *   POST /api/model         {app, name}               -> {ok}      a model that an app on this computer has now
  *   POST /api/model-get     {name}                    -> {ok}      Ollama downloads one of the offered models, which is then used
  *   POST /api/model-stop    {}                        -> {ok}      stops that download
+ *   POST /api/start-level   {level, confirm?}         -> {ok}      how a folder added later starts
+ *   POST /api/unread-chars  {chars, confirm?}         -> {ok}      longer answers than this always wait
+ *   POST /api/other-look    {address}                 -> {origin, address, encrypted, models}  asks a computer on the home network
+ *   POST /api/other-use     {origin, name, confirm}   -> {ok}      files are read there from now on
+ *   POST /api/other-stop    {}                        -> {ok}      back to the model used here before
  *   POST /api/form-folders  {keep}                    -> {ok}      what to do with the folders in form_gone
  *   GET  /api/summary?job=job_7                       -> {summary?: JobSummary}
  *   GET  /api/record?from=&to=&source=&job=           -> ClaudeRecord    from and to are ISO times; source and job are optional

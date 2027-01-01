@@ -20,7 +20,10 @@ import type { AppInstaller } from './install.ts';
 import type { Asks } from './asks.ts';
 import { Change, changeChoices, readChoices, readWork, resetChoices } from './choices.ts';
 import type { Copies } from './copies.ts';
+import { changeStart, changeUnread, MOST_CHARS, startLevel, StartLevel } from './agreed.ts';
 import { goneFromForm, settleForm } from './form.ts';
+import { createOther, otherInUse } from './other-computer.ts';
+import type { OtherDeps } from './other-computer.ts';
 import { MAX_ASK_CHARS } from './chat.ts';
 import type { Chat } from './chat.ts';
 import { KINDS_OF_ASK } from './chat-model.ts';
@@ -57,6 +60,7 @@ export interface PageOptions {
   guard?: { plan(): BlockPlan; add(sandbox: boolean): void };
   /** The models on this computer, and choosing one. */
   models?: { state(): Promise<PageModels>; choose(app: string, name: string): Promise<void>; download(name: string): Promise<void>; cancel(): void };
+  /** For tests. */ other?: OtherDeps;
   /** True where an icon can show that something waits. */ icon?: boolean;
   openBrowser?: (url: string) => void; now?: () => number;
   /** Left out: Halfdoor's own window, or only `openBrowser` when that is given. `fallbackMs` is how long a window has to sign in. */
@@ -119,6 +123,10 @@ const Body = {
   wishes: z.strictObject({ wishes: z.array(z.string().trim().min(1).max(MAX_WISH_CHARS)).max(50) }),
   guard: z.strictObject({ sandbox: z.boolean() }),
   model: z.strictObject({ app: z.string().max(40), name: z.string().min(1).max(200) }),
+  'start-level': z.strictObject({ level: StartLevel, confirm: z.boolean().optional() }),
+  'unread-chars': z.strictObject({ chars: z.number().int().min(1000).max(MOST_CHARS), confirm: z.boolean().optional() }),
+  'other-look': z.strictObject({ address: z.string().min(1).max(200) }),
+  'other-use': z.strictObject({ origin: z.string().max(200), name: z.string().min(1).max(200), confirm: z.boolean().optional() }),
   'form-folders': z.strictObject({ keep: z.boolean() }),
   'model-get': z.strictObject({ name: z.string().max(200) }),
   mode: z.strictObject({ source, mode: Mode, confirm: z.boolean().default(false) }),
@@ -172,19 +180,20 @@ export async function startPage(o: PageOptions): Promise<Page> {
   };
 
   const state = async (): Promise<PageState> => {
-    const s = o.settings(), due = records.due(), terminal = pairing.waiting();
+    const s = o.settings(), due = records.due(), away = otherInUse(o.home), terminal = pairing.waiting();
     return {
       ...(terminal && { terminal }), ...(pairing.on && { terminal_on: true as const }),
       ...(due && { records_due: due }),
       server_time: new Date(now()).toISOString(), show, started: started ||= records.events().some(e => e.type === 'job.queued'), ...(wish && { show_first: wish }), stopped: desk.stopped, model: s.model,
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
-      presets: PRESETS, preset_note: PRESET_NOTE,
+      start_level: startLevel(o.home), presets: PRESETS, preset_note: PRESET_NOTE,
       app: { installed: app.installed(), can_install: app.canInstall() },
-      jobs: desk.jobs(), copies: copies.list(), names_kept: desk.namesKept, asks: o.asks?.waiting() ?? [], everywhere: levels.everywhere(), form_gone: goneFromForm(o.home),
+      jobs: desk.jobs(), copies: copies.list(), names_kept: desk.namesKept, asks: o.asks?.waiting() ?? [], everywhere: levels.everywhere(), form_gone: goneFromForm(o.home), ...(away && { other_computer: away }),
       folders: levels.folders().map(f => ({ ...f, broad: false, left_out: [], ...o.about?.(f.source), kind: f.path.startsWith('mail:') ? 'mail' as const : 'folder' as const, warnings: f.mode === 'private' && !f.path.startsWith('mail:') && f.source !== 'practice' ? warnings(f.path) : [] })),
       ...(o.mail && { mail: await o.mail.state() }),
     };
   };
+  const other = createOther(o.home, o.other);
   const received = (): Received[] => {
     let text = '';
     try { text = readFileSync(receivedPath(o.home), 'utf8') } catch { return [] }
@@ -307,7 +316,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       if (name === 'files' && o.preview) return send(res, 200, await o.preview.files(url.searchParams.get('source') ?? '', url.searchParams.get('find') ?? ''));
       if (name === 'chat' && o.chat) return send(res, 200, o.chat.state());
       if (name === 'guard' && o.guard) return send(res, 200, o.guard.plan());
-      if (name === 'settings') return send(res, 200, { choices: readChoices(o.home), work: readWork(o.home), can: { icon: !!o.icon }, ...(o.models && url.searchParams.has('models') && { models: await o.models.state() }) } satisfies PageSettings);
+      if (name === 'settings') return send(res, 200, { choices: readChoices(o.home), work: readWork(o.home), start_level: startLevel(o.home), unread_chars: o.settings().max_release_chars, can: { icon: !!o.icon }, ...(o.models && url.searchParams.has('models') && { models: await o.models.state() }) } satisfies PageSettings);
       if (name === 'summary') { const summary = summaryOf(ask('job')); return send(res, 200, { ...(summary && { summary }) }) }
       if (name === 'received') return send(res, 200, { entries: received() });
       if (name === 'record') return send(res, 200, buildRecord(records.events(), o.home, checked(Query.record, query), new Date(now())));
@@ -372,6 +381,11 @@ export async function startPage(o: PageOptions): Promise<Page> {
       case 'model': { const b = read(Body.model); await need(o.models).choose(b.app, b.name); break }
       case 'model-get': await need(o.models).download(read(Body['model-get']).name); break;
       case 'model-stop': need(o.models).cancel(); break;
+      case 'start-level': { const b = read(Body['start-level']); changeStart(o.home, b.level, b.confirm); break }
+      case 'unread-chars': { const b = read(Body['unread-chars']); changeUnread(o.home, b.chars, b.confirm); break }
+      case 'other-look': return send(res, 200, { ok: true, ...await other.look(read(Body['other-look']).address) });
+      case 'other-use': { const b = read(Body['other-use']); await other.use(b.origin, b.name, b.confirm); o.chat?.clear(); break }
+      case 'other-stop': other.stop(); break;
       case 'form-folders': {
         if (!read(Body['form-folders']).keep) for (const id of goneFromForm(o.home)) need(o.folders).remove(id, { confirm: true });
         settleForm(o.home);
