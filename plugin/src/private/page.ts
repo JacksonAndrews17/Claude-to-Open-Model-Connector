@@ -12,6 +12,8 @@ import { ApprovalLevel, DetailGroup, LwError, Mode, Naming, PrivateWord } from '
 import { receivedPath } from '../core/home.ts';
 import type { Desk } from './desk.ts';
 import type { Levels } from './levels.ts';
+import { MAX_TRIAL_WORDS } from './preview.ts';
+import type { Preview } from './preview.ts';
 import { otherRoutes } from './routes.ts';
 import type { PageState, Received } from './types.ts';
 
@@ -24,7 +26,7 @@ export function approvalHtml(): string {
 const CODE_MS = 60_000, SEEN_MS = 10_000, REOPEN_MS = 3_000, MAX_BODY = 1_000_000;
 
 export interface PageOptions {
-  home: string; desk: Desk; levels: Levels;
+  home: string; desk: Desk; levels: Levels; preview?: Preview;
   settings: () => { model: string; bypass_minutes: number; max_release_chars: number };
   /** The person's stop and start buttons. */
   stop: () => Promise<void>; resume: () => Promise<void>;
@@ -60,6 +62,10 @@ const Body = {
   privacy: z.strictObject({
     source, confirm: z.boolean().default(false),
     change: z.strictObject({ folder_name: Naming, file_names: Naming, hide: z.array(DetailGroup).max(20), words: z.array(PrivateWord).max(1000) }).partial(),
+  }),
+  preview: z.strictObject({
+    source, file: z.string().min(1).max(4096), part: z.number().int().min(1).max(100_000).optional(),
+    instruction: z.string().max(4000).optional(), words: z.array(PrivateWord).max(MAX_TRIAL_WORDS).optional(),
   }),
   mode: z.strictObject({ source, mode: Mode, confirm: z.boolean().default(false) }),
 };
@@ -139,6 +145,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       const c = code;
       if (!given.success || !c || now() > c.until || !same(given.data.code, c.value)) return refuse(res, 403, 'This link was already used or is too old.');
       code = undefined;
+      o.preview?.forget();
       token = secret(); // Any page opened earlier stops working.
       seen = now();
       return send(res, 200, { token });
@@ -155,6 +162,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     if (!post) {
       if (name === 'state') return send(res, 200, state());
       if (name === 'source') return send(res, 200, desk.source(url.searchParams.get('item') ?? ''));
+      if (name === 'files' && o.preview) return send(res, 200, await o.preview.files(url.searchParams.get('source') ?? '', url.searchParams.get('find') ?? ''));
       if (name === 'received') return send(res, 200, { entries: received() });
       return refuse(res, 404, 'There is nothing here.');
     }
@@ -176,6 +184,16 @@ export async function startPage(o: PageOptions): Promise<Page> {
         levels.changePrivacy(b.source, Object.fromEntries(Object.entries(b.change).filter(([, v]) => v !== undefined)), { confirm: b.confirm });
         break;
       }
+      case 'preview': {
+        if (!o.preview) return refuse(res, 404, 'There is nothing here.');
+        const gone = new AbortController();
+        res.on('close', () => { if (!res.writableFinished) gone.abort() });
+        const made = await o.preview.run(read(Body.preview), gone.signal);
+        // A newer page may have signed in meanwhile. This one may no longer see anything.
+        if (!token || !same(given, token)) return refuse(res, 401, 'This page is not signed in.');
+        return send(res, 200, made);
+      }
+      case 'preview-forget': o.preview?.forget(); break;
       case 'stop': await o.stop(); break;
       case 'resume': await o.resume(); break;
       default: return refuse(res, 404, 'There is nothing here.');
