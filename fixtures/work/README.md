@@ -26,6 +26,15 @@ Everything here is invented: people, firms, studies, addresses and numbers.
 
 The pass marks are in [PASS-MARKS.md](PASS-MARKS.md), written before any model had read a file.
 
+## How to run the tests
+
+- **One model:** `node scripts/work-test.ts --model qwen3.5:4b --keep build/work-tests/qwen3.5_4b --misses`. It asks for each kind of work on its own, marks the answers and compares them with the pass marks. After a stop, the same command goes on from there. To check that it works on a computer, add `--files 1` and another `--keep` folder.
+- **A rented machine, or several models:** `scripts/cloud-test.sh`.
+- **A whole job, as a person would do it:** start from `ask` and `rules` in `job.json`, save the table as CSV, and mark it with `node scripts/work-score.ts --job visits --table results.csv`.
+- **What Claude used:** run the same request twice with `claude -p --output-format json`, once without Halfdoor, and compare with `node scripts/work-score.ts --usage alone.json halfdoor.json`.
+
+Checks done by Halfdoor's code are marked only in a whole job. `work-test.ts` tests the model's own checking, with the claims.
+
 ## How they were made
 
 1. The jobs, rules and field meanings were written first, without reading the 0.6.0 instructions, guidance or checks.

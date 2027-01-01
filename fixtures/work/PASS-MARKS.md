@@ -59,7 +59,7 @@ Claude alone and Claude with Halfdoor get the same request, files and answer tab
 | Answers right with Halfdoor | No more than 3 points below Claude alone |
 | Files missing from the table without a word | 0 |
 
-Use is counted in tokens read and written, as reported by Claude, and never estimated from the length of the text. Writing counts five times reading, and the plain counts are shown too.
+Use is counted in tokens, as Claude Code reports them for every model it used, and never estimated from the length of the text. Reading is what was new to Claude. Text it read again from its cache is shown apart. Writing counts five times reading, and the plain counts are shown too.
 
 ## Speed and memory
 
