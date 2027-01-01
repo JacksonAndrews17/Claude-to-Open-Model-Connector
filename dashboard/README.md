@@ -15,7 +15,7 @@ It reads `floor_status` and `floor_events` only, which hold counts, times and ID
 | `halfdoor-floor-3d.html` | **Built.** The 3D page, for the artifact and the local page |
 | `halfdoor-floor.html` | **Built.** The light page without three.js, for the plugin. The local page uses it when the 3D file is missing |
 
-Don't edit the built files. Run `npm run build:dashboard`, which also builds the landing page in [`site`](../site).
+Don't edit the built files. Run `npm run build:dashboard`, which also builds the landing page in [`site`](../site) and its privacy page from [`PRIVACY.md`](../PRIVACY.md). Run it after changing that file.
 
 ## The two views
 

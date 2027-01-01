@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { buildPage, PAGES } from '../scripts/build-dashboard.ts';
+import { buildPage, markdown, PAGES } from '../scripts/build-dashboard.ts';
 
 for (const which of Object.keys(PAGES) as (keyof typeof PAGES)[]) {
   const page = readFileSync(PAGES[which], 'utf8');
@@ -16,7 +16,7 @@ for (const which of Object.keys(PAGES) as (keyof typeof PAGES)[]) {
 
   test(`${which}: its scripts parse`, () => {
     const scripts = [...page.matchAll(/<script>([^]*?)<\/script>/g)].map(m => m[1]!);
-    assert.equal(scripts.length, which === 'light' ? 1 : 2);
+    assert.equal(scripts.length, ({ light: 1, full: 2, site: 2, privacy: 0 })[which]);
     for (const s of scripts) assert.doesNotThrow(() => new Function(s));
   });
 }
@@ -28,3 +28,18 @@ test('the light page stays within the plugin directory limit of 256 KiB and carr
 });
 
 test('the full page keeps the three.js license', () => assert.match(readFileSync(PAGES.full, 'utf8'), /three\.js authors/));
+
+test('the privacy page has the whole policy, and its links lead somewhere', () => {
+  const page = readFileSync(PAGES.privacy, 'utf8'), policy = readFileSync(new URL('../PRIVACY.md', import.meta.url), 'utf8');
+  const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'));
+  const plain = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\W+/g, '');
+  const source = policy.replace(/\]\([^)]+\)/g, '').replace(/^\|[|\s:-]+$/gm, '').replace(/^\d+\. /gm, '').replace(/[*`]/g, '');
+  assert.equal(plain(main), plain(source));
+  for (const [, to] of main.matchAll(/href="([^"]+)"/g)) assert.match(to!, /^(https:\/\/|#)/);
+  assert.match(readFileSync(PAGES.site, 'utf8'), /<a href="privacy\.html">Privacy policy<\/a>/);
+});
+
+test('the privacy page builder escapes HTML and refuses Markdown it cannot show', () => {
+  assert.equal(markdown('## A & B\nSee [the <b>](X.md#y)'), '<h2 id="a--b">A &amp; B</h2>\n<p>See <a href="https://github.com/JacksonAndrews17/Halfdoor/blob/main/X.md#y">the &lt;b&gt;</a></p>');
+  for (const md of ['#### Too deep', '> quote', '```\ncode\n```', '**open', '[x](javascript:alert)', '- a\n  - b', '![x](y.png)']) assert.throws(() => markdown(md), /can't show/, md);
+});
