@@ -63,3 +63,5 @@
 | 2027-01-01 | The activity log is never trimmed | Job numbers and `seq` carry on from it, and the one-page record is counted from it, so the record survives deleting the text |
 | 2027-01-01 | The deletion rule has its own file, written only by the approval page | Claude gets no tool for it, and an unreadable rule deletes nothing |
 | 2027-01-01 | The one-page record says what it leaves out | It shows what was sent. It can't show that the text was safe to send |
+| 2027-01-01 | A preview runs the same hiding code as a real answer, and leaves no event | Two copies of the code could disagree. An event would tell Claude when someone is checking a file |
+| 2027-01-01 | Words tried in a preview are not saved until the person keeps them, and can only add hiding | Trying a word should be safe, and should not change real answers |
