@@ -30,6 +30,7 @@ const NOT_NAMES = new Set((
   + 'monday tuesday wednesday thursday friday saturday sunday january february march april june july august september october november december jan feb mar apr jun jul aug sep sept oct nov dec '
   + 'agreement contract tenancy lease section clause schedule appendix article part page table invoice receipt statement letter report summary date time name address phone email telephone mobile total amount '
   + 'tenant landlord client customer supplier patient employee employer buyer seller party parties company bank account number reference ref court notice term terms payment rent deposit signed signature '
+  + 'defendant claimant respondent applicant appellant plaintiff witness judge district insured insurer policyholder holder borrower lender guarantor contractor landlady lessee lessor licensor licensee trustee executor beneficiary director secretary treasurer chair member committee board manager zero none nil overtime monthly weekly daily annual '
   + 'mr mrs ms miss mx dr prof professor sir madam uk us usa eu gbp usd eur vat pdf id ok faq ceo cfo hr it new first second third next last one two three four five six seven eight nine ten '
   + 'english british american french german spanish european internet god ai claude halfdoor').split(' '));
 const plain = (w: string) => NOT_NAMES.has(w.toLowerCase());
@@ -49,6 +50,8 @@ export function guessNames(text: string): { names: Secret[]; maybe: string[] } {
     const alone = one && line.replace(/,\s*$/, '').trim() === value && !heading;
     // Short capitals are nearly always ordinary, as in PIN or ACAS, so they are only pointed out.
     if (one && !alone && /^\p{Lu}{2,5}$/u.test(value)) maybe.add(value);
+    // Every word is an everyday one, as in Retail or First aid. The small model decides whether it is a name.
+    else if (!parts.some(unusual) && !alone) maybe.add(value);
     else if ((heading || (one && starts && parts[0] === m[0] && !alone) || (starts && /^[ \t]*:/.test(after))) && !(parts.some(unusual) && !/^[ \t]*:/.test(after))) maybe.add(value); else names.add(value);
   }
   return { names: [...names].map(value => ({ kind: 'name', value })), maybe: [...maybe].filter(v => !names.has(v)) };
@@ -70,10 +73,22 @@ const LOOKALIKE = /\[(\p{L}+ \d+)\]/gu;
 
 export function prepare(raw: string): string { return clean(raw).replace(LOOKALIKE, '($1)') }
 
+/** An amount or a row of figures is not a phone number, although its digits can look like one. */
+const figures = (v: string) => / {2}|,/.test(v) || (/\.\d{2}(?!\d)/.test(v) && (v.match(/\./g)?.length ?? 0) < 3);
+const BIRTH = /(?<!\p{L})(?:birth|birthday|born|dob|d\.o\.b)(?!\p{L})/iu, DAY = /^(?:\d{1,2}[./-]\d{1,2}[./-](?:\d{4}|\d{2})|\d{4}-\d{2}-\d{2}|\d{1,2}(?:st|nd|rd|th)? \p{Lu}\p{L}{2,9},? \d{4}|\p{Lu}\p{L}{2,9} \d{1,2},? \d{4})$/u;
+/** A file that mentions a birth date has every full date taken for one. A hearing or a deadline is needed for the answer, so a recent date is kept unless it stands near the word. */
+function ordinaryDate(text: string, value: string): boolean {
+  if (!DAY.test(value)) return false;
+  const year = (v: string) => Number(/\d{4}/.exec(v)?.[0] ?? 0), newest = Math.max(0, ...(text.match(/(?<!\d)20\d\d(?!\d)/g) ?? []).map(Number));
+  if (!year(value) || year(value) < newest - 2) return false;
+  for (let at = text.indexOf(value); at >= 0; at = text.indexOf(value, at + 1)) if (BIRTH.test(text.slice(Math.max(0, at - 60), at + value.length + 30))) return false;
+  return true;
+}
 /** What the rules find in a whole file. The file says more about a name than a few lines do, so this is then looked for in the lines. */
 export function gather(text: string): Secret[] {
   const names = guessNames(text).names;
-  return [...patternSecrets(text), ...[...text.matchAll(MORE_PHONES)].map(m => ({ kind: 'phone' as const, value: m[0] })), ...names, ...spot(text), ...inSmallLetters(names)];
+  return [...patternSecrets(text), ...[...text.matchAll(MORE_PHONES)].map(m => ({ kind: 'phone' as const, value: m[0] })), ...names, ...spot(text), ...inSmallLetters(names)]
+    .filter(s => !(s.kind === 'phone' && figures(s.value)) && !(s.kind === 'id' && ordinaryDate(text, s.value)));
 }
 
 /** Splits text into plain pieces and private details. `text` must come from prepare(). */

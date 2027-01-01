@@ -1,0 +1,785 @@
+[
+ {
+  "file": "01_inventory.txt",
+  "question": "What is wrong in the bathroom?",
+  "look_for": [
+   "bathroom condition",
+   "ventilation and damp"
+  ],
+  "needed": [
+   "Extractor fan NOT working. Black mould on ceiling above shower",
+   "Toilet seat cracked."
+  ],
+  "answer": "The extractor fan does not work, there is black mould (about 40 x 20cm) above the shower, and the toilet seat is cracked."
+ },
+ {
+  "file": "01_inventory.txt",
+  "question": "Which safety problems with alarms or security were recorded?",
+  "look_for": [
+   "smoke or carbon monoxide alarm faults",
+   "window locks"
+  ],
+  "needed": [
+   "smoke alarm in the hall chirps every minute, and there's no CO alarm",
+   "Window: does not lock. Landlord aware, joiner booked."
+  ],
+  "answer": "The hall smoke alarm chirps, there is no CO alarm near the boiler, and the living room window does not lock."
+ },
+ {
+  "file": "01_inventory.txt",
+  "question": "How long do the renters have to dispute the record of the property's state?",
+  "look_for": [
+   "deadline for disagreeing with the inventory"
+  ],
+  "needed": [
+   "must be sent in writing within 7 days of the check-in date."
+  ],
+  "answer": "7 days from check-in, in writing."
+ },
+ {
+  "file": "02_family_chat.txt",
+  "question": "What time does the party venue booking now start?",
+  "look_for": [
+   "hall booking time",
+   "later correction to the time"
+  ],
+  "needed": [
+   "Correction hall is 3pm not 2pm, they have a christening before"
+  ],
+  "answer": "3pm, corrected from 2pm."
+ },
+ {
+  "file": "02_family_chat.txt",
+  "question": "Which food restrictions does the family need to plan around, and why?",
+  "look_for": [
+   "foods someone must avoid",
+   "foods to leave out",
+   "health reasons"
+  ],
+  "needed": [
+   "cannot have the puff puff, her sugar.",
+   "Nut free because of little Ayo's allergy."
+  ],
+  "answer": "The grandmother should not have puff puff because of type 2 diabetes, and the cake must be nut free because of a child's allergy."
+ },
+ {
+  "file": "02_family_chat.txt",
+  "question": "What are the money deadlines and limits mentioned for the celebration?",
+  "look_for": [
+   "balance due date",
+   "spending limit on drinks"
+  ],
+  "needed": [
+   "Deposit paid, balance £140 due by 4th Jan",
+   "£120. NOT a penny more"
+  ],
+  "answer": "The £140 hall balance is due by 4 January, and drinks are capped at £120."
+ },
+ {
+  "file": "03_forwarded_chain.txt",
+  "question": "Why is the supplier refusing to replace the damaged item for free?",
+  "look_for": [
+   "reporting time limit for damage",
+   "how late the report was",
+   "how delivery was signed for"
+  ],
+  "needed": [
+   "damage must be reported within 48 hours.",
+   "We received your report 61 hours after delivery.",
+   "was signed for as \"received, unchecked\" by a neighbour"
+  ],
+  "answer": "It was reported after 61 hours, beyond the 48-hour limit, and signed for unchecked by a neighbour."
+ },
+ {
+  "file": "03_forwarded_chain.txt",
+  "question": "What would the replacement cost and how long would it take?",
+  "look_for": [
+   "replacement offer price",
+   "lead time"
+  ],
+  "needed": [
+   "replacement slab at cost price (£412 plus VAT instead of £890)",
+   "delivery in 3 to 4 weeks from payment."
+  ],
+  "answer": "£412 plus VAT, delivered 3 to 4 weeks after payment."
+ },
+ {
+  "file": "03_forwarded_chain.txt",
+  "question": "When could the fitter do the work, and what does the earlier date depend on?",
+  "look_for": [
+   "available fitting dates",
+   "condition on material arriving"
+  ],
+  "needed": [
+   "I can fit on the 5th Jan if the new slab is here",
+   "by the 30th. Otherwise it's the 19th"
+  ],
+  "answer": "5 January if the slab arrives by the 30th; otherwise the 19th."
+ },
+ {
+  "file": "04_staff_export.csv",
+  "question": "When does the head chef's food safety certificate run out?",
+  "look_for": [
+   "head chef row",
+   "certificate expiry"
+  ],
+  "needed": [
+   "Food safety cert expires 2027-02-28"
+  ],
+  "answer": "28 February 2027."
+ },
+ {
+  "file": "04_staff_export.csv",
+  "question": "Which staff have temporary or agreed limits on how they work?",
+  "look_for": [
+   "light duties",
+   "reduced week",
+   "days off requested"
+  ],
+  "needed": [
+   "\"Requested no Sundays\"",
+   "Return from maternity leave 2027-01-11, 4-day week agreed",
+   "Light duties until 2027-02-01 (wrist surgery)"
+  ],
+  "answer": "A server asked for no Sundays; the floor supervisor returns on 11 January 2027 to a 4-day week; a Hilltop line cook is on light duties until 1 February 2027."
+ },
+ {
+  "file": "04_staff_export.csv",
+  "question": "Who is still in their trial period and when does it finish?",
+  "look_for": [
+   "probation end date"
+  ],
+  "needed": [
+   "\"Probation ends 2027-03-01\""
+  ],
+  "answer": "Samir (Sam) Haddad, line cook at Harbor; 1 March 2027."
+ },
+ {
+  "file": "05_gym_complaint.txt",
+  "question": "How much was wrongly charged and what was the member told about getting it back?",
+  "look_for": [
+   "double payment",
+   "refund promise"
+  ],
+  "needed": [
+   "You took £42.50 on 1 November AND again on 3 November.",
+   "it would be refunded \"within five days\""
+  ],
+  "answer": "£42.50 was taken twice; reception said a refund would come within five days, but none had by 2 December."
+ },
+ {
+  "file": "05_gym_complaint.txt",
+  "question": "On what grounds was the request to pause the membership turned down?",
+  "look_for": [
+   "freeze refused",
+   "reason given",
+   "whether the required form exists"
+  ],
+  "needed": [
+   "freeze was refused because the letter was \"not on the correct form\".",
+   "There is no form on your website or at the desk."
+  ],
+  "answer": "The doctor's letter was not on the correct form, though no such form is available."
+ },
+ {
+  "file": "05_gym_complaint.txt",
+  "question": "What does the writer say will happen if there is no response, and by when?",
+  "look_for": [
+   "deadline for reply",
+   "threatened action"
+  ],
+  "needed": [
+   "If I don't hear by 16 December I'll cancel the direct debit"
+  ],
+  "answer": "By 16 December, otherwise they cancel the direct debit and go to head office."
+ },
+ {
+  "file": "06_vet_letter.txt",
+  "question": "What medicine should the dog now be given, and how often?",
+  "look_for": [
+   "new tablet dose and timing"
+  ],
+  "needed": [
+   "Benazepril 5 mg tablet, ONE tablet once daily in the evening."
+  ],
+  "answer": "One 5 mg benazepril tablet each evening."
+ },
+ {
+  "file": "06_vet_letter.txt",
+  "question": "Which things should the owners stop giving, and why?",
+  "look_for": [
+   "treats to avoid",
+   "medicine to stop",
+   "risk to kidneys"
+  ],
+  "needed": [
+   "No jerky treats, please",
+   "Stop the meloxicam we gave for her hips.",
+   "that type of painkiller can harm the kidneys."
+  ],
+  "answer": "Jerky treats (renal diet) and meloxicam, which can harm the kidneys."
+ },
+ {
+  "file": "06_vet_letter.txt",
+  "question": "What signs mean the owners should phone at once?",
+  "look_for": [
+   "urgent warning symptoms"
+  ],
+  "needed": [
+   "Call straight away if she stops eating for more than 24 hours",
+   "vomits repeatedly, or seems very flat."
+  ],
+  "answer": "Not eating for over 24 hours, repeated vomiting, or seeming very flat."
+ },
+ {
+  "file": "07_loan_agreement.txt",
+  "question": "What are the repayment terms?",
+  "look_for": [
+   "monthly instalment amount",
+   "when payments start",
+   "number of payments",
+   "interest"
+  ],
+  "needed": [
+   "£200 on the last Friday of every month, starting 27 November 2026. Sixteen payments."
+  ],
+  "answer": "£200 on the last Friday of each month from 27 November 2026, 16 payments, no interest."
+ },
+ {
+  "file": "07_loan_agreement.txt",
+  "question": "Can the borrower miss a month, and what has happened so far?",
+  "look_for": [
+   "rule for skipping a payment",
+   "notes on payments made"
+  ],
+  "needed": [
+   "can skip ONE payment in any six months",
+   "as long as she tells Niko before the due date.",
+   "Dec - Jojo texted 18th, skipping Christmas one, agreed."
+  ],
+  "answer": "Yes, one in any six months with notice before the due date. November was paid and December's was skipped by agreement."
+ },
+ {
+  "file": "07_loan_agreement.txt",
+  "question": "What is the first step if the two sides end up arguing over the money?",
+  "look_for": [
+   "dispute process"
+  ],
+  "needed": [
+   "we ask Stu to sit down with us first"
+  ],
+  "answer": "The witness sits down with both of them before anything official."
+ },
+ {
+  "file": "08_mediation_summary.txt",
+  "question": "What weekly pattern for the children was provisionally settled, and when does it start?",
+  "look_for": [
+   "school week schedule",
+   "trial start date"
+  ],
+  "needed": [
+   "Mon/Tue with Harriet, Wed/Thu with Olumide, alternate Fri-Sun.",
+   "AGREED in principle, to trial from 4 January"
+  ],
+  "answer": "Monday and Tuesday with one parent, Wednesday and Thursday with the other, alternate weekends, trialled from 4 January."
+ },
+ {
+  "file": "08_mediation_summary.txt",
+  "question": "Where do the two disagree about the family home?",
+  "look_for": [
+   "house not agreed",
+   "wish to stay",
+   "wish to sell"
+  ],
+  "needed": [
+   "Harriet wishes to stay until Bo finishes primary (2031).",
+   "wants it sold by August 2027."
+  ],
+  "answer": "One wants to stay until the younger child finishes primary in 2031; the other wants it sold by August 2027."
+ },
+ {
+  "file": "08_mediation_summary.txt",
+  "question": "Can either parent enforce this document in court as it stands?",
+  "look_for": [
+   "whether the summary is binding",
+   "legal advice"
+  ],
+  "needed": [
+   "This summary is not a legally binding agreement."
+  ],
+  "answer": "No, it is not legally binding; each should take independent legal advice."
+ },
+ {
+  "file": "09_police_statement.txt",
+  "question": "How does the witness describe the man holding the tool?",
+  "look_for": [
+   "appearance of suspect",
+   "clothing and build"
+  ],
+  "needed": [
+   "about six foot, heavy build, wearing a dark green waxed jacket",
+   "He had a short ginger beard.",
+   "He had a local accent."
+  ],
+  "answer": "About six foot, heavy, dark green waxed jacket and flat cap, short ginger beard, local accent."
+ },
+ {
+  "file": "09_police_statement.txt",
+  "question": "What did the witness notice about the vehicle?",
+  "look_for": [
+   "type and colour of car",
+   "partial number plate",
+   "lights"
+  ],
+  "needed": [
+   "I saw a silver estate car pulled half onto the pavement",
+   "it started KV and ended in 7.",
+   "drove off towards the ring road with no headlights on."
+  ],
+  "answer": "A silver estate with a plate starting KV and ending 7, driven off without headlights."
+ },
+ {
+  "file": "09_police_statement.txt",
+  "question": "Are there dates when this person is unable to give evidence?",
+  "look_for": [
+   "availability for court"
+  ],
+  "needed": [
+   "I cannot attend 11-18 January"
+  ],
+  "answer": "Yes, 11 to 18 January."
+ },
+ {
+  "file": "10_parish_newsletter.txt",
+  "question": "How will the cost of hiring the hall change, and from when?",
+  "look_for": [
+   "new hourly rates",
+   "date of increase"
+  ],
+  "needed": [
+   "Hire rates go up from 1 April to £14 an hour (residents £11)."
+  ],
+  "answer": "From 1 April, £14 an hour, £11 for residents."
+ },
+ {
+  "file": "10_parish_newsletter.txt",
+  "question": "What travel disruption is coming and how are bus users affected?",
+  "look_for": [
+   "road closure dates",
+   "temporary bus stop"
+  ],
+  "needed": [
+   "will be shut 18th-29th January for drain repairs.",
+   "The 42 bus will stop outside the Wagon and Horses instead."
+  ],
+  "answer": "A road is closed 18 to 29 January for drain repairs and bus 42 stops outside a pub instead."
+ },
+ {
+  "file": "10_parish_newsletter.txt",
+  "question": "What needs to be confirmed by someone before this goes out?",
+  "look_for": [
+   "editor notes in brackets",
+   "consent to name someone",
+   "pending change to contact details"
+  ],
+  "needed": [
+   "actually said yes to naming him? Take out if not.",
+   "wants his phone number taken out and replaced with an email",
+   "please check the bits in square brackets"
+  ],
+  "answer": "Whether the family agreed to a child being named in prayers, and whether the hall contact wants an email in place of a phone number."
+ },
+ {
+  "file": "11_freelance_contract.txt",
+  "question": "How is the fee split and when is each part paid?",
+  "look_for": [
+   "total fee",
+   "instalment percentages",
+   "payment due period"
+  ],
+  "needed": [
+   "A flat fee of $7,800, payable 30% on signing",
+   "40% on approval of concept, and 30% on delivery of final files.",
+   "Invoices are due net 15."
+  ],
+  "answer": "$7,800: 30% on signing, 40% on concept approval, 30% on final delivery, each invoice due in 15 days."
+ },
+ {
+  "file": "11_freelance_contract.txt",
+  "question": "Who owns the design ideas that are turned down?",
+  "look_for": [
+   "rejected concepts ownership"
+  ],
+  "needed": [
+   "Rejected concepts remain the property of Designer."
+  ],
+  "answer": "The designer."
+ },
+ {
+  "file": "11_freelance_contract.txt",
+  "question": "If the business pulls out halfway, what does it still owe or lose?",
+  "look_for": [
+   "termination notice",
+   "deposit refund",
+   "payment for work done"
+  ],
+  "needed": [
+   "Either party may terminate on 10 days' written notice.",
+   "Client pays for work done to date; the 30% deposit is non-refundable."
+  ],
+  "answer": "It must give 10 days' notice, pay for work to date, and does not get the deposit back."
+ },
+ {
+  "file": "12_scholarship_reference.txt",
+  "question": "What grades is the applicant expected to achieve?",
+  "look_for": [
+   "predicted grades"
+  ],
+  "needed": [
+   "A* in Physics, A* in Mathematics and A in Further Mathematics."
+  ],
+  "answer": "A* Physics, A* Mathematics, A Further Mathematics."
+ },
+ {
+  "file": "12_scholarship_reference.txt",
+  "question": "Why did the student miss more school for a while, and has it improved?",
+  "look_for": [
+   "attendance figures",
+   "responsibilities at home"
+  ],
+  "needed": [
+   "Amara has been a young carer for her mother",
+   "attendance dipped to 86% in spring 2026 for these reasons",
+   "it has been 97% this term."
+  ],
+  "answer": "Caring duties at home lowered attendance to 86% in spring 2026; it is now 97%."
+ },
+ {
+  "file": "12_scholarship_reference.txt",
+  "question": "Where does the referee think the candidate could do better?",
+  "look_for": [
+   "weakness",
+   "area to improve"
+  ],
+  "needed": [
+   "spend too long perfecting one question and run short of time."
+  ],
+  "answer": "Time management: over-perfecting one question."
+ },
+ {
+  "file": "13_travel_booking.txt",
+  "question": "When is the rest of the money due and how much is it?",
+  "look_for": [
+   "outstanding balance",
+   "due date"
+  ],
+  "needed": [
+   "Balance £4,112.00 due 19 December 2026."
+  ],
+  "answer": "£4,112.00 by 19 December 2026."
+ },
+ {
+  "file": "13_travel_booking.txt",
+  "question": "Is any traveller's travel document a problem for these dates?",
+  "look_for": [
+   "passport expiry",
+   "flight dates",
+   "validity rule"
+  ],
+  "needed": [
+   "Passport K00552109   exp 02/2027",
+   "Back Sat 20 Feb 2027  BF 219",
+   "must be valid for the whole of your stay."
+  ],
+  "answer": "One child's passport expires in February 2027, the month of travel, so it may expire before or during the trip and should be checked or renewed."
+ },
+ {
+  "file": "13_travel_booking.txt",
+  "question": "What extra help or dietary needs have been arranged?",
+  "look_for": [
+   "assistance requests",
+   "meal requirements",
+   "room requests"
+  ],
+  "needed": [
+   "Wheelchair assistance airport both ways: Mdm Lim",
+   "Gluten free meals: Isabel (coeliac)"
+  ],
+  "answer": "Airport wheelchair assistance for one older passenger and gluten-free meals for one child; adjoining rooms requested but not guaranteed."
+ },
+ {
+  "file": "14_warranty_claim.txt",
+  "question": "What is the fault and what has the owner already tried?",
+  "look_for": [
+   "error code",
+   "stopping mid-cycle",
+   "cleaning attempted",
+   "burning smell"
+  ],
+  "needed": [
+   "started stopping mid-cycle with \"E14\".",
+   "I've cleaned the filter, the condenser and the sensor strip",
+   "there was a burning smell and the back panel was too hot"
+  ],
+  "answer": "It stops mid-cycle with E14; filter, condenser and sensor strip were cleaned; then a burning smell and hot back panel."
+ },
+ {
+  "file": "14_warranty_claim.txt",
+  "question": "Will the maker pay back the money spent washing and drying elsewhere?",
+  "look_for": [
+   "incidental costs coverage"
+  ],
+  "needed": [
+   "Incidental costs (including laundry services) are not covered"
+  ],
+  "answer": "No, incidental costs are excluded."
+ },
+ {
+  "file": "14_warranty_claim.txt",
+  "question": "When is someone coming to look at the machine?",
+  "look_for": [
+   "technician visit date and time",
+   "agent note"
+  ],
+  "needed": [
+   "Tue 22/12 between 8 and 12."
+  ],
+  "answer": "Tuesday 22 December between 8 and 12."
+ },
+ {
+  "file": "15_benefits_appeal.txt",
+  "question": "What does the claimant say the assessor got wrong about walking?",
+  "look_for": [
+   "walking distance stated in report",
+   "what was actually said",
+   "how far they can really walk"
+  ],
+  "needed": [
+   "on a good day 40 metres with a stick, then I have to stop.",
+   "The report says 200 metres. I never said 200 metres."
+  ],
+  "answer": "The report says 200 metres; they can manage about 40 metres with a stick on a good day and said the shop, not their walking range, is 200 metres."
+ },
+ {
+  "file": "15_benefits_appeal.txt",
+  "question": "Why should the late request still be accepted?",
+  "look_for": [
+   "deadline",
+   "reason for delay"
+  ],
+  "needed": [
+   "I know I had one month to ask for this",
+   "I was in hospital from 12 to 20 November with a chest infection"
+  ],
+  "answer": "They were in hospital from 12 to 20 November with a chest infection."
+ },
+ {
+  "file": "15_benefits_appeal.txt",
+  "question": "What supporting proof is being added?",
+  "look_for": [
+   "new evidence"
+  ],
+  "needed": [
+   "letter from respiratory nurse at Lowmarsh General dated 1 December",
+   "my diary for two weeks in November",
+   "statement from Bev Ackroyd"
+  ],
+  "answer": "A respiratory nurse's letter, a two-week diary and a neighbour's statement."
+ },
+ {
+  "file": "16_diary_note.txt",
+  "question": "How has the writer been sleeping?",
+  "look_for": [
+   "hours slept",
+   "number of bad nights"
+  ],
+  "needed": [
+   "Maybe 4 hours total. That's five nights this week under five."
+  ],
+  "answer": "Poorly: about 4 hours that night and under five hours on five nights this week."
+ },
+ {
+  "file": "16_diary_note.txt",
+  "question": "What does the writer fear about the work incident, and what evidence is there?",
+  "look_for": [
+   "belief about what colleagues think",
+   "what is actually known",
+   "other explanation"
+  ],
+  "needed": [
+   "they think I'm not up to it since the leave.",
+   "they didn't say that. Nobody has said that.",
+   "the board wants two names on anything legal now"
+  ],
+  "answer": "They fear being seen as not up to it since their leave, but nobody has said so; the board now wants two names on legal pieces."
+ },
+ {
+  "file": "16_diary_note.txt",
+  "question": "What happens if the next appointment is called off late?",
+  "look_for": [
+   "cancellation rule",
+   "fee"
+  ],
+  "needed": [
+   "Cancel by Mon or pay the full £85."
+  ],
+  "answer": "Cancellation after Monday means paying the full £85."
+ },
+ {
+  "file": "17_planning_objection.txt",
+  "question": "How close would the new building be, compared with what guidance requires?",
+  "look_for": [
+   "distance between windows",
+   "design guide minimum"
+  ],
+  "needed": [
+   "would be 9.5 metres from our back bedroom window.",
+   "at least 21 metres between facing windows."
+  ],
+  "answer": "9.5 metres, against a guideline of at least 21 metres."
+ },
+ {
+  "file": "17_planning_objection.txt",
+  "question": "Which statement made by the developer do the neighbours say is false?",
+  "look_for": [
+   "flooding history claim",
+   "past floods",
+   "consultation claim"
+  ],
+  "needed": [
+   "\"no history of surface water flooding on the site\"",
+   "It flooded on 4 November 2026 and in January 2024",
+   "did not consult any neighbour, despite the form saying that they did."
+  ],
+  "answer": "That there is no history of flooding (it flooded in January 2024 and November 2026) and that neighbours were consulted."
+ },
+ {
+  "file": "17_planning_objection.txt",
+  "question": "What alternative would the objectors be willing to live with?",
+  "look_for": [
+   "compromise proposal"
+  ],
+  "needed": [
+   "We would accept two two-storey houses set further from the boundary"
+  ],
+  "answer": "Two two-storey houses set further from the boundary."
+ },
+ {
+  "file": "18_pension_statement.txt",
+  "question": "How much did the account grow over the year and what made up the growth?",
+  "look_for": [
+   "opening and closing balance",
+   "contributions",
+   "investment return"
+  ],
+  "needed": [
+   "Opening balance 07/01/2025            214,880.42",
+   "Closing balance 06/30/2026            247,665.19",
+   "Investment return (net of fees)        19,104.77"
+  ],
+  "answer": "About $32,784.77, from $7,920 own contributions, $3,960 match, $19,104.77 return and $1,800 loan repayments."
+ },
+ {
+  "file": "18_pension_statement.txt",
+  "question": "Is there anything the account holder has to do, and by when?",
+  "look_for": [
+   "action needed",
+   "missing backup heir",
+   "form deadline"
+  ],
+  "needed": [
+   "You have no contingent beneficiary.",
+   "return Form B-2 by March 31, 2027."
+  ],
+  "answer": "Name a contingent beneficiary by returning Form B-2 or logging in by 31 March 2027."
+ },
+ {
+  "file": "18_pension_statement.txt",
+  "question": "What income might this provide after stopping work, and is it certain?",
+  "look_for": [
+   "projected monthly amount",
+   "retirement age",
+   "guarantee"
+  ],
+  "needed": [
+   "retire at age 65 (November 2033)",
+   "estimated monthly income would be $2,140. This is not guaranteed."
+  ],
+  "answer": "About $2,140 a month if retiring at 65 in November 2033; not guaranteed."
+ },
+ {
+  "file": "19_team_sheet.txt",
+  "question": "Which players have limits on playing time or must leave early?",
+  "look_for": [
+   "maximum minutes",
+   "leaving before the end"
+  ],
+  "needed": [
+   "leaving 11:15 for piano exam",
+   "back from ankle - 30 mins MAX"
+  ],
+  "answer": "The number 7 winger leaves at 11:15 for a piano exam; the number 11 striker is limited to 30 minutes after an ankle injury."
+ },
+ {
+  "file": "19_team_sheet.txt",
+  "question": "How will families know if bad weather calls the match off?",
+  "look_for": [
+   "frozen pitch",
+   "message time"
+  ],
+  "needed": [
+   "if it's frozen I'll message by 8am. No message = game on."
+  ],
+  "answer": "The coach messages by 8am; no message means it is on."
+ },
+ {
+  "file": "19_team_sheet.txt",
+  "question": "Whose pictures must not be posted?",
+  "look_for": [
+   "photo consent"
+  ],
+  "needed": [
+   "NO photos of number 9 or number 3 on the club page"
+  ],
+  "answer": "Players number 9 and number 3."
+ },
+ {
+  "file": "20_neighbour_log.txt",
+  "question": "What conditions does the complainant set for agreeing to mediation?",
+  "look_for": [
+   "mediation answer",
+   "parking condition",
+   "in writing"
+  ],
+  "needed": [
+   "I will say yes IF the van stays off our drive on Mon/Wed/Fri mornings",
+   "and it is put in writing."
+  ],
+  "answer": "The van stays off their drive on Monday, Wednesday and Friday mornings, and this is put in writing."
+ },
+ {
+  "file": "20_neighbour_log.txt",
+  "question": "Has the problem with the animal getting into the garden been dealt with?",
+  "look_for": [
+   "dog escape",
+   "broken fence",
+   "repair"
+  ],
+  "needed": [
+   "got through the broken fence panel into our garden.",
+   "Fence panel replaced Sunday."
+  ],
+  "answer": "Yes, the broken panel was replaced around 6 December after a delay."
+ },
+ {
+  "file": "20_neighbour_log.txt",
+  "question": "Who else saw the doorstep confrontation?",
+  "look_for": [
+   "witness to shouting"
+  ],
+  "needed": [
+   "Mr Haddow at no. 11 came out and saw it."
+  ],
+  "answer": "The neighbour at number 11 (and the complainant's child was present)."
+ }
+]

@@ -17,7 +17,7 @@ import { loadSpecialist, pieces as parts } from '../../src/private/specialist-mo
 import { FILES } from '../build.ts';
 import { gather, pieces, prepare, result } from '../src/details.ts';
 import { MODELS } from '../src/files.ts';
-import { around, choose, join, toLines, topRow } from '../src/lines.ts';
+import { around, join, offer, toLines } from '../src/lines.ts';
 import { loadRanker } from '../src/ranker.ts';
 
 const [set = 'first', save] = process.argv.slice(2), at = (p: string) => new URL(p, import.meta.url), file = (f: { name: string }) => readFileSync(`${FILES}${f.name}`), words = (f: { name: string }) => new Tokenizer(JSON.parse(file(f).toString('utf8')), {});
@@ -55,11 +55,10 @@ for (const f of names) {
 }
 let whole = 0, share = 0, lines = 0; const sent: object[] = [], missed: string[] = [];
 for (const a of mine) {
-  const text = read(a.file), all = toLines(text), want = [a.question, ...a.look_for], near = all.map((_, i) => around(all, i)), picked = new Set(choose(await kept('pick', [want, near], () => rank(want, near))));
-  for (const i of [...picked]) { const top = topRow(all, i); if (top !== undefined) picked.add(top) }
-  const plain = join(all, [...picked].sort((x, y) => x - y)), out = result(pieces(plain, { groups, words: [], shown: new Set(), found: found.get(a.file)! })), miss = a.needed.filter(n => !flat(plain).includes(flat(n)));
+  const text = read(a.file), all = toLines(text), want = [a.question, ...a.look_for], near = all.map((_, i) => around(all, i)), picked = offer(all, await kept('pick', [want, near], () => rank(want, near)));
+  const plain = join(all, picked), out = result(pieces(plain, { groups, words: [], shown: new Set(), found: found.get(a.file)! })), miss = a.needed.filter(n => !flat(plain).includes(flat(n)));
   if (!miss.length) whole++; else missed.push(`${a.file}: ${a.question} | ${miss.join(' | ')}`);
-  share += plain.length / text.length; lines += picked.size; sent.push({ ...a, lines: out });
+  share += plain.length / text.length; lines += picked.length; sent.push({ ...a, lines: out });
   for (const s of known.find(k => k.file === a.file)?.secrets ?? []) { const r = show(s.value, plain, out); if (r !== undefined) add(`sent ${IDENTITY.has(s.kind) ? 'identity' : s.kind}`, r) }
 }
 console.log(`${set}: everything needed was picked for ${whole} of ${mine.length} questions. ${(lines / mine.length).toFixed(1)} lines, ${Math.round(100 * share / mine.length)}% of the document on average.`);

@@ -10,7 +10,7 @@ import { serve } from '../service/serve.ts';
 import { fromLink, LINK_MINUTES, lock, matchCode, newSession, parts, toLink, unlock, validId } from '../service/src/box.ts';
 import { fillBack, gather, pieces, prepare, result } from '../service/src/details.ts';
 import type { Choices } from '../service/src/details.ts';
-import { around, choose, EACH, join as sent, MOST_LINES, toLines, topRow } from '../service/src/lines.ts';
+import { around, choose, EACH, join as sent, MOST_LINES, toLines, topRow, twins } from '../service/src/lines.ts';
 import { createService } from '../service/src/server.ts';
 import { memoryStore } from '../service/src/store.ts';
 
@@ -23,9 +23,9 @@ test('a link is signed, expires, and carries the question after the #', async ()
   assert.equal(await validId(secret, id, now + LINK_MINUTES * 60_000 + 2000), 'expired');
   assert.equal(await validId('b'.repeat(40), id, now), 'bad');
   assert.equal(await validId(secret, `x${id.slice(1)}`, now), 'bad');
-  const url = new URL(`${origin}/${toLink(s, 'Wie lange? “Kündigung” 日本')}`);
+  const url = new URL(`${origin}/${toLink(s, 'Wie lange? “Kündigung” 日本', ['Frist', '期限'])}`);
   assert.equal(url.pathname + url.search, '/');
-  assert.deepEqual(fromLink(url.hash), { session: s, question: 'Wie lange? “Kündigung” 日本' });
+  assert.deepEqual(fromLink(url.hash), { session: s, question: 'Wie lange? “Kündigung” 日本', look: ['Frist', '期限'] });
   assert.equal(fromLink('#nonsense~abc'), undefined);
   assert.match(await matchCode(s), /^\d{4}$/);
 });
@@ -47,8 +47,8 @@ test('Claude asks, the person sends, Claude collects, and it is gone when taken 
     assert.deepEqual(tools.map(t => t.name).sort(), ['ask_private_document', 'get_private_lines']);
     for (const t of tools) { assert.ok(t.title); assert.equal(t.annotations?.readOnlyHint, true); assert.ok(t.description!.length < 800) }
     const call = async (name: string, args: Record<string, unknown>) => await client.callTool({ name, arguments: args }) as { isError?: boolean; structuredContent?: Record<string, string>; content: { text?: string }[] };
-    const { link, session, code } = (await call('ask_private_document', { question: 'How much notice?' })).structuredContent!;
-    assert.deepEqual(fromLink(new URL(link!).hash), { session, question: 'How much notice?' });
+    const { link, session, code } = (await call('ask_private_document', { question: 'How much notice?', look_for: ['notice period'] })).structuredContent!;
+    assert.deepEqual(fromLink(new URL(link!).hash), { session, question: 'How much notice?', look: ['notice period'] });
     assert.equal(await matchCode(session!), code);
     assert.equal((await call('get_private_lines', { session })).structuredContent!.status, 'nothing_yet');
     const at = `${origin}/api/text/${parts(session!).id}`, put = async (from: string) => (await fetch(at, { method: 'PUT', headers: { origin: from }, body: await lock(session!, '[name 1] gives 14 days.') })).status;
@@ -96,6 +96,21 @@ test('the person decides what is hidden, and a label typed in a document is not 
   assert.ok(!result(pieces(text, { ...choices, groups: new Set(['amounts'] as const) })).includes('£40'));
 });
 
+test('numbers in tables, card endings and names in chats are hidden, and ordinary words, amounts and deadlines are not', () => {
+  const show = (t: string) => result(pieces(prepare(t), choices));
+  const table = show('id,customer,card_last4,owes\n1,Oona Vey,1182,£4.50\n2,Bram Holt,7730,£9.00\n3,Ife Cole,0045,£1.00');
+  for (const s of ['Oona', '1182', '7730', '0045']) assert.ok(!table.includes(s), `${s} in: ${table}`);
+  assert.match(table, /£4\.50/);
+  const chat = show('[19:02] jaz: hi\n[19:03] bex: tell tariq im late\n[19:04] jaz: ok\n[19:05] bex: thanks');
+  for (const s of ['jaz', 'bex', 'tariq']) assert.ok(!chat.includes(s), `${s} in: ${chat}`);
+  assert.match(chat, /im late/);
+  assert.ok(!show('Paid from the card ending 4471.').includes('4471'));
+  assert.equal(show('The Retail price rises. First aid is due.'), 'The Retail price rises. First aid is due.');
+  assert.equal(show('Overtime    35.10     9.50    333.45   5,108.70'), 'Overtime    35.10     9.50    333.45   5,108.70');
+  const court = show('Date of birth: 4 May 1981.\n\nThe statement must be with the court no later than 4pm on 18 January 2027, and nothing sent after that will be read.');
+  assert.ok(!court.includes('1981')); assert.ok(court.includes('18 January 2027'), court);
+});
+
 test('the page builds with a strict policy', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'hd-online-'));
   try {
@@ -131,6 +146,7 @@ test('every thing asked gets its best line first, and what is sent is in order w
   assert.equal(sent(lines, [0, 1, 3]), 'a\nb\n[…]\nd');
   assert.equal(around(lines, 0), 'a b'); assert.equal(around(lines, 2), 'b c d');
   assert.equal(topRow(['Customers', 'name,town,owes', 'A,B,1', 'C,D,2'], 3), 1);
+  assert.deepEqual(twins(['01 Nov CARD SHOP 5.00', '02 Nov FEE 1.00', '09 Nov CARD SHOP 7.50'], 0), [2]);
   assert.equal(topRow(['Dear all, yes, and, no', 'plain'], 1), undefined);
 });
 

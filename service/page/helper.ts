@@ -1,5 +1,5 @@
 /** Looks after the worker that runs the small models. Everything runs in this browser. */
-import { around, choose, toLines, topRow } from '../src/lines.ts';
+import { around, offer, toLines } from '../src/lines.ts';
 import { TOTAL } from '../src/files.ts';
 import type { Secret } from '../../src/private/redact.ts';
 
@@ -39,9 +39,8 @@ export class Helper {
   async pick(asks: readonly string[], doc: string, step?: (done: number) => void): Promise<{ lines: string[]; picked: number[] }> {
     const lines = toLines(doc);
     if (!lines.length) return { lines, picked: [] };
-    const { scores } = await this.#ask({ asks, texts: lines.map((_, i) => around(lines, i)) }, step), picked = new Set(choose(scores!));
-    for (const i of [...picked]) { const top = topRow(lines, i); if (top !== undefined) picked.add(top) }
-    return { lines, picked: [...picked].sort((a, b) => a - b) };
+    const { scores } = await this.#ask({ asks, texts: lines.map((_, i) => around(lines, i)) }, step);
+    return { lines, picked: offer(lines, scores!) };
   }
   /** Private details the second small model finds. The fixed rules add theirs later. */
   async find(text: string, step?: (done: number) => void): Promise<Secret[]> { return text.trim() ? (await this.#ask({ text }, step)).found! : [] }

@@ -38,13 +38,15 @@ function tables(text: string): Secret[] {
 const NUMBERS: [RegExp, Kind][] = [
   [/(?<![\p{L}\p{N}])[A-Z]{2,5} \d{2,4}\/\d{3,8}(?![\p{L}\p{N}])/gu, 'id'],
   [/(?<=\b(?:card|account|acct|a\/c)\b[^.\d]{0,24}\b(?:ending|ends|last (?:four|4))\b[^.\d]{0,12})\d{3,5}(?!\d)/giu, 'account'],
+  [/(?<=\bending (?:in )?)\d{4}(?!\d)|(?<=[*•xX]{2,} ?)\d{3,5}(?!\d)|(?<=\bcard )\d{4}(?= )/giu, 'account'],
   [/(?<![\d-])\d{2}-\d{2}-\d{2}(?![\d-])/g, 'account'],
 [/(?<!\p{L})(?:room|flat|apt|apartment|plot|locker|house no)\.?:?[ \t]{1,2}(?:number |no\.? )?\d{1,4}[a-z]?(?![\p{L}\p{N}])/giu, 'address'],
-  [/(?<!\p{L})(?:unit|suite|box|no)\.?[ \t](?:number |no\.? )?\d{1,4}[a-z]?(?= *(?:[,;)\n!?]|\.\s|\.?$))/giu, 'address'],
+  [/(?<!\p{L})(?:unit|suite|box|no|number)\.?[ \t](?:number |no\.? )?\d{1,4}[a-z]?(?= *(?:[,;)\n!?]|\.\s|\.?$)| (?:isn|is|has|have|took|said|says|who|which|was)\b)/giu, 'address'],
   [/(?<=(?<!\p{L})(?:key ?safe|door|gate|alarm|entry|access|pass ?code|pin|password|pass ?word)(?: (?:code|number|pin))?(?: is| was|:| -)? {1,2})(?=\S*\d)[^\s,.;]{3,20}/giu, 'code'],
   [/(?<=(?<!\p{L})(?:log-?in|user ?name|user ?id|insta(?:gram)?|github|twitter|tiktok|snapchat|handle|venmo|paypal)(?: is| was|:|,)? {1,2})@?[\p{L}\p{N}][\p{L}\p{N}._-]*[\p{N}._-][\p{L}\p{N}._-]*/giu, 'name'],
   [/(?<![\p{L}\p{N}.@])@[\p{L}\p{N}_](?:[\p{L}\p{N}._-]*[\p{L}\p{N}_])?/gu, 'name'],
 ];
+const INITIAL = /(?<!\p{L})(?:Mr|Mrs|Ms|Miss|Mx|Dr|Prof)\.? \p{Lu}\.?(?![\p{L}'’])/gu;
 const SPEAKER = /^(?:[[(]?\d{1,4}[\d/.:, -]*(?:[ap]m)?[\])]?\s*(?:-\s*)?)(?:~\s*)?([^:\n\d]{1,30}?)\s*:\s/gimu;
 const AFTER = /(?<!\p{L})(?:tell|told|ask|asked|ring|call|text|get|with|about|from|hi|hey|hello|dear|morning|thanks|cheers|oh|and|uncle|aunt|auntie|aunty|cousin|nan|our|for|at|to|is|as in)[ \t]+(\p{Ll}[\p{Ll}\p{M}'’-]{1,14})(?!\p{L})/gimu;
 const HELLO = /^(hi|hey|hello|dear|morning|good morning|afternoon)?[ \t]*(\p{L}[\p{L}\p{M}'’-]{1,14})[ \t]*[,!]/gimu;
@@ -60,6 +62,7 @@ function smallNames(text: string): Secret[] {
   }
   for (const m of text.matchAll(HELLO)) { const w = m[2]!; if (unusual(w) || (m[1] && !/^(?:all|there|team|everyone|everybody|both|folks|sir|sirs|madam|again|guys|class|parents?|parent|customer|tenant|resident|colleagues?|friends?|neighbou?rs?|to|from)$/i.test(w))) out.add(w) }
   for (const m of text.matchAll(BYE)) { const w = m[1]!.trim(); if (/^\p{L}[\p{L}\p{M}'’. -]*$/u.test(w) && w.split(/\s+/).length < 4 && w.split(/\s+/).some(unusual)) out.add(w) }
+  for (const m of text.matchAll(INITIAL)) out.add(m[0]);
   return [...out].map(value => ({ kind: 'name', value }));
 }
 /** A name found anywhere is hidden in small letters too, if it isn't also an everyday word. */

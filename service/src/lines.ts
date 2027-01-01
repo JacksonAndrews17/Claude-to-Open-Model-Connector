@@ -12,11 +12,13 @@ function paragraphs(text: string): string[] {
   return text.split(/\n\s*\n/).flatMap(block => {
     const lines = block.split('\n').filter(l => l.trim()), out: string[] = [];
     const longest = Math.max(...lines.map(l => l.length));
+    // Columns lined up with spaces, as in a bank statement.
+    const columns = lines.filter(l => /\S {2,}\S/.test(l)).length > lines.length / 3;
     for (const [i, l] of lines.entries()) {
       // A wrapped line nearly fills the width, or stops in the middle of a sentence.
       const before = lines[i - 1];
-      const wrapped = before !== undefined && !ENTRY.test(l) && before.length > 45 && before.length > longest * .7 && !/[.!?:]\s*$/.test(before) && !before.includes(',,') && (before.match(/,/g)?.length ?? 0) < 4;
-      const sameParagraph = before !== undefined && !ENTRY.test(l) && before.length > 55 && longest < 100 && before.length > longest * .7;
+      const wrapped = !columns && before !== undefined && !ENTRY.test(l) && before.length > 45 && before.length > longest * .7 && !/[.!?:]\s*$/.test(before) && !before.includes(',,') && (before.match(/,/g)?.length ?? 0) < 4;
+      const sameParagraph = !columns && before !== undefined && !ENTRY.test(l) && before.length > 55 && longest < 100 && before.length > longest * .7;
       if (wrapped || sameParagraph) out[out.length - 1] += ` ${l.trim()}`; else out.push(l.trim());
     }
     return out;
@@ -42,6 +44,11 @@ export function choose(scores: readonly (readonly number[])[], each = EACH, most
   return [...out].sort((a, b) => a - b);
 }
 const cells = (l: string) => l.split(/\||\t|,(?=\S)/).length;
+/** Rows that say the same with other figures, as when a statement lists one shop five times. To add them up, Claude needs every one. */
+export function twins(lines: readonly string[], i: number): number[] {
+  const bare = (l: string) => l.toLowerCase().replace(/[^\p{L}]+/gu, ' ').trim().replace(/^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\p{L}* /u, ''), mine = bare(lines[i]!);
+  return mine.length > 5 && /\d/.test(lines[i]!) && lines[i]!.length < 160 ? lines.flatMap((l, n) => n !== i && bare(l) === mine ? [n] : []) : [];
+}
 /** The top row of the table a line is in, because a row means little without it. */
 export function topRow(lines: readonly string[], i: number): number | undefined {
   const n = cells(lines[i]!);
@@ -49,6 +56,12 @@ export function topRow(lines: readonly string[], i: number): number | undefined 
   let at = i;
   while (at > 0 && cells(lines[at - 1]!) === n) at--;
   return at === i ? undefined : at;
+}
+/** What is offered to the person: the chosen lines, with what they need to make sense. */
+export function offer(lines: readonly string[], scores: readonly (readonly number[])[]): number[] {
+  const out = new Set(choose(scores));
+  for (const i of [...out]) { const top = topRow(lines, i); if (top !== undefined) out.add(top); for (const n of twins(lines, i).slice(0, 30)) out.add(n) }
+  return [...out].sort((a, b) => a - b);
 }
 /** The lines as they are sent. A gap shows where something was left out. */
 export function join(lines: readonly string[], picked: readonly number[]): string {
