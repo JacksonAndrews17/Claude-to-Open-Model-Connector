@@ -8,14 +8,16 @@ import type { TestContext } from 'node:test';
 import { createCore } from '../src/core/core.ts';
 import { createSources } from '../src/core/sources.ts';
 import type { Scans } from '../src/core/sources.ts';
+import { Find } from '../src/contract/index.ts';
 import { loadConfig } from '../src/core/config.ts';
+import { tester } from '../src/core/find.ts';
 import { startFakeModel } from '../src/fake-model/server.ts';
-import { matcher } from '../src/private/asks.ts';
 import { createFolders } from '../src/private/folders.ts';
 import { startPage } from '../src/private/page.ts';
 import { finish, job, me } from './helpers.ts';
 import { call } from './private-helpers.ts';
 
+const names = (words: string[]) => Find.parse({ words, look_in: 'names' });
 const until = async (ok: () => boolean) => { for (let i = 0; i < 300 && !ok(); i++) await new Promise(r => setTimeout(r, 10)); assert.ok(ok()) };
 
 /** An invented home folder, which counts as the whole home folder of this account. */
@@ -62,7 +64,7 @@ test('a whole home folder is private, asks the person for the files, and reads o
   for (const [to, o] of [['bypass', { confirm: true, minutes: 5 }]] as const) assert.throws(() => p.core.levels.change('private-1', to, o), { code: 'bad_input' });
   assert.throws(() => p.core.levels.setMode('private-1', 'open', { confirm: true }), { code: 'bad_input' });
 
-  const started = p.core.startJob(me, { ...job, source: 'private-1', find: { words: ['leases'] } });
+  const started = p.core.startJob(me, { ...job, source: 'private-1', find: names(['leases']) });
   const ask = await p.asked();
   assert.equal(p.read.length, 0);
   const top = await p.core.asks.look(ask.id, '');
@@ -82,7 +84,7 @@ test('a whole home folder is private, asks the person for the files, and reads o
 test('Claude gets one and the same answer, whatever the names hold, until the person picks', async t => {
   const p = await person(t, HOME_FILES, { wait: 60 });
   p.core.folders.add([p.at('Documents')]);
-  const say = (words: string[]) => p.core.startJob(me, { ...job, source: 'private-1', find: { words } }).then(() => 'started', (e: any) => `${e.code} ${e.message}`);
+  const say = (words: string[]) => p.core.startJob(me, { ...job, source: 'private-1', find: names(words) }).then(() => 'started', (e: any) => `${e.code} ${e.message}`);
   const there = await say(['zanzibar']), missing = await say(['quillfeather']);
   assert.match(there, /^needs_confirmation/); assert.equal(there, missing);
   const log = JSON.stringify((await p.core.floorEvents({ after: 0, limit: 500 })).events);
@@ -100,17 +102,16 @@ test('where names are shown, a match runs on what Claude may see, so it cannot t
   const p = await person(t, HOME_FILES);
   p.core.folders.add([p.at('Documents')]);
   p.core.levels.changePrivacy('private-1', { file_names: 'shown', words: ['Zanzibar'] }, { confirm: true });
-  const go = (w: string) => p.core.startJob(me, { ...job, source: 'private-1', find: { words: [w] } });
+  const go = (w: string) => p.core.startJob(me, { ...job, source: 'private-1', find: names([w]) });
   await assert.rejects(go('zanzibar'), { code: 'nothing_to_do' });
   await assert.rejects(go('quillfeather'), { code: 'nothing_to_do' });
   assert.equal((await go('lease')).units, 2);
 });
 
 test('matching ignores capitals, accents and a plural s, and needs every word of a phrase', () => {
-  const is = matcher(['rental agreements', 'café']);
+  const t = tester(names(['rental agreements', 'café'])), is = (n: string) => !!t.test(n, n);
   for (const n of ['Rental/Agreement 4.md', 'RENTAL-AGREEMENT.pdf', 'Cafe menu.txt']) assert.ok(is(n), n);
   for (const n of ['Rental.md', 'Agreement.md']) assert.ok(!is(n), n);
-  assert.ok(!matcher(['--'])('a--b'));
 });
 
 test('a folder inside another keeps its own settings, and one taken out of the settings file stays shut', async t => {
@@ -217,10 +218,10 @@ test('on the page: adding, picking and words, each asking before it shows or giv
   assert.equal((await post('/api/folder-add', { paths: [p.user] })).json.error.code, 'needs_confirmation');
   assert.equal((await post('/api/folder-add', { paths: [p.user], confirm: true })).json.added, 1);
 
-  const started = p.core.startJob(me, { ...job, source: 'private-1', find: { words: ['lease'] } });
+  const started = p.core.startJob(me, { ...job, source: 'private-1', find: names(['lease']) });
   await p.asked();
   const state = await get('/api/state');
-  assert.deepEqual([state.asks.length, state.asks[0].match, state.folders[0].broad], [1, ['lease'], true]);
+  assert.deepEqual([state.asks.length, state.asks[0].find.words, state.folders[0].broad], [1, ['lease'], true]);
   assert.ok((await get(`/api/pick?id=${state.asks[0].id}&at=Documents`)).files.length);
   assert.equal((await post('/api/pick', { id: state.asks[0].id, paths: ['Documents/Recipe.md'] })).json.files, 1);
   assert.equal((await started).units, 1);

@@ -70,7 +70,7 @@ export interface Search {
 }
 
 export function startSearch(o: {
-  find: Find; files: () => Promise<SourceFile[]>; read: (rel: string) => Promise<string>;
+  find: Find; files: () => Promise<SourceFile[]>; /** `unread` when part of the file, such as a scanned page, was left out. */ read: (rel: string) => Promise<{ text: string; unread?: boolean }>;
   /** What counts as the file's name. Left out, its real one. */ nameOf?: (rel: string) => string;
 }): Search {
   const { find, nameOf = rel => rel } = o, t = tester(find);
@@ -85,7 +85,7 @@ export function startSearch(o: {
         let text = '';
         if (find.look_in === 'text_and_names') {
           if (away) s.away++;
-          else try { text = await o.read(rel) } catch (e) { if (!(e instanceof LwError)) throw e; s.unread++ }
+          else try { const r = await o.read(rel); text = r.text; if (r.unread) s.unread++ } catch (e) { if (!(e instanceof LwError)) throw e; s.unread++ }
         }
         if (stopped) return;
         const hit = t.test(rel, nameOf(rel), text);

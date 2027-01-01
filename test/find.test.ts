@@ -12,9 +12,9 @@ const files: Record<string, string> = {
   'notes/e.txt': '契約書の確認をお願いします',
   'scan.pdf': '',
 };
-const begin = (find: object, o: { read?: (rel: string) => Promise<string>; all?: Record<string, string>; away?: string } = {}) => startSearch({
+const begin = (find: object, o: { read?: (rel: string) => Promise<{ text: string; unread?: boolean }>; all?: Record<string, string>; away?: string } = {}) => startSearch({
   files: async () => Object.keys(o.all ?? files).sort().map(rel => ({ rel, bytes: 1, ...(rel === o.away && { away: true as const }) })), find: Find.parse(find),
-  read: o.read ?? (async rel => { if (rel.endsWith('.pdf')) throw new LwError('unreadable_file', 'no'); return (o.all ?? files)[rel]! }),
+  read: o.read ?? (async rel => { if (rel.endsWith('.pdf')) throw new LwError('unreadable_file', 'no'); return { text: (o.all ?? files)[rel]! } }),
 });
 const look = async (find: object, o?: Parameters<typeof begin>[1]) => {
   const s = begin(find, o); await s.finished;
@@ -55,10 +55,12 @@ test('keeps the best matches when there are too many', async () => {
 test('stops when told to, passes on a real fault, and leaves files in the cloud', async () => {
   const all = Object.fromEntries(Array.from({ length: 100 }, (_, i) => [`${i}.md`, 'x']));
   let reads = 0;
-  const s = begin({ words: ['rent'] }, { all, read: async () => { if (++reads === 10) s.stop(); return '' } });
+  const s = begin({ words: ['rent'] }, { all, read: async () => { if (++reads === 10) s.stop(); return { text: '' } } });
   await s.finished;
   assert.ok(reads < 20 && s.done);
   await assert.rejects(look({ words: ['rent'] }, { read: async () => { throw new TypeError('bug') } }), TypeError);
+  const part = await look({ words: ['rent'] }, { all: { 'a.pdf': '' }, read: async () => ({ text: 'rent', unread: true }) });
+  assert.deepEqual([part.matched, part.unread], [1, 1], 'a typed page matches and a scanned one still counts');
   const r = await look({ words: ['invoice'] }, { away: 'letters/b.md' });
   assert.deepEqual([r.hits.map(h => h.rel), r.away], [['letters/overdue_invoice.md'], 1]);
 });

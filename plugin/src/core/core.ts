@@ -4,10 +4,10 @@ import { basename, extname, isAbsolute, join, relative, sep } from 'node:path';
 import {
   LwError, MAX_PAGE_CHARS, MAX_UNITS, UNTRUSTED_NOTE,
 } from '../contract/index.ts';
-import type { Actor, Config, ErrorCode, Event, JobStatus, Mode, Origin, Progress, ResultItem, ToolName } from '../contract/index.ts';
-import type { Caller, LocalCore, ModelClient, Sources } from './api.ts';
+import type { Actor, Config, ErrorCode, Event, Find, JobStatus, Mode, Origin, Progress, ResultItem, ToolName, ToolOutput } from '../contract/index.ts';
+import type { Caller, LocalCore, ModelClient, ReadySource, Sources } from './api.ts';
 import type { Scans } from './sources.ts';
-import { createAsks, matcher } from '../private/asks.ts';
+import { createAsks } from '../private/asks.ts';
 import { createCopies } from '../private/copies.ts';
 import { createDesk } from '../private/desk.ts';
 import { createFolders } from '../private/folders.ts';
@@ -19,6 +19,8 @@ import { safeName, STANDARD, strictest } from '../private/rules.ts';
 import { checkModelUrl, loadConfig } from './config.ts';
 import { ensureHome } from './home.ts';
 import { openEventLog } from './log.ts';
+import { best, startSearch } from './find.ts';
+import type { Search } from './find.ts';
 import { createModelClient } from './model.ts';
 import { safeLine } from './patterns.ts';
 import { buildReceipt, prText } from './receipts.ts';
@@ -94,12 +96,39 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     },
   });
   const asks = createAsks({ sources: () => sources, onAsk: () => core.onWaiting?.() });
+  /** Searches Claude may see the outcome of. A long one goes on between calls, so asking again picks it up. */
+  const searches = new Map<string, { search: Search; until: number }>();
+  const SEARCH_KEEP_MS = 10 * 60_000, MOST_OPEN_SEARCHES = 3;
+  const forget = (k: string) => { searches.get(k)?.search.stop(); searches.delete(k) };
+  const sweepSearches = () => { for (const [k, s] of searches) if (Date.now() >= s.until) forget(k) };
+  async function searchFor(s: ReadySource, find: Find, nameOf: (rel: string) => string, signal?: AbortSignal) {
+    sweepSearches();
+    const k = JSON.stringify([s.id, s.root, s.mode, find]), until = Date.now() + SEARCH_KEEP_MS;
+    let held = searches.get(k);
+    if (!held) {
+      if (searches.size >= MOST_OPEN_SEARCHES) throw new LwError('still_searching', 'Several searches are already running. Finish those first.');
+      const read = async (rel: string) => { const now = sources.get(s.id); if (now.root !== s.root || now.mode !== s.mode) throw new LwError('path_blocked', 'That folder has changed.'); return { text: await sources.read(s.id, rel) } };
+      searches.set(k, held = { search: startSearch({ find, files: async () => (await sources.list(s.id)).files, read, nameOf }), until });
+    }
+    held.until = until;
+    const { search } = held;
+    let timer: NodeJS.Timeout | undefined, end: (() => void) | undefined;
+    try {
+      await Promise.race([search.finished, new Promise<void>(ok => { end = () => ok(); timer = setTimeout(ok, pickWaitMs); signal?.addEventListener('abort', end) })]);
+    } catch (e) { forget(k); throw e }
+    finally { clearTimeout(timer); signal?.removeEventListener('abort', end!) }
+    if (searches.get(k) !== held) throw new LwError('cancelled', 'This search was called off.');
+    if (!search.done) throw new LwError('still_searching', `Still looking through the files: ${search.searched} of ${search.of || 'an unknown number'} done. Call start_job again with the same source and find to carry on.`);
+    forget(k);
+    return search;
+  }
   const folders = createFolders({
     home, levels: gate, emit: e => { log.append(e) },
     onChange(removed) {
       if (removed !== undefined) {
         for (const j of jobs.values()) if (j.source === removed) end(j, 'cancelled', { kind: 'person' });
-        asks.drop(removed); desk.forgetNames(removed); copies.clear(removed); preview.forget();
+        asks.drop(removed); for (const k of searches.keys()) if (JSON.parse(k)[0] === removed) forget(k);
+        desk.forgetNames(removed); copies.clear(removed); preview.forget();
       }
       reload();
       // The person is here now, in case the system asks them whether we may look inside.
@@ -431,17 +460,21 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         // Real details go back in for the local model. What it answers is hidden again.
         const asked = s.mode === 'private' ? numbers.of(s.id).fill(i.instruction) : { text: i.instruction, used: [] };
         const stands_for = asked.used.map(({ label, value }) => ({ label, value }));
-        let pick = !!hush && (s.broad || (!!i.find && hush.file_names === 'hidden')), files: string[] = [], skipped = 0;
+        // What is inside a private file is for the person to share, even as a count.
+        let pick = !!hush && (s.broad || (!!i.find && (hush.file_names === 'hidden' || i.find.look_in === 'text_and_names'))), files: string[] = [], skipped = 0;
+        let search: ToolOutput<'start_job'>['search'];
         if (!pick) {
-          const all = await sources.list(s.id, pickWaitMs);
-          if (all.counting) throw new LwError('too_large', 'This folder is big and is still being looked through. Try again in a minute.');
           // Matched against what Claude may see of a name, so a match can't confirm a hidden word.
-          const is = i.find && matcher(i.find.words);
-          files = all.files.map(f => f.rel).filter(rel => !is || is(hush ? safeName(hush, rel) : rel));
-          if (!files.length) throw new LwError('nothing_to_do', is ? 'No file names match.' : 'This folder has no files the workers can read.');
-          if (!is) skipped = all.skipped;
+          const found = i.find && await searchFor(s, i.find, rel => hush ? safeName(hush, rel) : rel, signal);
+          const all = found ? undefined : await sources.list(s.id, pickWaitMs);
+          if (all?.counting) throw new LwError('too_large', 'This folder is big and is still being looked through. Try again in a minute.');
+          files = found ? best(found.hits.values(), i.find!.max_files).map(h => h.rel) : all!.files.map(f => f.rel);
+          if (found) search = { matched: found.hits.size, not_searched: found.unread + found.away };
+          if (!files.length) throw new LwError('nothing_to_do', !search ? 'This folder has no files the workers can read.'
+            : `No files match.${search.not_searched ? ` ${search.not_searched} could not be looked into, such as scans or files kept only in the cloud.` : ''}`);
+          if (all) skipped = all.skipped;
           if (files.length > MAX_UNITS) {
-            if (!hush) throw new LwError('too_large', `This job needs more than ${MAX_UNITS} pieces. Use find to pick files by name, or a smaller folder.`);
+            if (!hush) throw new LwError('too_large', `This job needs more than ${MAX_UNITS} pieces. Use find to pick files, or a smaller folder.`);
             pick = true;
           }
         }
@@ -452,7 +485,11 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         if (room.text < 256) throw new LwError('too_large', 'The instruction is too long for this model.');
 
         if (pick) {
-          const chosen = await asks.choose({ source: s.id, path: s.root, label: safeLine(i.label, 120), instruction: i.instruction, stands_for, match: i.find?.words ?? [] }, pickWaitMs, signal);
+          // A label from an earlier result works as a search word here. The person sees what it stands for, and Claude gets no count.
+          const filled = i.find?.words.map(w => numbers.of(s.id).fill(w)) ?? [], also = filled.flatMap(f => f.used.map(({ label, value }) => ({ label, value })));
+          const find = i.find && { ...i.find, words: filled.map(f => f.text) };
+          const shown = [...new Map([...stands_for, ...also].map(x => [x.label, x])).values()];
+          const chosen = await asks.choose({ source: s.id, path: s.root, label: safeLine(i.label, 120), instruction: i.instruction, stands_for: shown, ...(find && { find }) }, pickWaitMs, signal);
           if (signal?.aborted) throw new LwError('cancelled', 'The request was cancelled.');
           if (!chosen) throw new LwError('needs_confirmation', 'The person has to pick the files for this job on the approval page, which should be open in their browser. Nothing has started. Tell them, and when they say they have picked, call start_job again with the same source and find.');
           files = chosen; skipped = 0;
@@ -486,7 +523,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         log.append({ type: 'job.queued', job_id: id, mode: s.mode, actor: claude(c), source_id: s.id, role: role.id, label, units: units.length, skipped, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }) });
         for (const u of units) log.append({ type: 'unit.queued', job_id: id, mode: s.mode, actor: server, unit: { id: u.id, index: u.index, of: units.length } });
         pump();
-        return { job_id: id, units: units.length, skipped, mode: s.mode };
+        return { job_id: id, units: units.length, skipped, mode: s.mode, ...(search && { search }) };
       } catch (e) { if (!logged) called(c, 'start_job'); throw e }
     },
 
@@ -587,17 +624,17 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
 
     async stopEverything() {
       preview.forget();
-      if (!stopped) { stopped = true; copies.clear(); desk.stop(); asks.drop(); stopLooking(); log.append({ type: 'floor.stopped', actor: { kind: 'person' } }) }
+      if (!stopped) { stopped = true; copies.clear(); desk.stop(); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); log.append({ type: 'floor.stopped', actor: { kind: 'person' } }) }
       for (const j of jobs.values()) end(j, 'cancelled', { kind: 'person' });
     },
     async resume() {
       if (stopped) { stopped = false; desk.resume(); log.append({ type: 'floor.resumed', actor: { kind: 'person' } }) }
     },
-    busy: () => preview.running || [...jobs.values()].some(j => !ENDED.has(j.status)) || asks.waiting().length > 0,
+    busy: () => preview.running || [...jobs.values()].some(j => !ENDED.has(j.status)) || asks.waiting().length > 0 || (sweepSearches(), searches.size > 0),
     async close() {
       if (closed) return;
       for (const j of jobs.values()) end(j, 'failed', server, 'server_restarted');
-      closed = true; preview.forget(); clearTimeout(probeTimer); stopLooking(); desk.close(); gate.close(); log.close();
+      closed = true; preview.forget(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); gate.close(); log.close();
     },
   };
   return core;

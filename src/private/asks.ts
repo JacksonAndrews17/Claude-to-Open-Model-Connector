@@ -44,7 +44,7 @@ export function createAsks(o: { sources: () => Sources; onAsk?: () => void; now?
   const searchFor = (a: Ask, find: Find) => {
     a.search = startSearch({
       find, files: async () => (await sources().list(a.source)).files,
-      read: async rel => { const s = sources(); if (s.get(a.source).root !== a.path) throw new LwError('path_blocked', 'That folder has moved.'); return s.read(a.source, rel) },
+      read: async rel => { const s = sources(); if (s.get(a.source).root !== a.path) throw new LwError('path_blocked', 'That folder has moved.'); return { text: await s.read(a.source, rel) } },
     });
     a.search.finished.catch(() => { a.failed = true });
   };

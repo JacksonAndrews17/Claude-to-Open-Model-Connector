@@ -107,7 +107,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     let held = searches.get(k);
     if (!held) {
       if (searches.size >= MOST_OPEN_SEARCHES) throw new LwError('still_searching', 'Several searches are already running. Finish those first.');
-      const read = async (rel: string) => { const now = sources.get(s.id); if (now.root !== s.root || now.mode !== s.mode) throw new LwError('path_blocked', 'That folder has changed.'); return sources.read(s.id, rel) };
+      const read = async (rel: string) => { const now = sources.get(s.id); if (now.root !== s.root || now.mode !== s.mode) throw new LwError('path_blocked', 'That folder has changed.'); return { text: await sources.read(s.id, rel) } };
       searches.set(k, held = { search: startSearch({ find, files: async () => (await sources.list(s.id)).files, read, nameOf }), until });
     }
     held.until = until;
