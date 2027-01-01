@@ -1,25 +1,28 @@
 ---
 name: halfdoor
-description: Hand work over a folder of files to an AI model running on the user's own computer, keeping private files there. Use when the user mentions Halfdoor, local workers, a local model, private or confidential files they don't want uploaded, or asks to read, sort, summarize or search many files in a folder set up with Halfdoor.
+description: Hand work over a folder of files to an AI model running on the user's own computer, keeping private files there. Use when the user mentions Halfdoor, local workers, a local model, private or confidential files they don't want uploaded, asks for any routine work over many files in a folder set up with Halfdoor (finding details, sorting, judging, drafting, checking), or wants to run an earlier job again.
 ---
 
 # Working with local workers
 
-Halfdoor runs one instruction over every file in a folder, on a model on the user's computer. You plan the job and use what comes back.
+Halfdoor does routine work over the files in a folder, on a model on the user's computer. It can be any job the user can describe. The local model does as much of it as it is likely to do well, you plan and check, and the user decides.
 
 If you have no Halfdoor tools, such as `list_sources`, use the `halfdoor-setup` skill. Never offer to read the files another way in the meantime.
 
 ## Run a job
 
 1. Call `list_sources`. Use only folders that are `ready`.
-2. For legal, accounting, health or household paperwork, check `list_tasks` for a ready-made task that fits. Pass its `job` to `start_job`, and tell the user what its `check` says. Otherwise call `start_job` with one clear instruction. Each worker sees one file and your text, nothing else. For facts, pass an `output_schema` that describes one finding.
-   - In a big folder, or when only some files matter, pass `find` with a few words the right files would contain, and other ways of saying them, such as `{ "words": ["lease", "rental agreement"] }`. The model is slow, so this can save hours.
+2. Choose the shape of the job.
+   - **One simple question for each file:** call `start_job` with one clear instruction. Each worker sees one file and your text, nothing else. For facts, pass an `output_schema` that describes one finding.
+   - **Anything with more to it,** such as details and then a sum, a letter or a check: read [references/jobs-with-steps.md](references/jobs-with-steps.md) and give `steps`.
+   - `list_tasks` has jobs to start from, and the ones the user kept. Use one if it fits, change what doesn't, and tell the user what its `check` says. A job that isn't there is just as welcome.
+   - In a big folder, or when only some files matter, pass `find` with a few words the right files would contain, and other ways of saying them, such as `{ "words": ["lease", "rental agreement"] }`. A local model can be slow, so this can save hours.
    - In a private folder a search usually answers `needs_confirmation`, and so does every job in a folder marked `person_picks_files`. Tell the user to pick the files in the Halfdoor app and stop until they say they have, then call `start_job` again with the same `source` and `find`. You are not told what matched, so don't try other words to find out.
    - `still_searching` means call again with the same values.
    - Tell the user what a search left out: `matched` above `max_files`, and any `not_searched`. A word search can miss files.
-3. Call `check_job` until the status is `done`, `failed` or `cancelled`. Pass `next_after` back as `after`. While `more` is true, there is another page ready.
+3. Call `check_job` until the status is `done`, `failed` or `cancelled`. Pass `next_after` back as `after`. While `more` is true, there is another page ready. The status `with_person` means the results stay in the Halfdoor app: tell the user, and don't keep checking.
 4. If the status is `waiting_approval`, say: "I've opened the review window. Check what I'll receive, then come back here." Stop polling, and carry on when they say they have finished. If they ask who "[name 1]" or which file "file_001" is, you can't know: tell them History in the Halfdoor app shows it to them.
-5. Report the result with every failed, skipped or withheld file. Small local models miss things and add wrong ones, so say what still needs a check.
+5. Report the result with every failed, skipped or withheld file. A local model can miss things and add wrong ones, so say what still needs a check.
 
 For a long job, call `say_step` when you move to a new step. Never put private details in it.
 
