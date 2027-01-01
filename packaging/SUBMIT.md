@@ -22,7 +22,7 @@ Open [claude.ai/directory/manage](https://claude.ai/directory/manage), choose **
 | Plugin path | `plugin` |
 | Branch | `main` |
 | Name | Halfdoor |
-| Short description | Let Claude hand work on your files to an AI model running on your own computer. Private folders stay there, and you approve what Claude sees. |
+| Short description | Get more done by letting Claude plan the work and AI models on your own computer go through the files. Private folders stay there, and you approve what Claude sees. |
 | Documentation, support, privacy policy | Filled in from `plugin.json` |
 | Contact email | Yours. It is not in this repository |
 
