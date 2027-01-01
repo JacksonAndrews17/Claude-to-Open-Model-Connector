@@ -122,3 +122,7 @@
 | 2027-01-01 | Preferences apply to private folders only, and an answer that repeats one always waits | Claude writes the task, so it could ask the model to repeat what it was told |
 | 2027-01-01 | The online version uses two small models that run on the processor (111 MB), and not a 2B model that writes (1.4 GB) | The 2B model missed what was needed in 7 of 11 practice questions and took up to 79 seconds. A model that only gives lines a number can't change a word, needs no graphics card and works in more browsers. Figures are in `service/bench/MEASUREMENTS.md` |
 | 2027-01-01 | The online page downloads its models from our own site, and checks each file | The page then talks to nobody else, and a changed file is refused |
+| 2027-01-01 | Results of open and private folders are saved in the same kind of place, `Halfdoor finished copies` inside the folder they came from | One rule to remember, and jobs already skip it. The output folder is optional, and private results must never go there |
+| 2027-01-01 | Saving several files is all or nothing, in a folder of their own | Half a set of letters is easy to take for a whole one |
+| 2027-01-01 | Files that failed are rows in the table, or a list beside the documents | A table that only holds what worked looks complete |
+| 2027-01-01 | Excel files are written by our own code, with every text stored as text | The zip and XML parts were there already, and a cell that can never be a formula needs no cleaning |

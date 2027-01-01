@@ -1,0 +1,74 @@
+[
+ {
+  "file": "showroom cleaning contract.md",
+  "claim": "Pellworth's last day to stop the cleaning contract rolling over at the end of the first term was 31 December 2026.",
+  "right": true,
+  "why": "Clause 9.2: three months before 31 March 2027."
+ },
+ {
+  "file": "Tallowmere order form + terms.md",
+  "claim": "Pellworth has until 30 December 2026 to give Tallowmere notice of non-renewal.",
+  "right": false,
+  "why": "Uses the 60 days in clause 8.3; Special Term S2 makes it 90 days, so 30 November 2026."
+ },
+ {
+  "file": "fabric supply agreement 2026 (with variation).md",
+  "claim": "To leave at the end of the initial term Pellworth must give Oduya six months' notice, by 31 July 2028.",
+  "right": false,
+  "why": "Deed of Variation changed six months to nine; the date is 30 April 2028."
+ },
+ {
+  "file": "letter from QO re drawings.txt",
+  "claim": "The confidentiality duties can continue for three years after the letter agreement itself has ended.",
+  "right": true,
+  "why": "Clause 4.2."
+ },
+ {
+  "file": "storage unit licence (Straker).txt",
+  "claim": "Pellworth can end the storage licence during the first period on two months' notice without giving a reason.",
+  "right": true,
+  "why": "Clause 9.1."
+ },
+ {
+  "file": "PW-HIRE-0427 Kestrel Lane.txt",
+  "claim": "Pellworth's liability and Kestrel Lane's liability are both limited to the hire charge.",
+  "right": false,
+  "why": "Only Pellworth's is limited (clause 11); the hirer's is unlimited (clause 8)."
+ },
+ {
+  "file": "Hotel design appointment.md",
+  "claim": "Either party may end the design appointment on 21 days' notice for its own convenience.",
+  "right": false,
+  "why": "Only the Client may (11.2); Pellworth can end only for breach or insolvency."
+ },
+ {
+  "file": "Fennick - letter agreement.txt",
+  "claim": "Fennick can move the agreement to a buyer of one of its homes without asking Pellworth first.",
+  "right": true,
+  "why": "Paragraph 12."
+ },
+ {
+  "file": "copier rental T and Cs - Inkwell.txt",
+  "claim": "The copier page charges can go up by as much as 10% once a year without Pellworth agreeing.",
+  "right": true,
+  "why": "Clause 7."
+ },
+ {
+  "file": "Noorani tile pattern licence.md",
+  "claim": "Pellworth needs to give only six months' notice to stop the pattern licence renewing.",
+  "right": false,
+  "why": "Six months is the Licensee's period; Pellworth as Licensor needs twelve."
+ },
+ {
+  "file": "pennyroyal bins.txt",
+  "claim": "Pellworth can stop the bin contract renewing by sending notice at any time up to three months before 14 June 2028.",
+  "right": false,
+  "why": "Notice also must not arrive more than six months before (clause 9.2), and must go by recorded post."
+ },
+ {
+  "file": "lantern festival sponsorship.md",
+  "claim": "The sponsorship ends on 31 January 2029 without either side having to send any notice.",
+  "right": true,
+  "why": "Clause 2.3."
+ }
+]
