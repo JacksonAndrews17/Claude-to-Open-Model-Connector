@@ -9,20 +9,26 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { ApprovalLevel, DetailGroup, LwError, MailProvider, MailScope, Mode, Naming, PrivateWord, RecordKind, RECORD_KINDS } from '../contract/index.ts';
 import { receivedPath } from '../core/home.ts';
+import type { BlockPlan } from '../guide/block.ts';
 import { buildRecord } from '../core/record.ts';
 import type { Records } from '../core/records.ts';
 import type { Mail } from '../mail/mail.ts';
-import { openInBrowser } from './browser.ts';
+import { appShell, browserOnly, openOr } from './window.ts';
+import type { Shell } from './window.ts';
+import { appFor } from './install.ts';
+import type { AppInstaller } from './install.ts';
 import type { Asks } from './asks.ts';
 import type { Copies } from './copies.ts';
 import type { Desk } from './desk.ts';
 import type { Folders } from './folders.ts';
 import type { Levels } from './levels.ts';
+import { createPairing } from './pairing.ts';
+import type { Pairing } from './pairing.ts';
 import { applyPreset, PRESET_NOTE, PRESETS } from './presets.ts';
 import { MAX_TRIAL_WORDS } from './preview.ts';
 import type { Preview } from './preview.ts';
 import { otherRoutes } from './routes.ts';
-import type { PageFolder, PageState, Received } from './types.ts';
+import type { PageFolder, PageState, Received, TerminalState } from './types.ts';
 
 const PAGES = fileURLToPath(new URL('../../pages/', import.meta.url));
 /** The page's script and some of its styles are kept in parts, joined in the order of their names. The scripts share one scope. */
@@ -39,14 +45,19 @@ export interface PageOptions {
   settings: () => { model: string; bypass_minutes: number; max_release_chars: number };
   /** The person's stop and start buttons. */
   stop: () => Promise<void>; resume: () => Promise<void>;
+  /** Rules that keep Claude Code out of private folders. */
+  guard?: { plan(): BlockPlan; add(sandbox: boolean): void };
   openBrowser?: (url: string) => void; now?: () => number;
+  /** Left out: Halfdoor's own window, or only `openBrowser` when that is given. `fallbackMs` is how long a window has to sign in. */
+  shell?: Shell; fallbackMs?: number;
+  app?: AppInstaller;
   routes?: (path: string) => string[];
   /** Other pages on the same local server, such as the dashboard. Returns true if it answered. It gets no access to this page's token. */
   also?: (req: IncomingMessage, res: ServerResponse) => boolean;
 }
 /** What the page shows first: `tab:folders`, `folder:<source>`, `job:<job_id>` or `item:<job_id>/<item_id>`. Only the person's own floor sets it, never Claude. */
-export const SHOW = /^(?:tab:(?:waiting|drafts|folders|received)|folder:[a-z0-9][a-z0-9_-]{0,63}|job:job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
-export interface Page { port: number; /** Opens the page in the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Opens the dashboard, which needs no code because it only shows counts. */ openFloor(): void; /** Opens it unless one is already up. */ nudge(): void; close(): Promise<void> }
+export const SHOW = /^(?:tab:(?:waiting|drafts|folders|mail|privacy|received|app)|folder:[a-z0-9][a-z0-9_-]{0,63}|job:job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
+export interface Page { port: number; /** Opens the page in Halfdoor's window, or else the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Shows the open window, at `show` if given, or opens one. */ bring(show?: string): void; /** Opens the dashboard, which needs no code because it only shows counts. */ openFloor(): void; /** Opens it unless one is already up. `front` then asks that one to come to the front. */ nudge(front?: boolean): void; /** What the socket may do about a terminal. None of it gives out private text. */ terminal: Pick<Pairing, 'ask' | 'claim' | 'cancel'>; close(): Promise<void> }
 
 const secret = () => randomBytes(32).toString('base64url');
 const same = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y) };
@@ -87,25 +98,37 @@ const Body = {
   pick: z.strictObject({ id: z.string().max(40), paths: z.array(z.string().max(4096)).min(1).max(2000), matching: z.boolean().default(false), best: z.boolean().default(false) }),
   'pick-none': z.strictObject({ id: z.string().max(40) }),
   'copy-save': z.strictObject({ copy_id: z.string().max(40), values: z.record(z.string().max(80), z.string().max(1000)), text: z.string().optional(), name: z.string().max(400), folder: z.string().max(400) }),
+  'terminal-allow': z.strictObject({ id: z.string().max(40) }),
   'copy-discard': z.strictObject({ copy_id: z.string().max(40) }),
   preview: z.strictObject({
     source, file: z.string().min(1).max(4096), part: z.number().int().min(1).max(100_000).optional(),
     instruction: z.string().max(4000).optional(), words: z.array(PrivateWord).max(MAX_TRIAL_WORDS).optional(),
   }),
+  guard: z.strictObject({ sandbox: z.boolean() }),
   mode: z.strictObject({ source, mode: Mode, confirm: z.boolean().default(false) }),
 };
 
 export async function startPage(o: PageOptions): Promise<Page> {
-  const { desk, levels, copies, records, now = Date.now, openBrowser = openInBrowser, routes = otherRoutes } = o;
+  const { desk, levels, copies, records, now = Date.now, routes = otherRoutes, app = appFor(o.home) } = o;
+  const shell = o.shell ?? (o.openBrowser ? browserOnly(o.openBrowser) : appShell);
+  let signedIn = () => { /* nothing was opened yet */ };
   const html = approvalHtml();
-  let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, opened = 0, port = 0;
+  let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, opened = 0, port = 0, show = 1, wish = '', canFront = false, editing = false;
+  const pairing = createPairing({ now, port: () => port, stops: () => desk.stops });
   const warned = new Map<string, { at: number; list: string[] }>();
 
-  const open = (show?: string) => {
-    code = { value: secret(), until: now() + CODE_MS };
-    opened = now();
-    // After the #, so the browser never sends it in a request. It works once and not for long.
-    openBrowser(`http://127.0.0.1:${port}/#${code.value}${show && SHOW.test(show) ? `&show=${show}` : ''}`);
+  const open = (first?: string, quiet = false) => {
+    signedIn(); // An older address stops mattering once there is a newer one.
+    signedIn = openOr(shell, () => {
+      code = { value: secret(), until: now() + CODE_MS };
+      opened = now();
+      // After the #, so the browser never sends it in a request. It works once and not for long.
+      return `http://127.0.0.1:${port}/#${code.value}${first && SHOW.test(first) ? `&show=${first}` : ''}`;
+    }, o.fallbackMs, quiet);
+  };
+  const openFloor = () => {
+    const url = `http://127.0.0.1:${port}/floor?in=app`;
+    if (!shell.open(url, () => shell.browser(url))) shell.browser(url);
   };
   const warnings = (path: string) => {
     const w = warned.get(path);
@@ -116,22 +139,32 @@ export async function startPage(o: PageOptions): Promise<Page> {
   };
 
   const state = async (): Promise<PageState> => {
-    const s = o.settings(), due = records.due();
+    const s = o.settings(), due = records.due(), terminal = pairing.waiting();
     return {
+      ...(terminal && { terminal }), ...(pairing.on && { terminal_on: true as const }),
       ...(due && { records_due: due }),
-      server_time: new Date(now()).toISOString(), stopped: desk.stopped, model: s.model,
+      server_time: new Date(now()).toISOString(), show, ...(wish && { show_first: wish }), stopped: desk.stopped, model: s.model,
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
       presets: PRESETS, preset_note: PRESET_NOTE,
+      app: { installed: app.installed(), can_install: app.canInstall() },
       jobs: desk.jobs(), copies: copies.list(), names_kept: desk.namesKept, asks: o.asks?.waiting() ?? [], everywhere: levels.everywhere(),
-      folders: levels.folders().map(f => ({ ...f, broad: false, left_out: [], ...o.about?.(f.source), kind: f.path.startsWith('mail:') ? 'mail' as const : 'folder' as const, warnings: f.mode === 'private' && !f.path.startsWith('mail:') ? warnings(f.path) : [] })),
+      folders: levels.folders().map(f => ({ ...f, broad: false, left_out: [], ...o.about?.(f.source), kind: f.path.startsWith('mail:') ? 'mail' as const : 'folder' as const, warnings: f.mode === 'private' && !f.path.startsWith('mail:') && f.source !== 'practice' ? warnings(f.path) : [] })),
       ...(o.mail && { mail: await o.mail.state() }),
     };
   };
   const received = (): Received[] => {
     let text = '';
     try { text = readFileSync(receivedPath(o.home), 'utf8') } catch { return [] }
+    const jobs = new Map(records.events().flatMap(e => e.type === 'job.queued' ? [[e.job_id, { label: e.label, source: e.source_id }] as const] : []));
+    const alone = new Set(records.events().flatMap(e => e.type === 'gate.auto_released' ? [`${e.job_id}/${e.item.id}`] : []));
     return text.split('\n').filter(Boolean).slice(-200).reverse().flatMap(l => {
-      try { const { ts, job_id, mode, chars, results } = JSON.parse(l) as Received; return [{ ts, job_id, mode, chars, results }] } catch { return [] }
+      try {
+        const { ts, job_id, mode, chars, results } = JSON.parse(l) as Received, job = job_id ? jobs.get(job_id) : undefined;
+        const names = job ? results.flatMap(r => { const alias = (r as { file?: unknown } | null)?.file, real = typeof alias === 'string' && desk.fileName(job.source, alias); return real ? [[alias, real]] : [] }) : [];
+        const said = JSON.stringify(results), stands_for = job ? [...desk.names(job.source).values()].filter(s => said.includes(s.label)).map(s => ({ label: s.label, value: s.value ?? s.forms.join(' or ') })) : [];
+        const unseen = results.flatMap(r => { const id = (r as { item_id?: unknown } | null)?.item_id; return typeof id === 'string' && alone.has(`${job_id}/${id}`) ? [id] : [] });
+        return [{ ts, job_id, mode, chars, results, ...job, ...(names.length && { names: Object.fromEntries(names) as Record<string, string> }), ...(stands_for.length && { stands_for }), ...(unseen.length && { unseen }) }];
+      } catch { return [] }
     });
   };
 
@@ -146,6 +179,33 @@ export async function startPage(o: PageOptions): Promise<Page> {
     let size = 0;
     for await (const c of req as AsyncIterable<Buffer>) { size += c.length; if (size > MAX_BODY) throw new LwError('too_large', 'That is too much text.'); parts.push(c) }
     try { return JSON.parse(Buffer.concat(parts).toString('utf8')) } catch { throw new LwError('bad_input', 'The request could not be read.') }
+  }
+
+  /** What waits that a terminal can't show: files to pick and drafts. */
+  const elsewhere = () => (o.asks?.waiting().length ?? 0) + copies.list().length;
+  const checked = <T>(s: z.ZodType<T>, v: unknown): T => {
+    const p = s.safeParse(v);
+    if (!p.success) throw new LwError('bad_input', 'The request could not be read.');
+    return p.data;
+  };
+
+  /** All a connected terminal can do: read what waits and decide about it, one answer at a time. Nothing here can show Claude more in future. */
+  async function fromTerminal(name: string, post: boolean, url: URL, req: IncomingMessage, res: ServerResponse): Promise<void> {
+    if (!post && name === 'state') {
+      if (url.searchParams.has('used')) pairing.used();
+      return send(res, 200, {
+        server_time: new Date(now()).toISOString(), elsewhere: elsewhere(),
+        jobs: desk.jobs().map(({ job_id, label, running, items }) => ({ job_id, label, running, items })),
+      } satisfies TerminalState);
+    }
+    if (!post && name === 'source') { pairing.used(); return send(res, 200, desk.source(url.searchParams.get('item') ?? '')) }
+    if (!post || !['approve', 'reject', 'terminal-bye'].includes(name)) return refuse(res, 403, 'This can only be done in the Halfdoor window.');
+    const raw = await body(req);
+    pairing.used();
+    if (name === 'approve') desk.approve(checked(Body.approve.extend({ items: z.array(Pick).length(1) }), raw).items);
+    else if (name === 'reject') desk.reject(checked(Body.reject, raw).key);
+    else pairing.end();
+    send(res, 200, { ok: true });
   }
 
   async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -170,32 +230,30 @@ export async function startPage(o: PageOptions): Promise<Page> {
     const name = url.pathname.slice(5);
 
     if (post && name === 'session') {
-      const given = z.strictObject({ code: z.string().max(200) }).safeParse(await body(req));
+      const given = z.strictObject({ code: z.string().max(200), front: z.boolean().default(false) }).safeParse(await body(req));
       const c = code;
       if (!given.success || !c || now() > c.until || !same(given.data.code, c.value)) return refuse(res, 403, 'This link was already used or is too old.');
       code = undefined;
+      signedIn();
       o.preview?.forget();
       token = secret(); // Any page opened earlier stops working.
       seen = now();
+      canFront = given.data.front; wish = ''; editing = false;
       return send(res, 200, { token });
     }
     if (post && name === 'reopen') {
-      if (now() - opened < REOPEN_MS) return refuse(res, 429, 'A page was just opened. Look for it in your browser.');
+      if (now() - opened < REOPEN_MS) return refuse(res, 429, 'A page was just opened. Look for the Halfdoor window.');
       open();
       return send(res, 200, { ok: true });
     }
 
     const given = req.headers['x-lw-token'];
+    if (typeof given === 'string' && pairing.check(given)) return fromTerminal(name, post, url, req, res);
     if (!token || typeof given !== 'string' || !same(given, token)) return refuse(res, 401, 'This page is not signed in.');
     seen = now();
-    const checked = <T>(s: z.ZodType<T>, v: unknown): T => {
-      const p = s.safeParse(v);
-      if (!p.success) throw new LwError('bad_input', 'The request could not be read.');
-      return p.data;
-    };
     if (!post) {
       const query = Object.fromEntries(url.searchParams);
-      if (name === 'state') return send(res, 200, await state());
+      if (name === 'state') { editing = url.searchParams.has('editing'); return send(res, 200, await state()) }
       if (name === 'source') return send(res, 200, desk.source(url.searchParams.get('item') ?? ''));
       if (name === 'mail-folders' && o.mail) return send(res, 200, { folders: await o.mail.folders(url.searchParams.get('source') ?? '') });
       const ask = (k: string) => url.searchParams.get(k) ?? '';
@@ -203,6 +261,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       if (name === 'browse' && o.folders) return send(res, 200, await o.folders.browse(ask('path') || undefined));
       if (name === 'pick' && o.asks) return send(res, 200, await o.asks.look(ask('id'), ask('at')));
       if (name === 'files' && o.preview) return send(res, 200, await o.preview.files(url.searchParams.get('source') ?? '', url.searchParams.get('find') ?? ''));
+      if (name === 'guard' && o.guard) return send(res, 200, o.guard.plan());
       if (name === 'received') return send(res, 200, { entries: received() });
       if (name === 'record') return send(res, 200, buildRecord(records.events(), o.home, checked(Query.record, query), new Date(now())));
       if (name === 'records') return send(res, 200, records.state());
@@ -213,6 +272,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     const read = <T>(s: z.ZodType<T>): T => checked(s, raw);
     const need = <T>(x: T | undefined): T => { if (!x) throw new LwError('internal', 'This is not available here.'); return x };
     switch (name) {
+      case 'bye': token = undefined; seen = 0; o.preview?.forget(); break; // The person closed the window, so the next one may open at once.
       case 'everywhere': { const b = read(Body.everywhere); levels.changeEverywhere(b.words, { confirm: b.confirm }); break }
       case 'folder-add': { const b = read(Body['folder-add']); return send(res, 200, { ok: true, added: need(o.folders).add(b.paths, { confirm: b.confirm }) }) }
       case 'folder-remove': { const b = read(Body['folder-remove']); need(o.folders).remove(b.source, { confirm: b.confirm }); break }
@@ -242,6 +302,9 @@ export async function startPage(o: PageOptions): Promise<Page> {
       case 'records-later': records.later(); break;
       case 'copy-save': return send(res, 200, { ok: true, saved: copies.save(read(Body['copy-save'])) });
       case 'copy-discard': copies.discard(read(Body['copy-discard']).copy_id); break;
+      case 'terminal-allow': pairing.allow(read(Body['terminal-allow']).id); break;
+      case 'terminal-deny': pairing.deny(read(Body['terminal-allow']).id); break;
+      case 'terminal-off': pairing.end(); break;
       case 'forget-names': copies.clear(); desk.forgetNames(); break;
       case 'preview': {
         if (!o.preview) return refuse(res, 404, 'There is nothing here.');
@@ -253,6 +316,10 @@ export async function startPage(o: PageOptions): Promise<Page> {
         return send(res, 200, made);
       }
       case 'preview-forget': o.preview?.forget(); break;
+      case 'guard': need(o.guard).add(read(Body.guard).sandbox); break;
+      case 'live-view': openFloor(); break;
+      case 'app-install': return send(res, 200, { ok: true, where: app.install() });
+      case 'app-remove': app.remove(); break;
       case 'stop': await o.stop(); break;
       case 'resume': await o.resume(); break;
       default: return refuse(res, 404, 'There is nothing here.');
@@ -265,7 +332,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     handle(req, res).catch((e: unknown) => {
       if (res.headersSent) return void res.destroy();
       if (e instanceof LwError) return send(res, 400, { error: { code: e.code, message: e.message } });
-      console.error('approval page failed:', (e as Error).name);
+      console.error('review window failed:', (e as Error).name);
       send(res, 500, { error: { code: 'internal', message: 'Something went wrong. Nothing was released.' } });
     });
   });
@@ -275,8 +342,26 @@ export async function startPage(o: PageOptions): Promise<Page> {
 
   return {
     port, open,
-    openFloor() { openBrowser(`http://127.0.0.1:${port}/floor`) },
-    nudge() { if (now() - seen > SEEN_MS && now() - opened > CODE_MS) open() },
-    close: () => new Promise(ok => { token = code = undefined; server.close(() => ok()); server.closeAllConnections() }),
+    openFloor,
+    bring(first) {
+      // Only our own window can come forward when asked. A browser can't, so there a new window takes over,
+      // unless the person is in the middle of typing something that would be lost.
+      if (now() - seen > SEEN_MS || (!canFront && !editing)) return open(first);
+      wish = first && SHOW.test(first) ? first : ''; show++;
+    },
+    nudge(front = false) {
+      if (!front && pairing.here && !elsewhere()) return; // The person is reviewing in a terminal, and the answer shows up there.
+      if (now() - seen <= SEEN_MS) { if (!front) return; if (!canFront && !editing) return open(); wish = ''; show++; return }
+      // A window that is still starting has an unused code. Once it signed in, only whether it is still there counts.
+      if (!code || now() - opened > CODE_MS) open(undefined, !front);
+    },
+    terminal: {
+      ask(hash) {
+        if (desk.stopped) throw new LwError('floor_stopped', 'Everything is stopped, so nothing is waiting for you.');
+        return pairing.ask(hash);
+      },
+      claim: pairing.claim, cancel: pairing.cancel,
+    },
+    close: () => new Promise(ok => { signedIn(); token = code = undefined; pairing.end(); server.close(() => ok()); server.closeAllConnections() }),
   };
 }

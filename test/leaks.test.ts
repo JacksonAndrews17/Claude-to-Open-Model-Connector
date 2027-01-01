@@ -202,14 +202,14 @@ test('the real background process: page opens by itself, approval there is what 
   await c.openApproval();
   assert.equal(urls.length, 2);
   await c.openFloor();
-  assert.equal(urls.pop(), `http://127.0.0.1:${port}/floor`, 'the dashboard needs no code');
+  assert.equal(urls.pop(), `http://127.0.0.1:${port}/floor?in=app`, 'the dashboard needs no code');
   assert.equal((await call(port, 'GET', '/floor/status')).status, 200);
-  await c.showApproval(); // What open_page does. A page is up, so the person is not signed out of it.
-  assert.equal(urls.length, 2);
+  await c.showApproval(); // What open_page does. A browser tab can't be brought forward, so a new page takes over.
+  assert.equal(urls.length, 3);
   await c.openFloor();
   const all = JSON.stringify(seen);
   none(all);
-  for (const u of urls.slice(0, 2)) assert.ok(!all.includes(u.split('#')[1]!) && !onDisk(x.home, u.split('#')[1]!));
+  for (const u of urls.slice(0, 3)) assert.ok(!all.includes(u.split('#')[1]!) && !onDisk(x.home, u.split('#')[1]!));
   assert.ok(!onDisk(x.home, token) && readdirSync(x.home).includes('received.jsonl') && !readFileSync(join(x.home, 'received.jsonl'), 'utf8').includes('Zanzibarova'));
   assert.equal((await call(port, 'GET', '/api/received', undefined, { 'x-lw-token': token })).status, 200);
 });

@@ -26,7 +26,7 @@ In the steps below, `/path/to/contracts` stands for your private folder.
 
 Skip steps 1 and 2 if you never use Claude Code.
 
-**The quick way:** ask Claude to open the Halfdoor setup page, and go to "Block the other way in". It shows the lines it will add for your private folders, and adds them when you press the button. Your other settings stay, and a copy of the old file is kept beside it as `settings.json.before-halfdoor`. Do it again after you add a folder. Then restart Claude Code and carry on at step 3. On Windows it adds the rule but not the sandbox, which doesn't work there.
+**The quick way:** open Halfdoor, choose **Privacy** and find **Claude Code**. It shows the lines it will add for your private folders, and adds them when you press the button. Your other settings stay, and a copy of the old file is kept beside it as `settings.json.before-halfdoor`. Do it again after you add a folder. Then restart Claude Code and carry on at step 3. On Windows it adds the rule but not the sandbox, which doesn't work there.
 
 It won't add a rule for a whole home folder, drive or computer, because that would stop Claude Code from working. Add the folders inside it that matter most as well, and each one gets its own rule.
 
@@ -96,57 +96,64 @@ Never add the private folder, or a folder that contains it, to a Claude Desktop 
 
 The same goes for smaller ways of adding a file. Typing `@` and picking a file adds that file to the conversation. On a Mac, Claude Desktop's Quick Entry box, or `@` followed by an app's window, can add a screenshot or the file you have open in another app. Close private files before you use these. Private mode does not see or stop any of them.
 
-## While the approval page is open
+## While Halfdoor is open
 
-The approval page shows your private text so you can check it. **Do not let Claude control your browser or your screen while it is open.** Turn off computer use and browser control, such as Claude in Chrome, first. Otherwise Claude could read the page or press Approve.
+Halfdoor shows your private text so you can check it. **Do not let Claude control your browser or your screen while it is open.** Turn off computer use and browser control, such as Claude in Chrome, first. Otherwise Claude could read the window or press Send to Claude.
 
-## The five approval levels
+## How often Halfdoor checks with you
 
-You choose one for each private folder. Level 1 is the default.
+You choose for each private folder, or for all of them at once under **Privacy**. The first choice is where every new folder starts. Answers from scans and photos wait for you whatever you choose.
 
-| Level | Name | What happens | Suits |
-|---|---|---|---|
-| 1 | `ask_every` | Every item waits for you to approve it | Sensitive files, new setups |
-| 2 | `ask_per_job` | You review the whole job once | A task you trust, with a final look |
-| 3 | `ask_if_flagged` | Items with nothing flagged go through, the rest wait | Routine jobs |
-| 4 | `auto` | The details you chose to hide are hidden where found, then released without asking | Low-risk files |
-| 5 | `bypass` | Nothing in the text is hidden and nothing waits, for a set time (30 minutes unless changed, 8 hours at most) | Invented files only |
+| Choice | What goes to Claude | Suits |
+|---|---|---|
+| **Read every answer** | Nothing until you send it | Sensitive files, new setups |
+| **Read each job once, as one list** | Nothing until you have read the finished job | A task you trust, with a final look |
+| **Ask me only when something looks private** | Answers with nothing flagged go by themselves. The rest wait for you | Routine jobs |
+| **Don't ask me** | Everything, with the details Halfdoor finds hidden | Low-risk files |
 
-Levels 3 and 4 rely on automatic hiding to catch everything, and it will not. Level 5 has no protection. Moving to a looser level needs your confirmation on the local settings page. Claude has no tool to do it.
+The last two rely on automatic hiding to catch everything, and it will not. Checking less needs your confirmation in the app. Checking more applies at once. Claude has no tool to change either.
+
+Under **Advanced** in a folder you can also **pause protection** for a set time (30 minutes unless changed, 8 hours at most). Nothing is hidden or held then, except answers from scans. Use it only with invented files.
+
+In the settings file these are `ask_every`, `ask_per_job`, `ask_if_flagged`, `auto` and `bypass`.
+
+## Review in a terminal
+
+If you would rather stay in a terminal, run `halfdoor review --here` in your own terminal window, not inside Claude Code. Halfdoor asks you to allow it in its window, with a matching number. Then **s** sends an answer to Claude, **d** holds it back, **c** compares it with your file and **q** quits. Editing and settings stay in the app.
 
 ## Add more folders, a drive or the whole computer
 
-Open the approval page, then the **Folders and mail** tab, and press **Choose what to add**. Tick usual places such as Documents, find other folders, or choose your home folder, a drive or the whole computer. You can tick several at once. Everything you add starts private and asks about every item.
+In Halfdoor, choose **Folders** and press **Add a folder**. Tick usual places such as Documents, find other folders, or choose your home folder, a drive or the whole computer. You can tick several at once. Everything you add starts private and asks about every item.
 
 For a whole home folder, drive or computer:
 
 - **You pick the files for each job.** Claude can suggest words to look for in names. You see what matches, and choose. Claude learns only how many files you gave it.
 - **It reads documents only:** text, CSV, PDF, Word and Excel files, and saved emails. Photos are left out, so add their own folder if you want those read.
 - **Left out:** system folders, app data, hidden files and other people's accounts.
-- **It always stays private.** It can't be made open or set to `bypass`.
+- **It always stays private.** It can't be made open, and its protection can't be paused.
 - **A deny rule for all of it would stop Claude Code from working.** In step 1, add a rule for each folder inside it that matters, such as Documents.
 
 In every folder, files and folders named like passwords or keys are never read. Halfdoor goes by the name only, so a password inside an ordinary document is not noticed.
 
 **Give one folder stricter rules.** Add the big folder, then add the folder inside it as well. The inner one gets its own settings.
 
-**Remove a folder** on the same tab. Your files stay where they are. Halfdoor forgets that folder's settings and words.
+**Remove a folder** at the bottom of its own screen. Your files stay where they are. Halfdoor forgets that folder's settings and words.
 
 ## Review a big job
 
 When five or more short answers are waiting, they appear in one table with the flagged ones at the top. Each row shows everything Claude would get for that file.
 
 1. Read a row, then tick it. The up and down arrow keys move between ticks.
-2. Press **Open** to compare an answer with the file, or to edit it. Press **Reject** to keep it back.
-3. Press the **Approve** button under the table. It says how many you ticked. Anything you leave is not sent.
+2. Press **Open** to compare an answer with the file, or to edit it. Press **Don't send** to keep it back.
+3. Press **Send ticked rows to Claude** under the table. Anything you leave is not sent.
 
-Longer answers stay below the table in full. To go back to one answer at a time, press **Show every item in full**.
+Longer answers stay below the table in full. To go back to one answer at a time, press **One at a time instead**.
 
 ## Choose what Claude can see
 
-**Not sure where to start?** In the Folders and mail tab, open the folder and choose a preset: law, accounting, health or home paperwork. A preset only adds hiding, and suggests words of your own to add. It is a starting point. It does not make a folder comply with any law or professional rule.
+**Not sure where to start?** Open the folder and find **Quick start for your kind of paperwork**: law, accounting, health or home paperwork. A preset only adds hiding, and suggests words of your own to add. It is a starting point. It does not make a folder comply with any law or professional rule.
 
-Each private folder has its own choices. Change them on the approval page: open the **Folders and mail** tab and find **What Claude can see**.
+Each private folder has its own choices. In Halfdoor, open the folder and find **What Claude can see**.
 
 | Setting | Starts as | What changing it reveals |
 |---|---|---|
@@ -165,18 +172,18 @@ Each private folder has its own choices. Change them on the approval page: open 
 - **Passwords and other codes** are always hidden where found, and so are finds with no clear kind.
 - **The model sometimes files a detail under the wrong kind.** So turning one kind off can show details of another.
 - **A name can give away who an answer is about,** even when names in the text are hidden. In a shown name, only your own words and details with a fixed pattern, such as an email address, are hidden. The model does not check names. In a large folder, the list of folders gives the first 200 or so names.
-- **Words for every folder.** Use **Always hide these words** at the top of the Folders and mail tab. They count in every private folder, including ones you add later.
+- **Words for every folder.** Use **Words to always hide** under **Privacy**. They count in every private folder, including ones you add later.
 - **Patterns.** Use `#` for a digit, at least two together: `INV-####` hides INV-0042. End with `*` to hide every word that starts the same: `Blue*` hides Bluefinch.
 - **Your own words** match whatever the capitals, accents and spacing. Misspellings and nicknames are not matched. The list is kept in plain text on your computer, so another program running as you, including a command Claude Code runs, could read it. Halfdoor never sends the list to Claude or writes it in the activity log.
 - **Hiding more applies at once.** Showing more needs you to confirm it on the page. Claude has no tool to change these settings. It is told whether file names are shown, which kinds are hidden, and the folder's name if you show it.
-- **Changes apply to new answers and to ones still waiting.** An answer that changes while you are looking at it has to be read again before you approve it. Nothing takes back what Claude already received.
+- **Changes apply to new answers and to ones still waiting.** An answer that changes while you are looking at it has to be read again before you send it. Nothing takes back what Claude already received.
 - **At `ask_if_flagged`,** an answer still waits for you if it holds a detail you chose not to hide, when the search found it.
 - **At `bypass`** nothing in the text is hidden, your own words included. Names still follow your setting.
 - **If you make a folder open and then private again,** names go back to hidden and the five kinds that start as hidden are hidden again. Your own words are kept.
 
-## Preview a file
+## Try it on a file
 
-On the approval page, open the **Folders and mail** tab and find **Preview a file** under your private folder. Pick a file and press **Preview**.
+In Halfdoor, open the folder and find **Try it on a file**. Pick a file and press **Preview**.
 
 - **With no question,** you see the whole file with its details hidden, next to the original. Claude never gets a whole file unless an answer repeats it. This view is for checking the hiding.
 - **With a question,** the model on your computer answers it, and you see that answer exactly as Claude would get it. Claude writes its own questions, so real answers will differ.

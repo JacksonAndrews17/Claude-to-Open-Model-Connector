@@ -1,6 +1,6 @@
 # The contract
 
-What the MCP server, dashboard, approval page and tests agree on. The code in
+What the MCP server, dashboard, the Halfdoor app and tests agree on. The code in
 [`src/contract`](../src/contract) is the source of truth. This page explains it.
 
 | File | Holds |
@@ -68,7 +68,7 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 - **There is no approve tool and no tool that loosens a setting.**
 - **`setup_status`** and **`set_up`** let Claude set Halfdoor up with the person in the chat. See [Setup in the chat](#setup-in-the-chat).
 - **`show_floor`** gives the same counts as `floor_status`. In an app that can draw [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview), the floor appears in the chat. In others it opens in the browser. `shown` says which. Whatever is drawn in the chat passes through the Claude app, so only counts and IDs may go there, never text that waits for approval.
-- `open_page` opens the dashboard, the approval page or the setup page on the person's screen. Claude gets no address.
+- `open_page` opens the live view, the Halfdoor app or setup on the person's screen. Claude gets no address.
 - `fill_names` takes a draft with labels such as `[name 3]` and holds it for the person. See [Finished copies](#finished-copies).
 - `stamp_copy` takes only a file already in the output folder and writes a new copy beside it.
 
@@ -82,7 +82,7 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 - **`model_app`** opens an installed Ollama or LM Studio, or Ollama's download page. Programs and addresses are fixed in the code. Halfdoor installs nothing.
 - **`model`** uses a model that is already there, or asks Ollama for one on the same short list as the setup page.
 - **`halfdoor_app`** opens Halfdoor's own window, where the person can install it as an app. It is missing until this version has one.
-- **`practice`** writes three made-up letters. Claude then starts an ordinary private job on them and gets only what the person approves. A practice started on the setup page still belongs to the person, and Claude can't get its results. The letters are removed when the first real folder is added.
+- **`practice`** writes three made-up letters. Claude then starts an ordinary private job on them and gets only what the person approves. A practice started in setup still belongs to the person, and Claude can't get its results. The letters are removed when the first real folder is added.
 - **`folder`** opens the computer's own folder chooser. Only the person can pick. Claude can't suggest a path, and learns only what came of it, such as `added` or `cancelled`. The folder is private and asks about every answer. A whole home folder, drive or computer is refused here and needs the page.
 - **Not in the chat:** Claude Code rules, opening a folder up, approving, and anything that shows Claude more.
 
@@ -108,17 +108,35 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 
 Every answer goes to the approval desk ([`src/private`](../src/private)) before Claude can have it.
 
-- **The level in force** is the stricter of the settings file and what the person last confirmed on the approval page. A looser level in the file does nothing until confirmed. `bypass` in the file is ignored: it exists only in memory, with an end time.
+- **The level in force** is the stricter of the settings file and what the person last confirmed in the Halfdoor app. A looser level in the file does nothing until confirmed. `bypass` in the file is ignored: it exists only in memory, with an end time.
 - **Waiting text** is held in memory, never on disk, in events or in errors. Released results of private jobs are also in memory, so a restart ends the job and Claude cannot fetch them again.
 - **Failures** say only `withheld`. The person sees the reason on the page.
-- **The approval page** is on `127.0.0.1` at a port chosen at start. `halfdoor review` opens it. Its address is never written down or returned to a caller.
+- **The app's page** is on `127.0.0.1` at a port chosen at start. `halfdoor review` opens it. Its address is never written down. The only caller that gets its port is a terminal the person said yes to.
 - **The table for big jobs.** Once a job has five or more short answers waiting, the page shows them as rows, flagged ones first. A row shows all of the text Claude would get. An answer that a row can't show in full stays a full card. A tick keeps the hash of the text in that row, and a row that changes loses its tick. The page sends the ticked hashes, and if one no longer matches, nothing is released. There is no "tick all".
 - **The model** must be on this computer.
-- **Anything read from a picture** (a photo, or a PDF page that pictures cover by half or more) is flagged `scanned` and waits for the person at every level, `bypass` and "approve the rest" included. Code that could send file text to Claude must use `readAll()` in [`sources.ts`](../src/core/sources.ts) and honor `scanned`.
+- **Anything read from a picture** (a photo, or a PDF page that pictures cover by half or more) is flagged `scanned` and waits for the person at every level, `bypass` and "send the rest" included. Code that could send file text to Claude must use `readAll()` in [`sources.ts`](../src/core/sources.ts) and honor `scanned`.
+
+- **The window** ([`window.ts`](../src/private/window.ts)) is Halfdoor's own, and the normal browser is the fallback, with a new code. One that opens by itself doesn't take the keyboard on a Mac. An open window is reused, and is never replaced while the person is typing.
+- **History** may show the person their own name for a file Claude knows as `file_012`. That name comes from memory, so it is gone after a restart. It is never written to `received.jsonl`.
+- **"All folders at once"** sets each folder's level one by one. There is no stored overall level, so a new folder always starts at `ask_every`.
+- **Halfdoor in the person's apps** ([`install.ts`](../src/private/install.ts)) is made only on a click. Only something Halfdoor made is replaced or removed.
+
+### Reviewing in a terminal
+
+`halfdoor review --here` shows what waits in the person's own terminal ([`src/terminal`](../src/terminal), [`pairing.ts`](../src/private/pairing.ts)). Claude Code can run the same command and reach the same socket, so the socket never gives out private text, or a token for it, on request.
+
+- **The person says yes in the Halfdoor window.** `pairTerminal` gives back an id and a two-digit number, and the window shows the same number. Only a click there, which needs the page's token, allows it.
+- **Only the terminal that asked can collect the answer.** It makes a secret, sends its SHA-256 hash with `pairTerminal`, and the secret itself with `claimTerminal`. After a yes, that gives a port and a token once.
+- **Asking is limited.** One request at a time, for two minutes. After a no, or no answer, none for a minute. At most five in ten minutes without a yes.
+- **The token is good for** reading what waits and the file behind it, approving one answer by its hash, rejecting one, and signing off. Edit, "send the rest", levels, folders and everything else answer 403. Its state holds the waiting answers and a count of other things, nothing more.
+- **It ends** 15 minutes after the last key press, on Stop everything, on Disconnect in the window, when another terminal is connected, and when the review closes.
+- **Where it runs:** not without a terminal, not when Claude Code started it, not inside tmux, screen or a recorder, and not in a terminal without a second screen. These checks stop accidents. The question in the window is what stops a program.
+- **What is drawn:** private text only on the terminal's second screen, which is emptied and closed on every way out that a program can catch. The normal screen gets our own sentences and counts. Control, hidden and direction-changing characters show as markers.
+- **Send to Claude** works only once the end of the answer was on screen, and not in the first 400 ms of an answer.
 
 ### Which files may be read
 
-- **Adding and removing folders** happens on the approval page, on the setup page, in the install form, or in the computer's own folder chooser, which `set_up` can open. Claude has no tool that names or removes a folder. New folders are private and ask about every item.
+- **Adding and removing folders** happens in the Halfdoor app, in setup, in the install form, or in the computer's own folder chooser, which `set_up` can open. Claude has no tool that names or removes a folder. New folders are private and ask about every item.
 - **A folder inside another** is allowed when the outer one is private. The inner one keeps its own settings, and is left out of the outer one. The outer one's own words count in it too.
 - **A private folder that vanishes from the settings file** stays closed, even inside another, until the person includes it on the page. Otherwise an edit could put its files under looser rules.
 - **A broad folder** is a whole home folder, drive or computer. It is always private, never `bypass`, and only documents count: txt, md, csv, tsv, tex, pdf, docx, xlsx, xlsm, eml and msg. Pictures are left out, because nearly all would be photos. System folders, app data and other accounts are left out ([`protected.ts`](../src/core/protected.ts)).
@@ -133,7 +151,7 @@ Claude gets labels such as `[name 3]` in place of hidden details, and can follow
 - **One detail, one label, per folder.** It stays the same across files and jobs. "Hana Abara" and "Ms Abara" can still get two labels, because two people can share a surname. Within one answer, part of a full name takes the full name's label.
 - **Never used twice.** No two folders share a number. After a restart the counts go on from a higher number, so an old label never means someone new. Numbers can skip.
 - **Kept in memory only.** `numbers.json` holds how far each count has got and nothing about what a label stands for.
-- **In an instruction,** Claude may use a label it was sent from the same folder. The local model gets the real detail. That detail is then hidden in every answer of the job, even for a file that lacks it. Any other label is refused, with the same message whether it exists or not. The approval page shows what each label stood for.
+- **In an instruction,** Claude may use a label it was sent from the same folder. The local model gets the real detail. That detail is then hidden in every answer of the job, even for a file that lacks it. Any other label is refused, with the same message whether it exists or not. The Halfdoor app shows what each label stood for.
 - **File aliases** such as `file_012` follow the same rules.
 - **Look-alikes:** text in a file that reads like a label reaches Claude with round brackets, as `(name 2)`.
 - The background process stays up for four idle hours, not 15 minutes, while Claude holds labels.
@@ -155,9 +173,9 @@ Claude can write a letter with labels in it. The person gets it with the real de
 
 Each private source has `privacy`: `folder_name` and `file_names` (`hidden` or `shown`), `hide` (kinds of detail) and `words` (the person's own words).
 
-- **In force** is the strictest combination of `privacy` in the settings file and what the person confirmed on the approval page: a name is shown only if both say so, and the hidden kinds and words of both are added together. The file can only make things stricter. A source with no `privacy` in the file counts as the defaults.
+- **In force** is the strictest combination of `privacy` in the settings file and what the person confirmed in the Halfdoor app: a name is shown only if both say so, and the hidden kinds and words of both are added together. The file can only make things stricter. A source with no `privacy` in the file counts as the defaults.
 - **Defaults:** both names hidden. `people`, `organisations`, `contact`, `numbers` (which covers dates of birth) and `health` hidden. `dates` and `amounts` shown. Codes such as passwords, and finds with no clear kind, are always hidden.
-- **Changing it:** only on the approval page. Hiding more applies at once. Showing more needs confirmation. Claude has no tool for it, and the install form has none of these settings.
+- **Changing it:** only in the Halfdoor app. Hiding more applies at once. Showing more needs confirmation. Claude has no tool for it, and the install form has none of these settings.
 - **Takes effect** on new answers and on waiting ones, not on text already released. Hiding names again also covers released answers Claude has not collected. An answer that changes on screen must be read again before approval, because its hash changes.
 - **Own words** are hidden wherever they appear, ignoring capitals, accents and spacing, and labelled `[hidden n]`. They are stored in plain text on this computer, never sent to Claude and never put in an event.
 - **Words for every folder** are `words_everywhere` in the settings file, plus those in `everywhere.json`. Adding one to the file counts at once. Removing one needs the person's confirmation on the page.
@@ -168,11 +186,11 @@ Each private source has `privacy`: `folder_name` and `file_names` (`hidden` or `
 - **`bypass`** hides nothing in the text, own words included. Names still follow the setting.
 - **Open, then private again** resets names to hidden and adds back the standard five kinds. Words are kept.
 - **Event:** `gate.privacy_changed` holds `source_id` and `setting` (`folder_name`, `file_names` or `hide`). A change to the own words counts as `hide`. `folder.added` and `folder.removed` hold only `source_id`.
-- **Event:** `gate.mode_changed` holds `source_id` and `mode`, the new one (`open` or `private`). The actor is `person` for a switch on the approval page, and `server` when an edit to the settings file made an open folder private. An edit can never make a folder open by itself.
+- **Event:** `gate.mode_changed` holds `source_id` and `mode`, the new one (`open` or `private`). The actor is `person` for a switch in the Halfdoor app, and `server` when an edit to the settings file made an open folder private. An edit can never make a folder open by itself.
 
 ### Presets
 
-Starting choices for law, accounting, health and home paperwork ([`src/private/presets.ts`](../src/private/presets.ts)), on the approval page.
+Starting choices for law, accounting, health and home paperwork ([`src/private/presets.ts`](../src/private/presets.ts)), in the Halfdoor app.
 
 - A preset only adds hiding. It hides both names again, adds its kinds of detail, keeps the person's words and leaves the approval level alone. So it needs no confirmation.
 - Use `applyPreset(levels, source, id)`. It goes through the same check as any other change, and logs the same events.
@@ -181,7 +199,7 @@ Starting choices for law, accounting, health and home paperwork ([`src/private/p
 
 ### Previews
 
-The approval page can show the person what Claude would get from one file ([`src/private/preview.ts`](../src/private/preview.ts)).
+The Halfdoor app can show the person what Claude would get from one file ([`src/private/preview.ts`](../src/private/preview.ts)).
 
 - It uses the desk's own `find` and `prepare`, as real answers do. Trial words are added to the words in force, so a preview can only hide more. Its label numbers are its own and thrown away: it uses up none of the folder's numbers, and Claude can't use them.
 - It is for the page only. There is no tool or event for it, and nothing goes in `received.jsonl`, `jobs/` or `floor_status`.
@@ -207,7 +225,7 @@ A source can be a Gmail or Outlook mailbox instead of a folder ([`src/mail`](../
 
 ## The record, and deleting old records
 
-Only the approval page reaches these. Claude has no tool for them.
+Only the Halfdoor app reaches these. Claude has no tool for them.
 
 - **The record** counts from `events.jsonl`, for a period and optionally one folder or job. The stored text gives only the markers, such as `[name 1]`, and the lists of names. The record says when that text is gone. It lists what was sent, never that it was safe.
 - **The rule** is in `records.json`: `mode` (`off`, `ask` or `auto`), `keep_days` and `kinds`. Without the file the mode is `off`. A file that can't be read counts as `off`, and the page says so. Only the page writes it. Turning on `auto`, or making it delete more, needs confirmation.

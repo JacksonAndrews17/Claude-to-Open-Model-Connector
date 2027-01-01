@@ -47,7 +47,11 @@ All of it is on your computer, in the `.halfdoor` folder in your home folder, re
 - your mailbox sign-in, encrypted, if you chose to stay signed in
 - a technical log
 
-If you use the setup page to block Claude Code, it adds the paths of your private folders to Claude Code's own settings file and keeps a copy of the old file beside it. Claude Code may be able to read those paths.
+If you have Halfdoor block Claude Code, it adds the paths of your private folders to Claude Code's own settings file and keeps a copy of the old file beside it. Claude Code may be able to read those paths.
+
+If you add Halfdoor to your apps, it makes a small starter on your computer: in your own Applications folder on a Mac, in the Start menu on Windows, or in the applications menu on Linux. It holds the place where Halfdoor is installed and nothing about your files. You can remove it in Halfdoor, under Privacy. On Windows and Linux, Halfdoor's window is Edge or Chrome with a separate profile in `.halfdoor`, apart from your own browsing. If no such window can open, your normal browser is used.
+
+While Halfdoor runs, its history can show you your own file names next to what Claude received. Those names are in memory only.
 
 Letters you choose to save, with the real details filled in, go in your own private folder and stay there until you delete them.
 
@@ -55,7 +59,7 @@ Apart from those, it does not store private text that was never released. Your m
 
 ## How long it is kept
 
-Until you delete it. On the approval page you can have Halfdoor delete old copies of what Claude received, results from open folders and receipts: when you press the button, after asking you, or automatically after a number of days you choose. Automatic deletion is off unless you turn it on, and runs only while Halfdoor is running. The activity log and your settings stay. Deleting here does not delete anything from Claude or from backups of your computer.
+Until you delete it. In Halfdoor, under History, you can have Halfdoor delete old copies of what Claude received, results from open folders and receipts: when you press the button, after asking you, or automatically after a number of days you choose. Automatic deletion is off unless you turn it on, and runs only while Halfdoor is running. The activity log and your settings stay. Deleting here does not delete anything from Claude or from backups of your computer.
 
 To erase everything, disconnect any mailbox first, because deleting the folder does not withdraw the permission at Google or Microsoft or remove the key your system holds for a kept sign-in. Then stop your jobs, close the Claude app and delete the `.halfdoor` folder. Uninstalling the plugin or extension does not delete it. The steps are under [Remove it](https://github.com/JacksonAndrews17/Halfdoor/blob/main/README.md#remove-it).
 

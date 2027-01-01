@@ -1,79 +1,152 @@
-  /* ---------- folders ---------- */
+  /* ---------- folders and mailboxes: a list, and one at a time ---------- */
+
+  const places = { folders: { open: null }, mail: { open: null } };
+  const placeOf = (f) => (f.kind === 'mail' ? 'mail' : 'folders');
+  const CHEVRON = 'M9 5l7 7-7 7';
+
+  const parts = (path) => String(path).split(/[\\/]+/).filter(Boolean);
+  /** The name people know it by. The whole path is under Advanced. */
+  function folderName(f) {
+    if (f.kind === 'mail') { const a = mailAccount(f); return a.address || a.name; }
+    const p = parts(f.path);
+    return p.length ? (/^[A-Za-z]:$/.test(p.at(-1)) ? 'Drive ' + p.at(-1) : p.at(-1)) : 'This whole computer';
+  }
+  const nameOf = (source) => { const f = state.folders.find((x) => x.source === source); return f ? folderName(f) : source; };
+  /** The checks in src/private/routes.ts speak to people who know the settings files. These say the same in a few words. */
+  const CODE_WAY = 'Claude Code could open it', APP_WAY = 'A Claude add-on could open it', PART_WAY = 'Claude Code is partly blocked', WIN_WAY = 'Claude Code is mostly blocked', NO_CHECK = 'Not fully checked';
+  const WAY_ORDER = [APP_WAY, CODE_WAY, PART_WAY, WIN_WAY, NO_CHECK];
+  const WAYS = {
+    [CODE_WAY]: 'Halfdoor controls only what goes through it. Claude\u2019s coding tool can open files by itself unless it is told to stay out. If nobody uses Claude Code on this computer, you can leave this.',
+    [PART_WAY]: 'It is told not to open this folder, but a script it runs still could. To close that too, tick \u201cAlso limit the commands it runs\u201d under Privacy.',
+    [WIN_WAY]: 'It is told not to open this folder, but a script it runs still could. Windows has no way to close that, so avoid using Claude Code on this computer for private work.',
+    [APP_WAY]: 'Another add-on in the Claude app can reach this folder, so Claude could read it without asking you. Turn it off in the Claude app, under Settings, then Extensions.',
+    [NO_CHECK]: 'Halfdoor could not check every other way Claude might open this folder.',
+  };
+  const wayIn = (list) => {
+    const all = new Set(list.map((w) => /could not be read|did not finish/.test(w) ? NO_CHECK : /Claude Desktop/.test(w) ? APP_WAY : /sandbox does not run/.test(w) ? WIN_WAY : /sandbox/.test(w) ? PART_WAY : CODE_WAY));
+    if (all.has(CODE_WAY)) for (const w of [PART_WAY, WIN_WAY]) all.delete(w);
+    return [...all].sort((a, b) => WAY_ORDER.indexOf(a) - WAY_ORDER.indexOf(b));
+  };
+  /** A message's own subject and date, without the code that keeps two alike apart. */
+  const fileShown = (source, file) => {
+    const m = state.folders.some((f) => f.source === source && f.kind === 'mail') && /^(\d{4}-\d\d-\d\d) (.*) \([0-9a-f]{8}\)$/s.exec(String(file));
+    return m ? '\u201c' + m[2] + '\u201d, ' + new Date(m[1] + 'T12:00:00').toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) : file;
+  };
+  const inside = (f) => parts(f.path).at(-2);
+  const needsYou = (f) => f.left_out.length > 0 || !!(f.asked_for && !leftAlone.has(f.source + JSON.stringify(f.asked_for))) || (f.kind === 'mail' && mailNeeds(f));
+
+  function openFolder(f, back) {
+    const place = placeOf(f);
+    places[place].open = back ? null : f.source;
+    showTab(place);
+    const to = back ? folderViews.get(f.source)?.row : folderViews.get(f.source)?.node.querySelector('h2');
+    if (to) { if (!back) to.tabIndex = -1; to.focus({ preventScroll: true }); }
+  }
 
   function renderFolders() {
-    const nodes = [];
+    mailArrived();
     for (const f of state.folders) {
       let view = folderViews.get(f.source);
-      if (!view) { view = { node: el('article', { class: 'folder' }), sig: '' }; folderViews.set(f.source, view); }
+      if (!view) { view = { node: el('article'), sig: '', row: el('button', { type: 'button', class: 'line', on: { click: () => openFolder(view.folder) } }), rowSig: '' }; folderViews.set(f.source, view); }
       view.folder = f;
-      drawFolder(view);
-      nodes.push(view.node);
+      drawRow(view);
+      if (places[placeOf(f)].open === f.source) drawFolder(view);
     }
-    if (!nodes.length) nodes.push(ui.noFolders || (ui.noFolders = el('p', { class: 'empty' }, 'No folders are set up yet.')));
-    arrange(ui.folderList, mailArrange(nodes));
+    for (const [place, box] of [['folders', ui.folderList], ['mail', ui.mailList]]) {
+      const list = state.folders.filter((f) => placeOf(f) === place), at = places[place];
+      if (at.open && !list.some((f) => f.source === at.open)) at.open = null;
+      const nodes = at.open ? [folderViews.get(at.open).node] : [ui[place + 'Head'] || (ui[place + 'Head'] = el('div')), ...(list.length ? [ui[place + 'Rows'] || (ui[place + 'Rows'] = el('div', { class: 'card lines' }))] : [])];
+      if (!at.open && list.length) arrange(ui[place + 'Rows'], list.map((f) => folderViews.get(f.source).row));
+      if (!at.open) setHead(place, list.length);
+      arrange(box, place === 'mail' ? mailArrange(nodes, !!at.open) : nodes);
+    }
+    ui.adder.hidden = !!places.folders.open;
+  }
+
+  function setHead(place, n) {
+    const head = ui[place + 'Head'], sig = String(!!n);
+    if (head.dataset.v === sig) return;
+    head.dataset.v = sig;
+    head.replaceChildren(...(place === 'folders'
+      ? [el('h2', null, 'Folders'), el('p', { class: 'lead' }, n ? 'The model on this computer can read these for you. Halfdoor never gives Claude the files.' : 'Add a folder, and the model on this computer can read it for you. Halfdoor never gives Claude the files.')]
+      : [el('h2', null, 'Mail'), el('p', { class: 'lead' }, 'Let the model on this computer read mail for you. You choose what it may read, and what Claude gets is up to you.')]));
+  }
+
+  function drawRow(view) {
+    const f = view.folder, level = f.mode === 'private' ? f.level : 'open';
+    const sig = JSON.stringify([f.path, level, f.size, f.warnings.length, needsYou(f), f.kind === 'mail' && state.mail?.boxes.find((b) => b.source === f.source)]);
+    if (sig === view.rowSig) return;
+    view.rowSig = sig;
+    const mail = f.kind === 'mail';
+    const notes = [mail ? mailAccount(f).name : null, LEVEL_ROW[level], f.size && !mail ? filesText(f.size.files) + (f.size.counting ? ' so far' : '') : null].filter(Boolean).join(' \u00b7 ');
+    view.row.replaceChildren(icon(SCREENS[mail ? 2 : 1][2]), el('span', { class: 'grow' }, el('strong', null, bdi(folderName(f))), el('span', { class: 'muted' }, notes)),
+      needsYou(f) ? el('span', { class: 'pill' }, mail ? (state.mail?.boxes.find((b) => b.source === f.source)?.signed_in === false ? 'Sign in again' : 'Choose what Halfdoor may read') : 'Needs you') : f.warnings.length ? el('span', { class: 'pill' }, wayIn(f.warnings)[0]) : '', icon(CHEVRON));
   }
 
   function drawFolder(view) {
-    const f = view.folder;
+    const f = view.folder, mail = f.kind === 'mail';
     const p = pending.get(f.source);
-    const sig = JSON.stringify([f, p && [p.kind, p.level, p.key, p.path], leftAlone.has(f.source + JSON.stringify(f.asked_for)), state.approval.bypass_minutes, state.folders.length > 3]);
+    const sig = JSON.stringify([f, p && [p.kind, p.level, p.key, p.path], leftAlone.has(f.source + JSON.stringify(f.asked_for)), state.approval.bypass_minutes]);
     if (sig === view.sig) return;
     view.sig = sig;
-    const hadNode = view.node.contains(document.activeElement);
-    const had = hadNode && document.activeElement.getAttribute('data-fid');
-    const out = [el('h3', null, bdi(f.source)),
-      el('dl', { class: 'facts' },
-        el('dt', null, 'Where it is'), el('dd', null, bdi(f.path), f.broad ? '\nA whole home folder, drive or computer. You pick the files for each job.' : ''),
-        f.inside ? [el('dt', null, 'Inside'), el('dd', null, bdi(f.inside), '. This folder keeps its own settings. Words hidden in ', bdi(f.inside), ' are hidden here too.')] : null,
-        f.size ? [el('dt', null, 'Files'), el('dd', null, sizeText(f.size))] : null,
-        el('dt', null, 'Kind'), el('dd', null, f.mode === 'private' ? 'Private: what Claude gets depends on the review level' : 'Open: Claude gets real file names and full results'),
-        el('dt', null, 'Review level'), el('dd', null, f.mode === 'private' ? LEVEL_NAME[f.level] : 'None. Open folders are not reviewed.'),
-        f.bypass_ends_at ? [el('dt', null, 'Bypass ends'), el('dd', null, clock(f.bypass_ends_at))] : null)];
-    for (const w of f.warnings) out.push(el('p', { class: 'box warn' }, '\u26a0 Warning: ', safe(w)));
-    for (const path of f.left_out) out.push(leftOut(view, f, path));
-    if (f.asked_for && !leftAlone.has(f.source + JSON.stringify(f.asked_for))) out.push(askedFor(view, f));
-
+    const had = view.node.contains(document.activeElement) && document.activeElement.getAttribute('data-fid');
     const redraw = (fid) => { view.sig = ''; drawFolder(view); applyEnabled(); if (fid) { const b = view.node.querySelector('[data-fid="' + fid + '"]'); if (b) b.focus(); } };
     const choose = (want, fid) => { pending.set(f.source, want); redraw(fid); };
+    const at = inside(f), secret = f.mode === 'private';
 
-    if (f.mode === 'private') {
-      out.push(el('h4', null, 'Choose a review level'));
-      out.push(el('ul', { class: 'levels' }, LEVELS.filter((level) => !(f.broad && level === 'bypass')).map((level) => {
-        const current = level === f.level;
-        const looser = LEVELS.indexOf(level) > LEVELS.indexOf(f.level);
-        const row = el('li', { class: current ? 'current' : null },
-          el('div', null, el('strong', null, LEVEL_NAME[level]), el('p', { class: 'muted' }, LEVEL_TRUTH[level])),
-          current ? el('span', { class: 'badge' }, '\u2713 In use') : button(looser ? 'Loosen to this\u2026' : 'Use this', () => {
-            if (looser) choose({ kind: 'level', level, minutes: String(state.approval.bypass_minutes) }, 'back');
-            else { pending.delete(f.source); act('lv' + f.source, '/api/level', { source: f.source, level, confirm: false }, 'Review level changed.'); }
-          }, { fid: 'lv-' + level }));
-        if (!current) row.querySelector('button').setAttribute('aria-label', (looser ? 'Loosen to: ' : 'Use: ') + LEVEL_NAME[level] + ', for folder ' + plain(f.source));
-        return [row, p && p.kind === 'level' && p.level === level ? el('li', null, confirmPanel(view, f, p, redraw)) : null];
-      })));
-      if (!f.broad) out.push(el('div', { class: 'row' }, button('Make this an open folder\u2026', () => choose({ kind: 'mode' }, 'back'), { fid: 'mode' })));
-      if (p && p.kind === 'mode') out.push(confirmPanel(view, f, p, redraw));
-      out.push(...seenSection(view, f, redraw, choose), previewSection(view, f));
+    const out = [
+      el('button', { type: 'button', class: 'quiet back', 'data-fid': 'list', on: { click: () => openFolder(f, true) } }, '\u2190 ' + (mail ? 'All mailboxes' : 'All folders')),
+      el('h2', null, bdi(folderName(f))),
+      el('p', { class: 'lead' }, mail ? mailAccount(f).name : [at ? ['In ', bdi(at), '. '] : null, f.size ? sizeText(f.size) : null, f.broad ? ' You pick the files for each job.' : null]),
+      f.warnings.length ? el('div', { class: 'box warn' }, wayIn(f.warnings).map((w) => [el('p', null, el('strong', null, w + '.')), el('p', null, WAYS[w])]),
+        wayIn(f.warnings).some((w) => w === CODE_WAY || w === PART_WAY) ? el('div', { class: 'row' }, button('Open Privacy', () => { showTab('privacy'); ui.guard.scrollIntoView({ block: 'center' }); }, { fid: 'guard', needs: '' })) : null,
+        el('details', { class: 'small' }, el('summary', null, 'Advanced'), f.warnings.map((w) => el('p', null, safe(w))))) : null,
+      ...f.left_out.map((path) => leftOut(view, f, path)),
+      f.asked_for && !leftAlone.has(f.source + JSON.stringify(f.asked_for)) ? askedFor(view, f) : null];
+    if (mail) { mailStart(); out.push(el('section', { class: 'card' }, mailBoxFor(f.source).node)); }
+
+    if (secret) {
+      const asking = p && p.kind === 'level' && p.level !== 'bypass' ? p.level : null;
+      out.push(el('section', { class: 'card' }, el('h3', null, 'When should Halfdoor check with you?'),
+        levelCards({ name: 'level-' + f.source, current: f.level, asking, fid: 'lv-',
+          pick(level) {
+            if (LEVELS.indexOf(level) > LEVELS.indexOf(f.level)) choose({ kind: 'level', level }, 'back');
+            else { pending.delete(f.source); redraw(); act('lv' + f.source, '/api/level', { source: f.source, level, confirm: false }, 'Changed.'); }
+          },
+          confirm: asking && confirmPanel(view, f, p, redraw) })));
+      const seen = el('section', { class: 'card' }, el('h3', null, 'What Claude can see'), seenSection(view, f, redraw, choose));
+      const preview = el('section', { class: 'card' }, previewSection(view, f));
+      if (mail) { mailSeen(seen, f); mailReword(preview); }
+      out.push(seen, preview);
     } else {
-      out.push(el('div', { class: 'row' }, button('Make this a private folder', () => { pending.delete(f.source); act('md' + f.source, '/api/mode', { source: f.source, mode: 'private', confirm: false }, 'The folder is now private.'); }, { class: 'primary', fid: 'mode' })));
+      out.push(el('section', { class: 'card' }, el('h3', null, 'This folder is open'), el('p', null, 'Claude gets real file names and full answers from it. Nothing is hidden or held for you.'),
+        el('div', { class: 'row' }, button('Make it private', () => { pending.delete(f.source); act('md' + f.source, '/api/mode', { source: f.source, mode: 'private', confirm: false }, 'The folder is now private.'); }, { class: 'primary', fid: 'mode' }))));
     }
-    if (f.kind !== 'mail') {
-      out.push(el('div', { class: 'job-actions' }, el('div', { class: 'row' }, button('Remove this folder\u2026', () => choose({ kind: 'remove' }, 'back'), { fid: 'remove' }))));
-      if (p && p.kind === 'remove') out.push(yesNo('Confirm removing this folder', el('strong', null, 'Remove this folder from Halfdoor?'),
+
+    const more = view.more || (view.more = { open: false });
+    const advanced = el('details', { class: 'card', open: more.open || (p && (p.kind === 'mode' || p.level === 'bypass')) || undefined }, el('summary', { 'data-fid': 'more' }, 'Advanced'),
+      el('dl', { class: 'facts' },
+        mail ? null : [el('dt', null, 'Where it is'), el('dd', null, bdi(f.path))],
+        f.inside ? [el('dt', null, 'Inside'), el('dd', null, bdi(nameOf(f.inside)), '. It keeps its own settings. Words hidden there are hidden here too.')] : null,
+        el('dt', null, 'Claude calls it'), el('dd', null, bdi(f.source))),
+      secret && !mail && !f.broad ? [
+        el('div', { class: 'choice-row' }, el('div', null, el('strong', null, 'Pause protection for a while'), el('p', { class: 'muted' }, LEVEL_TRUTH.bypass)),
+          button('Pause\u2026', () => choose({ kind: 'level', level: 'bypass', minutes: String(state.approval.bypass_minutes) }, 'back'), { fid: 'lv-bypass' })),
+        p && p.kind === 'level' && p.level === 'bypass' ? confirmPanel(view, f, p, redraw) : null,
+        el('div', { class: 'choice-row' }, el('div', null, el('strong', null, 'Make this an open folder'), el('p', { class: 'muted' }, 'For files with nothing private in them. Claude gets full answers and real file names.')),
+          button('Make it open\u2026', () => choose({ kind: 'mode' }, 'back'), { fid: 'mode' })),
+        p && p.kind === 'mode' ? confirmPanel(view, f, p, redraw) : null] : null);
+    advanced.addEventListener('toggle', () => { more.open = advanced.open; });
+    out.push(advanced);
+
+    if (!mail) {
+      out.push(p && p.kind === 'remove' ? yesNo('Confirm removing this folder', el('strong', null, 'Remove this folder from Halfdoor?'),
         'Your files stay where they are. Halfdoor forgets the folder\'s settings and its list of words, and stops any job running on it.' + (f.inside ? ' Its files will then follow the settings of the folder around it.' : ''),
         'Yes, remove it', () => { pending.delete(f.source); act('rm' + f.source, '/api/folder-remove', { source: f.source, confirm: true }, 'Folder removed.'); redraw('remove'); },
-        () => { pending.delete(f.source); redraw('remove'); }));
+        () => { pending.delete(f.source); redraw('remove'); })
+        : el('div', { class: 'row' }, button('Remove this folder\u2026', () => choose({ kind: 'remove' }, 'back'), { class: 'quiet stop', fid: 'remove' })));
     }
-    if (f.kind === 'mail') mailCard(view, f, out);
-    if (state.folders.length > 3) {
-      // With many folders each one is a line to open. One that needs an answer is open already.
-      const asks = p || f.left_out.length || f.bypass_ends_at || (f.asked_for && !leftAlone.has(f.source + JSON.stringify(f.asked_for))) || (f.kind === 'mail' && mailNeeds(f));
-      const more = el('details', { class: 'fold' }, el('summary', { 'data-fid': 'fold' }, f.kind === 'mail' ? mailTitle(f) : bdi(f.path), el('br'), el('span', { class: 'muted' },
-        (f.mode === 'private' ? LEVEL_NAME[f.level] : 'Open folder') + (f.size ? ' \u00b7 ' + filesText(f.size.files) + (f.size.counting ? ' so far' : '') : '') + (f.warnings.length ? ' \u00b7 \u26a0 ' + (f.warnings.length === 1 ? '1 warning' : f.warnings.length + ' warnings') : ''))), ...out.splice(1));
-      more.open = !!(view.unfolded || asks);
-      more.addEventListener('toggle', () => { view.unfolded = more.open; });
-      out.push(more);
-    }
-    view.node.replaceChildren(...out);
+    view.node.replaceChildren(...out.filter(Boolean));
     if (had) {
       // A removed word takes its button with it: land on the box for new words instead.
       const b = view.node.querySelector('[data-fid="' + had + '"]') || (had.startsWith('pv-') ? view.wordInput : null);
@@ -95,9 +168,9 @@
   function leftOut(view, f, path) {
     const p = pending.get(f.source), asking = p && p.kind === 'include' && p.path === path;
     const again = (fid) => { view.sig = ''; drawFolder(view); applyEnabled(); const b = view.node.querySelector('[data-fid="' + fid + '"]'); if (b) b.focus(); };
-    return asking ? yesNo('Confirm including this folder', el('strong', null, 'Include \u201c', bdi(path), '\u201d?'), 'Its files will follow the settings of ' + plain(f.source) + '. Any settings and words it had of its own are forgotten.',
+    return asking ? yesNo('Confirm including this folder', el('strong', null, 'Include \u201c', bdi(parts(path).at(-1) || path), '\u201d?'), 'Its files will follow the settings of ' + plain(folderName(f)) + '. Any settings and words it had of its own are forgotten.',
       'Yes, include it', () => { pending.delete(f.source); act('in' + f.source, '/api/folder-include', { source: f.source, path, confirm: true }, 'Folder included.'); again('include'); }, () => { pending.delete(f.source); again('include'); })
-      : el('div', { class: 'box warn' }, el('p', null, 'Left out: ', bdi(path), '. This private folder was taken out of the settings outside this page, so Halfdoor does not read it.'),
+      : el('div', { class: 'box warn' }, el('p', null, 'Left out: ', bdi(path), '. This private folder was taken out of the settings by something other than this window, so Halfdoor does not read it.'),
         button('Include it\u2026', () => { pending.set(f.source, { kind: 'include', path }); again('back'); }, { fid: 'include' }));
   }
 

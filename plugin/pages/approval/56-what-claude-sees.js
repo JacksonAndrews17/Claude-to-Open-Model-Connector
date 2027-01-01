@@ -44,9 +44,8 @@
     const word = (v) => (v === 'shown' ? 'shown' : 'hidden');
 
     return [
-      el('h4', null, 'What Claude can see'),
-      el('p', { class: 'muted' }, 'Applies to new answers and to ones still waiting here. It can\'t take back what Claude already received.'),
-      f.level === 'bypass' || f.bypass_ends_at ? el('p', { class: 'box warn' }, '\u26a0 Bypass is on, so nothing is hidden in answers, whatever is chosen here. Folder and file names still follow your setting.') : null,
+      el('p', { class: 'muted' }, 'Counts for new answers and ones still waiting. It can\'t take back what Claude already received.'),
+      f.level === 'bypass' || f.bypass_ends_at ? el('p', { class: 'box warn' }, '\u26a0 Protection is paused, so nothing is hidden in answers, whatever is chosen here. Folder and file names still follow your setting.') : null,
       f.privacy_file_looser ? el('p', { class: 'box warn' }, '\u26a0 Warning: the settings file asks to show Claude more than you agreed to here. It has no effect. If you did not make that change, another program may have.') : null,
 
       presetsPart(part, view, f, redraw),
@@ -98,7 +97,7 @@
     const add = button('Add to the list', () => addWords(view), { fid: 'pv-add' });
     add.setAttribute('aria-label', 'Add to the list for ' + plain(o.name));
     return [
-      el('p', { class: 'muted', id: id + '-help' }, 'Such as a client\'s name or a project\'s code name. Matching ignores capitals and spacing. It does not catch misspellings or nicknames. The list is kept, readable, in Halfdoor\'s settings on this computer.'),
+      el('p', { class: 'muted', id: id + '-help' }, 'Such as a client\'s name or a project\'s code name. Capitals and spacing don\'t matter. Misspellings and nicknames are not caught. The list is kept as plain text on this computer.'),
       words.length ? el('ul', { class: words.length > 8 ? 'levels long' : 'levels' }, words.map((w, i) => {
         const fid = 'pv-w-' + i;
         const remove = button('Remove\u2026', () => o.ask(w, fid), { fid });
@@ -106,8 +105,8 @@
         return [el('li', null, el('div', null, bdi(w)), remove), o.removing === w ? el('li', null, o.confirm(w)) : null];
       })) : null,
       el('label', { for: id }, 'Words or phrases to hide, one on each line'), view.wordInput,
-      el('p', { class: 'muted' }, 'For numbers with a set pattern, use # for each digit, at least two together: INV-#### hides INV-0042. End with * to hide every word that starts the same: Blue* hides Bluefinch.'),
-      view.wordError, el('div', { class: 'row' }, add)
+      view.wordError, el('div', { class: 'row' }, add),
+      el('details', { class: 'small' }, el('summary', null, 'Numbers and word beginnings'), el('p', { class: 'muted' }, 'For numbers with a set pattern, use # for each digit, at least two together: INV-#### hides INV-0042. End with * to hide every word that starts the same: Blue* hides Bluefinch.'))
     ];
   }
 
@@ -156,7 +155,7 @@
     return el('div', { class: 'box warn', role: 'group', 'aria-label': 'Confirm showing Claude more' },
       el('p', null, el('strong', null, title)),
       el('p', null, text),
-      unread && what !== 'folder_name' && what !== 'file_names' ? el('p', null, 'At this review level, answers can go to Claude without you reading them first.') : null,
+      unread && what !== 'folder_name' && what !== 'file_names' ? el('p', null, 'With your choice for this folder, answers can go to Claude without you reading them first.') : null,
       el('div', { class: 'row' },
         button(what === 'words' ? 'Yes, remove it' : 'Yes, show it', () => {
           pending.delete(f.source);
@@ -183,12 +182,12 @@
   function confirmPanel(view, f, p, redraw) {
     const toOpen = p.kind === 'mode';
     return el('div', { class: 'box warn', role: 'group', 'aria-label': 'Confirm a looser setting' },
-      el('p', null, el('strong', null, toOpen ? 'Make this folder open?' : 'Change to \u201c' + LEVEL_NAME[p.level] + '\u201d?')),
+      el('p', null, el('strong', null, toOpen ? 'Make this folder open?' : p.level === 'bypass' ? 'Pause protection for this folder?' : 'Change to \u201c' + LEVEL_NAME[p.level] + '\u201d?')),
       el('p', null, toOpen ? OPEN_WARNING : STOPS_CHECKING[p.level]),
-      el('p', null, 'This applies to new results. Items already waiting keep waiting.'),
+      el('p', null, 'This is for new answers. Ones already waiting keep waiting.'),
       !toOpen && p.level === 'bypass' ? minutesField(p) : null,
       el('div', { class: 'row' },
-        button(toOpen ? 'Yes, make it open' : 'Yes, loosen it', () => {
+        button(toOpen ? 'Yes, make it open' : p.level === 'bypass' ? 'Yes, pause it' : 'Yes, check less', () => {
           const body = toOpen ? { source: f.source, mode: 'open', confirm: true } : { source: f.source, level: p.level, confirm: true };
           if (!toOpen && p.level === 'bypass') { const m = goodMinutes(p.minutes); if (m === null) return; body.minutes = m; }
           pending.delete(f.source);

@@ -205,6 +205,31 @@ test('the floor may choose what is seen first, and nothing else', async t => {
   assert.equal(TOOLS.open_page.input.safeParse({ page: 'approval', show: 'job:job_1' }).success, false, 'Claude cannot choose it');
 });
 
+test('History shows the person their own file name, which Claude did not get and the disk does not hold', async t => {
+  const o = await make(t), alias = o.numbers.of('docs').file('Lease for Hana.docx');
+  o.events.push({ v: 1, seq: 1, ts: '2027-01-10T12:00:00.000Z', type: 'job.queued', actor: { kind: 'server' }, job_id: 'job_9', mode: 'private', source_id: 'docs', role: 'reader', label: 'Rents', units: 1, skipped: 0 } as never);
+  writeFileSync(join(o.home, 'received.jsonl'), JSON.stringify({ ts: '2027-01-10T12:01:00.000Z', job_id: 'job_9', tool: 'check_job', mode: 'private', chars: 4, results: [{ file: alias, text: '900' }, { file: 'file_999', text: '901' }] }) + '\n');
+  const s = await signIn(o), [entry] = (await s.get('/api/received')).json.entries;
+  assert.deepEqual([entry.label, entry.source, entry.names], ['Rents', 'docs', { [alias]: 'Lease for Hana.docx' }]);
+  assert.ok(!onDisk(o.home, 'Lease for Hana'));
+});
+
+test('History says what the labels stand for and which answers nobody read, to the person only', async t => {
+  const o = await make(t, { level: 'ask_if_flagged' } as never), s = await signIn(o);
+  await o.submit(facts);
+  const before = (await s.get('/api/state')).json.jobs.flatMap((j: any) => j.items);
+  for (const i of before) await s.post('/api/approve', { items: [{ key: i.key, hash: i.hash }] });
+  const sent = o.desk.results('job_1'), label = [...o.desk.names('docs').keys()].find(l => JSON.stringify(sent).includes(l))!;
+  assert.ok(label, 'the answer holds a label');
+  o.events.push({ v: 1, seq: o.events.length + 1, ts: '2027-01-10T12:00:00.000Z', type: 'job.queued', actor: { kind: 'server' }, job_id: 'job_1', mode: 'private', source_id: 'docs', role: 'reader', label: 'Rents', units: 1, skipped: 0 } as never);
+  o.events.push({ v: 1, seq: o.events.length + 1, ts: '2027-01-10T12:00:00.000Z', type: 'gate.auto_released', job_id: 'job_1', item: { id: 'item_77', unit_id: 'unit_77', chars: 3 } } as never);
+  writeFileSync(join(o.home, 'received.jsonl'), JSON.stringify({ ts: '2027-01-10T12:01:00.000Z', job_id: 'job_1', tool: 'check_job', mode: 'private', chars: 4, results: [...sent, { item_id: 'item_77', file: 'file_1', text: 'yes' }] }) + '\n');
+  const [entry] = (await s.get('/api/received')).json.entries;
+  assert.equal(entry.stands_for.find((h: any) => h.label === label).value, [...o.desk.names('docs').values()].find(x => x.label === label)!.value);
+  assert.ok(entry.unseen.includes('item_77'));
+  for (const i of before) assert.ok(!entry.unseen.includes(i.key.split('/')[1]), 'an answer the person sent is not marked');
+});
+
 test('the page works only from its own address, with a link that works once', async t => {
   const o = await make(t), port = o.page.port;
   await o.submit(facts);

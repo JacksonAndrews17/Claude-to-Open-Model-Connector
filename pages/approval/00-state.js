@@ -1,22 +1,28 @@
   const LEVELS = ['ask_every', 'ask_per_job', 'ask_if_flagged', 'auto', 'bypass'];
   const LEVEL_NAME = {
-    ask_every: 'Ask about every item', ask_per_job: 'Ask once per job', ask_if_flagged: 'Ask only if something is flagged',
-    auto: 'Release without asking', bypass: 'Bypass (no protection)', open: 'Open folder (no review)'
+    ask_every: 'Read every answer', ask_per_job: 'Read each job once, as one list', ask_if_flagged: 'Ask me only when something looks private',
+    auto: 'Don\u2019t ask me', bypass: 'Protection paused', open: 'Open folder, nothing held'
   };
+  // What a folder's row says. It has to be true at a glance.
+  const LEVEL_ROW = {
+    ask_every: 'You read every answer', ask_per_job: 'You read each job once', ask_if_flagged: 'Asks when something looks private',
+    auto: 'Doesn\u2019t ask you', bypass: 'Protection is paused', open: 'Open: Claude gets everything'
+  };
+  const LEVEL_TAG = { ask_every: 'Good to start with' };
   const LEVEL_TRUTH = {
-    ask_every: 'Every item waits for you. The computer tries to hide private details first but misses some, so you are the real check.',
-    ask_per_job: 'You review a whole job in one list. The same details can be missed, so read every item.',
-    ask_if_flagged: 'Only flagged items wait. This trusts the hiding to catch everything, and it won\'t: what it misses goes to Claude unread.',
-    auto: 'Nothing waits for you, except answers from scans and very long ones. This trusts the hiding to catch everything, and it won\'t.',
-    bypass: 'No protection: nothing is hidden or checked, and only answers from scans are held. Use it only with invented files.'
+    ask_every: 'Nothing goes to Claude until you send it. Halfdoor hides private details first but misses some, so you are the real check.',
+    ask_per_job: 'Answers wait until the job is done. Then you read them together and send them with one press.',
+    ask_if_flagged: 'Answers that look fine go straight to Claude. Halfdoor can miss things, so a private detail may go without you seeing it.',
+    auto: 'Every answer goes straight to Claude, with the details Halfdoor finds hidden. What it misses goes too. Only scans and very long answers wait for you.',
+    bypass: 'Nothing is hidden or checked until the time you choose. Only answers from scans wait for you. Use it only with invented files.'
   };
   const STOPS_CHECKING = {
-    ask_per_job: 'Items will no longer be shown one at a time as they arrive. You review them together, and one button can approve them all.',
-    ask_if_flagged: 'Items with no flag will go to Claude without you reading them. The checks miss things.',
-    auto: 'You will no longer review anything, including items with warnings. Only the automatic hiding stands between your files and Claude, and it misses things.',
-    bypass: 'Nothing will be hidden, checked or held. Claude receives full results until the time runs out. Only answers from scans still wait for you. Folder and file names follow the setting below. Use this only with invented files.'
+    ask_per_job: 'You will no longer see answers one at a time as they arrive. You read them together at the end, and one button can send them all.',
+    ask_if_flagged: 'Answers that look fine will go to Claude without you reading them. The checks miss things.',
+    auto: 'You will no longer read anything first, even answers with warnings. Only the automatic hiding stands between your files and Claude, and it misses things.',
+    bypass: 'Nothing will be hidden, checked or held. Claude receives full answers until the time runs out. Only answers from scans still wait for you. Use this only with invented files.'
   };
-  const OPEN_WARNING = 'Claude will receive real file names and full results from this folder. Nothing will be hidden or held for you.';
+  const OPEN_WARNING = 'Claude will receive real file names and full answers from this folder. Nothing will be hidden or held for you.';
   const REASONS = {
     private_detail: 'Private details were found and hidden',
     free_text: 'Has free writing where a short answer was expected',
@@ -55,7 +61,6 @@
   let ui = null;
   let uid = 0;
   let lastCount = -1;
-  let lastDrafts = -1;
   const cards = new Map();     // item key -> card
   const jobViews = new Map();  // job id -> view
   const folderViews = new Map();

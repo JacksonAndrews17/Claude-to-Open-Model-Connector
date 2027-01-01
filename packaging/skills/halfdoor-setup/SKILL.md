@@ -13,7 +13,7 @@ They may be holding back a file, or asking about local models in general. Answer
 
 - **What it does:** a model on their computer reads the files, and they check what you receive.
 - **What it costs:** a download of a few GB, and answers that are slower and weaker than yours.
-- **What it can't promise:** hiding can miss things, so they still have to read before they approve.
+- **What it can't promise:** hiding can miss things, so they still have to read before they send.
 
 If something simpler fits, such as removing the names themselves or not using AI for this, say so. If they say no or don't react, drop it for the rest of the conversation. Never press, and never make them more worried than the facts do.
 
@@ -23,7 +23,7 @@ Call `setup_status`. It gives the next step and what to say about it. After a ye
 
 1. **The model app.** Step `model_app` opens it, or its download page. They install it themselves.
 2. **The model.** Step `model`. Give the name and size first. While it downloads, call `setup_status` with `wait_seconds` and say now and then how far it is. They can keep using the computer.
-3. **Halfdoor as an app,** if `halfdoor_app` says `not_installed`. Offer it once: "Halfdoor has its own app, where you check what I receive. Want me to add it?" Step `halfdoor_app`. If they skip it, everything opens in the browser.
+3. **Halfdoor as an app,** if `halfdoor_app` says `not_installed`. Offer it once: "Halfdoor has its own app, where you check what I receive. Want me to add it?" Step `halfdoor_app`. If they skip it, the review window still opens by itself when an answer is waiting.
 4. **A practice run.** Step `practice`, then `start_job` with `practice_job`, then `check_job`. Say: "I've opened the review window. Check what I'll receive, then come back here." Then show them exactly what reached you, so they see that the names were hidden.
 5. **Their first folder.** Step `folder` opens their computer's folder chooser. You are not told which folder they pick, so don't ask for its name.
 

@@ -2,17 +2,17 @@
 
 Your local model can read mail for Claude's jobs. You choose which mail, and you review what Claude gets, the same way as with a private folder.
 
-> **Not tried with a real mailbox yet.** It has been tested only with invented messages and stand-in versions of Google's and Microsoft's services. Halfdoor is registered with Microsoft, so you can connect Outlook. Gmail is coming soon. Google has to approve Halfdoor first, so the approval page has no Connect button for it yet.
+> **Not tried with a real mailbox yet.** It has been tested only with invented messages and stand-in versions of Google's and Microsoft's services. Halfdoor is registered with Microsoft, so you can connect Outlook. Gmail is coming soon. Google has to approve Halfdoor first, so the Halfdoor app has no Connect button for it yet.
 
 You don't need this to use Halfdoor with folders, and nothing is connected unless you do it.
 
 ## Connect a mailbox
 
-1. Ask Claude to open the Halfdoor approval page, and choose the **Folders and mail** tab.
-2. Under **Mailboxes**, choose **Connect Gmail** or **Connect Outlook**.
+1. Open Halfdoor, or ask Claude to open it, and choose **Mail**.
+2. Press **Connect Outlook** or **Connect Gmail**.
 3. Choose what Halfdoor should be able to read: whole messages, or only sender, recipients, date and subject. The second asks the company for a smaller permission.
 4. Sign in on Google's or Microsoft's own page. Halfdoor never sees your password.
-5. Back on the approval page, choose what may be read and confirm. **Nothing is read until you do.**
+5. Back in Halfdoor, choose what may be read and confirm. **Nothing is read until you do.**
 
 If you also turned on Claude's own Gmail or Microsoft 365 connector, Claude can read that mail without Halfdoor.
 
