@@ -1,0 +1,73 @@
+# Specialist models
+
+Small models that do one job for Halfdoor and always run, whichever main model the person chose. The first job is finding private details. A specialist may only add hiding. It never removes any.
+
+## Pass mark, written 2027-01-01 before any model was run
+
+**Files.** All invented. Models, labels and cut-offs are chosen on `fixtures/private` (24 files) and the online version's `service/bench/sets/first` (12 files). The final figures come from `service/bench/sets/second` (20 files, 943 details, never run) and `fixtures/organisations-fresh` (12 files, 214 details), once.
+
+**Worst case.** The main figure is the specialist plus the fixed rules with no main model at all. That is what protects a person when the main model answers "nothing private here".
+
+| What | Pass |
+|---|---|
+| Main details still readable (names, organizations, addresses, emails, phones, accounts, IDs, dates of birth) | 4% or less, and at most half of what the fixed rules alone leave |
+| Ordinary words hidden by mistake, on top of the fixed rules | 1.5% of ordinary words or less |
+| Ordinary dates, due dates and lengths of time hidden by mistake | 2% or less |
+| Health | Fewer left readable than the fixed rules alone. Reported, no mark, because no small model is good at it |
+| Speed | 2 seconds or less for a page of 3,000 characters, in WebAssembly on one processor core |
+| Memory | 1 GB or less while it works |
+| Size | 200 MB or less, so it can come inside the install file with nothing to download |
+| License | Allows free and commercial use, for the model and as far as known its training data |
+| Runs in | onnxruntime-web, so the desktop version and the web page use the same file, with no native code |
+
+## Chosen, written before the final files were run
+
+- **Model.** GLiNER PII Edge v1.0 by Knowledgator (Apache 2.0), revision `ac1f99e7bb9fd595cc04bec15e608072971a3c0b`, rebuilt by [`scripts/specialist-model.py`](../scripts/specialist-model.py) into `details.onnx`: 83,652,716 bytes, SHA-256 `74ddd69e2a244f104de23b04a1629cbb77169217e028b6a4dbca88517508fb6d`.
+- **Looks for.** name, first name, organization, location address, location city, account number, passport number, dob, condition, drug, medical process, username.
+- **Cut-offs.** 0.3, or 0.5 for health, or 0.65 when a name is all everyday words in small letters or a number has no digit.
+- **On the choosing files** (36 files, 450 main details): 11 still readable (2.4%), against 186 (41.3%) with the fixed rules alone. Ordinary words hidden by mistake: 127 of 7,499, which is 112 more than the fixed rules (1.49%, right at the mark). Dates: 2 of 31, both by the fixed rules. Health: 19 of 33 still readable.
+
+## Final result, 2027-01-01: it helps a lot and misses the mark
+
+One run, after the choice above was committed. 32 files, 912 main details.
+
+| What | Mark | Result | |
+|---|---|---|---|
+| Main details still readable | 4% or less | **7.0%** (64 of 912). `sets/second` 8.5% (59 of 698), `organisations-fresh` 2.3% (5 of 214) | Missed |
+| Compared with the fixed rules alone | At most half | 64 against 431, so 85% fewer | Passed |
+| Ordinary words hidden by mistake, on top of the fixed rules | 1.5% or less | **1.8%** (120 of 6,609) | Missed |
+| Ordinary dates and lengths of time hidden by mistake | 2% or less | 48 of 143. The fixed rules alone hide 46 of them. The specialist added 2 (1.4%) | Missed, because of the fixed rules |
+| Health still readable | Fewer than the fixed rules alone | 62 of 96, against 92 | Passed |
+
+What it missed, and why it matters:
+
+- **Tables.** 20 of the 59 misses in `sets/second` are the last four digits of a card in one customer list, and 8 are usernames in the same list. The model sees numbers without the heading that explains them.
+- **Names in small letters or cut short** in chats: "mei", "kofs", "sunny", "uncle raj".
+- **Short places**: "Flat 1", "Room: 14", "Canada".
+- **Descriptions that point to one person** ("the one with the bright pink mini") and amounts of money. It isn't asked for these. 47 of 87 descriptions stayed readable.
+- **Health** stays weak. Two in three health details were still readable. Nobody should rely on it for that.
+
+These files have now been seen. They can be used to choose from here on, and the next final figure needs new ones.
+
+
+## Other models tried
+
+All on the choosing files with the fixed rules, no main model. "Wrong" is ordinary words hidden by mistake. Each model was tried at several cut-offs and the best trade is shown.
+
+| Model | Size | Still readable | Wrong | Why not |
+|---|---|---|---|---|
+| fastino/gliner2-privacy-filter-PII-multi | 1.2 GB | 2.7% | 1.2% | Most precise, but six times over the size mark, and 3.5 seconds a page with native code on two cores |
+| knowledgator/gliner-pii-base-v1.0 | 197 MB, as published in 8-bit | 2.9% | 2.6% | More words hidden by mistake |
+| knowledgator/gliner-pii-small-v1.0 | | 6.4% | 3.7% | Worse than the smaller one chosen |
+| knowledgator/gliner-pii-edge-v1.0, its own 8-bit file | 46 MB | 11% or more | | Storing it in 8 bits ruins it, ours included |
+| OpenMed/OpenMed-PII-SuperClinical-Small-44M-v1 | | 7% or more | 2.7% | Hides almost half of all ordinary dates, and still misses 31 of 33 health details |
+| urchade/gliner_multi_pii-v1 | 1.15 GB | 3.8% | 2.4% | Size |
+
+The chosen model's page doesn't describe its training data beyond a file name. Its license is Apache 2.0.
+
+## Other jobs looked at
+
+One specialist that clearly helps comes first. Nothing else is added for now.
+
+- **Spotting text in a file that tries to give instructions.** Not added. Published detectors do badly on attacks they weren't trained on: in [one comparison](https://arxiv.org/abs/2610.03448), the best on one test set caught 2% of the attacks in another at a 1% false alarm rate. A detector that misses most attacks would suggest a safety that isn't there. Halfdoor's protection is that workers can only return text, and that private answers can wait for a person. We did not measure any detector ourselves.
+- **Reading scans.** Halfdoor already has a specialist for this, Tesseract. It runs on every scan, whichever model is chosen. A newer one would need its own test on real scans first.

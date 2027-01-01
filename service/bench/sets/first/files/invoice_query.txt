@@ -1,0 +1,20 @@
+Subject: Query on invoice INV-20931
+
+Hi Accounts,
+
+We've had your invoice INV-20931 dated 30 October for £3,462.00 and it doesn't match what we agreed. Our PO was PO-7784 and the quote from Lachlan (ref Q-1556) was £2,890 plus VAT for the shopfront signage at 114 Market Parade, Gullhaven.
+
+The difference seems to be a second site visit. That visit happened because your fitter turned up on the wrong day, when we were shut. Our Saturday girl saw him through the window and he left before she could find the keys.
+
+Could you reissue it, please? Also note we've changed our name from Mirza Opticians to Brightsight Eyecare Ltd, so the new invoice should be made out to the latter, at the same address. VAT number on our side is GB 412 7765 09.
+
+We paid the deposit of £800 by bank transfer on 12 September to your account ending 6604, from ours (Brightsight, 20-71-06 / 55012378).
+
+I'm off from the 14th for a hip replacement, so if it isn't sorted by then please deal with Nadia at nadia@example.org or on 020 7946 0129. My brother F. Mirza can approve anything over £1,000.
+
+Thanks,
+Farah Mirza
+Practice Owner, Brightsight Eyecare
+farah@example.com
+
+cc: lachlan@example.com at Kingfisher Signs

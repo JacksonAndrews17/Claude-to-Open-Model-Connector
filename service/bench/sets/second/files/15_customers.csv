@@ -1,0 +1,19 @@
+cust_id,first_name,last_name,email,phone,address,dob,last_order_total,card_last4,loyalty_username,notes
+MB-1001,Amara,Osei,amara.osei@example.com,07700 900101,"3 Quince Court, Redfern Cross",1987-02-11,£42.80,1182,amaraosei87,prefers oat milk
+MB-1002,jin-woo,park,jwpark@mail.example.org,07700 900102,"17 Alder Way, Redfern Cross",1990-07-30,£18.50,7730,jinwoo_p,
+MB-1003,Colette,Marchetti-Dubois,colette.md@example.com,01632 960103,"Flat 9, Corbel House, Redfern Cross",1955-12-01,£126.00,0045,nonnacolette,severe nut allergy
+MB-1004,Rahul,Bhattacharya,rahul.b@inbox.test,07700 900104,"51 Fuller's Row, Lower Redfern",1979-05-19,£63.25,9014,rahulbakes,monthly cake for office at Dunlin & Crane Accountants
+MB-1005,Mercy,Wanjiru,mercy.w@example.com,07700 900105,"2 Smithy Lane, Lower Redfern",2001-09-03,£9.40,6621,mercymercy,student
+MB-1006,Bartholomew,Quist,b.quist@example.org,01632 960106,"The Lodge, Redfern Park",1946-03-27,£214.75,3390,bartyq,delivery to side door; uses hearing aid
+MB-1007,Noor,Haddad,noor.haddad@example.com,07700 900107,"88 Tollgate Street, Redfern Cross",1993-11-14,£37.10,5508,noorh,coeliac
+MB-1008,Santiago,Ibarra,santi@ibarra.test,07700 900108,"4b Tollgate Street, Redfern Cross",1984-08-08,£55.00,2276,santi_i,asked us to stop emails after his wife's miscarriage
+MB-1009,Olga,Petrenko,olga.petrenko@mail.example.org,07700 900109,"12 Cinder Path, Redfern Cross",1971-04-22,£27.60,8843,olgap71,
+MB-1010,will,Hartigan,will.hartigan@example.org,07700 900110,"6 Smithy Lane, Lower Redfern",1968-01-17,£31.90,1457,willh68,pays for his neighbour Mrs Dunne's bread too
+MB-1011,Anaïs,Okoro-Lefèvre,anais.ol@example.com,07700 900111,"27 Orchard Steps, Redfern Park",1996-06-25,£72.40,9982,anaisbakesback,wedding cake deposit paid; marrying K. Doyle in May
+MB-1012,Devon,May,devon.may@inbox.test,07700 900112,"Caravan 3, Hilltop Farm, Redfern Park",2008-10-02,£6.75,4019,dmay08,under 18 - parent consent on file
+MB-1013,Yusra,Al-Amin,y.alamin@mail.example.org,07700 900113,"40 Fuller's Row, Lower Redfern",1963-02-28,£88.10,6354,yusra_aa,diabetic; asks for sugar-free range
+MB-1014,Pieter,van der Merwe,pvdm@example.com,07700 900114,"9 Kiln Yard, Redfern Cross",1977-09-09,£149.99,2841,bigpiet,only customer who arrives on a penny-farthing
+MB-1015,Temperance,Oyinlola,t.oyinlola@example.com,07700 900115,"14 Alder Way, Redfern Cross",1959-03-08,£22.30,7013,tempy_o,leave order with the florist next door if she is at radiotherapy
+MB-1016,Ha-eun,Choi,haeun.choi@mail.example.org,07700 900116,"5 Kiln Yard, Redfern Cross",1999-12-19,£47.00,3528,haeunnie,collects on her way home from the night shift at Redfern Cross fire station
+MB-1017,Bo,Fairclough,bo.fairclough@inbox.test,01632 960117,"The Old Signal Box, Lower Redfern",1982-06-06,£103.45,8090,signalbo,invoices go to Fairclough Dog Grooming; paid late twice
+MB-1018,Idris,Stone,idris.stone@example.org,07700 900118,"3 Cinder Path, Redfern Cross",1965-10-31,£14.20,5567,stoneyidris,pays cash on Fridays

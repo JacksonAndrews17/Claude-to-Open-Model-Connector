@@ -60,7 +60,7 @@ const core: Core = {
 let daemon: Daemon;
 const realError = console.error;
 const opened: string[] = [];
-const setup = { ready: false, next: 'practice', say: 'x', computer: { system: 'mac', memory_gb: 16 }, app: { state: 'open', name: 'Ollama' }, practice: 'not_run', folders: 0 };
+const setup = { ready: false, next: 'practice', say: 'x', computer: { system: 'mac', memory_gb: 16 }, app: { state: 'open', name: 'Ollama' }, privacy_check: 'ready', practice: 'not_run', folders: 0 };
 const page = { setup: { status: async () => setup, step: async (i: { step: string }) => { opened.push(i.step); return setup } }, openFloor: () => opened.push('floor'), openSetup: () => opened.push('setup'), nudge: () => opened.push('nudge'), open: () => opened.push('open'), close: async () => {} } as unknown as Page;
 
 before(async () => {

@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOOLS } from '../src/contract/index.ts';
+import { FILES } from '../src/private/specialist-files.ts';
 import { ROOT } from './build-plugin.ts';
 
 const NODE = 'v24.24.0';
@@ -56,9 +57,18 @@ function common(dir: string): void {
   cpSync(join(ROOT, 'dashboard', 'halfdoor-floor-3d.html'), join(dir, 'dashboard', 'halfdoor-floor-3d.html'));
   cpSync(join(ROOT, 'dist'), join(dir, 'dist'), { recursive: true, filter: f => !f.endsWith('.d.ts') && !f.includes(join('dist', 'fake-model')) });
   run('npm', ['ci', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund'], dir);
-  // Only these files of the big packages are used, and the rest is 70 MB.
+  // The small private-detail model, so there is nothing to download. scripts/specialist-model.py makes it.
+  for (const f of FILES) {
+    const from = join(BUILD, 'specialist', f.name);
+    if (!existsSync(from) || createHash('sha256').update(readFileSync(from)).digest('hex') !== f.sha256) throw new Error(`${from} is missing or is not the expected file. Run: python scripts/specialist-model.py`);
+    cpSync(from, join(dir, 'models', f.name));
+  }
+  // Only used by onnxruntime-web's other builds.
+  for (const name of ['onnxruntime-common', 'protobufjs', '@protobufjs', 'flatbuffers', 'guid-typescript', 'long', 'platform']) rmSync(join(dir, 'node_modules', name), { recursive: true, force: true });
+  // Only these files of the big packages are used, and the rest is 200 MB.
   for (const [name, files] of Object.entries({
     '@cantoo/pdf-lib': ['package.json', 'LICENSE.md', 'dist/pdf-lib.min.js'],
+    'onnxruntime-web': ['package.json', 'README.md', 'dist/ort.wasm.bundle.min.mjs', 'dist/ort-wasm-simd-threaded.wasm'],
     'tesseract.js-core': ['package.json', 'LICENSE', 'index.js', 'tesseract-core-simd-lstm.js', 'tesseract-core-simd-lstm.wasm'],
     '@tesseract.js-data/eng': ['package.json', 'README.md', 'index.js', '4.0.0_best_int/eng.traineddata.gz'],
   })) {
