@@ -1,0 +1,210 @@
+  /* ---------- what Claude can see ---------- */
+
+  // Hiding more is sent with confirm false. Showing more only ever goes through privacyConfirm.
+  function savePrivacy(f, change, confirm, done) {
+    return act('pv' + f.source, '/api/privacy', { source: f.source, change, confirm }, done);
+  }
+
+  function seenSection(view, f, redraw, choose) {
+    const pv = f.privacy;
+    let p = pending.get(f.source);
+    if (p && p.kind === 'privacy') {
+      const [what, value] = p.key;
+      const moot = what === 'hide' ? !pv.hide.includes(value) : what === 'words' ? !pv.words.includes(value) : pv[what] === 'shown';
+      if (moot) { pending.delete(f.source); p = null; }
+    } else p = null;
+    const open = view.open || (view.open = {});
+
+    const part = (id, summary, ...kids) => {
+      const node = el('details', { class: 'part', open: !!open[id] },
+        el('summary', { 'data-fid': 'pv-' + id }, summary), ...kids);
+      node.addEventListener('toggle', () => { open[id] = node.open; });
+      return node;
+    };
+    // One setting: its state in words, and the button that changes it.
+    const setting = (o) => {
+      const fid = 'pv-' + o.id;
+      const b = button(o.hidden ? o.show + '\u2026' : 'Hide', () => {
+        if (o.hidden) choose({ kind: 'privacy', key: o.key, fid }, 'back');
+        else { pending.delete(f.source); redraw(fid); o.hide(); }
+      }, { fid });
+      b.setAttribute('aria-label', (o.hidden ? o.show + ': ' : 'Hide: ') + o.label + ', for folder ' + plain(f.source));
+      const asking = p && p.key[0] === o.key[0] && p.key[1] === o.key[1];
+      return [el('li', null, el('div', null, el('strong', null, o.label), el('p', { class: 'muted' }, o.state)),
+        el('span', { class: 'badge' }, o.hidden ? '\u2713 Hidden' : 'Shown'), b),
+        asking ? el('li', null, privacyConfirm(f, p, redraw)) : null];
+    };
+    const name = (key, label, hiddenState, shownState) => setting({
+      id: key, key: [key], label, hidden: pv[key] !== 'shown', show: 'Show',
+      state: pv[key] !== 'shown' ? hiddenState : shownState,
+      hide: () => savePrivacy(f, { [key]: 'hidden' }, false, 'Name hidden.')
+    });
+    const groups = Object.keys(GROUP_NAME);
+    const shownGroups = groups.filter((g) => !pv.hide.includes(g));
+    const word = (v) => (v === 'shown' ? 'shown' : 'hidden');
+
+    return [
+      el('h4', null, 'What Claude can see'),
+      el('p', { class: 'muted' }, 'Applies to new answers and to ones still waiting here. It can\'t take back what Claude already received.'),
+      f.level === 'bypass' || f.bypass_ends_at ? el('p', { class: 'box warn' }, '\u26a0 Bypass is on, so nothing is hidden in answers, whatever is chosen here. Folder and file names still follow your setting.') : null,
+      f.privacy_file_looser ? el('p', { class: 'box warn' }, '\u26a0 Warning: the settings file asks to show Claude more than you agreed to here. It has no effect. If you did not make that change, another program may have.') : null,
+
+      part('names', 'Names: folder name ' + word(pv.folder_name) + ', file names ' + word(pv.file_names),
+        el('p', { class: 'muted' }, NAMES_WARNING),
+        el('ul', { class: 'levels' },
+          name('folder_name', 'This folder\'s name', ['Claude sees ', bdi(f.source), ' instead.'], 'Claude sees the real folder name.'),
+          name('file_names', 'File names', 'Claude sees numbers such as file_001 instead.', 'Claude sees real file names, including subfolder names.'))),
+
+      part('hide', 'Details to hide in answers: ' + (shownGroups.length ? 'not hiding ' + shownGroups.map((g) => GROUP_SHORT[g]).join(', ') : 'all ' + groups.length + ' kinds on'),
+        el('p', { class: 'muted' }, 'Hiding misses things, so this lowers what gets through and does not make text safe. Passwords and long codes, and anything the model marks as private without a clear kind, are hidden whatever is chosen here.'),
+        el('ul', { class: 'levels' }, groups.map((g) => {
+          const hidden = pv.hide.includes(g);
+          return setting({
+            id: 'h-' + g, key: ['hide', g], label: GROUP_NAME[g] + (GROUP_NOTE[g] || ''), hidden, show: 'Stop hiding',
+            state: hidden ? 'Hidden where it is found.' : 'Claude can see these in answers.',
+            hide: () => savePrivacy(f, { hide: groups.filter((x) => x === g || pv.hide.includes(x)) }, false, 'Now hidden.')
+          });
+        }))),
+
+      part('words', 'Your own words: ' + (pv.words.length ? pv.words.length + (pv.words.length === 1 ? ' word' : ' words') + ' hidden' : 'none added'),
+        ...wordsEditor(view, f, p, redraw, choose))
+    ].filter(Boolean);
+  }
+
+  const sameWord = (w) => w.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
+
+  function wordsEditor(view, f, p, redraw, choose) {
+    const words = f.privacy.words;
+    // The box and its message are made once, so typing survives every redraw.
+    if (!view.wordInput) {
+      const id = 'word-' + (++uid);
+      view.wordError = el('p', { class: 'box bad', role: 'alert', id: id + '-error', hidden: true });
+      view.wordInput = el('input', { id, type: 'text', autocomplete: 'off', spellcheck: 'false', 'data-fid': 'pv-word', 'aria-describedby': id + '-help ' + id + '-error', on: {
+        input: () => { view.wordError.hidden = true; },
+        keydown: (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addWord(view); } }
+      } });
+    }
+    const id = view.wordInput.id;
+    const add = button('Add', () => addWord(view), { fid: 'pv-add' });
+    add.setAttribute('aria-label', 'Add the word for folder ' + plain(f.source));
+    return [
+      el('p', { class: 'muted', id: id + '-help' }, 'Hide these words wherever they appear, such as a client\'s name or a project\'s code name. Matching ignores capitals and spacing. It does not catch misspellings or nicknames. The list is kept, readable, in Halfdoor\'s settings on this computer.'),
+      words.length ? el('ul', { class: 'levels' }, words.map((w, i) => {
+        const fid = 'pv-w-' + i;
+        const remove = button('Remove\u2026', () => choose({ kind: 'privacy', key: ['words', w], fid }, 'back'), { fid });
+        remove.setAttribute('aria-label', 'Remove the word ' + plain(w));
+        return [el('li', null, el('div', null, bdi(w)), remove),
+          p && p.key[0] === 'words' && p.key[1] === w ? el('li', null, privacyConfirm(f, p, redraw)) : null];
+      })) : null,
+      el('div', { class: 'row' }, el('label', { for: id }, 'Word or phrase to hide'), view.wordInput, add),
+      view.wordError
+    ];
+  }
+
+  async function addWord(view) {
+    const f = view.folder;
+    const input = view.wordInput;
+    const words = f.privacy.words;
+    const word = input.value.trim();
+    const wrong = (word.normalize('NFKC').match(/[\p{L}\p{N}]/gu) || []).length < 2 ? 'Enter a word with at least 2 letters or numbers.'
+      : word.length > 100 ? 'That is too long. Use 100 characters or fewer.'
+      : words.some((w) => sameWord(w) === sameWord(word)) ? 'That word is already in the list.'
+      : words.length >= 200 ? 'The list is full (200 words). Remove one first.'
+      : !connected ? 'Not connected. The word was not saved.' : '';
+    view.wordError.textContent = wrong;
+    view.wordError.hidden = !wrong;
+    if (wrong) { input.focus(); return; }
+    if (await savePrivacy(f, { words: [...words, word] }, false, 'Word added.')) { if (input.value.trim() === word) input.value = ''; }
+    else if (input.isConnected) { view.wordError.textContent = 'The word was not saved. It is still in the box.'; view.wordError.hidden = false; }
+  }
+
+  function privacyConfirm(f, p, redraw) {
+    const [what, value] = p.key;
+    const pv = f.privacy;
+    const unread = f.level !== 'ask_every' && f.level !== 'ask_per_job';
+    let title;
+    let text;
+    let change;
+    if (what === 'hide') {
+      title = ['Stop hiding \u201c' + GROUP_NAME[value] + '\u201d?'];
+      text = 'Claude will be able to see these in answers. The local model sometimes files a detail under the wrong kind, so other private details may show too.';
+      change = { hide: pv.hide.filter((g) => g !== value) };
+    } else if (what === 'words') {
+      title = ['Remove \u201c', bdi(value), '\u201d from your words?'];
+      text = 'It will no longer be hidden as one of your words, so Claude may see it in answers and in shown names.';
+      change = { words: pv.words.filter((w) => w !== value) };
+    } else {
+      title = [what === 'folder_name' ? 'Show Claude this folder\'s name?' : 'Show Claude file names, including subfolder names?'];
+      text = NAMES_WARNING;
+      change = { [what]: 'shown' };
+    }
+    return el('div', { class: 'box warn', role: 'group', 'aria-label': 'Confirm showing Claude more' },
+      el('p', null, el('strong', null, title)),
+      el('p', null, text),
+      unread && what !== 'folder_name' && what !== 'file_names' ? el('p', null, 'At this review level, answers can go to Claude without you reading them first.') : null,
+      el('div', { class: 'row' },
+        button(what === 'words' ? 'Yes, remove it' : 'Yes, show it', () => {
+          pending.delete(f.source);
+          redraw(p.fid);
+          savePrivacy(f, change, true, what === 'words' ? 'Word removed.' : 'Setting changed.');
+        }, { class: 'loosen', fid: 'yes' }),
+        button(what === 'words' ? 'Keep it' : 'Keep it hidden', () => { pending.delete(f.source); redraw(p.fid); }, { needs: '', fid: 'back' })));
+  }
+
+  function minutesField(holder) {
+    const id = 'min-' + (++uid);
+    const input = el('input', { id, type: 'number', min: '1', max: '480', step: '1', inputmode: 'numeric', 'data-fid': 'minutes', on: { input: (e) => { holder.minutes = e.target.value; } } });
+    input.value = holder.minutes;
+    return el('div', { class: 'row' }, el('label', { for: id }, 'For how many minutes? (up to 480)'), input);
+  }
+
+  function goodMinutes(value) {
+    const n = Number(value);
+    if (Number.isInteger(n) && n >= 1 && n <= 480) return n;
+    say('Enter a whole number of minutes from 1 to 480.', true);
+    return null;
+  }
+
+  function confirmPanel(view, f, p, redraw) {
+    const toOpen = p.kind === 'mode';
+    return el('div', { class: 'box warn', role: 'group', 'aria-label': 'Confirm a looser setting' },
+      el('p', null, el('strong', null, toOpen ? 'Make this folder open?' : 'Change to \u201c' + LEVEL_NAME[p.level] + '\u201d?')),
+      el('p', null, toOpen ? OPEN_WARNING : STOPS_CHECKING[p.level]),
+      el('p', null, 'This applies to new results. Items already waiting keep waiting.'),
+      !toOpen && p.level === 'bypass' ? minutesField(p) : null,
+      el('div', { class: 'row' },
+        button(toOpen ? 'Yes, make it open' : 'Yes, loosen it', () => {
+          const body = toOpen ? { source: f.source, mode: 'open', confirm: true } : { source: f.source, level: p.level, confirm: true };
+          if (!toOpen && p.level === 'bypass') { const m = goodMinutes(p.minutes); if (m === null) return; body.minutes = m; }
+          pending.delete(f.source);
+          act('set' + f.source, toOpen ? '/api/mode' : '/api/level', body, 'Setting changed.');
+          redraw();
+        }, { class: 'loosen', fid: 'yes' }),
+        button('Keep it as it is', () => { pending.delete(f.source); redraw(toOpen ? 'mode' : 'lv-' + p.level); }, { needs: '', fid: 'back' })));
+  }
+
+  function askedFor(view, f) {
+    const a = f.asked_for;
+    const holder = view.asked || (view.asked = { minutes: String(state.approval.bypass_minutes) });
+    const toOpen = a.mode === 'open';
+    const levelDiffers = !toOpen && a.level !== f.level;
+    const looserLevel = !toOpen && LEVELS.indexOf(a.level) > LEVELS.indexOf(f.level);
+    const what = toOpen ? 'an open folder' : (a.mode !== f.mode ? 'a private folder, ' : '') + '\u201c' + (LEVEL_NAME[a.level] || plain(a.level)) + '\u201d';
+    return el('div', { class: 'box bad', role: 'group', 'aria-label': 'Unconfirmed change from the settings file' },
+      el('p', null, el('strong', null, 'The settings file asks for ' + what + '.'), ' It has no effect unless you confirm it here. If you did not make this change, another program may have.'),
+      toOpen && f.mode !== 'open' ? el('p', null, OPEN_WARNING) : null,
+      looserLevel ? el('p', null, STOPS_CHECKING[a.level]) : null,
+      levelDiffers && a.level === 'bypass' ? minutesField(holder) : null,
+      el('div', { class: 'row' },
+        button('Confirm this change', async () => {
+          let minutes = null;
+          if (levelDiffers && a.level === 'bypass') { minutes = goodMinutes(holder.minutes); if (minutes === null) return; }
+          if (a.mode !== f.mode && !await act('set' + f.source, '/api/mode', { source: f.source, mode: a.mode, confirm: true }, 'Setting changed.')) return;
+          if (levelDiffers) {
+            const body = { source: f.source, level: a.level, confirm: true };
+            if (minutes !== null) body.minutes = minutes;
+            await act('set' + f.source, '/api/level', body, 'Setting changed.');
+          }
+        }, { fid: 'ask-yes' }),
+        button('Leave it as it is', () => { leftAlone.add(f.source + JSON.stringify(a)); view.sig = ''; drawFolder(view); applyEnabled(); say('Left unchanged. The settings file request has no effect.', true); }, { class: 'primary', needs: '', fid: 'ask-no' })));
+  }

@@ -39,6 +39,8 @@ export interface PageItem {
 
 export interface PageJob {
   job_id: string; label: string; instruction: string; source: string; level: ApprovalLevel;
+  /** Labels in the instruction, and the real details the local model was given in their place. */
+  stands_for: Hidden[];
   /** More results may still arrive. */
   running: boolean;
   /** The person pressed "Approve the rest of this job". */
@@ -69,6 +71,24 @@ export interface PageState {
 
 export interface PageSource { text: string; marks: { start: number; end: number; kind: 'private' | 'quoted' }[] }
 
+/** What Claude would get from one file. For the page only: it never becomes a result. */
+export interface PagePreview {
+  file: string; /** What Claude would call the file. Missing while names are hidden: then it gets a number, which only a real job uses up. */ alias?: string;
+  /** The piece shown, when the file is too long for one. */
+  part?: { n: number; of: number };
+  /** True when `text` is the local model's answer to the person's question. False when it is the file itself. */
+  asked: boolean;
+  text: string; hidden: Hidden[]; left_visible: DetailGroup[]; flags: Flag[];
+  level: ApprovalLevel;
+  /** At this level, would an answer like this wait for the person? Means something only when `asked`. */
+  waits: boolean;
+  /** False when a check could not run, so more may be private than is shown. */
+  complete: boolean;
+  /** The words being tried, and how often each is in this piece of the file. */
+  words: { word: string; found: number }[];
+  source: PageSource;
+}
+
 /** One line of received.jsonl: what Claude actually got. */
 export interface Received { ts: string; /** Missing when Claude listed the folders and was shown names. */ job_id?: string; mode: Mode; chars: number; results: unknown[] }
 
@@ -89,6 +109,9 @@ export interface Received { ts: string; /** Missing when Claude listed the folde
  *   POST /api/mode          {source, mode, confirm}   -> {ok}      private to open needs confirm: true
  *   POST /api/privacy       {source, change, confirm} -> {ok}      change: any of folder_name, file_names, hide, words.
  *                                                             A list replaces the old one. Showing more needs confirm: true
+ *   GET  /api/files?source=docs&find=lease             -> {files: string[], total}   real names, first 200
+ *   POST /api/preview       {source, file, part?, instruction?, words?} -> PagePreview   can take minutes. Closing the request stops it
+ *   POST /api/preview-forget {}                       -> {ok}      drops the preview kept in memory
  *   POST /api/stop          {}                        -> {ok}
  *   POST /api/resume        {}                        -> {ok}
  */

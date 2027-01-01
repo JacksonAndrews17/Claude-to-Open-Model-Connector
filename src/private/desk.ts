@@ -10,6 +10,8 @@ import type { ModelClient } from '../core/api.ts';
 import { budget, tokens } from '../core/split.ts';
 import type { Levels } from './levels.ts';
 import { finder } from './extras.ts';
+import { createNumbers } from './numbers.ts';
+import type { Numbers } from './numbers.ts';
 import { clean, createHider, hideIn, locate, modelSecrets, patternSecrets, shownKind } from './redact.ts';
 import type { Secret } from './redact.ts';
 import { groupOf, hiding, hides, safeName, samePrivacy, strictest } from './rules.ts';
@@ -19,7 +21,7 @@ import type { Flag, Hidden, PageItem, PageJob, PagePreview, PageSource } from '.
 export const MAX_UNSEEN_CHARS = 4000;
 const LONG_VALUE = 120;
 
-export interface DeskJob { job_id: string; label: string; instruction: string; source: string }
+export interface DeskJob { job_id: string; label: string; instruction: string; source: string; /** Details the instruction named by label. Hidden in every answer, even if the file lacks them. */ named?: Secret[]; stands_for?: Hidden[] }
 export interface Answer {
   job_id: string; unit_id: string; item_id: string;
   /** Real name, for the page. */ file: string; alias: string; part?: string;
@@ -39,7 +41,7 @@ export interface Desk {
   /** Looks for private details in a file and an answer. Real answers and previews both use it. */
   find(a: Pick<Answer, 'source_text' | 'answer' | 'model' | 'context' | 'signal'>): Promise<Finds>;
   /** What `review` would make of an answer, for the person only. Nothing is logged, held or released. `words` can only hide more. */
-  preview(p: Pick<Answer, 'file' | 'alias' | 'source_text' | 'answer'> & { source: string; finds: Finds; words: string[]; /** The text is a model's answer, not the file itself. */ asked: boolean }): PagePreview;
+  preview(p: Pick<Answer, 'file' | 'source_text' | 'answer'> & { source: string; finds: Finds; words: string[]; /** The text is a model's answer, not the file itself. */ asked: boolean }): PagePreview;
   /** No more answers will come for this job. */
   unitsDone(job_id: string): void;
   /** A file that gave no answer. The reason is for the person only. */
@@ -72,11 +74,11 @@ const CHECK_SCHEMA = { type: 'object', additionalProperties: false, required: ['
 
 export function createDesk(o: {
   levels: Levels; emit: (e: NewEvent) => void; expiresMinutes: () => number; maxChars: () => number;
-  now?: () => Date; onChange?: (job_id: string) => void;
+  numbers?: Numbers; now?: () => Date; onChange?: (job_id: string) => void;
   /** Something needs the person. */
   onWaiting?: () => void;
 }): Desk {
-  const { levels, emit, now = () => new Date() } = o;
+  const { levels, emit, now = () => new Date(), numbers = createNumbers() } = o;
   const jobs = new Map<string, Job>();
   let stopped = false, closed = false;
   const time = () => now().getTime();
@@ -91,9 +93,10 @@ export function createDesk(o: {
     } catch (e) { if (a.signal.aborted) throw e; return undefined }
   }
 
-  function prepare(a: Answer, secrets: Secret[], extra: Flag[], privacy = levels.privacy(jobs.get(a.job_id)?.source ?? '')): Item {
-    const source = clean(a.source_text);
-    const h = createHider(secrets, hiding(privacy, source)), structured = 'items' in a.answer;
+  /** Without `look`, this is a real answer in its job. With it, a preview, whose numbers are thrown away so that it uses none of the folder's. */
+  function prepare(a: Answer, secrets: Secret[], extra: Flag[], look?: { privacy: Privacy }): Item {
+    const from = jobs.get(a.job_id)?.source ?? '', privacy = look?.privacy ?? levels.privacy(from), source = clean(a.source_text);
+    const h = createHider(secrets, { ...hiding(privacy, source), ...(!look && { label: numbers.of(from).label }) }), structured = 'items' in a.answer;
     const safe = 'items' in a.answer ? { items: hideIn(a.answer.items, h) as Record<string, unknown>[] } : { text: h.hide(clean(a.answer.text)) };
     const text = show(safe), hidden = h.hidden(), key = `${a.job_id}/${a.item_id}`;
     const name = privacy.file_names === 'shown' ? safeName(privacy, a.file) : a.alias;
@@ -122,6 +125,7 @@ export function createDesk(o: {
       ...(i.structured ? { items: JSON.parse(text) as Record<string, unknown>[] } : { text }),
     };
     j.released.push({ result: r, alias: i.alias }); j.waiting.delete(i.key);
+    numbers.of(j.source).sent(text);
     return r;
   }
   const at = (j: Job, i: Item) => ({ job_id: j.job_id, mode: 'private' as const, item: { id: i.item_id, unit_id: i.unit_id } });
@@ -148,7 +152,7 @@ export function createDesk(o: {
       return;
     }
     // Bypass ended after the checks were skipped: hold it, with only the fixed patterns applied.
-    const i = ready ? refresh(ready) : prepare(a, patternSecrets(clean(a.source_text)), ['check_incomplete']);
+    const i = ready ? refresh(ready) : prepare(a, [...j.named ?? [], ...patternSecrets(clean(a.source_text))], ['check_incomplete']);
     if (level === 'ask_if_flagged' && !checked && !i.flags.length) { i.extra.push('check_incomplete'); i.flags.push('check_incomplete') }
     if (passes(level, i.flags, j.rest)) {
       emit({ type: 'gate.auto_released', ...sized(j, i, i.text), actor: { kind: 'server' }, approval_level: level });
@@ -202,7 +206,7 @@ export function createDesk(o: {
       const j = live(a.job_id);
       if (!j) return () => {};
       if (levels.of(j.source) === 'bypass') return () => decide(a, undefined, false);
-      const finds = await desk.find(a), i = prepare(a, finds.secrets, finds.complete ? [] : ['check_incomplete']);
+      const finds = await desk.find(a), i = prepare(a, [...j.named ?? [], ...finds.secrets], finds.complete ? [] : ['check_incomplete']);
       let checked = false;
       if (levels.of(j.source) === 'ask_if_flagged' && !i.flags.length) {
         const ok = await supported(a, i.text);
@@ -222,9 +226,9 @@ export function createDesk(o: {
 
     preview({ source, finds, words, asked, ...a }) {
       const level = levels.of(source), bypass = level === 'bypass', now = levels.privacy(source), privacy = strictest(now, { ...now, words });
-      const i = prepare({ ...a, job_id: '', unit_id: '', item_id: '' } as unknown as Answer, finds.secrets, finds.complete ? [] : ['check_incomplete'], privacy);
+      const i = prepare({ ...a, alias: '', job_id: '', unit_id: '', item_id: '' } as unknown as Answer, finds.secrets, finds.complete ? [] : ['check_incomplete'], { privacy });
       return {
-        file: a.file, alias: i.name, asked, level, complete: finds.complete,
+        file: a.file, ...(privacy.file_names === 'shown' && { alias: i.name }), asked, level, complete: finds.complete,
         text: bypass ? show(a.answer) : i.text, hidden: bypass ? [] : i.hidden, left_visible: bypass ? [] : i.left, flags: bypass ? [] : i.flags,
         waits: !bypass && !passes(level, i.flags),
         words: words.map(word => ({ word, found: finder({ dates: false, amounts: false, words: [word], source: '' })(a.source_text).length })),
@@ -296,7 +300,7 @@ export function createDesk(o: {
       sweep();
       const choice = choices();
       return [...jobs.values()].filter((j, k, all) => j.running || j.waiting.size || (j.failures.length && k >= all.length - 5)).map(j => ({
-        job_id: j.job_id, label: j.label, instruction: j.instruction, source: j.source, level: levels.of(j.source),
+        job_id: j.job_id, label: j.label, instruction: j.instruction, stands_for: j.stands_for ?? [], source: j.source, level: levels.of(j.source),
         running: j.running, rest_approved: j.rest, released: j.released.length, withheld: j.withheld, failures: j.failures,
         items: [...j.waiting.values()].map(i => refresh(i, choice(j.source))).map((i): PageItem => ({
           key: i.key, file: i.file, alias: i.name, ...(i.part && { part: i.part }), text: i.text, hash: i.hash, structured: i.structured,

@@ -2,11 +2,19 @@
 
 **Private files stay in. Claude still helps.**
 
-Let Claude hand work on your files to an AI model running on your own computer. Your private files stay there, and you approve what Claude sees.
+Claude plans the work, and AI models running on your own computer go through the files. You get through more, and private files stay on your machine: Claude sees only the text you release.
 
 Free and open source. An independent project, not made or endorsed by Anthropic.
 
 > **Early version. Use invented or public files only for now.** Nobody outside the project has reviewed its security yet. See [what it can't protect](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md).
+
+## Two reasons to use it
+
+**Get more done.** Some jobs are one question asked of every file in a folder: sort these, pull the dates out of those, summarize each one. Claude plans the job and hands it to local models, which work through the files, several at once if your computer can. Claude then works from their results instead of reading every file itself. In our test, a small model went through 40 invented contracts in 84 seconds on one Mac and got 33 fully right, so [check what matters](#how-good-is-it).
+
+**Keep private files private.** Put client files or personal records in a private folder. The local model reads them, and Claude gets only the text you release.
+
+You can use it for either one, or both. It works on folders on your computer, so you don't need to connect an email or cloud storage account to Claude.
 
 ## Why I'm building this
 
@@ -107,6 +115,7 @@ A page opens in your browser with the exact text waiting to go to Claude. Approv
 - **Stop everything.** The red button on the approval page stops every job and holds all text you haven't released.
 - **Approval levels.** Each private folder starts at "ask every time". Only you can loosen it, on that page. [What each level does](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#the-five-approval-levels).
 - **What Claude can see.** For each private folder you choose whether names are shown, which kinds of detail are hidden, and your own words to hide. Names, contact details, account numbers and health details start hidden, and dates and amounts start shown. Hiding helps you review. It misses things. [Choose what Claude can see](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#choose-what-claude-can-see).
+- **Preview a file.** Pick a file in a private folder and see it with its details hidden, or see the answer to a question as Claude would get it. Try out words to hide. No job runs and Claude gets nothing. [How to preview](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#preview-a-file).
 - **See what Claude received.** The approval page lists it, word for word.
 - **Dashboard.** A picture of who is doing what. Click a file, worker or folder to see more, cancel a job, or stop everything. It holds counts and times, never file names or contents. Approving happens only on the approval page.
 

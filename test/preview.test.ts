@@ -37,7 +37,10 @@ test('a preview of an answer is word for word what the approval page then offers
     const { job_id } = await s.core.startJob(me, job);
     await until(() => s.core.desk.counts(job_id).waiting === 2);
     const real = s.core.desk.jobs().find(j => j.job_id === job_id)!.items.find(i => i.file === FILE)!;
-    assert.deepEqual([p.text, p.alias, p.hidden, p.left_visible, p.flags], [real.text, real.alias, real.hidden, real.left_visible, real.flags]);
+    // A job's numbers carry on from earlier ones. A preview's always start at 1.
+    const same = (x: unknown) => JSON.parse(JSON.stringify(x).replace(/\[(\w+) \d+\]/g, '[$1]'));
+    assert.equal(p.alias, real.alias === FILE || real.alias.includes('lease') ? real.alias : undefined);
+    assert.deepEqual(same([p.text, p.hidden, p.left_visible, p.flags]), same([real.text, real.hidden, real.left_visible, real.flags]));
     assert.ok(p.asked && p.waits && p.complete);
     await s.core.cancelJob(me, { job_id });
   }
@@ -49,7 +52,7 @@ test('with no question the file itself is shown, with its details hidden', async
   assert.match(p.text, /^Tenant: \[name 1\], \[email 1\]\. Rent is £1,250 .* Project Bluefinch\.$/);
   assert.equal(p.source.text, TEXT);
   assert.ok(p.source.marks.some(m => TEXT.slice(m.start, m.end) === PERSON));
-  assert.deepEqual([p.asked, p.alias, p.file], [false, 'file_001', FILE]);
+  assert.deepEqual([p.asked, p.alias, p.file], [false, undefined, FILE]);
 });
 
 test('trial words hide more, are counted, are not saved, and need no second look by the model', async t => {
@@ -74,6 +77,10 @@ test('nothing about a preview is logged, stored, counted or open to Claude', asy
   assert.equal((await s.events()).length, count);
   for (const word of ['Zanz', 'Who is the tenant', 'Bluefinch']) { assert.ok(!onDisk(s.home, word), word); assert.ok(!(await look()).includes(word), word) }
   assert.deepEqual(s.core.desk.jobs(), []);
+  assert.equal(s.core.holding, false, 'its labels are not ones Claude could use');
+  const { job_id } = await s.core.startJob(me, job);
+  await until(() => s.core.desk.counts(job_id).waiting === 2);
+  assert.match(JSON.stringify(s.core.desk.jobs()[0]!.items), /\[name 1\]/, 'and it used up no number');
 });
 
 test('the preview follows the review level', async t => {
@@ -145,5 +152,5 @@ test('the page serves previews only to a signed-in tab, and carries the script',
   assert.equal(r.status, 200); assert.doesNotMatch(r.json.text, /Zanz|Bluefinch/);
   assert.equal((await call(page.port, 'POST', '/api/preview', { ...ask, level: 'auto' }, h)).status, 400);
   const html = (await call(page.port, 'GET', '/')).body;
-  assert.ok(html.includes(readFileSync(join(import.meta.dirname, '../pages/preview.js'), 'utf8')));
+  assert.ok(html.includes(readFileSync(join(import.meta.dirname, '../pages/approval/57-preview.js'), 'utf8')));
 });

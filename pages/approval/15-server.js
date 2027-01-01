@@ -1,0 +1,60 @@
+  /* ---------- talking to the server ---------- */
+
+  async function call(method, path, body, stopper = new AbortController(), ms = 10000) {
+    const timer = setTimeout(() => stopper.abort(), ms);
+    try {
+      const headers = {};
+      if (body !== undefined) headers['content-type'] = 'application/json';
+      if (token) headers['x-lw-token'] = token;
+      const res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: stopper.signal, cache: 'no-store' });
+      let data = null;
+      try { data = await res.json(); } catch (e) { /* not JSON */ }
+      if (!res.ok || !data) {
+        const err = new Error((data && data.error && data.error.message) || 'The request did not work.');
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    } finally { clearTimeout(timer); }
+  }
+
+  async function act(id, path, body, done) {
+    if (busy.has(id) || !connected) return false;
+    busy.add(id);
+    const gen = generation;
+    try {
+      await call('POST', path, body);
+      if (done) say(done);
+      return true;
+    } catch (e) {
+      if (gen !== generation) return false;
+      if (e.status === 401) { gate('expired'); return false; }
+      say(e.status ? e.message : 'Could not reach the page\'s program. Nothing was confirmed. Check the list before trying again.', true);
+      return false;
+    } finally {
+      busy.delete(id);
+      if (gen === generation && token) poll();
+    }
+  }
+
+  async function poll() {
+    clearTimeout(pollTimer);
+    if (!token) return;
+    const gen = generation;
+    const seq = ++pollSeq;
+    try {
+      const next = await call('GET', '/api/state');
+      if (gen !== generation || seq !== pollSeq) return;
+      connected = true;
+      state = next;
+      offset = Date.parse(next.server_time) - Date.now() || 0;
+      render();
+    } catch (e) {
+      if (gen !== generation || seq !== pollSeq) return;
+      if (e.status === 401) { gate('expired'); return; }
+      connected = false;
+      ui.offline.hidden = false;
+      applyEnabled();
+    }
+    pollTimer = setTimeout(poll, 2000);
+  }

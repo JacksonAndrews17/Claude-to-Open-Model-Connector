@@ -54,8 +54,7 @@ export function createPreview(o: {
       const mine = current = new AbortController(), signal = AbortSignal.any([mine.signal, outer]);
       try {
         const { sources, model, modelName } = o.use(source), task = instruction.trim();
-        const index = (await sources.list(source)).files.findIndex(f => f.rel === file) + 1;
-        if (!index) throw new LwError('unreadable_file', 'That file is not in the folder any more, or Halfdoor can\'t read its type.');
+        if (!(await sources.list(source)).files.some(f => f.rel === file)) throw new LwError('unreadable_file', 'That file is not in the folder any more, or Halfdoor can\'t read its type.');
         const whole = await sources.read(source, file);
         if (!whole.trim()) throw new LwError('unreadable_file', 'This file has no text in it.');
         const { context_tokens: context } = await model.probe();
@@ -82,7 +81,7 @@ export function createPreview(o: {
         keep(found.finds.complete ? found : undefined);
         return {
           ...o.desk.preview({
-            source, file, alias: `file_${String(index).padStart(3, '0')}`, source_text: text, answer: { text: found.answer }, finds: found.finds, words, asked: !!task,
+            source, file, source_text: text, answer: { text: found.answer }, finds: found.finds, words, asked: !!task,
           }),
           ...(ranges.length > 1 && { part: { n: part, of: ranges.length } }),
         };

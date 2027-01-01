@@ -1,5 +1,4 @@
   /* ---------- preview a file ---------- */
-  // Placed inside approval.html when the page is served, so it uses that page's helpers.
   // Everything shown goes through safe(), plain() or textContent, as on the rest of the page.
 
   const PREVIEW_MS = 280000;
@@ -130,7 +129,7 @@
       const card = { item: { file: r.file }, sourceBox: el('div') };
       const title = el('h4', { tabindex: '-1' }, 'Preview of ', bdi(r.file));
       out.replaceChildren(...[title,
-        el('p', { class: 'muted' }, 'Claude would see this file as ', bdi(r.alias), '.'),
+        el('p', { class: 'muted' }, r.alias === undefined ? 'Claude would see a number such as file_012 instead of this name.' : ['Claude would see this file as ', bdi(r.alias), '.']),
         body.instruction ? el('p', null, 'Your question: ', bdi(body.instruction)) : null,
         r.complete ? null : el('p', { class: 'box bad' }, 'A check did not finish, so private details may be showing that would normally be hidden. Press Preview to try again.'),
         verdict(r), parts,

@@ -39,6 +39,8 @@ export interface PageItem {
 
 export interface PageJob {
   job_id: string; label: string; instruction: string; source: string; level: ApprovalLevel;
+  /** Labels in the instruction, and the real details the local model was given in their place. */
+  stands_for: Hidden[];
   /** More results may still arrive. */
   running: boolean;
   /** The person pressed "Approve the rest of this job". */
@@ -71,7 +73,7 @@ export interface PageSource { text: string; marks: { start: number; end: number;
 
 /** What Claude would get from one file. For the page only: it never becomes a result. */
 export interface PagePreview {
-  file: string; /** What Claude would call the file. */ alias: string;
+  file: string; /** What Claude would call the file. Missing while names are hidden: then it gets a number, which only a real job uses up. */ alias?: string;
   /** The piece shown, when the file is too long for one. */
   part?: { n: number; of: number };
   /** True when `text` is the local model's answer to the person's question. False when it is the file itself. */

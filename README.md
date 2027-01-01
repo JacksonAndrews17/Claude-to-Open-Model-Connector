@@ -2,11 +2,19 @@
 
 **Private files stay in. Claude still helps.**
 
-Let Claude hand work on your files to an AI model running on your own computer. Your private files stay there, and you approve what Claude sees.
+Claude plans the work, and AI models running on your own computer go through the files. You get through more, and private files stay on your machine: Claude sees only the text you release.
 
 Free and open source. An independent project, not made or endorsed by Anthropic.
 
 > **Early version. Use invented or public files only for now.** Nobody outside the project has reviewed its security yet. See [what it can't protect](LIMITATIONS.md).
+
+## Two reasons to use it
+
+**Get more done.** Some jobs are one question asked of every file in a folder: sort these, pull the dates out of those, summarize each one. Claude plans the job and hands it to local models, which work through the files, several at once if your computer can. Claude then works from their results instead of reading every file itself. In our test, a small model went through 40 invented contracts in 84 seconds on one Mac and got 33 fully right, so [check what matters](#how-good-is-it).
+
+**Keep private files private.** Put client files or personal records in a private folder. The local model reads them, and Claude gets only the text you release.
+
+You can use it for either one, or both. It works on folders on your computer, so you don't need to connect an email or cloud storage account to Claude.
 
 ## Why I'm building this
 
