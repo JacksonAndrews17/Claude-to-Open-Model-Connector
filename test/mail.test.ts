@@ -298,7 +298,7 @@ for (const provider of BOTH) {
 test('the page calls need the token, and the first choice needs confirming', async t => {
   const r = await room(t), urls: string[] = [];
   await r.connect('google');
-  const page = await startPage({ home: r.home, desk: r.core.desk, levels: r.core.levels, mail: r.mail, settings: r.core.settings, routes: () => [], openBrowser: u => { urls.push(u) }, stop: async () => {}, resume: async () => {} });
+  const page = await startPage({ home: r.home, desk: r.core.desk, levels: r.core.levels, copies: r.core.copies, preview: r.core.preview, mail: r.mail, settings: r.core.settings, routes: () => [], openBrowser: u => { urls.push(u) }, stop: async () => {}, resume: async () => {} });
   t.after(() => page.close());
   const person = await signIn({ page, urls } as unknown as Parameters<typeof signIn>[0]);
   for (const [method, path] of [['GET', 'mail-folders?source=mail-1'], ['POST', 'mail-connect'], ['POST', 'mail-cancel'], ['POST', 'mail-choose'], ['POST', 'mail-signout'], ['POST', 'mail-disconnect']]) {
@@ -310,5 +310,13 @@ test('the page calls need the token, and the first choice needs confirming', asy
   const state = (await person.get('/api/state')).json;
   assert.deepEqual([state.folders[0].kind, state.folders[0].warnings, state.mail.boxes[0].chosen], ['mail', [], true]);
   assert.ok(!r.fake.secrets.some(s => JSON.stringify(state).includes(s)));
+
+  // The person can preview a message. Its people are hidden even though this model finds nobody.
+  const { files } = (await person.get('/api/files?source=mail-1&find=pelican')).json;
+  const preview = (await person.post('/api/preview', { source: 'mail-1', file: files[0] })).json;
+  assert.equal(files.length, 1);
+  assert.match(preview.text, /walrus/);
+  for (const s of [OWNER, ...PRIYA, ...BART]) assert.ok(!preview.text.includes(s), s);
+  assert.ok(!JSON.stringify(r.core.copies.list()).includes('mail'));
   assert.equal((await person.post('/api/mail-disconnect', { source: 'mail-1' })).status, 200);
 });

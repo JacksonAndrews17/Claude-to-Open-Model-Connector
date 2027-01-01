@@ -1,10 +1,12 @@
-import { readFileSync, realpathSync, statSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { isIPv4 } from 'node:net';
 import { homedir, userInfo } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { LwError } from '../contract/common.ts';
 import { Config } from '../contract/config.ts';
-import { configPath } from './home.ts';
+import type { SourceConfig } from '../contract/config.ts';
+import { configPath, replaceFile } from './home.ts';
 
 const FULL = process.platform === 'win32' ? ', such as C:/Users/you/Contracts' : ' starting with /';
 
@@ -46,6 +48,9 @@ export function within(outer: string, inner: string): boolean {
 
 export const overlaps = (a: string, b: string) => within(a, b) || within(b, a);
 
+/** The real path of a source. A mailbox has none, so its own name stands in. */
+export const rootOf = (s: SourceConfig): string => s.mail ? s.path : realpathSync.native(s.path);
+
 /** Why a folder may not be a source, or undefined. */
 export function folderProblem(path: string, home: string, output?: string): string | undefined {
   // On Windows there can be a whole disk that the home folder isn't on.
@@ -60,6 +65,16 @@ export function folderProblem(path: string, home: string, output?: string): stri
   if (overlaps(path, home)) return 'overlaps the Halfdoor data folder. Choose a different folder';
   if (output !== undefined && overlaps(path, output)) return 'overlaps the output folder. Keep the two apart';
   return undefined;
+}
+
+/** Changes the settings file as the person wrote it, so nothing they did not set is filled in. */
+export function editConfig(home: string, edit: (raw: { sources: SourceConfig[] } & Record<string, unknown>) => void): void {
+  const path = configPath(home), raw = JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, '')) as { sources: SourceConfig[] } & Record<string, unknown>;
+  raw.sources ??= [];
+  edit(raw);
+  const tmp = `${path}.${randomUUID()}.tmp`;
+  try { writeFileSync(tmp, JSON.stringify(raw, null, 2) + '\n', { mode: 0o600, flag: 'wx' }); replaceFile(tmp, path) }
+  finally { rmSync(tmp, { force: true }) }
 }
 
 export function checkModelUrl(model: Pick<Config['model'], 'base_url' | 'allow_local_network'>): URL {
@@ -104,11 +119,15 @@ export function loadConfig(home: string): Config {
     const name = `In the settings, the folder "${s.id}" ("sources.${n}.path")`;
     if (seen.has(s.id)) throw invalid(`In the settings, two folders have the id "${s.id}". Give each folder its own id.`);
     seen.add(s.id);
+    if (s.mail) {
+      if (config.sources.slice(0, n).some(o => o.path === s.path)) throw invalid(`In the settings, "${s.id}" is a mailbox that is already listed.`);
+      continue;
+    }
     if (!isAbsolute(s.path)) throw invalid(`${name} must be a full path${FULL}.`);
     try {
       const problem = folderProblem(s.path, home, output);
       if (problem) throw invalid(`${name} ${problem}.`);
-      const other = config.sources.slice(0, n).find(o => overlaps(o.path, s.path));
+      const other = config.sources.slice(0, n).find(o => !o.mail && overlaps(o.path, s.path));
       if (other) throw invalid(`${name} overlaps the folder "${other.id}". Folders must not be the same or inside one another.`);
     } catch (e) {
       if (e instanceof LwError) throw e;

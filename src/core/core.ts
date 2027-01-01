@@ -5,9 +5,12 @@ import {
 } from '../contract/index.ts';
 import type { Actor, Config, ErrorCode, Event, JobStatus, Mode, Origin, Progress, ResultItem, ToolName } from '../contract/index.ts';
 import type { Caller, LocalCore, ModelClient, Sources } from './api.ts';
+import { createCopies } from '../private/copies.ts';
 import { createDesk } from '../private/desk.ts';
 import { createLevels } from '../private/levels.ts';
 import type { Levels } from '../private/levels.ts';
+import { createPreview } from '../private/preview.ts';
+import { createNumbers } from '../private/numbers.ts';
 import { safeName, STANDARD, strictest } from '../private/rules.ts';
 import { checkModelUrl, loadConfig } from './config.ts';
 import { ensureHome } from './home.ts';
@@ -26,7 +29,7 @@ import { createSources } from './sources.ts';
 import { budget, split, tokens } from './split.ts';
 
 type Local = Extract<Actor, { kind: 'local' }>;
-interface Unit { id: string; index: number; rel: string; part?: { n: number; of: number; range: [number, number] }; tries: number; hint?: string }
+interface Unit { id: string; index: number; rel: string; /** Private folders only: what Claude may call the file. */ alias?: string; part?: { n: number; of: number; range: [number, number] }; tries: number; hint?: string }
 interface Failure { unit_id: string; /** What Claude may always see. */ file: string; /** The real name. Goes through safeName before it leaves. */ rel: string; error_code: ErrorCode }
 interface Job {
   id: string; source: string; mode: Mode; label: string; status: JobStatus; error?: ErrorCode;
@@ -58,6 +61,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const jobsDir = join(home, 'jobs'), receiptsDir = join(home, 'receipts');
   for (const d of [jobsDir, receiptsDir]) mkdirSync(d, { recursive: true, mode: 0o700 });
 
+  const numbers = createNumbers(home);
   let cfg!: Config, sources!: Sources, model!: ModelClient, levels: Levels | undefined, stamp = '';
   /** Reads settings again when they changed, so a stricter setting takes effect at once. */
   const reload = () => {
@@ -72,14 +76,37 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
 
   const log = openEventLog(join(home, 'events.jsonl'), now);
   const jobs = new Map<string, Job>();
-  let stopped = false, lastReceipt = 0, charsToClaude = 0;
+  let stopped = false, lastReceipt = 0, lastCopy = 0, charsToClaude = 0;
   const gate = levels = createLevels({ home, emit: e => { log.append(e) }, now, onChange: id => desk.levelChanged(id) });
   const desk = createDesk({
-    levels: gate, emit: e => { log.append(e) }, now, expiresMinutes: () => cfg.approval.expires_minutes, maxChars: () => cfg.approval.max_release_chars,
+    levels: gate, numbers, emit: e => { log.append(e) }, now, expiresMinutes: () => cfg.approval.expires_minutes, maxChars: () => cfg.approval.max_release_chars,
     onWaiting: () => core.onWaiting?.(), onChange: id => { const j = jobs.get(id); if (j) { settle(j); j.wake.forEach(f => f()) } },
+  });
+  const modelIsHere = () => ['127.0.0.1', 'localhost', '[::1]'].includes(checkModelUrl(cfg.model).hostname);
+  const preview = createPreview({
+    home, desk, stopped: () => stopped || closed,
+    use(id) {
+      reload();
+      if (sources.get(id).mode !== 'private') throw new LwError('bad_input', 'This folder is open, so Claude gets full results from it.');
+      if (!modelIsHere()) throw new LwError('private_mode_unavailable', 'Private folders only use a model on this computer, and the settings point to another one. Nothing was read.');
+      return { sources, model, modelName: cfg.model.name };
+    },
   });
   recover();
   if (stopped) desk.stop();
+  const copies = createCopies({
+    names: id => desk.names(id), config: () => { reload(); return cfg }, emit: e => { log.append(e) }, now, lastId: lastCopy,
+    onWaiting: () => core.onWaiting?.(),
+    root: id => {
+      reload();
+      const s = sources.get(id);
+      if (stopped) throw new LwError('floor_stopped', 'Everything is stopped. Only the person can allow work again.');
+      if (!s.ready) throw new LwError(s.not_ready_reason ?? 'path_blocked', 'That private folder is not available any more.');
+      if (s.kind === 'mail') throw new LwError('bad_input', 'A mailbox has no folder to save a draft in, and Halfdoor cannot change a mailbox. Write the draft for a private folder, or leave the real details for the person to fill in.');
+      if (s.mode !== 'private') throw new LwError('bad_input', 'That folder is open now, so Claude can read what is saved in it.');
+      return s.root;
+    },
+  });
   gate.folders();
   log.append({ type: 'server.started', actor: server, version: o.version ?? '0.0.1' });
 
@@ -102,6 +129,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         j.cancelled = e.totals.cancelled;
         if (e.type === 'job.failed') j.error = e.error_code;
       } else if (e.type === 'receipt.created') lastReceipt = Math.max(lastReceipt, num(e.receipt_id));
+      else if (e.type === 'copy.waiting') lastCopy = Math.max(lastCopy, num(e.copy_id));
       else if (e.type === 'claude.received') charsToClaude += e.chars;
       else if (e.type === 'floor.stopped') stopped = true;
       else if (e.type === 'floor.resumed') stopped = false;
@@ -134,7 +162,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   }
 
   /** Files real names only in open folders. */
-  const shown = (j: Job, u: Unit) => j.mode === 'open' ? u.rel : `file_${String(u.index).padStart(3, '0')}`;
+  const shown = (j: Job, u: Unit) => j.mode === 'open' ? u.rel : u.alias!;
 
   /** Ends a job once every unit is finished and, in a private folder, every answer is released, rejected or expired. */
   function settle(j: Job) {
@@ -328,7 +356,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const ready = (j: Job) => j.mode === 'open' ? j.results : desk.stopped ? [] : desk.results(j.id);
 
   const core: LocalCore = {
-    desk, levels: gate, mail,
+    desk, levels: gate, preview, copies, mail,
+    get holding() { return numbers.inUse || copies.size > 0 || mail.holding() },
     settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: cfg.approval.max_release_chars }),
 
     async listSources(c) {
@@ -364,13 +393,15 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         reload();
         if (stopped) throw new LwError('floor_stopped', 'The person pressed Stop everything. Only they can start work again.');
         const s = sources.get(i.source);
-        if (s.mode === 'private' && !['127.0.0.1', 'localhost', '[::1]'].includes(checkModelUrl(cfg.model).hostname)) {
+        if (s.mode === 'private' && !modelIsHere()) {
           throw new LwError('private_mode_unavailable', 'Private folders only use a model on this computer, and the settings point to another one. Nothing was read.');
         }
         if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', s.not_ready_reason === 'sign_in_needed' ? 'This mailbox is not signed in. The person can sign in on the approval page, which open_page can open for them.'
           : 'The person needs to confirm this folder first. They do that on the approval page, which open_page can open for them.');
         const role = loadRoles(home).get(i.role);
         if (!role) throw new LwError('unknown_role', `There is no role called ${i.role}. Roles: ${[...loadRoles(home).keys()].join(', ')}.`);
+        // Real details go back in for the local model. What it answers is hidden again.
+        const asked = s.mode === 'private' ? numbers.of(s.id).fill(i.instruction) : { text: i.instruction, used: [] };
         const shape = i.output_schema && listShape(i.output_schema);
         const use = { sources, model, name: cfg.model.name };
         const { files, skipped } = await use.sources.list(s.id);
@@ -378,13 +409,13 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         let context: number;
         try { context = (await use.model.probe()).context_tokens; setOnline(use.name) }
         catch (e) { if (e instanceof LwError && e.code === 'model_offline') setOnline(use.name, e.code); throw e }
-        const empty = prompts(role, i.instruction, '', shape?.one), room = budget(context, empty.system + i.instruction);
+        const empty = prompts(role, asked.text, '', shape?.one), room = budget(context, empty.system + asked.text);
         if (room.text < 256) throw new LwError('too_large', 'The instruction is too long for this model.');
 
-        const units: Unit[] = [];
+        const units: Unit[] = [], book = numbers.of(s.id);
         const add = (rel: string, part?: Unit['part']) => {
           if (units.length >= MAX_UNITS) throw new LwError('too_large', `This job needs more than ${MAX_UNITS} pieces. Use a smaller folder.`);
-          units.push({ id: `u${units.length + 1}`, index: units.length + 1, rel, tries: 0, ...(part && { part }) });
+          units.push({ id: `u${units.length + 1}`, index: units.length + 1, rel, tries: 0, ...(s.mode === 'private' && { alias: book.file(rel) }), ...(part && { part }) });
         };
         for (const f of files) {
           if (i.split === 'per_file') { add(f.rel); continue }
@@ -399,10 +430,10 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         const j: Job = {
           id, source: s.id, mode: s.mode, label, status: 'queued', total: units.length, queue: [...units], running: new Map(),
           cancelled: 0, results: [], failures: [], failed: 0, done: 0, withheld: 0, wake: new Set(),
-          run: { role, instruction: i.instruction, ...(shape && { shape }), sources: use.sources, model: use.model, modelName: use.name, context },
+          run: { role, instruction: asked.text, ...(shape && { shape }), sources: use.sources, model: use.model, modelName: use.name, context },
         };
         jobs.set(id, j);
-        if (s.mode === 'private') desk.open({ job_id: id, label, instruction: i.instruction, source: s.id });
+        if (s.mode === 'private') desk.open({ job_id: id, label, instruction: i.instruction, source: s.id, named: asked.used.map(u => u.secret), stands_for: asked.used.map(({ label, value }) => ({ label, value })) });
         called(c, 'start_job', id); logged = true;
         log.append({ type: 'job.queued', job_id: id, mode: s.mode, actor: claude(c), source_id: s.id, role: role.id, label, units: units.length, skipped, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }) });
         for (const u of units) log.append({ type: 'unit.queued', job_id: id, mode: s.mode, actor: server, unit: { id: u.id, index: u.index, of: units.length } });
@@ -497,21 +528,28 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       return made;
     },
 
+    async fillNames(c, i) {
+      reload(); called(c, 'fill_names');
+      if (stopped) throw new LwError('floor_stopped', 'The person pressed Stop everything. Only they can start work again.');
+      if (sources.get(i.source).mode === 'open') throw new LwError('bad_input', 'That folder is open, so nothing in it was hidden and there is nothing to fill in.');
+      return copies.add(i);
+    },
+
     cancelForPerson(id) { end(getJob(id), 'cancelled', { kind: 'person' }) },
 
     async stopEverything() {
-      if (!stopped) { stopped = true; desk.stop(); log.append({ type: 'floor.stopped', actor: { kind: 'person' } }) }
+      preview.forget();
+      if (!stopped) { stopped = true; copies.clear(); desk.stop(); log.append({ type: 'floor.stopped', actor: { kind: 'person' } }) }
       for (const j of jobs.values()) end(j, 'cancelled', { kind: 'person' });
     },
     async resume() {
       if (stopped) { stopped = false; desk.resume(); log.append({ type: 'floor.resumed', actor: { kind: 'person' } }) }
     },
-    holding: () => mail.holding(),
-    busy: () => [...jobs.values()].some(j => !ENDED.has(j.status)),
+    busy: () => preview.running || [...jobs.values()].some(j => !ENDED.has(j.status)),
     async close() {
       if (closed) return;
       for (const j of jobs.values()) end(j, 'failed', server, 'server_restarted');
-      closed = true; clearTimeout(probeTimer); desk.close(); gate.close(); mail.close(); log.close();
+      closed = true; preview.forget(); clearTimeout(probeTimer); desk.close(); gate.close(); mail.close(); log.close();
     },
   };
   return core;

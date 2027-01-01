@@ -1,0 +1,3 @@
+.mb fieldset{border:0;padding:0;margin:.8rem 0;min-width:0}
+.mb .check{display:flex;gap:.6rem;align-items:flex-start;padding:.3rem 0}.mb .check input{flex:none;width:1.15rem;height:1.15rem;margin:.15rem 0 0}
+.mb .field{margin:.6rem 0}.mb .field label{display:block}.mb textarea{min-height:4.5rem}

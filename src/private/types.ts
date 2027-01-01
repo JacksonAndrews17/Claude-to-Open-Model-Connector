@@ -40,6 +40,8 @@ export interface PageItem {
 
 export interface PageJob {
   job_id: string; label: string; instruction: string; source: string; level: ApprovalLevel;
+  /** Labels in the instruction, and the real details the local model was given in their place. */
+  stands_for: Hidden[];
   /** More results may still arrive. */
   running: boolean;
   /** The person pressed "Approve the rest of this job". */
@@ -47,6 +49,22 @@ export interface PageJob {
   released: number; withheld: number; items: PageItem[];
   /** Files that gave no answer. Claude is told only that they failed. */
   failures: { file: string; code: ErrorCode }[];
+}
+
+/** One stand-in and the real detail behind it. Never leaves this computer. */
+export interface StandIn {
+  label: string;
+  /** Every way it was written in the answers and, for a name, in the file. */
+  forms: string[];
+  /** Missing when the forms may not be the same person or thing, so the person has to choose. */
+  value?: string;
+}
+
+/** A draft from Claude, waiting for the person to check it with the real details in and save it. */
+export interface PageCopy {
+  copy_id: string; source: string;
+  /** Claude's words, stand-ins and all. */ title: string; text: string;
+  format: 'docx' | 'md' | 'txt'; names: StandIn[]; /** Suggested, inside the private folder. */ folder: string; expires_at: string;
 }
 
 export interface PageFolder {
@@ -65,12 +83,32 @@ export interface PageFolder {
 export interface PageState {
   server_time: string; stopped: boolean; model: string;
   approval: { bypass_minutes: number; max_release_chars: number };
-  jobs: PageJob[]; folders: PageFolder[];
+  jobs: PageJob[]; folders: PageFolder[]; copies: PageCopy[];
+  /** The real details behind stand-ins Claude was given are still in memory. */
+  names_kept: boolean;
   /** Mailboxes, which are in `folders` too. */
   mail?: MailState;
 }
 
 export interface PageSource { text: string; marks: { start: number; end: number; kind: 'private' | 'quoted' }[] }
+
+/** What Claude would get from one file. For the page only: it never becomes a result. */
+export interface PagePreview {
+  file: string; /** What Claude would call the file. Missing while names are hidden: then it gets a number, which only a real job uses up. */ alias?: string;
+  /** The piece shown, when the file is too long for one. */
+  part?: { n: number; of: number };
+  /** True when `text` is the local model's answer to the person's question. False when it is the file itself. */
+  asked: boolean;
+  text: string; hidden: Hidden[]; left_visible: DetailGroup[]; flags: Flag[];
+  level: ApprovalLevel;
+  /** At this level, would an answer like this wait for the person? Means something only when `asked`. */
+  waits: boolean;
+  /** False when a check could not run, so more may be private than is shown. */
+  complete: boolean;
+  /** The words being tried, and how often each is in this piece of the file. */
+  words: { word: string; found: number }[];
+  source: PageSource;
+}
 
 /** One line of received.jsonl: what Claude actually got. */
 export interface Received { ts: string; /** Missing when Claude listed the folders and was shown names. */ job_id?: string; mode: Mode; chars: number; results: unknown[] }
@@ -99,6 +137,12 @@ export interface Received { ts: string; /** Missing when Claude listed the folde
  *                                                             first choice, need confirm: true. read can only go from full to details here
  *   POST /api/mail-signout  {source}                  -> {ok}
  *   POST /api/mail-disconnect {source}                -> {ok}      signs out and forgets the mailbox's settings
+ *   POST /api/copy-save     {copy_id, values: {label: value}, text?, name, folder} -> {ok, saved}   saved is the full path
+ *   POST /api/copy-discard  {copy_id}                 -> {ok}
+ *   POST /api/forget-names  {}                        -> {ok}      forgets what every stand-in stood for, and drops waiting drafts
+ *   GET  /api/files?source=docs&find=lease             -> {files: string[], total}   real names, first 200
+ *   POST /api/preview       {source, file, part?, instruction?, words?} -> PagePreview   can take minutes. Closing the request stops it
+ *   POST /api/preview-forget {}                       -> {ok}      drops the preview kept in memory
  *   POST /api/stop          {}                        -> {ok}
  *   POST /api/resume        {}                        -> {ok}
  */

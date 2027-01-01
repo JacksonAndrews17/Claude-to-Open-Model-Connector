@@ -14,7 +14,7 @@ export function people(text: string): Person[] {
   const add = () => {
     const open = part.lastIndexOf('<'), close = part.lastIndexOf('>');
     const address = line(open >= 0 && close > open ? part.slice(open + 1, close) : part, 320).toLowerCase();
-    if (address) out.push({ name: line((open > 0 && part.slice(0, open).trim()) || note, 200), address });
+    if (address) out.push({ name: line(((open > 0 && part.slice(0, open).trim()) || note).replace(/["\\]/g, ''), 200), address });
     part = note = '';
   };
   for (let i = 0; i < text.length; i++) {

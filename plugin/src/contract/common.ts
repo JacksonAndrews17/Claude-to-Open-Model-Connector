@@ -29,12 +29,18 @@ export type Origin = z.infer<typeof Origin>;
 export const combineOrigins = (...o: Origin[]): Origin =>
   o.length > 0 && o.every(x => x === o[0]) ? o[0]! : 'mixed';
 
+/** Where a source's text comes from. */
+export const SourceKind = z.enum(['folder', 'mail']);
+export type SourceKind = z.infer<typeof SourceKind>;
+
 export const RoleId = z.string().regex(/^[a-z][a-z0-9-]{0,31}$/);
 export const SourceId = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,63}$/);
 export const JobId = z.string().regex(/^job_\d+$/);
 export const UnitId = z.string().regex(/^u\d+$/);
 export const ItemId = z.string().regex(/^item_\d+$/);
 export const ReceiptId = z.string().regex(/^rcpt_\d+$/);
+/** A draft the person is asked to fill in and save. */
+export const CopyId = z.string().regex(/^copy_\d+$/);
 
 /** The only reasons a job, unit or tool call can fail. Safe to show for private folders. */
 export const ErrorCode = z.enum([
@@ -42,6 +48,7 @@ export const ErrorCode = z.enum([
   'bad_format', 'unreadable_file', 'unsupported_type', 'too_large', 'path_blocked',
   'unknown_source', 'unknown_job', 'unknown_role', 'bad_schema', 'bad_input', 'nothing_to_do',
   'needs_confirmation', 'private_mode_unavailable', 'floor_stopped',
+  'sign_in_needed', 'mail_unavailable',
   'withheld', 'cancelled', 'server_restarted', 'config_invalid', 'internal',
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;

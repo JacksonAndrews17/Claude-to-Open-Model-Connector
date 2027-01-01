@@ -53,4 +53,15 @@
 | 2026-12-31 | On Windows the data folder gets its own access list: the account, the system and administrators | Windows ignores the file modes used on a Mac, and a folder outside the user's profile can be read by every account |
 | 2026-12-31 | On Windows the helper listens on a new random name each time, kept in the data folder | Any account can create a pipe whose name it knows and pose as the helper |
 | 2026-12-31 | On Windows the desktop file's helper runs from a copy of Node.js in the data folder (about 90 MB) | Windows can't delete a running program, so removing or updating Halfdoor would fail |
+| 2027-01-01 | A hidden detail keeps one number in its folder, across files and jobs | Numbers used to restart in every answer, so `[name 1]` could be two people and Claude could mix them up |
+| 2027-01-01 | Numbers are never used again, and what they stand for stays in memory | A file with the names would be a list of everything worth hiding. After a restart, a reused number would point at the wrong person |
+| 2027-01-01 | Claude may put a label in an instruction, and the local model gets the real detail | Claude can ask about one person across files and never learn who it is |
+| 2027-01-01 | A finished copy is saved inside the private folder it came from | That folder is the one place the person has already blocked Claude from. A separate output folder would need the same setup again, and Claude works in the existing one |
+| 2027-01-01 | The person sees the filled draft and presses Save. Claude cannot save one | A wrong match puts the wrong name in a letter |
+| 2027-01-01 | A label that fits two people is left empty, never guessed | The full name is taken from the file when an answer has only a surname, and two people can share one |
+| 2027-01-01 | Jobs skip the finished copies folder | Claude's own letters would come back as if they were the person's files |
+| 2027-01-01 | The approval page's script is kept in parts under `pages/approval/`, joined when the page is served | Several features add to it at once |
+| 2027-01-01 | Short answers of a big job are reviewed in one table, flagged first, each with its own tick and no "tick all" | The aim is less to read, not approving without reading |
 | 2026-12-31 | Every pull request runs the tests on Windows and Linux, and starts the Windows desktop file | Nobody on the project has a Windows computer at hand |
+| 2027-01-01 | A preview runs the same hiding code as a real answer, and leaves no event | Two copies of the code could disagree. An event would tell Claude when someone is checking a file |
+| 2027-01-01 | Words tried in a preview are not saved until the person keeps them, and can only add hiding | Trying a word should be safe, and should not change real answers |

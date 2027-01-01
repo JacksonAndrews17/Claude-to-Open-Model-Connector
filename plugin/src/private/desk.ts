@@ -5,33 +5,46 @@
  */
 import { createHash } from 'node:crypto';
 import { LwError } from '../contract/index.ts';
-import type { DetailGroup, ErrorCode, NewEvent, Origin, Privacy, ResultItem } from '../contract/index.ts';
+import type { ApprovalLevel, DetailGroup, ErrorCode, NewEvent, Origin, Privacy, ResultItem } from '../contract/index.ts';
 import type { ModelClient } from '../core/api.ts';
 import { budget, tokens } from '../core/split.ts';
 import type { Levels } from './levels.ts';
+import { finder } from './extras.ts';
+import { createNumbers } from './numbers.ts';
+import type { Numbers } from './numbers.ts';
 import { clean, createHider, hideIn, locate, modelSecrets, patternSecrets, shownKind } from './redact.ts';
 import type { Secret } from './redact.ts';
-import { groupOf, hiding, hides, safeName, samePrivacy } from './rules.ts';
-import type { Flag, Hidden, PageItem, PageJob, PageSource } from './types.ts';
+import { createKey } from './key.ts';
+import type { Key } from './key.ts';
+import { groupOf, hiding, hides, safeName, samePrivacy, strictest } from './rules.ts';
+import type { Flag, Hidden, PageItem, PageJob, PagePreview, PageSource, StandIn } from './types.ts';
 
 /** The most text released without a person, whatever the settings file says. */
 export const MAX_UNSEEN_CHARS = 4000;
 const LONG_VALUE = 120;
 
-export interface DeskJob { job_id: string; label: string; instruction: string; source: string }
+export interface DeskJob { job_id: string; label: string; instruction: string; source: string; /** Details the instruction named by label. Hidden in every answer, even if the file lacks them. */ named?: Secret[]; stands_for?: Hidden[] }
 export interface Answer {
   job_id: string; unit_id: string; item_id: string;
   /** Real name, for the page. */ file: string; alias: string; part?: string;
+  /** Details known to be private without searching, such as the people a message is from and to. */ known?: Secret[];
   source_text: string; answer: { items: Record<string, unknown>[] } | { text: string };
   model: ModelClient; context: number; signal: AbortSignal;
 }
 interface Item extends Answer { key: string; privacy: Privacy; /** What Claude will call the file. */ name: string; extra: Flag[]; left: DetailGroup[]; text: string; hash: string; structured: boolean; flags: Flag[]; hidden: Hidden[]; expires: number; secrets: Secret[] }
 interface Job extends DeskJob { running: boolean; rest: boolean; waiting: Map<string, Item>; released: { result: ResultItem; alias: string }[]; withheld: number; failures: { file: string; code: ErrorCode }[] }
 
+/** The private details found in a file and in an answer about it. */
+export interface Finds { secrets: Secret[]; complete: boolean }
+
 export interface Desk {
   open(j: DeskJob): void;
   /** Runs the checks, then hands back a function that releases or holds the answer. Call it right after logging unit.done. */
   review(a: Answer): Promise<() => void>;
+  /** Looks for private details in a file and an answer. Real answers and previews both use it. */
+  find(a: Pick<Answer, 'source_text' | 'answer' | 'model' | 'context' | 'signal'>): Promise<Finds>;
+  /** What `review` would make of an answer, for the person only. Nothing is logged, held or released. `words` can only hide more. */
+  preview(p: Pick<Answer, 'file' | 'source_text' | 'answer'> & { source: string; finds: Finds; words: string[]; /** The text is a model's answer, not the file itself. */ asked: boolean }): PagePreview;
   /** No more answers will come for this job. */
   unitsDone(job_id: string): void;
   /** A file that gave no answer. The reason is for the person only. */
@@ -44,6 +57,11 @@ export interface Desk {
   drop(job_id: string): void;
   /** The person changed this folder's level, so an earlier "approve the rest" no longer applies. */
   levelChanged(source: string): void;
+  /** What each stand-in in this folder's released text stands for. */
+  names(source: string): ReadonlyMap<string, StandIn>;
+  readonly namesKept: boolean;
+  /** Labels Claude already has stop working everywhere, instructions included. */
+  forgetNames(): void;
   stop(): void; resume(): void; close(): void;
   approve(items: { key: string; hash: string }[]): void;
   approveRest(job_id: string, items: { key: string; hash: string }[]): void;
@@ -64,12 +82,14 @@ const CHECK_SCHEMA = { type: 'object', additionalProperties: false, required: ['
 
 export function createDesk(o: {
   levels: Levels; emit: (e: NewEvent) => void; expiresMinutes: () => number; maxChars: () => number;
-  now?: () => Date; onChange?: (job_id: string) => void;
+  numbers?: Numbers; now?: () => Date; onChange?: (job_id: string) => void;
   /** Something needs the person. */
   onWaiting?: () => void;
 }): Desk {
-  const { levels, emit, now = () => new Date() } = o;
+  const { levels, emit, now = () => new Date(), numbers = createNumbers() } = o;
   const jobs = new Map<string, Job>();
+  /** What the released stand-ins of each folder stand for. In memory only. */
+  const keys = new Map<string, Key>();
   let stopped = false, closed = false;
   const time = () => now().getTime();
 
@@ -83,9 +103,11 @@ export function createDesk(o: {
     } catch (e) { if (a.signal.aborted) throw e; return undefined }
   }
 
-  function prepare(a: Answer, secrets: Secret[], extra: Flag[]): Item {
-    const privacy = levels.privacy(jobs.get(a.job_id)?.source ?? ''), source = clean(a.source_text);
-    const h = createHider(secrets, hiding(privacy, source)), structured = 'items' in a.answer;
+  /** Without `look`, this is a real answer in its job. With it, a preview, whose numbers are thrown away so that it uses none of the folder's. */
+  function prepare(a: Answer, found: Secret[], extra: Flag[], look?: { privacy: Privacy }): Item {
+    const from = jobs.get(a.job_id)?.source ?? '', privacy = look?.privacy ?? levels.privacy(from), source = clean(a.source_text);
+    const secrets = [...found, ...(a.known ?? []).filter(k => !found.includes(k))];
+    const h = createHider(secrets, { ...hiding(privacy, source), ...(!look && { label: numbers.of(from).label }) }), structured = 'items' in a.answer;
     const safe = 'items' in a.answer ? { items: hideIn(a.answer.items, h) as Record<string, unknown>[] } : { text: h.hide(clean(a.answer.text)) };
     const text = show(safe), hidden = h.hidden(), key = `${a.job_id}/${a.item_id}`;
     const name = privacy.file_names === 'shown' ? safeName(privacy, a.file) : a.alias;
@@ -114,10 +136,25 @@ export function createDesk(o: {
       ...(i.structured ? { items: JSON.parse(text) as Record<string, unknown>[] } : { text }),
     };
     j.released.push({ result: r, alias: i.alias }); j.waiting.delete(i.key);
+    // Text that left in the clear has no stand-ins. Anything that looks like one came from the file.
+    if (levels.of(j.source) !== 'bypass') {
+      const key = keys.get(j.source) ?? createKey();
+      keys.set(j.source, key); key.learn(text, i.hidden, i.secrets);
+    }
+    numbers.of(j.source).sent(text);
     return r;
   }
   const at = (j: Job, i: Item) => ({ job_id: j.job_id, mode: 'private' as const, item: { id: i.item_id, unit_id: i.unit_id } });
   const sized = (j: Job, i: Item, text: string) => ({ ...at(j, i), item: { id: i.item_id, unit_id: i.unit_id, chars: text.length } });
+
+  /** Whether an answer leaves without a person, at any level but bypass. */
+  const passes = (level: ApprovalLevel, flags: Flag[], rest = false) =>
+    !flags.includes('check_incomplete') && !flags.includes('too_long') && (level === 'auto' || rest || (level === 'ask_if_flagged' && !flags.length));
+
+  const privateMarks = (privacy: Privacy, text: string, secrets: Secret[]) => [
+    ...(hiding(privacy, clean(text)).extras?.(text) ?? []).map(s => ({ start: s.start, end: s.end, kind: 'private' as const })),
+    ...secrets.flatMap(s => locate(text, s)).map(s => ({ ...s, kind: 'private' as const })),
+  ];
 
   function decide(a: Answer, ready: Item | undefined, checked: boolean) {
     const j = live(a.job_id);
@@ -131,11 +168,9 @@ export function createDesk(o: {
       return;
     }
     // Bypass ended after the checks were skipped: hold it, with only the fixed patterns applied.
-    const i = ready ? refresh(ready) : prepare(a, patternSecrets(clean(a.source_text)), ['check_incomplete']);
+    const i = ready ? refresh(ready) : prepare(a, [...j.named ?? [], ...patternSecrets(clean(a.source_text))], ['check_incomplete']);
     if (level === 'ask_if_flagged' && !checked && !i.flags.length) { i.extra.push('check_incomplete'); i.flags.push('check_incomplete') }
-    const unsure = i.flags.includes('check_incomplete') || i.flags.includes('too_long');
-    const auto = !unsure && (level === 'auto' || j.rest || (level === 'ask_if_flagged' && !i.flags.length));
-    if (auto) {
+    if (passes(level, i.flags, j.rest)) {
       emit({ type: 'gate.auto_released', ...sized(j, i, i.text), actor: { kind: 'server' }, approval_level: level });
       release(j, i, i.text, 'local');
     } else {
@@ -187,10 +222,7 @@ export function createDesk(o: {
       const j = live(a.job_id);
       if (!j) return () => {};
       if (levels.of(j.source) === 'bypass') return () => decide(a, undefined, false);
-      const source = clean(a.source_text), raw = clean(show(a.answer));
-      const found = await modelSecrets(source, a.model, a.context, a.signal);
-      const again = await modelSecrets(raw, a.model, a.context, a.signal);
-      const i = prepare(a, [...found.secrets, ...again.secrets, ...patternSecrets(source), ...patternSecrets(raw)], found.complete && again.complete ? [] : ['check_incomplete']);
+      const finds = await desk.find(a), i = prepare(a, [...j.named ?? [], ...finds.secrets], finds.complete ? [] : ['check_incomplete']);
       let checked = false;
       if (levels.of(j.source) === 'ask_if_flagged' && !i.flags.length) {
         const ok = await supported(a, i.text);
@@ -199,6 +231,25 @@ export function createDesk(o: {
         if (doubt) { i.extra.push(doubt); i.flags.push(doubt) }
       }
       return () => decide(a, i, checked);
+    },
+
+    async find(a) {
+      const source = clean(a.source_text), raw = clean(show(a.answer));
+      const found = await modelSecrets(source, a.model, a.context, a.signal);
+      const again = raw === source ? { secrets: [], complete: true } : await modelSecrets(raw, a.model, a.context, a.signal);
+      return { secrets: [...found.secrets, ...again.secrets, ...patternSecrets(source), ...patternSecrets(raw)], complete: found.complete && again.complete };
+    },
+
+    preview({ source, finds, words, asked, ...a }) {
+      const level = levels.of(source), bypass = level === 'bypass', now = levels.privacy(source), privacy = strictest(now, { ...now, words });
+      const i = prepare({ ...a, alias: '', job_id: '', unit_id: '', item_id: '' } as unknown as Answer, finds.secrets, finds.complete ? [] : ['check_incomplete'], { privacy });
+      return {
+        file: a.file, ...(privacy.file_names === 'shown' && { alias: i.name }), asked, level, complete: finds.complete,
+        text: bypass ? show(a.answer) : i.text, hidden: bypass ? [] : i.hidden, left_visible: bypass ? [] : i.left, flags: bypass ? [] : i.flags,
+        waits: !bypass && !passes(level, i.flags),
+        words: words.map(word => ({ word, found: finder({ dates: false, amounts: false, words: [word], source: '' })(a.source_text).length })),
+        source: { text: a.source_text, marks: privateMarks(privacy, a.source_text, finds.secrets) },
+      };
     },
 
     unitsDone(id) {
@@ -222,6 +273,9 @@ export function createDesk(o: {
     },
     drop(id) { const j = jobs.get(id); if (j) { j.withheld += j.waiting.size; j.waiting.clear(); j.running = false } },
     levelChanged(source) { for (const j of jobs.values()) if (j.source === source) j.rest = false },
+    names: source => keys.get(source)?.all() ?? new Map(),
+    get namesKept() { return [...keys.values()].some(k => k.all().size) },
+    forgetNames() { for (const s of [...keys.keys(), ...[...jobs.values()].map(j => j.source)]) numbers.forget(s); keys.clear() },
     stop() { stopped = true; for (const id of jobs.keys()) desk.drop(id) },
     resume() { stopped = false },
     close() { closed = true; clearInterval(timer); jobs.clear() },
@@ -265,7 +319,7 @@ export function createDesk(o: {
       sweep();
       const choice = choices();
       return [...jobs.values()].filter((j, k, all) => j.running || j.waiting.size || (j.failures.length && k >= all.length - 5)).map(j => ({
-        job_id: j.job_id, label: j.label, instruction: j.instruction, source: j.source, level: levels.of(j.source),
+        job_id: j.job_id, label: j.label, instruction: j.instruction, stands_for: j.stands_for ?? [], source: j.source, level: levels.of(j.source),
         running: j.running, rest_approved: j.rest, released: j.released.length, withheld: j.withheld, failures: j.failures,
         items: [...j.waiting.values()].map(i => refresh(i, choice(j.source))).map((i): PageItem => ({
           key: i.key, file: i.file, alias: i.name, ...(i.part && { part: i.part }), text: i.text, hash: i.hash, structured: i.structured,
@@ -278,8 +332,7 @@ export function createDesk(o: {
       const quoted = strings(i.answer).flatMap(value => value.length >= 4 ? locate(text, { kind: 'other', value: value.slice(0, 500) }) : []);
       return { text, marks: [
         ...quoted.map(s => ({ ...s, kind: 'quoted' as const })),
-        ...(hiding(i.privacy, clean(text)).extras?.(text) ?? []).map(s => ({ start: s.start, end: s.end, kind: 'private' as const })),
-        ...i.secrets.flatMap(s => locate(text, s)).map(s => ({ ...s, kind: 'private' as const })),
+        ...privateMarks(i.privacy, text, i.secrets),
       ] };
     },
   };

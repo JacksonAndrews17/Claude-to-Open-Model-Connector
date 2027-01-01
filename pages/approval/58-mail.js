@@ -1,4 +1,4 @@
-/* The mailbox part of the approval page. page.ts puts this inside the page's own script. */
+/* The mailbox part of the approval page. It shares one scope with the other parts. */
 
   const MAIL_NAME = { google: 'Gmail', microsoft: 'Outlook' };
   const MAIL_COMPANY = { google: 'Google', microsoft: 'Microsoft' };
@@ -36,7 +36,7 @@
   function mailReword(node) {
     const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
     for (let t = walker.nextNode(); t; t = walker.nextNode()) {
-      if (t.parentElement && t.parentElement.closest('bdi, .text, textarea, mark, .chip, .mb, .facts dd')) continue;
+      if (t.parentElement && t.parentElement.closest('bdi, .text, option, textarea, mark, .chip, .mb, .facts dd')) continue;
       let s = t.data;
       for (const [from, to] of MAIL_PHRASES) s = s.split(from).join(to);
       s = s.replace(/(?<!settings )\bfiles\b/g, 'messages').replace(/(?<!settings )\bfile\b/g, 'message')
