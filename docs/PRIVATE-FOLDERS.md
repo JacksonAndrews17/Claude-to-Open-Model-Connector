@@ -116,7 +116,7 @@ Levels 3 and 4 rely on automatic hiding to catch everything, and it will not. Le
 
 ## Add more folders, a drive or the whole computer
 
-Open the approval page, then the **Folders** tab, and press **Choose what to add**. Tick usual places such as Documents, find other folders, or choose your home folder, a drive or the whole computer. You can tick several at once. Everything you add starts private and asks about every item.
+Open the approval page, then the **Folders and mail** tab, and press **Choose what to add**. Tick usual places such as Documents, find other folders, or choose your home folder, a drive or the whole computer. You can tick several at once. Everything you add starts private and asks about every item.
 
 For a whole home folder, drive or computer:
 
@@ -144,9 +144,9 @@ Longer answers stay below the table in full. To go back to one answer at a time,
 
 ## Choose what Claude can see
 
-**Not sure where to start?** In the Folders tab, open the folder and choose a preset: law, accounting, health or home paperwork. A preset only adds hiding, and suggests words of your own to add. It is a starting point. It does not make a folder comply with any law or professional rule.
+**Not sure where to start?** In the Folders and mail tab, open the folder and choose a preset: law, accounting, health or home paperwork. A preset only adds hiding, and suggests words of your own to add. It is a starting point. It does not make a folder comply with any law or professional rule.
 
-Each private folder has its own choices. Change them on the approval page: open the **Folders** tab and find **What Claude can see**.
+Each private folder has its own choices. Change them on the approval page: open the **Folders and mail** tab and find **What Claude can see**.
 
 | Setting | Starts as | What changing it reveals |
 |---|---|---|
@@ -165,7 +165,7 @@ Each private folder has its own choices. Change them on the approval page: open 
 - **Passwords and other codes** are always hidden where found, and so are finds with no clear kind.
 - **The model sometimes files a detail under the wrong kind.** So turning one kind off can show details of another.
 - **A name can give away who an answer is about,** even when names in the text are hidden. In a shown name, only your own words and details with a fixed pattern, such as an email address, are hidden. The model does not check names. In a large folder, the list of folders gives the first 200 or so names.
-- **Words for every folder.** Use **Always hide these words** at the top of the Folders tab. They count in every private folder, including ones you add later.
+- **Words for every folder.** Use **Always hide these words** at the top of the Folders and mail tab. They count in every private folder, including ones you add later.
 - **Patterns.** Use `#` for a digit, at least two together: `INV-####` hides INV-0042. End with `*` to hide every word that starts the same: `Blue*` hides Bluefinch.
 - **Your own words** match whatever the capitals, accents and spacing. Misspellings and nicknames are not matched. The list is kept in plain text on your computer, so another program running as you, including a command Claude Code runs, could read it. Halfdoor never sends the list to Claude or writes it in the activity log.
 - **Hiding more applies at once.** Showing more needs you to confirm it on the page. Claude has no tool to change these settings. It is told whether file names are shown, which kinds are hidden, and the folder's name if you show it.
@@ -176,7 +176,7 @@ Each private folder has its own choices. Change them on the approval page: open 
 
 ## Preview a file
 
-On the approval page, open the **Folders** tab and find **Preview a file** under your private folder. Pick a file and press **Preview**.
+On the approval page, open the **Folders and mail** tab and find **Preview a file** under your private folder. Pick a file and press **Preview**.
 
 - **With no question,** you see the whole file with its details hidden, next to the original. Claude never gets a whole file unless an answer repeats it. This view is for checking the hiding.
 - **With a question,** the model on your computer answers it, and you see that answer exactly as Claude would get it. Claude writes its own questions, so real answers will differ.

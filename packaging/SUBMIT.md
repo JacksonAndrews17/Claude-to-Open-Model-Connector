@@ -59,7 +59,9 @@ Paste this into the testing notes.
 >
 > A user can also add a whole drive or computer. It is then always private, system folders and password files are left out, and the user picks the files for every job.
 >
-> Connecting Gmail or Outlook is switched off until Halfdoor is registered with Google and Microsoft, so there is nothing to test there yet.
+> Optional: ask "What ready-made tasks are there for contracts?" There are 12 tasks for legal, accounting, health and household paperwork. They run on the local model like any other job, and each tells the user what to check. They give no advice. The hiding presets on the approval page make no claim of compliance.
+>
+> Gmail and Outlook each work only once Halfdoor is registered with that company. The **Folders and mail** tab shows which are ready. Access is read-only. If you try one, use a mailbox with nothing private in it.
 >
 > `npm install` and `npm test` in the repository run every automated test without a model.
 

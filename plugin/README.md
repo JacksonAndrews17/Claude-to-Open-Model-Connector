@@ -181,6 +181,7 @@ We have since fixed one cause, dates of birth in tables, and have not measured a
 | On Windows, in automated tests with a stand-in model: the desktop file unpacked and run up to approval, and the plugin | A real Windows PC, the Claude app on Windows, or a real model there |
 | Reading scans, Excel files and saved emails, in automated tests with invented files | Real scans, and these files with a real model |
 | The setup page, file search, previews, filled-in letters, the record of what Claude received and adding a whole drive, in automated tests with invented files and a stand-in model | Any of these in the Claude app on a Mac or PC |
+| The 12 ready-made tasks, with `qwen3.5:4b` on short invented files, outside the Claude app | Ready-made tasks on real paperwork, on long files, or from the Claude app's own menu |
 | Gmail and Outlook, in automated tests with stand-in services and invented messages | A real mailbox |
 | | Someone who isn't technical installing it from this page |
 

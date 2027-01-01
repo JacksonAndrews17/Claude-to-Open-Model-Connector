@@ -336,7 +336,7 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
       adder.open ? pickFolders() : el('div', { class: 'row' }, button('choose', s.folders.length ? 'Add more' : 'Choose what to add', () => { adder.open = true; draw(); look(); }, { class: s.folders.length ? '' : 'primary' }),
         s.folders.length ? button('change', 'Change or remove', () => act('open', { page: 'folders' })) : null),
       el('h3', null, 'Not everything needs approving'),
-      p('If you mainly want Claude to hand over bulk work, such as sorting public documents, you can make a folder open on the Folders tab of the approval page. Claude then gets results from it directly, without waiting for you. Don\'t do that for anything confidential.'),
+      p('If you mainly want Claude to hand over bulk work, such as sorting public documents, you can make a folder open on the Folders and mail tab of the approval page. Claude then gets results from it directly, without waiting for you. Don\'t do that for anything confidential.'),
       s.platform === 'windows' ? box('info', p('Windows often copies Desktop and Documents to OneDrive, which stores them online. To keep files on this computer only, use a folder outside them.')) : null];
   }
 
