@@ -28,6 +28,7 @@ export function cardView(status, jobId, unread = null) {
   if (busy.length) {
     const left = read < units;
     if (waiting) return { ...on, line: `${some(waiting, 'answer is', 'answers are')} waiting for you. Claude can’t see ${waiting === 1 ? 'it' : 'them'} yet.${left ? ` ${read} of ${some(units, 'file')} read so far.` : ''}`, acts: ['review', 'floor'] };
+    if (!status.model.online && status.model.name === 'no-model-chosen') return { ...on, line: 'No model chosen yet. Ask Claude to set up Halfdoor.', acts: ['floor'] };
     if (!status.model.online) return { ...on, line: 'On hold. The model on your computer is not running. Open Ollama or LM Studio and it carries on.', acts: ['floor'] };
     return { ...on, line: read ? `${read} of ${some(units, 'file')} read.` : `Your computer is starting on ${some(units, 'file')}.`, acts: ['floor'] };
   }

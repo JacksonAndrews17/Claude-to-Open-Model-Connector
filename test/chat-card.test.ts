@@ -29,6 +29,7 @@ test('a finished job says what Claude has, and offers to continue only when Clau
 
 test('it is plain about trouble, and stops asking for news when there is none to come', () => {
   assert.match(cardView(floor([job('running', { queued: 5 })], { model: { name: 'm', online: false } }), 'job_1').line, /On hold/);
+  assert.match(cardView(floor([job('running', { queued: 5 })], { model: { name: 'no-model-chosen', online: false } }), 'job_1').line, /No model chosen yet/);
   assert.match(cardView(floor([job('running', { queued: 5 })], { stopped: true }), 'job_1').line, /You stopped everything/);
   for (const v of [cardView(floor([]), 'job_9'), cardView(floor([]), null), cardView(floor([job('cancelled')]), 'job_1'), cardView(floor([job('failed')]), 'job_1')]) assert.equal(v.live, false);
   assert.deepEqual(cardView(floor([]), null).acts, ['practice', 'folder']);
