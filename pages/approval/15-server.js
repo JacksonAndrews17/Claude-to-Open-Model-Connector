@@ -44,7 +44,7 @@
     const gen = generation;
     const seq = ++pollSeq;
     try {
-      const next = await call('GET', '/api/state' + (root.querySelector('.editor') ? '?editing=1' : ''));
+      const next = await call('GET', '/api/state' + (root.querySelector('.editor') || /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName) ? '?editing=1' : ''));
       if (gen !== generation || seq !== pollSeq) return;
       connected = true;
       state = next;
