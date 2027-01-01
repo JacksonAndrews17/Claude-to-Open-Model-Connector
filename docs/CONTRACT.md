@@ -66,11 +66,25 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 - **`list_sources`** gives a private folder's `file_names` and `hidden_details`, plus `folder_name` and `names` only when the person chose to show them. It never says whether there is a word list. In a big folder it waits about three seconds, then gives what was found so far with `still_counting`.
 - **`find`** in `start_job` takes only files whose name or folders hold every word of one of its phrases. Where the person shows names, it runs on the names as Claude sees them. Where names are hidden, the person sees the matches and picks.
 - **There is no approve tool and no tool that loosens a setting.**
+- **`setup_status`** and **`set_up`** let Claude set Halfdoor up with the person in the chat. See [Setup in the chat](#setup-in-the-chat).
+- **`show_floor`** gives the same counts as `floor_status`. In an app that can draw [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview), the floor appears in the chat. In others it opens in the browser. `shown` says which. Whatever is drawn in the chat passes through the Claude app, so only counts and IDs may go there, never text that waits for approval.
 - `open_page` opens the dashboard, the approval page or the setup page on the person's screen. Claude gets no address.
 - `fill_names` takes a draft with labels such as `[name 3]` and holds it for the person. See [Finished copies](#finished-copies).
 - `stamp_copy` takes only a file already in the output folder and writes a new copy beside it.
 
 - **`list_tasks`** gives the [ready-made tasks](../src/tasks/tasks.ts): without `task` the list, with it the arguments for `start_job`. They are fixed text and give no extra access. Each is also an MCP prompt, so a person can pick it from a menu in apps that show prompts. Like `floor_status`, it is not logged.
+
+## Setup in the chat
+
+[`src/guide/chat.ts`](../src/guide/chat.ts). `setup_status` changes nothing and says what is left. `set_up` does one step, after the person agrees to it.
+
+- **Claude learns** whether a model app is open, the model's name, memory and free space, how a download is going, whether the practice ran and how many folders there are. Never a folder's name or place, also not in an error.
+- **`model_app`** opens an installed Ollama or LM Studio, or Ollama's download page. Programs and addresses are fixed in the code. Halfdoor installs nothing.
+- **`model`** uses a model that is already there, or asks Ollama for one on the same short list as the setup page.
+- **`halfdoor_app`** opens Halfdoor's own window, where the person can install it as an app. It is missing until this version has one.
+- **`practice`** writes three made-up letters. Claude then starts an ordinary private job on them and gets only what the person approves. A practice started on the setup page still belongs to the person, and Claude can't get its results. The letters are removed when the first real folder is added.
+- **`folder`** opens the computer's own folder chooser. Only the person can pick. Claude can't suggest a path, and learns only what came of it, such as `added` or `cancelled`. The folder is private and asks about every answer. A whole home folder, drive or computer is refused here and needs the page.
+- **Not in the chat:** Claude Code rules, opening a folder up, approving, and anything that shows Claude more.
 
 ## Finding files first
 
@@ -117,7 +131,7 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 
 ### Which files may be read
 
-- **Adding and removing folders** happens on the approval page, or in the install form. Claude has no tool for it. New folders are private and ask about every item.
+- **Adding and removing folders** happens on the approval page, on the setup page, in the install form, or in the computer's own folder chooser, which `set_up` can open. Claude has no tool that names or removes a folder. New folders are private and ask about every item.
 - **A folder inside another** is allowed when the outer one is private. The inner one keeps its own settings, and is left out of the outer one. The outer one's own words count in it too.
 - **A private folder that vanishes from the settings file** stays closed, even inside another, until the person includes it on the page. Otherwise an edit could put its files under looser rules.
 - **A broad folder** is a whole home folder, drive or computer. It is always private, never `bypass`, and only documents count: txt, md, csv, tsv, tex, pdf, docx, xlsx, xlsm, eml and msg. Pictures are left out, because nearly all would be photos. System folders, app data and other accounts are left out ([`protected.ts`](../src/core/protected.ts)).

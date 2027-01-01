@@ -41,7 +41,7 @@ Thistledown Surgery
 };
 export const PRACTICE_JOB = {
   source: PRACTICE_ID, label: 'Practice letters', role: 'summarizer', split: 'per_file',
-  instruction: 'In one or two short sentences, say what this letter asks for and by when.',
+  instruction: 'In one short sentence, say who this letter is to, what it asks them to do, and by when.',
 } as const;
 
 const here = (dir: string) => { try { return readdirSync(dir).filter(f => !/^(\.|desktop\.ini$|thumbs\.db$)/i.test(f)) } catch { return [] } };

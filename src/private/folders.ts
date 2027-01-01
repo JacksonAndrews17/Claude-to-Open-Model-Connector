@@ -1,4 +1,4 @@
-/** Adding and removing folders on the approval page. Claude has no tool for any of this. */
+/** Adding and removing folders on the approval page. Claude can open the system's folder chooser (src/guide/chat.ts), and the person picks. */
 import { readdir, realpath, stat } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
 import { homedir } from 'node:os';

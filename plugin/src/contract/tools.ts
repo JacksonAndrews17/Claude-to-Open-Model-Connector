@@ -46,10 +46,72 @@ const FailedUnit = z.strictObject({ unit_id: UnitId, file: z.string(), error_cod
 const read = { readOnlyHint: true, openWorldHint: false } as const;
 const write = { readOnlyHint: false, destructiveHint: false, openWorldHint: false } as const;
 
+const Floor = z.strictObject({
+  server_time: z.iso.datetime(), last_seq: Count, stopped: z.boolean(),
+  model: z.strictObject({ name: z.string(), online: z.boolean(), max_parallel: Count }),
+  running: Count, queued: Count, chars_to_claude: Count,
+  workers: z.array(z.strictObject({
+    id: z.string(), role: RoleId.optional(), state: z.enum(['idle', 'working', 'retrying', 'offline']),
+    job_id: JobId.optional(), unit: z.strictObject({ id: UnitId, index: Count, of: Count }).optional(),
+    since: z.iso.datetime(),
+  })),
+  jobs: z.array(z.strictObject({
+    job_id: JobId, source: SourceId, mode: Mode, label: z.string(), status: JobStatus, progress: Progress,
+  })),
+  sources: z.array(z.strictObject({
+    source: SourceId, mode: Mode, approval_level: ApprovalLevel.optional(), bypass_ends_at: z.iso.datetime().optional(),
+    /** What the person chose to show or hide. Never a real name, and never that a list of their own words exists. */
+    privacy: z.strictObject({ folder_name: Naming, file_names: Naming, hide: z.array(DetailGroup) }).optional(),
+  })),
+});
+
+/** Counts, the model's name and what is left to do. Never a folder's name or place. */
+export const Setup = z.strictObject({
+  ready: z.boolean(),
+  next: z.enum(['get_app', 'open_app', 'get_model', 'wait', 'practice', 'finish_practice', 'add_folder', 'ready']).describe('The next step.'),
+  say: z.string().describe('What the next step involves.'),
+  computer: z.strictObject({ system: z.enum(['mac', 'windows', 'other']), memory_gb: Count, free_gb: z.number().int().optional() }),
+  app: z.strictObject({ state: z.enum(['open', 'closed', 'missing']), name: z.enum(['Ollama', 'LM Studio']).optional() }).describe('The app that runs the local model.'),
+  model: z.strictObject({ name: z.string(), ready: z.boolean() }).optional(),
+  suggested_model: z.strictObject({ name: z.string(), installed: z.boolean(), download_gb: z.number().optional(), about: z.string() }).optional(),
+  download: z.strictObject({ name: z.string(), state: z.enum(['running', 'done', 'failed', 'cancelled']), percent: Count, message: z.string().optional() }).optional(),
+  halfdoor_app: z.enum(['installed', 'not_installed']).optional().describe('Halfdoor\'s own window, as an app. Optional for the person.'),
+  practice: z.enum(['not_run', 'ready', 'running', 'waiting', 'done']).describe('waiting: answers are waiting for the person in the review window.'),
+  practice_job: z.strictObject({ source: SourceId, label: z.string(), role: RoleId, split: z.enum(['per_file', 'per_chunk']), instruction: z.string() }).optional().describe('Arguments for start_job.'),
+  folders: Count.describe('Folders of their own, without the practice letters.'),
+  folder: z.enum(['choosing', 'added', 'already_added', 'cancelled', 'too_broad', 'not_allowed', 'no_chooser']).optional().describe('What came of the folder chooser.'),
+  claude_code_can_open_folders: z.literal(true).optional().describe('Claude Code is used on this computer and no rule stops it opening a private folder directly. The setup page can add one.'),
+});
+export type Setup = z.infer<typeof Setup>;
+
 export const TOOLS = {
+  setup_status: {
+    title: 'Check setup',
+    description: 'See whether this computer is ready to read private files with a local AI model, and what is left to set up. Use when the person wants to set up Halfdoor or run an AI model on their own computer, when they want help with files they would rather not share with an AI, or when another Halfdoor tool says something is not set up. Changes nothing.',
+    annotations: { readOnlyHint: true, openWorldHint: false },
+    input: z.strictObject({ wait_seconds: z.number().int().min(0).max(MAX_WAIT_SECONDS).default(0).describe('Wait this long for something to change, such as a download or the folder chooser.') }),
+    output: Setup,
+  },
+  set_up: {
+    title: 'Do a setup step',
+    description: 'Do one setup step the person has just agreed to. model_app: open the app that runs the model, or its download page if it is not installed. model: use a model on this computer, or download the suggested one (several GB). stop_download. halfdoor_app: show the button that adds Halfdoor\'s own app to this computer. practice: put three made-up letters in place for a first try. folder: open the computer\'s own folder chooser, where the person picks a folder to add as private. You are not told its name or place. Installs nothing by itself.',
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    input: z.strictObject({
+      step: z.enum(['model_app', 'model', 'stop_download', 'halfdoor_app', 'practice', 'folder']),
+      model: z.string().min(1).max(200).optional().describe('Only for the step model, and only to use another one than suggested.'),
+    }),
+    output: Setup,
+  },
+  show_floor: {
+    title: 'Show the live floor',
+    description: 'Show a live picture of the local workers and their jobs. Use when the person asks to watch the work or says yes to seeing it. It appears in the chat where the app can show it, and otherwise in their browser. Counts and IDs only.',
+    annotations: read,
+    input: z.strictObject({}),
+    output: Floor.extend({ shown: z.enum(['chat', 'browser']) }),
+  },
   list_sources: {
     title: 'List folders',
-    description: 'List the folders and mailboxes local workers may read, with each folder\'s mode. Call this first. In a private folder you see only text the person\'s approval level releases, and folder and file names only if the person chose to show them. The person alone can change that, and add folders or mailboxes, on the approval page.',
+    description: 'List the folders and mailboxes local workers may read, with each folder\'s mode. Call this first. In a private folder you see only text the person\'s approval level releases, and folder and file names only if the person chose to show them. The person alone can change that, and add folders or mailboxes, in the Halfdoor app.',
     annotations: read,
     input: z.strictObject({}),
     output: z.strictObject({
@@ -57,7 +119,7 @@ export const TOOLS = {
         source: SourceId, kind: SourceKind.describe('A mail source is a mailbox the person connected. Each message counts as one file.'), mode: Mode, approval_level: ApprovalLevel.optional(),
         ready: z.boolean(), not_ready_reason: ErrorCode.optional(),
         files: Count, still_counting: z.boolean().optional().describe('The folder is big, so files is only what was found so far.'),
-        person_picks_files: z.boolean().optional().describe('A whole drive, home folder or computer. The person picks the files for each job on the approval page. Use find in start_job to suggest some.'),
+        person_picks_files: z.boolean().optional().describe('A whole drive, home folder or computer. The person picks the files for each job in the Halfdoor app. Use find in start_job to suggest some.'),
         file_types: z.record(z.string(), Count),
         folder_name: z.string().optional().describe('Private folders only, if the person chose to show it.'),
         file_names: Naming.optional().describe('Private folders only. When hidden, files are called file_001 and so on.'),
@@ -132,24 +194,7 @@ export const TOOLS = {
     description: 'Snapshot of workers, queue and jobs for the dashboard. Counts and IDs only.',
     annotations: read,
     input: z.strictObject({}),
-    output: z.strictObject({
-      server_time: z.iso.datetime(), last_seq: Count, stopped: z.boolean(),
-      model: z.strictObject({ name: z.string(), online: z.boolean(), max_parallel: Count }),
-      running: Count, queued: Count, chars_to_claude: Count,
-      workers: z.array(z.strictObject({
-        id: z.string(), role: RoleId.optional(), state: z.enum(['idle', 'working', 'retrying', 'offline']),
-        job_id: JobId.optional(), unit: z.strictObject({ id: UnitId, index: Count, of: Count }).optional(),
-        since: z.iso.datetime(),
-      })),
-      jobs: z.array(z.strictObject({
-        job_id: JobId, source: SourceId, mode: Mode, label: z.string(), status: JobStatus, progress: Progress,
-      })),
-      sources: z.array(z.strictObject({
-        source: SourceId, mode: Mode, approval_level: ApprovalLevel.optional(), bypass_ends_at: z.iso.datetime().optional(),
-        /** What the person chose to show or hide. Never a real name, and never that a list of their own words exists. */
-        privacy: z.strictObject({ folder_name: Naming, file_names: Naming, hide: z.array(DetailGroup) }).optional(),
-      })),
-    }),
+    output: Floor,
   },
   floor_events: {
     title: 'Floor events',
@@ -181,7 +226,7 @@ export const TOOLS = {
   },
   fill_names: {
     title: 'Fill real names in a draft',
-    description: 'Use when you have written a letter or document with stand-ins such as [name 1] from a private folder and the person wants the real details in it. Send the whole finished draft. The person checks it on the approval page and saves it on their own computer. You never get the filled text, the file or where it is.',
+    description: 'Use when you have written a letter or document with stand-ins such as [name 1] from a private folder and the person wants the real details in it. Send the whole finished draft. The person checks it in the Halfdoor app and saves it on their own computer. You never get the filled text, the file or where it is.',
     annotations: write,
     input: z.strictObject({
       source: SourceId.describe('The private folder the stand-ins came from.'),
@@ -193,7 +238,7 @@ export const TOOLS = {
   },
   open_page: {
     title: 'Open a local page',
-    description: 'Open the setup page, the dashboard or the approval page in the browser on the person\'s own computer. Use setup when Halfdoor is not set up, has no folders or model, or they ask for help setting it up. Use the others when they ask to see the workers, or to review, approve or change what is checked. You get no address and cannot see or press anything on it.',
+    description: 'Open the setup page, the dashboard or the review window on the person\'s own computer. Use setup when setup_status and set_up can\'t do what is needed, or the person prefers a page. Use the others when they ask to see the workers, or to review, approve or change what is checked. You get no address and cannot see or press anything on it.',
     annotations: read,
     input: z.strictObject({ page: z.enum(['setup', 'dashboard', 'approval']) }),
     output: z.strictObject({ page: z.enum(['setup', 'dashboard', 'approval']), note: z.string() }),

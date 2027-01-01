@@ -106,7 +106,7 @@ export function checkModelUrl(model: Pick<Config['model'], 'base_url' | 'allow_l
 export function loadConfig(home: string): Config {
   let text: string;
   try { text = readFileSync(configPath(home), 'utf8'); } catch {
-    throw invalid('Halfdoor is not set up yet. Open its setup page: ask Claude to open it, or run the setup command.');
+    throw invalid('Halfdoor is not set up yet. Call setup_status to see what is left, and offer to do it together.');
   }
   let json: unknown;
   try { json = JSON.parse(text.replace(/^\uFEFF/, '')); } catch {

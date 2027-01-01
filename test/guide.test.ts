@@ -13,6 +13,7 @@ import { startFakeModel } from '../src/fake-model/server.ts';
 import { applyBlock, planBlock } from '../src/guide/block.ts';
 import { createGuide } from '../src/guide/guide.ts';
 import type { GuideOptions, GuideState } from '../src/guide/guide.ts';
+import type { Installed } from '../src/guide/apps.ts';
 import { createPuller, suggest } from '../src/guide/models.ts';
 import { LETTERS, removeLetters, writeLetters } from '../src/guide/practice.ts';
 import { starter } from '../src/setup.ts';
@@ -175,7 +176,7 @@ test('the whole way: model, practice, block', async t => {
   const p = await guide(t);
   let s = await p.state();
   assert.equal(s.model, undefined); assert.equal(s.offers.find(o => o.suggested)!.name, 'qwen3.5:4b');
-  await assert.rejects(p.core.startJob({ app: 'x' }, { source: 'docs', label: 'l', instruction: 'i', role: 'reader', split: 'per_file' }), /setup page/);
+  await assert.rejects(p.core.startJob({ app: 'x' }, { source: 'docs', label: 'l', instruction: 'i', role: 'reader', split: 'per_file' }), /setup_status/);
   assert.equal((await p.post('model', { app: 'LM Studio', name: 'nope' })).status, 400);
   assert.equal((await p.post('model', { app: 'LM Studio', name: 'fake-model' })).status, 200);
   s = await p.state();
@@ -257,4 +258,118 @@ test('starter settings never replace existing ones', t => {
   writeFileSync(join(home, 'config.json'), '{ broken');
   starter(home);
   assert.equal(readFileSync(join(home, 'config.json'), 'utf8'), '{ broken');
+});
+
+/* ---------- setup from the chat ---------- */
+
+/** A computer with no model app, whose folder chooser answers with `pick`. */
+async function chatting(t: TestContext, extra: Partial<GuideOptions> = {}) {
+  const pc = { app: undefined as Installed | undefined, pick: async (_: AbortSignal): Promise<string[]> => [], sites: [] as string[] };
+  const p = await guide(t, { pollMs: 10, openSite: u => { pc.sites.push(u) }, system: { installed: () => pc.app, pickFolders: s => pc.pick(s) }, ...extra });
+  return { ...p, pc, chat: p.g.chat, look: () => p.g.chat.status({ wait_seconds: 0 }) };
+}
+
+test('from nothing to a first folder, all in the chat', async t => {
+  const p = await chatting(t), c = { app: 'claude' };
+  let s = await p.look();
+  assert.deepEqual([s.next, s.app, s.suggested_model!.name, s.suggested_model!.installed], ['get_model', { state: 'open', name: 'LM Studio' }, 'fake-model', true]);
+  await assert.rejects(p.chat.step({ step: 'practice' }), { code: 'model_offline' });
+  s = await p.chat.step({ step: 'model' });
+  assert.deepEqual([s.next, s.model], ['practice', { name: 'fake-model', ready: true }]);
+
+  s = await p.chat.step({ step: 'practice' });
+  const { job_id } = await p.core.startJob(c, s.practice_job!);
+  await until(() => p.core.desk.jobs()[0]?.items.length === 3);
+  s = await p.look();
+  assert.deepEqual([s.next, s.practice], ['finish_practice', 'waiting']);
+  assert.equal((await p.chat.step({ step: 'practice' })).practice_job, undefined, 'not started twice');
+  p.core.desk.approve(p.core.desk.jobs()[0]!.items.map(({ key, hash }) => ({ key, hash })));
+  const r = await p.core.checkJob(c, { job_id, after: 0, wait_seconds: 5 });
+  assert.equal(r.results.length, 3, 'Claude gets what was approved, as in any job');
+  assert.doesNotMatch(JSON.stringify(r), /Ferncastle/);
+  s = await p.look();
+  assert.deepEqual([s.next, s.practice], ['add_folder', 'done']);
+
+  const clients = p.dir('user', 'Abara divorce');
+  p.pc.pick = async () => [clients];
+  s = await p.chat.step({ step: 'folder' });
+  assert.deepEqual([s.next, s.ready, s.folder, s.folders], ['ready', true, 'added', 1]);
+  assert.doesNotMatch(JSON.stringify(s), /Abara/);
+  assert.deepEqual(loadConfig(p.home).sources.map(x => [x.path, x.mode, x.approval_level]), [[clients, 'private', 'ask_every']]);
+  assert.equal(existsSync(join(p.userHome, 'Halfdoor practice')), false, 'the made-up letters are gone');
+  assert.equal((await p.look()).folder, undefined, 'said once');
+  assert.equal((await p.chat.step({ step: 'folder' })).folder, 'already_added');
+});
+
+test('the folder chooser: every other way it can end, and never a name', async t => {
+  const p = await chatting(t), try_ = async (pick: () => Promise<string[]>) => { p.pc.pick = pick; const s = await p.chat.step({ step: 'folder' }); assert.doesNotMatch(JSON.stringify(s), /user|secret-client/); return s.folder };
+  assert.equal(await try_(async () => []), 'cancelled');
+  assert.equal(await try_(async () => [parse(p.userHome).root]), 'too_broad');
+  assert.equal(await try_(async () => [join(p.userHome, 'secret-client')]), 'not_allowed');
+  assert.equal(await try_(async () => [p.home]), 'not_allowed');
+  assert.equal(await try_(async () => { throw new Error('/secret-client') }), 'no_chooser');
+  assert.deepEqual(loadConfig(p.home).sources, []);
+});
+
+test('a chooser left open is waited for, opened once, and closed with the helper', async t => {
+  const p = await chatting(t);
+  let times = 0, pick!: (v: string[]) => void, ended = false;
+  p.pc.pick = s => { times++; s.addEventListener('abort', () => { ended = true }); return new Promise(ok => { pick = ok }) };
+  const first = p.chat.step({ step: 'folder' });
+  await until(() => times === 1);
+  assert.equal((await p.look()).folder, 'choosing'); assert.ok(p.g.busy());
+  const second = p.chat.step({ step: 'folder' }), waiting = p.chat.status({ wait_seconds: 5 });
+  await sleep(50);
+  pick([]);
+  assert.deepEqual([(await first).folder, times], ['cancelled', 1]);
+  await second; assert.notEqual((await waiting).folder, 'choosing');
+  const last = p.chat.step({ step: 'folder' }); await until(() => times === 2);
+  p.g.close(); assert.ok(ended); pick([]); await last;
+});
+
+test('no model app: its page is opened, and an installed one is started', async t => {
+  const fake = await startFakeModel({ answer: () => 'x' });
+  t.after(() => fake.close());
+  const apps: [string, string][] = [['Ollama', 'http://127.0.0.1:9/v1']], p = await chatting(t, { apps });
+  let s = await p.chat.step({ step: 'model_app' });
+  assert.deepEqual([s.next, s.app.state, p.pc.sites], ['get_app', 'missing', ['https://ollama.com/download']]);
+  await assert.rejects(p.chat.step({ step: 'model' }), { code: 'model_offline' });
+  p.pc.app = { name: 'Ollama', open: () => { apps[0]![1] = fake.url } };
+  assert.equal((await p.look()).next, 'open_app');
+  s = await p.chat.step({ step: 'model_app' });
+  assert.deepEqual([s.app.state, s.next], ['open', 'get_model']);
+});
+
+test('the suggested model is downloaded and then used', async t => {
+  const names: string[] = [];
+  const server = createServer(async (req, res) => {
+    if (req.url !== '/api/pull') return void res.end(JSON.stringify({ data: names.map(id => ({ id })), models: names.map(name => ({ name })) }));
+    for (const l of [part('a', 100, 40), part('a', 100, 100)]) { res.write(JSON.stringify(l) + '\n'); await sleep(60) }
+    names.push('qwen3.5:4b');
+    res.end('{"status":"success"}\n');
+  });
+  await new Promise<void>(ok => server.listen(0, '127.0.0.1', ok));
+  t.after(() => { server.closeAllConnections(); server.close() });
+  const p = await chatting(t, { apps: [['Ollama', `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`]] });
+  await assert.rejects(p.chat.step({ step: 'model', model: 'evil:latest' }), { code: 'bad_input' });
+  let s = await p.look();
+  assert.deepEqual([s.suggested_model!.name, s.suggested_model!.download_gb], ['qwen3.5:4b', 3.4]);
+  s = await p.chat.step({ step: 'model' });
+  assert.equal(s.next, 'wait');
+  s = await p.chat.status({ wait_seconds: 10 });
+  assert.deepEqual([s.download!.state, s.next, s.model?.name], ['done', 'practice', 'qwen3.5:4b']);
+});
+
+test('the Halfdoor app is offered once there is one, before the practice, and not after it is installed', async t => {
+  let has = false, opened = 0;
+  const p = await chatting(t, { halfdoorApp: () => ({ open: () => { opened++ }, installed: () => has }) });
+  let s = await p.chat.step({ step: 'model' });
+  assert.equal(s.halfdoor_app, 'not_installed');
+  s = await p.chat.step({ step: 'halfdoor_app' });
+  assert.deepEqual([opened, s.next], [1, 'practice']);
+  has = true;
+  assert.equal((await p.look()).halfdoor_app, 'installed');
+  const q = await chatting(t);
+  assert.equal((await q.look()).halfdoor_app, undefined);
+  await assert.rejects(q.chat.step({ step: 'halfdoor_app' }), { code: 'bad_input' });
 });

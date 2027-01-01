@@ -67,7 +67,7 @@ To erase everything, disconnect any mailbox first, because deleting the folder d
 - **A model on another computer** is used only if you turn that on, and never for private folders or mailboxes.
 - **Nobody else.** There are no analytics, no advertising and no sale of data. Nothing is used by us to train a model.
 
-If you press Download on the setup page, Halfdoor asks Ollama on your computer to fetch a model, and Ollama contacts its own servers. Your files are not part of that.
+If you agree to download a model, Halfdoor asks Ollama on your computer to fetch a model, and Ollama contacts its own servers. Your files are not part of that.
 
 Installing from GitHub or npm shares the usual connection details with those services.
 

@@ -13,7 +13,7 @@ export const OFFERS: readonly Offer[] = [
 export const suggest = (memoryGb: number): string => OFFERS.findLast(o => memoryGb >= o.memory)!.name;
 
 export interface Download { name: string; state: 'running' | 'done' | 'failed' | 'cancelled'; done: number; total: number; message?: string }
-export interface Puller { now(): Download | undefined; start(origin: string, name: string, finished: () => void): void; cancel(): void; busy(): boolean }
+export interface Puller { now(): Download | undefined; start(origin: string, name: string, finished: () => unknown): void; cancel(): void; busy(): boolean }
 
 export function createPuller(): Puller {
   let d: Download | undefined, abort: AbortController | undefined;
@@ -54,7 +54,7 @@ export function createPuller(): Puller {
       if (!OFFERS.some(o => o.name === name)) throw new LwError('bad_input', 'That model is not in the list.');
       const mine: Download = d = { name, state: 'running', done: 0, total: 0 };
       const stop = abort = new AbortController();
-      run(mine, origin, stop.signal).then(() => { mine.state = 'done'; finished() }).catch((e: unknown) => {
+      run(mine, origin, stop.signal).then(async () => { await finished(); mine.state = 'done' }).catch((e: unknown) => {
         mine.state = stop.signal.aborted ? 'cancelled' : 'failed';
         if (mine.state === 'failed') mine.message = e instanceof LwError ? e.message : 'Ollama stopped answering. Open it, then press Download to try again.';
       });

@@ -17,8 +17,12 @@ import { appShell, browserOnly, openOr } from '../private/window.ts';
 import { otherRoutes } from '../private/routes.ts';
 import { addPractice, chooseModel, findModels, removeFolder, UNCHOSEN } from '../setup.ts';
 import type { Found } from '../setup.ts';
+import { thisComputer } from './apps.ts';
+import type { System } from './apps.ts';
 import { applyBlock, planBlock } from './block.ts';
 import type { BlockOptions, BlockPlan } from './block.ts';
+import { createChat } from './chat.ts';
+import type { Chat, HalfdoorApp } from './chat.ts';
 import { createPuller, OFFERS, suggest } from './models.ts';
 import type { Download } from './models.ts';
 import { PRACTICE_ID, PRACTICE_JOB, practicePath, removeLetters, writeLetters } from './practice.ts';
@@ -37,6 +41,8 @@ export interface GuideState {
   model?: { name: string; app?: string; ready: boolean };
   practice: {
     path: string; added: boolean; done: boolean;
+    /** A practice under way, whoever started it. */
+    now?: 'running' | 'waiting';
     job?: { files: number; running: boolean; waiting: number; sent: number; held: number; failed: number; seconds?: number; ended: boolean };
   };
   folders: { source: string; path: string; private: boolean; warnings: string[] }[];
@@ -49,8 +55,10 @@ export interface GuideOptions extends BlockOptions {
   openApproval: (show?: string) => void; openFloor: () => void;
   openBrowser?: (url: string) => void; now?: () => number;
   apps?: readonly (readonly [string, string])[]; memoryGb?: number;
+  system?: System; openSite?: (url: string) => void; pollMs?: number;
+  halfdoorApp?: () => HalfdoorApp | undefined;
 }
-export interface Guide { handle(req: IncomingMessage, res: ServerResponse): boolean; open(): void; /** A page is up or a download is running, so the helper must not stop. */ busy(): boolean; close(): void }
+export interface Guide { handle(req: IncomingMessage, res: ServerResponse): boolean; open(): void; /** Setup from the chat. */ chat: Chat; /** A page is up or a download is running, so the helper must not stop. */ busy(): boolean; close(): void }
 
 const Body = {
   session: z.strictObject({ code: z.string().max(200) }),
@@ -102,13 +110,17 @@ export function createGuide(o: GuideOptions): Guide {
 
   async function practice(): Promise<GuideState['practice']> {
     const added = loadConfig(home).sources.some(s => s.id === PRACTICE_ID);
-    const base = { path: practiceDir, added, done: practised() };
-    const j = job && (await core.floorStatus()).jobs.find(x => x.job_id === job!.id);
+    const base: GuideState['practice'] = { path: practiceDir, added, done: practised() };
+    const jobs = (await core.floorStatus()).jobs, j = job && jobs.find(x => x.job_id === job!.id);
+    const finished = () => { if (!base.done) { writeFileSync(donePath, JSON.stringify({ practised: true }) + '\n', { mode: 0o600 }); base.done = true } };
+    // A practice that Claude started from the chat counts too.
+    if (jobs.some(x => x.source === PRACTICE_ID && x.status === 'done')) finished();
+    const live = jobs.find(x => x.source === PRACTICE_ID && !['done', 'failed', 'cancelled'].includes(x.status));
+    if (live) base.now = live.progress.waiting_approval ? 'waiting' : 'running';
     if (!job || !j) return base;
     const p = j.progress, running = p.queued + p.running > 0 && !['done', 'failed', 'cancelled'].includes(j.status);
     const ended = ['done', 'failed', 'cancelled'].includes(j.status);
     if (!running) job.seconds ??= Math.max(1, Math.round((now() - job.began) / 1000));
-    if (j.status === 'done' && !base.done) { writeFileSync(donePath, JSON.stringify({ practised: true }) + '\n', { mode: 0o600 }); base.done = true }
     return { ...base, job: {
       files: p.units, running, ended, waiting: p.waiting_approval, held: p.withheld, failed: p.failed,
       sent: p.done - p.waiting_approval - p.withheld, ...(job.seconds !== undefined && { seconds: job.seconds }),
@@ -137,20 +149,36 @@ export function createGuide(o: GuideOptions): Guide {
     };
   }
 
+  async function download(wanted: string): Promise<void> {
+    const ollama = (await apps(true)).find(f => f.app === 'Ollama');
+    if (!ollama) throw new LwError('model_offline', 'Ollama is not open. Open it, then try again.');
+    pull.start(new URL(ollama.base_url).origin, wanted, () => choose('Ollama', wanted).catch(() => { /* it is still offered */ }));
+  }
+  const preparePractice = () => { writeLetters(practiceDir); addPractice(home, PRACTICE_ID, practiceDir) };
+
+  const chat = createChat({
+    system: o.system ?? thisComputer(o.platform, userHome), state, apps, choose, download, cancelDownload: pull.cancel, preparePractice,
+    async tidyPractice() {
+      const busy = (await core.floorStatus()).jobs.some(j => j.source === PRACTICE_ID && !['done', 'failed', 'cancelled'].includes(j.status));
+      if (busy || !loadConfig(home).sources.some(s => s.id === PRACTICE_ID)) return;
+      job = undefined;
+      removeFolder(home, PRACTICE_ID);
+      removeLetters(practiceDir);
+    },
+    addFolders: paths => core.folders.add(paths), openSite: o.openSite ?? openInBrowser, now, ...(o.halfdoorApp && { halfdoorApp: o.halfdoorApp }), ...(o.pollMs && { pollMs: o.pollMs }),
+  });
+
   async function act(name: string, read: <T>(s: z.ZodType<T>) => T): Promise<boolean> {
     switch (name) {
       case 'model': { const b = read(Body.model); await choose(b.app, b.name); break }
       case 'download': {
-        const { name: wanted } = read(Body.download), ollama = (await apps(true)).find(f => f.app === 'Ollama');
-        if (!ollama) throw new LwError('model_offline', 'Ollama is not open. Open it, then try again.');
-        pull.start(new URL(ollama.base_url).origin, wanted, () => { choose('Ollama', wanted).catch(() => { /* the page still offers it */ }) });
+        await download(read(Body.download).name);
         break;
       }
       case 'cancel-download': pull.cancel(); break;
       case 'practice': {
         if (job && (await practice()).job?.ended === false) throw new LwError('bad_input', 'The practice is already running.');
-        writeLetters(practiceDir);
-        addPractice(home, PRACTICE_ID, practiceDir);
+        preparePractice();
         const began = now(), started = await core.startJob({ app: 'setup page', person: true }, PRACTICE_JOB);
         job = { id: started.job_id, began };
         break;
@@ -225,9 +253,9 @@ export function createGuide(o: GuideOptions): Guide {
   }
 
   return {
-    open,
-    busy: () => pull.busy() || now() - seen < SEEN_MS * 6,
-    close() { pull.cancel(); signedIn(); token = code = undefined },
+    open, chat,
+    busy: () => pull.busy() || chat.busy() || now() - seen < SEEN_MS * 6,
+    close() { pull.cancel(); chat.close(); signedIn(); token = code = undefined },
     handle(req, res) {
       const path = (req.url ?? '').split('?')[0]!;
       if (path !== '/setup' && !path.startsWith('/setup/api/')) return false;
