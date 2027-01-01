@@ -5,7 +5,7 @@
 import { finder } from '../../src/private/extras.ts';
 import { clean, locate, patternSecrets, shownKind } from '../../src/private/redact.ts';
 import type { Secret } from '../../src/private/redact.ts';
-import { inSmallLetters, spot, unusual } from './spot.ts';
+import { inSmallLetters, loose, spot, unusual } from './spot.ts';
 import { labelWord } from '../../src/private/types.ts';
 import type { Kind } from '../../src/private/types.ts';
 
@@ -33,7 +33,7 @@ const NOT_NAMES = new Set((
   + 'defendant claimant respondent applicant appellant plaintiff witness judge district insured insurer policyholder holder borrower lender guarantor contractor landlady lessee lessor licensor licensee trustee executor beneficiary director secretary treasurer chair member committee board manager zero none nil overtime monthly weekly daily annual '
   + 'mr mrs ms miss mx dr prof professor sir madam uk us usa eu gbp usd eur vat pdf id ok faq ceo cfo hr it new first second third next last one two three four five six seven eight nine ten '
   + 'english british american french german spanish european internet god ai claude halfdoor').split(' '));
-const plain = (w: string) => NOT_NAMES.has(w.toLowerCase());
+const plain = (w: string) => NOT_NAMES.has(w.toLowerCase()) || /^(?:mon|tues|wednes|thurs|fri|satur|sun)days$/i.test(w);
 
 /** Capitalized words that look like names. It can't know, so it also catches some places and products. `maybe` holds words that could be a name or just start a sentence. */
 export function guessNames(text: string): { names: Secret[]; maybe: string[] } {
@@ -113,6 +113,7 @@ export function pieces(text: string, { groups, words: own, shown, found = [] }: 
     for (const p of locate(text, s)) spans.push({ ...p, kind: shownKind(s), key: home.get(key) ?? key });
   }
   for (const e of finder({ dates: groups.has('dates'), amounts: groups.has('amounts'), words: [...own], source: text })(text)) spans.push({ start: e.start, end: e.end, kind: e.kind, key: `${e.kind}:${e.key}` });
+  for (const p of loose(text)) if (groups.has(GROUP[p.kind]!)) spans.push({ ...p, key: `${p.kind}:${words(text.slice(p.start, p.end)).join(' ')}` });
   if (groups.has('health')) for (const m of text.matchAll(HEALTH)) spans.push({ start: m.index, end: m.index + m[0].length, kind: 'health', key: `health:${m[0].toLowerCase()}` });
   // The person's own words win over a guess. After that the longest wins, as in the desktop version.
   spans.sort((a, b) => a.start - b.start || b.end - a.end);

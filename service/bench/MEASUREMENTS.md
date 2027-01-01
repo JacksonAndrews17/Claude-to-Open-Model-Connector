@@ -82,3 +82,7 @@ The method changed: a 23 MB model now picks the lines and an 84 MB model finds p
 ### Result on `sets/third`, 2027-01-01: two marks missed
 
 Contracts passed: 35 of 40 right, nothing wrongly added, every needed clause picked in all 40. On the 60 questions everything needed was picked for 58, but Claude (Haiku) got 41 right, 15 incomplete and 4 wrong, and 45 was the mark. 3.7% of identifying details (11 of 296) would still have been readable in the lines, and 2% was the mark. Two causes: ordinary words, dates and amounts that Claude needed were hidden, and rows of statements and pay slips were run together. Both were fixed, and `sets/third` counts as seen from here. The same marks now apply to `sets/fourth` (20 files, 504 details, 60 questions), run once after this line was committed.
+
+### Result on `sets/fourth`, 2027-01-01: answers pass, hiding misses
+
+Claude (Haiku) got 45 of 60 right, 12 incomplete and 3 wrong, exactly at the mark. 4.8% of identifying details (18 of 377) would still have been readable in the lines: lone initials, house numbers written as "no. 11", street names made of everyday words, and short references. Rules for those four shapes were added. On the four sets now seen, 0% to 2.4% stays readable. `sets/fifth` (20 files, 60 questions) checks the hiding again, once, with the same 2% mark.

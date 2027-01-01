@@ -68,4 +68,18 @@ function smallNames(text: string): Secret[] {
 /** A name found anywhere is hidden in small letters too, if it isn't also an everyday word. */
 export const inSmallLetters = (names: readonly Secret[]): Secret[] => [...new Set(names.filter(n => n.kind === 'name').flatMap(n => n.value.split(/[\s-]+/)).filter(w => w.length > 2 && /^\p{Lu}/u.test(w) && unusual(w)).map(w => w.toLowerCase()))].map(value => ({ kind: 'name', value }));
 
-export const spot = (text: string): Secret[] => [...tables(text), ...NUMBERS.flatMap(([re, kind]) => [...text.matchAll(re)].map(m => ({ kind, value: m[0].trim() }))), ...smallNames(text)];
+const STREET = new RegExp(`(?<!\\p{L})(?:\\p{Lu}[\\p{L}'’-]+ ){1,3}(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Close|Court|Crescent|Terrace|Place|Square|Gardens|Grove|Mews|Row|Walk|Way|Hill|Green|Park|Boulevard|Blvd)(?!\\p{L})`, 'gu');
+/**
+ * Places in the text, for what has no shape of its own: one capital letter that stands for a person, and a bare number of
+ * four digits or more that is not a year, an amount or a measure. Nobody can tell what such a number is, so it is hidden.
+ */
+export function loose(text: string): { start: number; end: number; kind: Kind }[] {
+  const out: { start: number; end: number; kind: Kind }[] = [], add = (re: RegExp, kind: Kind) => { for (const m of text.matchAll(re)) out.push({ start: m.index, end: m.index + m[0].length, kind }) };
+  add(/(?<![\p{L}\p{N}.'’&/£$€(-])(?<!(?:[Pp]lan|[Gg]rade|[Cc]lass|[Tt]ype|[Vv]itamin|[Ss]ection|[Aa]ppendix|[Ss]chedule|[Pp]art|[Oo]ption|[Bb]lock|[Hh]epatitis|[Ll]evel|[Gg]roup|[Aa]nnex|[Ee]xhibit|[Cc]ategory|[Ff]orm|[Ww]ard|[Zz]one|[Ss]ize|[Cc]lause|[Ff]igure|[Tt]able|[Ii]tem|[Ll]ot|[Ss]tage|[Gg]ate|[Ss]et|[Tt]eam|[Cc]olumn|[Pp]arty|[Bb]and|°) )[B-HJ-Z]\.?(?![\p{L}\p{N}'’&/=+)-])/gu, 'name');
+  add(/(?<![\p{L}\p{N}.])(?:\p{Lu}\. ?){2,3}(?![\p{L}\p{N}])(?<!U\.K\.|U\.S\.|P\.S\.|A\.M\.|P\.M\.|N\.B\.|E\.U\.)/gu, 'name');
+  add(/(?<![\p{L}\p{N}£$€.,:/-])(?!(?:19|20)\d\d(?!\d))\d{4,}(?![\p{L}\p{N}%]|[.,:]\d| ?(?:hours?|miles?|metres?|meters?|km|kg|g|mg|ml|kWh|words|people|units|steps|calories|kcal|sq|pounds|dollars|euros|days|copies|pieces|shares|options|per)(?!\p{L}))/giu, 'number');
+  add(/(?<![\p{L}\p{N}£$€.,:/-])\d{1,6}\/\d{3,8}(?:\/\d{2,4})?(?![\p{L}\p{N}/])/gu, 'id');
+  add(/(?<![\p{L}\p{N}])(?:[Nn]o|[Nn]umber)\.? ?\d{1,4}[a-z]?(?![\p{L}\p{N}%]|[.,:]\d| (?:of|more|longer|hours?|days?|weeks?|minutes?)(?!\p{L}))/gu, 'address');
+  return out;
+}
+export const spot = (text: string): Secret[] => [...tables(text), ...[...text.matchAll(STREET)].map(m => ({ kind: 'address' as const, value: m[0] })), ...NUMBERS.flatMap(([re, kind]) => [...text.matchAll(re)].map(m => ({ kind, value: m[0].trim() }))), ...smallNames(text)];

@@ -1,0 +1,26 @@
+# Shared bills ledger - 5/42 Wattlebird Street, Coorabin NSW 9042
+# Kept by Harpreet. Flatmates: Harpreet Sandhu (H), Xanthe Moreau (X), Bao Tran (B)
+# PayID for settling up: harpreet.s@example.com   Ph 0491 570 006
+date,item,amount_aud,paid_by,split,notes
+2026-07-01,Bond lodged (3 x 900),2700.00,each,equal,Lodged with state bond office ref BND-66182
+2026-07-02,Internet July,89.00,H,equal,
+2026-07-05,Groceries shared,64.30,X,equal,oil rice dish soap
+2026-07-09,Electricity Apr-Jun,402.15,H,equal,bill acct 3108-55-921
+2026-07-14,Plumber call-out,180.00,B,landlord,"Claim back from Raymond (agent, Quayside Property). Receipt emailed 15/7, not yet repaid"
+2026-07-18,Water usage,96.60,X,equal,
+2026-07-21,New kettle,45.00,B,equal,old one leaked
+2026-08-01,Internet August,89.00,H,equal,
+2026-08-03,Vet for Mochi,212.00,X,X only,Xanthe's cat - not shared
+2026-08-08,Cleaner,120.00,H,equal,fortnightly from now
+2026-08-15,Gas,138.90,B,equal,
+2026-08-22,Cleaner,120.00,X,equal,
+2026-08-28,Bao away 3 wks,0.00,-,note,"Bao still pays internet and rent; agreed to skip cleaner and groceries for September"
+2026-09-01,Internet September,99.00,H,equal,price went up $10
+2026-09-05,Cleaner,120.00,H,H+X,
+2026-09-11,Broken window,260.00,H,H only,"I locked myself out, my fault"
+2026-09-19,Cleaner,120.00,X,H+X,
+# RENT: $780/week total. H $290 (big room), X $260, B $230. Paid fortnightly to Quayside Property,
+# trust account BSB 999-108 acc 40021877, reference 5-42WATTLE. Due every second Thursday.
+# LEASE: ends 30 June 2027. Break fee is 4 weeks' rent if we leave in the first half, 3 weeks after that (started 1 July 2026).
+# Xan says she's moving to Perth in Feb - if so she has to find a replacement or cover her share of the break fee.
+# Bao's work roster: nights at St Vinnie's hospital Mon-Thu, so no vacuuming before 2pm please.

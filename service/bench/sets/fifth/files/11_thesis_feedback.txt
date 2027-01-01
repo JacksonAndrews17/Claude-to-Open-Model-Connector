@@ -1,0 +1,26 @@
+Supervision feedback — Master's thesis, second full draft
+Programme: MSc Urban Water Management, Polder University of Applied Sciences
+Student: Oluwaseun Adeyinka (student no. 4820117)
+Supervisor: dr. ir. Femke van der Wielen      Second reader: prof. H. Brouwer
+Meeting: 6 May, room 2.14
+
+Seun,
+
+Thank you for the draft. It is much stronger than February's version, and the fieldwork in Oosterkade is the best part. It is not yet ready for submission. My main points, in order of importance:
+
+1. Research question. Chapter 1 asks how residents perceive flood risk, but chapters 4 and 5 answer which measures households have actually installed. Pick one. I recommend the second, since your data support it.
+2. Sample. You report 61 completed surveys in the text and 58 in Table 3. Reconcile these. State the response rate (I calculate about 19% from 310 letterboxes) and discuss who did not answer.
+3. Statistics. Do not run a regression with 58 cases and nine predictors. Use cross-tabulations, or cut to three predictors that you justify in advance.
+4. Interviews. Quotes from the resident you call "R7" are recognisable: a retired ferry captain on that street is one person only. Change the details or leave them out. The ethics approval (ETC-2025-0388) promised anonymity.
+5. Literature. Section 2.3 repeats 2.1. Cut about 900 words.
+6. Length: currently 24,800 words; the limit is 20,000 excluding appendices.
+
+Deadlines: final version through the portal by 20 June, 17:00. Defence between 30 June and 4 July. If you need the extension we discussed because of your depression, apply to the exam board before 1 June with a letter from the student psychologist, Mrs Yildiz. I will support it. An approved extension moves submission to 29 August, and you would graduate in September instead of July. Please check what that does to your residence permit before deciding; ask Joost at the international office.
+
+Next meeting: 20 May, 14:00. Send me a revised chapter 4 three days before.
+
+I am away 9 to 13 June and will not read drafts then.
+
+Kind regards,
+Femke
+f.vanderwielen@polder-uas.example.org | +31 6 00000 274
