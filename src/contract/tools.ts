@@ -1,6 +1,6 @@
 /** The MCP tools: names, inputs, outputs and annotations. */
 import { z } from 'zod';
-import { Count, DetailGroup, ItemId, JobId, JobStatus, Mode, Naming, ApprovalLevel, ErrorCode, Origin, RoleId, SourceId, UnitId } from './common.ts';
+import { Count, DetailGroup, ItemId, JobId, JobStatus, Mode, Naming, ApprovalLevel, ErrorCode, Origin, RoleId, SourceId, SourceKind, UnitId } from './common.ts';
 import { Event } from './events.ts';
 import { ClaudeSays, Receipt } from './receipt.ts';
 
@@ -38,12 +38,12 @@ const write = { readOnlyHint: false, destructiveHint: false, openWorldHint: fals
 export const TOOLS = {
   list_sources: {
     title: 'List folders',
-    description: 'List the folders local workers may read, with each folder\'s mode. Call this first. In a private folder you see only text the person\'s approval level releases, and folder and file names only if the person chose to show them. The person alone can change that, on the approval page.',
+    description: 'List the folders and mailboxes local workers may read, with each folder\'s mode. Call this first. In a private folder you see only text the person\'s approval level releases, and folder and file names only if the person chose to show them. The person alone can change that, on the approval page.',
     annotations: read,
     input: z.strictObject({}),
     output: z.strictObject({
       sources: z.array(z.strictObject({
-        source: SourceId, mode: Mode, approval_level: ApprovalLevel.optional(),
+        source: SourceId, kind: SourceKind.describe('A mail source is a mailbox the person connected. Each message counts as one file.'), mode: Mode, approval_level: ApprovalLevel.optional(),
         ready: z.boolean(), not_ready_reason: ErrorCode.optional(),
         files: Count, file_types: z.record(z.string(), Count),
         folder_name: z.string().optional().describe('Private folders only, if the person chose to show it.'),

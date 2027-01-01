@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 import { ApprovalLevel, Mode, SourceId } from '../contract/common.ts';
-import { Privacy } from '../contract/config.ts';
+import { MailScope, Privacy } from '../contract/config.ts';
 import type { SourceConfig } from '../contract/config.ts';
 import { confirmedPath, ensureHome, homeDir, replaceFile } from './home.ts';
 import { STANDARD, strictest, tidy } from '../private/rules.ts';
@@ -10,6 +10,8 @@ import { STANDARD, strictest, tidy } from '../private/rules.ts';
 const Confirmation = z.strictObject({
   source_id: SourceId, real_path: z.string().min(1), mode: Mode, approval_level: ApprovalLevel, confirmed_at: z.iso.datetime(),
   privacy: Privacy.optional(),
+  /** What may be read of a mailbox. */
+  mail: MailScope.optional(),
 });
 export type Confirmation = z.infer<typeof Confirmation>;
 
@@ -22,8 +24,11 @@ export function readConfirmed(home: string): Confirmation[] {
   }
 }
 
-/** Only an open folder waits. A private one runs at the strictest level the person agreed to (see private/levels.ts). */
+const sameMail = (a: MailScope, b: MailScope) => JSON.stringify(MailScope.parse(a)) === JSON.stringify(MailScope.parse(b));
+
+/** Only an open folder waits. A mailbox waits too, until what may be read is exactly what the person chose. A private one runs at the strictest level the person agreed to (see private/levels.ts). */
 export function needsConfirmation(src: SourceConfig, realPath: string, home: string = homeDir()): boolean {
+  if (src.mail) return !readConfirmed(home).some(c => c.source_id === src.id && c.real_path === realPath && c.mail && sameMail(c.mail, src.mail!));
   return src.mode === 'open' && !readConfirmed(home).some(c => c.source_id === src.id && c.real_path === realPath && c.mode === 'open');
 }
 
@@ -31,16 +36,28 @@ export function needsConfirmation(src: SourceConfig, realPath: string, home: str
  * Records what is in `src`, so pass only what the person agreed to, never the settings file's own wishes.
  * Words they asked to hide are kept even if `src` lacks them, unless `dropWords` says they removed some.
  */
-export function confirmSource(home: string, src: SourceConfig, realPath: string, now: Date = new Date(), { dropWords = false } = {}): void {
+export function confirmSource(home: string, src: SourceConfig, realPath: string, now: Date = new Date(), { dropWords = false, mail }: { dropWords?: boolean; /** Given only when the person just chose this. */ mail?: MailScope } = {}): void {
   ensureHome(home);
-  const words = dropWords ? [] : readConfirmed(home).find(x => x.source_id === src.id)?.privacy?.words ?? [];
+  const before = readConfirmed(home).find(x => x.source_id === src.id);
+  const words = dropWords ? [] : before?.privacy?.words ?? [];
+  // Never src.mail: that is what the settings file asks for.
+  const agreedMail = src.mail && (mail ?? (before?.real_path === realPath ? before.mail : undefined));
   const given = src.privacy || words.length ? tidy({ ...(src.privacy ?? STANDARD), words: [...words, ...(src.privacy?.words ?? [])] }) : undefined;
   // Agreeing to an open folder says nothing about what a private one may show.
   const privacy = given && (src.mode === 'open' ? strictest(STANDARD, given) : given);
   const all: Confirmation[] = [
     ...readConfirmed(home).filter(x => x.source_id !== src.id),
-    { source_id: src.id, real_path: realPath, mode: src.mode, approval_level: src.approval_level, confirmed_at: now.toISOString(), ...(privacy && { privacy }) },
+    { source_id: src.id, real_path: realPath, mode: src.mode, approval_level: src.approval_level, confirmed_at: now.toISOString(), ...(privacy && { privacy }), ...(agreedMail && { mail: agreedMail }) },
   ];
+  write(home, all);
+}
+
+/** A disconnected mailbox leaves nothing behind, so connecting it again starts from the strictest settings. */
+export function forgetSource(home: string, id: string): void {
+  write(home, readConfirmed(home).filter(x => x.source_id !== id));
+}
+
+function write(home: string, all: Confirmation[]): void {
   const tmp = `${confirmedPath(home)}.${randomUUID()}.tmp`;
   try {
     writeFileSync(tmp, JSON.stringify(all, null, 2), { mode: 0o600, flag: 'wx' });

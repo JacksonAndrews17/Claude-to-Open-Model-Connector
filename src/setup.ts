@@ -56,7 +56,7 @@ function save(home: string, d: Draft): Config {
 function addFolder(d: Draft, home: string, path: string): boolean {
   let real: string;
   try { real = realpathSync.native(path) } catch { throw new LwError('path_blocked', 'That folder does not exist or cannot be opened.') }
-  if (d.sources.some(s => { try { return overlaps(s.path, real) } catch { return false } })) return false;
+  if (d.sources.some(s => { if (s.path.startsWith('mail:')) return false; try { return overlaps(s.path, real) } catch { return false } })) return false;
   const problem = folderProblem(real, home, d.output_folder);
   if (problem) throw new LwError('path_blocked', `That folder ${problem}.`);
   let n = 1;

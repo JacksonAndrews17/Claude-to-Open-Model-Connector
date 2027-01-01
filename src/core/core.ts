@@ -20,6 +20,8 @@ import { loadRoles, prompts } from './roles.ts';
 import type { Role } from './roles.ts';
 import { listShape } from './schema.ts';
 import type { Shape } from './schema.ts';
+import { createMail } from '../mail/mail.ts';
+import type { MailOptions } from '../mail/mail.ts';
 import { createSources } from './sources.ts';
 import { budget, split, tokens } from './split.ts';
 
@@ -46,6 +48,8 @@ export interface CoreOptions {
   home: string; version?: string; now?: () => Date;
   /** How long to wait for a model app that went away before failing its jobs. */
   offlineGraceMs?: number; offlineProbeMs?: number;
+  /** For tests: a stand-in for Google and Microsoft. */
+  mail?: Pick<MailOptions, 'hosts' | 'keeper' | 'openBrowser'>;
 }
 
 export async function createCore(o: CoreOptions): Promise<LocalCore> {
@@ -60,9 +64,10 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     const s = ['config.json', 'confirmed.json'].map(f => { try { const x = statSync(join(home, f)); return `${x.mtimeMs}:${x.size}:${x.ino}` } catch { return '-' } }).join();
     if (s === stamp) return;
     const next = loadConfig(home);
-    cfg = next; sources = createSources(next, home); model = createModelClient(next); stamp = s;
+    cfg = next; sources = createSources(next, home, mail); model = createModelClient(next); stamp = s;
     levels?.folders(); // Notes any setting that became stricter.
   };
+  const mail = createMail({ home, now, apps: () => cfg.mail_apps, emit: e => { log.append(e) }, ...o.mail });
   reload();
 
   const log = openEventLog(join(home, 'events.jsonl'), now);
@@ -225,7 +230,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       if (j.mode === 'private') {
         decide = await desk.review({
           job_id: j.id, unit_id: u.id, item_id: result.item_id, file: u.rel, alias: result.file, ...(result.part && { part: result.part }),
-          source_text: text, answer: items ? { items } : { text: reply.text.trim() }, model: run.model, context: run.context, signal: abort.signal,
+          source_text: text, known: run.sources.known(j.source, u.rel), answer: items ? { items } : { text: reply.text.trim() }, model: run.model, context: run.context, signal: abort.signal,
         });
         if (!live()) return;
       }
@@ -323,7 +328,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const ready = (j: Job) => j.mode === 'open' ? j.results : desk.stopped ? [] : desk.results(j.id);
 
   const core: LocalCore = {
-    desk, levels: gate,
+    desk, levels: gate, mail,
     settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: cfg.approval.max_release_chars }),
 
     async listSources(c) {
@@ -341,7 +346,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
             names!.push(n);
           }
           return {
-            source: s.id, mode: s.mode, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }),
+            source: s.id, kind: s.kind, mode: s.mode, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }),
             ready, ...(!ready && { not_ready_reason: why }), files: l?.files.length ?? 0, file_types: l?.types ?? {},
             ...(p && { file_names: p.file_names, hidden_details: p.hide }),
             ...(p?.folder_name === 'shown' && { folder_name: safeName(p, basename(s.path)) }), ...(names && { names }),
@@ -362,7 +367,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         if (s.mode === 'private' && !['127.0.0.1', 'localhost', '[::1]'].includes(checkModelUrl(cfg.model).hostname)) {
           throw new LwError('private_mode_unavailable', 'Private folders only use a model on this computer, and the settings point to another one. Nothing was read.');
         }
-        if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', 'The person needs to confirm this folder first. They do that on the approval page, which open_page can open for them.');
+        if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', s.not_ready_reason === 'sign_in_needed' ? 'This mailbox is not signed in. The person can sign in on the approval page, which open_page can open for them.'
+          : 'The person needs to confirm this folder first. They do that on the approval page, which open_page can open for them.');
         const role = loadRoles(home).get(i.role);
         if (!role) throw new LwError('unknown_role', `There is no role called ${i.role}. Roles: ${[...loadRoles(home).keys()].join(', ')}.`);
         const shape = i.output_schema && listShape(i.output_schema);
@@ -500,11 +506,12 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     async resume() {
       if (stopped) { stopped = false; desk.resume(); log.append({ type: 'floor.resumed', actor: { kind: 'person' } }) }
     },
+    holding: () => mail.holding(),
     busy: () => [...jobs.values()].some(j => !ENDED.has(j.status)),
     async close() {
       if (closed) return;
       for (const j of jobs.values()) end(j, 'failed', server, 'server_restarted');
-      closed = true; clearTimeout(probeTimer); desk.close(); gate.close(); log.close();
+      closed = true; clearTimeout(probeTimer); desk.close(); gate.close(); mail.close(); log.close();
     },
   };
   return core;

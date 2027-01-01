@@ -5,6 +5,8 @@
 import type { Config, Event, NewEvent, ToolInput, ToolOutput } from '../contract/index.ts';
 import type { Desk } from '../private/desk.ts';
 import type { Levels } from '../private/levels.ts';
+import type { Secret } from '../private/redact.ts';
+import type { Mail } from '../mail/mail.ts';
 
 /** Which Claude app is calling, from the MCP handshake. Such as "claude-code". */
 export interface Caller { app: string }
@@ -24,12 +26,14 @@ export interface Core {
   resume(): Promise<void>;
   /** True while any job is queued, running or waiting for approval. The daemon uses it to decide when to exit. */
   busy(): boolean;
+  /** True while closing down would lose something the person did, such as a sign-in kept only in memory. */
+  holding?(): boolean;
   close(): Promise<void>;
 }
 
 /** The core itself, in the background process. The page and the web server need more than Claude's tools do. */
 export interface LocalCore extends Core {
-  desk: Desk; levels: Levels;
+  desk: Desk; levels: Levels; mail: Mail;
   settings(): { model: string; bypass_minutes: number; max_release_chars: number };
   /** The person cancels one job from the local dashboard. Logged as theirs, not Claude's. */
   cancelForPerson(jobId: string): void;
@@ -53,8 +57,9 @@ export interface ReadySource {
   path: string;
   mode: 'open' | 'private';
   approval_level: Config['sources'][number]['approval_level'];
+  kind: 'folder' | 'mail';
   ready: boolean;
-  not_ready_reason?: 'needs_confirmation' | 'path_blocked';
+  not_ready_reason?: 'needs_confirmation' | 'path_blocked' | 'sign_in_needed';
 }
 
 export interface SourceFile { /** Relative to root, with "/" separators. */ rel: string; bytes: number }
@@ -66,6 +71,8 @@ export interface Sources {
   list(id: string): Promise<{ files: SourceFile[]; skipped: number; types: Record<string, number> }>;
   /** Re-checks the real path at read time. Throws path_blocked, unreadable_file or too_large. */
   read(id: string, rel: string): Promise<string>;
+  /** Private details known for certain, such as who a message is from. To hide, on top of what the search finds. */
+  known(id: string, rel: string): Secret[];
 }
 
 export interface ModelReply { text: string; /** The answer hit the token limit. */ cut_off: boolean }

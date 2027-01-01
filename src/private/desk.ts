@@ -22,6 +22,7 @@ export interface DeskJob { job_id: string; label: string; instruction: string; s
 export interface Answer {
   job_id: string; unit_id: string; item_id: string;
   /** Real name, for the page. */ file: string; alias: string; part?: string;
+  /** Details known to be private without searching, such as the people a message is from and to. */ known?: Secret[];
   source_text: string; answer: { items: Record<string, unknown>[] } | { text: string };
   model: ModelClient; context: number; signal: AbortSignal;
 }
@@ -83,7 +84,8 @@ export function createDesk(o: {
     } catch (e) { if (a.signal.aborted) throw e; return undefined }
   }
 
-  function prepare(a: Answer, secrets: Secret[], extra: Flag[]): Item {
+  function prepare(a: Answer, found: Secret[], extra: Flag[]): Item {
+    const secrets = [...found, ...(a.known ?? []).filter(k => !found.includes(k))];
     const privacy = levels.privacy(jobs.get(a.job_id)?.source ?? ''), source = clean(a.source_text);
     const h = createHider(secrets, hiding(privacy, source)), structured = 'items' in a.answer;
     const safe = 'items' in a.answer ? { items: hideIn(a.answer.items, h) as Record<string, unknown>[] } : { text: h.hide(clean(a.answer.text)) };

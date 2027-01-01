@@ -1,10 +1,11 @@
-import { constants, realpathSync, statSync } from 'node:fs';
+import { constants, statSync } from 'node:fs';
 import { lstat, open, readdir, realpath, stat } from 'node:fs/promises';
 import { extname, isAbsolute, join, relative, sep } from 'node:path';
 import { LwError } from '../contract/common.ts';
-import type { Config } from '../contract/config.ts';
+import type { Config, MailScope } from '../contract/config.ts';
+import type { Secret } from '../private/redact.ts';
 import type { ReadySource, SourceFile, Sources } from './api.ts';
-import { folderProblem, overlaps } from './config.ts';
+import { folderProblem, overlaps, rootOf } from './config.ts';
 import { needsConfirmation } from './confirm.ts';
 import { extract } from './extract.ts';
 import type { DocumentKind } from './extract.ts';
@@ -35,17 +36,29 @@ const unreadable = () => new LwError('unreadable_file', 'A file could not be rea
 const tooLarge = (max: number) => new LwError('too_large', `A file is larger than ${max / 1024 / 1024} MB.`);
 const unsupported = () => new LwError('unsupported_type', 'That type of file is not supported.');
 
-export function createSources(config: Config, home: string): Sources {
+/** Reads mailboxes. Given only to the background helper, which holds the sign-ins. */
+export interface MailReader {
+  signedIn(path: string): boolean;
+  list(scope: MailScope): Promise<{ files: SourceFile[]; skipped: number; types: Record<string, number> }>;
+  read(scope: MailScope, rel: string): Promise<string>;
+  known(scope: MailScope, rel: string): Secret[];
+}
+
+export function createSources(config: Config, home: string, mail?: MailReader): Sources {
   function ready(s: Config['sources'][number]): ReadySource {
-    const base = { id: s.id, path: s.path, root: s.path, mode: s.mode, approval_level: s.approval_level };
-    const no = (reason: 'needs_confirmation' | 'path_blocked', root = base.root): ReadySource =>
+    const base = { id: s.id, path: s.path, root: s.path, mode: s.mode, approval_level: s.approval_level, kind: s.mail ? 'mail' as const : 'folder' as const };
+    const no = (reason: NonNullable<ReadySource['not_ready_reason']>, root = base.root): ReadySource =>
       ({ ...base, root, ready: false, not_ready_reason: reason });
+    if (s.mail) {
+      if (needsConfirmation(s, s.path, home)) return no('needs_confirmation');
+      return mail?.signedIn(s.path) ? { ...base, ready: true } : no('sign_in_needed');
+    }
     try {
       if (!isAbsolute(s.path)) return no('path_blocked');
-      const root = realpathSync.native(s.path);
+      const root = rootOf(s);
       // Checked again here: a folder can be swapped for a link after the settings were loaded.
       if (!statSync(root).isDirectory() || folderProblem(root, home, config.output_folder)
-        || config.sources.some(o => o !== s && overlaps(o.path, root))) return no('path_blocked', root);
+        || config.sources.some(o => o !== s && !o.mail && overlaps(o.path, root))) return no('path_blocked', root);
       if (needsConfirmation(s, root, home)) return no('needs_confirmation', root);
       return { ...base, root, ready: true };
     } catch {
@@ -59,6 +72,18 @@ export function createSources(config: Config, home: string): Sources {
     return ready(s);
   }
 
+  const scopeOf = (id: string) => config.sources.find(x => x.id === id)?.mail;
+  /** The mailbox's scope, once it may be read. Asked again for every message, so a narrower choice stops a running job. */
+  function mailbox(id: string, scope: MailScope): { scope: MailScope; mail: MailReader } {
+    const src = get(id);
+    if (!src.ready || !mail) {
+      throw src.not_ready_reason === 'needs_confirmation'
+        ? new LwError('needs_confirmation', 'The person has not chosen what may be read in this mailbox yet. They do that on the approval page.')
+        : new LwError('sign_in_needed', 'This mailbox is not signed in. The person can sign in on the approval page.');
+    }
+    return { scope, mail };
+  }
+
   /** The real file behind root/rel, if it is one that may be read. */
   async function resolveFile(root: string, rel: string): Promise<string> {
     let real: string;
@@ -70,6 +95,8 @@ export function createSources(config: Config, home: string): Sources {
   }
 
   async function list(id: string) {
+    const scope = scopeOf(id);
+    if (scope) { const m = mailbox(id, scope); return m.mail.list(m.scope) }
     const src = get(id);
     // Counting an unconfirmed folder is fine; read() still refuses it.
     if (src.not_ready_reason === 'path_blocked') throw blocked();
@@ -113,6 +140,8 @@ export function createSources(config: Config, home: string): Sources {
   }
 
   async function read(id: string, rel: string): Promise<string> {
+    const scope = scopeOf(id);
+    if (scope) { const m = mailbox(id, scope); return m.mail.read(m.scope, rel) }
     const src = get(id);
     if (!src.ready) {
       throw src.not_ready_reason === 'needs_confirmation'
@@ -162,5 +191,5 @@ export function createSources(config: Config, home: string): Sources {
     }
   }
 
-  return { all: () => config.sources.map(ready), get, list, read };
+  return { all: () => config.sources.map(ready), get, list, read, known: (id, rel) => { const s = scopeOf(id); return s && mail ? mail.known(s, rel) : [] } };
 }

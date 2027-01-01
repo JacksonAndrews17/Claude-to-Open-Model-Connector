@@ -133,7 +133,7 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
   });
 
   const timer = setInterval(() => {
-    if (calls.size === 0 && !core.busy() && Date.now() - lastCall >= idleMs) void close();
+    if (calls.size === 0 && !core.busy() && !core.holding?.() && Date.now() - lastCall >= idleMs) void close();
   }, Math.max(10, Math.min(1000, idleMs / 4)));
 
   function close(): Promise<void> {
@@ -157,7 +157,7 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
 /** The one web server on this computer: the approval page, and room for the dashboard. */
 async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions['openBrowser']): Promise<Page> {
   const page = await startPage({
-    home, desk: core.desk, levels: core.levels, settings: core.settings, stop: core.stopEverything, resume: core.resume,
+    home, desk: core.desk, levels: core.levels, mail: core.mail, settings: core.settings, stop: core.stopEverything, resume: core.resume,
     ...(openBrowser && { openBrowser }),
     also: floorRoutes({ core, openApproval: show => page.open(show) }),
   });

@@ -1,24 +1,26 @@
 /** Serves the approval page on this computer only. See types.ts for the calls it answers. */
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
-import { ApprovalLevel, DetailGroup, LwError, Mode, Naming, PrivateWord } from '../contract/index.ts';
+import { ApprovalLevel, DetailGroup, LwError, MailProvider, MailScope, Mode, Naming, PrivateWord } from '../contract/index.ts';
 import { receivedPath } from '../core/home.ts';
+import type { Mail } from '../mail/mail.ts';
+import { openInBrowser } from './browser.ts';
 import type { Desk } from './desk.ts';
 import type { Levels } from './levels.ts';
 import { otherRoutes } from './routes.ts';
 import type { PageState, Received } from './types.ts';
 
 const PAGE = fileURLToPath(new URL('../../pages/approval.html', import.meta.url));
+const MAIL_PART = fileURLToPath(new URL('../../pages/mail.js', import.meta.url));
 const CODE_MS = 60_000, SEEN_MS = 10_000, REOPEN_MS = 3_000, MAX_BODY = 1_000_000;
 
 export interface PageOptions {
-  home: string; desk: Desk; levels: Levels;
+  home: string; desk: Desk; levels: Levels; mail?: Mail;
   settings: () => { model: string; bypass_minutes: number; max_release_chars: number };
   /** The person's stop and start buttons. */
   stop: () => Promise<void>; resume: () => Promise<void>;
@@ -30,14 +32,6 @@ export interface PageOptions {
 /** What the page shows first: `tab:folders`, `folder:<source>`, `job:<job_id>` or `item:<job_id>/<item_id>`. Only the person's own floor sets it, never Claude. */
 export const SHOW = /^(?:tab:(?:waiting|folders|received)|folder:[a-z0-9][a-z0-9_-]{0,63}|job:job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
 export interface Page { port: number; /** Opens the page in the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Opens the dashboard, which needs no code because it only shows counts. */ openFloor(): void; /** Opens it unless one is already up. */ nudge(): void; close(): Promise<void> }
-
-/** Fixed program paths and no shell, so nothing in the settings or environment picks what runs. */
-export function openInBrowser(url: string): void {
-  const [cmd, args] = process.platform === 'darwin' ? ['/usr/bin/open', [url]] as const
-    : process.platform === 'win32' ? [`${process.env.SystemRoot ?? 'C:\\Windows'}\\System32\\rundll32.exe`, ['url.dll,FileProtocolHandler', url]] as const
-    : ['/usr/bin/xdg-open', [url]] as const;
-  execFile(cmd, args, () => { /* no message: it would hold the address */ });
-}
 
 const secret = () => randomBytes(32).toString('base64url');
 const same = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y) };
@@ -55,12 +49,18 @@ const Body = {
     source, confirm: z.boolean().default(false),
     change: z.strictObject({ folder_name: Naming, file_names: Naming, hide: z.array(DetailGroup).max(20), words: z.array(PrivateWord).max(1000) }).partial(),
   }),
+  'mail-connect': z.strictObject({ provider: MailProvider, read: MailScope.shape.read.unwrap().optional(), keep: z.boolean().default(false), source: source.optional() }),
+  'mail-choose': z.strictObject({
+    source, confirm: z.boolean().default(false),
+    change: z.strictObject({ read: MailScope.shape.read.unwrap(), folders: MailScope.shape.folders.unwrap(), days: MailScope.shape.days.unwrap(), most: MailScope.shape.most.unwrap(), only: MailScope.shape.only.unwrap(), never: MailScope.shape.never.unwrap() }).partial(),
+  }),
+  'mail-source': z.strictObject({ source }),
   mode: z.strictObject({ source, mode: Mode, confirm: z.boolean().default(false) }),
 };
 
 export async function startPage(o: PageOptions): Promise<Page> {
   const { desk, levels, now = Date.now, openBrowser = openInBrowser, routes = otherRoutes } = o;
-  const html = readFileSync(PAGE, 'utf8');
+  const html = readFileSync(PAGE, 'utf8').replace('/*__MAIL__*/', () => readFileSync(MAIL_PART, 'utf8'));
   let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, opened = 0, port = 0;
   const warned = new Map<string, { at: number; list: string[] }>();
 
@@ -78,12 +78,13 @@ export async function startPage(o: PageOptions): Promise<Page> {
     return list;
   };
 
-  const state = (): PageState => {
+  const state = async (): Promise<PageState> => {
     const s = o.settings();
     return {
       server_time: new Date(now()).toISOString(), stopped: desk.stopped, model: s.model,
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
-      jobs: desk.jobs(), folders: levels.folders().map(f => ({ ...f, warnings: f.mode === 'private' ? warnings(f.path) : [] })),
+      jobs: desk.jobs(), folders: levels.folders().map(f => ({ ...f, kind: f.path.startsWith('mail:') ? 'mail' as const : 'folder' as const, warnings: f.mode === 'private' && !f.path.startsWith('mail:') ? warnings(f.path) : [] })),
+      ...(o.mail && { mail: await o.mail.state() }),
     };
   };
   const received = (): Received[] => {
@@ -147,8 +148,9 @@ export async function startPage(o: PageOptions): Promise<Page> {
     if (!token || typeof given !== 'string' || !same(given, token)) return refuse(res, 401, 'This page is not signed in.');
     seen = now();
     if (!post) {
-      if (name === 'state') return send(res, 200, state());
+      if (name === 'state') return send(res, 200, await state());
       if (name === 'source') return send(res, 200, desk.source(url.searchParams.get('item') ?? ''));
+      if (name === 'mail-folders' && o.mail) return send(res, 200, { folders: await o.mail.folders(url.searchParams.get('source') ?? '') });
       if (name === 'received') return send(res, 200, { entries: received() });
       return refuse(res, 404, 'There is nothing here.');
     }
@@ -170,6 +172,11 @@ export async function startPage(o: PageOptions): Promise<Page> {
         levels.changePrivacy(b.source, Object.fromEntries(Object.entries(b.change).filter(([, v]) => v !== undefined)), { confirm: b.confirm });
         break;
       }
+      case 'mail-connect': o.mail?.connect(read(Body['mail-connect'])); break;
+      case 'mail-cancel': o.mail?.cancel(); break;
+      case 'mail-choose': { const b = read(Body['mail-choose']); o.mail?.choose(b.source, Object.fromEntries(Object.entries(b.change).filter(([, v]) => v !== undefined)), { confirm: b.confirm }); break }
+      case 'mail-signout': await o.mail?.signOut(read(Body['mail-source']).source); break;
+      case 'mail-disconnect': await o.mail?.disconnect(read(Body['mail-source']).source); break;
       case 'stop': await o.stop(); break;
       case 'resume': await o.resume(); break;
       default: return refuse(res, 404, 'There is nothing here.');
