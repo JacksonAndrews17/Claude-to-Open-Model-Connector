@@ -1,4 +1,9 @@
-# Halfdoor
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JacksonAndrews17/Halfdoor/main/docs/logo/halfdoor-logo-on-dark.svg">
+    <img src="https://raw.githubusercontent.com/JacksonAndrews17/Halfdoor/main/docs/logo/halfdoor-logo-on-light.svg" alt="Halfdoor" width="320">
+  </picture>
+</h1>
 
 **Private files stay in. Claude still helps.**
 
