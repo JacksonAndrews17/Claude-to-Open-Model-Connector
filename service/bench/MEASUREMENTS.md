@@ -86,3 +86,9 @@ Contracts passed: 35 of 40 right, nothing wrongly added, every needed clause pic
 ### Result on `sets/fourth`, 2027-01-01: answers pass, hiding misses
 
 Claude (Haiku) got 45 of 60 right, 12 incomplete and 3 wrong, exactly at the mark. 4.8% of identifying details (18 of 377) would still have been readable in the lines: lone initials, house numbers written as "no. 11", street names made of everyday words, and short references. Rules for those four shapes were added. On the four sets now seen, 0% to 2.4% stays readable. `sets/fifth` (20 files, 60 questions) checks the hiding again, once, with the same 2% mark.
+
+### Result on `sets/fifth`, 2027-01-01: hiding misses again, by less
+
+2.9% of identifying details (6 of 210) would have been readable in the lines, and the mark is 2%. Everything needed was picked for 48 of 60 questions. Left readable: a first name that is also a verb, a field's name, a chapel's name, a house number written "#52" and two short references. A rule for short references was added afterwards, and has no untuned figure.
+
+**So the hiding mark was missed three times (3.7%, 4.8%, 2.9%).** Each time was on files nobody had tuned on, with fixes in between. The person always checks the lines before anything is sent, and the page says that hiding can miss things.

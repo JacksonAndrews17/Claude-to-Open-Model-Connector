@@ -79,6 +79,9 @@ export function loose(text: string): { start: number; end: number; kind: Kind }[
   add(/(?<![\p{L}\p{N}.])(?:\p{Lu}\. ?){2,3}(?![\p{L}\p{N}])(?<!U\.K\.|U\.S\.|P\.S\.|A\.M\.|P\.M\.|N\.B\.|E\.U\.)/gu, 'name');
   add(/(?<![\p{L}\p{N}£$€.,:/-])(?!(?:19|20)\d\d(?!\d))\d{4,}(?![\p{L}\p{N}%]|[.,:]\d| ?(?:hours?|miles?|metres?|meters?|km|kg|g|mg|ml|kWh|words|people|units|steps|calories|kcal|sq|pounds|dollars|euros|days|copies|pieces|shares|options|per)(?!\p{L}))/giu, 'number');
   add(/(?<![\p{L}\p{N}£$€.,:/-])\d{1,6}\/\d{3,8}(?:\/\d{2,4})?(?![\p{L}\p{N}/])/gu, 'id');
+  // Short references such as B17, TPO 114 or #52. Paper sizes, quarters and the like are left alone.
+  add(/(?<![\p{L}\p{N}£$€.'’-])(?!(?:A[3-6]|Q[1-4]|H[12]|G[78]|CO2|MP3|MP4|USB|PM|AM|BST|GMT|UTC|EST|PST|GBP|USD|EUR|INR|AUD|CAD|RS|AD|BC|TV|PDF|ISO|COVID|WW[12])(?!\p{L}))[A-Z]{1,4}[ -]?\d{2,4}(?: \d{3,4})*(?![\p{L}\p{N}%]|[.,:]\d)/gu, 'id');
+  add(/#\d{1,6}(?!\p{N})/gu, 'id');
   add(/(?<![\p{L}\p{N}])(?:[Nn]o|[Nn]umber)\.? ?\d{1,4}[a-z]?(?![\p{L}\p{N}%]|[.,:]\d| (?:of|more|longer|hours?|days?|weeks?|minutes?)(?!\p{L}))/gu, 'address');
   return out;
 }

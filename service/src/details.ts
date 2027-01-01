@@ -33,7 +33,7 @@ const NOT_NAMES = new Set((
   + 'defendant claimant respondent applicant appellant plaintiff witness judge district insured insurer policyholder holder borrower lender guarantor contractor landlady lessee lessor licensor licensee trustee executor beneficiary director secretary treasurer chair member committee board manager zero none nil overtime monthly weekly daily annual '
   + 'mr mrs ms miss mx dr prof professor sir madam uk us usa eu gbp usd eur vat pdf id ok faq ceo cfo hr it new first second third next last one two three four five six seven eight nine ten '
   + 'english british american french german spanish european internet god ai claude halfdoor').split(' '));
-const plain = (w: string) => NOT_NAMES.has(w.toLowerCase()) || /^(?:mon|tues|wednes|thurs|fri|satur|sun)days$/i.test(w);
+const plain = (w: string) => /n['’]t$|^(?:i|you|we|they|he|she|it|that|there|who|what|here|let)['’](?:s|ve|ll|d|m|re)$/i.test(w) || NOT_NAMES.has(w.toLowerCase()) || /^(?:mon|tues|wednes|thurs|fri|satur|sun)days$/i.test(w);
 
 /** Capitalized words that look like names. It can't know, so it also catches some places and products. `maybe` holds words that could be a name or just start a sentence. */
 export function guessNames(text: string): { names: Secret[]; maybe: string[] } {
@@ -87,7 +87,7 @@ function ordinaryDate(text: string, value: string): boolean {
 /** What the rules find in a whole file. The file says more about a name than a few lines do, so this is then looked for in the lines. */
 export function gather(text: string): Secret[] {
   const names = guessNames(text).names;
-  return [...patternSecrets(text), ...[...text.matchAll(MORE_PHONES)].map(m => ({ kind: 'phone' as const, value: m[0] })), ...names, ...spot(text), ...inSmallLetters(names)]
+  return [...spot(text), ...patternSecrets(text), ...[...text.matchAll(MORE_PHONES)].map(m => ({ kind: 'phone' as const, value: m[0] })), ...names, ...inSmallLetters(names)]
     .filter(s => !(s.kind === 'phone' && figures(s.value)) && !(s.kind === 'id' && ordinaryDate(text, s.value)));
 }
 

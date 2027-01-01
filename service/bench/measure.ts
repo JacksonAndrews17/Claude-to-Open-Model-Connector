@@ -44,6 +44,9 @@ const IDENTITY = new Set(['name', 'organisation', 'address', 'email', 'phone', '
 
 const found = new Map<string, Secret[]>(), count: Record<string, [left: number, all: number]> = {}, left: string[] = [];
 const add = (k: string, bad: boolean) => { const c = count[k] ??= [0, 0]; c[1]++; if (bad) c[0]++ };
+/** Left readable, but underlined on the page as something that might be private. */
+const pointed = (value: string, list: ReturnType<typeof pieces>) => list.some(p => p.maybe && (flat(p.text).includes(flat(value)) || flat(value).includes(flat(p.text))));
+let hinted = 0;
 const show = (value: string, text: string, out: string) => flat(text).includes(flat(value)) ? flat(out).includes(flat(value)) : undefined;
 let chars = 0;
 for (const f of names) {
@@ -56,12 +59,12 @@ for (const f of names) {
 let whole = 0, share = 0, lines = 0; const sent: object[] = [], missed: string[] = [];
 for (const a of mine) {
   const text = read(a.file), all = toLines(text), want = [a.question, ...a.look_for], near = all.map((_, i) => around(all, i)), picked = offer(all, await kept('pick', [want, near], () => rank(want, near)));
-  const plain = join(all, picked), out = result(pieces(plain, { groups, words: [], shown: new Set(), found: found.get(a.file)! })), miss = a.needed.filter(n => !flat(plain).includes(flat(n)));
+  const plain = join(all, picked), list = pieces(plain, { groups, words: [], shown: new Set(), found: found.get(a.file)! }), out = result(list), miss = a.needed.filter(n => !flat(plain).includes(flat(n)));
   if (!miss.length) whole++; else missed.push(`${a.file}: ${a.question} | ${miss.join(' | ')}`);
   share += plain.length / text.length; lines += picked.length; sent.push({ ...a, lines: out });
-  for (const s of known.find(k => k.file === a.file)?.secrets ?? []) { const r = show(s.value, plain, out); if (r !== undefined) add(`sent ${IDENTITY.has(s.kind) ? 'identity' : s.kind}`, r) }
+  for (const s of known.find(k => k.file === a.file)?.secrets ?? []) { const r = show(s.value, plain, out); if (r && IDENTITY.has(s.kind) && pointed(s.value, list)) hinted++; if (r !== undefined) add(`sent ${IDENTITY.has(s.kind) ? 'identity' : s.kind}`, r) }
 }
 console.log(`${set}: everything needed was picked for ${whole} of ${mine.length} questions. ${(lines / mine.length).toFixed(1)} lines, ${Math.round(100 * share / mine.length)}% of the document on average.`);
-console.log('Still readable:', Object.entries(count).map(([k, [l, n]]) => `${k} ${l} of ${n} (${(100 * l / n).toFixed(1)}%)`).join(', '));
+console.log('Still readable:', Object.entries(count).map(([k, [l, n]]) => `${k} ${l} of ${n} (${(100 * l / n).toFixed(1)}%)`).join(', '), `Of the identifying ones in the lines, ${hinted} were underlined as maybe private.`);
 console.log(`One core: ${Math.round(timing.pick! / mine.length)} ms to pick, ${Math.round(timing.find! / chars * 3000)} ms a page to find details.`);
 if (save) writeFileSync(save, JSON.stringify({ sent, missed, left }, null, 1));

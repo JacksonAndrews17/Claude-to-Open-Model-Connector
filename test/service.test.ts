@@ -106,6 +106,7 @@ test('numbers in tables, card endings and names in chats are hidden, and ordinar
   assert.match(chat, /im late/);
   assert.ok(!show('Paid from the card ending 4471.').includes('4471'));
   assert.equal(show('The Retail price rises. First aid is due.'), 'The Retail price rises. First aid is due.');
+  assert.equal(show("Sorry, I've had to wait and Can't come."), "Sorry, I've had to wait and Can't come.");
   assert.equal(show('Overtime    35.10     9.50    333.45   5,108.70'), 'Overtime    35.10     9.50    333.45   5,108.70');
   const court = show('Date of birth: 4 May 1981.\n\nThe statement must be with the court no later than 4pm on 18 January 2027, and nothing sent after that will be read.');
   assert.ok(!court.includes('1981')); assert.ok(court.includes('18 January 2027'), court);
