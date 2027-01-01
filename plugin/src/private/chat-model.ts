@@ -63,7 +63,8 @@ export async function readWish(a: Ask, text: string): Promise<WishIdea> {
 
 const CHANGE = `You change an answer the way its owner asks, and change nothing else. ${DATA}
 Words in square brackets such as [name 1] stand for hidden details. Copy them exactly, or leave them out. Never guess what they stand for.
-Use only what the answer already says. If the request needs facts that are not in the answer, set "can" to false.`;
+Use only what the answer already says. "can" is true for every request to say it differently, such as shorter, longer, simpler, more polite or in another language, and for every request to take something out.
+"can" is false only if the owner asks you to add a fact that the answer does not have, such as a date or a name.`;
 /** `shape` is the JSON Schema of a list answer. Left out, the answer is plain text. */
 export async function changeAnswer(a: Ask, answer: string, request: string, room: number, shape?: object): Promise<{ can: boolean; answer: unknown }> {
   const schema = object({ can: { type: 'boolean' }, answer: shape ?? { type: 'string' } });

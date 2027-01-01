@@ -115,7 +115,7 @@ export function createChat(o: {
       out = drop(i.text, pieces);
     } else {
       const r = await changeAnswer(a, i.text, request, room, list && shapeOf(list));
-      if (!r.can) return { text: 'I can only change what this answer already says, and that needs something that isn\u2019t in it. Press Edit to add it yourself, or ask Claude to ask for it.' };
+      if (!r.can) return { text: 'I didn\u2019t make that change. I can shorten this answer, reword it or take things out, but I can\u2019t add facts to it. Try saying it another way, or press Edit to change it yourself.' };
       out = list ? Array.isArray(r.answer) ? JSON.stringify(r.answer, null, 2) : '' : typeof r.answer === 'string' ? r.answer.trim() : '';
     }
     if (!out || (list && !flatList(out) && out !== '[]')) return { text: 'Nothing would be left of this answer. If Claude shouldn\u2019t have it, press Don\u2019t send.' };
