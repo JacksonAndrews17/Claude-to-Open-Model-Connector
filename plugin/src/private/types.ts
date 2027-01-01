@@ -265,6 +265,10 @@ export interface ClaudeRecord {
  *   POST /api/model         {app, name}               -> {ok}      a model that an app on this computer has now
  *   POST /api/model-get     {name}                    -> {ok}      Ollama downloads one of the offered models, which is then used
  *   POST /api/model-stop    {}                        -> {ok}      stops that download
+ *   GET  /api/scores                                  -> {scores?: PageScores}   in src/scores. Missing when no model is chosen
+ *   POST /api/scores-check  {}                        -> {ok}      starts the short check. Watch `check` in the scores
+ *   POST /api/scores-stop   {}                        -> {ok}      keeps the kinds that were finished
+ *   POST /api/scores-forget {}                        -> {ok}      drops every answer the person marked as right or wrong
  *   POST /api/start-level   {level, confirm?}         -> {ok}      how a folder added later starts
  *   POST /api/unread-chars  {chars, confirm?}         -> {ok}      longer answers than this always wait
  *   POST /api/other-look    {address}                 -> {origin, address, encrypted, models}  asks a computer on the home network

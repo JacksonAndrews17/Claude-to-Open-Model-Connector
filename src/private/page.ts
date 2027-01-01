@@ -28,6 +28,7 @@ import { createOther, otherInUse } from './other-computer.ts';
 import type { OtherDeps } from './other-computer.ts';
 import { MAX_ASK_CHARS } from './chat.ts';
 import type { Chat } from './chat.ts';
+import type { LocalScores } from '../scores/scores.ts';
 import { KINDS_OF_ASK } from './chat-model.ts';
 import type { Desk } from './desk.ts';
 import type { Folders } from './folders.ts';
@@ -53,7 +54,7 @@ export function approvalHtml(): string {
 const CODE_MS = 60_000, SEEN_MS = 10_000, REOPEN_MS = 3_000, ALIVE_MS = 4_000, MAX_BODY = 1_000_000;
 
 export interface PageOptions {
-  home: string; desk: Desk; levels: Levels; copies: Copies; mail?: Mail; records: Records; preview?: Preview; chat?: Chat;
+  home: string; desk: Desk; levels: Levels; copies: Copies; mail?: Mail; records: Records; preview?: Preview; chat?: Chat; scores?: LocalScores;
   /** Jobs with steps, and making files of them. */ work?: Work; saver?: FileSaver; kept?: KeptJobs; /** For tests. */ showFolder?: (folder: string) => void;
   /** Left out in tests of the other parts. */
   asks?: Asks; folders?: Folders; about?: (source: string) => Pick<PageFolder, 'broad' | 'left_out' | 'size'>;
@@ -331,6 +332,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       if (name === 'pick' && o.asks) return send(res, 200, await o.asks.look(ask('id'), ask('at')));
       if (name === 'files' && o.preview) return send(res, 200, await o.preview.files(url.searchParams.get('source') ?? '', url.searchParams.get('find') ?? ''));
       if (name === 'chat' && o.chat) return send(res, 200, o.chat.state());
+      if (name === 'scores' && o.scores) { await o.scores.refresh(); const scores = o.scores.page(); return send(res, 200, { ...(scores && { scores }) }) }
       if (name === 'guard' && o.guard) return send(res, 200, o.guard.plan());
       if (name === 'settings') return send(res, 200, { choices: readChoices(o.home), work: readWork(o.home), start_level: startLevel(o.home), unread_chars: o.settings().max_release_chars, can: { icon: !!o.icon }, ...(o.models && url.searchParams.has('models') && { models: await o.models.state() }) } satisfies PageSettings);
       if (name === 'summary') { const summary = summaryOf(ask('job')); return send(res, 200, { ...(summary && { summary }) }) }
@@ -400,6 +402,9 @@ export async function startPage(o: PageOptions): Promise<Page> {
       case 'model': { const b = read(Body.model); await need(o.models).choose(b.app, b.name); break }
       case 'model-get': await need(o.models).download(read(Body['model-get']).name); break;
       case 'model-stop': need(o.models).cancel(); break;
+      case 'scores-check': { const s = need(o.scores); await s.refresh(); s.start(); break }
+      case 'scores-stop': need(o.scores).stop(); break;
+      case 'scores-forget': need(o.scores).forget(); break;
       case 'start-level': { const b = read(Body['start-level']); changeStart(o.home, b.level, b.confirm); break }
       case 'unread-chars': { const b = read(Body['unread-chars']); changeUnread(o.home, b.chars, b.confirm); break }
       case 'other-look': return send(res, 200, { ok: true, ...await other.look(read(Body['other-look']).address) });

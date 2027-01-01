@@ -18,3 +18,9 @@ progress{width:100%;height:.6rem;accent-color:var(--accent)}
 .gets:has(+.own){margin-bottom:.5rem}.own{margin:0 0 1rem}
 .part{scroll-margin-top:4rem}
 textarea.words{margin-top:.35rem}
+.scores{list-style:none;margin:.6rem 0 1rem}.score{align-items:flex-start}.score .small{font-size:.85rem}
+.score .say{flex:none;width:13rem;display:grid;gap:.3rem;justify-items:start}
+.likely{position:relative;width:100%;height:.55rem;margin:.45rem 0 .2rem;border-radius:99px;background:var(--line)}.likely i,.likely b{position:absolute;border-radius:99px}
+.likely i{top:0;bottom:0;background:var(--accent);opacity:.35}.likely b{top:-.2rem;bottom:-.2rem;width:.3rem;margin-left:-.15rem;background:var(--accent)}
+.hint{font-size:.9rem;font-weight:600}.hint.warn{font-weight:500;background:var(--warn-bg);color:var(--warn-ink);border-radius:6px;padding:.1rem .5rem}.hint.warn::before{content:"\26a0\fe0e\00a0";font-size:.95em}
+@media (max-width:34rem){.score{flex-wrap:wrap}.score>.grow{flex-basis:100%}.score .say{width:100%}}
