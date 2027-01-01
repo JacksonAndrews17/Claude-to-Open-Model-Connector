@@ -66,7 +66,8 @@ export function buildPage(which: keyof typeof PAGES): string {
     '<!--ABOUT-->': dash('about.html'),
     '<!--SCRIPT-->': `${solid ? `<script>${three()}</script>\n` : ''}<script>{\n${script}\n}</script>`,
   };
-  return Object.entries(parts).reduce((page, [mark, part]) => page.replace(mark, () => part), which === 'site' ? text('site/page.html') : which === 'privacy' ? text('site/privacy-page.html') : dash('page.html'));
+  const icon = `data:image/svg+xml;base64,${readFileSync(at('dashboard/logo/halfdoor-icon.svg')).toString('base64')}`;
+  return Object.entries(parts).reduce((page, [mark, part]) => page.replace(mark, () => part), which === 'site' ? text('site/page.html') : which === 'privacy' ? text('site/privacy-page.html') : dash('page.html')).replaceAll('<!--ICON-->', icon);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) for (const k of Object.keys(PAGES) as (keyof typeof PAGES)[]) writeFileSync(PAGES[k], buildPage(k));
