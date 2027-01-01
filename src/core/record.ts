@@ -54,6 +54,7 @@ export function buildRecord(events: Event[], home: string, ask: { from: string; 
     }
   }
 
+  const different = new Set<string>();
   const markers: Record<string, number> = {}, kept = new Map<string, number>(), names = { times: 0, names: 0 };
   for (const { line } of readReceived(home)) {
     if (!line || !inside(line.ts)) continue;
@@ -62,6 +63,7 @@ export function buildRecord(events: Event[], home: string, ask: { from: string; 
       if (lists.length) names.times++;
       for (const r of lists) names.names += (r.names?.length ?? 0) + (r.folder_name === undefined ? 0 : 1);
     } else if (jobs.has(line.job_id)) {
+      for (const r of line.results as { item_id?: string }[]) different.add(`${line.job_id}/${r.item_id ?? JSON.stringify(r)}`);
       kept.set(line.job_id, (kept.get(line.job_id) ?? 0) + line.chars);
       for (const [, kind] of JSON.stringify(line.results).matchAll(MARKER)) markers[kind!] = (markers[kind!] ?? 0) + 1;
     }
@@ -72,7 +74,7 @@ export function buildRecord(events: Event[], home: string, ask: { from: string; 
   const cut = events.reduce((m, e) => e.type === 'records.deleted' && e.kinds.includes('received') ? Math.max(m, Date.parse(e.before)) : m, -Infinity);
   return {
     made_at: made.toISOString(), from: ask.from, to: ask.to, ...(ask.source !== undefined && { source: ask.source }), ...(ask.job !== undefined && { job_id: ask.job }),
-    jobs: list, totals, models: [...models], ...(ask.job === undefined && { names }), markers,
+    jobs: list, totals, different: different.size, models: [...models], ...(ask.job === undefined && { names }), markers,
     text_gone: list.filter(j => (kept.get(j.job_id) ?? 0) < j.chars).length,
     ...(ask.job === undefined && cut > from && { names_gone_before: new Date(cut).toISOString() }),
   };

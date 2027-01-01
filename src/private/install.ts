@@ -82,6 +82,8 @@ end run
 `;
 }
 
+const UNUSED = ['AppleEvents', 'AppleMusic', 'Calendars', 'Camera', 'Contacts', 'HomeKit', 'Microphone', 'PhotoLibrary', 'Reminders', 'Siri', 'SystemAdministration'];
+
 function macApp(s: Settings, target: string): void {
   // Built beside where it will live, so the last step is a rename.
   const temp = mkdtempSync(join(dirname(target), '.halfdoor-build-'));
@@ -94,6 +96,9 @@ function macApp(s: Settings, target: string): void {
     const plistBuddy = (command: string) => s.run('/usr/libexec/PlistBuddy', ['-c', command, plist]);
     const set = (key: string, type: string, value: string) => { try { plistBuddy(`Set :${key} ${value}`) } catch { plistBuddy(`Add :${key} ${type} ${value}`) } };
     set('CFBundleName', 'string', 'Halfdoor');
+    set('CFBundleIdentifier', 'string', 'app.halfdoor.starter');
+    // osacompile says why it would want the camera, contacts and so on. This starter never asks for any of them.
+    for (const what of UNUSED) try { plistBuddy(`Delete :NS${what}UsageDescription`) } catch { /* not there */ }
     // Only the window it opens shows in the Dock, not this starter.
     set('LSUIElement', 'bool', 'true');
     try {
@@ -164,7 +169,7 @@ X-Halfdoor=1
 }
 
 const WHERE = {
-  darwin: 'Halfdoor is in the Applications folder inside your home folder. You can also find it with Spotlight.',
+  darwin: 'Halfdoor is in the Applications folder inside your home folder.',
   win32: 'Halfdoor is in your Start menu.',
   linux: 'Halfdoor is with your other apps.',
 };
