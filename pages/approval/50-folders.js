@@ -111,6 +111,11 @@
       el('h2', null, bdi(folderName(f))),
       el('p', { class: 'lead' }, mail ? mailAccount(f).name : [at ? ['In ', bdi(at), '. '] : null, f.size ? sizeText(f.size) : null, f.broad ? ' You pick the files for each job.' : null]),
       el('p', { class: 'gets' }, el('strong', null, 'Claude gets: '), claudeGets(f)),
+      secret ? el('div', { class: 'row own' }, button(f.privacy.words.length ? 'Your own words to hide: ' + f.privacy.words.length : 'Add your own words to hide', () => {
+        const part = view.node.querySelector('[data-fid="pv-words"]')?.parentElement;
+        if (!part) return;
+        part.open = true; part.scrollIntoView({ block: 'start' }); view.wordInput.focus({ preventScroll: true });
+      }, { fid: 'own-words', needs: '' })) : null,
       f.warnings.length ? el('div', { class: 'box warn' }, wayIn(f.warnings).map((w) => [el('p', null, el('strong', null, w + '.')), el('p', null, WAYS[w])]),
         wayIn(f.warnings).some((w) => w === CODE_WAY || w === PART_WAY) ? el('div', { class: 'row' }, button('Keep it out', () => { settings.go('guard', true); showTab('settings'); }, { fid: 'guard', needs: '' })) : null,
         el('details', { class: 'small' }, el('summary', null, 'Advanced'), f.warnings.map((w) => el('p', null, safe(w))))) : null,

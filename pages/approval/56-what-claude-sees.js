@@ -67,7 +67,7 @@
           });
         }))),
 
-      part('words', 'Your own words: ' + (pv.words.length ? pv.words.length + (pv.words.length === 1 ? ' word' : ' words') + ' hidden' : 'none added'),
+      part('words', 'Your own words to always hide: ' + (pv.words.length || 'none yet'),
         ...wordsEditor(view, f, p, redraw, choose))
     ].filter(Boolean);
   }
