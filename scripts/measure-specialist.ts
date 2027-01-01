@@ -56,6 +56,8 @@ const context = main ? Math.min(8192, (await main.probe()).context_tokens) : 0;
 const WAYS = ['Fixed rules alone', 'Fixed rules and specialist', ...(main ? ['Fixed rules and main model', 'All three'] : [])];
 const result: Record<string, Record<string, Count>> = {};
 let chars = 0, ms = 0;
+/** Halfdoor holds these for the person, whatever was found. */
+const unfinished: string[] = [];
 await specialist.find('Warm up.', signal);
 for (const set of sets) {
   const counts = result[basename(set)] = Object.fromEntries(WAYS.map(w => [w, none()]));
@@ -64,7 +66,8 @@ for (const set of sets) {
     const t = performance.now(), found = await specialist.find(text, signal);
     ms += performance.now() - t; chars += text.length;
     if (!found.complete) throw new Error(`The check did not finish for ${f.file}.`);
-    const rules = patternSecrets(text), asked = main ? (await modelSecrets(text, main, context, signal)).secrets : [];
+    const rules = patternSecrets(text), reply = main ? await modelSecrets(text, main, context, signal) : undefined, asked = reply?.secrets ?? [];
+    if (reply && !reply.complete) unfinished.push(f.file);
     const ways = [rules, [...found.secrets, ...rules], [...asked, ...rules], [...asked, ...found.secrets, ...rules]];
     WAYS.forEach((w, i) => count(counts[w]!, f.file, text, planted, ways[i]!));
   }
@@ -74,5 +77,6 @@ for (const set of sets) {
   if (v.wrong) console.log(`  Hidden by mistake with "${WAYS[1]}":\n    ${counts[WAYS[1]!]!.wrong.join(', ')}`);
 }
 specialist.close();
+if (main) console.log(`\nThe main model's search did not finish for ${unfinished.length} files${unfinished.length ? `: ${unfinished.join(', ')}` : ''}.`);
 console.log(`\nSpecialist: ${(3 * ms / chars).toFixed(2)} seconds for 3,000 characters on this computer.`);
 if (v.out) writeFileSync(v.out, JSON.stringify(result, null, 1));
