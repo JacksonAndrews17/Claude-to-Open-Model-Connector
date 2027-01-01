@@ -66,6 +66,7 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 - **`list_sources`** gives a private folder's `file_names` and `hidden_details`, plus `folder_name` and `names` only when the person chose to show them. It never says whether there is a word list.
 - **There is no approve tool and no tool that loosens a setting.**
 - `open_page` opens the dashboard or the approval page on the person's screen. Claude gets no address.
+- `fill_names` takes a draft with labels such as `[name 3]` and holds it for the person. See [Finished copies](#finished-copies).
 - `stamp_copy` takes only a file already in the output folder and writes a new copy beside it.
 
 ## Status of a private job
@@ -98,6 +99,19 @@ Claude gets labels such as `[name 3]` in place of hidden details, and can follow
 - **File aliases** such as `file_012` follow the same rules.
 - **Look-alikes:** text in a file that reads like a label reaches Claude with round brackets, as `(name 2)`.
 - The background process stays up for four idle hours, not 15 minutes, while Claude holds labels.
+
+### Finished copies
+
+Claude can write a letter with labels in it. The person gets it with the real details in, and Claude does not.
+
+- **`fill_names`** takes `source`, `title`, `text` and `format` (`docx`, `md` or `txt`). It returns an id, how many labels the draft uses and a fixed note. It never returns filled text, a file name or a place. There is no tool to read a draft back.
+- **Only labels Claude was sent** from that folder are accepted. Any other is refused with one message, whether it exists or not.
+- **The person checks it** in the Drafts tab, where every filled detail is marked and can be changed. Nothing is saved until they press Save. If a label could mean two people, such as two with one surname, it stays empty until they choose.
+- **Where it is saved:** in `Halfdoor finished copies` inside the same private folder, or another folder in it that the person types. It therefore has the same protection from Claude as the original files, and no more. Shortcuts, folders outside, and any part that is an open folder or the output folder are refused. Nothing is overwritten.
+- **Not read back:** jobs skip `Halfdoor finished copies` at the top of a folder. Another folder the person chose is read like any other.
+- **Kept in memory only:** waiting drafts go after 24 hours, when the helper ends, or on Stop everything. "Forget real details now" drops them and everything the labels stand for.
+- **Note about AI help:** follows `attribution.documents`. `visible` adds a last line, and `properties` adds a property to a Word file and nothing to the other two.
+- **Events:** `copy.waiting`, `copy.saved` and `copy.discarded` hold `source_id` and `copy_id`. Claude can read them, so it can tell whether a draft was saved.
 
 ### What Claude can see
 

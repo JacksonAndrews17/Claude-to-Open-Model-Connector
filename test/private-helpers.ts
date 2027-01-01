@@ -3,8 +3,9 @@ import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ApprovalLevel, NewEvent } from '../src/contract/index.ts';
-import { Event } from '../src/contract/index.ts';
+import { Config, Event } from '../src/contract/index.ts';
 import type { ModelClient } from '../src/core/api.ts';
+import { createCopies } from '../src/private/copies.ts';
 import { createDesk } from '../src/private/desk.ts';
 import type { Answer } from '../src/private/desk.ts';
 import { createLevels } from '../src/private/levels.ts';
@@ -36,10 +37,11 @@ export async function office(o: { level?: ApprovalLevel; confirm?: boolean } = {
   writeConfig();
   const events: Event[] = [];
   const emit = (e: NewEvent) => { events.push(Event.parse({ v: 1, seq: events.length + 1, ts: now().toISOString(), ...e })) };
-  let levels!: ReturnType<typeof createLevels>, desk!: ReturnType<typeof createDesk>;
+  let levels!: ReturnType<typeof createLevels>, desk!: ReturnType<typeof createDesk>, copies!: ReturnType<typeof createCopies>;
   const start = () => {
     levels = createLevels({ home, emit, now, onChange: s => desk.levelChanged(s) });
     desk = createDesk({ levels, emit, now, expiresMinutes: () => 60, maxChars: () => 4000 });
+    copies = createCopies({ names: s => desk.names(s), root: () => docs, config: () => Config.parse(JSON.parse(readFileSync(join(home, 'config.json'), 'utf8'))), emit, now });
     desk.open({ job_id: 'job_1', label: 'Test', instruction: 'List the facts', source: 'docs' });
   };
   start();
@@ -50,6 +52,7 @@ export async function office(o: { level?: ApprovalLevel; confirm?: boolean } = {
     home, records, now: () => clock.t, routes: () => [], openBrowser: u => { urls.push(u) },
     desk: new Proxy({} as typeof desk, { get: (_, k) => { const v = Reflect.get(desk, k); return typeof v === 'function' ? v.bind(desk) : v } }),
     levels: new Proxy({} as typeof levels, { get: (_, k) => Reflect.get(levels, k) }),
+    copies: new Proxy({} as typeof copies, { get: (_, k) => Reflect.get(copies, k) }),
     settings: () => ({ model: 'fake-model', bypass_minutes: 30, max_release_chars: 4000 }),
     stop: async () => desk.stop(), resume: async () => desk.resume(),
   });
@@ -63,7 +66,7 @@ export async function office(o: { level?: ApprovalLevel; confirm?: boolean } = {
   };
   return {
     home, docs, other, clock, events, writeConfig, page, urls, answer,
-    get levels() { return levels }, get desk() { return desk },
+    get levels() { return levels }, get desk() { return desk }, get copies() { return copies },
     submit: async (a: Partial<Answer> & Pick<Answer, 'answer'>) => { (await desk.review(answer(a)))() },
     restart() { desk.close(); levels.close(); start() },
     /** Everything Claude can reach: released results and the event log. */

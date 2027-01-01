@@ -56,6 +56,10 @@
 | 2027-01-01 | A hidden detail keeps one number in its folder, across files and jobs | Numbers used to restart in every answer, so `[name 1]` could be two people and Claude could mix them up |
 | 2027-01-01 | Numbers are never used again, and what they stand for stays in memory | A file with the names would be a list of everything worth hiding. After a restart, a reused number would point at the wrong person |
 | 2027-01-01 | Claude may put a label in an instruction, and the local model gets the real detail | Claude can ask about one person across files and never learn who it is |
+| 2027-01-01 | A finished copy is saved inside the private folder it came from | That folder is the one place the person has already blocked Claude from. A separate output folder would need the same setup again, and Claude works in the existing one |
+| 2027-01-01 | The person sees the filled draft and presses Save. Claude cannot save one | A wrong match puts the wrong name in a letter |
+| 2027-01-01 | A label that fits two people is left empty, never guessed | The full name is taken from the file when an answer has only a surname, and two people can share one |
+| 2027-01-01 | Jobs skip the finished copies folder | Claude's own letters would come back as if they were the person's files |
 | 2027-01-01 | The approval page's script is kept in parts under `pages/approval/`, joined when the page is served | Several features add to it at once |
 | 2027-01-01 | Short answers of a big job are reviewed in one table, flagged first, each with its own tick and no "tick all" | The aim is less to read, not approving without reading |
 | 2026-12-31 | Every pull request runs the tests on Windows and Linux, and starts the Windows desktop file | Nobody on the project has a Windows computer at hand |

@@ -169,6 +169,7 @@ export function createClient(o: ConnectOptions): Client {
     sayStep: (c, i) => call('sayStep', i, c),
     getReceipt: (c, i) => call('getReceipt', i, c),
     stampCopy: (c, i) => call('stampCopy', i, c),
+    fillNames: (c, i) => call('fillNames', i, c),
     stopEverything: async () => { await call('stopEverything', {}) },
     resume: async () => { await call('resume', {}) },
     openApproval: async () => { await call('openApproval', {}) },

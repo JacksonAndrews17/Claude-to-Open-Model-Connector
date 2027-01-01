@@ -4889,6 +4889,9 @@ function describe(event, state) {
     case 'claude.received': return `Claude received ${chars(event.chars)} from job "${label}".`;
     case 'claude.step': return `Claude says: "${event.text}"`;
     case 'receipt.created': return `A receipt was saved for job "${label}".`;
+    case 'copy.waiting': return `A draft for folder "${event.source_id}" is waiting for you to check it with the real details filled in.`;
+    case 'copy.saved': return 'You saved a draft with the real details filled in. Claude did not get that version.';
+    case 'copy.discarded': return event.actor.kind === 'person' ? 'You discarded a draft.' : 'A waiting draft was dropped after a day.';
     case 'file.stamped': return 'A copy of a file was made with a note that AI helped.';
     case 'records.deleted': return `Halfdoor deleted old records of its own${event.actor.kind === 'person' ? ', as you asked' : ', by the rule you set'}: ${event.counts.received + event.counts.results + event.counts.receipts} in all. Your files were not touched.`;
     case 'records.rule_changed': return event.mode === 'off' ? 'You chose to keep old records.'

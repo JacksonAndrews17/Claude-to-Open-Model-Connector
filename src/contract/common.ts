@@ -40,6 +40,8 @@ export const JobId = z.string().regex(/^job_\d+$/);
 export const UnitId = z.string().regex(/^u\d+$/);
 export const ItemId = z.string().regex(/^item_\d+$/);
 export const ReceiptId = z.string().regex(/^rcpt_\d+$/);
+/** A draft the person is asked to fill in and save. */
+export const CopyId = z.string().regex(/^copy_\d+$/);
 
 /** The only reasons a job, unit or tool call can fail. Safe to show for private folders. */
 export const ErrorCode = z.enum([
