@@ -18,11 +18,13 @@ import type { Copies } from './copies.ts';
 import type { Desk } from './desk.ts';
 import type { Folders } from './folders.ts';
 import type { Levels } from './levels.ts';
+import { createPairing } from './pairing.ts';
+import type { Pairing } from './pairing.ts';
 import { applyPreset, PRESET_NOTE, PRESETS } from './presets.ts';
 import { MAX_TRIAL_WORDS } from './preview.ts';
 import type { Preview } from './preview.ts';
 import { otherRoutes } from './routes.ts';
-import type { PageFolder, PageState, Received } from './types.ts';
+import type { PageFolder, PageState, Received, TerminalState } from './types.ts';
 
 const PAGES = fileURLToPath(new URL('../../pages/', import.meta.url));
 /** The page's script and some of its styles are kept in parts, joined in the order of their names. The scripts share one scope. */
@@ -46,7 +48,7 @@ export interface PageOptions {
 }
 /** What the page shows first: `tab:folders`, `folder:<source>`, `job:<job_id>` or `item:<job_id>/<item_id>`. Only the person's own floor sets it, never Claude. */
 export const SHOW = /^(?:tab:(?:waiting|drafts|folders|mail|privacy|received)|folder:[a-z0-9][a-z0-9_-]{0,63}|job:job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
-export interface Page { port: number; /** Opens the page in the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Shows the open window, at `show` if given, or opens one. */ bring(show?: string): void; /** Opens the dashboard, which needs no code because it only shows counts. */ openFloor(): void; /** Opens it unless one is already up. `front` then asks that one to come to the front. */ nudge(front?: boolean): void; close(): Promise<void> }
+export interface Page { port: number; /** Opens the page in the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Shows the open window, at `show` if given, or opens one. */ bring(show?: string): void; /** Opens the dashboard, which needs no code because it only shows counts. */ openFloor(): void; /** Opens it unless one is already up. `front` then asks that one to come to the front. */ nudge(front?: boolean): void; /** What the socket may do about a terminal. None of it gives out private text. */ terminal: Pick<Pairing, 'ask' | 'claim' | 'cancel'>; close(): Promise<void> }
 
 const secret = () => randomBytes(32).toString('base64url');
 const same = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y) };
@@ -87,6 +89,7 @@ const Body = {
   pick: z.strictObject({ id: z.string().max(40), paths: z.array(z.string().max(4096)).min(1).max(2000), matching: z.boolean().default(false), best: z.boolean().default(false) }),
   'pick-none': z.strictObject({ id: z.string().max(40) }),
   'copy-save': z.strictObject({ copy_id: z.string().max(40), values: z.record(z.string().max(80), z.string().max(1000)), text: z.string().optional(), name: z.string().max(400), folder: z.string().max(400) }),
+  'terminal-allow': z.strictObject({ id: z.string().max(40) }),
   'copy-discard': z.strictObject({ copy_id: z.string().max(40) }),
   preview: z.strictObject({
     source, file: z.string().min(1).max(4096), part: z.number().int().min(1).max(100_000).optional(),
@@ -99,6 +102,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
   const { desk, levels, copies, records, now = Date.now, openBrowser = openWindow, routes = otherRoutes } = o;
   const html = approvalHtml();
   let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, opened = 0, port = 0, show = 1, wish = '', canFront = false, editing = false;
+  const pairing = createPairing({ now, port: () => port, stops: () => desk.stops });
   const warned = new Map<string, { at: number; list: string[] }>();
 
   const open = (first?: string) => {
@@ -117,8 +121,9 @@ export async function startPage(o: PageOptions): Promise<Page> {
   };
 
   const state = async (): Promise<PageState> => {
-    const s = o.settings(), due = records.due();
+    const s = o.settings(), due = records.due(), terminal = pairing.waiting();
     return {
+      ...(terminal && { terminal }), ...(pairing.on && { terminal_on: true as const }),
       ...(due && { records_due: due }),
       server_time: new Date(now()).toISOString(), show, ...(wish && { show_first: wish }), stopped: desk.stopped, model: s.model,
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
@@ -147,6 +152,33 @@ export async function startPage(o: PageOptions): Promise<Page> {
     let size = 0;
     for await (const c of req as AsyncIterable<Buffer>) { size += c.length; if (size > MAX_BODY) throw new LwError('too_large', 'That is too much text.'); parts.push(c) }
     try { return JSON.parse(Buffer.concat(parts).toString('utf8')) } catch { throw new LwError('bad_input', 'The request could not be read.') }
+  }
+
+  /** What waits that a terminal can't show: files to pick and drafts. */
+  const elsewhere = () => (o.asks?.waiting().length ?? 0) + copies.list().length;
+  const checked = <T>(s: z.ZodType<T>, v: unknown): T => {
+    const p = s.safeParse(v);
+    if (!p.success) throw new LwError('bad_input', 'The request could not be read.');
+    return p.data;
+  };
+
+  /** All a connected terminal can do: read what waits and decide about it, one answer at a time. Nothing here can show Claude more in future. */
+  async function fromTerminal(name: string, post: boolean, url: URL, req: IncomingMessage, res: ServerResponse): Promise<void> {
+    if (!post && name === 'state') {
+      if (url.searchParams.has('used')) pairing.used();
+      return send(res, 200, {
+        server_time: new Date(now()).toISOString(), elsewhere: elsewhere(),
+        jobs: desk.jobs().map(({ job_id, label, running, items }) => ({ job_id, label, running, items })),
+      } satisfies TerminalState);
+    }
+    if (!post && name === 'source') { pairing.used(); return send(res, 200, desk.source(url.searchParams.get('item') ?? '')) }
+    if (!post || !['approve', 'reject', 'terminal-bye'].includes(name)) return refuse(res, 403, 'This can only be done in the Halfdoor window.');
+    const raw = await body(req);
+    pairing.used();
+    if (name === 'approve') desk.approve(checked(Body.approve.extend({ items: z.array(Pick).length(1) }), raw).items);
+    else if (name === 'reject') desk.reject(checked(Body.reject, raw).key);
+    else pairing.end();
+    send(res, 200, { ok: true });
   }
 
   async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -188,13 +220,9 @@ export async function startPage(o: PageOptions): Promise<Page> {
     }
 
     const given = req.headers['x-lw-token'];
+    if (typeof given === 'string' && pairing.check(given)) return fromTerminal(name, post, url, req, res);
     if (!token || typeof given !== 'string' || !same(given, token)) return refuse(res, 401, 'This page is not signed in.');
     seen = now();
-    const checked = <T>(s: z.ZodType<T>, v: unknown): T => {
-      const p = s.safeParse(v);
-      if (!p.success) throw new LwError('bad_input', 'The request could not be read.');
-      return p.data;
-    };
     if (!post) {
       const query = Object.fromEntries(url.searchParams);
       if (name === 'state') { editing = url.searchParams.has('editing'); return send(res, 200, await state()) }
@@ -245,6 +273,9 @@ export async function startPage(o: PageOptions): Promise<Page> {
       case 'records-later': records.later(); break;
       case 'copy-save': return send(res, 200, { ok: true, saved: copies.save(read(Body['copy-save'])) });
       case 'copy-discard': copies.discard(read(Body['copy-discard']).copy_id); break;
+      case 'terminal-allow': pairing.allow(read(Body['terminal-allow']).id); break;
+      case 'terminal-deny': pairing.deny(read(Body['terminal-allow']).id); break;
+      case 'terminal-off': pairing.end(); break;
       case 'forget-names': copies.clear(); desk.forgetNames(); break;
       case 'preview': {
         if (!o.preview) return refuse(res, 404, 'There is nothing here.');
@@ -287,10 +318,18 @@ export async function startPage(o: PageOptions): Promise<Page> {
       wish = first && SHOW.test(first) ? first : ''; show++;
     },
     nudge(front = false) {
+      if (!front && pairing.here && !elsewhere()) return; // The person is reviewing in a terminal, and the answer shows up there.
       if (now() - seen <= SEEN_MS) { if (!front) return; if (!canFront && !editing) return open(); wish = ''; show++; return }
       // A window that is still starting has an unused code. Once it signed in, only whether it is still there counts.
       if (!code || now() - opened > CODE_MS) open();
     },
-    close: () => new Promise(ok => { token = code = undefined; server.close(() => ok()); server.closeAllConnections() }),
+    terminal: {
+      ask(hash) {
+        if (desk.stopped) throw new LwError('floor_stopped', 'Everything is stopped, so nothing is waiting for you.');
+        return pairing.ask(hash);
+      },
+      claim: pairing.claim, cancel: pairing.cancel,
+    },
+    close: () => new Promise(ok => { token = code = undefined; pairing.end(); server.close(() => ok()); server.closeAllConnections() }),
   };
 }

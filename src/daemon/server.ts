@@ -36,6 +36,18 @@ const METHODS: Record<string, { tool?: ToolName; run: Run }> = {
   resume: { run: async core => { await core.resume(); return null } },
 };
 
+/** What a terminal may ask for. `halfdoor review --here` uses these, and so can anything running as the person, so no answer here is private. */
+const Claiming = z.strictObject({ id: z.string().max(40), secret: z.string().min(20).max(100) });
+const TERMINAL: Record<string, (page: Page, params: unknown) => unknown> = {
+  pairTerminal(page, p) {
+    const { hash } = z.strictObject({ hash: z.string().regex(/^[0-9a-f]{64}$/) }).parse(p), asked = page.terminal.ask(hash);
+    page.bring();
+    return asked;
+  },
+  claimTerminal(page, p) { const { id, secret } = Claiming.parse(p); return page.terminal.claim(id, secret) },
+  cancelTerminal(page, p) { const { id, secret } = Claiming.parse(p); page.terminal.cancel(id, secret); return null },
+};
+
 const Rpc = z.object({ method: z.string(), params: z.unknown().optional(), caller: z.object({ app: z.string().max(64) }).optional() });
 
 export interface Daemon {
@@ -100,6 +112,11 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
         else if (asked.data.method === 'showApproval') page.nudge(true);
         else page.bring();
         return send(res, 200, { ok: true, result: null });
+      }
+      if (asked.success && Object.hasOwn(TERMINAL, asked.data.method)) {
+        if (!page) throw new LwError('internal', 'The local pages are not running.');
+        try { return send(res, 200, { ok: true, result: TERMINAL[asked.data.method]!(page, asked.data.params) }) }
+        catch (e) { throw e instanceof z.ZodError ? new LwError('bad_input', 'The request did not have the expected fields.') : e }
       }
       if (!asked.success || !Object.hasOwn(METHODS, asked.data.method)) throw new LwError('bad_input', 'Unknown request.');
       const { tool, run } = METHODS[asked.data.method]!;

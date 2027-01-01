@@ -106,6 +106,7 @@
     renderEverywhere();
     renderFolders();
     flow.draw();
+    terminalPart.draw(); // See 35-terminal.js.
     const count = flow.left();
     if (count !== lastCount) {
       const more = count > lastCount;
