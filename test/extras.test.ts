@@ -23,6 +23,19 @@ test('own words are found however they are written', () => {
   assert.equal(first({ words: ['Vantor Quill'] }, 'vantor-quill')![1], 'vantorquill');
 });
 
+test('## stands for digits and a last * for the rest of the word', () => {
+  const cases: [string, string, string | null][] = [
+    ['INV-####', 'see inv 0042 today', 'inv 0042'], ['INV-####', 'INV-00421', null], ['INV-####', 'INV-42', null], ['INV-####', 'KINV-0042', null],
+    ['###-####', 'call 123 4567 now', '123 4567'], ['###-####', '12 123-4567', '123-4567'], ['###', '4512', null],
+    ['Blue*', 'the Bluefinch plan', 'Bluefinch'], ['Blue*', 'blue', 'blue'], ['Blue*', 'True-blue sky', 'blue'], ['Blue*', 'outblued', null],
+    ['Project X#', 'Project X', 'Project X'],
+  ];
+  for (const [word, text, want] of cases) assert.equal(first({ words: [word] }, text)?.[0] ?? null, want, `${word} in ${text}`);
+  // Two matches are two details, not one.
+  const x = make({ words: ['INV-####'] })('INV-0001 INV-0002 inv0001').map(e => e.key);
+  assert.deepEqual(x, ['inv0001', 'inv0002', 'inv0001']);
+});
+
 test('indexes point into the original text', () => {
   const lead = '😀 ﬁne cafe\u0301 ';
   for (const [o, hit] of [[{ words: ['Zoe'] }, 'Zoe\u0308'], [{ dates: true }, '12 Fe\u0301vrier 2026'], [{ amounts: true }, '£5'], [{ words: ['fixtor'] }, 'ﬁxtor']] as const)

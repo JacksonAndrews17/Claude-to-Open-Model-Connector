@@ -59,6 +59,7 @@
   const folderViews = new Map();
   const draftViews = new Map(); // copy id -> view
   const pending = new Map();   // folder source -> what is being confirmed
+  const askViews = new Map();  // ask id -> view
   const leftAlone = new Set();
   const busy = new Set();
 
