@@ -19,7 +19,7 @@ Free and open source. An independent project, not made or endorsed by Anthropic.
 
 **Get more done.** It also helps when nothing is secret. Some jobs are one question asked of every file in a folder: sort these, pull the dates out of those, summarize each one. Claude plans the job, and local models work through the files. In our test, a small model went through 40 invented contracts in 84 seconds on one Mac and got 33 fully right, so [check what matters](#how-good-is-it).
 
-It works on folders on your computer, so you don't need to connect an email or cloud storage account to Claude. Reading [Outlook](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/MAIL.md) through Halfdoor is optional and read-only. Gmail is switched off until Halfdoor is registered with Google.
+It works on folders on your computer, so you don't need to connect an email or cloud storage account to Claude. Reading [Outlook](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/MAIL.md) through Halfdoor is optional and read-only. Gmail is coming soon, once Google approves Halfdoor.
 
 ## Why I'm building this
 
