@@ -46,9 +46,9 @@ Paste this into the testing notes.
 
 > No account is needed. Halfdoor uses a model on your own computer.
 >
-> 1. Install Node.js 22.18 or newer, and Ollama. Run `ollama pull qwen3.5:4b` and leave Ollama open.
-> 2. Copy ten files from `fixtures/contracts` in the repository into a new folder. They are invented.
-> 3. Install the plugin in Claude Code and choose that folder as the private folder. Leave the other fields empty. Restart Claude Code.
+> 1. Install Node.js 22.18 or newer. Copy ten files from `fixtures/contracts` in the repository into a new folder. They are invented.
+> 2. Install the plugin in Claude Code. Leave its questions empty and restart Claude Code.
+> 3. Say: "Set up Halfdoor." Claude asks before each step. It opens the Ollama download page or app, downloads a model of a few GB, offers a practice run on three invented letters, and opens your computer's folder chooser. Choose the folder from step 1.
 > 4. Ask: "What folders can Halfdoor use?" Claude should see `private-1`, with no folder path or file names.
 > 5. Ask: "Use Halfdoor to find every clause that allows less than 30 days' notice." The approval page opens in your browser. Claude can't see any answer yet.
 > 6. Approve one answer, edit one and reject the rest. Ask Claude to continue. It receives the first two only.
