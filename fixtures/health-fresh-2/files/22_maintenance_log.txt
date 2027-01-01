@@ -1,0 +1,29 @@
+PUMP HOUSE 2 - MAINTENANCE LOG
+Site: Redfern Creek Irrigation Co-op
+Asset: P-201 centrifugal, 30 kW motor, serial MTR-8841-C
+
+04/10 0715 DK  Routine walkround. P-201 running, discharge 412 kPa. Slight weep at gland, normal. Bearing temp DE 58C NDE 54C.
+
+11/10 0730 DK  Vibration up. DE horizontal 6.8 mm/s (was 2.9 last month). Noisy on start. Checked coupling, spider worn, rubber dust in guard.
+
+11/10 1400 DK  Replaced spider. Laser align: offset 0.31 corrected to 0.04 mm. Vib 5.1. Still high.
+
+12/10 0900 MR  Pulled strainer. Approx half a bucket of weed and two golf balls (??). Cleaned. Suction pressure back to -18 kPa. Vib 4.7.
+
+18/10 0800 MR  DE bearing temp 74C, trending up. Grease looks dark. Ordered 2 x 6312 C3, ETA Wed from Baxter Bearing Supply, PO RC-2291, $186.40.
+
+21/10 0645 DK/MR  Lockout tag applied. Changed both bearings. Old DE bearing pitted on outer race. Shaft checked, runout 0.02, OK. Mechanical seal replaced while open (weeping had got worse).
+
+21/10 1510 MR  Restarted. Vib 2.1. Temp settled 55C after 1 hr. Happy.
+
+25/10 0720 DK  All normal. Topped up oil in P-202 sight glass.
+
+01/11 0705 PS  Soft starter tripped on overcurrent twice overnight. Phase currents 54 / 55 / 61 A. Imbalance, suspect supply or terminal. Found L3 lug discoloured, cleaned and re-torqued. Currents 55/55/56.
+
+Actions
+- Thermography on MCC before summer (PS)
+- Order spare seal kit, last one used
+- Call Lindqvist Electrical re quote for VSD, contact Anders, 0491 570 159
+- Dale Kowalski on leave 14-28 Dec, Mei to cover roster
+
+Signed off: Priya Sundaram, Ops Supervisor
