@@ -70,7 +70,7 @@ for (const a of mine) {
   // For a question about health the page asks whether to show health details. This counts as a yes.
   const plain = join(all, picked), asked = aboutHealth(want), list = pieces(plain, { groups: asked ? new Set([...groups].filter(g => g !== 'health')) : groups, words: [], shown: new Set(), found: found.get(a.file)! }), out = result(list), miss = a.needed.filter(n => !flat(plain).includes(flat(n)));
   if (!miss.length) whole++; else missed.push(`${a.file}: ${a.question} | ${miss.join(' | ')}`);
-  share += plain.length / text.length; lines += picked.length; sent.push({ ...a, lines: out });
+  share += plain.length / text.length; lines += picked.length; sent.push({ ...a, lines: out, plain, asked });
   for (const s of known.find(k => k.file === a.file)?.secrets ?? []) { const r = show(s.value, plain, out); if (r && IDENTITY.has(s.kind) && pointed(s.value, list)) hinted++; if (r !== undefined && !(asked && s.kind === 'health')) add(`sent ${IDENTITY.has(s.kind) ? 'identity' : s.kind}`, r) }
 }
 if (mine.length) console.log(`${set}: everything needed was picked for ${whole} of ${mine.length} questions. ${(lines / mine.length).toFixed(1)} lines, ${Math.round(100 * share / mine.length)}% of the document on average.`);
