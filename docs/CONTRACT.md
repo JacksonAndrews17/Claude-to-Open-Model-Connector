@@ -252,6 +252,7 @@ Each private source has `privacy`: `folder_name` and `file_names` (`hidden` or `
   - in a file that mentions a birth, only a date just after payment or sending words, or one that starts a chat message.
 
   A find the model files as an ID or as health stays hidden. Set answers of ready-made tasks, such as `rent_or_mortgage`, are never hidden.
+- **Health** is looked for three ways: fixed rules (`src/private/health.ts`), the extra privacy check, and, when a fixed rule finds a health word, a second question to the main model about health alone. Its finds about fees, forms and contact lines are left out. If that question does not finish, the whole check counts as incomplete.
 - **Changing it:** only in the Halfdoor app. Hiding more applies at once. Showing more needs confirmation. Claude has no tool for it, and the install form has none of these settings.
 - **Takes effect** on new answers and on waiting ones, not on text already released. Hiding names again also covers released answers Claude has not collected. An answer that changes on screen must be read again before approval, because its hash changes.
 - **Own words** are hidden wherever they appear, ignoring capitals, accents and spacing, and labelled `[hidden n]`. They are stored in plain text on this computer, never sent to Claude and never put in an event.
