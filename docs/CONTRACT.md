@@ -208,7 +208,13 @@ Claude can write a letter with labels in it. The person gets it with the real de
 Each private source has `privacy`: `folder_name` and `file_names` (`hidden` or `shown`), `hide` (kinds of detail) and `words` (the person's own words).
 
 - **In force** is the strictest combination of `privacy` in the settings file and what the person confirmed in the Halfdoor app: a name is shown only if both say so, and the hidden kinds and words of both are added together. The file can only make things stricter. A source with no `privacy` in the file counts as the defaults.
-- **Defaults:** both names hidden. `people`, `organisations`, `contact`, `numbers` (which covers dates of birth) and `health` hidden. `dates` and `amounts` shown. Codes such as passwords, and finds with no clear kind, are always hidden.
+- **Defaults:** both names hidden. `people`, `organisations`, `contact`, `numbers` (which covers dates of birth) and `health` hidden. `dates` and `amounts` shown, with the exceptions below. Codes such as passwords, and finds with no clear kind, are always hidden.
+- **Dates and amounts the model files as something else.** The model sometimes calls a due date an address, or a price an account number. With `dates` and `amounts` shown, such a find shows again only in these cases:
+  - a price, if it follows £, $ or € everywhere in the file;
+  - a date from last year or later, if it is still to come or the words before it explain it, such as "invoice date" or "pay by", and its line does not mention a baby. A past date on a line that mentions a child or an age needs "by", "before" or "until" just before it;
+  - in a file that mentions a birth, only a date just after payment or sending words, or one that starts a chat message.
+
+  A find the model files as an ID or as health stays hidden. Set answers of ready-made tasks, such as `rent_or_mortgage`, are never hidden.
 - **Changing it:** only in the Halfdoor app. Hiding more applies at once. Showing more needs confirmation. Claude has no tool for it, and the install form has none of these settings.
 - **Takes effect** on new answers and on waiting ones, not on text already released. Hiding names again also covers released answers Claude has not collected. An answer that changes on screen must be read again before approval, because its hash changes.
 - **Own words** are hidden wherever they appear, ignoring capitals, accents and spacing, and labelled `[hidden n]`. They are stored in plain text on this computer, never sent to Claude and never put in an event.
