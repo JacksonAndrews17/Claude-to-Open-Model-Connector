@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",
+    "@kenjiuno/decompressrtf": "^0.1.4",
     "@kenjiuno/msgreader": "^1.30.2",
     "@modelcontextprotocol/server": "^2.6.0",
     "@tesseract.js-data/eng": "^1.0.0",

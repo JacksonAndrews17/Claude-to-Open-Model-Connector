@@ -86,6 +86,8 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 - **The approval page** is on `127.0.0.1` at a port chosen at start. `halfdoor review` opens it. Its address is never written down or returned to a caller.
 - **The model** must be on this computer.
 
+- **Anything read from a picture** (a photo, or a PDF page that pictures cover by half or more) is flagged `scanned` and waits for the person at every level, `bypass` and "approve the rest" included. Code that could send file text to Claude must use `readAll()` in [`sources.ts`](../src/core/sources.ts) and honor `scanned`.
+
 ### What Claude can see
 
 Each private source has `privacy`: `folder_name` and `file_names` (`hidden` or `shown`), `hide` (kinds of detail) and `words` (the person's own words).

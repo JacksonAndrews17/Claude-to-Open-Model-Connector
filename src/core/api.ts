@@ -3,6 +3,7 @@
  * Every method throws LwError for an expected failure.
  */
 import type { Config, Event, NewEvent, ToolInput, ToolOutput } from '../contract/index.ts';
+import type { Job, Reply } from './extract.ts';
 import type { Desk } from '../private/desk.ts';
 import type { Levels } from '../private/levels.ts';
 
@@ -59,6 +60,8 @@ export interface ReadySource {
 
 export interface SourceFile { /** Relative to root, with "/" separators. */ rel: string; bytes: number }
 
+export interface ReadOptions extends Pick<Job, 'pages' | 'outline'> { signal?: AbortSignal }
+
 export interface Sources {
   all(): ReadySource[];
   get(id: string): ReadySource;
@@ -66,6 +69,8 @@ export interface Sources {
   list(id: string): Promise<{ files: SourceFile[]; skipped: number; types: Record<string, number> }>;
   /** Re-checks the real path at read time. Throws path_blocked, unreadable_file or too_large. */
   read(id: string, rel: string): Promise<string>;
+  /** The same, and whether any of it was read from a picture. Use this one for anything that could reach Claude: such an answer must wait for the person. */
+  readAll(id: string, rel: string, o?: ReadOptions): Promise<Reply>;
 }
 
 export interface ModelReply { text: string; /** The answer hit the token limit. */ cut_off: boolean }

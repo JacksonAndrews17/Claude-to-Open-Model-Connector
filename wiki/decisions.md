@@ -54,3 +54,8 @@
 | 2026-12-31 | On Windows the helper listens on a new random name each time, kept in the data folder | Any account can create a pipe whose name it knows and pose as the helper |
 | 2026-12-31 | On Windows the desktop file's helper runs from a copy of Node.js in the data folder (about 90 MB) | Windows can't delete a running program, so removing or updating Halfdoor would fail |
 | 2026-12-31 | Every pull request runs the tests on Windows and Linux, and starts the Windows desktop file | Nobody on the project has a Windows computer at hand |
+| 2027-01-01 | An answer from a scan waits for the person at every approval level, `bypass` included | A misread name can't be matched, so the hiding can't be trusted with it |
+| 2027-01-01 | Scans are read with Tesseract's WebAssembly core directly, not through tesseract.js | tesseract.js needs worker threads, and allowing those weakens Node's lock-down |
+| 2027-01-01 | A PDF page half covered by pictures counts as a scan, even if it has text | That text is usually another program's reading of the picture, with the same mistakes |
+| 2027-01-01 | Scans are split by page, and read only when their turn comes | Reading a whole folder of scans before answering `start_job` would take minutes |
+| 2027-01-01 | Excel reading is our own code. Email uses postal-mime and msgreader | We already had the zip and XML parts, and a sheet needs little more. Email formats are older and stranger |

@@ -1,10 +1,17 @@
 /** Runs alone in a locked-down process. Bytes in on stdin, one JSON object out on stdout. */
 import { Socket } from 'node:net';
 import { posix } from 'node:path';
+import type { Job, Reply } from './extract.ts';
+import { pdfPage, picture } from './ocr.ts';
 import { all, elements, kid, unzip, val, xml } from './office.ts';
 import type { El } from './office.ts';
 
 class NoText extends Error {}
+class TooLong extends Error {}
+
+const job = JSON.parse(process.argv[2]!) as Job;
+/** A space before the JSON, so the parent knows a long scan is still being read. */
+const alive = () => process.stdout.write(' ');
 
 // Libraries print warnings, which would spoil the reply.
 for (const k of ['log', 'info', 'warn', 'error', 'debug'] as const) console[k] = () => {};
@@ -16,22 +23,30 @@ Object.assign(globalThis, { fetch: undefined, WebSocket: undefined, EventSource:
 
 /** A page with fewer visible characters than this is treated as a picture of a page. */
 const MIN_PAGE_CHARS = 16;
+/** A scan can carry a little typed text, such as a page stamp. With more than this, its text is what another program read from it. */
+const STAMP_CHARS = 200;
+/** Reading a picture takes about a second a page. */
+const MAX_SCAN_PAGES = 40;
 
-async function pdf(bytes: Buffer): Promise<string> {
+async function pdf(bytes: Buffer): Promise<Reply> {
   // A cut-off file can be partly recovered, which would lose pages without saying so.
   if (!bytes.subarray(0, 1024).includes('%PDF-') || !bytes.subarray(-2048).includes('%%EOF')) throw new Error('not a whole PDF');
   // unpdf carries its own build of pdf.js. Its canvas add-on is optional and is not installed.
-  const { getResolvedPDFJS } = await import('unpdf');
-  const { getDocument } = await getResolvedPDFJS();
+  const { getResolvedPDFJS, registerImageDecoders } = await import('unpdf');
+  registerImageDecoders();
+  const { getDocument, OPS } = await getResolvedPDFJS();
   const doc = await getDocument({
     data: new Uint8Array(bytes), stopAtErrors: true, enableXfa: false, disableFontFace: true,
-    useSystemFonts: false, useWorkerFetch: false, useWasm: false, verbosity: 0,
+    useSystemFonts: false, useWorkerFetch: false, useWasm: false, isOffscreenCanvasSupported: false, isImageDecoderSupported: false, verbosity: 0,
   }).promise;
+  const [first, last] = job.pages ?? [1, doc.numPages];
+  if (first > last || last > doc.numPages) throw new Error('no such page');
 
   const pages: string[] = [];
-  let readable = 0;
+  const sizes: (number | null)[] = [];
+  let readable = 0, scanned = false, pictures = 0;
   let size = 0;
-  for (let n = 1; n <= doc.numPages; n++) {
+  for (let n = first; n <= last; n++) {
     const page = await doc.getPage(n);
     let text = '';
     for (const item of (await page.getTextContent()).items) {
@@ -43,14 +58,30 @@ async function pdf(bytes: Buffer): Promise<string> {
       if (a.subtype === 'Widget' && value) text += `\n[Form field: ${value}]`;
     }
     text = text.trim();
-    if (text.replace(/\s/g, '').length >= MIN_PAGE_CHARS) readable++;
-    else text = `[Page ${n} has no readable text]${text && `\n${text}`}`;
+    const chars = text.replace(/\s/g, '').length;
+    // If the pictures cannot be looked at, the page counts as a scan: that is the careful guess.
+    const seen = await pdfPage(page, OPS).catch(() => undefined);
+    const scan = !seen || seen.scan;
+    const look = chars < (scan ? STAMP_CHARS : MIN_PAGE_CHARS) && seen?.any;
+    scanned ||= scan || !!look;
+    sizes.push(look ? null : text.length);
+    let words = '';
+    if (look && !job.outline) {
+      if (++pictures > MAX_SCAN_PAGES) throw new TooLong();
+      words = await seen!.read().catch(() => '');
+    }
+    if (words || chars >= MIN_PAGE_CHARS) readable++;
+    text = [text, words].filter(Boolean).join('\n');
+    if (!words && chars < (scan ? STAMP_CHARS : MIN_PAGE_CHARS)) text = `[Page ${n} has no readable text]${text && `\n${text}`}`;
     pages.push(text);
     if ((size += text.length) > 5 * 1024 * 1024) throw new Error('too much text');
     page.cleanup();
+    alive();
   }
-  if (!readable) throw new NoText();
-  return pages.join('\n\n');
+  if (job.outline && sizes.includes(null)) return { text: '', scanned, pages: sizes };
+  // A blank page in the middle of a scan is normal, so one part of a file may be empty.
+  if (!readable && !job.pages) throw new NoText();
+  return { text: pages.join('\n\n'), ...(scanned && { scanned }) };
 }
 
 // ---------- Word ----------
@@ -276,14 +307,26 @@ function docx(bytes: Buffer): string {
 
 // ---------- Run ----------
 
+async function run(bytes: Buffer): Promise<Reply> {
+  switch (job.kind) {
+    case 'pdf': return pdf(bytes);
+    case 'docx': return { text: docx(bytes) };
+    case 'xlsx': case 'xlsm': return { text: (await import('./excel.ts')).xlsx(bytes) };
+    case 'eml': return { text: await (await import('./email.ts')).eml(bytes) };
+    case 'msg': return { text: (await import('./email.ts')).msg(bytes) };
+    case 'png': case 'jpg': case 'jpeg':
+      return job.outline ? { text: '', scanned: true, pages: [null] } : { text: await picture(bytes), scanned: true };
+  }
+}
+
 const chunks: Buffer[] = [];
 for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
-const bytes = Buffer.concat(chunks);
-let reply: { text: string } | { reason: 'no_text' };
+let reply: Reply | { reason: 'no_text' | 'too_long' };
 try {
-  reply = { text: process.argv[2] === 'pdf' ? await pdf(bytes) : docx(bytes) };
+  reply = await run(Buffer.concat(chunks));
+  if (!reply.text.trim() && !reply.pages) throw new NoText();
 } catch (e) {
-  if (!(e instanceof NoText)) process.exit(1);
-  reply = { reason: 'no_text' };
+  if (!(e instanceof NoText || e instanceof TooLong)) process.exit(1);
+  reply = { reason: e instanceof NoText ? 'no_text' : 'too_long' };
 }
 process.stdout.write(JSON.stringify(reply));
