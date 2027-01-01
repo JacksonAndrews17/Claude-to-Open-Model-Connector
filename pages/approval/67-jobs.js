@@ -280,7 +280,7 @@
       const answer = el('section', { class: 'panel' }, el('h3', null, 'The answer' + (u.made.some((m) => m.edited) ? ', changed by you' : '')),
         editing ? editor(j, u) : el('div', { class: 'text' }, u.made.map((m) => (m.text !== undefined ? el('div', { class: 'jobs-doc' }, docText(m))
           : el('dl', { class: 'finding' }, data.result.columns.map((c) => [el('dt', null, safe(c.title)), el('dd', null, cell(m, c))]))))));
-      const file = el('section', { class: 'panel' }, el('h3', null, 'Your file'), u.file && !u.many ? source(u) : el('p', { class: 'text muted' }, 'This was made from the answers of all the files, so there is no single file to show.'));
+      const file = el('section', { class: 'panel' }, el('h3', null, 'Your file'), u.file && !u.many ? source(u) : el('div', { class: 'text' }, el('p', { class: 'muted' }, 'This was made from the answers of all the files, so there is no single file to show.'), (data.others || []).length ? [el('p', null, 'See what it was made from:'), data.others.map((o) => btn(o.title, () => { part = o.step; dataSig = ''; go('table'); load(j); }, { class: 'quiet', fid: 'from-' + o.step, needs: '' }))] : null));
       const out = [
         inLine ? el('p', { class: 'from' }, 'Trial of \u201c', bdi(j.title), '\u201d. Is this right?') : btn(j.trial ? '\u2190 Back to the trial' : toTable(), () => { const was = j.trial ? u.id : u.key; go(j.trial ? 'sum' : 'table'); page.querySelector('[data-fid="row-' + was + '"]')?.focus(); }, { class: 'quiet back', fid: 'up', needs: '' }), head,
         u.doubts.length ? el('ul', { class: 'reasons' }, whys(u).map((w) => el('li', null, safe(w)))) : null,
