@@ -45,7 +45,7 @@
       picked.length ? el('p', null, el('strong', null, 'Chosen: '), picked.map((c, i) => [i ? ', ' : '', bdi(c.name.replace(/^place:/, ''))])) : null,
       a.error ? el('p', { class: 'box bad', role: 'alert' }, safe(a.error)) : null,
       a.confirm ? yesNo('Confirm adding a large area', el('strong', null, 'Let the local model read this much?'), [
-        'The model on this computer may read documents anywhere in it: text, Word, PDF and CSV files. Claude can\'t. You pick the files for every job, and nothing goes to Claude until your review level lets it.',
+        'The model on this computer may read documents anywhere in it: text, Word, PDF, Excel and CSV files, and saved emails. Claude can\'t. You pick the files for every job, and nothing goes to Claude until your review level lets it.',
         'Left out: system files, app data, hidden files, other people\'s accounts, and anything named like a password or key. A password written inside an ordinary document is not noticed, so look for those when you review.',
         'Your computer may ask you to allow access to places such as Desktop, Documents and Downloads. The name it shows may be \u201cnode\u201d.'],
         'Yes, add it', () => send(true), () => { a.confirm = false; again('add'); })

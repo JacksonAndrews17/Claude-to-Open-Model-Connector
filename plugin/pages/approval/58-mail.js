@@ -29,6 +29,8 @@
     [NAMES_WARNING, MAIL_SUBJECTS],
     ['Claude sees real file names, including subfolder names.', 'Claude sees real subject lines. Each starts with the date received.'],
     ['Show Claude file names, including subfolder names?', 'Show Claude subject lines?'],
+    ['Find a file by name', 'Find a message by its subject'], ['Type part of a name', 'Type part of a subject'], ['with a matching name or folder', 'with a matching subject'],
+    ['Names it looked for', 'Words it looked for'], ['the top of this folder', 'this mailbox'], ['Pick folders or files', 'Pick messages'],
     ['file names', 'subject lines'], ['File names', 'Subject lines'], ['shown names', 'shown subject lines'], ['Name hidden.', 'Subject lines hidden.']
   ];
 
@@ -40,7 +42,7 @@
       let s = t.data;
       for (const [from, to] of MAIL_PHRASES) s = s.split(from).join(to);
       s = s.replace(/(?<!settings )\bfiles\b/g, 'messages').replace(/(?<!settings )\bfile\b/g, 'message')
-        .replace(/\bfolder\b/g, 'mailbox').replace(/\bFolder\b/g, 'Mailbox');
+        .replace(/\bFile\b/g, 'Message').replace(/\bfolder\b/g, 'mailbox').replace(/\bFolder\b/g, 'Mailbox');
       if (s !== t.data) t.data = s;
     }
     for (const n of node.querySelectorAll('[aria-label]')) {
@@ -253,7 +255,9 @@
     v.most.input.value = s.most;
     v.only.input.value = s.only.join('\n');
     v.never.input.value = s.never.join('\n');
-    (s.read === 'details' ? v.details : v.full).input.checked = true;
+    // Both are set: until they are on the page, two radio buttons don't switch each other off.
+    v.details.input.checked = s.read === 'details';
+    v.full.input.checked = s.read !== 'details';
     v.confirm = null;
     v.error = '';
     mailPickInbox(v);

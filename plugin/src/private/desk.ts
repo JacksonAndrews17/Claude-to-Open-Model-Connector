@@ -28,7 +28,7 @@ export interface Answer {
   job_id: string; unit_id: string; item_id: string;
   /** Real name, for the page. */ file: string; alias: string; part?: string;
   /** Details known to be private without searching, such as the people a message is from and to. */ known?: Secret[];
-  source_text: string; answer: { items: Record<string, unknown>[] } | { text: string };
+  source_text: string; /** Some of it was read from a picture. */ scanned?: boolean; answer: { items: Record<string, unknown>[] } | { text: string };
   model: ModelClient; context: number; signal: AbortSignal;
 }
 interface Item extends Answer { key: string; privacy: Privacy; /** What Claude will call the file. */ name: string; extra: Flag[]; left: DetailGroup[]; text: string; hash: string; structured: boolean; flags: Flag[]; hidden: Hidden[]; expires: number; secrets: Secret[] }
@@ -44,7 +44,7 @@ export interface Desk {
   /** Looks for private details in a file and an answer. Real answers and previews both use it. */
   find(a: Pick<Answer, 'source_text' | 'answer' | 'model' | 'context' | 'signal'>): Promise<Finds>;
   /** What `review` would make of an answer, for the person only. Nothing is logged, held or released. `words` can only hide more. */
-  preview(p: Pick<Answer, 'file' | 'source_text' | 'answer'> & { source: string; finds: Finds; words: string[]; /** The text is a model's answer, not the file itself. */ asked: boolean }): PagePreview;
+  preview(p: Pick<Answer, 'file' | 'source_text' | 'scanned' | 'answer'> & { source: string; finds: Finds; words: string[]; /** The text is a model's answer, not the file itself. */ asked: boolean }): PagePreview;
   /** No more answers will come for this job. */
   unitsDone(job_id: string): void;
   /** A file that gave no answer. The reason is for the person only. */
@@ -117,6 +117,7 @@ export function createDesk(o: {
       ...(hidden.length ? ['private_detail' as const] : []),
       ...(!structured || strings(a.answer).some(s => s.length > LONG_VALUE) ? ['free_text' as const] : []),
       ...(text.length > Math.min(MAX_UNSEEN_CHARS, o.maxChars()) ? ['too_long' as const] : []),
+      ...(a.scanned ? ['scanned' as const] : []),
       ...extra,
     ];
     return { ...a, key, text, privacy, name, extra, left, hash: hashOf(key, name, text), structured, flags, hidden, expires: Infinity, secrets };
@@ -149,7 +150,7 @@ export function createDesk(o: {
 
   /** Whether an answer leaves without a person, at any level but bypass. */
   const passes = (level: ApprovalLevel, flags: Flag[], rest = false) =>
-    !flags.includes('check_incomplete') && !flags.includes('too_long') && (level === 'auto' || rest || (level === 'ask_if_flagged' && !flags.length));
+    !flags.includes('check_incomplete') && !flags.includes('too_long') && !flags.includes('scanned') && (level === 'auto' || rest || (level === 'ask_if_flagged' && !flags.length));
 
   const privateMarks = (privacy: Privacy, text: string, secrets: Secret[]) => [
     ...(hiding(privacy, clean(text)).extras?.(text) ?? []).map(s => ({ start: s.start, end: s.end, kind: 'private' as const })),
@@ -160,7 +161,8 @@ export function createDesk(o: {
     const j = live(a.job_id);
     if (!j || a.signal.aborted) return;
     const level = levels.of(j.source);
-    if (level === 'bypass') {
+    // A misread name slips past the hiding, so nothing read from a picture leaves without a person, at any level.
+    if (level === 'bypass' && !a.scanned) {
       const text = show(a.answer), i = ready ? refresh(ready) : prepare(a, [], []);
       emit({ type: 'gate.auto_released', ...sized(j, i, text), actor: { kind: 'server' }, approval_level: level });
       release(j, i, text, 'local');
@@ -221,7 +223,7 @@ export function createDesk(o: {
     async review(a) {
       const j = live(a.job_id);
       if (!j) return () => {};
-      if (levels.of(j.source) === 'bypass') return () => decide(a, undefined, false);
+      if (levels.of(j.source) === 'bypass' && !a.scanned) return () => decide(a, undefined, false);
       const finds = await desk.find(a), i = prepare(a, [...j.named ?? [], ...finds.secrets], finds.complete ? [] : ['check_incomplete']);
       let checked = false;
       if (levels.of(j.source) === 'ask_if_flagged' && !i.flags.length) {
@@ -241,7 +243,7 @@ export function createDesk(o: {
     },
 
     preview({ source, finds, words, asked, ...a }) {
-      const level = levels.of(source), bypass = level === 'bypass', now = levels.privacy(source), privacy = strictest(now, { ...now, words });
+      const level = levels.of(source), bypass = level === 'bypass' && !a.scanned, now = levels.privacy(source), privacy = strictest(now, { ...now, words });
       const i = prepare({ ...a, alias: '', job_id: '', unit_id: '', item_id: '' } as unknown as Answer, finds.secrets, finds.complete ? [] : ['check_incomplete'], { privacy });
       return {
         file: a.file, ...(privacy.file_names === 'shown' && { alias: i.name }), asked, level, complete: finds.complete,

@@ -25,12 +25,12 @@ test('encoded words and charsets', () => {
 
 test('HTML becomes plain text', () => {
   const html = '<!DOCTYPE html><html><head><title>T</title><style>p{color:red}</style></head><body><p>Fish &amp; chips &pound;5 &#128512; &#x41; &unknown;</p><SCRIPT type="x">steal("a<b")</SCRIPT><!-- hidden --><div>two<br/>lines</div><table><tr><td>a</td><td>b</td></tr></table>1 < 2</body></html>';
-  assert.equal(htmlText(html), 'Fish & chips £5 😀 A &unknown;\n\ntwo\nlines\n\na b\n\n1 < 2');
+  assert.equal(htmlText(html), 'Fish & chips £5 😀 A &unknown;\ntwo\nlines\na | b\n1 < 2');
   assert.equal(htmlText('ok<script>never closed'), 'ok');
   assert.equal(htmlText('ok<style>never closed'), 'ok');
   assert.equal(htmlText('ok <!-- never closed'), 'ok');
   assert.equal(htmlText('ok <a href="never closed'), 'ok');
-  assert.equal(htmlText('a &#9999999; b'), 'a b');
+  assert.equal(htmlText('a &#9999999; b'), 'a \ufffd b');
   assert.equal(htmlText('<svg/>kept'), 'kept');
 });
 
@@ -46,7 +46,7 @@ test('invisible characters are removed', () => {
 
 test('a message is laid out with its headers', () => {
   const head = { id: '1', at: Date.parse('2027-01-02T03:04:05Z'), from: [{ name: 'Ana', address: 'a@x.test' }], to: [{ name: '', address: 'b@x.test' }], cc: [], bcc: [], subject: '' };
-  assert.equal(compose(head), 'From: Ana <a@x.test>\nTo: b@x.test\nDate: 2027-01-02 03:04 UTC\nSubject: (none)');
+  assert.equal(compose(head), 'From: Ana <a@x.test>\nTo: b@x.test\nDate: 2 January 2027 at 03:04 UTC\nSubject: (none)');
   assert.match(compose(head, ''), /This message has no text/);
 });
 

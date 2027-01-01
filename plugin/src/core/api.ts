@@ -3,6 +3,7 @@
  * Every method throws LwError for an expected failure.
  */
 import type { Config, Event, NewEvent, ToolInput, ToolOutput } from '../contract/index.ts';
+import type { Job, Reply } from './extract.ts';
 import type { Asks } from '../private/asks.ts';
 import type { Copies } from '../private/copies.ts';
 import type { Desk } from '../private/desk.ts';
@@ -78,6 +79,8 @@ export interface ReadySource {
 
 export interface SourceFile { /** Relative to root, with "/" separators. */ rel: string; bytes: number }
 
+export interface ReadOptions extends Pick<Job, 'pages' | 'outline'> { signal?: AbortSignal }
+
 export interface Sources {
   all(): ReadySource[];
   get(id: string): ReadySource;
@@ -90,6 +93,8 @@ export interface Sources {
   read(id: string, rel: string): Promise<string>;
   /** Private details known for certain, such as who a message is from. To hide, on top of what the search finds. */
   known(id: string, rel: string): Secret[];
+  /** The same, and whether any of it was read from a picture. Use this one for anything that could reach Claude: such an answer must wait for the person. */
+  readAll(id: string, rel: string, o?: ReadOptions): Promise<Reply>;
 }
 
 export interface ModelReply { text: string; /** The answer hit the token limit. */ cut_off: boolean }

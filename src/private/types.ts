@@ -12,6 +12,7 @@ export type Flag =
   | 'free_text'        // free writing where a short, fixed answer was expected
   | 'left_visible'     // a detail was found and shown, because the person switched off hiding that kind
   | 'checker_failed'   // the Checker says the file does not support the answer
+  | 'scanned'          // read from a picture, so a name may be misread and not hidden. Always waits
   | 'too_long'         // over the size limit
   | 'check_incomplete'; // a check could not run, so nothing is known about it
 

@@ -30,10 +30,10 @@ import type { Shape } from './schema.ts';
 import { createMail } from '../mail/mail.ts';
 import type { MailOptions } from '../mail/mail.ts';
 import { COPIES_FOLDER, createSources } from './sources.ts';
-import { budget, split, tokens } from './split.ts';
+import { budget, split, splitPages, tokens } from './split.ts';
 
 type Local = Extract<Actor, { kind: 'local' }>;
-interface Unit { id: string; index: number; rel: string; /** Private folders only: what Claude may call the file. */ alias?: string; part?: { n: number; of: number; range: [number, number] }; tries: number; hint?: string }
+interface Unit { id: string; index: number; rel: string; /** Private folders only: what Claude may call the file. */ alias?: string; part?: { n: number; of: number; /** Of its text. */ range?: [number, number]; /** Of a scan, which is not read until its turn. */ pages?: [number, number] }; tries: number; hint?: string }
 interface Failure { unit_id: string; /** What Claude may always see. */ file: string; /** The real name. Goes through safeName before it leaves. */ rel: string; error_code: ErrorCode }
 interface Job {
   id: string; source: string; mode: Mode; label: string; status: JobStatus; error?: ErrorCode;
@@ -264,8 +264,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       // The settings as they are now: a folder that was removed, or got its own stricter settings, is not read under the old ones.
       const from = sources;
       if (from.get(j.source).root !== run.root) throw new LwError('path_blocked', 'That folder has moved.');
-      const whole = await from.read(j.source, u.rel), known = from.known(j.source, u.rel);
-      const text = u.part ? whole.slice(...u.part.range) : whole;
+      const { text: whole, scanned } = await from.readAll(j.source, u.rel, { pages: u.part?.pages, signal: abort.signal }), known = from.known(j.source, u.rel);
+      const text = u.part?.range ? whole.slice(...u.part.range) : whole;
       if (!live()) return;
       log.append({ type: 'unit.started', ...base, metrics: { chars_in: text.length } });
       const p = prompts(run.role, run.instruction, text, run.shape?.one);
@@ -289,7 +289,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       if (j.mode === 'private') {
         decide = await desk.review({
           job_id: j.id, unit_id: u.id, item_id: result.item_id, file: u.rel, alias: result.file, ...(result.part && { part: result.part }),
-          source_text: text, known, answer: items ? { items } : { text: reply.text.trim() }, model: run.model, context: run.context, signal: abort.signal,
+          source_text: text, known, ...(scanned && { scanned }), answer: items ? { items } : { text: reply.text.trim() }, model: run.model, context: run.context, signal: abort.signal,
         });
         if (!live()) return;
       }
@@ -477,9 +477,9 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         for (const f of files) {
           if (i.split === 'per_file') { add(f); continue }
           // An unreadable file still becomes a unit, so its failure is counted and shown.
-          const text = await sources.read(s.id, f).catch(() => '');
-          const parts = split(text, room.text);
-          if (parts.length < 2) add(f); else parts.forEach((range, k) => add(f, { n: k + 1, of: parts.length, range }));
+          const { text, pages } = await sources.readAll(s.id, f, { outline: true }).catch(() => ({ text: '', pages: undefined }));
+          const parts = pages ? splitPages(pages, room.text).map(p => ({ pages: p })) : split(text, room.text).map(range => ({ range }));
+          if (parts.length < 2) add(f); else parts.forEach((p, k) => add(f, { n: k + 1, of: parts.length, ...p }));
         }
         if (stopped) throw new LwError('floor_stopped', 'The person pressed Stop everything. Only they can start work again.');
 

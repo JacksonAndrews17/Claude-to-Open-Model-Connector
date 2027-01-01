@@ -36,7 +36,7 @@
     const go = (at) => { view.at = at; view.error = ''; loadPick(view, 'up'); };
     const send = async (paths, matching) => {
       const r = await ask('POST', '/api/pick', { id: a.id, paths, matching });
-      if (r.data) { say(filesText(r.data.files) + ' given to this job. Tell Claude you have picked, if it has stopped waiting.', true); poll(); } else { view.error = r.error || ''; again(); }
+      if (r.data) { say((state.folders.some((f) => f.source === a.source && f.kind === 'mail') ? number(r.data.files) + (r.data.files === 1 ? ' message' : ' messages') : filesText(r.data.files)) + ' given to this job. Tell Claude you have picked, if it has stopped waiting.', true); poll(); } else { view.error = r.error || ''; again(); }
     };
     const inside = (p) => [...view.ticked].some((t) => t !== p && p.startsWith(t + '/'));
     const name = (p) => p.slice(p.lastIndexOf('/') + 1);
