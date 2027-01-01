@@ -105,7 +105,7 @@
       if (r.level === 'bypass' && !r.waits) return el('p', { class: 'box warn' }, '\u26a0 Bypass is on for this folder, so nothing is hidden and nothing waits for you. Words you try here have no effect until it ends.');
       if (!r.asked) return null;
       return el('p', { class: r.waits ? null : 'box warn' }, r.waits
-        ? 'At this folder\'s review level, this answer would wait for you first.' + (r.level === 'ask_if_flagged' ? ' A job that asks for short, fixed answers may not wait.' : '')
+        ? 'At this folder\'s review level, this answer would wait for you first.' + (r.level === 'ask_if_flagged' && !r.flags.includes('scanned') ? ' A job that asks for short, fixed answers may not wait.' : '')
         : '\u26a0 At this folder\'s review level, this answer would go to Claude without you reading it.');
     }
 
