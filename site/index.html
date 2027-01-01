@@ -75,7 +75,7 @@ button.title{background:none;justify-content:flex-start;justify-self:start;min-h
 .paper{border-radius:14px;background:var(--card);border:1px solid var(--line);padding:12px 14px;display:grid;gap:6px}.paper h3{margin:0;font-size:17px}.paper.out{border:2px solid var(--blue);box-shadow:var(--shade)}.paper.out p{font-size:18px}
 mark{border-radius:6px;padding:1px 6px}mark.hid{background:light-dark(#12222c,#eef4f7);color:light-dark(#fff,#12222c);font-weight:600}mark.own{background:light-dark(#fff1c9,#3d310f);color:light-dark(#4a3700,#ffeaa8);}
 textarea{width:100%;font:18px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:10px;resize:vertical}
-.decide button{padding-inline:20px;justify-content:center}.side .yes{flex:1}.side .no{color:var(--bad)}
+.decide button{padding-inline:14px;white-space:nowrap;justify-content:center}.side .yes{flex:1}.side .no{color:var(--bad)}
 .flags,.hides,.got,.tally{list-style:none;margin:0;padding:0;display:grid;gap:6px}.flags li,.hides li,.tally li{display:flex;gap:9px;align-items:center}.flags svg,.hides svg,.tally svg{width:18px;flex:none}.got li{border-top:1px solid var(--line);padding-top:8px}.got .num{font-size:22px}
 .steps2{list-style:none;margin:0;padding:0}.steps2 li{display:grid;grid-template-columns:20px 1fr auto;gap:10px;padding:7px 0;margin:0;border-left:0}.steps2 li+li{border-top:1px solid var(--line)}.steps2 svg{width:18px;margin-top:3px}.steps2 time{color:var(--soft);font-size:15px;font-variant-numeric:tabular-nums}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:2px}legend{font:600 19px/1.2 system-ui,sans-serif;padding:0 0 4px}.opt{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;padding:9px 0;min-height:44px;cursor:pointer}.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--link)}
@@ -192,7 +192,7 @@ a.s-name{color:inherit;text-decoration:none}
 <g clip-path="url(#peg-s)"><path d="M-40 40h80v80h-80z" fill="#ffcb2e"/><path d="M8 40h40v80H16z" fill="#12222c" opacity=".18"/><path d="M-40 88h80v7h-80z" fill="#fff" opacity=".85"/></g>
 <circle cy="32" r="23" fill="#f0cf9d"/><path d="M8 10.5A23 23 0 0 1 0 55 30 30 0 0 0 8 10.5" fill="#d3a76c"/><path d="M-23 28a23 23 0 0 1 46 0q-23-9-46 0z" fill="#ffcb2e"/><g fill="#12222c"><circle cx="-7" cy="38" r="2.6"/><circle cx="7" cy="38" r="2.6"/></g></g><path d="M16 92h168l12 30H4z" fill="#e2bd85"/><path d="M4 122h192v9H4z" fill="#9c713c"/><path d="M13 99h174M8 111h184" stroke="#c3965a" stroke-width="1.5"/><path d="M12 131h10v15h-10zM178 131h10v15h-10z" fill="#7d5a2e"/><circle cx="150" cy="106" r="9" fill="#cfeaf6" stroke="#12222c" stroke-width="4"/><path d="M157 112l9 7" stroke="#12222c" stroke-width="5" stroke-linecap="round"/><path d="M84 96h32l5 22H79z" fill="#fff" stroke="#12222c" stroke-width="2"/><path d="M89 102h22M88 107h24M87 112h16" stroke="#7b8d98" stroke-width="2"/><g fill="#f0cf9d" stroke="#9c713c" stroke-width="1.5"><circle cx="76" cy="104" r="6.5"/><circle cx="124" cy="104" r="6.5"/></g></svg><b>1</b>being read</div><div class="call"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 58V24a20 20 0 0 1 40 0v34z" fill="#fff"/><path d="M15 31v-7a15 15 0 0 1 30 0v7z" fill="#ffd23f"/><path d="M15 34h30v24H15z" fill="#12222c"/><circle cx="39" cy="44" r="2.500" fill="#ffd23f"/></svg><b>2</b>for you</div><div><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M6 8h48v34H30L18 54V42H6z" fill="#fff"/><path d="M15 20h30M15 29h22" stroke="#1d6f94" stroke-width="4"/></svg><b>2</b>for Claude</div></div>
       <i>Review</i></div>
-    <div class="s-window"><small>From Harbor Bakery lease</small><b>Send this to Claude?</b><p>Either side may end it with 14 days’ notice. Landlord: <mark class="hid">[name 1]</mark></p><div><i>Reject</i><i>Edit</i><i>Approve</i></div></div>
+    <div class="s-window"><small>From Harbor Bakery lease</small><b>Send this answer to Claude?</b><p>Either side may end it with 14 days’ notice. Landlord: <mark class="hid">[name 1]</mark></p><div><i>Don’t send</i><i>Edit</i><i>Send to Claude</i></div></div>
   </div>
   <figcaption class="soft">A drawing with invented files.</figcaption>
 </figure>
@@ -201,7 +201,7 @@ a.s-name{color:inherit;text-decoration:none}
 <section class="band s-steps" aria-label="How it works">
   <ol class="steps">
     <li><h2>Ask in the chat</h2><p>You talk to Claude as usual. Claude plans the job and hands the reading to a model on your computer.</p></li>
-    <li><h2>Check what it found</h2><p>Names, account numbers and other details are hidden where they are found. A small window shows exactly what Claude would get. You approve, edit or reject it.</p></li>
+    <li><h2>Check what it found</h2><p>Names, account numbers and other details are hidden where they are found. A small window shows exactly what Claude would get. You send it, edit it or hold it back.</p></li>
     <li><h2>Carry on with Claude</h2><p>Claude finishes the work with what you allowed. A record keeps every word it received.</p></li>
   </ol>
 </section>
@@ -4593,6 +4593,15 @@ const ENDS = { 'job.done': 'done', 'job.failed': 'failed', 'job.cancelled': 'can
 /** @param {string} role */
 function roleName(role) { return ROLES[role] ?? (role ? role[0].toUpperCase() + role.slice(1).replaceAll('-', ' ') : 'Worker'); }
 /** @param {string} level */
+/** A folder's short name as people write it: client-letters becomes Client letters, and private-2 becomes Private folder 2. */
+function folderWords(id) {
+  const own = /^private-(\d+)$/.exec(id);
+  if (own) return own[1] === '1' ? 'Private folder' : `Private folder ${own[1]}`;
+  const t = String(id).replace(/[-_]+/g, ' ').trim();
+  return (t[0] ?? '').toUpperCase() + t.slice(1);
+}
+/** The name Halfdoor uses until someone picks a model. */
+function unchosen(model) { return model === 'no-model-chosen'; }
 function levelName(level) { return LEVELS[level] ?? 'Unknown level'; }
 /** @param {string} code */
 function plainError(code) { return ERRORS[code] ?? 'something went wrong'; }
@@ -4922,23 +4931,23 @@ function describe(event, state) {
     case 'unit.retried': return `${who} is trying file ${unit.index} again: ${plainError(event.error_code)}.`;
     case 'unit.failed': return `${who} could not finish file ${unit.index}: ${plainError(event.error_code)}.`;
     case 'gate.waiting': return `The result for ${file} is waiting for your approval.`;
-    case 'gate.approved': return `You approved the result for ${file}. Claude can now read it (${chars(item.chars)}).`;
+    case 'gate.approved': return `You sent the result for ${file}. Claude can now read it (${chars(item.chars)}).`;
     case 'gate.edited': return `You edited the result for ${file}. Claude can now read your version (${chars(item.chars)}).`;
-    case 'gate.rejected': return `You rejected the result for ${file}. It was not sent to Claude.`;
+    case 'gate.rejected': return `You didn’t send the result for ${file} to Claude.`;
     case 'gate.expired': return `The result for ${file} expired before a decision. It was NOT sent to Claude.`;
     case 'gate.auto_released': return `Result for ${file} was released automatically.`;
     case 'gate.level_changed': {
-      const name = `folder "${event.source_id}"`;
+      const name = `the folder “${folderWords(event.source_id)}”`;
       if (event.to !== 'bypass') return `Approval setting for ${name} is now: ${levelName(event.to)}.`;
       const left = event.ends_at ? ` for ${duration(Date.parse(event.ends_at) - Date.parse(event.ts))}` : '';
       return `Checks are OFF for ${name}${left}. Results go to Claude without your approval.`;
     }
     case 'gate.mode_changed': return event.mode === 'open'
-      ? `You made folder "${event.source_id}" open. Claude gets its results and real file names without your approval.`
-      : `${event.actor.kind === 'person' ? 'You' : 'An edit to the settings file'} made folder "${event.source_id}" private. New results wait for your approval.`;
-    case 'gate.privacy_changed': return `You changed ${{ folder_name: 'whether Claude sees the real folder name', file_names: 'whether Claude sees the real file names' }[event.setting] ?? 'what is hidden in answers'} for folder "${event.source_id}".`;
-    case 'folder.added': return `You gave the local model more to read, in folder "${event.source_id}".`;
-    case 'folder.removed': return `You removed folder "${event.source_id}" from Halfdoor. Your files were not touched.`;
+      ? `You made the folder “${folderWords(event.source_id)}” open. Claude gets its results and real file names without your approval.`
+      : `${event.actor.kind === 'person' ? 'You' : 'An edit to the settings file'} made the folder “${folderWords(event.source_id)}” private. New results wait for your approval.`;
+    case 'gate.privacy_changed': return `You changed ${{ folder_name: 'whether Claude sees the real folder name', file_names: 'whether Claude sees the real file names' }[event.setting] ?? 'what is hidden in answers'} for the folder “${folderWords(event.source_id)}”.`;
+    case 'folder.added': return `You gave the local model more to read, in the folder “${folderWords(event.source_id)}”.`;
+    case 'folder.removed': return `You removed the folder “${folderWords(event.source_id)}” from Halfdoor. Your files were not touched.`;
     case 'claude.called': return event.tool === 'start_job' || event.tool === 'check_job' ? null : ASKED[event.tool] ?? 'Claude made a request.';
     case 'claude.received': return `Claude received ${chars(event.chars)} from job "${label}".`;
     case 'claude.step': return `Claude says: "${event.text}"`;
@@ -4948,15 +4957,15 @@ function describe(event, state) {
       signed_out: `You signed out of mailbox "${event.source_id}". Halfdoor can no longer read it.`, reading: `You changed what Halfdoor may read in mailbox "${event.source_id}".`,
       disconnected: `You disconnected mailbox "${event.source_id}".`,
     }[event.change];
-    case 'copy.waiting': return `A draft for folder "${event.source_id}" is waiting for you to check it with the real details filled in.`;
+    case 'copy.waiting': return `A draft for the folder “${folderWords(event.source_id)}” is waiting for you to check it with the real details filled in.`;
     case 'copy.saved': return 'You saved a draft with the real details filled in. Claude did not get that version.';
     case 'copy.discarded': return event.actor.kind === 'person' ? 'You discarded a draft.' : 'A waiting draft was dropped after a day.';
     case 'file.stamped': return 'A copy of a file was made with a note that AI helped.';
     case 'records.deleted': return `Halfdoor deleted old records of its own${event.actor.kind === 'person' ? ', as you asked' : ', by the rule you set'}: ${event.counts.received + event.counts.results + event.counts.receipts} in all. Your files were not touched.`;
     case 'records.rule_changed': return event.mode === 'off' ? 'You chose to keep old records.'
       : `You chose to ${event.mode === 'ask' ? 'be asked about deleting' : 'automatically delete'} Halfdoor's own records older than ${event.keep_days} ${event.keep_days === 1 ? 'day' : 'days'}.`;
-    case 'model.online': return `The local model "${event.model}" is ready with ${event.max_parallel} ${event.max_parallel === 1 ? 'worker' : 'workers'}.`;
-    case 'model.offline': return `The local model "${event.model}" stopped responding: ${plainError(event.error_code)}.`;
+    case 'model.online': return `The model on your computer is ready with ${event.max_parallel} ${event.max_parallel === 1 ? 'worker' : 'workers'}.`;
+    case 'model.offline': return unchosen(event.model) ? 'No model chosen yet.' : 'The model on your computer stopped responding.';
     case 'server.started': return 'The local server started.';
     case 'floor.stopped': return 'You stopped all work.';
     case 'floor.resumed': return 'You let work start again.';
@@ -5990,8 +5999,7 @@ function createScene(canvas, { dark = false, reduced = () => false, onframe = ()
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-/** A folder's short name as people write it: client-letters becomes Client letters. */
-const folderName = id => { const t = String(id).replace(/[-_]+/g, ' ').trim(); return esc(t[0]?.toUpperCase() + t.slice(1)); };
+const folderName = id => esc(folderWords(id));
 const count = n => n.toLocaleString('en-US');
 const plural = (n, one, many = one + 's') => `${count(n)} ${n === 1 ? one : many}`;
 const time = ms => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -6001,7 +6009,7 @@ const press = (id, f) => { const e = $(id); if (e) e.onclick = f; };
 const local = document.querySelector('meta[name=lw-source]');
 const SERVERS = ['host:halfdoor', 'host:Halfdoor'];
 const LEVEL_ORDER = ['ask_every', 'ask_per_job', 'ask_if_flagged', 'auto', 'bypass'];
-const STATES = { idle: 'Idle', working: 'Working', waiting: 'Waiting for approval', retrying: 'Trying again', failed: 'Could not finish', offline: 'Offline' };
+const STATES = { idle: 'Idle', working: 'Working', waiting: 'Waiting for you', retrying: 'Trying again', failed: 'Could not finish', offline: 'Offline' };
 
 let floor = createFloor(), feed = null, kind = '', every = 0, contact = null, serverTime = 0, trouble = null, filter = 'all', started = 0, scene = null;
 /** What the person clicked, such as 'door', 'worker-2', 'folder:contracts', 'job:job_1' or 'file:job_1/u3'. */
@@ -6071,8 +6079,8 @@ const workerName = w => `${roleName(w.role)} ${w.num}`;
 const FILE = {
   queued: ['In its folder, waiting for a worker', 'queued'], reading: ['A worker is reading it', 'working'], retrying: ['A worker is trying again', 'retrying'],
   checking: ['Read, and now being checked', 'work'], passing: ['Read, and on its way to Claude', 'work'], waiting: ['Waiting for you', 'waiting'],
-  approved: ['You approved it', 'approved'], edited: ['You edited it, then approved it', 'edited'], auto: ['Released without asking you', 'auto'], sent: ['Sent to Claude', 'auto'],
-  rejected: ['You rejected it. Claude did not get it', 'rejected'], expired: ['It expired before you decided. Claude did not get it', 'expired'],
+  approved: ['You sent it', 'approved'], edited: ['You edited it, then sent it', 'edited'], auto: ['Released without asking you', 'auto'], sent: ['Sent to Claude', 'auto'],
+  rejected: ['You didn’t send it. Claude did not get it', 'rejected'], expired: ['It expired before you decided. Claude did not get it', 'expired'],
   failed: ['It could not be read', 'failed'], cancelled: ['Cancelled. Claude did not get it', 'offline'],
 };
 const STEP = { queued: 'Put in line', reading: 'Reading started', retrying: 'First answer was no good, trying again', checking: 'Read, then checked for private details', passing: 'Read' };
@@ -6080,7 +6088,7 @@ const tile = f => `<button type="button" class="tile ${f.state}" data-go="file:$
 const tiles = (list, most = 60) => list.length ? `<div class="tiles">${list.slice(0, most).map(tile).join('')}${list.length > most ? `<span>and ${count(list.length - most)} more</span>` : ''}</div>` : '';
 const go = (id, text, cls = '') => `<button type="button" class="${cls}" data-go="${esc(id)}">${text}</button>`;
 const act = (what, text, cls = '', of = '') => `<button type="button" class="${cls}" data-do="${what}" data-of="${esc(of)}">${text}</button>`;
-const pageNote = 'Only you can approve, reject or change these settings, and only in the Halfdoor app.';
+const pageNote = 'Only you can send answers or change these settings, and only in the Halfdoor app.';
 const canOpen = () => kind === 'live' && link?.openApproval && (!local || local.dataset.approval);
 /** `show` is what the review window opens on. */
 const openButton = (text, show = '', hot = false) => canOpen() ? `<div>${act('page', text, hot ? 'main hot' : 'main', show)}</div>` : '';
@@ -6089,7 +6097,7 @@ const openButton = (text, show = '', hot = false) => canOpen() ? `<div>${act('pa
 function summary() {
   const f = floor, busy = f.workers.filter(w => w.unit), n = f.door.waiting;
   if (f.stopped) return 'Everything is stopped.';
-  if (f.model.online === false) return 'The local model is offline, so work is on hold until it is back.';
+  if (f.model.online === false) return unchosen(f.model.name) ? 'No model chosen yet. Say “Set up Halfdoor” to Claude.' : 'The model on your computer is not running, so work is on hold until it is back.';
   const work = busy.length ? `${plural(busy.length, 'worker is', 'workers are')} reading${f.queued ? `, and ${plural(f.queued, 'file waits', 'files wait')} in line` : ''}.` : f.workers.length ? 'The workers have nothing to do.' : 'No workers have started yet.';
   return `${work} ${n ? '' : 'Nothing waits for you.'}`;
 }
@@ -6140,26 +6148,26 @@ function review(f) {
   const u = feed.file(f.key), hide = feed.privacy(jobOf(f).source).hide, j = jobOf(f);
   if (editing === f.key) return `<div class="paper out"><h3><label for="edit">Change what Claude will receive</label></h3><textarea id="edit" rows="5">${esc(u.sends)}</textarea></div><div class="row">${act('save', 'Send my version', 'main', f.key)}${act('unedit', 'Go back')}</div>`;
   const late = jobOf(f).level === 'ask_per_job' && j.running + j.queued > 0;
-  return `<div class="paper out"><h3>Claude will receive exactly this</h3><p>${esc(u.sends).replace(/\[(?:name|address|email|phone|account) \d+\]/g, m => `<mark class="hid">${m}</mark>`)}</p></div>
+  return `<div class="paper out"><h3>Send this answer to Claude?</h3><p class="soft">Claude will receive exactly this.</p><p>${esc(u.sends).replace(/\[(?:name|address|email|phone|account) \d+\]/g, m => `<mark class="hid">${m}</mark>`)}</p></div>
     <div class="paper"><h3>Your file: ${esc(u.doc.name)}</h3><p>${marked(playParts(u.doc.text), hide)}</p>${playParts(u.doc.text).some(p => p.kind === 'hidden' && playHides(p, hide)) ? '<p class="soft"><mark class="own">Marked</mark> details were found and are kept from Claude.</p>' : ''}</div>
-    ${u.flags.length ? `<ul class="flags">${u.flags.map(x => `<li>${sign('problem')}${esc(x)}</li>`).join('')}</ul>` : `<p class="soft">The checks see no problem in what Claude will receive. They miss things, so read it yourself before you approve.</p>`}
-    ${late ? '<p>This folder asks once per job. You can decide when every file has been read.</p>' : `<div class="row decide">${act('reject', 'Reject', 'no', f.key)}${act('edit', 'Edit', '', f.key)}${act('approve', 'Approve', 'yes', f.key)}</div>`}`;
+    ${u.flags.length ? `<ul class="flags">${u.flags.map(x => `<li>${sign('problem')}${esc(x)}</li>`).join('')}</ul>` : `<p class="soft">The checks see no problem in what Claude will receive. They miss things, so read it yourself before you send it.</p>`}
+    ${late ? '<p>This folder asks once per job. You can decide when every file has been read.</p>' : `<div class="row decide">${act('reject', 'Don’t send', 'no', f.key)}${act('edit', 'Edit', '', f.key)}${act('approve', 'Send to Claude', 'yes', f.key)}</div>`}`;
 }
 /** After a decision, says plainly if the checks had missed something. */
 function learn(f, how, text) {
   const missed = playParts(feed.file(f.key).doc.answer).filter(p => p.kind === 'missed').map(p => p.text), out = missed.filter(m => (text ?? '').includes(m));
-  const did = { approved: 'Approved. Claude gets it now.', edited: 'Your version is on its way to Claude.', rejected: 'Rejected. Claude is told only that a result was held back.' }[how];
+  const did = { approved: 'Sent. Claude gets it now.', edited: 'Your version is on its way to Claude.', rejected: 'Not sent. Claude is told only that a result was held back.' }[how];
   if (!missed.length) return [did, ''];
   return out.length ? [`${did} The checks had missed a private detail, and it went with it: “${out[0]}”. On real files, reading it yourself is what catches this.`, 'bad'] : [`${did} Good catch: the checks had missed “${missed[0]}”.`, 'good'];
 }
 const lessonCard = () => lesson ? `<p class="lesson ${lesson[1]}" role="status">${esc(lesson[0])}</p>` : '';
 
 function doorView() {
-  const list = waitingFiles(), n = floor.door.waiting, d = floor.door, did = [['approved', 'approved by you'], ['edited', 'edited by you'], ['auto', 'released without asking'], ['rejected', 'rejected'], ['expired', 'expired, not sent']].filter(([k]) => d[k]);
+  const list = waitingFiles(), n = floor.door.waiting, d = floor.door, did = [['approved', 'sent by you'], ['edited', 'edited by you'], ['auto', 'released without asking'], ['rejected', 'not sent'], ['expired', 'expired, not sent']].filter(([k]) => d[k]);
   const tally = did.length ? `<ul class="tally">${did.map(([k, t]) => `<li>${sign(k)}${count(d[k])} ${t}</li>`).join('')}</ul>` : '';
   if (!n) return ['Nothing waits for you', `${lessonCard()}<p>Results from private folders stop at this door, so you can read them before Claude does.</p>${tally}${kind === 'play' && floor.charsToClaude ? go('desk', 'See what Claude received', 'main') : ''}`];
   if (kind === 'play') return [n === 1 ? 'Review this result' : `Review ${count(n)} results`, `${lessonCard()}${n > 1 ? tiles(list) : ''}<h3 class="sub" tabindex="-1">File ${list[0].index} of ${list[0].of}</h3>${review(list[0])}`];
-  return [`${plural(n, 'result waits', 'results wait')} for you`, `<p>Claude cannot see ${n === 1 ? 'it' : 'them'} until you decide. ${pageNote}</p>${openButton('Review', 'tab:waiting', true)}${kind === 'file' ? '<p class="soft">This is a saved log, so there is nothing to approve now.</p>' : canOpen() ? '' : '<p>Ask Claude: “Open the Halfdoor review window.”</p>'}${tiles(list)}${tally}`];
+  return [`${plural(n, 'result waits', 'results wait')} for you`, `<p>Claude cannot see ${n === 1 ? 'it' : 'them'} until you decide. ${pageNote}</p>${openButton('Review', 'tab:waiting', true)}${kind === 'file' ? '<p class="soft">This is a saved log, so there is nothing to decide now.</p>' : canOpen() ? '' : '<p>Ask Claude: “Open the Halfdoor review window.”</p>'}${tiles(list)}${tally}`];
 }
 function fileView(key) {
   const f = floor.files.get(key);
@@ -6189,7 +6197,7 @@ function workerView(id) {
   const f = w.unit && floor.files.get(`${w.jobId}/${w.unit.id}`), j = floor.jobs.get(w.jobId), past = [...floor.files.values()].filter(x => x.workerId === id && x !== f && x.at !== 'folder').sort((a, b) => b.order - a.order);
   return [w.role ? workerName(w) : `Worker ${w.num}`, `<p class="state ${w.state}">${sign(w.state)}${{ idle: 'Free. Nothing to read right now', offline: 'The local model is not running', waiting: 'Free. Its last result waits for you' }[w.state] ?? STATES[w.state]}${w.unit ? `: file ${w.unit.index} of ${w.unit.of}, for <span data-since="${Number(w.since)}"></span>` : ''}</p>
     ${j ? `<p>Job: ${go(`job:${j.id}`, esc(j.label), 'text')}</p>` : ''}${f ? go(`file:${f.key}`, 'Follow this file', 'main') : w.state === 'failed' && past[0]?.state === 'failed' ? go(`file:${past[0].key}`, 'See why', 'main') : ''}
-    ${past.length ? `<h3>Files it has read</h3>${tiles(past, 24)}` : ''}<p class="soft">A worker is one place in the line. All of them share one local model, ${esc(floor.model.name ?? 'not known yet')}.</p>`];
+    ${past.length ? `<h3>Files it has read</h3>${tiles(past, 24)}` : ''}<p class="soft">A worker is one place in the line. All of them share the one model on your computer.</p>`];
 }
 const HIDE = { people: 'Names of people', organisations: 'Names of companies and organisations', contact: 'Addresses, emails, phone numbers and links', numbers: 'Account, ID and reference numbers, and dates of birth', health: 'Health details', dates: 'Dates', amounts: 'Amounts of money' };
 const LEVEL_TEXT = {
@@ -6238,7 +6246,7 @@ function deskView() {
 }
 function binView() {
   const list = [...floor.files.values()].filter(f => f.at === 'bin').sort((a, b) => b.order - a.order);
-  return ['Not sent to Claude', `<p>${list.length ? 'These results stayed on this computer. Click one to see why.' : 'Results you reject, and files that fail, end up here. It is empty.'}</p>${tiles(list)}`];
+  return ['Not sent to Claude', `<p>${list.length ? 'These results stayed on this computer. Click one to see why.' : 'Results you don’t send, and files that fail, end up here. It is empty.'}</p>${tiles(list)}`];
 }
 function hatchView() {
   return ['Open hatch', `<p>Results from open folders pass straight through here to Claude, with no approval.</p>${tiles([...floor.files.values()].filter(f => f.state === 'sent' || f.state === 'passing'))}`];

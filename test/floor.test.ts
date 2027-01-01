@@ -253,7 +253,7 @@ test('a folder made open or private changes on the floor at once', () => {
   const state = createFloor(), last = () => state.log.at(-1)!.text;
   reduce(state, Event.parse(at(1, 'gate.mode_changed', { actor: person, source_id: 'contracts', mode: 'open' })));
   assert.equal(state.sources.get('contracts')!.mode, 'open');
-  assert.match(last(), /made folder "contracts" open.*without your approval/);
+  assert.match(last(), /made the folder “Contracts” open.*without your approval/);
   reduce(state, Event.parse(at(2, 'gate.mode_changed', { actor: person, source_id: 'contracts', mode: 'private' })));
   assert.deepEqual([state.sources.get('contracts')!.mode, state.sources.get('contracts')!.level], ['private', 'ask_every']);
   assert.match(last(), /^You made .* private.*wait for your approval/);
@@ -269,4 +269,10 @@ test('a folder made private again still counts as one Claude has names from, if 
   assert.equal(names(list(1), mode(2, 'open'), mode(3, 'private')), 'unknown');
   assert.equal(names(list(1), mode(2, 'private')), 'had');
   assert.equal(names(mode(1, 'open'), list(2)), 'given');
+});
+
+test('folders and a missing model are named in plain words', async () => {
+  const { folderWords, unchosen } = await import('../dashboard/floor.js');
+  assert.deepEqual(['private-1', 'private-2', 'client-letters', ''].map(folderWords), ['Private folder', 'Private folder 2', 'Client letters', '']);
+  assert.ok(unchosen('no-model-chosen')); assert.ok(!unchosen('qwen3.5:4b'));
 });
