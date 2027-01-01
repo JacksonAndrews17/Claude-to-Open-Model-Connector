@@ -114,6 +114,16 @@ You choose one for each private folder. Level 1 is the default.
 
 Levels 3 and 4 rely on automatic hiding to catch everything, and it will not. Level 5 has no protection. Moving to a looser level needs your confirmation on the local settings page. Claude has no tool to do it.
 
+## Review a big job
+
+When five or more short answers are waiting, they appear in one table with the flagged ones at the top. Each row shows everything Claude would get for that file.
+
+1. Read a row, then tick it. The up and down arrow keys move between ticks.
+2. Press **Open** to compare an answer with the file, or to edit it. Press **Reject** to keep it back.
+3. Press the **Approve** button under the table. It says how many you ticked. Anything you leave is not sent.
+
+Longer answers stay below the table in full. To go back to one answer at a time, press **Show every item in full**.
+
 ## Choose what Claude can see
 
 Each private folder has its own choices. Change them on the approval page: open the **Folders** tab and find **What Claude can see**.
@@ -141,6 +151,20 @@ Each private folder has its own choices. Change them on the approval page: open 
 - **At `ask_if_flagged`,** an answer still waits for you if it holds a detail you chose not to hide, when the search found it.
 - **At `bypass`** nothing in the text is hidden, your own words included. Names still follow your setting.
 - **If you make a folder open and then private again,** names go back to hidden and the five kinds that start as hidden are hidden again. Your own words are kept.
+
+## Preview a file
+
+On the approval page, open the **Folders** tab and find **Preview a file** under your private folder. Pick a file and press **Preview**.
+
+- **With no question,** you see the whole file with its details hidden, next to the original. Claude never gets a whole file unless an answer repeats it. This view is for checking the hiding.
+- **With a question,** the model on your computer answers it, and you see that answer exactly as Claude would get it. Claude writes its own questions, so real answers will differ.
+- **Words to try hiding** are added to your folder's own list for this preview only. You see how often each word is in the text, and one button keeps them.
+- The preview uses the same hiding as real answers, with the folder's current settings. If you change a setting, press **Update the preview**.
+- A long file is shown in parts. Each part can take the model a minute or more the first time.
+
+Claude isn't told about a preview. It starts no job, appears in no log and is not written to disk. The last one stays in memory for up to 10 minutes, so that trying another word is quick. **Close preview** drops it at once.
+
+**A clean preview is not proof.** The same check can miss a detail here and in a real answer, and the model may find a little more or less each time.
 
 ## How to check
 

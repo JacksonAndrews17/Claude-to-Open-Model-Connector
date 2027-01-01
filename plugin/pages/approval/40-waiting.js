@@ -28,7 +28,9 @@
       nodes.push(view.node);
       renderJobHead(view, j);
       const itemNodes = [];
+      const rows = table.render(view, j); // Short answers of a big job. See 41-review-table.js.
       for (const item of j.items) {
+        if (rows.has(item.key)) { seen.add(item.key); continue; }
         let card = cards.get(item.key);
         if (!card) { card = makeCard(j.job_id, item); cards.set(item.key, card); }
         updateCard(card, item);
@@ -40,7 +42,7 @@
         seen.add(card.key);
         showNotice(card, 'This item is no longer waiting (it expired or was decided). Your typing is kept here so you can copy it. It cannot be sent.');
         card.save.setAttribute('data-off', '');
-        itemNodes.push(card.node);
+        if (!card.row) itemNodes.push(card.node);
       }
       const after = before.filter((n) => itemNodes.includes(n));
       if (after.length && after.some((n, i) => itemNodes[i] !== n)) shiftedAt = Date.now();
@@ -54,7 +56,7 @@
     ui.empty.hidden = nodes.length > 0;
 
     if (focused && focused !== document.body && !focused.isConnected && tab === 'waiting') {
-      const target = ui.jobs.querySelector('.item h3') || ui.tabs.waiting;
+      const target = ui.jobs.querySelector('.rt-name, .item h3') || ui.tabs.waiting;
       target.focus({ preventScroll: true });
     }
   }

@@ -1,8 +1,7 @@
   /* ---------- talking to the server ---------- */
 
-  async function call(method, path, body) {
-    const stopper = new AbortController();
-    const timer = setTimeout(() => stopper.abort(), 10000);
+  async function call(method, path, body, stopper = new AbortController(), ms = 10000) {
+    const timer = setTimeout(() => stopper.abort(), ms);
     try {
       const headers = {};
       if (body !== undefined) headers['content-type'] = 'application/json';

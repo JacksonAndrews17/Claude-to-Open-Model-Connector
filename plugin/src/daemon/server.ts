@@ -166,7 +166,7 @@ async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions[
   });
   const floor = floorRoutes({ core, openApproval: show => page.open(show) });
   const page: Page = await startPage({
-    home, desk: core.desk, levels: core.levels, settings: core.settings, stop: core.stopEverything, resume: core.resume,
+    home, desk: core.desk, levels: core.levels, preview: core.preview, settings: core.settings, stop: core.stopEverything, resume: core.resume,
     ...(openBrowser && { openBrowser }),
     also: (req, res) => guide.handle(req, res) || floor(req, res),
   });

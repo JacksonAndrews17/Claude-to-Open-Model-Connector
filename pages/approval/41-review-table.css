@@ -1,0 +1,38 @@
+.rt{margin-top:1rem}
+.rt table{width:100%;border-collapse:collapse;table-layout:fixed}
+.rt thead th{position:sticky;top:0;z-index:1;background:var(--ink);color:var(--paper);text-align:left;padding:.45rem .6rem;font-size:.9rem;vertical-align:bottom}
+.rt .c-tick{width:3.4rem}.rt .c-file{width:16rem}.rt .c-act{width:10rem}
+.rt .rt-group th{text-align:left;padding:1rem .2rem .4rem;font-weight:400}
+.rt .rt-group strong{display:block}
+.rt-item td{border-top:1px solid var(--line);padding:.55rem .6rem;vertical-align:top}
+.rt-item tr:first-child>td{border-top:1px solid var(--edge)}
+.rt-item.ticked>tr:not(.rt-more)>td{background:var(--well)}
+.rt-item.ticked>tr:first-child>td:first-child{box-shadow:inset 5px 0 0 var(--accent)}
+.rt-item>tr{scroll-margin:3rem 0 7rem}
+.rt-item td.rt-tick{padding:0}
+.rt-tick label{display:flex;align-items:center;justify-content:center;min-height:2.75rem;cursor:pointer}
+.rt-tick input{width:1.35rem;height:1.35rem;accent-color:var(--accent)}
+.rt-name{font-size:1rem}
+.rt-act .row{margin:0;gap:.4rem;flex-wrap:nowrap}
+.rt-act button{min-height:2.2rem;padding:.2rem .6rem;font-size:.9rem}
+.rt-file ul.reasons{margin:.35rem 0 0;gap:.25rem}
+.rt-file ul.reasons li{font-size:.85rem}
+.rt-v{white-space:pre-wrap;unicode-bidi:isolate;direction:ltr}
+.rt-none{color:var(--soft);font-style:italic}
+.rt-key{display:none}
+.rt-more>td>.item{border-top:0;margin-top:0;padding-top:0}
+.rt-bar{position:sticky;bottom:0;z-index:2;background:var(--card);border-top:3px solid var(--ink);padding:.3rem 0}
+.rt-bar p{margin:0;flex:1 1 16rem}
+@media (max-width:56rem){
+  .rt table,.rt .rt-group,.rt .rt-group tr,.rt .rt-group th{display:block}
+  .rt thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .rt-item{display:flex;flex-wrap:wrap;border-top:2px solid var(--edge);padding:.3rem 0}
+  .rt-item tr{display:contents}
+  .rt-item td,.rt-item tr:first-child>td{flex:0 0 100%;min-width:0;border-top:0;padding:.2rem .4rem}
+  .rt-item tr:first-child>td.rt-tick{flex-basis:3rem;padding:0}
+  .rt-item tr:first-child>td.rt-file{flex:1 1 calc(100% - 3rem);max-width:calc(100% - 3rem)}
+  .rt-item tr+tr:not(.rt-more)>td:first-child{border-top:1px dashed var(--edge);margin-top:.3rem}
+  .rt-item tr:first-child>td.rt-act{order:1;padding:.5rem .4rem}
+  .rt-item .rt-more>td{order:2}
+  .rt-key{display:block;color:var(--soft);font-size:.85rem}
+}

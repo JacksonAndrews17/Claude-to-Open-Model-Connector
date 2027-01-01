@@ -84,6 +84,7 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 - **Waiting text** is held in memory, never on disk, in events or in errors. Released results of private jobs are also in memory, so a restart ends the job and Claude cannot fetch them again.
 - **Failures** say only `withheld`. The person sees the reason on the page.
 - **The approval page** is on `127.0.0.1` at a port chosen at start. `halfdoor review` opens it. Its address is never written down or returned to a caller.
+- **The table for big jobs.** Once a job has five or more short answers waiting, the page shows them as rows, flagged ones first. A row shows all of the text Claude would get. An answer that a row can't show in full stays a full card. A tick keeps the hash of the text in that row, and a row that changes loses its tick. The page sends the ticked hashes, and if one no longer matches, nothing is released. There is no "tick all".
 - **The model** must be on this computer.
 
 ### Labels
@@ -114,6 +115,15 @@ Each private source has `privacy`: `folder_name` and `file_names` (`hidden` or `
 - **Open, then private again** resets names to hidden and adds back the standard five kinds. Words are kept.
 - **Event:** `gate.privacy_changed` holds `source_id` and `setting` (`folder_name`, `file_names` or `hide`). A change to the own words counts as `hide`.
 - **Event:** `gate.mode_changed` holds `source_id` and `mode`, the new one (`open` or `private`). The actor is `person` for a switch on the approval page, and `server` when an edit to the settings file made an open folder private. An edit can never make a folder open by itself.
+
+### Previews
+
+The approval page can show the person what Claude would get from one file ([`src/private/preview.ts`](../src/private/preview.ts)).
+
+- It uses the desk's own `find` and `prepare`, as real answers do. Trial words are added to the words in force, so a preview can only hide more. Its label numbers are its own and thrown away: it uses up none of the folder's numbers, and Claude can't use them.
+- It is for the page only. There is no tool or event for it, and nothing goes in `received.jsonl`, `jobs/` or `floor_status`.
+- One runs at a time. Closing the request, a newer preview, a new page or Stop everything ends it. The last one is kept in memory for up to 10 minutes.
+- Private folders only, with the model on this computer.
 
 An `open` folder needs the person's confirmation before it can be used, because another program could edit the settings file. Until then it reports `needs_confirmation`.
 
