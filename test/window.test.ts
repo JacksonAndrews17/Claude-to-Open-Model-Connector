@@ -175,6 +175,36 @@ test('an open window is brought forward, and is only replaced when it cannot be 
   assert.equal(opened.length, 3, 'a browser tab cannot come forward, so a new window takes over');
 });
 
+test('a window closed with its own close button is noticed when something needs it', async t => {
+  const opened: string[] = [], shell: Shell = { open: url => { opened.push(url); return () => {} }, browser: () => {} };
+  let waits = true;
+  const desk = { jobs: () => waits ? [{ items: [{}] }] : [], namesKept: false, stopped: false, stops: 0 }, levels = { folders: () => [], everywhere: () => [] }, copies = { list: () => [] }, records = { due: () => undefined, events: () => [] };
+  const page = await startPage({ home: folder(t), shell, fallbackMs: 60_000, aliveMs: 150, routes: () => [], settings: () => ({ model: 'm', bypass_minutes: 30, max_release_chars: 4000 }), desk, levels, copies, records, app: { installed: () => false, canInstall: () => false } } as unknown as PageOptions);
+  t.after(() => page.close());
+  const signIn = async () => (await call(page.port, 'POST', '/api/session', { code: opened.at(-1)!.split('#')[1]!.split('&')[0], front: true })).json.token as string;
+
+  page.open();
+  let token = await signIn();
+  await sleep(20);
+  page.nudge();
+  await call(page.port, 'GET', '/api/state', undefined, { 'x-lw-token': token });
+  await sleep(250);
+  assert.equal(opened.length, 1, 'it answered, so it is still there');
+
+  page.nudge();
+  await sleep(250);
+  assert.equal(opened.length, 2, 'it stayed quiet, and answers are waiting');
+  token = await signIn();
+  await sleep(20);
+  waits = false;
+  page.nudge();
+  await sleep(250);
+  assert.equal(opened.length, 2, 'nothing waits any more');
+  page.nudge(true);
+  await sleep(250);
+  assert.equal(opened.length, 3, 'asked for by name, so it opens');
+});
+
 const AWKWARD = 'a b\'s "q" $x `y` 100% é日';
 
 test('Linux gets a desktop entry that survives awkward paths, and only Halfdoor\'s own is replaced or deleted', t => {

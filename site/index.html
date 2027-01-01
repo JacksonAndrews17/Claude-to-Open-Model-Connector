@@ -175,6 +175,7 @@ a.s-name{color:inherit;text-decoration:none}
 @media(min-width:1000px){#setup .steps{grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}}
 @media(max-width:600px){.s-nav .btn{display:none}}
 .s-get{display:flex;flex-wrap:wrap;gap:16px 24px;margin:20px 0 8px}.s-get>div{display:grid;gap:8px;justify-items:start}.s-get .btn{min-height:52px;padding-inline:24px}
+.s-app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:28px 56px;align-items:center;padding-block:clamp(36px,5vw,72px)}.s-app h2{margin-bottom:12px}.s-app img{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 2px 6px #0a22301f,0 16px 44px #0a223033}@media(max-width:860px){.s-app{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -213,10 +214,18 @@ a.s-name{color:inherit;text-decoration:none}
   </ol>
 </section>
 
+<section class="band s-app" aria-labelledby="app-title">
+  <div><h2 id="app-title">Everything in one app</h2>
+  <p>Halfdoor opens on a small room where you can watch the work. Answers from a new private folder wait at the door until you send them.</p>
+  <p class="sub">Folders, mail, privacy and history each have their own screen. The app comes with Halfdoor and runs on your own computer.</p>
+  <p class="soft">Shown with invented files.</p></div>
+  <img src="app-home.webp" width="1572" height="1129" loading="lazy" alt="The Halfdoor app. It says two answers are waiting for you, with a Review button. Below is a small room with two readers at their desks, a door where answers wait, and Claude behind a counter.">
+</section>
+
 <section id="floor" aria-labelledby="floor-title">
 <div class="band s-stage-head">
   <h2 id="floor-title">Try it yourself</h2>
-  <p class="sub">This is the live view, where you can watch a job as it happens. Pick a job to start.</p>
+  <p class="sub">This is the room you see in the Halfdoor app, where you can watch a job as it happens. Pick a job to start.</p>
 </div>
 <div class="app" id="app">
   <div class="hud">
@@ -4604,7 +4613,6 @@ const ENDS = { 'job.done': 'done', 'job.failed': 'failed', 'job.cancelled': 'can
 
 /** @param {string} role */
 function roleName(role) { return ROLES[role] ?? (role ? role[0].toUpperCase() + role.slice(1).replaceAll('-', ' ') : 'Worker'); }
-/** @param {string} level */
 /** The person's own folder names. Only the app gives them, to the floor on its Home screen. */
 const FOLDER_NAMES = {};
 function nameFolders(names) { for (const [id, name] of Object.entries(names ?? {})) FOLDER_NAMES[id] = String(name); }

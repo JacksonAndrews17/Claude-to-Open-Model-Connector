@@ -110,7 +110,10 @@
     ui.stop.hidden = state.stopped;
     if (count !== lastCount) {
       const more = count > lastCount;
-      if (more && lastCount === 0) shell.tell('show');
+      if (more && lastCount === 0) {
+        if (tab === 'app') showTab('waiting'); // Setup left that screen up, and it has nothing more to say.
+        shell.tell('show');
+      }
       lastCount = count;
       document.title = (count ? '(' + count + ') ' : '') + 'Halfdoor';
       if (more || !count) say(count === 0 ? 'Nothing is waiting for you.' : count === 1 ? '1 is waiting for you.' : count + ' are waiting for you.');
