@@ -2,7 +2,7 @@
   "name": "halfdoor",
   "displayName": "Halfdoor",
   "version": "0.0.0",
-  "description": "Work with Claude privately. An AI model on your own computer reads your private files, and Claude only sees what you allow.",
+  "description": "Work with Claude privately. An AI model on your own computer reads your private files, and Claude only sees what you allow. For Claude Code. For normal chats, use the download at halfdoor.app.",
   "author": { "name": "JacksonAndrews17", "url": "https://github.com/JacksonAndrews17" },
   "homepage": "https://github.com/JacksonAndrews17/Halfdoor",
   "repository": "https://github.com/JacksonAndrews17/Halfdoor",

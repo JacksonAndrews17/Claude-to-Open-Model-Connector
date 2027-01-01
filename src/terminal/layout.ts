@@ -9,6 +9,7 @@ export const REASONS: Record<Exclude<Flag, 'private_detail'>, string> = {
   left_visible: 'Has a kind of detail you chose not to hide',
   checker_failed: 'A second check says the file does not support this answer',
   scanned: 'Read from a scan or picture. Letters can be misread, so a name may be spelled wrong and not hidden',
+  repeats_wish: 'Repeats one of your preferences for how answers are written, which Claude should not learn',
   too_long: 'Longer than the size limit',
   check_incomplete: 'A check could not run, so nothing is known about this',
 };

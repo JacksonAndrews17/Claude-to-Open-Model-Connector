@@ -5,9 +5,9 @@ Prepared answers for the form. Rules were checked on 31 December 2026. A reviewe
 ## Before you start
 
 - [x] The pull requests are merged, so `main` has `plugin/`
-- [ ] Version 0.3.0 of the desktop file has been tried in the Claude app. So far a test script has run it on a Mac with `qwen3.5:4b`
+- [ ] Version 0.4.0 of the desktop file has been tried in the Claude app by a person
 - [x] Version 0.1.0 of the desktop file has been tried in the Claude app: one Mac with an M-series chip, `qwen3.5:4b`, five invented contracts. Four answers approved and one rejected, and Claude received only the four
-- [x] A release exists with the three desktop files: `v0.3.0`. Windows is marked experimental
+- [ ] A release exists with the Mac and Windows files. Publish `v0.4.0` before you submit, because the README's download links need it. Windows is marked experimental
 - [ ] Claude itself has run a job through the plugin in Claude Code on a Mac. This is what the directory lists. So far a test script has asked for the job, on a Mac with `qwen3.5:4b`
 - [ ] The README install steps have been followed by someone who isn't technical
 - [ ] In the repository's Settings, under Security, **Private vulnerability reporting** is on. `SECURITY.md` depends on it
@@ -23,9 +23,11 @@ Open [claude.ai/directory/manage](https://claude.ai/directory/manage), choose **
 | Plugin path | `plugin` |
 | Branch | `main` |
 | Name | Halfdoor |
-| Short description | Work with Claude privately. An AI model on your own computer reads your private files, and Claude only sees what you allow. |
+| Short description | Work with Claude privately. An AI model on your own computer reads your private files, and Claude only sees what you allow. For Claude Code. For normal chats, use the download at halfdoor.app. |
 | Documentation, support, privacy policy | Filled in from `plugin.json` |
 | Contact email | Yours. It is not in this repository |
+
+**Where the plugin works.** It works in Claude Code. Claude's [platform page](https://claude.com/docs/plugins/platform-support) says Cowork can run it in a session on the person's own computer, which we haven't tried. In normal chats the plugin's local server is ignored, so this listing does not bring Halfdoor into chats. Chats need the desktop download. Don't tick chat as a supported place if the form asks.
 
 The check may say some scripts need a reviewer. That is expected: the plugin runs a local server and installs packages from npm.
 
@@ -60,7 +62,7 @@ Paste this into the testing notes.
 >
 > A user can also add a whole drive or computer. It is then always private, system folders and password files are left out, and the user picks the files for every job.
 >
-> Optional: ask "What ready-made tasks are there for contracts?" There are 12 tasks for legal, accounting, health and household paperwork. They run on the local model like any other job, and each tells the user what to check. They give no advice. The hiding presets in the app make no claim of compliance.
+> Optional: ask "What ready-made tasks are there for contracts?" There are 13 tasks for legal, accounting, health and household paperwork. They run on the local model like any other job, and each tells the user what to check. They give no advice. The hiding presets in the app make no claim of compliance.
 >
 > Gmail is coming soon and is switched off until Google approves Halfdoor, so there is nothing to test there yet. Connecting Outlook is optional and uses the tester's own Microsoft account. Access is read-only. Use a mailbox with nothing private in it.
 >

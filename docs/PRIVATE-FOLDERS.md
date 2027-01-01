@@ -86,6 +86,14 @@ In Claude Desktop:
 
 Also turn off any installed extensions that can read files (look in Settings), and in Claude Code type `/mcp` to see its servers. Halfdoor does not check either of these for you. If you cannot tell what a server can do, remove it.
 
+## When your Mac asks about "node"
+
+Your Mac may say "node" wants to access your Desktop, Documents or Downloads folder. That is Halfdoor. Node is the program inside it that reads your files. Choose **Allow** if the folder you picked is in there.
+
+- macOS asks about the whole Desktop, Documents or Downloads folder, even if you picked one folder inside it. Halfdoor limits itself to the folder you picked. macOS does not enforce that limit.
+- To give it less, make a new folder directly in your home folder (in Finder, choose Go, then Home) and pick that one. By our reading, macOS doesn't ask about folders there. We haven't tested this yet.
+- To turn it off later, open System Settings, then Privacy & Security, then Files & Folders, and switch off the access under node. Halfdoor then can't read a folder kept there.
+
 ## On Windows, check for OneDrive
 
 Windows often keeps Desktop, Documents and Pictures in OneDrive, which copies them to Microsoft's servers. Halfdoor doesn't change that. If your files should stay on your computer only, put them in a folder OneDrive doesn't cover, such as `C:\Users\you\Private work`. In File Explorer, folders kept in OneDrive show a cloud or a green tick next to their name.

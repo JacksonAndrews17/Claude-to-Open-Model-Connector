@@ -17,13 +17,15 @@ import type { Secret } from './redact.ts';
 import { createKey } from './key.ts';
 import type { Key } from './key.ts';
 import { groupOf, hiding, hides, safeName, samePrivacy, strictest } from './rules.ts';
+import { repeatsWish } from './wishes.ts';
+import type { Wish } from './wishes.ts';
 import type { Flag, Hidden, PageItem, PageJob, PagePreview, PageSource, StandIn } from './types.ts';
 
 /** The most text released without a person, whatever the settings file says. */
 export const MAX_UNSEEN_CHARS = 4000;
 const LONG_VALUE = 120;
 
-export interface DeskJob { job_id: string; label: string; instruction: string; source: string; /** Details the instruction named by label. Hidden in every answer, even if the file lacks them. */ named?: Secret[]; stands_for?: Hidden[] }
+export interface DeskJob { job_id: string; label: string; instruction: string; source: string; /** Details the instruction named by label. Hidden in every answer, even if the file lacks them. */ named?: Secret[]; stands_for?: Hidden[]; /** How the person asked the model to write. */ wishes?: Wish[] }
 export interface Answer {
   job_id: string; unit_id: string; item_id: string;
   /** Real name, for the page. */ file: string; alias: string; part?: string;
@@ -45,7 +47,7 @@ export interface Desk {
   /** Looks for private details in a file and an answer. Real answers and previews both use it. */
   find(a: Pick<Answer, 'source_text' | 'answer' | 'model' | 'context' | 'signal'>): Promise<Finds>;
   /** What `review` would make of an answer, for the person only. Nothing is logged, held or released. `words` can only hide more. */
-  preview(p: Pick<Answer, 'file' | 'source_text' | 'scanned' | 'answer'> & { source: string; finds: Finds; words: string[]; /** The text is a model's answer, not the file itself. */ asked: boolean }): PagePreview;
+  preview(p: Pick<Answer, 'file' | 'source_text' | 'scanned' | 'answer'> & { source: string; finds: Finds; words: string[]; /** The text is a model's answer, not the file itself. */ asked: boolean; wishes?: Wish[] }): PagePreview;
   /** No more answers will come for this job. */
   unitsDone(job_id: string): void;
   /** A file that gave no answer. The reason is for the person only. */
@@ -72,6 +74,8 @@ export interface Desk {
   approveRest(job_id: string, items: { key: string; hash: string }[]): void;
   edit(key: string, hash: string, text: string): void;
   reject(key: string): void;
+  /** Hides details in another version of a waiting answer, which the person may then send as an edit. Releases nothing. */
+  reword(key: string, hash: string, text: string, found: Secret[]): string;
   jobs(): PageJob[];
   source(key: string): PageSource;
   readonly stopped: boolean;
@@ -111,9 +115,10 @@ export function createDesk(o: {
   }
 
   /** Without `look`, this is a real answer in its job. With it, a preview, whose numbers are thrown away so that it uses none of the folder's. */
-  function prepare(a: Answer, found: Secret[], extra: Flag[], look?: { privacy: Privacy }): Item {
+  function prepare(a: Answer, found: Secret[], extra: Flag[], look?: { privacy: Privacy; wishes: Wish[] }): Item {
     const from = jobs.get(a.job_id)?.source ?? '', privacy = look?.privacy ?? levels.privacy(from), source = clean(a.source_text);
-    const secrets = [...found, ...(a.known ?? []).filter(k => !found.includes(k))];
+    const wishes = look ? look.wishes : jobs.get(a.job_id)?.wishes ?? [];
+    const secrets = [...found, ...[...a.known ?? [], ...wishes.flatMap(w => w.details)].filter(k => !found.includes(k))];
     const h = createHider(secrets, { ...hiding(privacy, source), ...(!look && { label: numbers.of(from).label }) }), structured = 'items' in a.answer;
     const safe = 'items' in a.answer ? { items: hideIn(a.answer.items, h) as Record<string, unknown>[] } : { text: h.hide(clean(a.answer.text)) };
     const text = show(safe), hidden = h.hidden(), key = `${a.job_id}/${a.item_id}`;
@@ -125,6 +130,7 @@ export function createDesk(o: {
       ...(!structured || strings(a.answer).some(s => s.length > LONG_VALUE) ? ['free_text' as const] : []),
       ...(text.length > Math.min(MAX_UNSEEN_CHARS, o.maxChars()) ? ['too_long' as const] : []),
       ...(a.scanned ? ['scanned' as const] : []),
+      ...(repeatsWish(show(a.answer), source, wishes) ? ['repeats_wish' as const] : []),
       ...extra,
     ];
     return { ...a, key, text, privacy, name, extra, left, hash: hashOf(key, name, text), structured, flags, hidden, expires: Infinity, secrets };
@@ -157,7 +163,7 @@ export function createDesk(o: {
 
   /** Whether an answer leaves without a person, at any level but bypass. */
   const passes = (level: ApprovalLevel, flags: Flag[], rest = false) =>
-    !flags.includes('check_incomplete') && !flags.includes('too_long') && !flags.includes('scanned') && (level === 'auto' || rest || (level === 'ask_if_flagged' && !flags.length));
+    !flags.includes('check_incomplete') && !flags.includes('too_long') && !flags.includes('scanned') && !flags.includes('repeats_wish') && (level === 'auto' || rest || (level === 'ask_if_flagged' && !flags.length));
 
   const privateMarks = (privacy: Privacy, text: string, secrets: Secret[]) => [
     ...(hiding(privacy, clean(text)).extras?.(text) ?? []).map(s => ({ start: s.start, end: s.end, kind: 'private' as const })),
@@ -250,9 +256,9 @@ export function createDesk(o: {
       return { secrets: [...found.secrets, ...again.secrets, ...patternSecrets(source), ...patternSecrets(raw)], complete: found.complete && again.complete };
     },
 
-    preview({ source, finds, words, asked, ...a }) {
+    preview({ source, finds, words, asked, wishes = [], ...a }) {
       const level = levels.of(source), bypass = level === 'bypass' && !a.scanned, now = levels.privacy(source), privacy = strictest(now, { ...now, words });
-      const i = prepare({ ...a, alias: '', job_id: '', unit_id: '', item_id: '' } as unknown as Answer, finds.secrets, finds.complete ? [] : ['check_incomplete'], { privacy });
+      const i = prepare({ ...a, alias: '', job_id: '', unit_id: '', item_id: '' } as unknown as Answer, finds.secrets, finds.complete ? [] : ['check_incomplete'], { privacy, wishes });
       return {
         file: a.file, ...(privacy.file_names === 'shown' && { alias: i.name }), asked, level, complete: finds.complete,
         text: bypass ? show(a.answer) : i.text, hidden: bypass ? [] : i.hidden, left_visible: bypass ? [] : i.left, flags: bypass ? [] : i.flags,
@@ -323,6 +329,16 @@ export function createDesk(o: {
       emit({ type: 'gate.edited', ...sized(j, i, text), actor: { kind: 'person' } });
       release(j, i, text, text === i.text ? 'local' : 'mixed');
       o.onChange?.(j.job_id);
+    },
+    reword(key, hash, text, found) {
+      const { i } = waiting(key, hash), mine = new Set(i.hidden.map(h => h.label));
+      // No new numbers: a label Claude has not seen in this answer would say nothing, and would change the folder's count.
+      const h = createHider([...i.secrets, ...found], { ...hiding(i.privacy, clean(i.source_text)), label: () => '[hidden]' });
+      // Labels already in the answer stay. Hiding would take them for look-alikes from a file.
+      const one = (s: string) => clean(s).split(/(\[(?:[a-z]+ \d+|hidden)\])/).map((p, k) => k % 2 && (p === '[hidden]' || mine.has(p)) ? p : h.hide(p)).join('');
+      if (!i.structured) return one(text);
+      const each = (v: unknown): unknown => typeof v === 'string' ? one(v) : typeof v === 'number' ? hideIn(v, h) : v;
+      return JSON.stringify((JSON.parse(text) as Record<string, unknown>[]).map(x => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, each(v)]))), null, 2);
     },
     reject(key) {
       const { j, i } = waiting(key);
