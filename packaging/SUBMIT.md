@@ -59,7 +59,7 @@ Paste this into the testing notes.
 >
 > A user can also add a whole drive or computer. It is then always private, system folders and password files are left out, and the user picks the files for every job.
 >
-> Connecting Gmail or Outlook is switched off until Halfdoor is registered with Google and Microsoft, so there is nothing to test there yet.
+> Connecting Gmail is switched off until Halfdoor is registered with Google, so there is nothing to test there yet. Connecting Outlook is optional and uses the tester's own Microsoft account.
 >
 > `npm install` and `npm test` in the repository run every automated test without a model.
 
