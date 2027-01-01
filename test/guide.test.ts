@@ -387,3 +387,14 @@ test('in the chat: the small privacy check is offered once, and downloaded only 
   state = 'ready';
   assert.match((await p.chat.step({ step: 'privacy_check' })).say, /already on this computer/); assert.equal(started, 1);
 });
+
+test('a computer with room for Standard is not pointed to Light, even when Light is there already', async t => {
+  const server = createServer((_req, res) => void res.end(JSON.stringify({ data: [{ id: 'qwen3.5:2b' }], models: [{ name: 'qwen3.5:2b' }] })));
+  await new Promise<void>(ok => server.listen(0, '127.0.0.1', ok));
+  t.after(() => { server.closeAllConnections(); server.close() });
+  const apps: GuideOptions['apps'] = [['Ollama', `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`]];
+  const big = (await (await chatting(t, { apps })).look()).suggested_model!, small = (await (await chatting(t, { apps, memoryGb: 8 })).look()).suggested_model!;
+  assert.deepEqual([big.name, big.installed], ['qwen3.5:4b', false]);
+  assert.deepEqual([small.name, small.installed], ['qwen3.5:2b', true]);
+  assert.match(small.about, /Check every answer/);
+});

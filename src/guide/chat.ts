@@ -4,7 +4,7 @@
  * It adds folders only as private, only those the person picks in their own folder chooser, and can't approve, open or loosen anything.
  */
 import { LwError } from '../contract/index.ts';
-import { HIDING_TESTED } from './models.ts';
+import { HIDING_TESTED, isFallback } from './models.ts';
 import type { ToolInput, ToolOutput } from '../contract/index.ts';
 import type { Found } from '../setup.ts';
 import { DOWNLOAD_PAGE } from './apps.ts';
@@ -73,7 +73,7 @@ export function createChat(p: ChatParts): Chat {
 
   async function look(): Promise<Status> {
     const s = await p.state(), best = s.offers.find(o => o.suggested)!;
-    const usable = s.apps.filter(a => a.models.length), d = s.download;
+    const found = s.apps.flatMap(a => a.models).find(m => !isFallback(m, s.memory_gb)), d = s.download;
     const mine = s.folders.length;
     const app: Status['app'] = s.apps[0] ? { state: 'open', name: s.apps[0].app as 'Ollama' | 'LM Studio' }
       : (i => i ? { state: 'closed' as const, name: i.name } : { state: 'missing' as const })(p.system.installed());
@@ -89,8 +89,8 @@ export function createChat(p: ChatParts): Chat {
       computer: { system: s.platform, memory_gb: s.memory_gb, ...(s.free_gb !== undefined && { free_gb: s.free_gb }) },
       app,
       ...(s.model && { model: { name: s.model.name, ready: s.model.ready } }),
-      ...(next === 'get_model' && { suggested_model: usable.length && !best.installed
-        ? { name: usable[0]!.models[0]!, installed: true, about: 'Already on this computer. We have not tested every model, so check its answers.' }
+      ...(next === 'get_model' && { suggested_model: found && !best.installed
+        ? { name: found, installed: true, about: 'Already on this computer. We have not tested every model, so check its answers.' }
         : { name: best.name, installed: best.installed, about: `${best.tier}. ${best.about}${HIDING_TESTED.includes(best.name) ? '' : ' We have not tested how well it finds private details.'}`, ...(!best.installed && { download_gb: best.gb }) } }),
       ...(d && { download: { name: d.name, state: d.state, percent: d.total ? Math.floor(d.done / d.total * 100) : 0, ...(d.message && { message: d.message }) } }),
       ...(own && { halfdoor_app: own }),

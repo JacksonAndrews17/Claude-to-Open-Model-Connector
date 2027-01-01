@@ -43,6 +43,8 @@ const config = (sources: unknown[]) => Config.parse({ model: { base_url: 'http:/
 const cfg = config([{ id: 'c', path: join(tmp, 'contracts'), mode: 'open' }]);
 confirmSource(home, cfg.sources[0]!, join(tmp, 'contracts'));
 const sources = createSources(cfg, home);
+/** A new look at the folder. `sources` keeps its last one for a while when that one was slow, as it can be on a busy computer. */
+const lookNow = () => createSources(cfg, home).list('c');
 const refused = (rel: string, code = 'path_blocked') => assert.rejects(sources.read('c', rel), (e: Error & { code: string }) => {
   assert.equal(e.code, code, `${JSON.stringify(rel)}: ${e.code}`);
   assert.ok(!e.message.includes(tmp) && !e.message.includes('secret') && !e.message.includes('.txt'));
@@ -94,7 +96,7 @@ test('a file or folder replaced by a link after listing', async () => {
   const p = put('contracts/later.txt');
   const d = join(tmp, 'contracts/later');
   put('contracts/later/secret.txt');
-  assert.ok((await sources.list('c')).files.some(f => f.rel === 'later.txt'));
+  assert.ok((await lookNow()).files.some(f => f.rel === 'later.txt'));
   unlinkSync(p);
   symlinkSync(secret, p);
   await refused('later.txt');
@@ -120,7 +122,7 @@ test('content and type rules', async () => {
   await refused('big.txt', 'too_large');
   for (const rel of ['bad.txt', 'folder.txt', 'pipe.txt', 'hard.txt', 'gone.txt']) await refused(rel, 'unreadable_file');
   await refused('photo.gif', 'unsupported_type');
-  const names = (await sources.list('c')).files.map(f => f.rel);
+  const names = (await lookNow()).files.map(f => f.rel);
   assert.ok(!names.includes('hard.txt') && (process.platform === 'win32' || !names.includes('pipe.txt')));
   unlinkSync(join(tmp, 'contracts/hard.txt'));
 });
