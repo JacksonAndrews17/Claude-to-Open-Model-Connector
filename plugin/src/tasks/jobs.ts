@@ -55,12 +55,11 @@ export const JOBS: readonly ReadyJob[] = [
       {
         id: 'parts', title: 'Copy the amounts that make up each total', kind: 'copy',
         instruction: 'If this file is a bill, invoice or receipt, list the amounts that add up to its final total: each line\'s amount, delivery, discounts and tax. Return one entry for each. Do not list subtotals or the final total, and do not add anything up. If it is anything else, return an empty list.',
-        output_schema: row({ what: text('What the amount is for, in a few words.'), amount: text('The amount exactly as written. Put a minus sign before a discount.') }),
+        output_schema: row({ what: text('What the amount is for, as written.'), amount: text('The amount exactly as written. Put a minus sign before a discount.') }),
       },
       { id: 'table', title: 'Put the details and the category side by side', kind: 'copy', uses: ['bill', 'group'], code: { do: 'join', left: 'bill', right: 'group' } },
       { id: 'added', title: 'Add up the parts of each bill', kind: 'copy', uses: ['parts'], code: { do: 'sum', of: 'parts', field: 'amount', into: 'added_up' } },
       { id: 'adds_up', title: 'Check that the parts come to the total', kind: 'check', uses: ['added', 'bill'], code: { do: 'compare', left: { step: 'added', field: 'added_up' }, is: '=', right: { step: 'bill', field: 'total' }, within: 0.01 } },
-      { id: 'as_written', title: 'Check that the total is in the file', kind: 'check', uses: ['file', 'bill'], code: { do: 'in_file', of: 'bill', fields: ['total'] } },
       { id: 'twice', title: 'Look for bills that appear twice', kind: 'check', over: 'all_together', uses: ['bill'], code: { do: 'duplicates', of: 'bill', fields: ['supplier', 'number'] } },
     ]),
   },
@@ -85,7 +84,6 @@ export const JOBS: readonly ReadyJob[] = [
         output_schema: row({ in_plain_words: text('One or two sentences.') }),
       },
       { id: 'table', title: 'Put the terms and the explanation side by side', kind: 'copy', uses: ['terms', 'plain'], code: { do: 'join', left: 'terms', right: 'plain' } },
-      { id: 'really_there', title: 'Check that each copied sentence is in the agreement', kind: 'check', uses: ['file', 'terms'], code: { do: 'in_file', of: 'terms', fields: ['quote'] } },
     ]),
   },
   {
@@ -121,7 +119,6 @@ export const JOBS: readonly ReadyJob[] = [
         output_schema: row({ name: text('How to address the donor, such as "Ms Okafor".'), amount: text('The amount with its currency, such as "£50".'), date: text('The date of the gift.') }, 'name', 'amount', 'date'),
       },
       { id: 'letter', title: 'Put the name and gift into your letter', kind: 'write', uses: ['gift'], code: { do: 'fill_template', of: 'gift', template: 'Dear {{name}},\n\nThank you for your gift of {{amount}} on {{date}}. It makes a real difference to our work.\n\nWith warm thanks' } },
-      { id: 'as_written', title: 'Check that each name and amount is in the file', kind: 'check', uses: ['file', 'gift'], code: { do: 'in_file', of: 'gift', fields: ['name', 'amount'] } },
     ]),
   },
   {
@@ -134,9 +131,8 @@ export const JOBS: readonly ReadyJob[] = [
       {
         id: 'quotes', title: 'Copy what matters to your question, with a theme', kind: 'copy',
         instruction: 'This is an interview or a survey answer. List what the person being interviewed said about what helps them, what gets in their way, and what they would change. Copy their words exactly, one or two sentences at a time. Leave out the interviewer\'s words. Return an empty list if nothing fits.',
-        output_schema: row({ quote: text('Their words, copied exactly.'), theme: one('The closest theme.', 'what_helps', 'what_gets_in_the_way', 'what_to_change', 'other'), about: text('What it is about, in under 8 words.') }),
+        output_schema: row({ quote: text('Their words, copied exactly.'), theme: one('The closest theme.', 'what_helps', 'what_gets_in_the_way', 'what_to_change', 'other') }),
       },
-      { id: 'really_said', title: 'Check that each quote is in the transcript', kind: 'check', uses: ['file', 'quotes'], code: { do: 'in_file', of: 'quotes', fields: ['quote'] } },
     ]),
   },
   {
@@ -154,7 +150,6 @@ export const JOBS: readonly ReadyJob[] = [
           amount: text(`The amount to pay, with its currency. ${AS_WRITTEN}`), number: text(`The bill's own number. ${AS_WRITTEN}`),
         }, 'amount', 'number'),
       },
-      { id: 'as_written', title: 'Check that each amount is in the file', kind: 'check', uses: ['file', 'bill'], code: { do: 'in_file', of: 'bill', fields: ['amount'] } },
       { id: 'totals', title: 'Add up each kind', kind: 'copy', over: 'all_together', uses: ['bill'], code: { do: 'sum', of: 'bill', field: 'amount', by: 'kind' } },
       { id: 'twice', title: 'Look for bills that were counted twice', kind: 'check', over: 'all_together', uses: ['bill'], code: { do: 'duplicates', of: 'bill', fields: ['number'] } },
     ]),
@@ -193,7 +188,7 @@ export const JOBS: readonly ReadyJob[] = [
       {
         id: 'actions', title: 'List who agreed to do what, and by when', kind: 'copy',
         instruction: 'List each thing that someone in these meeting notes agreed to do. Return one entry for each. Leave out ideas that nobody took on. Return an empty list if there are none.',
-        output_schema: row({ what: text('What will be done, in under 20 words.'), who: text('Who will do it, as written.'), by: text('By when, as written.'), meeting: text('The date of the meeting, as written.') }, 'who', 'by', 'meeting'),
+        output_schema: row({ what: text('What will be done, in the words of the notes.'), who: text('Who will do it, as written.'), by: text('By when, as written.'), meeting: text('The date of the meeting, as written.') }, 'who', 'by', 'meeting'),
       },
       {
         id: 'page', title: 'Write one page over all the meetings', kind: 'write', over: 'all_together', uses: ['actions'],
