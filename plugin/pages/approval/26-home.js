@@ -22,14 +22,18 @@
       const back = (x) => view && view.frame.contentWindow && view.frame.contentWindow.postMessage(Object.assign({ halfdoor: 1, id: m.id }, x), '*'); // The frame has no address of its own to name.
       const whole = (n) => (Number.isSafeInteger(n) && n >= 0 ? n : 0);
       try {
-        back({ data: await call('GET', m.read === 'status' ? '/floor/status' : '/floor/events?after=' + whole(m.after) + '&limit=' + Math.min(500, whole(m.limit) || 200)) });
+        if (m.read === 'events') { back({ data: await call('GET', '/floor/events?after=' + whole(m.after) + '&limit=' + Math.min(500, whole(m.limit) || 200)) }); return; }
+        const data = await call('GET', '/floor/status');
+        // The person's own names for their folders. The floor's own address doesn't know them, because any program here can read that.
+        data.folder_names = Object.fromEntries((state ? state.folders : []).map((f) => [f.source, folderName(f)]));
+        back({ data });
       } catch (e) { back({ failed: true }); }
     }
 
     window.addEventListener('message', (e) => {
       const m = e.data;
       if (!view || !view.frame.contentWindow || e.source !== view.frame.contentWindow || !m || m.halfdoor !== 1) return;
-      if (m.ready) view.box.classList.add('ready');
+      if (m.ready) { view.box.classList.add('ready'); view.box.classList.toggle('simple', m.ready === 'simple'); }
       else if (typeof m.open === 'string') showFirst(m.open);
       else if (Number.isSafeInteger(m.id) && (m.read === 'status' || m.read === 'events')) { if (tab === 'home') answer(m); else if (held.length < 4) held.push(m); } // Nobody is looking, so it can wait.
     });
@@ -43,21 +47,21 @@
       build,
       shown() { const list = held; held = []; for (const m of list) answer(m); },
       draw() {
-        const n = flow.left(), jobs = state.jobs.filter((j) => j.running), fresh = !state.started, own = state.folders.length > 0;
-        const now = JSON.stringify([n, jobs.map((j) => j.label), fresh, own, state.stopped]);
+        const n = flow.left(), jobs = state.jobs.filter((j) => j.running), fresh = !state.started, own = state.folders.length > 0, model = state.model !== 'no-model-chosen';
+        const now = JSON.stringify([n, jobs.map((j) => j.label), fresh, own, model, state.stopped]);
         if (now === sig) return;
         sig = now;
         setText(view.title, n ? (n === 1 ? '1 answer is' : n + ' answers are') + ' waiting for you' : state.stopped ? 'Everything is stopped' : jobs.length ? 'Working' : fresh ? 'Welcome to Halfdoor' : 'All quiet');
-        view.text.replaceChildren(n ? 'Claude can\u2019t see ' + (n === 1 ? 'it' : 'them') + ' until you send ' + (n === 1 ? 'it' : 'them') + '.'
+        view.text.replaceChildren(...[n ? 'Claude can\u2019t see ' + (n === 1 ? 'it' : 'them') + ' until you send ' + (n === 1 ? 'it' : 'them') + '.'
           : state.stopped ? 'Nothing goes to Claude until you start again.'
-          : jobs.length ? ['The model on this computer is reading for \u201c', bdi(jobs[0].label), '\u201d', jobs.length > 1 ? ' and ' + (jobs.length - 1) + ' more' : '', '.'].map((x) => x)
+          : jobs.length ? ['The model on this computer is reading for \u201c', bdi(jobs[0].label), '\u201d', jobs.length > 1 ? ' and ' + (jobs.length - 1) + ' more' : '', '.']
           : fresh ? 'Your files are read here, on this computer. Claude gets only what you allow.'
-          : 'Nothing is waiting for you. Ask Claude when you need something from your files.');
+          : 'Nothing is waiting for you. Ask Claude when you need something from your files.'].flat().filter(Boolean));
         view.go.hidden = !n;
         view.start.replaceChildren(...(!fresh ? [] : [el('section', { class: 'card' },
-          el('h3', null, own ? 'Try it now' : 'First, add a folder'),
-          own ? el('p', null, 'Copy one of these into your chat with Claude. You see every answer here before Claude does.') : el('p', null, 'Pick one with files you would like help with. Nothing in it goes to Claude by itself.'),
-          own ? el('ul', { class: 'asks' }, FIRST_ASKS.map(copied)) : el('div', { class: 'row' }, button('Add a folder\u2026', () => { showTab('folders'); openAdder(); }, { class: 'primary' })))]));
+          el('h3', null, !model ? 'Finish setting up' : own ? 'Try it now' : 'First, add a folder'),
+          !model ? [el('p', null, 'Halfdoor needs a model on this computer to read for you. Claude can help you pick one. Copy this into your chat:'), el('ul', { class: 'asks' }, copied('Set up Halfdoor for me.'))] : own ? el('p', null, 'Copy one of these into your chat with Claude. You see every answer here before Claude does.') : el('p', null, 'Pick one with files you would like help with. Nothing in it goes to Claude by itself.'),
+          !model ? null : own ? el('ul', { class: 'asks' }, FIRST_ASKS.map(copied)) : el('div', { class: 'row' }, button('Add a folder\u2026', () => { showTab('folders'); openAdder(); }, { class: 'primary' })))]));
       }
     };
   })();
