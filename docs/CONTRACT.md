@@ -64,7 +64,7 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
   or durations out. Anything that could be a date is kept. No other `format` is accepted.
 - **Results are untrusted.** Each page carries a fixed `note` saying so, because file text
   can hold instructions aimed at Claude.
-- **Page size** is 60,000 characters, to stay under Claude Code's default limit.
+- **Page size** is 40,000 characters. Claude Code was reported to put a tool result of more than 50,000 in a file, and the rest of the answer needs room too.
 - **Errors** are `{"error": {"code", "message"}}` with `isError`. For a private folder the
   message is generic and names no file.
 - **`list_sources`** gives a private folder's `file_names` and `hidden_details`, plus `folder_name` and `names` only when the person chose to show them. It never says whether there is a word list. In a big folder it waits about three seconds, then gives what was found so far with `still_counting`.
@@ -81,7 +81,7 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 
 ## Jobs with steps
 
-The shapes are in [`work.ts`](../src/contract/work.ts). **Being built for 0.6.0:** `start_job` refuses `steps`, `trial`, `redo` and `results_to: person` until the engine is there. [Stand-ins](../src/fake-model/work.ts) give fixed answers in the same shapes.
+The shapes are in [`work.ts`](../src/contract/work.ts). The engine is in [`src/work`](../src/work), and [stand-ins](../src/fake-model/work.ts) give fixed answers in the same shapes.
 
 - **A step** names a kind of work (`copy`, `sort`, `judge`, `write` or `check`) and never a model. Who does it is the most local helper likely to do it well: the local model, Halfdoor's own code, Claude, then the person. Claude's choice beats that suggestion, and the person's choice beats both.
 - **Code** is a closed list with settings: `sum`, `compare`, `date_difference`, `duplicates`, `in_file`, `sort_rows`, `join` and `fill_template`. There is no way to give it a formula or a program. Labels such as `[amount 2]` are refused in it, because comparing a hidden amount with a number would reveal it.
@@ -97,7 +97,11 @@ The shapes are in [`work.ts`](../src/contract/work.ts). **Being built for 0.6.0:
 
 - **A job with `results_to: person` tells Claude one fixed thing.** Its status is always `with_person`, its counts never change, and the log has one event, `job.with_person`. Nothing says whether it started, failed, was doubtful, was done again, ended or was saved. Claude writes the instructions and the checks, so any of those would answer a question it chose.
 - **Only the person starts** a full run of a private folder, in the app.
-- **`redo` and `view: to_check`** are for open folders only.
+- **`redo` and `view: to_check`** are for open folders only. A piece is done again once, and up to three times while that keeps removing doubts.
+- **Checks run on every file.** In an open folder what they find is in `doubts`. In a private folder only the person sees it. The checks on a private trial run after everything Claude could notice, so they can't change a retry, an order or an event.
+- **All files together** is one more unit, called `all files`, after the others. It reads what earlier steps made, never the files. A file or a list that is too long is read in parts, and the answer says so to the person.
+- **Work Claude can't see** has its own queue ([`unseen.ts`](../src/work/unseen.ts)). It writes no event, is not in `floor_status` and doesn't report the model app as gone. Jobs the person starts have numbers from 900,000,001, and Claude gets `unknown_job` for them.
+- **A private job with steps keeps Halfdoor running for a day**, because its answers are only in memory. The time is fixed, so it doesn't show whether the person saved them.
 - **Scores** are a suggestion, never a lock. `list_scores` leaves out anything that rests on a private folder. It does not say so, but this page does.
 
 ### Scores
