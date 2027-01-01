@@ -474,9 +474,10 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       reload(); called(c, 'list_sources');
       let room = MOST_NAME_CHARS;
       const listed = await Promise.all(sources.all().map(async s => ({ s, ...await sources.list(s.id, LOOK_MS).then(l => ({ l, e: undefined }), (e: unknown) => ({ l: undefined, e })) })));
+      const undecided = goneFromForm(home);
       const out = {
         sources: listed.map(({ s, l, e }) => {
-          const ready = s.ready && !!l, why = s.not_ready_reason ?? (s.kind === 'mail' && e instanceof LwError ? e.code : 'unreadable_file' as const);
+          const wait = undecided.includes(s.id), ready = s.ready && !!l && !wait, why = s.not_ready_reason ?? (wait ? 'needs_confirmation' as const : undefined) ?? (s.kind === 'mail' && e instanceof LwError ? e.code : 'unreadable_file' as const);
           const p = s.mode === 'private' ? visible(s.id) : undefined;
           const names = ready && (!p || p.file_names === 'shown') ? [] as string[] : undefined;
           for (const f of names ? l!.files.slice(0, MOST_NAMES) : []) {
