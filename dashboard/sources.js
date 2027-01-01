@@ -133,7 +133,7 @@ export function liveSource(read, on, { everyMs = 2000, history = 400, timers } =
       const asked = error.retryAfterMs > 0 ? error.retryAfterMs : 0;
       notBefore = asked ? t.now() + asked : 0;
       if (!halted) later(Math.max(asked, Math.min(30000, everyMs * 2 ** fails)));
-      on.problem?.({ message: error.plain ?? 'Could not read the floor.', retrying: !halted });
+      on.problem?.({ message: error.plain ?? 'Could not reach Halfdoor.', retrying: !halted });
     } else {
       fails = 0;
       halted = null;
@@ -191,7 +191,7 @@ export function localReader(base = '') {
 }
 
 export function claudeReader(mcp, server) {
-  const refused = 'You chose not to let this page read the floor.';
+  const refused = 'You chose not to let this page show your live view.';
   const plain = e => {
     const extra = { code: e?.code, retryAfterMs: e?.retryAfterMs };
     switch (e?.code) {
@@ -201,11 +201,11 @@ export function claudeReader(mcp, server) {
       case 'consent_required': case 'approval_required': case 'not_in_manifest': case 'cancelled':
         return lwError(refused, { ...extra, retry: false });
       case 'blocked_by_policy': case 'not_granted': case 'capability_disabled': case 'capability_removed': case 'held_export':
-        return lwError('Reading the floor is not available in this view.', { ...extra, retry: false });
+        return lwError('Your live view is not available here.', { ...extra, retry: false });
       case 'rate_limited':
         return lwError('Too many requests just now. Waiting before the next one.', extra);
       default:
-        return lwError('Could not read the floor.', extra);
+        return lwError('Could not reach Halfdoor.', extra);
     }
   };
   const call = async (tool, args) => {

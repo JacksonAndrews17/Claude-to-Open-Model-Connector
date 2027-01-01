@@ -13,11 +13,11 @@
 <meta property="og:image" content="https://halfdoor.app/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Halfdoor logo beside three painted wooden figures working at benches.">
+<meta property="og:image:alt" content="The Halfdoor logo beside a drawing of a chat with Claude. Two answers wait for approval, and a window shows exactly what Claude will receive.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="<!--ICON-->">
 <!-- Site verification (Google Search Console). Either paste its <meta> tag on the next line and run npm run build:dashboard, or put its google….html file in site/ as it is. -->
-<style>/*FONTS*/
+<style>
 /*STYLE*/
 /*SITE*/</style>
 </head>
@@ -29,19 +29,36 @@
 </nav>
 
 <main id="main" tabindex="-1">
-<div class="band yellow s-hero"><div class="s-pitch">
+<div class="band s-hero"><div class="s-pitch">
   <h1>Work with Claude privately.</h1>
-  <p class="s-lead"><strong>Claude only sees what you allow.</strong> Halfdoor is a free, open source tool. An AI model on your own computer reads your private files, and you decide what goes to Claude.</p>
-  <p>Text you release does go to Claude, and hiding details can miss some. Halfdoor controls only what goes through it. <a href="#limits">See the limits</a>.</p>
+  <p class="s-lead"><strong>Claude only sees what you allow.</strong> An AI model on your own computer reads your private files. You decide what goes to Claude.</p>
   <div class="row"><a class="btn main" href="https://github.com/JacksonAndrews17/Halfdoor#install">Install</a><a class="btn" href="#floor">Try the demo</a></div>
-  <p class="s-status"><strong>This is an early version.</strong> It has been tested on one Mac with Apple silicon, using Ollama. An earlier version installed in the Claude app there, and with five invented contracts only the answers we approved reached Claude. The newest features have passed automated tests only. Local models make mistakes: of 40 invented contracts, qwen3.5:9b got 38 fully right and qwen3.5:4b got 33, in one run each. The Windows version is experimental: it has passed automated tests, but nobody has tried it in the Claude app on a real Windows PC yet. Intel Macs and other models have not been tested, and nobody outside the project has reviewed Halfdoor. Use invented or public files only for now. GitHub has <a href="https://github.com/JacksonAndrews17/Halfdoor#what-has-been-tested">the full list of what was tested</a> and <a href="https://github.com/JacksonAndrews17/Halfdoor#remove-it">how to remove it</a>.</p>
+  <p class="soft">Free and open source. Text you release does go to Claude, and hiding details can miss some. <a href="#limits">See the limits</a>.</p>
 </div>
-  <img src="hero.webp" width="1400" height="1050" alt="Three painted wooden figures working at benches. One raises a yellow flag. An approved sheet of paper floats above them.">
+<figure class="s-show">
+  <div class="s-chat" role="img" aria-label="A drawing of a chat. Someone asks Claude which leases they can leave within 30 days. A card shows that two answers are waiting for them. In the review window they see exactly what Claude will receive, with the landlord's name hidden.">
+    <p class="s-ask">Which of these leases can we leave within 30 days?</p>
+    <div class="s-card"><b><img src="<!--ICON-->" alt="" width="20" height="20">Find notice periods</b><span>2 answers are waiting for you. Claude can’t see them yet.</span>
+      <div class="s-way"><div><!--STACK--><b>1</b>to read</div><div><!--CREW--><b>1</b>being read</div><div class="call"><!--DOOR--><b>2</b>for you</div><div><!--DESK--><b>2</b>for Claude</div></div>
+      <i>Review</i></div>
+    <div class="s-window"><small>From Harbor Bakery lease</small><b>Send this answer to Claude?</b><p>Either side may end it with 14 days’ notice. Landlord: <mark class="hid">[name 1]</mark></p><div><i>Don’t send</i><i>Edit</i><i>Send to Claude</i></div></div>
+  </div>
+  <figcaption class="soft">A drawing with invented files.</figcaption>
+</figure>
 </div>
+
+<section class="band s-steps" aria-label="How it works">
+  <ol class="steps">
+    <li><h2>Ask in the chat</h2><p>You talk to Claude as usual. Claude plans the job and hands the reading to a model on your computer.</p></li>
+    <li><h2>Check what it found</h2><p>Names, account numbers and other details are hidden where they are found. A small window shows exactly what Claude would get. You send it, edit it or hold it back.</p></li>
+    <li><h2>Carry on with Claude</h2><p>Claude finishes the work with what you allowed. A record keeps every word it received.</p></li>
+  </ol>
+</section>
 
 <section id="floor" aria-labelledby="floor-title">
 <div class="band s-stage-head">
   <h2 id="floor-title">Try it yourself</h2>
+  <p class="sub">This is the live view, where you can watch a job as it happens. Pick a job to start.</p>
 </div>
 <!--STAGE-->
 </section>
@@ -49,6 +66,7 @@
 <section class="band" id="summary">
   <h2>Executive summary</h2>
   <p class="sub">Halfdoor is for people who have held back from using Claude because of what’s in their files. You do not need to be technical.</p>
+  <div class="s-note"><p><strong>This is an early version.</strong> It has been tested on one Mac with Apple silicon, using Ollama. An earlier version installed in the Claude app there, and with five invented contracts only the answers we approved reached Claude. The newest features have passed automated tests only. Local models make mistakes: of 40 invented contracts, qwen3.5:9b got 38 fully right and qwen3.5:4b got 33, in one run each. The Windows version is experimental: it has passed automated tests, but nobody has tried it in the Claude app on a real Windows PC yet. Intel Macs and other models have not been tested, and nobody outside the project has reviewed Halfdoor. Use invented or public files only for now. GitHub has <a href="https://github.com/JacksonAndrews17/Halfdoor#what-has-been-tested">the full list of what was tested</a> and <a href="https://github.com/JacksonAndrews17/Halfdoor#remove-it">how to remove it</a>.</p></div>
 
   <h3 class="s-h">What it’s for</h3>
   <div class="cols">
@@ -56,22 +74,14 @@
     <div><h4>Get more done</h4><p class="sub">It helps with files that aren’t private too. Some jobs are one question asked of every file in a folder: sort these, pull the dates out of those, summarize each one. Claude plans the job and hands it to local models, which go through the files, several at once if your computer can. Claude then works from their results instead of reading every file itself.</p><p class="sub">In our test, a small model went through 40 invented contracts in 84 seconds on one Mac and got 33 fully right, so check what matters.</p></div>
   </div>
 
-  <h3 class="s-h">How it works</h3>
-  <ol class="steps">
-    <li>You ask Claude for help, and Claude writes the instructions for the job.</li>
-    <li>Models on your computer go through the files and write a result for each one. Results from open folders go straight to Claude.</li>
-    <li>For private folders, details such as names and account numbers are hidden where they are found, and your approval level decides what waits for you.</li>
-    <li>Claude finishes the task with what it receives, and a log records what that was.</li>
-  </ol>
-
   <h3 class="s-h" id="features">What you can do with it</h3>
   <p class="sub">Most of this is new. It has passed automated tests with invented files, and has not been used in the Claude app yet.</p>
   <ul class="s-can"><li><h4>Add what you want it to read</h4><p>One folder, several, a whole drive or the whole computer. New ones start as private, and you choose the files for each job.</p></li><li><h4>Choose what is hidden</h4><p>Names, contact details, account numbers and health details start hidden, and you can add your own words. Each hidden detail gets a label such as [name 3], so Claude can still follow who is who. Presets give you a starting point, not legal compliance.</p></li><li><h4>See it before Claude does</h4><p>Preview a file with its details hidden, or see an answer as Claude would get it. Nothing is sent.</p></li><li><h4>Start from a ready-made task</h4><p>There are 12, for legal, accounting, health and household paperwork. Each says what to check afterwards. On short invented files, a small model got 67 of 72 answers fully right.</p></li><li><h4>Find the right files first</h4><p>Halfdoor looks for words on your own computer, and you pick which of the matches the model reads.</p></li><li><h4>Use more kinds of file</h4><p>Text, Markdown, Word, PDF, Excel and saved emails, plus clear scans and photos of printed English.</p></li><li><h4>Review a big job in one table</h4><p>Short answers sit together with the flagged ones at the top. You tick each one that may go to Claude.</p></li><li><h4>Put the real names back in</h4><p>Claude writes a letter with the stand-in labels. Your computer fills in the real details and saves it in your private folder. Claude never gets that version.</p></li><li><h4>Keep a record, or delete it</h4><p>See word for word what Claude received, and make a one-page record to print. Old records can be deleted when you choose, or after a number of days.</p></li></ul>
 
   <h3 class="s-h">What Claude gets from a folder</h3>
   <div class="s-two">
-    <div class="s-open"><h4>From an open folder</h4><ul><li>Results, directly</li><li>Real file names</li><li>Full error messages</li></ul><p>Good for public documents and other files that are not sensitive.</p></div>
-    <div class="s-private"><h4>From a private folder</h4><ul><li>Only the text released under the approval level</li><li>Stand-in names such as file_012, unless you choose to show real ones</li><li>A general error with no details</li></ul><p>Everything you type to Claude still reaches Claude, whatever the folder.</p></div>
+    <div><h4>From an open folder</h4><ul><li>Results, directly</li><li>Real file names</li><li>Full error messages</li></ul><p>Good for public documents and other files that are not sensitive.</p></div>
+    <div><h4>From a private folder</h4><ul><li>Only the text released under the approval level</li><li>Stand-in names such as file_012, unless you choose to show real ones</li><li>A general error with no details</li></ul><p>Everything you type to Claude still reaches Claude, whatever the folder.</p></div>
   </div>
 
   <h3 class="s-h">The five approval levels</h3>
@@ -98,7 +108,7 @@
   <p>The aim is a setup where private files stay on your own machine, a local model does the work that needs to stay there, and Claude handles the hard thinking with only what you have chosen to share. You can watch the job while it happens.</p>
 </section>
 
-<section class="band yellow" id="limits">
+<section class="band" id="limits">
   <h2>What it cannot protect</h2>
   <ul class="s-limits">
     <li><strong>Other routes to a folder.</strong> If Claude can open a folder another way, such as through its own shell or another tool, it can read the files there.</li>
@@ -116,9 +126,9 @@
   <ol class="steps">
     <li><strong>Get a model app.</strong> Install Ollama or LM Studio and leave it open. We tested with Ollama.</li>
     <li><strong>Install Halfdoor.</strong> Download the file for your computer and open it. The <a href="https://github.com/JacksonAndrews17/Halfdoor#install">install steps</a> are on GitHub.</li>
-    <li><strong>Open the setup page.</strong> Ask Claude: “Open the Halfdoor setup page.” It helps you get a model that suits your computer, practice on invented letters and add folders. On a Mac, a message may say “node” wants to access your files. That is Halfdoor.</li>
+    <li><strong>Say to Claude “Set up Halfdoor”.</strong> Claude walks you through it in the chat and asks before each step: a model that suits your computer, a practice run on made-up letters, and your first folder. On a Mac, a message may say “node” wants to access your files. That is Halfdoor.</li>
     <li><strong>Block the other ways in.</strong> Claude can have other routes to a private folder. The <a href="https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md">private folder guide</a> closes them and ends with a test. Don’t skip it.</li>
-    <li><strong>Ask Claude.</strong> For example: “Use Halfdoor to summarize each file in my private folder.”</li>
+    <li><strong>Ask Claude.</strong> For example: “Use Halfdoor to tell me what each letter in my folder asks for.”</li>
   </ol>
 </section>
 </main>

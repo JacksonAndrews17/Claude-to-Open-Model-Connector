@@ -1,27 +1,27 @@
-.rt{margin-top:1rem}
+.rt{background:var(--card);border-radius:14px;box-shadow:var(--lift);padding:.4rem 1.2rem 0}
+.rt-intro{display:flex;gap:1rem;align-items:center;justify-content:space-between}
 .rt table{width:100%;border-collapse:collapse;table-layout:fixed}
-.rt thead th{position:sticky;top:0;z-index:1;background:var(--ink);color:var(--paper);text-align:left;padding:.45rem .6rem;font-size:.9rem;vertical-align:bottom}
-.rt .c-tick{width:3.4rem}.rt .c-file{width:16rem}.rt .c-act{width:10rem}
+.rt thead th{position:sticky;top:3.6rem;z-index:1;background:var(--card);color:var(--soft);border-bottom:1px solid var(--line);text-align:left;padding:.5rem .6rem;font-size:.9rem;font-weight:600;vertical-align:bottom}
+.rt .c-tick{width:3.4rem}.rt .c-file{width:16rem}.rt .c-act{width:12rem}
 .rt .rt-group th{text-align:left;padding:1rem .2rem .4rem;font-weight:400}
 .rt .rt-group strong{display:block}
 .rt-item td{border-top:1px solid var(--line);padding:.55rem .6rem;vertical-align:top}
-.rt-item tr:first-child>td{border-top:1px solid var(--edge)}
 .rt-item.ticked>tr:not(.rt-more)>td{background:var(--well)}
 .rt-item.ticked>tr:first-child>td:first-child{box-shadow:inset 5px 0 0 var(--accent)}
 .rt-item>tr{scroll-margin:3rem 0 7rem}
 .rt-item td.rt-tick{padding:0}
 .rt-tick label{display:flex;align-items:center;justify-content:center;min-height:2.75rem;cursor:pointer}
 .rt-tick input{width:1.35rem;height:1.35rem;accent-color:var(--accent)}
-.rt-name{font-size:1rem}
+.rt-name{font-size:1rem;padding:0}
 .rt-act .row{margin:0;gap:.4rem;flex-wrap:nowrap}
-.rt-act button{min-height:2.2rem;padding:.2rem .6rem;font-size:.9rem}
+.rt-act button{white-space:nowrap;min-height:2.2rem;padding:.2rem .6rem;font-size:.9rem}
 .rt-file ul.reasons{margin:.35rem 0 0;gap:.25rem}
 .rt-file ul.reasons li{font-size:.85rem}
 .rt-v{white-space:pre-wrap;unicode-bidi:isolate;direction:ltr}
 .rt-none{color:var(--soft);font-style:italic}
 .rt-key{display:none}
 .rt-more>td>.item{border-top:0;margin-top:0;padding-top:0}
-.rt-bar{position:sticky;bottom:0;z-index:2;background:var(--card);border-top:3px solid var(--ink);padding:.3rem 0}
+.rt-bar{position:sticky;bottom:0;z-index:2;background:var(--card);border-top:1px solid var(--line);padding:.4rem 0}
 .rt-bar p{margin:0;flex:1 1 16rem}
 @media (max-width:56rem){
   .rt table,.rt .rt-group,.rt .rt-group tr,.rt .rt-group th{display:block}

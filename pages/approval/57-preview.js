@@ -105,11 +105,11 @@
     }
 
     function verdict(r) {
-      if (r.level === 'bypass' && !r.waits) return el('p', { class: 'box warn' }, '\u26a0 Bypass is on for this folder, so nothing is hidden and nothing waits for you. Words you try here have no effect until it ends.');
+      if (r.level === 'bypass' && !r.waits) return el('p', { class: 'box warn' }, '\u26a0 Protection is paused for this folder, so nothing is hidden and nothing waits for you. Words you try here have no effect until it ends.');
       if (!r.asked) return null;
       return el('p', { class: r.waits ? null : 'box warn' }, r.waits
-        ? 'At this folder\'s review level, this answer would wait for you first.' + (r.level === 'ask_if_flagged' && !r.flags.includes('scanned') ? ' A job that asks for short, fixed answers may not wait.' : '')
-        : '\u26a0 At this folder\'s review level, this answer would go to Claude without you reading it.');
+        ? 'With your choice for this folder, this answer would wait for you first.' + (r.level === 'ask_if_flagged' && !r.flags.includes('scanned') ? ' A job that asks for short, fixed answers may not wait.' : '')
+        : '\u26a0 With your choice for this folder, this answer would go to Claude without you reading it.');
     }
 
     function draw(r, body) {
@@ -140,7 +140,7 @@
           el('div', { class: 'panel out' }, el('h4', null, r.asked ? 'Claude would receive exactly this' : r.level === 'bypass' ? 'Your file, with nothing hidden' : 'Your file, with details hidden'),
             el('div', { class: 'text', tabindex: '0', role: 'region', 'aria-label': 'Preview of what Claude would get' }, outgoing(r.text))),
           el('div', { class: 'panel' }, el('h4', null, 'From your file'),
-            el('div', { class: 'legend' }, 'Key: ', el('mark', { class: 'm-private' }, 'dashed box = private detail')), card.sourceBox)),
+            el('div', { class: 'legend' }, el('mark', { class: 'm-private' }, 'Private detail')), card.sourceBox)),
         el('p', { class: 'muted' }, 'A clean preview is not proof. Hiding misses things, so look for names and details still showing in the preview. Numbers such as [name 1] can differ in a real job.'),
         r.left_visible.length ? el('p', null, 'Left visible because you chose that for this folder: ' + r.left_visible.map((g) => GROUP_NAME[g] || plain(g)).join('; ') + '.') : null,
         trying,
@@ -157,7 +157,7 @@
     function settingsChanged(f) { stale.hidden = !shown || settings === seenSettings(f); }
 
     const node = el('details', { class: 'part preview' },
-      el('summary', { 'data-fid': id }, 'Preview a file: see what Claude would get'),
+      el('summary', { 'data-fid': id }, 'Try it on a file'),
       el('p', { class: 'muted' }, 'Only you see this. It starts no job, and nothing in it goes to Claude or into a log. Claude gets answers about your files, not the files themselves. The preview shows a whole file so you can check the hiding, or the answer to a question you type.'),
       el('label', { for: find.id }, 'Find a file by name'), find,
       el('label', { for: list.id }, 'File'), list, count,

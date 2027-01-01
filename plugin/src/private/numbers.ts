@@ -22,6 +22,8 @@ export interface Book {
   label(kind: Kind, key: string, value: string): string;
   /** What Claude calls a file in this folder. */
   file(rel: string): string;
+  /** The file behind a name Claude knows it by, for the person's own screen. Gone after a restart. */
+  realFile(alias: string): string | undefined;
   /** Claude has this text now, so it may use the labels in it. */
   sent(text: string): void;
   /** Puts the real details back into an instruction, for the local model only. Refuses a label Claude was never given. */
@@ -67,6 +69,7 @@ export function createNumbers(home?: string): Numbers {
         if (!f) files.set(rel, f = `file_${String(take('file')).padStart(3, '0')}`);
         return f;
       },
+      realFile: alias => [...files].find(([, f]) => f === alias)?.[0],
       sent(text) { for (const [l] of text.matchAll(LABEL)) { const e = byLabel.get(l); if (e) e.sent = true } },
       fill(instruction) {
         const used = new Map<string, Hidden & { secret: Secret }>();

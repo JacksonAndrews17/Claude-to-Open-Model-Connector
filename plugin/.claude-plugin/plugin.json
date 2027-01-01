@@ -27,7 +27,7 @@
     "folder": {
       "type": "directory",
       "title": "Private folder",
-      "description": "Optional. Leave this empty and ask Claude to set up Halfdoor. Or choose a folder the model on your computer may read. You approve every piece of text before Claude sees it.",
+      "description": "Optional. Leave this empty and ask Claude to set up Halfdoor. Or choose a folder the model on your computer may read. You check every answer before Claude gets it.",
       "default": ""
     },
     "model": {

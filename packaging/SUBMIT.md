@@ -50,17 +50,17 @@ Paste this into the testing notes.
 > 2. Install the plugin in Claude Code. Leave its questions empty and restart Claude Code.
 > 3. Say: "Set up Halfdoor." Claude asks before each step. It opens the Ollama download page or app, downloads a model of a few GB, offers a practice run on three invented letters, and opens your computer's folder chooser. Choose the folder from step 1.
 > 4. Ask: "What folders can Halfdoor use?" Claude should see `private-1`, with no folder path or file names.
-> 5. Ask: "Use Halfdoor to find every clause that allows less than 30 days' notice." The approval page opens in your browser. Claude can't see any answer yet.
-> 6. Approve one answer, edit one and reject the rest. Ask Claude to continue. It receives the first two only.
-> 7. On the approval page, open the **Folders and mail** tab and find "What Claude can see". Add a word to hide, or choose to show file names. Showing more asks you to confirm. Claude has no tool to change these.
-> 8. Ask: "Show me the workers." The dashboard opens.
+> 5. Ask: "Use Halfdoor to find every clause that allows less than 30 days' notice." The review window opens. Claude can't see any answer yet.
+> 6. Press Send to Claude on one answer, edit one, and press Don't send on the rest. Ask Claude to continue. It receives the first two only.
+> 7. In Halfdoor, open the folder under **Folders** and find "What Claude can see". Add a word to hide, or choose to show file names. Showing more asks you to confirm. Claude has no tool to change these.
+> 8. Ask: "Show me what Halfdoor is doing." The live view opens.
 > 9. Ask: "Give me the receipt for that job."
 >
 > Optional: ask "Open the Halfdoor setup page." It can add rules to Claude Code's `settings.json` that block Claude from the private folder. It shows the lines first, writes them only when you press the button, and keeps a copy of the old file. Claude has no tool that does this.
 >
 > A user can also add a whole drive or computer. It is then always private, system folders and password files are left out, and the user picks the files for every job.
 >
-> Optional: ask "What ready-made tasks are there for contracts?" There are 12 tasks for legal, accounting, health and household paperwork. They run on the local model like any other job, and each tells the user what to check. They give no advice. The hiding presets on the approval page make no claim of compliance.
+> Optional: ask "What ready-made tasks are there for contracts?" There are 12 tasks for legal, accounting, health and household paperwork. They run on the local model like any other job, and each tells the user what to check. They give no advice. The hiding presets in the app make no claim of compliance.
 >
 > Gmail is coming soon and is switched off until Google approves Halfdoor, so there is nothing to test there yet. Connecting Outlook is optional and uses the tester's own Microsoft account. Access is read-only. Use a mailbox with nothing private in it.
 >

@@ -17,7 +17,7 @@ for (const which of Object.keys(PAGES) as (keyof typeof PAGES)[]) {
 
   test(`${which}: its scripts parse`, () => {
     const scripts = [...page.matchAll(/<script>([^]*?)<\/script>/g)].map(m => m[1]!);
-    assert.equal(scripts.length, ({ light: 1, full: 2, site: 2, privacy: 0 })[which]);
+    assert.equal(scripts.length, ({ light: 1, full: 2, chat: 1, site: 2, privacy: 0 })[which]);
     for (const s of scripts) assert.doesNotThrow(() => new Function(s));
   });
 }
@@ -43,4 +43,10 @@ test('the privacy page has the whole policy, and its links lead somewhere', () =
 test('the privacy page builder escapes HTML and refuses Markdown it cannot show', () => {
   assert.equal(markdown('## A & B\nSee [the <b>](X.md#y)'), '<h2 id="a--b">A &amp; B</h2>\n<p>See <a href="https://github.com/JacksonAndrews17/Halfdoor/blob/main/X.md#y">the &lt;b&gt;</a></p>');
   for (const md of ['#### Too deep', '> quote', '```\ncode\n```', '**open', '[x](javascript:alert)', '- a\n  - b', '![x](y.png)']) assert.throws(() => markdown(md), /can't show/, md);
+});
+
+test('the card in the chat stays small, and carries no demo, folders or file names', () => {
+  const page = readFileSync(PAGES.chat, 'utf8');
+  assert.ok(page.length < 60_000, String(page.length));
+  assert.doesNotMatch(page, /PLAY_|contracts|jsonl|\.sources/);
 });

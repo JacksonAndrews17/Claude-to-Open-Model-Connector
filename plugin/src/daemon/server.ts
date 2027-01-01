@@ -11,6 +11,7 @@ import type { Caller, Core, LocalCore } from '../core/api.ts';
 import { floorRoutes } from '../dashboard/serve.ts';
 import type { Chat } from '../guide/chat.ts';
 import { createGuide } from '../guide/guide.ts';
+import { appInstalled, refreshApp } from '../private/install.ts';
 import { startPage } from '../private/page.ts';
 import type { Page, PageOptions } from '../private/page.ts';
 import { ensureHome } from '../core/home.ts';
@@ -35,6 +36,18 @@ const METHODS: Record<string, { tool?: ToolName; run: Run }> = {
   fillNames: { tool: 'fill_names', run: (core, c, p) => core.fillNames(c, p) },
   stopEverything: { run: async core => { await core.stopEverything(); return null } },
   resume: { run: async core => { await core.resume(); return null } },
+};
+
+/** What a terminal may ask for. `halfdoor review --here` uses these, and so can anything running as the person, so no answer here is private. */
+const Claiming = z.strictObject({ id: z.string().max(40), secret: z.string().min(20).max(100) });
+const TERMINAL: Record<string, (page: Page, params: unknown) => unknown> = {
+  pairTerminal(page, p) {
+    const { hash } = z.strictObject({ hash: z.string().regex(/^[0-9a-f]{64}$/) }).parse(p), asked = page.terminal.ask(hash);
+    page.bring();
+    return asked;
+  },
+  claimTerminal(page, p) { const { id, secret } = Claiming.parse(p); return page.terminal.claim(id, secret) },
+  cancelTerminal(page, p) { const { id, secret } = Claiming.parse(p); page.terminal.cancel(id, secret); return null },
 };
 
 const Rpc = z.object({ method: z.string(), params: z.unknown().optional(), caller: z.object({ app: z.string().max(64) }).optional() });
@@ -98,9 +111,14 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
         // On the person's screen. The address is not in the answer.
         if (asked.data.method === 'openSetup') page.openSetup?.();
         else if (asked.data.method === 'openFloor') page.openFloor();
-        else if (asked.data.method === 'showApproval') page.nudge();
-        else page.open();
+        else if (asked.data.method === 'showApproval') page.nudge(true);
+        else page.bring();
         return send(res, 200, { ok: true, result: null });
+      }
+      if (asked.success && Object.hasOwn(TERMINAL, asked.data.method)) {
+        if (!page) throw new LwError('internal', 'The local pages are not running.');
+        try { return send(res, 200, { ok: true, result: TERMINAL[asked.data.method]!(page, asked.data.params) }) }
+        catch (e) { throw e instanceof z.ZodError ? new LwError('bad_input', 'The request did not have the expected fields.') : e }
       }
       if (asked.success && (asked.data.method === 'setupStatus' || asked.data.method === 'setUp')) {
         if (!page?.setup) throw new LwError('internal', 'The local pages are not running.');
@@ -170,17 +188,17 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
 /** The one web server on this computer: the approval page, and room for the dashboard. */
 async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions['openBrowser']): Promise<Pages> {
   const guide = createGuide({
-    home, core, port: () => page.port, openApproval: show => page.open(show), openFloor: () => page.openFloor(),
-    halfdoorApp: () => page.openInstall && page.installed ? { open: page.openInstall, installed: page.installed } : undefined, ...(openBrowser && { openBrowser }),
+    home, core, port: () => page.port, openApproval: show => page.bring(show), openFloor: () => page.openFloor(),
+    halfdoorApp: () => ({ open: () => page.bring('tab:app'), installed: () => appInstalled({ home }) }), ...(openBrowser && { openBrowser }),
   });
-  const floor = floorRoutes({ core, openApproval: show => page.open(show) });
-  const page: Pages = await startPage({
-    home, desk: core.desk, levels: core.levels, copies: core.copies, mail: core.mail, preview: core.preview, records: core.records, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, stop: core.stopEverything, resume: core.resume,
+  const floor = floorRoutes({ core, openApproval: show => page.bring(show) });
+  const page: Page = await startPage({
+    home, desk: core.desk, levels: core.levels, copies: core.copies, mail: core.mail, preview: core.preview, records: core.records, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, stop: core.stopEverything, resume: core.resume, guard: guide.guard,
     ...(openBrowser && { openBrowser }),
     also: (req, res) => guide.handle(req, res) || floor(req, res),
   });
   core.onWaiting = () => page.nudge();
-  return { ...page, openSetup: guide.open, setup: guide.chat, busy: guide.busy, close: () => { guide.close(); return page.close() } };
+  return { ...page, openInstall: () => page.bring('tab:app'), installed: () => appInstalled({ home }), openSetup: guide.open, setup: guide.chat, busy: guide.busy, close: () => { guide.close(); return page.close() } };
 }
 
 /**
@@ -223,6 +241,8 @@ export async function runDaemon(o: {
   try {
     core = await makeCore({ home, version });
     if ('desk' in core) page = await serveWeb(core, home, o.openBrowser);
+    // After an update, the app in the Applications folder or Start menu still points at the old copy.
+    if (page) setImmediate(() => { try { refreshApp({ home }) } catch { console.error('the app could not be updated') } });
     const daemon = await startDaemon({ core, ...(page && { page }), socketPath: newSocketPath(home), version, ...(idleMs !== undefined && { idleMs }) });
     rmSync(report, { force: true });
     const end = () => void daemon.close();

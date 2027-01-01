@@ -62,6 +62,8 @@ export interface Desk {
   /** What each stand-in in this folder's released text stands for. */
   names(source: string): ReadonlyMap<string, StandIn>;
   readonly namesKept: boolean;
+  /** The person's own name for a file Claude knows as file_012, while it is still in memory. For the page only. */
+  fileName(source: string, alias: string): string | undefined;
   /** Labels Claude already has stop working everywhere, instructions included. */
   forgetNames(source?: string): void;
   stop(): void; resume(): void; close(): void;
@@ -72,6 +74,8 @@ export interface Desk {
   jobs(): PageJob[];
   source(key: string): PageSource;
   readonly stopped: boolean;
+  /** How often everything was stopped, so that what was allowed before a stop can be refused after it. */
+  readonly stops: number;
 }
 
 const hashOf = (key: string, name: string, text: string) => createHash('sha256').update(JSON.stringify([key, name, text])).digest('hex');
@@ -92,7 +96,7 @@ export function createDesk(o: {
   const jobs = new Map<string, Job>();
   /** What the released stand-ins of each folder stand for. In memory only. */
   const keys = new Map<string, Key>();
-  let stopped = false, closed = false;
+  let stopped = false, closed = false, stops = 0;
   const time = () => now().getTime();
 
   async function supported(a: Answer, text: string): Promise<boolean | undefined> {
@@ -220,6 +224,7 @@ export function createDesk(o: {
 
   const desk: Desk = {
     get stopped() { return stopped },
+    get stops() { return stops },
     open(j) { jobs.set(j.job_id, { ...j, running: true, rest: false, waiting: new Map(), released: [], withheld: 0, failures: [] }) },
 
     async review(a) {
@@ -279,13 +284,14 @@ export function createDesk(o: {
     forget(id) { jobs.delete(id) },
     levelChanged(source) { for (const j of jobs.values()) if (j.source === source) j.rest = false },
     names: source => keys.get(source)?.all() ?? new Map(),
+    fileName: (source, alias) => numbers.of(source).realFile(alias),
     get namesKept() { return [...keys.values()].some(k => k.all().size) },
     forgetNames(source) {
       if (source !== undefined) { numbers.forget(source); keys.delete(source); return }
       for (const s of [...keys.keys(), ...[...jobs.values()].map(j => j.source)]) numbers.forget(s);
       keys.clear();
     },
-    stop() { stopped = true; for (const id of jobs.keys()) desk.drop(id) },
+    stop() { stopped = true; stops++; for (const id of jobs.keys()) desk.drop(id) },
     resume() { stopped = false },
     close() { closed = true; clearInterval(timer); jobs.clear() },
 
@@ -307,7 +313,7 @@ export function createDesk(o: {
     },
     edit(key, hash, text) {
       const { j, i } = waiting(key, hash);
-      if (typeof text !== 'string' || !text.trim()) throw new LwError('bad_input', 'There is no text left to send. Use Reject instead.');
+      if (typeof text !== 'string' || !text.trim()) throw new LwError('bad_input', 'There is no text left to send. Use Don\'t send instead.');
       if (i.structured) {
         let v: unknown;
         try { v = JSON.parse(text) } catch { v = undefined }

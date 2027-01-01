@@ -74,5 +74,7 @@ for (let i = 0; i < 40 && await alive(); i++) await sleep(500);
 assert.ok(!await alive(), 'the helper stops once the program is gone');
 await sleep(1000);
 await fake.close();
+// The app window keeps its profile in the data folder, so it is closed first: only the one this check opened.
+if (process.platform === 'win32') execFileSync('powershell', ['-NoProfile', '-Command', "Get-CimInstance Win32_Process | Where-Object { ($_.Name -eq 'msedge.exe' -or $_.Name -eq 'chrome.exe') -and $_.CommandLine -and $_.CommandLine.Contains($env:HD_BASE) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"], { env: { ...process.env, HD_BASE: base } });
 rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
 console.log(`Passed in ${took()}`);

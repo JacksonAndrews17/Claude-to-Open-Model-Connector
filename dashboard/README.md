@@ -1,4 +1,15 @@
-# The workshop floor
+# The live view
+
+Its colors, type and words follow [docs/STYLE.md](../docs/STYLE.md).
+
+People work in the chat. Nothing here has to be open. There are two sizes of the same picture:
+
+- **The card in the chat** (`halfdoor-floor-chat.html`). An [MCP App](https://modelcontextprotocol.io/extensions/apps/overview) that Claude's app draws beside a job. It shows one sentence, four counts and at most two buttons: Review, and Open live view. When everything is decided it offers to tell Claude to continue, which sends one fixed sentence into the chat. Apps that don't draw such cards show Claude's words alone.
+- **The live view** (`halfdoor-floor-3d.html`), a small workshop, for anyone who wants to look closer. It is described below.
+
+What a card shows is kept with the conversation, so it uses only the counts from `floor_status` and the job's name, which Claude wrote. It asks for news only while it is on the screen and something can still change. **It has been tested in a stand-in for the chat app, and not in Claude yet.**
+
+## The live view window
 
 One page where you follow each file, see what waits for approval and what Claude received, and stop work. Everything in the scene can be clicked: folders, workers, numbered files, the approval door and Claude. The side panel explains what you clicked and offers what you can do there.
 
@@ -11,7 +22,9 @@ It reads `floor_status` and `floor_events` only, which hold counts, times and ID
 | `sources.js` | Saved logs, the local server, and Claude's connection |
 | `scene.js`, `three-parts.js` | The 3D workshop, and the parts of three.js it needs |
 | `art.js`, `app.js`, `style.css`, `page.html`, `stage.html` | Flat drawings, controls and page. `stage.html` is shared with the landing page |
+| `chat.js`, `chat-page.js`, `chat.css`, `chat.html` | The card in the chat |
 | `about.html` | The guide and setup sections. The local page leaves out everything inside `data-public` |
+| `halfdoor-floor-chat.html` | **Built.** The card, with no demo or guide |
 | `halfdoor-floor-3d.html` | **Built.** The 3D page, for the artifact and the local page |
 | `halfdoor-floor.html` | **Built.** The light page without three.js, for the plugin. The local page uses it when the 3D file is missing |
 
@@ -26,9 +39,11 @@ The 3D view draws a frame only when an event, a click or a resize changes someth
 | Source | When | Refresh |
 |---|---|---|
 | Demo | Anywhere. You start a job, approve, edit or reject, and change settings. Nothing is real | At once |
-| Saved log | Choose any `events.jsonl`. It is read in the page and not uploaded | Plays by itself |
+| Saved log | On the public demo page, choose any `events.jsonl`. It is read in the page and not uploaded | Plays by itself |
 | Local page | `/floor` on your own computer, from [`serve.ts`](../src/dashboard/serve.ts) | Every second |
-| Claude artifact | A Live button appears for the artifact's owner inside the Claude app. **Not tested yet** | Every 30 seconds |
+| Claude artifact | A Live button appears for the artifact's owner inside the Claude app. It reconnects by itself next time. **Not tested yet** | Every 30 seconds |
+
+On your own computer the page shows only your work. The guide is folded away at the bottom. Before the first job it offers two sentences to copy into the chat.
 
 ## What you can do from it
 
@@ -36,9 +51,9 @@ The 3D view draws a frame only when an event, a click or a resize changes someth
 |---|---|---|---|
 | Follow files, workers and jobs | Yes | Yes | Yes |
 | Cancel a job, stop everything | Pretend | Yes | No |
-| Approve, edit, reject, change privacy | Pretend | Opens the approval page | Opens the approval page |
+| Approve, edit, reject, change privacy | Pretend | Opens the review window | Opens the review window |
 
-Approving never happens on the floor itself. Stopping and cancelling send nothing to Claude, so they need no code from the approval page.
+Approving never happens on the floor itself. Stopping and cancelling send nothing to Claude, so they need no code from the review window.
 
 Any program running on the same computer can read the local page, and can stop or cancel jobs. It shows job names and counts, never file names or contents.
 

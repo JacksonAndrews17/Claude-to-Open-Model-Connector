@@ -38,9 +38,8 @@
     }
     for (const id of draftViews.keys()) if (!state.copies.some((d) => d.copy_id === id)) draftViews.delete(id);
     arrange(ui.drafts, nodes);
-    ui.noDrafts.hidden = nodes.length > 0;
     ui.forget.hidden = !state.names_kept && !nodes.length;
-    setText(ui.kept, 'Halfdoor remembers what the stand-ins Claude was given stand for, in memory only. It forgets when it closes, which happens after about 4 hours without use. If you forget them now, the drafts above go too, and Claude has to run a job again before it can use a stand-in.');
+    setText(ui.kept, 'When Claude sees a label such as [name 1], Halfdoor remembers the real name so it can fill in letters for you. It is kept in memory only and is gone about 4 hours after you last use Halfdoor. Forgetting now also removes drafts that are waiting.');
   }
 
   function makeDraft(d) {
@@ -105,19 +104,19 @@
       const body = { copy_id: d.copy_id, values: view.chosen, name: name.value, folder: place.value };
       if (view.edited !== null) body.text = view.edited;
       const done = await act(d.copy_id, '/api/copy-save', body, 'Saved.');
-      if (done && ui) ui.saved.replaceChildren(el('p', { class: 'box', tabindex: '-1' }, '\u2713 Saved: ', bdi(done.saved), '. Claude was not told where it is or what it says.'));
+      if (done && ui) say('Saved: ' + done.saved + '. Claude was not told where it is or what it says.', true);
     }, { class: 'primary', needs: 'release' });
     const drop = button('Discard', () => act(d.copy_id, '/api/copy-discard', { copy_id: d.copy_id }, 'Discarded.'));
 
-    view.routes = el('p', { class: 'box warn', hidden: true }, '\u26a0 Claude may be able to open files in this folder without Halfdoor, so it could read the saved copy too. See the warnings under Folders.');
+    view.routes = el('p', { class: 'box warn', hidden: true }, '\u26a0 Claude may be able to open files in this folder without Halfdoor, so it could read the saved copy too. Open it in Folders to see why.');
     view.node = el('article', { class: 'job' },
       el('div', { class: 'item-head' }, el('h3', { tabindex: '-1' }, view.title), view.expiry),
       el('p', { class: 'muted' }, 'Claude wrote this with stand-ins. Your computer filled in the real details. A name can be wrong, so read it all before you use it.', d.format === 'docx' && /\*\S|^#/m.test(d.text) ? ' Marks such as ** and # become bold text and headings in the Word file.' : ''),
       list,
-      el('div', { class: 'panel' }, el('h4', null, 'What will be saved'), el('div', { class: 'legend' }, 'Key: ', el('mark', { class: 'm-private' }, 'dashed box = filled in on this computer')), view.body),
+      el('div', { class: 'panel' }, el('h4', null, 'What will be saved'), el('div', { class: 'legend' }, el('mark', { class: 'm-private' }, 'Filled in on this computer')), view.body),
       el('div', { class: 'row' }, edit, undo),
       el('div', { class: 'row' }, el('label', { for: name.id }, 'File name'), name, el('span', { class: 'muted' }, '.' + d.format)),
-      el('div', { class: 'row' }, el('label', { for: place.id }, 'Folder inside ', folder ? bdi(folder.path) : bdi(d.source)), place),
+      el('div', { class: 'row' }, el('label', { for: place.id }, 'Folder inside ', bdi(folder ? folderName(folder) : d.source)), place),
       view.routes,
       el('p', { class: 'muted' }, 'Keep the saved copy out of the chat. Dragging it in, or pasting from it, gives Claude the real details.'),
       error, el('div', { class: 'row' }, save, drop));

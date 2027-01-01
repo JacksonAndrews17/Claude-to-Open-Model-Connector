@@ -210,7 +210,7 @@ export async function runSetup(home: string, say: (text: string) => void): Promi
     }
     const config = save(home, d);
     say(`\nSaved. Model: ${config.model.name}. Folders: ${config.sources.map(s => `${s.id} = ${s.path} (${s.mode})`).join(', ') || 'none yet'}.`);
-    say('New folders are private: you approve every piece of text before Claude sees it.');
+    say('New folders are private: you check every answer before Claude gets it.');
     say('Claude can still open the folder in other ways until you block them. Read docs/PRIVATE-FOLDERS.md next, then run the doctor command.');
   } finally { ask.close() }
 }

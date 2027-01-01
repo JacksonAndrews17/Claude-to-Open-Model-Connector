@@ -14,13 +14,14 @@ const HELP = `Halfdoor lets Claude hand work to a model running on this computer
 
 Type one of these words at the end of: ${how('').trim()}
 
-  setup             Open the setup page: model, practice, folders
+  setup             Set up Halfdoor: model, practice, folders
   setup terminal    The same choices as questions in this window
   status            Show what is running
   stop              Stop every job and allow no new ones
   resume            Allow jobs again after a stop
   confirm <folder>  Give your permission for a folder in your settings
-  review            Open the page where you approve text and choose what is checked
+  review            Open Halfdoor, where you check answers and choose what is checked
+  review --here     Check answers in this terminal instead, once you allow it in Halfdoor
   dashboard         Open the page that shows what the workers are doing
   doctor            Check that everything is set up, and say what to fix
   help              Show this list
@@ -67,7 +68,7 @@ async function confirm(id: string | undefined) {
   const found = createSources(config, home).get(id);
   const source = config.sources.find(s => s.id === id)!;
   if (source.mail) {
-    say(`"${id}" is a mailbox. Choose what may be read in it on the approval page: ${how('review')}`);
+    say(`"${id}" is a mailbox. Choose what may be read in it in Halfdoor: ${how('review')}`);
     return;
   }
   if (found.not_ready_reason === 'path_blocked') {
@@ -100,7 +101,7 @@ try {
   else if (command === 'setup' && argument === 'terminal') await runSetup(home, say);
   else if (command === 'setup') {
     await client().openSetup();
-    say('The setup page should now be open in your browser.');
+    say('Setup should now be open.');
   }
   else if (command === 'status') await status();
   else if (command === 'stop') {
@@ -110,12 +111,15 @@ try {
     if (!process.stdin.isTTY || !process.stdout.isTTY) throw new LwError('floor_stopped', 'Only you can allow jobs again. Open a terminal window and run this command there yourself.');
     await client().resume();
     say('Jobs are allowed again.');
+  } else if (command === 'review' && argument === '--here') {
+    const { reviewHere } = await import('./terminal/review.ts');
+    process.exitCode = await reviewHere(client());
   } else if (command === 'review') {
     await client().openApproval();
-    say('The approval page should now be open in your browser.');
+    say('Halfdoor should now be open.');
   } else if (command === 'dashboard') {
     await client().openFloor();
-    say('The dashboard should now be open in your browser.');
+    say('Live view should now be open.');
   } else if (command === 'confirm') await confirm(argument);
   else if (command === 'doctor') {
     const { runDoctor } = await import('./doctor.ts');

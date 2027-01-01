@@ -1,7 +1,7 @@
 // The workshop in 3D: painted wooden figures at plywood benches. Every shape is modelled here in code.
 // It draws a frame only when something changed, so a quiet floor is a still picture.
 
-const SCENE_PAINT = { reader: '#e2492b', sorter: '#f0ad16', summarizer: '#7454c4', checker: '#2b9470', redactor: '#3d4d58', coder: '#d1467f' };
+const SCENE_PAINT = { reader: '#ffcb2e', sorter: '#dfe8ec', summarizer: '#7cc6e6', checker: '#f0ad16', redactor: '#3d4d58', coder: '#5d87c9' };
 const SCENE_LIGHT = { ground: '#2378a0', lines: '#4f9dc0', office: '#ffcb2e', back: '#ffe08a', wall: '#eef2f3', edge: '#12222c', sky: .55, sun: 1.75, env: .38 };
 const SCENE_DARK = { ground: '#12435b', lines: '#235f7b', office: '#b98312', back: '#8f6f2c', wall: '#40525e', edge: '#050c10', sky: .4, sun: 1.0, env: .3 };
 const BENCH_W = 2.5, GAP_X = 3.05, GAP_Z = 3.3, SHEET_W = .56, SHEET_D = .74;
@@ -48,7 +48,7 @@ export function createScene(canvas, { dark = false, reduced = () => false, onfra
   const ply = new T.MeshStandardMaterial({ map: grain('#e6c48f', '#a9763c'), roughness: .7, envMapIntensity: .4 });
   const oak = new T.MeshStandardMaterial({ map: grain('#b98551', '#6f4620'), roughness: .7, envMapIntensity: .4 });
   const skin = new T.MeshStandardMaterial({ map: grain('#f2d2a2', '#d9ad72'), roughness: .5, envMapIntensity: .5 });
-  const ink = mat('#12222c'), white = mat('#ffffff', { roughness: .85 }), steel = mat('#9fb0ba', { metalness: .7, roughness: .3 }), red = mat('#d63a14');
+  const ink = mat('#12222c'), white = mat('#ffffff', { roughness: .85 }), steel = mat('#9fb0ba', { metalness: .7, roughness: .3 }), sunny = mat('#ffcb2e'), navy = mat('#1b3340');
 
   const geos = new Map();
   const geo = (key, make) => { if (!geos.has(key)) geos.set(key, make()); return geos.get(key); };
@@ -85,7 +85,7 @@ export function createScene(canvas, { dark = false, reduced = () => false, onfra
     const eyes = [-1, 1].map(s => { const e = mesh(ball(.045), ink, s * .13, -.02, .355, head); e.scale.set(1, 1.25, .5); e.castShadow = false; return e; });
     g.add(head);
     const hands = [-1, 1].map(s => mesh(ball(.125), skin, s * .55, .62, .16, g));
-    if (scarf) { mesh(geo('scarf', () => new T.TorusGeometry(.29, .095, 12, 32).rotateX(Math.PI / 2)), red, 0, 1.03, .02, g); mesh(slab(.17, .5, .07, .03), red, .16, .55, .4, g).rotation.x = .2; }
+    if (scarf) { mesh(geo('scarf', () => new T.TorusGeometry(.29, .095, 12, 32).rotateX(Math.PI / 2)), sunny, 0, 1.03, .02, g); mesh(slab(.17, .5, .07, .03), sunny, .16, .55, .4, g).rotation.x = .2; }
     return Object.assign(g, { head, eyes, hands, coat: [g.children[0], head.children[1], head.children[2]] });
   }
   /** A sheet of paper with its file number printed large, so each file can be told apart. */
@@ -98,7 +98,7 @@ export function createScene(canvas, { dark = false, reduced = () => false, onfra
     g.fillStyle = '#a9b8c1';
     for (let i = 0; i < 4; i++) g.fillRect(20, 122 + i * 16, i === 3 ? 56 : 92 + (i * 11) % 14, 6);
     g.fillStyle = '#12222c'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `600 ${n > 99 ? 66 : 92}px "Barlow Semi Condensed", Barlow, system-ui, sans-serif`;
+    g.font = `600 ${n > 99 ? 66 : 92}px system-ui, sans-serif`;
     g.fillText(n, 72, 66);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
     papers.set(n, new T.MeshStandardMaterial({ color: '#fff', roughness: .9, map: t }));
@@ -117,17 +117,17 @@ export function createScene(canvas, { dark = false, reduced = () => false, onfra
   /** Marks are shapes, so none depends on color alone. */
   function mark(kind) {
     const g = new T.Group(), bar = (w, d, m, x, z, r) => { const o = mesh(slab(w, .05, d, .02), m, x, 0, z, g); o.rotation.y = r; };
-    if (kind === 'approved' || kind === 'edited') { const m = mat('#1f7d56'); bar(.18, .08, m, -.09, .04, -.8); bar(.36, .08, m, .09, 0, .8); }
-    else if (kind === 'auto') { const m = mat('#1d6d92'); mesh(slab(.24, .05, .24, .02), m, 0, 0, 0, g).rotation.y = Math.PI / 4; }
-    else { bar(.4, .09, red, 0, 0, .8); bar(.4, .09, red, 0, 0, -.8); }
+    if (kind === 'approved' || kind === 'edited') { const m = mat('#1d6f94'); bar(.18, .08, m, -.09, .04, -.8); bar(.36, .08, m, .09, 0, .8); }
+    else if (kind === 'auto') { const m = mat('#1d6f94'); mesh(slab(.24, .05, .24, .02), m, 0, 0, 0, g).rotation.y = Math.PI / 4; }
+    else { bar(.4, .09, sunny, 0, 0, .8); bar(.4, .09, sunny, 0, 0, -.8); }
     return g;
   }
   const TOOL = {
     reader(g) { mesh(geo('ring', () => new T.TorusGeometry(.17, .035, 10, 28).rotateX(Math.PI / 2)), ink, 0, .05, 0, g); mesh(cyl(.16, .16, .015), mat('#bfe6f7', { roughness: .1, transparent: true, opacity: .6 }), 0, .04, 0, g); mesh(slab(.07, .06, .3, .02), oak, .17, .02, .26, g).rotation.y = .58; },
-    sorter(g) { [['#e2492b', 0], ['#ffffff', .11], ['#49a9d2', .22]].forEach(([c, y]) => mesh(slab(.5, .08, .6, .04), mat(c), 0, y, 0, g)); },
+    sorter(g) { [['#1d6f94', 0], ['#ffffff', .11], ['#49a9d2', .22]].forEach(([c, y]) => mesh(slab(.5, .08, .6, .04), mat(c), 0, y, 0, g)); },
     summarizer(g) { for (const s of [-1, 1]) { mesh(slab(.05, .03, .5, .02), steel, 0, .03, -.08, g).rotation.y = s * .3; mesh(geo('loop', () => new T.TorusGeometry(.075, .028, 8, 20).rotateX(Math.PI / 2)), mat('#7454c4'), s * .1, .05, .23, g); } },
-    checker(g) { mesh(slab(.3, .12, .22, .03), ink, 0, 0, 0, g); mesh(cyl(.05, .08, .2), oak, 0, .12, 0, g); mesh(ball(.09), red, 0, .37, 0, g); },
-    redactor(g) { mesh(cyl(.06, .06, .5), ink, -.2, .07, .1, g).rotation.z = -Math.PI / 2; mesh(cyl(.062, .062, .16), red, .12, .07, .1, g).rotation.z = -Math.PI / 2; },
+    checker(g) { mesh(slab(.3, .12, .22, .03), ink, 0, 0, 0, g); mesh(cyl(.05, .08, .2), oak, 0, .12, 0, g); mesh(ball(.09), sunny, 0, .37, 0, g); },
+    redactor(g) { mesh(cyl(.06, .06, .5), ink, -.2, .07, .1, g).rotation.z = -Math.PI / 2; mesh(cyl(.062, .062, .16), sunny, .12, .07, .1, g).rotation.z = -Math.PI / 2; },
     other(g) { mesh(cyl(.035, .035, .5), mat('#f0ad16'), -.2, .05, .1, g).rotation.z = -Math.PI / 2; },
   };
   const glow = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: (() => {
@@ -145,7 +145,7 @@ export function createScene(canvas, { dark = false, reduced = () => false, onfra
     mesh(slab(.9, .1, .9, .08), oak, 0, 0, -.68, g);
     mesh(cyl(.2, .22, .05), ink, -.95, .96, .02, g);
     mesh(cyl(.03, .03, .62, 12), ink, -.95, .98, .02, g);
-    const shade = mesh(geo('shade', () => new T.CylinderGeometry(.09, .23, .24, 24, 1, true)), mat('#1d6d92', { side: 2 }), -.8, 1.6, .1, g);
+    const shade = mesh(geo('shade', () => new T.CylinderGeometry(.09, .23, .24, 24, 1, true)), mat('#1d6f94', { side: 2 }), -.8, 1.6, .1, g);
     shade.rotation.z = .35;
     const bulb = mesh(ball(.09), bulbOff, -.77, 1.5, .1, g);
     const pool = mesh(geo('pool', () => new T.PlaneGeometry(1.5, 1.05).rotateX(-Math.PI / 2)), glow, -.25, .972, .36, g);
@@ -177,11 +177,11 @@ export function createScene(canvas, { dark = false, reduced = () => false, onfra
     s.pool.visible = busy;
     if (busy) { l.position.set(-.36, .95, .92); r.position.set(.36, .95, .92); who.head.rotation.x = .3; who.rotation.x = .07; }
     if (state === 'failed') { s.top.add(mark('failed')); who.head.rotation.z = .16; }
-    if (state === 'retrying') { const m = mesh(geo('again', () => new T.TorusGeometry(.17, .035, 8, 24, Math.PI * 1.55).rotateX(-Math.PI / 2)), red, .52, .06, 0, s.top); mesh(geo('tip', () => new T.CylinderGeometry(0, .1, .17, 3).rotateZ(-Math.PI / 2)), red, .03, 0, .18, m); }
+    if (state === 'retrying') { const m = mesh(geo('again', () => new T.TorusGeometry(.17, .035, 8, 24, Math.PI * 1.55).rotateX(-Math.PI / 2)), sunny, .52, .06, 0, s.top); mesh(geo('tip', () => new T.CylinderGeometry(0, .1, .17, 3).rotateZ(-Math.PI / 2)), sunny, .03, 0, .18, m); }
     if (state === 'waiting') {
       r.position.set(.56, 1.42, .16);
       mesh(cyl(.025, .025, .95, 10), oak, .56, 1.2, .2, who);
-      mesh(slab(.5, .05, .34, .02), mat('#d63a14'), .82, 1.97, .2, who).rotation.x = Math.PI / 2;
+      mesh(slab(.5, .05, .34, .02), sunny, .82, 1.97, .2, who).rotation.x = Math.PI / 2;
     }
     if (off) { for (const e of who.eyes) e.scale.y = .25; who.head.rotation.set(.42, 0, .1); }
     return true;
@@ -194,10 +194,10 @@ export function createScene(canvas, { dark = false, reduced = () => false, onfra
   for (const [o, id] of [[desk, 'desk'], [door, 'door'], [hatch, 'hatch'], [bin, 'bin']]) o.userData.id = id;
   const backMat = mat('#f7dd86', { roughness: .8 }), deckMat = mat('#ffcb2e', { roughness: .6 }), wallMat = mat('#eef2f3', { roughness: .8 }), groundMat = ground.material = mat('#2378a0', { roughness: .72 }), lineMat = mat('#4f9dc0', { roughness: .8 });
   boss.position.set(0, .25, -.8); boss.scale.setScalar(1.12);
-  mesh(slab(4.6, .16, 1.5, .08), mat('#1d6d92', { roughness: .4 }), 0, .98, .35, desk);
+  mesh(slab(4.6, .16, 1.5, .08), mat('#1d6f94', { roughness: .4 }), 0, .98, .35, desk);
   mesh(slab(4.3, .82, .1, .03), mat('#15506c'), 0, .2, .95, desk);
   for (const x of [-2.05, 2.05]) mesh(slab(.2, .84, 1.2, .04), mat('#15506c'), x, .18, .35, desk);
-  mesh(cyl(.13, .11, .28), mat('#e2492b'), 1.95, 1.14, -.1, desk);
+  mesh(cyl(.13, .11, .28), mat('#1d6f94'), 1.95, 1.14, -.1, desk);
   for (const [a, c] of [[.16, '#f0ad16'], [-.2, '#49a9d2']]) mesh(cyl(.025, .025, .5, 8), mat(c), 1.95, 1.2, -.1, desk).rotation.z = a;
   boss.hands[0].position.set(-.42, .9, .62); boss.hands[1].position.set(.42, .9, .62);
   desk.add(boss);
@@ -213,8 +213,9 @@ export function createScene(canvas, { dark = false, reduced = () => false, onfra
     for (const s of [-1, 1]) mesh(slab(.16, 2.3, .4, .03), oak, doorX + s * dw / 2, 0, 0, door);
     mesh(slab(dw + .34, .18, .44, .04), oak, doorX, 2.28, 0, door);
     leaf.position.set(doorX - dw / 2 + .08, .04, 0);
-    mesh(slab(dw - .18, 2.2, .1, .03), red, (dw - .18) / 2, 0, 0, leaf);
-    for (const y of [.25, 1.25]) mesh(slab(.8, .72, .03, .02), mat('#b62f0e'), (dw - .18) / 2, y, .05, leaf);
+    mesh(slab(dw - .18, 2.2, .1, .03), navy, (dw - .18) / 2, 0, 0, leaf);
+    mesh(slab(.8, .72, .03, .02), mat('#284858'), (dw - .18) / 2, .25, .05, leaf);
+    mesh(slab(.8, .78, .03, .02), sunny, (dw - .18) / 2, 1.22, .05, leaf);
     mesh(ball(.07), mat('#ffcb2e', { metalness: .5, roughness: .3 }), .95, 1.1, .12, leaf);
     table(2.5, .95, .62, doorX + 2, .72, door);
     door.add(leaf);
@@ -228,9 +229,9 @@ export function createScene(canvas, { dark = false, reduced = () => false, onfra
     wall.add(door, hatch);
     spots.door = [doorX + 2, .73, .72]; spots.hatch = [hatchX, .91, .2];
   }
-  /** One table per folder. A private folder is red with a padlock, an open one blue with an arrow. */
+  /** One table per folder. A private folder is yellow with a padlock, an open one blue with an arrow. */
   function shelf({ id, mode }) {
-    const g = new T.Group(), shut = mode === 'private', c = mat(shut ? '#d63a14' : '#2f8fbd');
+    const g = new T.Group(), shut = mode === 'private', c = mat(shut ? '#ffcb2e' : '#7cc6e6');
     table(3.1, 1.9, .5, 0, 0, g);
     mesh(slab(3.1, .12, .1, .03), c, 0, .56, .92, g); mesh(slab(3.1, .3, .1, .03), c, 0, .56, -.92, g);
     for (const s of [-1, 1]) mesh(slab(.1, .12, 1.8, .03), c, s * 1.5, .56, 0, g);
@@ -255,7 +256,7 @@ export function createScene(canvas, { dark = false, reduced = () => false, onfra
     mesh(slab(w - .3, .18, 3.05, .06), deckMat, 0, 0, back + 1.7, office);
     desk.position.set(0, 0, back + 1.7); office.add(desk);
     mesh(slab(w - .3, 2.1, .2, .05), backMat, 0, .1, back + .22, office); mesh(slab(w - .26, .1, .28, .03), oak, 0, 2.18, back + .22, office);
-    for (const [x, c, tall] of [[-2.9, '#ffffff', .62], [-2.3, '#e2492b', .42], [2.4, '#49a9d2', .5], [3, '#ffffff', .7]]) mesh(slab(.46, tall, .03, .01), mat(c), x, 1.15, back + .34, office);
+    for (const [x, c, tall] of [[-2.9, '#ffffff', .62], [-2.3, '#1d6f94', .42], [2.4, '#49a9d2', .5], [3, '#ffffff', .7]]) mesh(slab(.46, tall, .03, .01), mat(c), x, 1.15, back + .34, office);
     buildWall(w, -w / 2 + 1.1, w / 2 - 1.7);
     wall.position.set(0, 0, wallZ);
     bin.position.set(Math.min(w / 2 - 3.5, -w / 2 + 5.2), 0, wallZ + .75); root.add(bin);
@@ -497,23 +498,7 @@ export function createScene(canvas, { dark = false, reduced = () => false, onfra
     resize(old.w, old.h);
     return url;
   }
-  /** The landing page's picture. scripts/make-poster.ts saves it to a file. */
-  function poster(w, h) {
-    const stage = new T.Scene(), cam = new T.PerspectiveCamera(20, w / h, .1, 80), key = new T.DirectionalLight('#fff3dd', 1.9);
-    stage.environment = scene.environment; stage.environmentIntensity = .42;
-    [['reader', 'working', -1.75, .5], ['sorter', 'waiting', 1.7, .9], ['summarizer', 'working', .25, -2.6]].forEach(([role, state, x, z], i) => { const s = station('p' + i); pose(s, { role, state }); s.group.position.set(x, 0, z); s.group.rotation.y = -x * .09; stage.add(s.group); });
-    const p = sheet(7, stage); p.position.set(-1.25, 3.3, -1.6); p.rotation.set(.8, .35, .15); p.scale.setScalar(1.15);
-    const m = mark('approved'); m.position.y = .04; p.add(m);
-    const floorShade = new T.Mesh(geo('shade-floor', () => new T.PlaneGeometry(14, 12).rotateX(-Math.PI / 2)), new T.ShadowMaterial({ opacity: .2 }));
-    floorShade.receiveShadow = true;
-    key.position.set(-6, 12, 8); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0006; key.shadow.normalBias = .03;
-    Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 });
-    stage.add(floorShade, key, new T.HemisphereLight('#fff', '#c9b06a', .6));
-    cam.position.set(-1.5, 6.4, 14.6); cam.lookAt(.02, 1.35, -.4);
-    renderer.setPixelRatio(1); renderer.setSize(w, h, false); renderer.render(stage, cam);
-    return canvas.toDataURL('image/webp', .9);
-  }
   canvas.addEventListener('webglcontextrestored', wake);
   setTheme(dark);
-  return { show, choose, hover, resize, setTheme, where, pick, portrait, poster, wake, turn(by) { yaw = Math.max(-.6, Math.min(.6, yaw + by)); frame(); }, face() { yaw = 0; frame(); }, get turned() { return yaw !== 0; }, get moving() { return tweens.size; } };
+  return { show, choose, hover, resize, setTheme, where, pick, portrait, wake, turn(by) { yaw = Math.max(-.6, Math.min(.6, yaw + by)); frame(); }, face() { yaw = 0; frame(); }, get turned() { return yaw !== 0; }, get moving() { return tweens.size; } };
 }
