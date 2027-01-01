@@ -83,7 +83,7 @@ const Body = {
   'folder-add': z.strictObject({ paths: z.array(z.string().min(1).max(4096)).min(1).max(200), confirm: z.boolean().default(false) }),
   'folder-remove': z.strictObject({ source, confirm: z.boolean().default(false) }),
   'folder-include': z.strictObject({ source, path: z.string().max(4096), confirm: z.boolean().default(false) }),
-  pick: z.strictObject({ id: z.string().max(40), paths: z.array(z.string().max(4096)).min(1).max(2000), matching: z.boolean().default(false) }),
+  pick: z.strictObject({ id: z.string().max(40), paths: z.array(z.string().max(4096)).min(1).max(2000), matching: z.boolean().default(false), best: z.boolean().default(false) }),
   'pick-none': z.strictObject({ id: z.string().max(40) }),
   'copy-save': z.strictObject({ copy_id: z.string().max(40), values: z.record(z.string().max(80), z.string().max(1000)), text: z.string().optional(), name: z.string().max(400), folder: z.string().max(400) }),
   'copy-discard': z.strictObject({ copy_id: z.string().max(40) }),
@@ -213,7 +213,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       case 'folder-add': { const b = read(Body['folder-add']); return send(res, 200, { ok: true, added: need(o.folders).add(b.paths, { confirm: b.confirm }) }) }
       case 'folder-remove': { const b = read(Body['folder-remove']); need(o.folders).remove(b.source, { confirm: b.confirm }); break }
       case 'folder-include': { const b = read(Body['folder-include']); need(o.folders).include(b.source, b.path, { confirm: b.confirm }); break }
-      case 'pick': { const b = read(Body.pick); return send(res, 200, { ok: true, files: await need(o.asks).pick(b.id, b.paths, b.matching) }) }
+      case 'pick': { const b = read(Body.pick); return send(res, 200, { ok: true, files: await need(o.asks).pick(b.id, b.paths, b.matching, b.best) }) }
       case 'pick-none': need(o.asks).none(read(Body['pick-none']).id); break;
       case 'approve': desk.approve(read(Body.approve).items); break;
       case 'approve-rest': { const b = read(Body['approve-rest']); desk.approveRest(b.job_id, b.items); break }

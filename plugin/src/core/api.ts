@@ -75,7 +75,7 @@ export interface ReadySource {
   left_out: string[];
 }
 
-export interface SourceFile { /** Relative to root, with "/" separators. */ rel: string; bytes: number }
+export interface SourceFile { /** Relative to root, with "/" separators. */ rel: string; bytes: number; /** Seems to be kept only in the cloud, so reading it would download it. */ away?: true }
 
 export interface ReadOptions extends Pick<Job, 'pages' | 'outline'> { signal?: AbortSignal }
 

@@ -8,7 +8,7 @@
         askViews.set(a.id, view);
         view.ask = a;
         loadPick(view);
-      } else if (view.look?.counting) loadPick(view);
+      } else if (view.look?.counting || (view.look?.search && !view.look.search.done)) loadPick(view);
       view.ask = a;
       drawAsk(view);
       return view.node;
@@ -34,8 +34,8 @@
     view.sig = sig;
     const again = (f) => drawAsk(view, f);
     const go = (at) => { view.at = at; view.error = ''; loadPick(view, 'up'); };
-    const send = async (paths, matching) => {
-      const r = await ask('POST', '/api/pick', { id: a.id, paths, matching });
+    const send = async (paths, matching, best) => {
+      const r = await ask('POST', '/api/pick', { id: a.id, paths, matching, best: !!best });
       if (r.data) { say(filesText(r.data.files) + ' given to this job. Tell Claude you have picked, if it has stopped waiting.', true); poll(); } else { view.error = r.error || ''; again(); }
     };
     const inside = (p) => [...view.ticked].some((t) => t !== p && p.startsWith(t + '/'));
@@ -45,27 +45,34 @@
       if (open) { const b = button('Open', () => go(p), { fid: 'go-' + p }); b.setAttribute('aria-label', 'Open ' + plain(name(p))); li.append(b); }
       return li;
     };
-    const has = a.match.length > 0;
+    const has = !!a.find, deep = has && a.find.look_in === 'text_and_names', s = l && l.search;
+    const most = has ? a.find.max_files : 0, some = has && l && l.matching > most;
+    const closed = s ? [s.unread && filesText(s.unread) + (s.unread === 1 ? ' has' : ' have') + ' pages that could not be searched, such as scans', s.away && filesText(s.away) + (s.away === 1 ? ' is' : ' are') + ' kept only in the cloud and ' + (s.away === 1 ? 'was' : 'were') + ' left there'].filter(Boolean) : [];
     swap(view.node, [
       el('h2', null, 'Pick the files for: ', bdi(a.label)),
-      el('p', null, 'Nothing has been read yet. The local model will read only what you pick here, and answers still follow your review level.'),
+      el('p', null, (deep ? 'Halfdoor looks for the words below inside your files, on this computer. ' : '') + 'The model has read nothing yet. It will read only what you pick here, and answers still follow your review level.'),
       el('dl', { class: 'facts' },
         el('dt', null, 'Claude asked for'), el('dd', null, safe(a.instruction), standsFor(a.stands_for)),
         el('dt', null, 'Folder'), el('dd', null, bdi(a.source), ' (', bdi(a.path), ')'),
-        has ? [el('dt', null, 'Names it looked for'), el('dd', null, a.match.map((m, i) => [i ? ', ' : '', '\u201c', bdi(m), '\u201d']))] : null),
+        has ? [el('dt', null, deep ? 'Words to look for' : 'Names to look for'), el('dd', null, a.find.words.map((m, i) => [i ? (a.find.match === 'all' ? ' and ' : ' or ') : '', '\u201c', bdi(m), '\u201d']), a.find.file_types ? ', in ' + a.find.file_types.join(', ') + ' files only' : '')] : null),
       !l ? el('p', null, view.error ? '' : 'Looking through the folder\u2026') : [
-        el('p', { class: 'muted' }, filesText(l.total) + ' in this folder' + (has ? ', ' + number(l.matching) + ' with a matching name or folder' : '') + '.' + (l.counting ? ' Still looking\u2026' : '') + ' One job can take ' + number(a.most) + '. Claude is not told these numbers, only how many files you give it.'),
-        has && l.matching ? el('div', { class: 'row' }, button('Use the ' + filesText(l.matching) + (l.matching === 1 ? ' that matches' : ' that match'), () => send([''], true), { class: 'primary', needs: 'release', fid: 'match' })) : null,
+        el('p', { class: 'muted' }, filesText(l.total) + ' in this folder' + (has ? ', ' + number(l.matching) + (deep ? ' with these words' : ' with a matching name or folder') : '') + '.' + (l.counting ? ' Still looking\u2026' : '') + ' One job can take ' + number(a.most) + '. Claude is not told these numbers, only how many files you give it.'),
+        s ? el('p', { class: s.failed ? 'box bad' : 'muted' }, s.failed ? 'The search stopped because this folder could not be looked through. You can still pick files yourself.'
+          : s.done ? 'The search is finished.' + (l.matching ? '' : ' No file has these words.') : s.of ? 'Searched ' + number(s.searched) + ' of ' + filesText(s.of) + ' so far. You can wait, or pick now.' : 'The search is starting\u2026',
+          closed.length ? ' ' + closed.join(', and ') + '. Files like that may have the words too.' : '') : null,
+        has && l.matching ? el('div', { class: 'row' },
+          some ? button('Use the best ' + number(most) + ' of ' + number(l.matching) + ' that match', () => send([''], true, true), { class: 'primary', needs: 'release', fid: 'best' }) : null,
+          l.matching <= a.most ? button('Use ' + (some ? 'all ' : 'the ') + filesText(l.matching) + ' that match' + (l.matching === 1 ? 'es' : ''), () => send([''], true), { class: some ? null : 'primary', needs: 'release', fid: 'match' }) : null) : null,
         el('h4', null, has && l.matching ? 'Or pick yourself' : 'Pick folders or files'),
         el('p', null, 'In ', l.at ? bdi(l.at) : 'the top of this folder'),
         el('div', { class: 'row' }, l.at ? button('\u2191 Up one folder', () => go(l.at.includes('/') ? l.at.slice(0, l.at.lastIndexOf('/')) : ''), { fid: 'up' }) : null),
         el('ul', { class: 'picks' },
           l.folders.map((f) => line(f.path, [el('strong', null, bdi(name(f.path))), ' \u00b7 ' + filesText(f.files) + ' ', f.matching ? el('span', { class: 'hit' }, number(f.matching) + (f.matching === 1 ? ' match' : ' match')) : null], true)),
-          l.files.map((f) => line(f.path, [bdi(name(f.path)), ' ', f.matching ? el('span', { class: 'hit' }, 'match') : null]))),
+          l.files.map((f) => line(f.path, [bdi(name(f.path)), ' ', f.matching ? el('span', { class: 'hit' }, f.words ? f.words.map((w, i) => [i ? ', ' : '', bdi(w)]) : 'match') : null]))),
         l.more ? el('p', { class: 'muted' }, 'And ' + number(l.more) + ' more that are not shown. Open a folder or tick the whole one.') : null,
         view.ticked.size ? el('p', null, el('strong', null, 'Picked: '), [...view.ticked].map((t, i) => [i ? ', ' : '', bdi(t)])) : null],
       view.error ? el('p', { class: 'box bad', role: 'alert' }, safe(view.error)) : null,
       el('div', { class: 'row' },
         view.ticked.size ? button('Use what I picked', () => send([...view.ticked], false), { class: has && l && l.matching ? null : 'primary', needs: 'release', fid: 'use' }) : null,
-        button('Give it no files', () => act('none' + a.id, '/api/pick-none', { id: a.id }, 'Turned down. Nothing was read.'), { fid: 'none' }))], fid);
+        button('Give it no files', () => act('none' + a.id, '/api/pick-none', { id: a.id }, 'Turned down. The model read nothing.'), { fid: 'none' }))], fid);
   }

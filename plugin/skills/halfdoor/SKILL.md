@@ -13,6 +13,10 @@ If you have no Halfdoor tools, such as `list_sources`, use the `halfdoor-setup` 
 
 1. Call `list_sources`. Use only folders that are `ready`.
 2. Call `start_job` with one clear instruction. Each worker sees one file and your text, nothing else. For facts, pass an `output_schema` that describes one finding.
+   - In a big folder, or when only some files matter, pass `find` with a few words the right files would contain, and other ways of saying them. The model is slow, so this can save hours.
+   - In a private folder a search usually answers `needs_confirmation`. Tell the user to pick the files on the approval page, then call `start_job` again with the same `source` and `find`. You are not told what matched, so don't try other words to find out.
+   - `still_searching` means call again with the same values.
+   - Tell the user what a search left out: `matched` above `max_files`, and any `not_searched`. A word search can miss files.
 3. Call `check_job` until the status is `done`, `failed` or `cancelled`. Pass `next_after` back as `after`. While `more` is true, there is another page ready.
 4. If the status is `waiting_approval`, tell the user the approval page is open in their browser and stop polling. Carry on when they say they have finished.
 5. Report the result with every failed, skipped or withheld file. Small local models miss things and add wrong ones, so say what still needs a check.
