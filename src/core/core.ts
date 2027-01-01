@@ -1,7 +1,6 @@
 import { randomInt } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { basename, extname, isAbsolute, join, relative, sep } from 'node:path';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { basename, extname, join } from 'node:path';
 import {
   LwError, MAX_PAGE_CHARS, MAX_UNITS, Steps, UNTRUSTED_NOTE, WITH_PERSON_NOTE,
 } from '../contract/index.ts';
@@ -9,7 +8,8 @@ import type { Actor, Config, ErrorCode, Event, Find, JobStatus, Mode, Origin, Pr
 import type { Caller, LocalCore, ModelClient, ReadySource, Sources } from './api.ts';
 import type { Scans } from './sources.ts';
 import { createAsks } from '../private/asks.ts';
-import { createCopies } from '../private/copies.ts';
+import { copiesFolder, createCopies } from '../private/copies.ts';
+import { createSaver } from '../files/saver.ts';
 import { createDesk } from '../private/desk.ts';
 import { createFolders } from '../private/folders.ts';
 import { createLevels } from '../private/levels.ts';
@@ -260,13 +260,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const copies = createCopies({
     names: id => desk.names(id), config: () => { reload(); return cfg }, emit: e => { log.append(e) }, now, lastId: lastCopy,
     onWaiting: () => core.onWaiting?.(),
-    // At the top of a drive or home folder, a letter is lost from sight and outside the folders people block Claude from.
-    folder(id) {
-      const s = sources.all().find(x => x.id === id), papers = [join(homedir(), 'Documents'), homedir()].find(p => existsSync(p));
-      if (!s?.broad || !papers) return COPIES_FOLDER;
-      const rel = relative(s.root, realpathSync.native(papers));
-      return rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel) ? COPIES_FOLDER : join(rel, COPIES_FOLDER);
-    },
+    folder(id) { const s = sources.all().find(x => x.id === id); return s ? copiesFolder(s) : COPIES_FOLDER },
     root: id => {
       reload();
       const s = sources.get(id);
@@ -276,6 +270,10 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       if (s.mode !== 'private') throw new LwError('bad_input', 'That folder is open now, so Claude can read what is saved in it.');
       return s.root;
     },
+  });
+  const saver = createSaver({
+    source(id) { reload(); if (stopped) throw new LwError('floor_stopped', 'Everything is stopped. Press Start again first.'); return sources.get(id) },
+    config: () => { reload(); return cfg },
   });
   gate.folders();
   log.append({ type: 'server.started', actor: server, version: o.version ?? '0.0.1' });
@@ -595,7 +593,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       checkRoom(plan, context, '');
       work.again(plan, pieces, note);
       plan.title = label; plan.model = cfg.model.name; work.add(plan);
-      enqueue(c, newJob(c, id, s, label, units, { role: loadRoles(home).values().next().value!, instruction: '', root: s.root, model, modelName: cfg.model.name, context, wishes: '', length: lengthRule(home), plan, ...(all && { last: units.at(-1)! }) }), units, 0);
+      enqueue(c, newJob(c, id, s, label, units, { role: loadRoles(home).get('reader')!, instruction: '', root: s.root, model, modelName: cfg.model.name, context, wishes: '', length: lengthRule(home), plan, ...(all && { last: units.at(-1)! }) }), units, 0);
       return { job_id: id, units: units.length, skipped: 0, mode: s.mode, plan: shownPlan(plan) };
     }
     const { run, units: had, rounds } = plain!, again = wanted.map(u => { const x = had.find(y => y.id === u); if (!x) throw missing(); return x });
@@ -651,7 +649,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const stopLooking = () => { for (const s of scans.values()) s.cancelled = true; scans.clear() };
 
   const core: LocalCore = {
-    work, desk, levels: gate, preview, chat, copies, records, asks, folders, mail,
+    work, saver, desk, levels: gate, preview, chat, copies, records, asks, folders, mail,
     get holding() { return numbers.inUse || copies.size > 0 || mail.holding() },
     about(id) { const s = sources.all().find(x => x.id === id), size = s && sources.peek(s); return { broad: s?.broad ?? false, left_out: s?.left_out ?? [], ...(size && { size }) } },
     settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: unreadChars(home, cfg), ...(online === false && { model_off: true }) }),

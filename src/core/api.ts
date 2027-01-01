@@ -10,6 +10,7 @@ import type { Desk } from '../private/desk.ts';
 import type { Folders } from '../private/folders.ts';
 import type { Levels } from '../private/levels.ts';
 import type { Secret } from '../private/redact.ts';
+import type { FileSaver } from '../files/saver.ts';
 import type { Mail } from '../mail/mail.ts';
 import type { Records } from './records.ts';
 import type { Chat } from '../private/chat.ts';
@@ -46,6 +47,8 @@ export interface LocalCore extends Core {
   desk: Desk; levels: Levels; copies: Copies; records: Records; mail: Mail; asks: Asks; folders: Folders;
   /** Jobs with steps, for the person's own page. Claude has no way to it. */
   work: Work;
+  /** Makes new files of what a job made. */
+  saver: FileSaver;
   /** What the page shows about a folder's size and reach. */
   about(source: string): { broad: boolean; left_out: string[]; size?: { files: number; counting: boolean; unopened: number; cut: boolean } };
   /** For the person's own page. Claude has no way to it. */
