@@ -33,8 +33,8 @@
     const to = new Date(Date.now() + offset), from = new Date(to.getTime() - 7 * 864e5), gen = generation;
     const r = await ask('GET', '/api/record?' + new URLSearchParams({ from: from.toISOString(), to: to.toISOString() }));
     if (gen !== generation || !r.data) return;
-    const t = r.data.totals, no = t.rejected + t.expired;
-    setText(ui.week, 'In the last 7 days, Claude received ' + (t.sent === 1 ? '1 answer' : number(t.sent) + ' answers') + (no ? ' and ' + number(no) + (no === 1 ? ' was' : ' were') + ' not sent' : '') + '.');
+    const t = r.data.totals, n = r.data.text_gone ? t.sent : r.data.different, no = t.rejected + t.expired;
+    setText(ui.week, 'In the last 7 days, Claude received ' + (n === 1 ? '1 answer' : number(n) + ' answers') + (no ? ' and ' + number(no) + (no === 1 ? ' was' : ' were') + ' not sent' : '') + '.');
   }
 
   const dayName = (iso) => {
@@ -55,20 +55,25 @@
         receivedList.length ? '' : el('p', { class: 'muted' }, 'Every answer that goes to Claude is kept here, word for word, so you can always look it up.')));
       return;
     }
-    const days = [];
+    const days = [], seen = new Set(), again = new Set();
+    for (const h of [...receivedList].reverse()) {
+      const ids = h.job_id ? h.results.map((r) => h.job_id + '/' + r.item_id) : [];
+      if (ids.length && ids.every((i) => seen.has(i))) again.add(h);
+      for (const i of ids) seen.add(i);
+    }
     for (const h of list) { const d = dayName(h.ts); if (days.at(-1)?.[0] !== d) days.push([d, []]); days.at(-1)[1].push(h); }
-    ui.received.replaceChildren(...days.map(([d, rows]) => el('section', null, el('h3', { class: 'day' }, d), el('div', { class: 'card lines' }, rows.map(historyRow)))),
+    ui.received.replaceChildren(...days.map(([d, rows]) => el('section', null, el('h3', { class: 'day' }, d), el('div', { class: 'card lines' }, rows.map((h) => historyRow(h, again.has(h)))))),
       receivedList.length >= 200 ? el('p', { class: 'muted' }, 'This shows the latest 200. Older ones are counted in the record below.') : '');
   }
 
-  function historyRow(h) {
+  function historyRow(h, again) {
     const k = JSON.stringify([h.ts, h.job_id, h.chars]), n = h.results.length;
     const slot = el('div', { class: 'got' });
     const fill = () => { if (!slot.firstChild) slot.append(el('p', { class: 'muted' }, h.job_id ? 'Claude received exactly this:' : 'Claude was shown these names:'), ...h.results.map((r, i) => gotOne(r, i, h)),
       h.stands_for ? el('div', null, el('p', { class: 'muted' }, 'Who and what the labels mean. Only you see this:'), standsFor(h.stands_for)) : ''); };
     const details = el('details', { class: 'line', on: { toggle: () => { if (details.open) { openEntries.add(k); fill(); } else openEntries.delete(k); } } },
       el('summary', null, el('span', { class: 'grow' }, el('strong', null, h.job_id ? bdi(h.label || 'A job') : 'Names of your folders and files'),
-        el('span', { class: 'muted' }, [h.source ? [bdi(nameOf(h.source)), ' \u00b7 '] : null, h.job_id ? (n === 1 ? '1 answer' : n + ' answers') : 'In a list of folders', h.mode === 'open' ? ' \u00b7 open folder' : ''])),
+        el('span', { class: 'muted' }, [h.source ? [bdi(nameOf(h.source)), ' \u00b7 '] : null, h.job_id ? (n === 1 ? '1 answer' : n + ' answers') : 'In a list of folders', h.mode === 'open' ? ' \u00b7 open folder' : '', again ? ' \u00b7 the same again' : ''])),
         el('span', { class: 'muted' }, timeOf(h.ts))), slot);
     if (openEntries.has(k)) { details.open = true; fill(); }
     return details;

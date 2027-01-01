@@ -193,7 +193,7 @@ async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions[
   });
   const floor = floorRoutes({ core, openApproval: show => page.bring(show) });
   const page: Page = await startPage({
-    home, desk: core.desk, levels: core.levels, copies: core.copies, mail: core.mail, preview: core.preview, records: core.records, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, stop: core.stopEverything, resume: core.resume, guard: guide.guard,
+    home, desk: core.desk, levels: core.levels, copies: core.copies, mail: core.mail, preview: core.preview, chat: core.chat, records: core.records, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, stop: core.stopEverything, resume: core.resume, guard: guide.guard,
     ...(openBrowser && { openBrowser }),
     also: (req, res) => guide.handle(req, res) || floor(req, res),
   });

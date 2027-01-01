@@ -100,6 +100,9 @@
 | 2027-01-01 | A search skips files that seem to be only in the cloud | Opening them would download someone's whole cloud drive |
 | 2027-01-01 | A hiding preset can only add hiding, and is never called compliant | Picking the wrong one must not show Claude more, and no setting here can promise a legal result |
 | 2027-01-01 | Ready-made tasks ship as fixed text that Claude passes to `start_job` | The approval page still shows the exact instruction, and a task gets no access of its own |
+| 2027-01-01 | Organizations are also found by fixed rules, and the model is asked a second time about leftover capitalised phrases | On 1 of 8 whole agreements the 4B answered that nothing was private, party names included, and that counted as a finished check. Sorting a short list is a second, independent chance to catch them |
+| 2027-01-01 | In that second question every phrase needs its own answer, with the phrase repeated beside it | Asked only for the names, the model can leave one out without a word. Asked by number alone, it got whole lists wrong |
+| 2027-01-01 | Lengths of time are dropped by code when a job asks for calendar dates only | The model returned "29 days" although the instruction ruled periods out |
 | 2027-01-01 | Short plain numbers are hidden when a label such as "Patient ID" or "Claim no" comes before them | The fixed patterns only caught numbers of seven digits or more |
 | 2027-01-01 | The system's key store is tried only when the person opens a mailbox sign-in, never to draw the approval page | It can be slow or ask for a password, and someone who never connects mail should not meet it |
 | 2027-01-01 | Unreleased text is never shown inside Claude. Checking happens in Halfdoor's own window | What a tool returns to an app in the chat is kept in the conversation, so it would reach Claude's servers |
@@ -111,3 +114,7 @@
 | 2027-01-01 | There is no stored overall level. "All folders" changes each one, and a new folder starts careful | A folder added later must never start loose because of an old choice |
 | 2027-01-01 | Reviewing in a terminal needs a yes in the window, and uses a token that can do less | Claude Code can run the same command |
 | 2027-01-01 | The app opens on the live view, in a sandboxed frame. It starts on Review only when something waits and Halfdoor or Claude opened it | One place to look. The sandbox keeps the picture's code, including three.js, away from private text and the sign-in key |
+| 2027-01-01 | The private chat can read and suggest, and has no function that sends, approves or changes a setting | A small model can be wrong or be tricked by a file, so the person presses every button |
+| 2027-01-01 | The chat is kept in memory only | It can hold anything the person knows. A saved copy would be one more private file |
+| 2027-01-01 | "Leave out the amounts" is carried out by code, from a list the model makes | Asked to rewrite, the 4B model left the amounts in |
+| 2027-01-01 | Preferences apply to private folders only, and an answer that repeats one always waits | Claude writes the task, so it could ask the model to repeat what it was told |

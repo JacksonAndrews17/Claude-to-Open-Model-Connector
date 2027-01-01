@@ -100,6 +100,14 @@ test('a window that stops at once with an error is reported, and not tried again
   assert.equal(throws.shell.open(URL_, () => {}), false);
 });
 
+test('a window that ends with an error after somebody signed in does not stop the next one', () => {
+  const m = shellOn('darwin');
+  openOr(m.shell, () => URL_)();
+  m.started[0]!.child.emit('exit', 1);
+  assert.deepEqual(m.opened, [], 'no browser either');
+  assert.ok(m.shell.open(URL_, () => {}));
+});
+
 test('the browser opens with a new address when nobody signs in, and not when somebody did', async () => {
   for (const signsIn of [false, true]) {
     const m = shellOn('darwin');
@@ -322,7 +330,10 @@ test('the Mac app really builds, and runs the command with awkward paths intact'
   installApp(d);
   installApp(d);
   const inside = join(base, 'user', 'Applications', 'Halfdoor.app', 'Contents');
-  assert.equal(execFileSync('/usr/libexec/PlistBuddy', ['-c', 'Print :LSUIElement', join(inside, 'Info.plist')], { encoding: 'utf8' }).trim(), 'true');
+  const plist = execFileSync('/usr/libexec/PlistBuddy', ['-c', 'Print', join(inside, 'Info.plist')], { encoding: 'utf8' });
+  assert.match(plist, /LSUIElement = true/);
+  assert.match(plist, /CFBundleIdentifier = app\.halfdoor\.starter/);
+  assert.doesNotMatch(plist, /UsageDescription/, 'it asks for nothing');
   assert.ok(existsSync(join(inside, 'Resources', 'applet.icns')));
   execFileSync('/usr/bin/osascript', [join(inside, 'Resources', 'Scripts', 'main.scpt')], { timeout: 20_000 });
   assert.deepEqual(JSON.parse(readFileSync(out, 'utf8')), [d.home, ['review']]);

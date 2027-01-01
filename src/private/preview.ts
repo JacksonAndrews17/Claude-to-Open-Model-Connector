@@ -9,6 +9,7 @@ import { loadRoles, prompts } from '../core/roles.ts';
 import { budget, split } from '../core/split.ts';
 import type { Desk, Finds } from './desk.ts';
 import type { PagePreview } from './types.ts';
+import { readWishes, wishText } from './wishes.ts';
 
 /** With no question, the whole file is shown, and a longer piece would take a small model minutes to check. */
 const MAX_PIECE_TOKENS = 6000;
@@ -61,19 +62,19 @@ export function createPreview(o: {
         const { text: whole, scanned } = await sources.readAll(source, file, { signal });
         if (!whole.trim()) throw new LwError('unreadable_file', 'This file has no text in it.');
         const { context_tokens: context } = await model.probe();
-        const role = loadRoles(o.home).get('reader')!, empty = prompts(role, task, '');
+        const role = loadRoles(o.home).get('reader')!, wishes = readWishes(o.home), empty = prompts(role, task, '', undefined, wishText(wishes));
         const room = budget(context, empty.system + task);
         if (room.text < 256) throw new LwError('too_large', 'The question is too long for this model.');
         const ranges = split(whole, task ? room.text : Math.min(room.text, MAX_PIECE_TOKENS)), range = ranges[part - 1];
         if (!range) throw new LwError('bad_input', 'This file has no such part.');
-        const text = whole.slice(...range), key = JSON.stringify([source, file, text, task, modelName]);
+        const text = whole.slice(...range), key = JSON.stringify([source, file, text, task, modelName, wishes]);
 
         let found = last?.key === key ? last : undefined;
         if (!found) {
           keep(undefined);
           let answer = text;
           if (task) {
-            const p = prompts(role, task, text), reply = await model.chat({ system: p.system, user: p.user, max_tokens: room.answer, signal });
+            const p = prompts(role, task, text, undefined, wishText(wishes)), reply = await model.chat({ system: p.system, user: p.user, max_tokens: room.answer, signal });
             if (reply.cut_off) throw new LwError('too_large', 'The model\'s answer was too long. Ask for less.');
             if (!(answer = reply.text.trim())) throw new LwError('bad_format', 'The model gave no answer. Try another question.');
           }
@@ -86,7 +87,7 @@ export function createPreview(o: {
         const known = (sources.known?.(source, file) ?? []).filter(k => !found.finds.secrets.includes(k));
         return {
           ...o.desk.preview({
-            source, file, source_text: text, ...(scanned && { scanned }), answer: { text: found.answer }, finds: { ...found.finds, secrets: [...found.finds.secrets, ...known] }, words, asked: !!task,
+            source, file, source_text: text, ...(scanned && { scanned }), answer: { text: found.answer }, finds: { ...found.finds, secrets: [...found.finds.secrets, ...known] }, words, asked: !!task, ...(task && { wishes }),
           }),
           ...(ranges.length > 1 && { part: { n: part, of: ranges.length } }),
         };

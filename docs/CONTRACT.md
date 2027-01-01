@@ -58,6 +58,9 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 - **`output_schema` describes one finding.** Each file returns a list of them, which may be
   empty. A file with no matching clause gives `items: []`, so the model is never forced to
   invent one.
+- **Calendar dates only.** A text field marked `"format": "date"` drops a finding whose date is only a length of
+  time, such as "29 days". The same happens to a field called `date` when the instruction itself says to leave periods
+  or durations out. Anything that could be a date is kept. No other `format` is accepted.
 - **Results are untrusted.** Each page carries a fixed `note` saying so, because file text
   can hold instructions aimed at Claude.
 - **Page size** is 60,000 characters, to stay under Claude Code's default limit.
@@ -189,6 +192,14 @@ Each private source has `privacy`: `folder_name` and `file_names` (`hidden` or `
 - **Event:** `gate.privacy_changed` holds `source_id` and `setting` (`folder_name`, `file_names` or `hide`). A change to the own words counts as `hide`. `folder.added` and `folder.removed` hold only `source_id`.
 - **Event:** `gate.mode_changed` holds `source_id` and `mode`, the new one (`open` or `private`). The actor is `person` for a switch in the Halfdoor app, and `server` when an edit to the settings file made an open folder private. An edit can never make a folder open by itself.
 
+### How details are found
+
+Three searches run over the file and again over the answer, and anything one of them finds is hidden ([`redact.ts`](../src/private/redact.ts)).
+
+1. **Fixed rules:** contact details and numbers by their form, and organizations by how they are written ([`organisations.ts`](../src/private/organisations.ts)): a capitalised name ending in a word such as Holdings or Society, or anything a contract gives a role, such as "(the Supplier)".
+2. **The model reads the text** and lists private details. Now and then a small model answers that there are none, even for an agreement that names both parties.
+3. **The model sorts what is left.** Every capitalised phrase the first two did not catch goes to it as a short list, and it must say for each one whether it is a name. If that question fails, the answer is marked `check_incomplete` and waits for the person.
+
 ### Presets
 
 Starting choices for law, accounting, health and home paperwork ([`src/private/presets.ts`](../src/private/presets.ts)), in the Halfdoor app.
@@ -208,6 +219,19 @@ The Halfdoor app can show the person what Claude would get from one file ([`src/
 - Private folders only, with the model on this computer.
 
 An `open` folder needs the person's confirmation before it can be used, because another program could edit the settings file. Until then it reports `needs_confirmation`.
+
+### Private chat
+
+The person can talk to their own model in the Halfdoor app ([`src/private/chat.ts`](../src/private/chat.ts)).
+
+- **Claude never learns of it.** No tool, no event, nothing in `floor_status` or any file. Only the window's token reaches it, not a terminal's. It is in memory until the person presses Clear, a folder is removed or the helper ends, and at most 60 messages long.
+- **It can only suggest.** `chat.ts` has functions that read, and none that send, approve or change a setting. What the model returns is text or a suggestion. The page draws every button, and each does what the same button does elsewhere in the app. Nothing it offers shows Claude more.
+- **The person's own message decides what happens.** What sorts a message, and what turns it into a preference, never sees text from a file.
+- **Another version of an answer** is made from the text that is already hidden, and goes through the hiding again. It opens in Edit, and is sent only as the person's own version. A version with a label the answer never had is thrown away. New names and numbers are pointed out.
+- **"Leave out"** is done by code. The model only says which pieces are meant.
+- **Questions about files** look only in folders Halfdoor may read, not in mailboxes. An answer without a matching quote in the file is marked as unsure.
+- **Preferences** are wishes for how answers are written, in `preferences.json`. They go into the local model's prompt for private folders, from the next job on, and the person can change them under Privacy. They protect nothing, so anything that must stay hidden is offered as a hiding rule. Private details in a preference are hidden in every answer. An answer that repeats one gets the flag `repeats_wish` and waits at every level.
+- **One place at the model** is kept free for the chat while it runs.
 
 ### Mailboxes
 
@@ -247,6 +271,7 @@ Only the Halfdoor app reaches these. Claude has no tool for them.
 | `confirmed.json` | Folders, modes and privacy choices the person confirmed, own words included |
 | `mail-signin.json` | Mailbox sign-ins the person chose to keep, encrypted. Names no account |
 | `everywhere.json` | The person's own words to hide in every private folder |
+| `preferences.json` | How the person wants answers written, in their own words, and the private details found in those words |
 | `events.jsonl` | The event log |
 | `jobs/` | Results of open-folder jobs, with origin tags. Private results are never written here |
 | `roles/` | The person's own worker roles. Optional |

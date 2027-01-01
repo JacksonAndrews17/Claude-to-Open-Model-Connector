@@ -1166,7 +1166,7 @@ const handlers = mine => ({
       reduce(floor, e);
     }
     if (!laid) applyStatus(floor, status);
-    if (atHome && !told) { told = true; requestAnimationFrame(() => requestAnimationFrame(() => tell({ ready: scene ? '3d' : 'simple' }))); }
+    if (atHome && !told) { told = true; (scene?.first ?? Promise.resolve()).then(() => requestAnimationFrame(() => requestAnimationFrame(() => tell({ ready: scene ? '3d' : 'simple' })))); }
     draw(reset);
   },
   contact(ms) { if (mine === feed) { contact = ms; trouble = null; draw(); } },
@@ -1646,7 +1646,7 @@ if (globalThis.THREE && typeof createScene === 'function') {
   try {
     const canvas = $('scene');
     scene = createScene(canvas, { dark: isDark(), reduced: () => still.matches, onframe: placeLabels, zooms: !atHome });
-    if ($('key')) drawKey(s => `<img alt="" src="${scene.portrait('reader', s)}">`);
+    if ($('key') && !atHome) drawKey(s => `<img alt="" src="${scene.portrait('reader', s)}">`);
     $('b-view').hidden = false;
     const fit = new ResizeObserver(() => { if (!canvas.hidden) { scene.resize($('stage').clientWidth, $('stage').clientHeight); placeLabels(); } });
     fit.observe($('stage'));

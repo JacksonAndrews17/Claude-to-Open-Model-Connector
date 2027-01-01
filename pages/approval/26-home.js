@@ -12,10 +12,16 @@
 
     function build(u) {
       view = { title: el('h2'), text: el('p', { class: 'lead' }), go: button('Review', () => showTab('waiting'), { class: 'primary big', needs: '' }), start: el('div') };
-      view.frame = el('iframe', { class: 'floor', sandbox: 'allow-scripts', src: '/floor?in=home', title: 'The workshop: who is working on what. Everything here is also written on this page.' });
+      view.frame = el('iframe', { class: 'floor', sandbox: 'allow-scripts', title: 'The workshop: who is working on what. Everything here is also written on this page.' });
       view.box = el('div', { class: 'floor-box' }, view.frame);
       u.panels.home.append(el('div', { class: 'home-head' }, el('div', { class: 'grow' }, view.title, view.text), view.go), view.box, view.start);
       sig = ''; held = [];
+    }
+
+    /** Only once Home is on screen with its words, because the first drawing can keep a slow computer busy for seconds. */
+    function load() {
+      const f = view.frame;
+      if (!f.src && tab === 'home' && state) requestAnimationFrame(() => setTimeout(() => { if (view && view.frame === f && !f.src) f.src = '/floor?in=home'; }, 60));
     }
 
     async function answer(m) {
@@ -45,8 +51,9 @@
 
     return {
       build,
-      shown() { const list = held; held = []; for (const m of list) answer(m); },
+      shown() { load(); const list = held; held = []; for (const m of list) answer(m); },
       draw() {
+        load();
         const n = flow.left(), jobs = state.jobs.filter((j) => j.running), fresh = !state.started, own = state.folders.length > 0, model = state.model !== 'no-model-chosen';
         const now = JSON.stringify([n, jobs.map((j) => j.label), fresh, own, model, state.stopped]);
         if (now === sig) return;

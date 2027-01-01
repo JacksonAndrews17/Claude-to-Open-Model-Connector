@@ -5857,7 +5857,11 @@ function createScene(canvas, { dark = false, reduced = () => false, onframe = ()
   const tweens = new Set();
   let asked = false;
   const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
-  function wake() { if (!asked) { asked = true; requestAnimationFrame(render); } }
+  /** The first picture waits until the graphics card is ready for it, so the page around it doesn't freeze. */
+  let warm = false, warmed;
+  const first = new Promise(done => { warmed = done; });
+  function warmUp() { Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 4000))]).catch(() => {}).then(() => { warm = true; wake(); warmed(); }); }
+  function wake() { if (warm && !asked) { asked = true; requestAnimationFrame(render); } }
   function render(t) {
     asked = false;
     for (const w of tweens) {
@@ -6037,7 +6041,8 @@ function createScene(canvas, { dark = false, reduced = () => false, onframe = ()
   }
   canvas.addEventListener('webglcontextrestored', wake);
   setTheme(dark);
-  return { show, choose, hover, resize, setTheme, where, pick, portrait, wake, turn(by) { yaw = Math.max(-.6, Math.min(.6, yaw + by)); frame(); }, face() { yaw = 0; frame(); }, get turned() { return yaw !== 0; }, get moving() { return tweens.size; } };
+  warmUp();
+  return { first, show, choose, hover, resize, setTheme, where, pick, portrait, wake, turn(by) { yaw = Math.max(-.6, Math.min(.6, yaw + by)); frame(); }, face() { yaw = 0; frame(); }, get turned() { return yaw !== 0; }, get moving() { return tweens.size; } };
 }
 
 // The page: draws the floor's state and wires up its controls.
@@ -6082,7 +6087,7 @@ const handlers = mine => ({
       reduce(floor, e);
     }
     if (!laid) applyStatus(floor, status);
-    if (atHome && !told) { told = true; requestAnimationFrame(() => requestAnimationFrame(() => tell({ ready: scene ? '3d' : 'simple' }))); }
+    if (atHome && !told) { told = true; (scene?.first ?? Promise.resolve()).then(() => requestAnimationFrame(() => requestAnimationFrame(() => tell({ ready: scene ? '3d' : 'simple' })))); }
     draw(reset);
   },
   contact(ms) { if (mine === feed) { contact = ms; trouble = null; draw(); } },
@@ -6562,7 +6567,7 @@ if (globalThis.THREE && typeof createScene === 'function') {
   try {
     const canvas = $('scene');
     scene = createScene(canvas, { dark: isDark(), reduced: () => still.matches, onframe: placeLabels, zooms: !atHome });
-    if ($('key')) drawKey(s => `<img alt="" src="${scene.portrait('reader', s)}">`);
+    if ($('key') && !atHome) drawKey(s => `<img alt="" src="${scene.portrait('reader', s)}">`);
     $('b-view').hidden = false;
     const fit = new ResizeObserver(() => { if (!canvas.hidden) { scene.resize($('stage').clientWidth, $('stage').clientHeight); placeLabels(); } });
     fit.observe($('stage'));

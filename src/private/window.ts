@@ -28,10 +28,11 @@ export const iconPath = (exists: (p: string) => boolean = existsSync): string | 
 export interface Shell {
   /**
    * Starts a window. Returns how to give up on it, or false when this computer has no window to offer.
-   * `failed` is called later if the window program stops at once with an error.
+   * `failed` is called later if the window program stops at once with an error. It returns false if the window had
+   * already worked, and then the next one is tried as usual.
    * `quiet` shows it without taking the keyboard, where the system can, because the person may be typing elsewhere.
    */
-  open(url: string, failed: () => void, quiet?: boolean): (() => void) | false;
+  open(url: string, failed: () => void | false, quiet?: boolean): (() => void) | false;
   browser(url: string): void;
 }
 
@@ -86,7 +87,7 @@ export function createShell(d: ShellDeps = {}): Shell {
       if (!child) return false;
       const began = Date.now();
       let given = false;
-      const fail = () => { if (given) return; given = broken = true; failed() };
+      const fail = () => { if (given) return; given = true; if (failed() !== false) broken = true };
       child.on('error', fail);
       // Exit code 0 is fine: an app window that is already open takes over and the new program just ends.
       child.on('exit', code => { if (code !== 0 && Date.now() - began < WAIT_MS) fail() });
@@ -112,11 +113,12 @@ export const appShell = createShell();
 export function openOr(shell: Shell, address: () => string, ms = WAIT_MS, quiet = false): () => void {
   let timer: NodeJS.Timeout | undefined, stop: (() => void) | false = false, waiting = true;
   const cancel = () => { waiting = false; clearTimeout(timer) };
-  const give = () => {
-    if (!waiting) return;
+  const give = (): void | false => {
+    if (!waiting) return false;
     cancel();
     if (stop) stop();
     shell.browser(address());
+    return;
   };
   const url = address();
   stop = shell.open(url, give, quiet);

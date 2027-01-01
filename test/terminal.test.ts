@@ -17,7 +17,7 @@ import type { Item, View } from '../src/terminal/layout.ts';
 import { ending, unfit } from '../src/terminal/review.ts';
 import { bare, paint, visible, width } from '../src/terminal/text.ts';
 import { job, me, setup } from './helpers.ts';
-import { call, office, onDisk, redactorModel, signIn } from './private-helpers.ts';
+import { call, office, onDisk, redactorModel, signIn, sortPhrases } from './private-helpers.ts';
 
 const SECRET = 'Zanzibarova', text = `Tenant: Mira ${SECRET}. Rent is due monthly.`;
 const facts = { answer: { items: [{ fact: `${SECRET} pays monthly` }] }, source_text: text, model: redactorModel([`Mira ${SECRET}`]) };
@@ -91,8 +91,8 @@ test('the terminal can read what waits and decide one at a time, and nothing els
   assert.deepEqual(Object.keys(s.jobs[0]).sort(), ['items', 'job_id', 'label', 'running']);
   const [one, two] = s.jobs[0].items, pick = (i: any, hash = i.hash) => ({ items: [{ key: i.key, hash }] });
   assert.ok((await x.get(`/api/source?item=${encodeURIComponent(one.key)}`)).json.text.includes(SECRET));
-  for (const p of ['received', 'record', 'records', 'places', 'browse', 'files', 'pick', 'nonsense']) assert.equal((await x.get(`/api/${p}`)).status, 403, p);
-  for (const p of ['approve-rest', 'edit', 'level', 'mode', 'privacy', 'preset', 'everywhere', 'folder-add', 'folder-remove', 'pick', 'copy-save', 'preview', 'stop', 'resume', 'bye', 'forget-names', 'terminal-allow', 'terminal-deny', 'terminal-off', 'mail-connect', 'records-delete']) {
+  for (const p of ['received', 'record', 'records', 'places', 'browse', 'files', 'pick', 'chat', 'nonsense']) assert.equal((await x.get(`/api/${p}`)).status, 403, p);
+  for (const p of ['approve-rest', 'edit', 'level', 'mode', 'privacy', 'preset', 'everywhere', 'folder-add', 'folder-remove', 'pick', 'copy-save', 'preview', 'stop', 'resume', 'bye', 'forget-names', 'terminal-allow', 'terminal-deny', 'terminal-off', 'mail-connect', 'records-delete', 'chat', 'chat-stop', 'chat-clear', 'wishes']) {
     assert.equal((await x.post(`/api/${p}`, { source: 'docs', level: 'auto', confirm: true, job_id: 'job_1', ...pick(one) })).status, 403, p);
   }
   assert.equal(o.levels.of('docs'), 'ask_every');
@@ -269,7 +269,7 @@ const hasPty = process.platform !== 'win32' && spawnSync('python3', ['-c', 'impo
 
 test('in a real terminal: private text is only ever on the second screen, and the socket gives none of it away', { skip: !hasPty && 'needs python3' }, async t => {
   const files = Object.fromEntries([1, 2, 3, 4].map(n => [`Letter ${n} Fennimore.md`, `Client ${SECRET} number ${n}. Notice is 14 days.`]));
-  const x = await setup({ files, mode: 'private', confirm: false, model: { answer: r => r.system.startsWith('You mark') ? '{"found":[]}' : r.system.startsWith('You check') ? '{"supported":true}' : `Found ${SECRET} in it` } });
+  const x = await setup({ files, mode: 'private', confirm: false, model: { answer: r => r.system.startsWith('You mark') ? '{"found":[]}' : r.system.startsWith('You sort') ? sortPhrases(r.user) : r.system.startsWith('You check') ? '{"supported":true}' : `Found ${SECRET} in it` } });
   await x.core.close();
   const urls: string[] = [], running = runDaemon({ home: x.home, makeCore: createCore, openBrowser: u => { urls.push(u) } });
   const c = createClient({ home: x.home, version: VERSION, spawn: () => {} });

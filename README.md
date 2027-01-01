@@ -55,7 +55,7 @@ I want this to be the right setup, made simple. Private files stay on your own m
 - "Sort the guides in my open folder by topic, and tell me which ones look out of date."
 - "Summarize each letter in my private folder in two sentences, without names."
 - "Find the letters about late rent in my private folder, then list the dates in each." Halfdoor looks for the words first, and you pick which files the model reads.
-- "What ready-made tasks are there for bills?" There are 12, for legal, accounting, health and household paperwork. Each tells you what to check afterwards.
+- "What ready-made tasks are there for bills?" There are 13, for legal, accounting, health and household paperwork. Each tells you what to check afterwards.
 - "Show me the workers." This opens the dashboard.
 
 ## Install
@@ -124,6 +124,7 @@ Don't use Claude Code on Windows with a private folder. The protection that keep
 ## Stay in control
 
 - **The Halfdoor app.** It opens by itself when an answer is waiting, and holds your folders, mail, privacy choices and history. You can add it to your apps, or ask Claude to open it. Claude can't press anything in it for you. Prefer a terminal? [Review there instead](docs/PRIVATE-FOLDERS.md#review-in-a-terminal).
+- **Private chat.** A bar at the bottom of the app lets you talk to the model on your computer. Ask about your own files, have an answer changed before Claude gets it, or say how you want answers written. Claude can't see the chat, and nothing in it is sent unless you send it.
 - **Stop everything.** One button in the app stops every job. Answers that were waiting for you are dropped, not sent.
 - **How often it checks with you.** You read every answer until you choose otherwise, for one folder or all of them. Only you can change it. Answers from scans always wait for you. [What each choice does](docs/PRIVATE-FOLDERS.md#how-often-halfdoor-checks-with-you).
 - **What Claude can see.** For each private folder you choose whether names are shown, which kinds of detail are hidden, and your own words to hide, in one folder or in all of them. Hidden details get a number, such as `[name 3]`, so Claude can still follow who is who. Names, contact details, account numbers and health details start hidden, and dates and amounts start shown. Hiding helps you review. It misses things. [Choose what Claude can see](docs/PRIVATE-FOLDERS.md#choose-what-claude-can-see).
@@ -174,6 +175,7 @@ We have since fixed one cause, dates of birth in tables, and have not measured a
 | Choosing what Claude can see, in automated tests with a stand-in model | The same choices in the Claude app on a Mac |
 | On Windows, in automated tests with a stand-in model: the desktop file unpacked and run up to approval, and the plugin | A real Windows PC, the Claude app on Windows, or a real model there |
 | Reading a scanned PDF, a picture of a letter, an Excel file and a saved email with `qwen3.5:4b`, all made on a computer | Real scans and photos |
+| The private chat, with a stand-in model in automated tests, and a short try with a 4B model on invented files | The private chat in the app on a Mac or PC, or on real paperwork |
 | Previews, filled-in letters and adding a whole drive, in automated tests with invented files and a stand-in model | Any of these in the Claude app on a Mac or PC |
 | The 12 ready-made tasks, with `qwen3.5:4b` on short invented files, outside the Claude app | Ready-made tasks on real paperwork, on long files, or from the Claude app's own menu |
 | Gmail and Outlook, in automated tests with stand-in services and invented messages | A real mailbox |

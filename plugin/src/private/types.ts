@@ -15,6 +15,7 @@ export type Flag =
   | 'left_visible'     // a detail was found and shown, because the person switched off hiding that kind
   | 'checker_failed'   // the Checker says the file does not support the answer
   | 'scanned'          // read from a picture, so a name may be misread and not hidden. Always waits
+  | 'repeats_wish'     // repeats how the person asked the model to write, which Claude should not learn
   | 'too_long'         // over the size limit
   | 'check_incomplete'; // a check could not run, so nothing is known about it
 
@@ -182,7 +183,9 @@ export interface RecordJob extends RecordCounts { job_id: string; label: string;
 /** The one-page record. Counts come from the activity log, so they survive deleting the text. */
 export interface ClaudeRecord {
   made_at: string; from: string; to: string; source?: string; job_id?: string;
-  /** Newest first. */ jobs: RecordJob[]; totals: RecordCounts; models: string[];
+  /** Newest first. */ jobs: RecordJob[]; totals: RecordCounts;
+  /** Answers Claude received, each counted once. Only from text Halfdoor still has. */ different: number;
+  models: string[];
   /** Real folder and file names Claude was shown in lists of private folders. Missing when one job was asked for. */
   names?: { times: number; names: number };
   /** How often each marker, such as "[name 1]", stands in the text Claude received. Only from text still kept. */
@@ -255,3 +258,22 @@ export interface ClaudeRecord {
  *   POST /api/reject        {key}                     -> {ok}
  *   POST /api/terminal-bye  {}                        -> {ok}      its token stops working
  */
+
+/** What the private chat can give back. Only the page sees it. A suggestion does nothing until the person presses a button. */
+export interface ChatFound { source: string; folder?: string; file: string; answer: string; /** Words that really are in the file. */ quote?: string; unsure?: true; scanned?: true; /** Only part of a long file was read. */ part?: true }
+export interface ChatReply {
+  text: string;
+  /** The model can't be sure of this. */ unsure?: true;
+  /** From the model itself, not from a file. */ own_words?: true;
+  failed?: true;
+  /** Another version of a waiting answer, hidden again. */ version?: { key: string; hash: string; text: string };
+  /** Names and numbers in it that the answer did not have. */ added?: string[];
+  /** What may be private in the answer `about`. */ details?: string[]; about?: { key: string; hash: string }; left_visible?: DetailGroup[];
+  hidden?: Hidden[];
+  /** A wish to save, and what to hide for real instead. */ wish?: string; hide?: { words: string[]; kinds: DetailGroup[] };
+  /** Offer the ways to where buttons and settings are. */ screens?: true;
+  found?: ChatFound[];
+  looked?: { read: number; files: number; matched?: number; unread?: number; /** The search ran out of time. */ cut?: true };
+}
+export interface ChatTurn extends ChatReply { id: number; from: 'person' | 'model'; /** The file behind the answer on screen. */ file?: string }
+export interface ChatState { turns: ChatTurn[]; /** What the model is busy with for the chat. */ doing?: string; wishes: string[] }
