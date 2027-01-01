@@ -28,4 +28,4 @@
 .chat-row{display:flex;gap:.5rem;align-items:flex-end}.chat-row textarea{min-height:2.75rem;height:2.75rem;max-height:8.75rem;resize:none;padding:.55rem .8rem;line-height:1.5}
 @media (max-width:45.99rem){.chat-panel{width:100%;height:min(36rem,72vh);border-radius:14px 14px 0 0;border-width:1px 0 0}.chat-bar{padding:0 .9rem}}
 /* On a wide window the page moves aside, so that the buttons under an answer stay in reach. */
-@media (min-width:72rem){.app:has(.chat-panel:not([hidden])) main{padding-right:calc(27rem + 1.25rem)}}
+@media (min-width:72rem){.app:has(.chat-panel:not([hidden])) main{padding-right:calc(27rem + 1.25rem)}.chat-panel{height:100vh;border-width:0 0 0 1px;border-radius:0;box-shadow:none}.chat-bar[aria-expanded=true]{visibility:hidden}}

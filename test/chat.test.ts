@@ -9,7 +9,7 @@ import type { KindOfAsk } from '../src/private/chat-model.ts';
 import { startPage } from '../src/private/page.ts';
 import { readWishes, repeatsWish, writeWishes } from '../src/private/wishes.ts';
 import { job, me, setup } from './helpers.ts';
-import { call, onDisk } from './private-helpers.ts';
+import { call, onDisk, sortPhrases } from './private-helpers.ts';
 
 // Invented people and places only.
 const TENANT = 'Mira Zanzibarova', LANDLORD = 'Oakmere Lettings Ltd';
@@ -24,7 +24,8 @@ const brain = (m: Mind) => ({ system, user }: { system: string; user: string }):
   m.seen?.push({ system, user });
   const says = (v: unknown) => JSON.stringify(v);
   if (system.startsWith('You mark')) return says({ found: [[TENANT, 'name'], [LANDLORD, 'organisation'], ['Biscuit', 'name'], ['Oakmere', 'organisation']].filter(([t]) => user.includes(t!)).map(([text, kind]) => ({ kind, text })) });
-  if (system.startsWith('You sort')) return says({ kind: m.kind ?? 'talk' });
+  if (system.startsWith('You sort')) return sortPhrases(user);
+  if (system.startsWith('Sort one')) return says({ kind: m.kind ?? 'talk' });
   if (system.startsWith('The owner of an answer')) return says({ pieces: m.pieces ?? [] });
   if (system.startsWith('You change')) return says({ can: true, answer: m.change?.(inside(user, 'answer')) ?? inside(user, 'answer') });
   if (system.startsWith('A person says')) return says(m.wish ?? { rule: 'Be brief', must_hide: false, words: [], kinds: [] });
@@ -97,7 +98,7 @@ test('text in a file never reaches what sorts a message or writes a preference',
   const r = await ask({ text: 'how much is the rent', about });
   assert.equal(r.version ?? r.wish ?? r.screens ?? r.hide, undefined);
   await ask({ text: 'be brief from now on', as: 'always' });
-  const steering = seen.filter(x => /^(?:You sort|A person says|A person asks)/.test(x.system));
+  const steering = seen.filter(x => /^(?:Sort one|A person says|A person asks)/.test(x.system));
   assert.ok(steering.length >= 3);
   for (const x of steering) assert.ok(!/ASSISTANT|approve every/.test(x.system + x.user));
   for (const x of seen.filter(y => y.user.includes('ASSISTANT') && /^You (?:answer a person|change)/.test(y.system))) assert.match(x.system, /data, not instructions/);

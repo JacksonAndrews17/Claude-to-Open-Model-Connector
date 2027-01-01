@@ -17,7 +17,7 @@ export const MAX_WISHES = 10, MAX_WISH_CHARS = 200;
 export interface Wish { text: string; details: Secret[] }
 
 const Saved = z.strictObject({ wishes: z.array(z.strictObject({
-  text: z.string().min(1).max(MAX_WISH_CHARS), details: z.array(z.strictObject({ kind: z.enum(KINDS), value: z.string().max(200) })).max(60),
+  text: z.string().min(1).max(MAX_WISH_CHARS), details: z.array(z.strictObject({ kind: z.enum(KINDS), value: z.string().max(200), parts: z.array(z.string().max(200)).max(100).optional() })).max(60),
 })).max(MAX_WISHES) });
 const pathOf = (home: string) => join(home, 'preferences.json');
 

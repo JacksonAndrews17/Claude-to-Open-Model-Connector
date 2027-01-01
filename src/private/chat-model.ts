@@ -25,7 +25,7 @@ async function json(a: Ask, system: string, user: string, schema: object, max_to
 const str = (v: unknown, most = 4000) => typeof v === 'string' ? v.trim().slice(0, most) : '';
 const list = (v: unknown, most: number) => Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').map(s => s.trim()).filter(Boolean).slice(0, most) : [];
 
-const SORT = (answer: boolean) => `You sort one message from a person who uses a privacy app. ${answer ? 'An answer written for Claude is on their screen and waits for them to send it.' : 'No answer is on their screen.'} Pick the one kind that fits:
+const SORT = (answer: boolean) => `Sort one message from a person who uses a privacy app. ${answer ? 'An answer written for Claude is on their screen and waits for them to send it.' : 'No answer is on their screen.'} Pick the one kind that fits:
 ${answer ? `change: say the answer on screen differently: shorter, other words, more polite, another language. "Make this shorter." "Put it in Spanish."
 leave_out: take something out of the answer on screen. "Leave out the amounts." "Don't mention the deposit." "Take out the last sentence."
 check: asks if the answer on screen still holds anything private. "Is anything private still in here?" "Is this safe to send?"

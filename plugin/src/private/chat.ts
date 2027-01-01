@@ -135,7 +135,7 @@ export function createChat(o: {
 
   async function check(a: Ask, i: PageItem): Promise<ChatReply> {
     const text = i.text, bare = text.replace(LABEL, m => ' '.repeat(m.length));
-    const { secrets, complete } = await modelSecrets(bare, a.model, a.context, a.signal);
+    const { secrets, complete } = await modelSecrets(text, a.model, a.context, a.signal);
     const details: string[] = [];
     for (const s of [...secrets, ...patternSecrets(bare)] as Secret[]) for (const at of locate(bare, s)) {
       const v = bare.slice(at.start, at.end).trim();
