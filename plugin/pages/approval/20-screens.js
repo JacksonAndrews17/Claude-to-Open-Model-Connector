@@ -6,7 +6,7 @@
     state = null;
     ui = null;
     clearTimeout(pollTimer);
-    cards.clear(); jobViews.clear(); folderViews.clear(); pending.clear(); busy.clear();
+    cards.clear(); jobViews.clear(); folderViews.clear(); pending.clear(); busy.clear(); askViews.clear();
     const status = el('p', { role: 'status' });
     const reopen = el('button', { type: 'button', class: 'primary', on: { click: async () => {
       reopen.disabled = true;

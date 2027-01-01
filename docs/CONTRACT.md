@@ -63,7 +63,8 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 - **Page size** is 60,000 characters, to stay under Claude Code's default limit.
 - **Errors** are `{"error": {"code", "message"}}` with `isError`. For a private folder the
   message is generic and names no file.
-- **`list_sources`** gives a private folder's `file_names` and `hidden_details`, plus `folder_name` and `names` only when the person chose to show them. It never says whether there is a word list.
+- **`list_sources`** gives a private folder's `file_names` and `hidden_details`, plus `folder_name` and `names` only when the person chose to show them. It never says whether there is a word list. In a big folder it waits about three seconds, then gives what was found so far with `still_counting`.
+- **`find`** in `start_job` takes only files whose name or folders hold every word of one of its phrases. Where the person shows names, it runs on the names as Claude sees them. Where names are hidden, the person sees the matches and picks.
 - **There is no approve tool and no tool that loosens a setting.**
 - `open_page` opens the dashboard or the approval page on the person's screen. Claude gets no address.
 - `stamp_copy` takes only a file already in the output folder and writes a new copy beside it.
@@ -87,6 +88,16 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 - **The table for big jobs.** Once a job has five or more short answers waiting, the page shows them as rows, flagged ones first. A row shows all of the text Claude would get. An answer that a row can't show in full stays a full card. A tick keeps the hash of the text in that row, and a row that changes loses its tick. The page sends the ticked hashes, and if one no longer matches, nothing is released. There is no "tick all".
 - **The model** must be on this computer.
 
+### Which files may be read
+
+- **Adding and removing folders** happens on the approval page, or in the install form. Claude has no tool for it. New folders are private and ask about every item.
+- **A folder inside another** is allowed when the outer one is private. The inner one keeps its own settings, and is left out of the outer one. The outer one's own words count in it too.
+- **A private folder that vanishes from the settings file** stays closed, even inside another, until the person includes it on the page. Otherwise an edit could put its files under looser rules.
+- **A broad folder** is a whole home folder, drive or computer. It is always private, never `bypass`, and only documents count: txt, md, csv, tsv, tex, pdf and docx. System folders, app data and other accounts are left out ([`protected.ts`](../src/core/protected.ts)).
+- **Never read, in any folder:** hidden files, `node_modules`, and files or folders named like a store of passwords or keys. Only names are checked. Program code is exempt, because `login.ts` holds no password.
+- **The person picks the files** for a job in a broad folder, for a `find` where names are hidden, and when a private folder has more than 2,000 files. `start_job` waits up to 40 seconds for them, then says `needs_confirmation`. That answer and its wait are the same whether or not anything matched. Calling again with the same `source` and `find` uses what they picked. A request lasts an hour, in memory.
+- **Listing** runs in the background and stops at 200,000 files. A list that took more than two seconds to make is kept for five minutes or longer, so a new file may take that long to appear. Every file is checked again when it is read.
+
 ### Labels
 
 Claude gets labels such as `[name 3]` in place of hidden details, and can follow one person through many files without learning who it is.
@@ -107,13 +118,15 @@ Each private source has `privacy`: `folder_name` and `file_names` (`hidden` or `
 - **Defaults:** both names hidden. `people`, `organisations`, `contact`, `numbers` (which covers dates of birth) and `health` hidden. `dates` and `amounts` shown. Codes such as passwords, and finds with no clear kind, are always hidden.
 - **Changing it:** only on the approval page. Hiding more applies at once. Showing more needs confirmation. Claude has no tool for it, and the install form has none of these settings.
 - **Takes effect** on new answers and on waiting ones, not on text already released. Hiding names again also covers released answers Claude has not collected. An answer that changes on screen must be read again before approval, because its hash changes.
-- **Own words** are hidden wherever they appear, ignoring capitals, accents and spacing, and labelled `[hidden n]`. They are stored in `config.json` and `confirmed.json` in plain text, never sent to Claude and never put in an event.
+- **Own words** are hidden wherever they appear, ignoring capitals, accents and spacing, and labelled `[hidden n]`. They are stored in plain text on this computer, never sent to Claude and never put in an event.
+- **Words for every folder** are `words_everywhere` in the settings file, plus those in `everywhere.json`. Adding one to the file counts at once. Removing one needs the person's confirmation on the page.
+- **Patterns:** two or more `#` in a row stand for that many digits, and a `*` at the end for the rest of the word. `INV-####` hides INV-0042, and `Blue*` hides Bluefinch.
 - **Shown names** appear in `list_sources` (`names`, the first 200 or so per folder), in results and for failed units. They are hidden like answers, but by the person's own words and the fixed patterns only: the model does not check names. They never appear in events or `floor_status`. When `list_sources` shows names, a line goes in `received.jsonl` with no `job_id`. An identical repeat is not logged again.
 - **A detail found and left visible** is flagged, so at `ask_if_flagged` the answer waits.
 - **`floor_status`** gives each private folder's choices in `privacy`: `folder_name`, `file_names` and `hide`. No real names, and no sign of a word list.
 - **`bypass`** hides nothing in the text, own words included. Names still follow the setting.
 - **Open, then private again** resets names to hidden and adds back the standard five kinds. Words are kept.
-- **Event:** `gate.privacy_changed` holds `source_id` and `setting` (`folder_name`, `file_names` or `hide`). A change to the own words counts as `hide`.
+- **Event:** `gate.privacy_changed` holds `source_id` and `setting` (`folder_name`, `file_names` or `hide`). A change to the own words counts as `hide`. `folder.added` and `folder.removed` hold only `source_id`.
 - **Event:** `gate.mode_changed` holds `source_id` and `mode`, the new one (`open` or `private`). The actor is `person` for a switch on the approval page, and `server` when an edit to the settings file made an open folder private. An edit can never make a folder open by itself.
 
 ### Previews
@@ -135,6 +148,7 @@ An `open` folder needs the person's confirmation before it can be used, because 
 |---|---|
 | `config.json` | Settings, including each private folder's own words to hide |
 | `confirmed.json` | Folders, modes and privacy choices the person confirmed, own words included |
+| `everywhere.json` | The person's own words to hide in every private folder |
 | `events.jsonl` | The event log |
 | `jobs/` | Results of open-folder jobs, with origin tags. Private results are never written here |
 | `roles/` | The person's own worker roles. Optional |

@@ -53,7 +53,7 @@
     for (const [key, card] of cards) if (!seen.has(key)) { cards.delete(key); shiftedAt = Date.now(); if (card.observer) card.observer.disconnect(); }
     for (const id of jobViews.keys()) if (!nodes.includes(jobViews.get(id).node)) jobViews.delete(id);
     arrange(ui.jobs, nodes);
-    ui.empty.hidden = nodes.length > 0;
+    ui.empty.hidden = nodes.length > 0 || state.asks.length > 0;
 
     if (focused && focused !== document.body && !focused.isConnected && tab === 'waiting') {
       const target = ui.jobs.querySelector('.rt-name, .item h3') || ui.tabs.waiting;

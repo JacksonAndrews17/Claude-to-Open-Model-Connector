@@ -1,13 +1,16 @@
 import { constants, realpathSync, statSync } from 'node:fs';
+import type { Dirent } from 'node:fs';
 import { lstat, open, readdir, realpath, stat } from 'node:fs/promises';
 import { extname, isAbsolute, join, relative, sep } from 'node:path';
 import { LwError } from '../contract/common.ts';
 import type { Config } from '../contract/config.ts';
 import type { ReadySource, SourceFile, Sources } from './api.ts';
-import { folderProblem, overlaps } from './config.ts';
-import { needsConfirmation } from './confirm.ts';
+import { folderProblem, holds, isBroad, spot, spotter } from './config.ts';
+import type { Spot } from './config.ts';
+import { needsConfirmation, readConfirmed } from './confirm.ts';
 import { extract } from './extract.ts';
 import type { DocumentKind } from './extract.ts';
+import { looksSecret, systemPlace, thisMachine } from './protected.ts';
 
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 export const MAX_DOCUMENT_BYTES = 20 * 1024 * 1024;
@@ -17,6 +20,8 @@ const TEXT = new Set(('txt md csv tsv json jsonl yaml yml xml html htm log rst t
   + 'sh bash zsh fish ps1 bat sql css scss sass less vue svelte toml ini cfg conf gradle proto graphql tf').split(' '));
 // Read through extract.ts, in a separate process.
 const DOCUMENTS = new Set<string>(['pdf', 'docx'] satisfies DocumentKind[]);
+// A whole home folder is full of files that programs made, so there only documents count.
+const PAPERS = new Set('txt md csv tsv tex pdf docx'.split(' '));
 // Type names are shown to Claude, so only well-known ones are used. A made-up extension could carry private words.
 const OTHER_TYPES = new Set('pdf doc docx xls xlsx ppt pptx odt ods odp rtf pages numbers key png jpg jpeg gif heic webp tif tiff bmp svg mp3 mp4 mov wav m4a zip gz tar dmg eml msg'.split(' '));
 
@@ -27,6 +32,8 @@ const OPEN_FLAGS = constants.O_RDONLY | constants.O_NONBLOCK
 const extOf = (name: string) => extname(name).slice(1).toLowerCase();
 const hidden = (part: string) => part.startsWith('.') || part.toLowerCase() === 'node_modules';
 const readable = (name: string) => TEXT.has(extOf(name)) || DOCUMENTS.has(extOf(name));
+const secret = (parts: string[]) => parts.some((p, i) => looksSecret(p, i < parts.length - 1));
+const byName = (a: SourceFile, b: SourceFile) => a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0;
 const outside = (rel: string) => rel === '' || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel);
 
 // No message here names a file or folder, whatever the mode.
@@ -35,47 +42,93 @@ const unreadable = () => new LwError('unreadable_file', 'A file could not be rea
 const tooLarge = (max: number) => new LwError('too_large', `A file is larger than ${max / 1024 / 1024} MB.`);
 const unsupported = () => new LwError('unsupported_type', 'That type of file is not supported.');
 
-export function createSources(config: Config, home: string): Sources {
-  function ready(s: Config['sources'][number]): ReadySource {
-    const base = { id: s.id, path: s.path, root: s.path, mode: s.mode, approval_level: s.approval_level };
-    const no = (reason: 'needs_confirmation' | 'path_blocked', root = base.root): ReadySource =>
+/** The most files one folder is counted to. Past this the list is cut short and says so. */
+export const MAX_LISTED = 200_000;
+const QUICK_MS = 300, SLOW_MS = 2_000, KEEP_MS = 5 * 60_000, AT_ONCE = 64;
+
+/** One look through a folder. Others can read what it has found so far. */
+export interface Scan {
+  files: SourceFile[]; types: Record<string, number>; skipped: number; /** Folders this account or the system would not open. */ unopened: number;
+  done: boolean; cancelled: boolean; cut: boolean; started: number; ended: number; finished: Promise<void>;
+}
+/** Looks through big folders are shared and kept for a few minutes. Every file is checked again when it is read. */
+export type Scans = Map<string, Scan>;
+
+interface Place extends ReadySource { /** Other private folders and Halfdoor's own folders inside this one. */ out: Spot[] }
+
+export function createSources(config: Config, home: string, scans: Scans = new Map()): Sources {
+  const machine = thisMachine();
+
+  function ready(s: Config['sources'][number], at = spotter(), confirmed = readConfirmed(home)): Place {
+    const base = { id: s.id, path: s.path, root: s.path, mode: s.mode, approval_level: s.approval_level, broad: false, left_out: [] as string[], out: [] as Spot[] };
+    const no = (reason: 'needs_confirmation' | 'path_blocked', root = base.root): Place =>
       ({ ...base, root, ready: false, not_ready_reason: reason });
     try {
       if (!isAbsolute(s.path)) return no('path_blocked');
-      const root = realpathSync.native(s.path);
+      const root = realpathSync.native(s.path), me = at(root);
       // Checked again here: a folder can be swapped for a link after the settings were loaded.
-      if (!statSync(root).isDirectory() || folderProblem(root, home, config.output_folder)
-        || config.sources.some(o => o !== s && overlaps(o.path, root))) return no('path_blocked', root);
+      if (!statSync(root).isDirectory() || folderProblem(root, home, config.output_folder, s.mode)) return no('path_blocked', root);
+      for (const o of config.sources) {
+        if (o === s) continue;
+        const other = at(o.path), inside = holds(me, other), around = holds(other, me);
+        if ((inside && (around || s.mode === 'open')) || (around && o.mode === 'open')) return no('path_blocked', root);
+        if (inside) base.out.push(other);
+      }
+      for (const own of [home, config.output_folder]) if (own !== undefined && holds(me, at(own))) base.out.push(at(own));
+      // A private folder that vanished from the settings file stays closed, or an edit could put its files under looser rules.
+      for (const c of confirmed) {
+        if (c.mode !== 'private' || config.sources.some(o => at(o.path).real === c.real_path)) continue;
+        const gone = at(c.real_path);
+        if (gone.real !== me.real && holds(me, gone)) { base.out.push(gone); base.left_out.push(gone.real) }
+      }
+      base.broad = isBroad(root);
       if (needsConfirmation(s, root, home)) return no('needs_confirmation', root);
       return { ...base, root, ready: true };
     } catch {
       return no('path_blocked');
     }
   }
+  const counts = (broad: boolean, name: string) => broad ? PAPERS.has(extOf(name)) : readable(name);
+  const key = (p: Place) => JSON.stringify([p.root, p.broad, p.out.map(o => o.real).sort()]);
 
-  function get(id: string): ReadySource {
+  function get(id: string): Place {
     const s = config.sources.find(x => x.id === id);
     if (!s) throw new LwError('unknown_source', 'There is no folder with that id.');
     return ready(s);
   }
 
   /** The real file behind root/rel, if it is one that may be read. */
-  async function resolveFile(root: string, rel: string): Promise<string> {
+  async function resolveFile(src: Place, rel: string): Promise<string> {
     let real: string;
-    try { real = await realpath(join(root, rel)); } catch { throw unreadable(); }
-    const inside = relative(root, real);
-    if (outside(inside) || inside.split(sep).some(hidden)) throw blocked();
-    if (!readable(real)) throw unsupported();
+    try { real = await realpath(join(src.root, rel)); } catch { throw unreadable(); }
+    const inside = relative(src.root, real), parts = inside.split(sep);
+    if (outside(inside) || parts.some(hidden) || secret(parts)) throw blocked();
+    if (src.broad && parts.slice(0, -1).some((_, i) => systemPlace(join(src.root, ...parts.slice(0, i + 1)), machine))) throw blocked();
+    if (src.out.length) { const at = spot(real); if (src.out.some(o => holds(o, at))) throw blocked(); }
+    if (!counts(src.broad, real)) throw unsupported();
     return real;
   }
 
-  async function list(id: string) {
-    const src = get(id);
-    // Counting an unconfirmed folder is fine; read() still refuses it.
-    if (src.not_ready_reason === 'path_blocked') throw blocked();
-    const files: SourceFile[] = [];
-    const types: Record<string, number> = {};
-    let skipped = 0;
+  async function look(src: Place, scan: Scan): Promise<void> {
+    const out = new Set(src.out.map(o => o.real));
+
+    async function one(e: Dirent, dir: string, prefix: string) {
+      const rel = prefix + e.name, ext = extOf(e.name);
+      // In a whole drive, files that are not documents are not worth a count.
+      if (src.broad && !PAPERS.has(ext)) return;
+      const type = TEXT.has(ext) || OTHER_TYPES.has(ext) ? ext : 'other';
+      scan.types[type] = (scan.types[type] ?? 0) + 1;
+      try {
+        if (!readable(e.name)) throw unsupported();
+        if (looksSecret(e.name)) throw blocked();
+        const real = e.isSymbolicLink() ? await resolveFile(src, rel) : join(dir, e.name);
+        const s = await stat(real);
+        if (!s.isFile() || s.nlink > 1) throw unreadable();
+        scan.files.push({ rel, bytes: s.size });
+      } catch {
+        scan.skipped++;
+      }
+    }
 
     async function walk(dir: string, prefix: string): Promise<void> {
       let entries;
@@ -84,32 +137,50 @@ export function createSources(config: Config, home: string): Sources {
         entries = await readdir(dir, { withFileTypes: true });
       } catch {
         if (!prefix) throw unreadable();
-        skipped++;
+        scan.skipped++; scan.unopened++;
         return;
       }
+      const dirs: string[] = [], files: Dirent[] = [];
       for (const e of entries) {
         if (hidden(e.name)) continue;
+        if (!e.isDirectory()) { files.push(e); continue }
         const full = join(dir, e.name);
-        const rel = prefix + e.name;
-        if (e.isDirectory()) { await walk(full, `${rel}/`); continue; }
-        const ext = extOf(e.name);
-        const type = TEXT.has(ext) || OTHER_TYPES.has(ext) ? ext : 'other';
-        types[type] = (types[type] ?? 0) + 1;
-        try {
-          if (!readable(e.name)) throw unsupported();
-          const real = e.isSymbolicLink() ? await resolveFile(src.root, rel) : full;
-          const s = await stat(real);
-          if (!s.isFile() || s.nlink > 1) throw unreadable();
-          files.push({ rel, bytes: s.size });
-        } catch {
-          skipped++;
-        }
+        if (looksSecret(e.name, true) || out.has(full) || (src.broad && systemPlace(full, machine))) continue;
+        dirs.push(e.name);
+      }
+      for (let i = 0; i < files.length; i += AT_ONCE) await Promise.all(files.slice(i, i + AT_ONCE).map(e => one(e, dir, prefix)));
+      for (const d of dirs) {
+        if (scan.files.length >= MAX_LISTED) scan.cut = true;
+        if (scan.cut || scan.cancelled) return;
+        await walk(join(dir, d), `${prefix}${d}/`);
       }
     }
-
     await walk(src.root, '');
-    files.sort((a, b) => a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0);
-    return { files, skipped, types };
+  }
+
+  function scanOf(src: Place): Scan {
+    const k = key(src), old = scans.get(k), took = old ? old.ended - old.started : 0;
+    // Kept long enough for the page to come back for it. A quick look is simply done again.
+    const keep = took < QUICK_MS ? 0 : took < SLOW_MS ? took * 10 : Math.max(KEEP_MS, took * 10);
+    if (old && (!old.done || Date.now() - old.ended < keep)) return old;
+    const scan: Scan = { files: [], types: {}, skipped: 0, unopened: 0, done: false, cancelled: false, cut: false, started: Date.now(), ended: 0, finished: Promise.resolve() };
+    scan.finished = look(src, scan).then(() => { scan.files.sort(byName) }).finally(() => { scan.done = true; scan.ended = Date.now() });
+    scan.finished.catch(() => { scans.delete(k) });
+    scans.set(k, scan);
+    return scan;
+  }
+
+  async function list(id: string, wait = Infinity) {
+    const src = get(id);
+    // Counting an unconfirmed folder is fine; read() still refuses it.
+    if (src.not_ready_reason === 'path_blocked') throw blocked();
+    const scan = scanOf(src);
+    if (wait === Infinity) await scan.finished;
+    else {
+      let timer: NodeJS.Timeout | undefined;
+      await Promise.race([scan.finished, new Promise<void>(ok => { timer = setTimeout(ok, wait) })]).finally(() => clearTimeout(timer));
+    }
+    return { files: scan.done ? scan.files : [...scan.files].sort(byName), skipped: scan.skipped, types: { ...scan.types }, counting: !scan.done, cut: scan.cut };
   }
 
   async function read(id: string, rel: string): Promise<string> {
@@ -120,11 +191,11 @@ export function createSources(config: Config, home: string): Sources {
         : blocked();
     }
     const parts = rel.split('/');
-    if (!rel || rel.includes('\0') || isAbsolute(rel) || parts.some(hidden)) throw blocked();
+    if (!rel || rel.includes('\0') || isAbsolute(rel) || parts.some(hidden) || secret(parts)) throw blocked();
     // On Windows, "a.md:b.md" is a hidden second stream inside a.md.
     if (process.platform === 'win32' && rel.includes(':')) throw blocked();
-    if (!readable(rel)) throw unsupported();
-    const real = await resolveFile(src.root, rel);
+    if (!counts(src.broad, rel)) throw unsupported();
+    const real = await resolveFile(src, rel);
 
     const bytes = await readBytes(real);
     const kind = extOf(real);
@@ -162,5 +233,21 @@ export function createSources(config: Config, home: string): Sources {
     }
   }
 
-  return { all: () => config.sources.map(ready), get, list, read };
+  function all(): Place[] {
+    const at = spotter(), confirmed = readConfirmed(home);
+    return config.sources.map(s => ready(s, at, confirmed));
+  }
+  // A folder taken out of the settings is no longer looked through.
+  if (scans.size) {
+    const wanted = new Set(all().map(key));
+    for (const [k, scan] of scans) if (!wanted.has(k)) { scan.cancelled = true; scans.delete(k) }
+  }
+
+  return {
+    all, get, list, read,
+    peek(src) {
+      const scan = scans.get(key(src as Place));
+      return scan && { files: scan.files.length, counting: !scan.done, unopened: scan.unopened, cut: scan.cut };
+    },
+  };
 }

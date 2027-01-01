@@ -57,6 +57,7 @@
   const jobViews = new Map();  // job id -> view
   const folderViews = new Map();
   const pending = new Map();   // folder source -> what is being confirmed
+  const askViews = new Map();  // ask id -> view
   const leftAlone = new Set();
   const busy = new Set();
 

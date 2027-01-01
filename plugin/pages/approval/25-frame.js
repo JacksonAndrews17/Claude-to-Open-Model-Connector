@@ -29,16 +29,19 @@
     u.bypass = el('div', { role: 'alert' });
     u.model = el('small');
 
+    u.asks = el('div');
     u.jobs = el('div');
     u.empty = el('div', { class: 'empty', hidden: true },
       el('h2', null, 'Nothing is waiting for you'),
       el('p', null, 'When a job in a private folder has something for Claude, it appears here with the exact words Claude would get. Nothing is sent from a held item until you approve it. Keep this page open.'));
-    u.panels.waiting.append(el('h2', { class: 'sr' }, 'Waiting'), u.empty, u.jobs);
+    u.panels.waiting.append(el('h2', { class: 'sr' }, 'Waiting'), u.asks, u.empty, u.jobs);
 
     u.folderList = el('div');
+    u.adder = el('section', { class: 'folder' });
+    u.everywhere = el('section', { class: 'folder' });
     u.panels.folders.append(el('h2', { class: 'sr' }, 'Folders'),
       el('p', { class: 'box warn' }, 'This page controls only what goes through Halfdoor. If Claude can control your browser or screen, it could press these buttons, so don\'t let it while this page is open.'),
-      u.folderList);
+      u.adder, u.everywhere, u.folderList);
 
     u.received = el('div');
     u.panels.received.append(el('h2', null, 'What Claude received'),
@@ -75,9 +78,12 @@
     ui.stopped.hidden = !state.stopped;
     if (ui.model.dataset.v !== state.model) { ui.model.dataset.v = state.model; ui.model.replaceChildren('Review before it leaves. Model on this computer: ', bdi(state.model)); }
     renderBypass();
+    renderAsks();
     renderJobs();
+    renderAdder();
+    renderEverywhere();
     renderFolders();
-    const count = state.jobs.reduce((n, j) => n + j.items.length, 0);
+    const count = state.jobs.reduce((n, j) => n + j.items.length, 0) + state.asks.length;
     if (count !== lastCount) {
       lastCount = count;
       setText(ui.tabs.waiting, count ? 'Waiting (' + count + ')' : 'Waiting');
@@ -96,6 +102,8 @@
     if (!node) return;
     if (kind === 'item') table.reveal(cards.get(id));
     showTab(kind === 'folder' ? 'folders' : 'waiting');
+    const fold = kind === 'folder' && node.querySelector('details.fold');
+    if (fold) fold.open = true;
     const title = node.querySelector(kind === 'job' ? 'h2' : 'h3');
     title.tabIndex = -1;
     title.focus({ preventScroll: true });

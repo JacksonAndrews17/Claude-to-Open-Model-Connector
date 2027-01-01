@@ -12,7 +12,7 @@
       token = res.token;
       connected = true;
       lastCount = -1; bypassSig = '';
-      cards.clear(); jobViews.clear(); folderViews.clear(); pending.clear();
+      cards.clear(); jobViews.clear(); folderViews.clear(); pending.clear(); askViews.clear();
       frame();
       first = wish || '';
       applyEnabled();

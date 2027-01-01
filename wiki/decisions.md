@@ -56,6 +56,11 @@
 | 2027-01-01 | A hidden detail keeps one number in its folder, across files and jobs | Numbers used to restart in every answer, so `[name 1]` could be two people and Claude could mix them up |
 | 2027-01-01 | Numbers are never used again, and what they stand for stays in memory | A file with the names would be a list of everything worth hiding. After a restart, a reused number would point at the wrong person |
 | 2027-01-01 | Claude may put a label in an instruction, and the local model gets the real detail | Claude can ask about one person across files and never learn who it is |
+| 2027-01-01 | A whole home folder, drive or computer can be added, and is always private | People with files in many places gave up at one folder at a time. Open or `bypass` there would send Claude anything at all |
+| 2027-01-01 | In such a folder the person picks the files for every job | One request could otherwise read everything they own. It is also how Claude gets no count of matching names, which would tell it what the folder holds |
+| 2027-01-01 | Files named like passwords or keys are never read, in any folder | No job needs them, and a slip would cost the most. Names are all it checks, and the guides say so |
+| 2027-01-01 | One private folder may sit inside another, with its own settings | Add a big folder, then make one part of it stricter |
+| 2027-01-01 | Words hidden everywhere have their own file, `everywhere.json` | Older versions read `confirmed.json` strictly and would reject a new field |
 | 2027-01-01 | The approval page's script is kept in parts under `pages/approval/`, joined when the page is served | Several features add to it at once |
 | 2027-01-01 | Short answers of a big job are reviewed in one table, flagged first, each with its own tick and no "tick all" | The aim is less to read, not approving without reading |
 | 2026-12-31 | Every pull request runs the tests on Windows and Linux, and starts the Windows desktop file | Nobody on the project has a Windows computer at hand |

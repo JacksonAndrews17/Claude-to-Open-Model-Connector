@@ -89,12 +89,22 @@ textarea{width:100%;min-height:14rem;font:.9rem/1.6 ui-monospace,SFMono-Regular,
 .badge{display:inline-block;border:1.5px solid currentColor;border-radius:999px;padding:0 .7rem;font-size:.85rem;font-weight:700}
 input[type=number],input[type=text]{font:inherit;width:7rem;padding:.4rem;color:var(--ink);background:var(--card);border:1.5px solid var(--edge);border-radius:6px}
 input[type=text]{flex:1 1 12rem;min-width:0;min-height:2.6rem}
+input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;accent-color:var(--accent)}
+textarea.words{min-height:5rem;font:inherit}
+.picks{list-style:none;padding:0;margin:.5rem 0;border:1px solid var(--line);border-radius:4px;max-height:22rem;overflow:auto}
+.picks li{display:flex;gap:.7rem;align-items:center;padding:.3rem .7rem;border-top:1px solid var(--line)}
+.picks li:first-child{border-top:0}
+.picks label{display:flex;gap:.7rem;align-items:center;flex:1 1 auto;min-width:0;min-height:2.5rem;cursor:pointer}
+.picks button{padding:.2rem .7rem;min-height:2.2rem}
+.hit{background:var(--q-bg);color:var(--mark-ink);border-radius:3px;padding:0 .35em;font-size:.9rem;white-space:nowrap}
+.long{max-height:20rem;overflow:auto}
 select{font:inherit;width:100%;max-width:40rem;padding:.3rem;color:var(--ink);background:var(--card);border:1.5px solid var(--edge);border-radius:6px}
 .preview label{display:block;font-weight:600;margin-top:.8rem}.preview input[type=text]{width:100%;max-width:40rem}.preview textarea{min-height:0;max-width:40rem}
 .part{border-top:1px solid var(--line)}
 .part summary{padding:.6rem 0}
 summary{cursor:pointer;padding:.3rem 0}
 .gate{max-width:36rem;margin:12vh auto;padding:1.5rem;background:var(--card);border:2px solid var(--ink);border-top:12px solid var(--office);border-radius:6px}
+.toast button{flex:none}
 .toast{position:fixed;left:1rem;right:1rem;bottom:1rem;max-width:36rem;margin:0 auto;display:flex;gap:1rem;align-items:center;justify-content:space-between;background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:.6rem .9rem;z-index:5}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (max-width:30rem){

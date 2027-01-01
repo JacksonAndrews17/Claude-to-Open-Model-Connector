@@ -12,6 +12,7 @@
       if (!res.ok || !data) {
         const err = new Error((data && data.error && data.error.message) || 'The request did not work.');
         err.status = res.status;
+        err.code = data && data.error && data.error.code;
         throw err;
       }
       return data;

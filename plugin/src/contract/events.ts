@@ -70,6 +70,10 @@ export const Event = z.discriminatedUnion('type', [
   /** A folder was made open or private. `mode` is the new one. The server is the actor when an edit to the settings file did it, which can only make a folder private. */
   ev('gate.mode_changed', { actor: z.discriminatedUnion('kind', [Person, Server]), source_id: SourceId, mode: Mode }),
 
+  /** The person added or removed a folder on the approval page. Its name and place are not here. */
+  ev('folder.added', { actor: Person, source_id: SourceId }),
+  ev('folder.removed', { actor: Person, source_id: SourceId }),
+
   // Claude. Only what this server saw. `floor_status` and `floor_events` are never logged,
   // because a dashboard polling them would fill the log with its own reads.
   ev('claude.called', { actor: Claude, tool: z.string().max(64), job_id: JobId.optional() }),
