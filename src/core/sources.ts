@@ -15,6 +15,9 @@ import { looksSecret, systemPlace, thisMachine } from './protected.ts';
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 export const MAX_DOCUMENT_BYTES = 20 * 1024 * 1024;
 
+/** Where finished letters go, at the top of a private folder. Left out of jobs, so Claude's own draft is never read back as one of the person's files. */
+export const COPIES_FOLDER = 'Halfdoor finished copies';
+
 const TEXT = new Set(('txt md csv tsv json jsonl yaml yml xml html htm log rst tex '
   + 'js mjs cjs jsx ts mts cts tsx py rb go rs java kt kts c h cc cpp hpp cs swift m mm php pl lua r scala clj ex exs erl hs ml dart '
   + 'sh bash zsh fish ps1 bat sql css scss sass less vue svelte toml ini cfg conf gradle proto graphql tf').split(' '));
@@ -142,7 +145,7 @@ export function createSources(config: Config, home: string, scans: Scans = new M
       }
       const dirs: string[] = [], files: Dirent[] = [];
       for (const e of entries) {
-        if (hidden(e.name)) continue;
+        if (hidden(e.name) || e.name.toLowerCase() === COPIES_FOLDER.toLowerCase()) continue;
         if (!e.isDirectory()) { files.push(e); continue }
         const full = join(dir, e.name);
         if (looksSecret(e.name, true) || out.has(full) || (src.broad && systemPlace(full, machine))) continue;

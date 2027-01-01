@@ -1,5 +1,6 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { basename, extname, join } from 'node:path';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { basename, extname, isAbsolute, join, relative, sep } from 'node:path';
 import {
   LwError, MAX_PAGE_CHARS, MAX_UNITS, UNTRUSTED_NOTE,
 } from '../contract/index.ts';
@@ -7,6 +8,7 @@ import type { Actor, Config, ErrorCode, Event, JobStatus, Mode, Origin, Progress
 import type { Caller, LocalCore, ModelClient, Sources } from './api.ts';
 import type { Scans } from './sources.ts';
 import { createAsks, matcher } from '../private/asks.ts';
+import { createCopies } from '../private/copies.ts';
 import { createDesk } from '../private/desk.ts';
 import { createFolders } from '../private/folders.ts';
 import { createLevels } from '../private/levels.ts';
@@ -25,7 +27,7 @@ import { loadRoles, prompts } from './roles.ts';
 import type { Role } from './roles.ts';
 import { listShape } from './schema.ts';
 import type { Shape } from './schema.ts';
-import { createSources } from './sources.ts';
+import { COPIES_FOLDER, createSources } from './sources.ts';
 import { budget, split, tokens } from './split.ts';
 
 type Local = Extract<Actor, { kind: 'local' }>;
@@ -75,7 +77,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
 
   const log = openEventLog(join(home, 'events.jsonl'), now);
   const jobs = new Map<string, Job>();
-  let stopped = false, lastReceipt = 0, charsToClaude = 0;
+  let stopped = false, lastReceipt = 0, lastCopy = 0, charsToClaude = 0;
   const gate = levels = createLevels({ home, emit: e => { log.append(e) }, now, onChange: id => desk.levelChanged(id) });
   const desk = createDesk({
     levels: gate, numbers, emit: e => { log.append(e) }, now, expiresMinutes: () => cfg.approval.expires_minutes, maxChars: () => cfg.approval.max_release_chars,
@@ -97,7 +99,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     onChange(removed) {
       if (removed !== undefined) {
         for (const j of jobs.values()) if (j.source === removed) end(j, 'cancelled', { kind: 'person' });
-        asks.drop(removed); numbers.forget(removed); preview.forget();
+        asks.drop(removed); desk.forgetNames(removed); copies.clear(removed); preview.forget();
       }
       reload();
       // The person is here now, in case the system asks them whether we may look inside.
@@ -106,6 +108,25 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   });
   recover();
   if (stopped) desk.stop();
+  const copies = createCopies({
+    names: id => desk.names(id), config: () => { reload(); return cfg }, emit: e => { log.append(e) }, now, lastId: lastCopy,
+    onWaiting: () => core.onWaiting?.(),
+    // At the top of a drive or home folder, a letter is lost from sight and outside the folders people block Claude from.
+    folder(id) {
+      const s = sources.all().find(x => x.id === id), papers = [join(homedir(), 'Documents'), homedir()].find(p => existsSync(p));
+      if (!s?.broad || !papers) return COPIES_FOLDER;
+      const rel = relative(s.root, realpathSync.native(papers));
+      return rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel) ? COPIES_FOLDER : join(rel, COPIES_FOLDER);
+    },
+    root: id => {
+      reload();
+      const s = sources.get(id);
+      if (stopped) throw new LwError('floor_stopped', 'Everything is stopped. Only the person can allow work again.');
+      if (!s.ready) throw new LwError(s.not_ready_reason ?? 'path_blocked', 'That private folder is not available any more.');
+      if (s.mode !== 'private') throw new LwError('bad_input', 'That folder is open now, so Claude can read what is saved in it.');
+      return s.root;
+    },
+  });
   gate.folders();
   log.append({ type: 'server.started', actor: server, version: o.version ?? '0.0.1' });
 
@@ -128,6 +149,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         j.cancelled = e.totals.cancelled;
         if (e.type === 'job.failed') j.error = e.error_code;
       } else if (e.type === 'receipt.created') lastReceipt = Math.max(lastReceipt, num(e.receipt_id));
+      else if (e.type === 'copy.waiting') lastCopy = Math.max(lastCopy, num(e.copy_id));
       else if (e.type === 'claude.received') charsToClaude += e.chars;
       else if (e.type === 'floor.stopped') stopped = true;
       else if (e.type === 'floor.resumed') stopped = false;
@@ -360,8 +382,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const stopLooking = () => { for (const s of scans.values()) s.cancelled = true; scans.clear() };
 
   const core: LocalCore = {
-    desk, levels: gate, preview, asks, folders,
-    get holding() { return numbers.inUse },
+    desk, levels: gate, preview, copies, asks, folders,
+    get holding() { return numbers.inUse || copies.size > 0 },
     about(id) { const s = sources.all().find(x => x.id === id), size = s && sources.peek(s); return { broad: s?.broad ?? false, left_out: s?.left_out ?? [], ...(size && { size }) } },
     settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: cfg.approval.max_release_chars }),
 
@@ -554,11 +576,18 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       return made;
     },
 
+    async fillNames(c, i) {
+      reload(); called(c, 'fill_names');
+      if (stopped) throw new LwError('floor_stopped', 'The person pressed Stop everything. Only they can start work again.');
+      if (sources.get(i.source).mode === 'open') throw new LwError('bad_input', 'That folder is open, so nothing in it was hidden and there is nothing to fill in.');
+      return copies.add(i);
+    },
+
     cancelForPerson(id) { end(getJob(id), 'cancelled', { kind: 'person' }) },
 
     async stopEverything() {
       preview.forget();
-      if (!stopped) { stopped = true; desk.stop(); asks.drop(); stopLooking(); log.append({ type: 'floor.stopped', actor: { kind: 'person' } }) }
+      if (!stopped) { stopped = true; copies.clear(); desk.stop(); asks.drop(); stopLooking(); log.append({ type: 'floor.stopped', actor: { kind: 'person' } }) }
       for (const j of jobs.values()) end(j, 'cancelled', { kind: 'person' });
     },
     async resume() {

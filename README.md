@@ -118,10 +118,11 @@ A page opens in your browser with the exact text waiting to go to Claude. Approv
 - **Approval levels.** Each private folder starts at "ask every time". Only you can loosen it, on that page. [What each level does](docs/PRIVATE-FOLDERS.md#the-five-approval-levels).
 - **What Claude can see.** For each private folder you choose whether names are shown, which kinds of detail are hidden, and your own words to hide, in one folder or in all of them. Hidden details get a number, such as `[name 3]`, so Claude can still follow who is who. Names, contact details, account numbers and health details start hidden, and dates and amounts start shown. Hiding helps you review. It misses things. [Choose what Claude can see](docs/PRIVATE-FOLDERS.md#choose-what-claude-can-see).
 - **Preview a file.** Pick a file in a private folder and see it with its details hidden, or see the answer to a question as Claude would get it. Try out words to hide. No job runs and Claude gets nothing. [How to preview](docs/PRIVATE-FOLDERS.md#preview-a-file).
+- **Letters with the real names in.** Claude can write with stand-ins such as `[name 1]`. Your computer fills in the real details, you check the draft on the approval page, and it saves a Word or text file in your private folder. Claude never gets the filled version.
 - **See what Claude received.** The approval page lists it, word for word.
 - **Dashboard.** A picture of who is doing what. Click a file, worker or folder to see more, cancel a job, or stop everything. It holds counts and times, never file names or contents. Approving happens only on the approval page.
 
-Everything Halfdoor saves is in a folder called `.halfdoor` in your home folder. Delete that folder to erase it all.
+Everything else Halfdoor saves is in a folder called `.halfdoor` in your home folder. Delete that folder to erase it. Letters you saved stay in your private folder, under `Halfdoor finished copies` unless you chose another place.
 
 ## How good is it?
 

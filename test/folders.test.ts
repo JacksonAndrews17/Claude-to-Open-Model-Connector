@@ -170,6 +170,22 @@ test('words hidden everywhere count in every private folder, and only the person
   assert.deepEqual(p.core.levels.everywhere(), ['Falcon']);
 });
 
+test('a letter from a whole home folder is saved in Documents, is not read back, and goes with its folder', async t => {
+  const p = await person(t, { ...HOME_FILES, 'Documents/Halfdoor finished copies/Old letter.md': 'x' });
+  p.core.folders.add([p.user], { confirm: true });
+  const l = p.core.desk; // A label Claude was sent, without running a whole job.
+  const names = l.names.bind(l);
+  l.names = id => id === 'private-1' ? new Map([['[name 1]', { label: '[name 1]', values: ['Hana'] } as any]]) : names(id);
+  const draft = { source: 'private-1', title: 'Letter', text: 'Dear [name 1]', format: 'md' } as const;
+  const { copy_id } = p.core.copies.add(draft);
+  const folder = p.core.copies.list()[0]!.folder;
+  assert.equal(p.core.copies.save({ copy_id, values: { '[name 1]': 'Hana' }, name: 'Letter', folder }), p.at(join('Documents', 'Halfdoor finished copies', 'Letter.md')));
+  assert.ok(!(await createSources(loadConfig(p.home), p.home).list('private-1')).files.some(f => f.rel.includes('etter')));
+  p.core.copies.add(draft);
+  p.core.folders.remove('private-1', { confirm: true });
+  assert.equal(p.core.copies.size, 0);
+});
+
 test('a big folder answers at once with what was found so far, and a second look joins the first', async t => {
   const p = await person(t, Object.fromEntries(Array.from({ length: 1500 }, (_, i) => [`Big/${i % 50}/${i}.md`, 'x'])));
   p.core.folders.add([p.at('Big')]);
@@ -183,7 +199,7 @@ test('a big folder answers at once with what was found so far, and a second look
 test('on the page: adding, picking and words, each asking before it shows or gives more', async t => {
   const p = await person(t, HOME_FILES), urls: string[] = [], { core } = p;
   const page = await startPage({
-    home: p.home, desk: core.desk, levels: core.levels, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings,
+    home: p.home, desk: core.desk, levels: core.levels, copies: core.copies, preview: core.preview, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings,
     stop: core.stopEverything, resume: core.resume, routes: () => [], openBrowser: u => { urls.push(u) },
   });
   t.after(() => page.close());

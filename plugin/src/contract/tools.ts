@@ -1,6 +1,6 @@
 /** The MCP tools: names, inputs, outputs and annotations. */
 import { z } from 'zod';
-import { Count, DetailGroup, ItemId, JobId, JobStatus, Mode, Naming, ApprovalLevel, ErrorCode, Origin, RoleId, SourceId, UnitId } from './common.ts';
+import { CopyId, Count, DetailGroup, ItemId, JobId, JobStatus, Mode, Naming, ApprovalLevel, ErrorCode, Origin, RoleId, SourceId, UnitId } from './common.ts';
 import { Event } from './events.ts';
 import { ClaudeSays, Receipt } from './receipt.ts';
 
@@ -145,6 +145,18 @@ export const TOOLS = {
     annotations: write,
     input: z.strictObject({ file: z.string().min(1).max(500).describe('Path inside the output folder.'), receipt_id: z.string() }),
     output: z.strictObject({ file: z.string(), setting: z.enum(['visible', 'properties', 'log_only']), where: z.string() }),
+  },
+  fill_names: {
+    title: 'Fill real names in a draft',
+    description: 'Use when you have written a letter or document with stand-ins such as [name 1] from a private folder and the person wants the real details in it. Send the whole finished draft. The person checks it on the approval page and saves it on their own computer. You never get the filled text, the file or where it is.',
+    annotations: write,
+    input: z.strictObject({
+      source: SourceId.describe('The private folder the stand-ins came from.'),
+      title: z.string().trim().min(1).max(120).describe('Becomes the file name. May hold stand-ins.'),
+      text: z.string().min(1).max(100_000).describe('The whole draft, with each stand-in exactly as you received it. Blank lines between paragraphs. Simple Markdown works: #, -, **bold**, *italic*.'),
+      format: z.enum(['docx', 'md', 'txt']).default('docx'),
+    }),
+    output: z.strictObject({ copy_id: CopyId, status: z.literal('waiting_for_person'), stand_ins: Count, note: z.string() }),
   },
   open_page: {
     title: 'Open a local page',

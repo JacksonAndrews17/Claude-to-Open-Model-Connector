@@ -24,9 +24,9 @@
     busy.add(id);
     const gen = generation;
     try {
-      await call('POST', path, body);
+      const answer = await call('POST', path, body);
       if (done) say(done);
-      return true;
+      return answer;
     } catch (e) {
       if (gen !== generation) return false;
       if (e.status === 401) { gate('expired'); return false; }

@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { ApprovalLevel, DetailGroup, LwError, Mode, Naming, PrivateWord } from '../contract/index.ts';
 import { receivedPath } from '../core/home.ts';
 import type { Asks } from './asks.ts';
+import type { Copies } from './copies.ts';
 import type { Desk } from './desk.ts';
 import type { Folders } from './folders.ts';
 import type { Levels } from './levels.ts';
@@ -28,7 +29,7 @@ export function approvalHtml(): string {
 const CODE_MS = 60_000, SEEN_MS = 10_000, REOPEN_MS = 3_000, MAX_BODY = 1_000_000;
 
 export interface PageOptions {
-  home: string; desk: Desk; levels: Levels; preview?: Preview;
+  home: string; desk: Desk; levels: Levels; copies: Copies; preview?: Preview;
   /** Left out in tests of the other parts. */
   asks?: Asks; folders?: Folders; about?: (source: string) => Pick<PageFolder, 'broad' | 'left_out' | 'size'>;
   settings: () => { model: string; bypass_minutes: number; max_release_chars: number };
@@ -40,7 +41,7 @@ export interface PageOptions {
   also?: (req: IncomingMessage, res: ServerResponse) => boolean;
 }
 /** What the page shows first: `tab:folders`, `folder:<source>`, `job:<job_id>` or `item:<job_id>/<item_id>`. Only the person's own floor sets it, never Claude. */
-export const SHOW = /^(?:tab:(?:waiting|folders|received)|folder:[a-z0-9][a-z0-9_-]{0,63}|job:job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
+export const SHOW = /^(?:tab:(?:waiting|drafts|folders|received)|folder:[a-z0-9][a-z0-9_-]{0,63}|job:job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
 export interface Page { port: number; /** Opens the page in the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Opens the dashboard, which needs no code because it only shows counts. */ openFloor(): void; /** Opens it unless one is already up. */ nudge(): void; close(): Promise<void> }
 
 /** Fixed program paths and no shell, so nothing in the settings or environment picks what runs. */
@@ -73,6 +74,8 @@ const Body = {
   'folder-include': z.strictObject({ source, path: z.string().max(4096), confirm: z.boolean().default(false) }),
   pick: z.strictObject({ id: z.string().max(40), paths: z.array(z.string().max(4096)).min(1).max(2000), matching: z.boolean().default(false) }),
   'pick-none': z.strictObject({ id: z.string().max(40) }),
+  'copy-save': z.strictObject({ copy_id: z.string().max(40), values: z.record(z.string().max(80), z.string().max(1000)), text: z.string().optional(), name: z.string().max(400), folder: z.string().max(400) }),
+  'copy-discard': z.strictObject({ copy_id: z.string().max(40) }),
   preview: z.strictObject({
     source, file: z.string().min(1).max(4096), part: z.number().int().min(1).max(100_000).optional(),
     instruction: z.string().max(4000).optional(), words: z.array(PrivateWord).max(MAX_TRIAL_WORDS).optional(),
@@ -81,7 +84,7 @@ const Body = {
 };
 
 export async function startPage(o: PageOptions): Promise<Page> {
-  const { desk, levels, now = Date.now, openBrowser = openInBrowser, routes = otherRoutes } = o;
+  const { desk, levels, copies, now = Date.now, openBrowser = openInBrowser, routes = otherRoutes } = o;
   const html = approvalHtml();
   let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, opened = 0, port = 0;
   const warned = new Map<string, { at: number; list: string[] }>();
@@ -105,7 +108,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     return {
       server_time: new Date(now()).toISOString(), stopped: desk.stopped, model: s.model,
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
-      jobs: desk.jobs(), asks: o.asks?.waiting() ?? [], everywhere: levels.everywhere(),
+      jobs: desk.jobs(), copies: copies.list(), names_kept: desk.namesKept, asks: o.asks?.waiting() ?? [], everywhere: levels.everywhere(),
       folders: levels.folders().map(f => ({ ...f, broad: false, left_out: [], ...o.about?.(f.source), warnings: f.mode === 'private' ? warnings(f.path) : [] })),
     };
   };
@@ -206,6 +209,9 @@ export async function startPage(o: PageOptions): Promise<Page> {
         levels.changePrivacy(b.source, Object.fromEntries(Object.entries(b.change).filter(([, v]) => v !== undefined)), { confirm: b.confirm });
         break;
       }
+      case 'copy-save': return send(res, 200, { ok: true, saved: copies.save(read(Body['copy-save'])) });
+      case 'copy-discard': copies.discard(read(Body['copy-discard']).copy_id); break;
+      case 'forget-names': copies.clear(); desk.forgetNames(); break;
       case 'preview': {
         if (!o.preview) return refuse(res, 404, 'There is nothing here.');
         const gone = new AbortController();

@@ -61,6 +61,10 @@
 | 2027-01-01 | Files named like passwords or keys are never read, in any folder | No job needs them, and a slip would cost the most. Names are all it checks, and the guides say so |
 | 2027-01-01 | One private folder may sit inside another, with its own settings | Add a big folder, then make one part of it stricter |
 | 2027-01-01 | Words hidden everywhere have their own file, `everywhere.json` | Older versions read `confirmed.json` strictly and would reject a new field |
+| 2027-01-01 | A finished copy is saved inside the private folder it came from | That folder is the one place the person has already blocked Claude from. A separate output folder would need the same setup again, and Claude works in the existing one |
+| 2027-01-01 | The person sees the filled draft and presses Save. Claude cannot save one | A wrong match puts the wrong name in a letter |
+| 2027-01-01 | A label that fits two people is left empty, never guessed | The full name is taken from the file when an answer has only a surname, and two people can share one |
+| 2027-01-01 | Jobs skip the finished copies folder | Claude's own letters would come back as if they were the person's files |
 | 2027-01-01 | The approval page's script is kept in parts under `pages/approval/`, joined when the page is served | Several features add to it at once |
 | 2027-01-01 | Short answers of a big job are reviewed in one table, flagged first, each with its own tick and no "tick all" | The aim is less to read, not approving without reading |
 | 2026-12-31 | Every pull request runs the tests on Windows and Linux, and starts the Windows desktop file | Nobody on the project has a Windows computer at hand |
