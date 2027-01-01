@@ -59,6 +59,8 @@ export interface MailReader {
 
 /** The most files one folder is counted to. Past this the list is cut short and says so. */
 export const MAX_LISTED = 200_000;
+/** iCloud and OneDrive leave a stand-in that takes no room on the disk. Very small real files can look the same, so they don't count. */
+const NEVER_EMPTY = 4096;
 const QUICK_MS = 300, SLOW_MS = 2_000, KEEP_MS = 5 * 60_000, AT_ONCE = 64;
 
 /** One look through a folder. Others can read what it has found so far. */
@@ -156,7 +158,7 @@ export function createSources(config: Config, home: string, scans: Scans = new M
         const s = await stat(real);
         if (!s.isFile() || s.nlink > 1) throw unreadable();
         if (s.size < MIN_PICTURE_BYTES && (PICTURES as readonly string[]).includes(ext)) throw unsupported();
-        scan.files.push({ rel, bytes: s.size });
+        scan.files.push({ rel, bytes: s.size, ...(s.blocks === 0 && s.size > NEVER_EMPTY && { away: true as const }) });
       } catch {
         scan.skipped++;
       }

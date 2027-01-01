@@ -30,7 +30,7 @@
     ['Claude sees real file names, including subfolder names.', 'Claude sees real subject lines. Each starts with the date received.'],
     ['Show Claude file names, including subfolder names?', 'Show Claude subject lines?'],
     ['Find a file by name', 'Find a message by its subject'], ['Type part of a name', 'Type part of a subject'], ['with a matching name or folder', 'with a matching subject'],
-    ['Names it looked for', 'Words it looked for'], ['the top of this folder', 'this mailbox'], ['Pick folders or files', 'Pick messages'],
+    ['Names to look for', 'Words to look for in subjects'], ['the top of this folder', 'this mailbox'], ['Pick folders or files', 'Pick messages'],
     ['file names', 'subject lines'], ['File names', 'Subject lines'], ['shown names', 'shown subject lines'], ['Name hidden.', 'Subject lines hidden.']
   ];
 

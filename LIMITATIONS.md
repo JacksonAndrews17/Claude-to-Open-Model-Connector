@@ -30,6 +30,9 @@ What Halfdoor cannot do or protect. Updated whenever a test finds something.
 - **An instruction can be written to get around redaction.** Asking for names spelled backwards, in code or described ("the only dentist in the village") can carry a detail past both passes. Levels `ask_every` and `ask_per_job` put a person in front of it. The other levels do not.
 - **A private file can be drawn out in small pieces.** At `ask_if_flagged` and `auto`, many small jobs could together release most of a file's unflagged text. The log shows each piece.
 - **Claude could press the buttons if it controls your browser or screen.** The approval page cannot tell who clicked. Do not give Claude browser or screen control while it is open.
+- **A search finds words, not meaning.** It misses other wordings, misspellings, scans and files kept only in the cloud. The approval page says how many files it could not look into, but not which. If you need every file checked, run the job without a search.
+- **Picking files tells Claude something.** If you use every match in a private folder, Claude learns how many files have the words it chose.
+- **A search of many PDF and Word files is slow.** Each is opened safely in its own process. In our test that took about a tenth of a second each, so 10,000 take about 15 minutes. Plain text is far quicker.
 - **A failed file is a small signal.** Claude writes the instruction, so it could ask for a broken answer when a file says a certain thing, and learn one yes or no per file from the failure. Timing can carry a little more. What you approve or reject is visible to Claude as well.
 - **A restart loses text that is waiting.** It is kept in memory only, so the job has to run again. The same happens if the model app stops for more than a minute while a job is running.
 - **Private folders need the model on this computer.** A model on another computer in your home is refused for them.

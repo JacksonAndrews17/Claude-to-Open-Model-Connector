@@ -36,6 +36,8 @@ The names and addresses of a message's sender and recipients are always treated 
 
 A mailbox is always private. It can't be made open, it has no bypass, and its address is never shown to Claude.
 
+If Claude asks for messages with certain words, Halfdoor looks for them on your computer, within what you allowed. You see the matches and pick which ones the model reads.
+
 ## What Halfdoor can and can't do
 
 - It can **read**. It asks for no permission to send, change, move or delete mail.

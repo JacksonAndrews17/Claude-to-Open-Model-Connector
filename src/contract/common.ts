@@ -51,7 +51,7 @@ export const CopyId = z.string().regex(/^copy_\d+$/);
 export const ErrorCode = z.enum([
   'model_offline', 'model_timeout', 'model_error', 'cloud_model_refused',
   'bad_format', 'unreadable_file', 'unsupported_type', 'too_large', 'path_blocked',
-  'unknown_source', 'unknown_job', 'unknown_role', 'bad_schema', 'bad_input', 'nothing_to_do',
+  'still_searching', 'unknown_source', 'unknown_job', 'unknown_role', 'bad_schema', 'bad_input', 'nothing_to_do',
   'needs_confirmation', 'private_mode_unavailable', 'floor_stopped',
   'sign_in_needed', 'mail_unavailable',
   'withheld', 'cancelled', 'server_restarted', 'config_invalid', 'internal',

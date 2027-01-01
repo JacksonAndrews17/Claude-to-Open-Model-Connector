@@ -351,3 +351,15 @@ test('disconnecting ends the mailbox\'s jobs and forgets its people', async t =>
   assert.equal(r.items().length, 0);
   assert.equal(r.core.desk.names('mail-1').size, 0);
 });
+
+test('words are looked for inside messages, the person picks, and a file type does not get in the way', async t => {
+  const r = await room(t);
+  await r.ready('google');
+  const job = r.core.startJob(me, { ...jobFor(), find: { words: ['walrus'], match: 'any', look_in: 'text_and_names', file_types: ['pdf'], max_files: 200 } });
+  await until(() => r.core.asks.waiting().length === 1);
+  const { id } = r.core.asks.waiting()[0]!;
+  await until(async () => (await r.core.asks.look(id, '')).search!.done);
+  assert.equal(r.model.requests.length, 0, 'the model has read nothing');
+  assert.equal(await r.core.asks.pick(id, [''], true), 1);
+  assert.equal((await job).units, 1);
+});

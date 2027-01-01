@@ -30,6 +30,17 @@ export const ResultItem = z.strictObject({
 });
 export type ResultItem = z.infer<typeof ResultItem>;
 
+/** A search that picks the files for a job. Each word needs two letters or digits at least, or it would match almost everything. */
+export const Find = z.strictObject({
+  words: z.array(z.string().trim().max(60).refine(w => (w.normalize('NFKC').match(/[\p{L}\p{N}]/gu)?.length ?? 0) >= 2, 'needs at least two letters or numbers'))
+    .min(1).max(10).describe('Words or short phrases, such as ["lease", "rental agreement"]. Capitals and accents are ignored, and "contract" also finds "contracts". Include other ways of saying it.'),
+  match: z.enum(['any', 'all']).default('any'),
+  look_in: z.enum(['text_and_names', 'names']).default('text_and_names').describe('names is much faster in a very large folder.'),
+  file_types: z.array(z.string().regex(/^[a-z0-9]{1,10}$/)).min(1).max(20).optional().describe('Such as ["pdf", "docx"]. Left out, every type workers can read.'),
+  max_files: z.number().int().min(1).max(MAX_UNITS).default(200).describe('The best matches are kept.'),
+});
+export type Find = z.infer<typeof Find>;
+
 const FailedUnit = z.strictObject({ unit_id: UnitId, file: z.string(), error_code: ErrorCode });
 
 const read = { readOnlyHint: true, openWorldHint: false } as const;
@@ -65,10 +76,16 @@ export const TOOLS = {
       instruction: z.string().min(1).max(8_000).describe('What each worker does with its one file. It sees only that file and this text. For a private folder you may use a label from an earlier result of that folder, such as [name 3]: the local model gets the real detail, you do not.'),
       role: RoleId.default('reader'),
       split: z.enum(['per_file', 'per_chunk']).default('per_file').describe('per_chunk splits long files into parts.'),
-      find: z.strictObject({ words: z.array(z.string().trim().min(2).max(60)).min(1).max(10) }).optional().describe('Only files whose name or folder, or messages whose subject, has one of these phrases, such as { "words": ["lease", "rental agreement"] }. Where names are hidden, the person sees the matches and picks.'),
+      find: Find.optional().describe('Look for words in the files first, or in the messages of a mailbox, and read only those that match. In a private folder the person usually sees the matches and picks, and you learn only how many files they gave.'),
       output_schema: z.record(z.string(), z.unknown()).optional().describe('JSON Schema with type "object" for ONE finding. Each file returns a list of these, which may be empty.'),
     }),
-    output: z.strictObject({ job_id: JobId, units: Count, skipped: Count, mode: Mode }),
+    output: z.strictObject({
+      job_id: JobId, units: Count, skipped: Count, mode: Mode,
+      search: z.strictObject({
+        matched: Count.describe('Files that matched. If more than max_files, only the best were used: tell the person.'),
+        not_searched: Count.describe('Files that could not be looked into, such as scans or files kept only in the cloud. They may match too: tell the person.'),
+      }).optional().describe('Only with find, and only when you picked the files and not the person.'),
+    }),
   },
   check_job: {
     title: 'Check a job',
