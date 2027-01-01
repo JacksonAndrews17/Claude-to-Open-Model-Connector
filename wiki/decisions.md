@@ -89,7 +89,7 @@
 | 2027-01-01 | A mail sign-in is forgotten on restart unless the person asks to keep it | A kept one can be read by any program running as the same person |
 | 2027-01-01 | Senders and recipients are hidden without asking the model | The headers already say who they are |
 | 2027-01-01 | Attachments are not read | They would need their own choice and their own warning |
-| 2027-01-01 | The website for Google's review should use a domain the owner has | Google asks for one, and a `github.io` address was refused in a recent report |
+| 2027-01-01 | The website for Google's review uses `halfdoor.app`, a domain the owner has | Google asks for one, and a `github.io` address was refused in a recent report |
 | 2027-01-01 | A search inside private files always waits for the person, at every level. Until they pick, Claude is told nothing about what it found | Claude writes the words, so even "nothing matched" is a fact about the files |
 | 2027-01-01 | Searching keeps no index | It would be a second copy of private text on the disk. 10,000 short text files took about 4 seconds without one |
 | 2027-01-01 | A search skips files that seem to be only in the cloud | Opening them would download someone's whole cloud drive |
