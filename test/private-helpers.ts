@@ -16,11 +16,16 @@ import { startPage } from '../src/private/page.ts';
 export const onDisk = (dir: string, words: string): boolean => readdirSync(dir, { recursive: true, withFileTypes: true })
   .some(f => f.isFile() && readFileSync(join(f.parentPath, f.name), 'utf8').includes(words));
 
+/** Answers the question that sorts leftover capitalised phrases: what each given phrase is, and ordinary for the rest. */
+export const sortPhrases = (user: string, names: Record<string, string> = {}): string =>
+  JSON.stringify(Object.fromEntries([...user.matchAll(/^\d+ (.*)$/gm)].map(m => [m[0], names[m[1]!] ?? 'ordinary'])));
+
 /** A model that names the given private details when asked, and approves every check. */
 export const redactorModel = (found: string[], o: { down?: () => boolean; supported?: boolean } = {}): ModelClient => ({
   async chat({ user, system }) {
     if (o.down?.()) throw new Error('down');
     if (system.startsWith('You check')) return { text: JSON.stringify({ supported: o.supported ?? true }), cut_off: false };
+    if (system.startsWith('You sort')) return { text: sortPhrases(user), cut_off: false };
     return { text: JSON.stringify({ found: found.filter(f => user.includes(f)).map(text => ({ kind: 'name', text })) }), cut_off: false };
   },
   async probe() { return { context_tokens: 8192 } },

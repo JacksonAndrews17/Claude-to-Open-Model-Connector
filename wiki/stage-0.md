@@ -84,3 +84,19 @@ Measured on 31 December 2026 with qwen3.5:4b on a Linux machine without a graphi
 - This is one run per set with one model. A different model, language or kind of file can do better or worse.
 
 Measure your own with `node scripts/measure-redaction.ts --model <name> --set private-fresh --files 12 --misses`.
+
+### Organization names
+
+In a test of 0.3.0, two organization names came through in plain text. We ran the same invented agreement again with qwen3.5:4b. Asked what was private in the file, the model answered "nothing". It did so for 1 of the 8 whole agreements we tried, and found both parties in the other 7. Halfdoor took that as a finished check, so the names were hidden only when the model happened to notice them in its own answer.
+
+After the change (fixed rules for organizations, then a second question about leftover capitalised phrases), on 1 January 2027 with the same model, on Linux without a graphics card:
+
+| Files | Details planted | Got through |
+|---|---|---|
+| 12 new short files with many kinds of organization name | 214, of which 135 organization names | 0 |
+| The 6 agreements among them, each made longer (590 to 730 words) with standard clauses | 93, of which 61 organization names | 0 |
+
+- A helper that had not seen the rules wrote the files. They are in `fixtures/organisations-fresh`, so don't tune on them.
+- The check could not finish on one of the 12 files. Halfdoor holds such a file for the person at every level.
+- Of 145 ordinary capitalised phrases in those files, 6 were hidden though they did not need to be, such as "Board" and "Secretary".
+- This is one run with one model. The second question makes a check somewhat slower.

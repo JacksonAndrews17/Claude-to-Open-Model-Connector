@@ -38,6 +38,19 @@ export const TASKS: readonly Task[] = [
     },
   },
   {
+    id: 'law-calendar-dates', field: 'law', title: 'List calendar dates only', needs: ['dates'],
+    does: 'Lists the calendar dates written in each file and what each is for. Leaves out notice periods and other lengths of time.',
+    check: 'An empty list means the model found no calendar date. Use the key dates task for notice periods and time limits.',
+    job: {
+      label: 'Calendar dates', role: 'reader', split: 'per_chunk',
+      instruction: 'List every calendar date written in this file: a day and month, a month and year, or a full date. Return one entry for each. Copy the date exactly as written. A length of time is not a date, so leave out notice periods, time limits and durations. Many files have no calendar date. If this one has none, return an empty list.',
+      output_schema: finding({
+        date: { ...text('The calendar date, such as "14 March 2026".'), format: 'date' },
+        what: text('What the date is for, in under 15 words, without names.'),
+      }),
+    },
+  },
+  {
     id: 'law-ending-terms', field: 'law', title: 'Compare how agreements end', needs: [],
     does: 'Finds the notice, renewal and early ending terms in each agreement.',
     check: 'Read the clause itself before relying on it. Exceptions elsewhere in an agreement can change it.',

@@ -9,7 +9,7 @@ import { extract } from '../src/core/extract.ts';
 import { COPIES_FOLDER } from '../src/core/sources.ts';
 import { fileName, fill, KEEP_MS, standInsIn } from '../src/private/copies.ts';
 import { docx } from '../src/private/docx.ts';
-import { office, onDisk, redactorModel, signIn } from './private-helpers.ts';
+import { office, onDisk, redactorModel, signIn, sortPhrases } from './private-helpers.ts';
 import { finish, job, me, setup } from './helpers.ts';
 
 const FULL = 'Mira Zanzibarova', SECRET = 'Zanzibarova';
@@ -117,7 +117,7 @@ test('the page saves a draft, and only a signed-in page can', async t => {
 });
 
 test('through the core: ids carry on after a restart, and the helper stays up only while names are kept', async t => {
-  const answer = ({ system }: { system: string }) => system.startsWith('You mark') ? JSON.stringify({ found: [{ kind: 'name', text: FULL }] }) : `The tenant is ${FULL}.`;
+  const answer = ({ system, user }: { system: string; user: string }) => system.startsWith('You sort') ? sortPhrases(user) : system.startsWith('You mark') ? JSON.stringify({ found: [{ kind: 'name', text: FULL }] }) : `The tenant is ${FULL}.`;
   const o = await setup({ mode: 'private', files: { 'a.md': `Tenant: ${FULL}` }, model: { answer } }); t.after(() => o.close());
   const local = () => o.core as LocalCore;
   for (const id of ['copy_1', 'copy_2']) {
