@@ -23,6 +23,7 @@ const run: Record<Tool, (core: Client, c: Caller, i: any, signal: AbortSignal) =
   say_step: (core, c, i) => core.sayStep(c, i),
   get_receipt: (core, c, i) => core.getReceipt(c, i),
   stamp_copy: (core, c, i) => core.stampCopy(c, i),
+  fill_names: (core, c, i) => core.fillNames(c, i),
   open_page: async (core, _c, { page }) => {
     if (page === 'setup') { await core.openSetup(); return { page, note: 'The setup page should now be open in the browser. The person does the steps there. You can\'t see it.' } }
     await (page === 'dashboard' ? core.openFloor() : core.showApproval());

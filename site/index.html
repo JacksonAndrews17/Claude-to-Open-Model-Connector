@@ -4889,6 +4889,9 @@ function describe(event, state) {
     case 'claude.received': return `Claude received ${chars(event.chars)} from job "${label}".`;
     case 'claude.step': return `Claude says: "${event.text}"`;
     case 'receipt.created': return `A receipt was saved for job "${label}".`;
+    case 'copy.waiting': return `A draft for folder "${event.source_id}" is waiting for you to check it with the real details filled in.`;
+    case 'copy.saved': return 'You saved a draft with the real details filled in. Claude did not get that version.';
+    case 'copy.discarded': return event.actor.kind === 'person' ? 'You discarded a draft.' : 'A waiting draft was dropped after a day.';
     case 'file.stamped': return 'A copy of a file was made with a note that AI helped.';
     case 'model.online': return `The local model "${event.model}" is ready with ${event.max_parallel} ${event.max_parallel === 1 ? 'worker' : 'workers'}.`;
     case 'model.offline': return `The local model "${event.model}" stopped responding: ${plainError(event.error_code)}.`;

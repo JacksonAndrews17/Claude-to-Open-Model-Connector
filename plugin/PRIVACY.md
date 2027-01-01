@@ -30,7 +30,9 @@ All of it is on your computer, in the `.halfdoor` folder in your home folder, re
 
 If you use the setup page to block Claude Code, it adds the paths of your private folders to Claude Code's own settings file and keeps a copy of the old file beside it. Claude Code may be able to read those paths.
 
-It does not store private text that was never released. Your model app may keep its own logs, so check its settings.
+Letters you choose to save, with the real details filled in, go in your own private folder and stay there until you delete them.
+
+Apart from those, it does not store private text that was never released. Your model app may keep its own logs, so check its settings.
 
 ## How long it is kept
 

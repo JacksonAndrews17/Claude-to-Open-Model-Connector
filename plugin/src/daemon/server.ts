@@ -31,6 +31,7 @@ const METHODS: Record<string, { tool?: ToolName; run: Run }> = {
   sayStep: { tool: 'say_step', run: (core, c, p) => core.sayStep(c, p) },
   getReceipt: { tool: 'get_receipt', run: (core, c, p) => core.getReceipt(c, p) },
   stampCopy: { tool: 'stamp_copy', run: (core, c, p) => core.stampCopy(c, p) },
+  fillNames: { tool: 'fill_names', run: (core, c, p) => core.fillNames(c, p) },
   stopEverything: { run: async core => { await core.stopEverything(); return null } },
   resume: { run: async core => { await core.resume(); return null } },
 };
@@ -166,7 +167,7 @@ async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions[
   });
   const floor = floorRoutes({ core, openApproval: show => page.open(show) });
   const page: Page = await startPage({
-    home, desk: core.desk, levels: core.levels, preview: core.preview, settings: core.settings, stop: core.stopEverything, resume: core.resume,
+    home, desk: core.desk, levels: core.levels, copies: core.copies, preview: core.preview, settings: core.settings, stop: core.stopEverything, resume: core.resume,
     ...(openBrowser && { openBrowser }),
     also: (req, res) => guide.handle(req, res) || floor(req, res),
   });
