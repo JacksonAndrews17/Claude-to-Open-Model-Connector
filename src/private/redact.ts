@@ -7,6 +7,7 @@ import { LwError } from '../contract/index.ts';
 import type { ModelClient } from '../core/api.ts';
 import { findPatterns } from '../core/patterns.ts';
 import { split, tokens } from '../core/split.ts';
+import { TASKS } from '../tasks/tasks.ts';
 import type { Extra } from './extras.ts';
 import { BODY_ENDING, namePhrases, namedBodies } from './organisations.ts';
 import type { Phrase } from './organisations.ts';
@@ -159,6 +160,9 @@ function apart(list: Secret[]): Secret[] {
 
 export interface HiderOptions { /** Kinds to hide. Left out, all of them. */ hides?: (k: Kind) => boolean; /** What else to hide, such as the person's own words. */ extras?: (text: string) => Extra[]; /** Gives each detail its label. Left out, numbers start at 1 and belong to this hider. */ label?: (kind: Kind, key: string, value: string) => string }
 
+/** Set answers of the ready-made tasks, such as "rent_or_mortgage". Written here and not by Claude, so none can be a name. */
+const CHOICES = new Set([...JSON.stringify(TASKS.map(t => t.job)).matchAll(/"([a-z]+(?:_[a-z]+)+)"(?!:)/g)].map(m => m[1]!));
+
 /** Hides secrets across one item, using the same label each time the same detail appears. */
 export function createHider(secrets: Secret[], { hides = () => true, extras = () => [], label: outside }: HiderOptions = {}) {
   const seen = new Map<string, Secret>(), known: Secret[] = [], keys = new Map<Secret, string>();
@@ -166,7 +170,7 @@ export function createHider(secrets: Secret[], { hides = () => true, extras = ()
     for (const s of [...list].sort((a, b) => b.value.length - a.value.length)) {
       if (!hides(s.kind) && !hides(shownKind(s))) continue;
       const k = words(s.value).join(' ');
-      if (!k || COMMON.has(k)) continue;
+      if (!k || COMMON.has(k) || CHOICES.has(s.value)) continue;
       const had = seen.get(k);
       if (!had) { const mine = { ...s }; seen.set(k, mine); known.push(mine); keys.set(mine, `s\0${s.kind === 'name' && nameWords(s.value).length > 1 ? nameWords(s.value).join(' ') : k}`) }
       // Found again by a search that hides each of its words: the wider hiding wins.
@@ -279,6 +283,7 @@ const SORT_AT_ONCE = 30;
 /** Whether hiding this secret hides the whole phrase. */
 const covers = (phrase: string, s: Secret) => locate(phrase, s).some(p => p.start === 0 && p.end === phrase.length);
 
+const PIECE_OF_DATE = /^(?:\d{1,2}(?:st|nd|rd|th)?|(?:19|20)\d\d|(?:\d{1,2} )?(?:january|february|march|april|may|june|july|august|september|october|november|december)(?: (?:19|20)\d\d)?)$/iu;
 const ONLY_DATE = new RegExp(`^${DATE.source}$`, 'u'), ONLY_MONEY = /^(?:[£$€] ?)?\d{1,3}(?:,?\d{3})*(?:\.\d{2})?$/u;
 /**
  * A recent date or a price that the model filed as an address, a number or a name. Hiding those takes the due date
@@ -287,11 +292,15 @@ const ONLY_DATE = new RegExp(`^${DATE.source}$`, 'u'), ONLY_MONEY = /^(?:[£$€
  */
 function ordinary(s: Secret, text: string, year = new Date().getFullYear()): boolean {
   if (s.kind === 'id' || s.kind === 'health') return false;
-  if (ONLY_DATE.test(s.value)) return Number(/(?:19|20)\d\d/.exec(s.value)?.[0] ?? 0) >= year - 1 && (!BIRTH.test(text) || locate(text, { kind: 'other', value: s.value }).every(p => plainDate(text, p.start, p.end)));
-  if (!ONLY_MONEY.test(s.value)) return false;
+  const everywhere = (ok: (p: Span) => boolean) => { const at = locate(text, { kind: 'other', value: s.value }); return at.length > 0 && at.every(ok) };
+  // The model may list a date whole or in pieces, such as "31", "January" and "2027". A piece counts only if it is nowhere else in the file.
+  if (PIECE_OF_DATE.test(s.value) || ONLY_DATE.test(s.value)) {
+    const births = BIRTH.test(text), fine = [...text.matchAll(DATE)].map(m => ({ start: m.index, end: m.index + m[0].length, value: m[0] }))
+      .filter(d => Number(/(?:19|20)\d\d/.exec(d.value)?.[0] ?? 0) >= year - 1 && (!births || plainDate(text, d.start, d.end)));
+    return everywhere(p => fine.some(d => d.start <= p.start && p.end <= d.end));
+  }
   // Only if it is a price everywhere in the file. The same digits may also be a door or an account number.
-  const at = locate(text, { kind: 'other', value: s.value });
-  return at.length > 0 && at.every(p => /[£$€] ?$/u.test(text.slice(0, p.start)));
+  return ONLY_MONEY.test(s.value) && everywhere(p => /[£$€] ?$/u.test(text.slice(0, p.start)));
 }
 
 /** Asks the local model for private details. `complete` is false if any part of the text went unchecked. */

@@ -105,6 +105,11 @@ test('a recent date or a price that the model took for an address or a number st
   assert.doesNotMatch(await run(`date of birth and start date: ${due}`, [['address', due]]), /March/);
   // The same digits are a price in one place and something else in another.
   assert.doesNotMatch(await run('pay £950 for account 950 now.', [['account', '950']]), /950/);
+  // A date listed in pieces shows, unless a piece is somewhere else too, such as in a door number or a birth date.
+  const pieces: [string, string][] = [['number', '15'], ['name', 'March'], ['number', String(year)]];
+  assert.equal(await run(bill, pieces), bill);
+  assert.doesNotMatch(await run(`flat 15, due on ${due}.`, pieces), /15/);
+  assert.doesNotMatch(await run(`date of birth: ${due}\npayable by 2 April ${year}`, pieces), /March/);
   assert.doesNotMatch(await run('call box 312.40 please.', [['number', '312.40']]), /312/);
 });
 
@@ -123,4 +128,10 @@ test('a file that mentions a birth date still shows payment and message dates, a
   // A table that says it once, a baby that is due, a birth on the same line, and one date used both ways.
   for (const t of ['Name | DOB | Joined\nPip | 14/06/2016 | 01/02/2024', 'birth plan\nbaby due on 3 March 2027', 'Birthday and payment due 3 March 2027', 'Born: DOB below\n3 March 2027\npayment due 3 March 2027', 'DOB list\n12/03/2026 14:05 Pip Harrow'])
     assert.doesNotMatch(shows(t), /March|\/20[12]\d/, t);
+});
+
+test('a set answer of a ready-made task shows, and one Claude wrote itself does not', () => {
+  const org = (value: string) => ({ kind: 'organisation' as const, value });
+  assert.equal(hide('kind: rent_or_mortgage', org('rent_or_mortgage')), 'kind: rent_or_mortgage');
+  assert.doesNotMatch(hide('kind: larkspur_or_fennimore', org('larkspur_or_fennimore')), /larkspur/);
 });
