@@ -35,7 +35,7 @@ export const combineOrigins = (...o: Origin[]): Origin =>
   o.length > 0 && o.every(x => x === o[0]) ? o[0]! : 'mixed';
 
 /** Kinds of paperwork that ready-made tasks and hiding presets are grouped by. */
-export const TaskField = z.enum(['law', 'accounting', 'health', 'home']);
+export const TaskField = z.enum(['law', 'accounting', 'health', 'home', 'teaching', 'charity', 'research', 'office']);
 export type TaskField = z.infer<typeof TaskField>;
 export const TaskId = z.string().regex(/^[a-z][a-z0-9-]{0,39}$/);
 /** Where a source's text comes from. */

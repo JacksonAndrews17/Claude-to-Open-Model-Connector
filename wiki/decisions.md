@@ -122,7 +122,23 @@
 | 2027-01-01 | Preferences apply to private folders only, and an answer that repeats one always waits | Claude writes the task, so it could ask the model to repeat what it was told |
 | 2027-01-01 | The online version uses two small models that run on the processor (111 MB), and not a 2B model that writes (1.4 GB) | The 2B model missed what was needed in 7 of 11 practice questions and took up to 79 seconds. A model that only gives lines a number can't change a word, needs no graphics card and works in more browsers. Figures are in `service/bench/MEASUREMENTS.md` |
 | 2027-01-01 | The online page downloads its models from our own site, and checks each file | The page then talks to nobody else, and a changed file is refused |
+| 2027-01-01 | A model gets a score for each kind of work, with a range and what it rests on. It only suggests, and nothing is locked | People use very different models, and no list of names can keep up. A weak score is a reason to check more, not a reason to refuse |
+| 2027-01-01 | A guess, a short check, our tests and the person's own marks are never added together | They measure different things. One combined figure would look more certain than it is |
+| 2027-01-01 | The short check is marked by code. Writing is checked for facts, made-up numbers and length only | A model that marks itself is too kind. Code can't judge style, so the app says that beside the score |
+| 2027-01-01 | Marks from private folders are counted apart, and Claude sees a check only once it has ended | Claude writes the instructions, so how well they went is a fact about the files. The pace of a check would show when other work is going on |
+| 2027-01-01 | Ready-made jobs are places to start from, and Claude's guidance says any job is welcome | A fixed list would limit people to what we thought of |
+| 2027-01-01 | Claude's guidance reads the model's scores and never assumes a small model | The same words have to work for a model of any size |
+| 2027-01-01 | Claude can keep a job, but is never told that it holds a real file's name | The refusal itself would confirm that a private file exists |
+| 2027-01-01 | A kept job leaves out who the person chose for a step | Claude can read kept jobs, and is not told what the person changes |
 | 2027-01-01 | Results of open and private folders are saved in the same kind of place, `Halfdoor finished copies` inside the folder they came from | One rule to remember, and jobs already skip it. The output folder is optional, and private results must never go there |
 | 2027-01-01 | Saving several files is all or nothing, in a folder of their own | Half a set of letters is easy to take for a whole one |
 | 2027-01-01 | Files that failed are rows in the table, or a list beside the documents | A table that only holds what worked looks complete |
 | 2027-01-01 | Excel files are written by our own code, with every text stored as text | The zip and XML parts were there already, and a cell that can never be a formula needs no cleaning |
+| 2027-01-01 | A job has one screen that shows one thing at a time | A simple job takes one press on the plan, and nobody has to learn a project board |
+| 2027-01-01 | When an answer has a warning, no button is the blue one | The beginner review found it too easy to press "Looks right" by habit |
+| 2027-01-01 | A note to Claude about a trial is copied and pasted by the person | They see every word, and no button in the app sends anything about a private job |
+| 2027-01-01 | A private job with steps is kept out of every list, event and count, instead of being masked in each | One forgotten place would tell Claude how it went. What isn't there can't leak |
+| 2027-01-01 | Checks on a private trial run after all its answers are in Review | Claude writes the checks, so a slow or failing one would answer a question it chose |
+| 2027-01-01 | Halfdoor's own code is a closed list with settings, and a value it can't read is a doubt | A formula could be used to ask about a hidden amount, and a guess looks as sure as a right answer |
+| 2027-01-01 | Scores and checks only suggest. The suggestion never gives every step away | Local models are getting better, and the person decides |
+| 2027-01-01 | When doing an answer again fails, the earlier one stays | A worse round should never cost the person what they had |

@@ -41,7 +41,7 @@ export type Value = z.infer<typeof Value>;
  * `of` names the earlier step whose rows it works on. A value it can't read as a number or a date is a doubt, never a guess.
  */
 export const CodeStep = z.discriminatedUnion('do', [
-  z.strictObject({ do: z.literal('sum'), of: StepId, field: Field, by: Field.optional().describe('One total for each value of this field.'), into: Into.default('total') }),
+  z.strictObject({ do: z.literal('sum'), of: StepId, field: Field.optional().describe('Left out, it counts the rows.'), by: Field.optional().describe('One total for each value of this field.'), into: Into.default('total') }),
   z.strictObject({
     do: z.literal('compare'), left: Value, is: z.enum(['=', '!=', '<', '<=', '>', '>=']), right: Value,
     within: z.number().nonnegative().default(0).describe('How far apart two numbers may be and still count as equal.'), into: Into.default('matches'),
@@ -191,7 +191,7 @@ export interface Scores {
   /** For Claude, and for every choice whose outcome Claude could notice. Nothing from a private folder is in it, and nothing says that something was left out. */
   forClaude(model: string): KindScore[];
   /** The person said whether an answer was right. Kept as a count, with no text and no file name. */
-  mark(m: { model: string; kind: WorkKind; mode: Mode; right: boolean }): void;
+  mark(m: { model: string; kind: WorkKind; mode: Mode; right: boolean; /** Takes back an earlier mark, because the person changed their mind. */ undo?: true }): void;
 }
 
 export interface Saved { /** Full path, for the person's screen only. */ folder: string; files: string[]; /** Gaps still to fill. */ gaps: number; /** Files named in it as failed. */ failed: number }
@@ -200,7 +200,7 @@ export interface Saver {
   /** What suits this result, the best first. */
   choices(r: WorkResult): SaveAs[];
   /** Checks the folder again at this moment. `name` has no ending. */
-  save(r: WorkResult, as: SaveAs, name: string): Promise<Saved>;
+  save(r: WorkResult, as: SaveAs, name: string, /** Another private folder, for results from a mailbox, which has no folder of its own. */ into?: string): Promise<Saved>;
 }
 
 /** Jobs kept for next time (src/tasks). */
@@ -226,8 +226,9 @@ export interface WorkJob {
   job_id: string; source: string; mode: Mode; title: string; /** How many files, if this is a trial. */ trial?: number; results_to: ResultsTo;
   /** `to_start`: a full run of a private folder, waiting for the person's button. */
   state: 'to_start' | 'running' | 'done' | 'failed' | 'stopped';
+  /** Why it failed as a whole. */ error?: ErrorCode;
   steps: PlannedStep[]; /** The step whose answers are the result. */ output: string;
-  files: number; done: number; failed: number; doubtful: number;
+  files: number; /** How many the whole job would have, for a trial. */ all_files?: number; done: number; failed: number; doubtful: number;
   /** Marked by the person, so far. */ marked: Record<string, Mark>;
   /** Answers that are only in memory. They are lost if Halfdoor closes. */ unsaved: boolean;
   /** How often each piece was done again, and the most that is worth it here. */ rounds: Record<string, number>; most_rounds: number;
@@ -237,16 +238,17 @@ export interface WorkJob {
 export interface Work {
   /** Newest first. */
   jobs(): WorkJob[];
-  result(job_id: string): WorkResult;
+  /** `step` shows what another step made, such as totals beside letters. Those can't be edited. */
+  result(job_id: string, step?: string): WorkResult;
   /** The file behind an answer, with its quotes marked. */
   source(job_id: string, unit_id: string): Promise<{ text: string; marks: { start: number; end: number }[] }>;
   /** Before the job starts. Beats Claude's choice and the suggestion. */
   assign(job_id: string, step: string, who: Helper): void;
   /** The only way a full run of a private folder begins. */
-  start(job_id: string): void;
+  start(job_id: string): Promise<void>;
   /** A new job with the same steps: a trial on other files, or every file. */
   runAgain(job_id: string, files: number | 'all'): Promise<string>;
-  redo(job_id: string, units: string[], note: string): void;
+  redo(job_id: string, units: string[], note: string): Promise<void>;
   edit(job_id: string, unit_id: string, n: number, change: { values: Record<string, unknown> } | { text: string }): void;
   mark(job_id: string, unit_id: string, mark: Mark): void;
   /** After saving, so that the window stops warning. */

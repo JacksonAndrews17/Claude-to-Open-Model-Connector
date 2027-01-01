@@ -3,10 +3,10 @@ import { z } from 'zod';
 import { CopyId, Count, DetailGroup, ItemId, JobId, JobStatus, Mode, Naming, ApprovalLevel, ErrorCode, Origin, RoleId, SourceId, SourceKind, TaskField, TaskId, UnitId } from './common.ts';
 import { Event } from './events.ts';
 import { ClaudeSays, Receipt } from './receipt.ts';
-import { Helper, KindScore, MAX_TRIAL, Redo, ResultsTo, StepId, Steps } from './work.ts';
+import { Helper, KeptJobId, KindScore, MAX_TRIAL, Redo, ResultsTo, SaveAs, StepId, Steps } from './work.ts';
 
 /** Largest result page, in characters. Stays under Claude Code's default of 25,000 tokens. */
-export const MAX_PAGE_CHARS = 60_000;
+export const MAX_PAGE_CHARS = 40_000;
 export const MAX_WAIT_SECONDS = 45;
 export const MAX_UNITS = 2_000;
 
@@ -135,24 +135,42 @@ export const TOOLS = {
     }),
   },
   list_tasks: {
-    title: 'List ready-made tasks',
-    description: 'Ready-made tasks for legal, accounting, health and household paperwork, tried on a small local model. Without task you get the list. With task you get its job: pass that to start_job with a source. Use one when it fits what the person asked for, and adapt it if they want something else.',
+    title: 'List ready-made and kept jobs',
+    description: 'Jobs to start from: ready-made ones for law, accounting, health, home, teaching, charities, research and office work, and the ones this person kept to use again. Any other job works too, so don\'t turn one down because it isn\'t here. Without task you get the list. With task you get its job: change what doesn\'t fit, add source, and pass it to start_job. If the person asks for something they did before, look in kept first.',
     annotations: read,
-    input: z.strictObject({ task: TaskId.optional().describe('A task id from the list.') }),
+    input: z.strictObject({ task: z.union([TaskId, KeptJobId]).optional().describe('An id from the list, such as home-bills or kept_2.') }),
     output: z.strictObject({
       tasks: z.array(z.strictObject({
         task: TaskId, field: TaskField, title: z.string(), does: z.string(),
         needs: z.array(DetailGroup).describe('Kinds of detail the answer is about. If hidden_details for the folder has one, tell the person that part will come back as labels.'),
         check: z.string().optional().describe('Tell the person this with the results.'),
-        job: z.strictObject({
-          label: z.string(), role: RoleId, split: z.enum(['per_file', 'per_chunk']), instruction: z.string(), output_schema: z.record(z.string(), z.unknown()),
-        }).optional().describe('Arguments for start_job. Add source.'),
+        adapt: z.string().optional().describe('What to settle with the person, or change, before you start.'),
+        job: z.union([
+          z.strictObject({ label: z.string(), role: RoleId, split: z.enum(['per_file', 'per_chunk']), instruction: z.string(), output_schema: z.record(z.string(), z.unknown()) }),
+          z.strictObject({ label: z.string(), steps: Steps, result: StepId }),
+        ]).optional().describe('Arguments for start_job. Add source.'),
       })),
+      kept: z.array(z.strictObject({
+        kept: KeptJobId, title: z.string(), for_what: z.string(),
+        job: z.strictObject({ label: z.string(), steps: Steps, result: StepId }).optional().describe('Arguments for start_job. Add source.'),
+      })).describe('Jobs this person kept.'),
     }),
+  },
+  keep_job: {
+    title: 'Keep a job for next time',
+    description: 'Keep the steps of a job so the person can use it again. Only when they ask for that or say yes to it, and best after it has worked. Give the steps as they ended up, in general words: no names, amounts or other details from files, no file names and no labels such as [name 3]. Folders and answers are not kept. Tell the person that it is in the Halfdoor app, where they can read or remove it.',
+    annotations: write,
+    input: z.strictObject({
+      title: z.string().trim().min(1).max(120).describe('What the person would call it, such as "Monthly supplier bills".'),
+      for_what: z.string().trim().max(500).describe('When to use it, in a sentence.'),
+      steps: Steps, result: StepId.describe('The step whose answers are the result.'),
+      save: SaveAs.optional().describe('The kind of file the person wants from it.'),
+    }),
+    output: z.strictObject({ kept: KeptJobId, title: z.string() }),
   },
   start_job: {
     title: 'Start a job',
-    description: 'Queue a job that runs one instruction over every file in a folder, on a model the person runs themselves. Returns a job_id at once. Then call check_job until it finishes. Never use this for something you would decline to do yourself.',
+    description: 'Start any routine job over the files in a folder, on a model the person runs themselves. Give one instruction, or steps when the job has parts that need different kinds of work. Try a job with steps on a few files first, with trial. Returns a job_id at once. Then call check_job until it finishes, unless say tells you the results stay with the person. Never use this for something you would decline to do yourself.',
     annotations: write,
     input: z.strictObject({
       source: SourceId,
@@ -162,9 +180,9 @@ export const TOOLS = {
       split: z.enum(['per_file', 'per_chunk']).default('per_file').describe('per_chunk splits long files into parts.'),
       find: Find.optional().describe('Look for words in the files first, or in the messages of a mailbox, and read only those that match. In a private folder the person usually sees the matches and picks, and you learn only how many files they gave.'),
       output_schema: z.record(z.string(), z.unknown()).optional().describe('JSON Schema with type "object" for ONE finding. Each file returns a list of these, which may be empty. Mark a text field "format": "date" when you want calendar dates: a finding whose date is only a length of time, such as "30 days", is then left out.'),
-      steps: Steps.optional().describe('For a job of several steps, in the order they run, instead of instruction and output_schema. Each step goes to the most local helper likely to do it well, unless you or the person choose another.'),
+      steps: Steps.optional().describe('For a job of several steps, in the order they run, instead of instruction, output_schema, role and split. Keep each step to one kind of work and use as few as the job needs. Leave helper out unless you have a reason: each step then goes to the most local helper likely to do it well. Put sums, comparisons, dates and letters with gaps in code, which doesn\'t make mistakes of its own.'),
       result: StepId.optional().describe('With steps: the one whose answers are the result. Left out, the last step that is not a check.'),
-      trial: z.number().int().min(1).max(MAX_TRIAL).optional().describe('Try the job on this many files first. Halfdoor picks them at random, and others each time.'),
+      trial: z.number().int().min(1).max(MAX_TRIAL).optional().describe('Try the job on this many files first. Halfdoor picks them at random, and others each time, so a better second try isn\'t only better on the same files.'),
       results_to: ResultsTo.optional().describe('claude: you get the answers, in a private folder only what is released. person: they stay in the Halfdoor app and you get none. Left out: person for a job with steps over all files of a private folder, which the person starts in the app. Otherwise claude.'),
       redo: Redo.optional().describe('Open folders only. Do some pieces of a finished job again. Give its source and a label, and nothing else.'),
     }),
@@ -186,7 +204,7 @@ export const TOOLS = {
       job_id: JobId,
       after: Count.default(0).describe('next_after from the last call. 0 starts from the first result.'),
       wait_seconds: z.number().int().min(0).max(MAX_WAIT_SECONDS).default(MAX_WAIT_SECONDS),
-      view: z.enum(['all', 'to_check']).default('all').describe('to_check: only doubtful answers, and a few others picked at random. Open folders only, once the job has finished.'),
+      view: z.enum(['all', 'to_check']).default('all').describe('to_check: only doubtful answers, and a few others picked at random, so that you needn\'t read them all. Open folders only, once the job has finished.'),
     }),
     output: z.strictObject({
       job_id: JobId, status: JobStatus, mode: Mode, progress: Progress,
@@ -199,7 +217,7 @@ export const TOOLS = {
   },
   list_scores: {
     title: 'List model scores',
-    description: 'How well the local model is likely to do each kind of work: copy, sort, judge, write and check. A suggestion, not proof. Look at it before you plan a job with steps.',
+    description: 'How well the model on this computer is likely to do each kind of work: copy, sort, judge, write and check. It may be small or very capable, so look here before you plan a job with steps, and don\'t assume. A suggestion, not proof, and never a reason to refuse: the person may still choose the local model for a step it scores low on.',
     annotations: read,
     input: z.strictObject({}),
     output: z.strictObject({ model: z.string(), scores: z.array(KindScore) }),

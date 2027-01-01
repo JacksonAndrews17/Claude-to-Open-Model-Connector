@@ -64,7 +64,7 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
   or durations out. Anything that could be a date is kept. No other `format` is accepted.
 - **Results are untrusted.** Each page carries a fixed `note` saying so, because file text
   can hold instructions aimed at Claude.
-- **Page size** is 60,000 characters, to stay under Claude Code's default limit.
+- **Page size** is 40,000 characters. Claude Code was reported to put a tool result of more than 50,000 in a file, and the rest of the answer needs room too.
 - **Errors** are `{"error": {"code", "message"}}` with `isError`. For a private folder the
   message is generic and names no file.
 - **`list_sources`** gives a private folder's `file_names` and `hidden_details`, plus `folder_name` and `names` only when the person chose to show them. It never says whether there is a word list. In a big folder it waits about three seconds, then gives what was found so far with `still_counting`.
@@ -77,11 +77,11 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 - `fill_names` takes a draft with labels such as `[name 3]` and holds it for the person. See [Finished copies](#finished-copies).
 - `stamp_copy` takes only a file already in the output folder and writes a new copy beside it.
 
-- **`list_tasks`** gives the [ready-made tasks](../src/tasks/tasks.ts): without `task` the list, with it the arguments for `start_job`. They are fixed text and give no extra access. Each is also an MCP prompt, so a person can pick it from a menu in apps that show prompts. Like `floor_status`, it is not logged.
+- **`list_tasks`** gives the ready-made [tasks](../src/tasks/tasks.ts) and [jobs with steps](../src/tasks/jobs.ts), and under `kept` the person's own [kept jobs](#kept-jobs). Without `task` it is the list, with it the arguments for `start_job`. None gives extra access, and a job that isn't listed is just as welcome. The ready-made ones are fixed text. Each is also an MCP prompt, so a person can pick it from a menu in apps that show prompts. Like `floor_status`, it is not logged.
 
 ## Jobs with steps
 
-The shapes are in [`work.ts`](../src/contract/work.ts). **Being built for 0.6.0:** `start_job` refuses `steps`, `trial`, `redo` and `results_to: person` until the engine is there, and `list_scores` is empty. [Stand-ins](../src/fake-model/work.ts) give fixed answers in the same shapes.
+The shapes are in [`work.ts`](../src/contract/work.ts). The engine is in [`src/work`](../src/work), and [stand-ins](../src/fake-model/work.ts) give fixed answers in the same shapes.
 
 - **A step** names a kind of work (`copy`, `sort`, `judge`, `write` or `check`) and never a model. Who does it is the most local helper likely to do it well: the local model, Halfdoor's own code, Claude, then the person. Claude's choice beats that suggestion, and the person's choice beats both.
 - **Code** is a closed list with settings: `sum`, `compare`, `date_difference`, `duplicates`, `in_file`, `sort_rows`, `join` and `fill_template`. There is no way to give it a formula or a program. Labels such as `[amount 2]` are refused in it, because comparing a hidden amount with a number would reveal it.
@@ -97,8 +97,49 @@ The shapes are in [`work.ts`](../src/contract/work.ts). **Being built for 0.6.0:
 
 - **A job with `results_to: person` tells Claude one fixed thing.** Its status is always `with_person`, its counts never change, and the log has one event, `job.with_person`. Nothing says whether it started, failed, was doubtful, was done again, ended or was saved. Claude writes the instructions and the checks, so any of those would answer a question it chose.
 - **Only the person starts** a full run of a private folder, in the app.
-- **`redo` and `view: to_check`** are for open folders only.
+- **`redo` and `view: to_check`** are for open folders only. A piece is done again once, and up to three times while that keeps removing doubts.
+- **Checks run on every file.** In an open folder what they find is in `doubts`. In a private folder only the person sees it. The checks on a private trial run after everything Claude could notice, so they can't change a retry, an order or an event.
+- **All files together** is one more unit, called `all files`, after the others. It reads what earlier steps made, never the files. A file or a list that is too long is read in parts, and the answer says so to the person.
+- **Work Claude can't see** has its own queue ([`unseen.ts`](../src/work/unseen.ts)). It writes no event, is not in `floor_status` and doesn't report the model app as gone. Jobs the person starts have numbers from 900,000,001, and Claude gets `unknown_job` for them.
+- **A private job with steps keeps Halfdoor running for a day**, because its answers are only in memory. The time is fixed, so it doesn't show whether the person saved them.
 - **Scores** are a suggestion, never a lock. `list_scores` leaves out anything that rests on a private folder. It does not say so, but this page does.
+
+### Scores
+
+[`src/scores`](../src/scores). A score is for one model and one kind of work: the share of answers likely to be right, a range (Wilson, 95%), what it rests on and a suggestion.
+
+- **Four bases, weakest first, never added together.** `guess`: only the model's size, and always `not_tried`. `short_check`: 20 made-up tasks for each kind, run on this computer and [marked by code](../src/scores/tasks.ts), never by the model. `tested_by_us`: [runs written up in the wiki](../src/scores/tested.ts), for that exact name in Ollama. `own_files`: answers the person marked right or wrong, from 10 on. Sending an answer to Claude is not a mark. The strongest basis there is counts.
+- **Any model works.** There is no list of allowed names. Size and reading length come from Ollama or LM Studio where they say, and otherwise from the name.
+- **Person and Claude.** `forPerson` may rest on private folders. `forClaude` and `list_scores` use marks from folders that were open when the person marked the answer, and nothing from a private one. Anything Claude could notice has to use `forClaude`. Claude gets a short check only after it has ended, because its pace would show when the model is busy.
+- **Kept** in `scores.json` as counts for each model and kind: no text, file names or folders. The person can delete their marks in Settings.
+- **The short check** starts only when the person presses the button. Jobs and the chat go first, one task at a time, and **Stop everything** stops it. It runs each task as a step of a job, through [`askStep`](../src/work/ask.ts), so the model is told the same. When that wording changes, raise `SET` in [`scores.ts`](../src/scores/scores.ts), and older checks no longer count. An unusable answer counts as wrong. A model app that fails ends the check, and only finished kinds count.
+- **A changed model** starts again from a guess. Ollama gives a fingerprint of a model's files. LM Studio gives its size and format, so a small change can go unnoticed there, and other apps give nothing. The app says which applies. Once the person has checked a model, a changed one under the same name is checked again by itself, unless they stopped that.
+- **Every threshold is a first guess** and is in [`rules.ts`](../src/scores/rules.ts): `good` from 18 of 20, `better_elsewhere` below 6 in 10, and `check_more` between them.
+
+### Kept jobs
+
+[`src/tasks/kept.ts`](../src/tasks/kept.ts), in `kept-jobs.json`. Up to 50, each only a title, a purpose, steps and the step that is the result.
+
+- **What is refused:** labels such as `[name 3]`, and file names. Halfdoor can't recognize every private detail in an instruction, so the person can read and remove kept jobs in the app.
+- **Two ways in.** The person keeps a job in the app, and there its words are also compared with the real names of the files in recent jobs. Claude uses `keep_job`, and there anything that looks like a file name is refused, but no real name is looked up. A refusal would otherwise tell Claude that a private folder has a file of that name.
+- **Claude can read every kept job,** so the app says so where the person keeps one. A step keeps the `helper` Claude asked for and never who the person chose instead (`toKeep`).
+- **An id is never used twice.** A file that can't be read is left as it is, and nothing is kept until it is fixed.
+- `keep_job` is not in the event log.
+
+### Jobs in the app
+
+The Jobs screen ([`67-jobs.js`](../pages/approval/67-jobs.js), with its calls in [`work-page.ts`](../src/private/work-page.ts)) is where the person sees a plan, changes who does a step, starts a job, checks it, and saves it.
+
+- **Only the signed-in window** reaches these calls. A connected terminal is refused, and Claude has no tool for any of them.
+- **Claude is told nothing of what happens there.** Not who the person chose for a step, which answers were marked, changed or done again, or whether the results were saved. A note to Claude is text the person reads, copies and pastes. Halfdoor sends none.
+- **Marks** (`right`, `missed_something`, `added_something`, `wrong_detail`, `wrong_format`) stay on this computer. A trial in a private folder waits under Review as before, and can be marked there too.
+- **When results stay with the person** the screens say that Claude gets none of them, in an open folder too, where they also add that Claude can still ask about those files in another job.
+- **Unsaved results** are in memory only. Removing a job that has some needs `confirm: true`, and the screen says what is lost.
+- **The page never sends a path.** It can ask to show only the folder that this job was last saved in. That folder is checked again at that moment, and opened in Finder, Explorer or the like. Saved files are never opened.
+- **Results from a mailbox** go to a private folder the person picks.
+- **What earlier steps made** can be looked at and saved, such as each bill beside the totals, but not changed. If one of those has a warning and the result has none, the result says so.
+- **A trial from a waiting job:** "Read all" then starts that job, so none is left waiting for ever.
+- **Doubtful answers come first,** and a screen with a warning favors no button.
 
 ### Saving results
 
@@ -348,6 +389,7 @@ Only the Halfdoor app reaches these. Claude has no tool for them.
 | `choices.json` | How the app looks and behaves, as picked under Settings. Nothing about files |
 | `everywhere.json` | The person's own words to hide in every private folder |
 | `preferences.json` | How the person wants answers written, in their own words, and the private details found in those words |
+| `kept-jobs.json` | Jobs kept to use again: their steps and instructions. No folders, file names or answers |
 | `events.jsonl` | The event log |
 | `jobs/` | Results of open-folder jobs, with origin tags. Private results are never written here |
 | `roles/` | The person's own worker roles. Optional |

@@ -99,13 +99,13 @@ export function standInWork(): Work {
       return { text, marks: [{ start, end: start + quote.length }] };
     },
     assign(id, step, who) { const s = job(id).steps.find(x => x.id === step); if (!s?.can.includes(who)) throw new LwError('bad_input', 'That can\'t be done for this step.'); Object.assign(s, { who, chosen_by: 'person' }) },
-    start(id) { const j = job(id); if (j.state !== 'to_start') throw new LwError('bad_input', 'This job was started already.'); j.state = 'running' },
+    async start(id) { const j = job(id); if (j.state !== 'to_start') throw new LwError('bad_input', 'This job was started already.'); j.state = 'running' },
     async runAgain(id, files) {
       const j = job(id), job_id = `job_${jobs.length + 1}`, { trial: _, ...rest } = structuredClone(j);
       jobs.unshift({ ...rest, job_id, state: 'running', ...(files !== 'all' && { trial: files }), files: files === 'all' ? 48 : files, done: 0, failed: 0, doubtful: 0, unsaved: false, marked: {}, rounds: {} });
       return job_id;
     },
-    redo(id, units) { const j = job(id); for (const u of units) { if ((j.rounds[u] ?? 0) >= j.most_rounds) throw new LwError('bad_input', 'This was done again as often as it is likely to help.'); j.rounds[u] = (j.rounds[u] ?? 0) + 1 } },
+    async redo(id, units) { const j = job(id); for (const u of units) { if ((j.rounds[u] ?? 0) >= j.most_rounds) throw new LwError('bad_input', 'This was done again as often as it is likely to help.'); j.rounds[u] = (j.rounds[u] ?? 0) + 1 } },
     edit(id, unit, n, change) {
       const r = result(id);
       if ('text' in change) { const d = r.documents.find(x => x.unit_id === unit && x.n === n); if (d) Object.assign(d, { text: change.text, edited: true }) }

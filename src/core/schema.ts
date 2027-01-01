@@ -22,7 +22,7 @@ function check(s: unknown, depth = 0): void {
   }
 }
 
-export interface Shape { /** For one finding, as Claude wrote it. */ one: object; schema: object; parse(text: string): Obj[] | undefined }
+export interface Shape { /** For one finding, as Claude wrote it. */ one: object; schema: object; /** Fields that hold a date. */ dates: string[]; parse(text: string): Obj[] | undefined }
 
 const DATE_ONLY = 'A calendar date only, copied exactly as written. Never a length of time such as "30 days" or "twelve months".';
 /** Fields marked `"format": "date"`, and the schema with that mark turned into words the model can follow. */
@@ -54,7 +54,7 @@ export function listShape(given: Obj, instruction = ''): Shape {
   try { valid = new Ajv({ strict: true, strictRequired: false, logger: false }).compile(schema) }
   catch (e) { throw bad(`output_schema is not valid JSON Schema: ${(e as Error).message}`) }
   return {
-    one, schema,
+    one, schema, dates,
     parse(text) {
       let v: unknown;
       try { v = JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, '')) } catch { return undefined }

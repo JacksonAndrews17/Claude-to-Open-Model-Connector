@@ -1,0 +1,62 @@
+# Turning a request into steps
+
+Use this when a job needs more than one question for each file. The user describes it in their own words. You turn it into steps, try them on a few files and improve them.
+
+## 1. Understand the job
+
+Work out what the user wants to hold at the end: a table, a draft for each file, one page, a decision. Ask only what you can't guess and what would change the steps, at most two questions. Settle anything that belongs in every letter or draft, such as who signs it.
+
+If the work is a few short files, planning and trying it can cost more of your time than reading them. If saving is the reason, say so and offer to do it directly. Privacy is still a good reason, and for a private folder never offer to read the files yourself.
+
+## 2. Split it by kind of work
+
+| Kind | It means | Example |
+|---|---|---|
+| `copy` | Find details and write them down as they stand | Who sent it, the total, the due date |
+| `sort` | Put each file in one of a few groups you name | Complaint, question or thanks |
+| `judge` | Answer a question that takes weighing | Does this essay back up its claim? |
+| `write` | Make new text | A reply, a summary, a letter |
+| `check` | Say whether earlier steps are right | Is each quote in the file? |
+
+- Use as few steps as the job needs. One kind of work in each. Most jobs need two to five.
+- Call `list_scores` and plan for what it says. The model may be small or very capable. Where a score is good, let it do more in one step. Where it is low, split the step: copy first, then judge from what was copied. Never assume.
+- Leave `helper` out unless you have a reason. Halfdoor then picks the most local helper likely to do it well. A low score is a warning and not a lock: say it in one sentence, and let the user choose the local model anyway.
+- Give code what code can do. Sums, comparing two amounts, time between dates, duplicates, whether words stand in the file, sorting rows, joining two steps, and letters with gaps are exact in `code` and not in a model.
+- Code steps keep every field of a row and add their own, except `sum`, which gives only the group and its total. Without a `field`, `sum` counts rows. A row with no readable amount is left out of a total, and the total is then marked.
+- A code step needs a `kind` too: `check` if it only marks doubts, otherwise `copy`, or `write` for a letter. To sort or join on what it found, it can't be a check.
+- Ask for amounts and dates exactly as written. Code can read `£1,240.50` and `14 March 2026`. A date such as `03/04/2026` can mean two days, so it is marked for a look.
+- Halfdoor checks by itself that what a `copy` step wrote stands in the file, and marks what doesn't. So ask for exact words in `copy`, and put anything in the model's own words in a `write` or `judge` step. Add `in_file` only for quotes that another kind of step gives.
+- Add a check where a mistake would matter and nothing else would show it. Nothing can use a check's outcome, so don't build on one.
+- Steps for you (`claude`) or the user (`person`) come last. In a private folder, one for you can only use text that was released to you.
+- A step for each file sees one file. To link or compare files, copy the same fields from each first, then use an `all_together` step on them. A name written in two ways counts as two, so say that beside any total.
+- When every letter should say the same, use `fill_template` and not a model. Write the wording with the user first. If only some should get one, add a `copy` step that returns a row only for those and fill the letter from that.
+- `result` is one step. To get everything in one table, `join` the steps first. Name `result` if it isn't the last step that makes something.
+- There is no setting for files in `start_job`. The user saves a result as a spreadsheet or documents in the Halfdoor app.
+
+Write each instruction for a reader who sees only the file and that text. Say what to do when the file is something else ("return an empty list") and when a detail is missing ("leave it out"), or the model will fill the gap. Leave such fields out of `required`. In `sort`, name every group and add `other`.
+
+## 3. Say what you plan, then try it
+
+In one or two sentences say who does what and where it is weak, such as: "The model on your computer copies the details and drafts the replies, and Halfdoor's own code adds up the totals. Drafting is untested on your model, so we'll look at a few first." Don't list ids, kinds or scores unless asked.
+
+Then call `start_job` with `trial`, usually 3. Halfdoor picks the files. With about five files or fewer, run them all at once instead. Totals and comparisons in a trial cover only its files, so say that they aren't the answer. If the case that matters is rare, say that the trial may not have met it.
+
+In a private folder the answers of a trial come to you once the user approves them. If the user wants nothing at all to reach you, set `results_to: "person"` on the trial too, give every model step to `local` or `person` (one for you would become theirs), and ask them to tell you in general terms what was wrong. Remind them that what they type here does reach you.
+
+## 4. Improve it
+
+- Read the trial against what the user wants. Find the step that went wrong and change that one: a clearer instruction, an example you made up, a missing group, one step split in two.
+- Try again with `trial`. You get other files, so a better result means more.
+- Stop when it is good enough, or when a second change brings nothing. Then say what is still weak and offer the choices: go on and check those answers, give the step to another helper, or leave it out.
+- Where a missed item could harm someone, such as a safety concern or a legal deadline, tell the user not to rely on the job alone.
+- Never put a detail from a file into an instruction to make one file come right.
+- In a private folder you work only from what was sent to you and what the user tells you. Don't ask for more than they released, and don't shape steps or checks to find out what is hidden.
+
+## 5. Run it over everything
+
+- **Open folder:** start the job without `trial`. When it ends, use `check_job` with `view: "to_check"` to read the doubtful answers and a few others, not all of them. Send back what is wrong with `redo` and a note. Once is usually enough.
+- **Private folder:** start the job without `trial` and leave `results_to` out. The user starts it, checks it and saves it in the Halfdoor app. Tell them: "It's ready in the Halfdoor app. Press start there. Save the results before you close Halfdoor, because they are kept only in memory until then." You get no results and no progress, so don't keep checking and don't guess how it went. If they want a change, ask them to describe it in their own words, without private details.
+
+## 6. Keep it
+
+If the job worked and the user will need it again, offer once to keep it. Call `keep_job` with the steps as they ended up, in general words: no names, amounts, file names or labels such as `[name 3]`. Tell them that it is in the Halfdoor app and that you will be able to read it. Next time, find it in `list_tasks` under `kept` and run a short trial first if the files or the model have changed.

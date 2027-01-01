@@ -8,6 +8,7 @@ import { LwError } from '../contract/index.ts';
 import type { ModelClient } from '../core/api.ts';
 import { findPatterns } from '../core/patterns.ts';
 import { split, tokens } from '../core/split.ts';
+import { JOBS } from '../tasks/jobs.ts';
 import { TASKS } from '../tasks/tasks.ts';
 import type { Extra } from './extras.ts';
 import { BODY_ENDING, namePhrases, namedBodies } from './organisations.ts';
@@ -182,8 +183,8 @@ function apart(list: Secret[]): Secret[] {
 
 export interface HiderOptions { /** Kinds to hide. Left out, all of them. */ hides?: (k: Kind) => boolean; /** What else to hide, such as the person's own words. */ extras?: (text: string) => Extra[]; /** Gives each detail its label. Left out, numbers start at 1 and belong to this hider. */ label?: (kind: Kind, key: string, value: string) => string }
 
-/** Set answers of the ready-made tasks, such as "rent_or_mortgage". Written here and not by Claude, so none can be a name. */
-const CHOICES = new Set([...JSON.stringify(TASKS.map(t => t.job)).matchAll(/"([a-z]+(?:_[a-z]+)+)"(?!:)/g)].map(m => m[1]!));
+/** Set answers of the ready-made tasks and jobs, such as "rent_or_mortgage". Written here and not by Claude, so none can be a name. */
+const CHOICES = new Set([...JSON.stringify([TASKS.map(t => t.job), JOBS.map(j => j.steps)]).matchAll(/"([a-z]+(?:_[a-z]+)+)"(?!:)/g)].map(m => m[1]!));
 
 /** Hides secrets across one item, using the same label each time the same detail appears. */
 export function createHider(secrets: Secret[], { hides = () => true, extras = () => [], label: outside }: HiderOptions = {}) {
