@@ -84,9 +84,21 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 - **Waiting text** is held in memory, never on disk, in events or in errors. Released results of private jobs are also in memory, so a restart ends the job and Claude cannot fetch them again.
 - **Failures** say only `withheld`. The person sees the reason on the page.
 - **The approval page** is on `127.0.0.1` at a port chosen at start. `halfdoor review` opens it. Its address is never written down or returned to a caller.
+- **The table for big jobs.** Once a job has five or more short answers waiting, the page shows them as rows, flagged ones first. A row shows all of the text Claude would get. An answer that a row can't show in full stays a full card. A tick keeps the hash of the text in that row, and a row that changes loses its tick. The page sends the ticked hashes, and if one no longer matches, nothing is released. There is no "tick all".
 - **The model** must be on this computer.
-
 - **Anything read from a picture** (a photo, or a PDF page that pictures cover by half or more) is flagged `scanned` and waits for the person at every level, `bypass` and "approve the rest" included. Code that could send file text to Claude must use `readAll()` in [`sources.ts`](../src/core/sources.ts) and honor `scanned`.
+
+### Labels
+
+Claude gets labels such as `[name 3]` in place of hidden details, and can follow one person through many files without learning who it is.
+
+- **One detail, one label, per folder.** It stays the same across files and jobs. "Hana Abara" and "Ms Abara" can still get two labels, because two people can share a surname. Within one answer, part of a full name takes the full name's label.
+- **Never used twice.** No two folders share a number. After a restart the counts go on from a higher number, so an old label never means someone new. Numbers can skip.
+- **Kept in memory only.** `numbers.json` holds how far each count has got and nothing about what a label stands for.
+- **In an instruction,** Claude may use a label it was sent from the same folder. The local model gets the real detail. That detail is then hidden in every answer of the job, even for a file that lacks it. Any other label is refused, with the same message whether it exists or not. The approval page shows what each label stood for.
+- **File aliases** such as `file_012` follow the same rules.
+- **Look-alikes:** text in a file that reads like a label reaches Claude with round brackets, as `(name 2)`.
+- The background process stays up for four idle hours, not 15 minutes, while Claude holds labels.
 
 ### What Claude can see
 
@@ -118,6 +130,7 @@ An `open` folder needs the person's confirmation before it can be used, because 
 | `events.jsonl` | The event log |
 | `jobs/` | Results of open-folder jobs, with origin tags. Private results are never written here |
 | `roles/` | The person's own worker roles. Optional |
+| `numbers.json` | How far the numbers in labels have got. Nothing about what they stand for |
 | `received.jsonl` | The exact text Claude received, with time, job and size. Names shown by `list_sources` have no job |
 | `receipts/` | One file per receipt |
 | `run.sock` | How each Claude window reaches the background process |

@@ -2,11 +2,19 @@
 
 **Private files stay in. Claude still helps.**
 
-Let Claude hand work on your files to an AI model running on your own computer. Your private files stay there, and you approve what Claude sees.
+Claude plans the work, and AI models running on your own computer go through the files. You get through more, and private files stay on your machine: Claude sees only the text you release.
 
 Free and open source. An independent project, not made or endorsed by Anthropic.
 
 > **Early version. Use invented or public files only for now.** Nobody outside the project has reviewed its security yet. See [what it can't protect](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md).
+
+## Two reasons to use it
+
+**Get more done.** Some jobs are one question asked of every file in a folder: sort these, pull the dates out of those, summarize each one. Claude plans the job and hands it to local models, which work through the files, several at once if your computer can. Claude then works from their results instead of reading every file itself. In our test, a small model went through 40 invented contracts in 84 seconds on one Mac and got 33 fully right, so [check what matters](#how-good-is-it).
+
+**Keep private files private.** Put client files or personal records in a private folder. The local model reads them, and Claude gets only the text you release.
+
+You can use it for either one, or both. It works on folders on your computer, so you don't need to connect an email or cloud storage account to Claude.
 
 ## Why I'm building this
 
@@ -29,6 +37,8 @@ I want this to be the right setup, made simple. Private files stay on your own m
 | File contents | Only the text you release | The local model's results, directly |
 | Folder and file names | Stand-ins such as `private-1` and `file_012`. If you choose to show real names, Claude gets them without asking you each time | Real file names, and the folder's id from your settings |
 | Good for | Client files, contracts, personal records | Public documents, bulk sorting |
+
+**It reads** text, Markdown, Word, PDF, Excel (`.xlsx`) and saved emails (`.eml`, `.msg`), plus scans and photos of printed English pages. [What each loses](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md).
 
 **Claude always sees what you type to it.** It also sees that a job is running, how many files it has, and when files finish.
 
@@ -145,6 +155,7 @@ We have since fixed one cause, dates of birth in tables, and have not measured a
 | Installing the plugin in Claude Code on Linux with a stand-in model, and on a Mac with `qwen3.5:4b`. A test script asked for the job | Claude itself running a job through the plugin, or the plugin in Cowork |
 | Choosing what Claude can see, in automated tests with a stand-in model | The same choices in the Claude app on a Mac |
 | On Windows, in automated tests with a stand-in model: the desktop file unpacked and run up to approval, and the plugin | A real Windows PC, the Claude app on Windows, or a real model there |
+| Reading scans, Excel files and saved emails, in automated tests with invented files | Real scans, and these files with a real model |
 | | Someone who isn't technical installing it from this page |
 
 ## Saying AI helped
@@ -166,7 +177,7 @@ When it would help with your next step, Claude may mention another plugin or con
 | "Halfdoor is not set up yet" | Choose a folder in its settings, then restart the Claude app |
 | The model isn't answering | Open Ollama or LM Studio, and check that a model is downloaded. Then restart the Claude app |
 | Your folder can't be read on a Mac | You may have chosen Don't Allow when macOS asked about "node". Turn it on in System Settings, Privacy & Security, Files & Folders |
-| A PDF fails | It may be a scan. Halfdoor reads PDFs that contain real text |
+| A scan or photo fails | It may be too faint, handwritten, or a type Halfdoor can't read, such as HEIC or TIFF. Save it as a PDF, PNG or JPEG |
 | A job seems stuck | Look at the approval page. It may be waiting for you |
 
 In Claude Code, you can also ask for the setup checker's command and run it in your own terminal window. Its output shows real folder paths, so don't paste it into Claude.
@@ -185,7 +196,7 @@ Your own documents are never touched.
 
 ## What it runs, sends and stores
 
-- **Runs:** a small server for each Claude app, and one shared background helper. The helper stops after 15 minutes with nothing running or waiting for you, or a few seconds after its files are removed. Word and PDF files are read in a separate locked-down process.
+- **Runs:** a small server for each Claude app, and one shared background helper. The helper stops after 15 minutes with nothing running or waiting for you, or a few seconds after its files are removed. Everything except plain text is read in a separate locked-down process, scans included.
 - **Sends:** requests to the model app at the address in your settings, which is on this computer unless you change it. Released results go to Claude. There is no other network traffic, no account, no analytics and no automatic updates.
 - **Stores:** settings (including any words you asked to hide, in plain text), an activity log, the text Claude received, and receipts, in `.halfdoor`.
 - **Downloads once:** the Claude Code plugin fetches the packages listed in its lock file from npm when you install it.

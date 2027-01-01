@@ -11,6 +11,7 @@ export type Flag =
   | 'free_text'        // free writing where a short, fixed answer was expected
   | 'left_visible'     // a detail was found and shown, because the person switched off hiding that kind
   | 'checker_failed'   // the Checker says the file does not support the answer
+  | 'scanned'          // read from a picture, so a name may be misread and not hidden. Always waits
   | 'too_long'         // over the size limit
   | 'check_incomplete'; // a check could not run, so nothing is known about it
 
@@ -39,6 +40,8 @@ export interface PageItem {
 
 export interface PageJob {
   job_id: string; label: string; instruction: string; source: string; level: ApprovalLevel;
+  /** Labels in the instruction, and the real details the local model was given in their place. */
+  stands_for: Hidden[];
   /** More results may still arrive. */
   running: boolean;
   /** The person pressed "Approve the rest of this job". */

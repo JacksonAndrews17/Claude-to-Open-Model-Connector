@@ -28,7 +28,7 @@ put('contracts/sub/a.json', '{}');
 put('contracts/.env', 'SECRET');
 put('contracts/.git/config.txt');
 put('contracts/node_modules/x.js');
-put('contracts/photo.png');
+put('contracts/photo.gif');
 put('contracts/client-name.acmesecret');
 put('contracts/README');
 link(secret, 'contracts/out.txt');
@@ -53,9 +53,9 @@ test('lists text files, sorted, without following links out', async () => {
   const r = await sources.list('c');
   assert.deepEqual(r.files.map(f => f.rel), ['B.md', 'b.txt', 'in.txt', 'sub/a.json']);
   assert.equal(r.files[1]!.bytes, 5);
-  // photo.png, acmesecret, README, out, outdir, indir, env, old, dangling
+  // photo.gif, acmesecret, README, out, outdir, indir, env, old, dangling
   assert.equal(r.skipped, 9);
-  assert.equal(r.types.png, 1);
+  assert.equal(r.types.gif, 1);
   assert.ok(r.types.other! >= 2);
   assert.ok(!('acmesecret' in r.types));
 });
@@ -119,7 +119,7 @@ test('content and type rules', async () => {
   assert.equal((await sources.read('c', 'max.txt')).length, 5 * 1024 * 1024);
   await refused('big.txt', 'too_large');
   for (const rel of ['bad.txt', 'folder.txt', 'pipe.txt', 'hard.txt', 'gone.txt']) await refused(rel, 'unreadable_file');
-  await refused('photo.png', 'unsupported_type');
+  await refused('photo.gif', 'unsupported_type');
   const names = (await sources.list('c')).files.map(f => f.rel);
   assert.ok(!names.includes('hard.txt') && (process.platform === 'win32' || !names.includes('pipe.txt')));
   unlinkSync(join(tmp, 'contracts/hard.txt'));

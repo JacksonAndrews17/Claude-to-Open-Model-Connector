@@ -40,6 +40,8 @@ export interface PageItem {
 
 export interface PageJob {
   job_id: string; label: string; instruction: string; source: string; level: ApprovalLevel;
+  /** Labels in the instruction, and the real details the local model was given in their place. */
+  stands_for: Hidden[];
   /** More results may still arrive. */
   running: boolean;
   /** The person pressed "Approve the rest of this job". */

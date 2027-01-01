@@ -1,10 +1,11 @@
 /** Serves the approval page on this computer only. See types.ts for the calls it answers. */
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { execFile } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { ApprovalLevel, DetailGroup, LwError, Mode, Naming, PrivateWord } from '../contract/index.ts';
@@ -14,7 +15,12 @@ import type { Levels } from './levels.ts';
 import { otherRoutes } from './routes.ts';
 import type { PageState, Received } from './types.ts';
 
-const PAGE = fileURLToPath(new URL('../../pages/approval.html', import.meta.url));
+const PAGES = fileURLToPath(new URL('../../pages/', import.meta.url));
+/** The page's script and some of its styles are kept in parts, joined in the order of their names. The scripts share one scope. */
+export function approvalHtml(): string {
+  const dir = join(PAGES, 'approval'), parts = (end: string) => () => readdirSync(dir).filter(f => f.endsWith(end)).sort().map(f => readFileSync(join(dir, f), 'utf8')).join('\n');
+  return readFileSync(join(PAGES, 'approval.html'), 'utf8').replace('/*__STYLES__*/', parts('.css')).replace('/*__PARTS__*/', parts('.js'));
+}
 const CODE_MS = 60_000, SEEN_MS = 10_000, REOPEN_MS = 3_000, MAX_BODY = 1_000_000;
 
 export interface PageOptions {
@@ -60,7 +66,7 @@ const Body = {
 
 export async function startPage(o: PageOptions): Promise<Page> {
   const { desk, levels, now = Date.now, openBrowser = openInBrowser, routes = otherRoutes } = o;
-  const html = readFileSync(PAGE, 'utf8');
+  const html = approvalHtml();
   let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, opened = 0, port = 0;
   const warned = new Map<string, { at: number; list: string[] }>();
 

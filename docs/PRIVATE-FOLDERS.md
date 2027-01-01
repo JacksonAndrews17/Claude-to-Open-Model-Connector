@@ -108,6 +108,16 @@ You choose one for each private folder. Level 1 is the default.
 
 Levels 3 and 4 rely on automatic hiding to catch everything, and it will not. Level 5 has no protection. Moving to a looser level needs your confirmation on the local settings page. Claude has no tool to do it.
 
+## Review a big job
+
+When five or more short answers are waiting, they appear in one table with the flagged ones at the top. Each row shows everything Claude would get for that file.
+
+1. Read a row, then tick it. The up and down arrow keys move between ticks.
+2. Press **Open** to compare an answer with the file, or to edit it. Press **Reject** to keep it back.
+3. Press the **Approve** button under the table. It says how many you ticked. Anything you leave is not sent.
+
+Longer answers stay below the table in full. To go back to one answer at a time, press **Show every item in full**.
+
 ## Choose what Claude can see
 
 Each private folder has its own choices. Change them on the approval page: open the **Folders** tab and find **What Claude can see**.
@@ -125,6 +135,7 @@ Each private folder has its own choices. Change them on the approval page: open 
 | Amounts of money | Shown | Turning this on hides amounts. Written-out amounts such as "two thousand pounds" are not caught, and a plain number equal to an amount in the file may be hidden too |
 | Your own words | None | A list you write, hidden wherever a word appears. Removing a word lets Claude see it |
 
+- **Hidden details get a number,** such as `[name 3]`. One detail keeps its number in the whole folder, so Claude can tell that two files are about the same person without learning who. Claude can also use the number in a later request, and only the model on your computer gets the real name.
 - **Passwords and other codes** are always hidden where found, and so are finds with no clear kind.
 - **The model sometimes files a detail under the wrong kind.** So turning one kind off can show details of another.
 - **A name can give away who an answer is about,** even when names in the text are hidden. In a shown name, only your own words and details with a fixed pattern, such as an email address, are hidden. The model does not check names. In a large folder, the list of folders gives the first 200 or so names.

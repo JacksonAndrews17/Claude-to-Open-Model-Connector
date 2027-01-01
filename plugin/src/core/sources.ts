@@ -3,11 +3,11 @@ import { lstat, open, readdir, realpath, stat } from 'node:fs/promises';
 import { extname, isAbsolute, join, relative, sep } from 'node:path';
 import { LwError } from '../contract/common.ts';
 import type { Config } from '../contract/config.ts';
-import type { ReadySource, SourceFile, Sources } from './api.ts';
+import type { ReadOptions, ReadySource, SourceFile, Sources } from './api.ts';
 import { folderProblem, overlaps } from './config.ts';
 import { needsConfirmation } from './confirm.ts';
-import { extract } from './extract.ts';
-import type { DocumentKind } from './extract.ts';
+import { DOCUMENT_KINDS, extractAll, PICTURES } from './extract.ts';
+import type { DocumentKind, Reply } from './extract.ts';
 
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 export const MAX_DOCUMENT_BYTES = 20 * 1024 * 1024;
@@ -16,9 +16,11 @@ const TEXT = new Set(('txt md csv tsv json jsonl yaml yml xml html htm log rst t
   + 'js mjs cjs jsx ts mts cts tsx py rb go rs java kt kts c h cc cpp hpp cs swift m mm php pl lua r scala clj ex exs erl hs ml dart '
   + 'sh bash zsh fish ps1 bat sql css scss sass less vue svelte toml ini cfg conf gradle proto graphql tf').split(' '));
 // Read through extract.ts, in a separate process.
-const DOCUMENTS = new Set<string>(['pdf', 'docx'] satisfies DocumentKind[]);
+const DOCUMENTS = new Set<string>(DOCUMENT_KINDS);
+/** Smaller pictures are icons and logos, not pages. They are skipped, and counted as skipped. */
+const MIN_PICTURE_BYTES = 4 * 1024;
 // Type names are shown to Claude, so only well-known ones are used. A made-up extension could carry private words.
-const OTHER_TYPES = new Set('pdf doc docx xls xlsx ppt pptx odt ods odp rtf pages numbers key png jpg jpeg gif heic webp tif tiff bmp svg mp3 mp4 mov wav m4a zip gz tar dmg eml msg'.split(' '));
+const OTHER_TYPES = new Set('pdf doc docx xls xlsx xlsm ppt pptx odt ods odp rtf pages numbers key png jpg jpeg gif heic webp tif tiff bmp svg mp3 mp4 mov wav m4a zip gz tar dmg eml msg'.split(' '));
 
 // O_NOFOLLOW_ANY on macOS refuses a link anywhere in the path. Node has no name for it.
 const OPEN_FLAGS = constants.O_RDONLY | constants.O_NONBLOCK
@@ -100,6 +102,7 @@ export function createSources(config: Config, home: string): Sources {
           const real = e.isSymbolicLink() ? await resolveFile(src.root, rel) : full;
           const s = await stat(real);
           if (!s.isFile() || s.nlink > 1) throw unreadable();
+          if (s.size < MIN_PICTURE_BYTES && (PICTURES as readonly string[]).includes(ext)) throw unsupported();
           files.push({ rel, bytes: s.size });
         } catch {
           skipped++;
@@ -112,7 +115,7 @@ export function createSources(config: Config, home: string): Sources {
     return { files, skipped, types };
   }
 
-  async function read(id: string, rel: string): Promise<string> {
+  async function readAll(id: string, rel: string, { signal, ...o }: ReadOptions = {}): Promise<Reply> {
     const src = get(id);
     if (!src.ready) {
       throw src.not_ready_reason === 'needs_confirmation'
@@ -128,8 +131,8 @@ export function createSources(config: Config, home: string): Sources {
 
     const bytes = await readBytes(real);
     const kind = extOf(real);
-    if (DOCUMENTS.has(kind)) return extract(bytes, kind as DocumentKind);
-    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { throw unreadable(); }
+    if (DOCUMENTS.has(kind)) return extractAll(bytes, { kind: kind as DocumentKind, ...o }, { signal });
+    try { return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes) }; } catch { throw unreadable(); }
   }
 
   /** The bytes of a file that resolveFile allowed, checked again on the open file itself. */
@@ -162,5 +165,5 @@ export function createSources(config: Config, home: string): Sources {
     }
   }
 
-  return { all: () => config.sources.map(ready), get, list, read };
+  return { all: () => config.sources.map(ready), get, list, readAll, read: async (id, rel) => (await readAll(id, rel)).text };
 }

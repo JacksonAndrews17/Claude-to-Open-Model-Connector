@@ -133,7 +133,7 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
   });
 
   const timer = setInterval(() => {
-    if (calls.size === 0 && !core.busy() && Date.now() - lastCall >= idleMs) void close();
+    if (calls.size === 0 && !core.busy() && Date.now() - lastCall >= (core.holding ? idleMs * 16 : idleMs)) void close();
   }, Math.max(10, Math.min(1000, idleMs / 4)));
 
   function close(): Promise<void> {
