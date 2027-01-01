@@ -15,7 +15,7 @@ type Tool = (typeof SERVED_TOOLS)[number];
 
 const run: Record<Tool, (core: Client, c: Caller, i: any, signal: AbortSignal) => Promise<object>> = {
   list_sources: (core, c) => core.listSources(c),
-  start_job: (core, c, i) => core.startJob(c, i),
+  start_job: (core, c, i, signal) => core.startJob(c, i, signal),
   check_job: (core, c, i, signal) => core.checkJob(c, i, signal),
   cancel_job: (core, c, i) => core.cancelJob(c, i),
   floor_status: core => core.floorStatus(),

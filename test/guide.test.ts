@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpath
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, parse } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
@@ -202,6 +202,28 @@ test('the whole way: model, practice, block', async t => {
   assert.equal((await p.state()).practice.done, true);
   await p.post('open', { page: 'folders' });
   assert.deepEqual(p.shown, ['tab:folders']);
+});
+
+test('folders are added from the setup page, as private, and a large area needs a second yes', async t => {
+  const p = await guide(t), clients = p.dir('user', 'clients'), auth = { 'x-lw-token': p.token };
+  p.dir('user', '.hidden');
+  const get = (path: string, a = auth) => call(p.port, 'GET', `/setup/api/${path}`, undefined, a);
+  assert.equal((await get('places', {} as typeof auth)).status, 401);
+  assert.ok(((await get('places')).json as any).places.some((x: any) => x.broad));
+  assert.deepEqual(((await get(`browse?path=${encodeURIComponent(p.userHome)}`)).json as any).folders.map((f: any) => [f.path, f.added]), [[clients, false]]);
+  assert.equal((await p.post('folder-add', { paths: [clients] })).status, 200);
+  assert.deepEqual((await p.state()).folders.map(f => [f.path, f.private]), [[clients, true]]);
+  const whole = parse(clients).root, no = await p.post('folder-add', { paths: [whole] });
+  assert.equal(no.status, 400); assert.equal(no.json?.error.code, 'needs_confirmation');
+  assert.equal((await p.post('folder-add', { paths: [whole], confirm: true })).status, 200);
+  const { block } = await p.state();
+  assert.deepEqual(block.rules, ['Read(~/clients/**)'], 'the folder inside still gets its own rule');
+  assert.deepEqual(block.cannot.map(c => c.path), [whole]);
+  // The practice folder is now inside a private one, and still gets its own settings.
+  await p.post('model', { app: 'LM Studio', name: 'fake-model' });
+  const ran = await p.post('practice');
+  assert.equal(ran.status, 200, ran.body);
+  await until(async () => (await p.state()).practice.job?.waiting === 3);
 });
 
 test('a private folder gets a rule, and its settings cannot be loosened from here', async t => {

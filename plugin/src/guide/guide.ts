@@ -1,6 +1,6 @@
 /**
  * The setup page, at /setup on the same local server as the approval page. It has its own one-time
- * link and its own token. It can add private folders and protection, and it can never approve, open or loosen anything.
+ * link and its own token. It can add folders as private, and protection. It can never approve, open or loosen anything.
  */
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync, statfsSync, writeFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ import { loadConfig } from '../core/config.ts';
 import { createModelClient } from '../core/model.ts';
 import { openInBrowser } from '../private/page.ts';
 import { otherRoutes } from '../private/routes.ts';
-import { addPractice, chooseModel, dropSource, findModels, UNCHOSEN } from '../setup.ts';
+import { addPractice, chooseModel, findModels, removeFolder, UNCHOSEN } from '../setup.ts';
 import type { Found } from '../setup.ts';
 import { applyBlock, planBlock } from './block.ts';
 import type { BlockOptions, BlockPlan } from './block.ts';
@@ -56,6 +56,7 @@ const Body = {
   session: z.strictObject({ code: z.string().max(200) }),
   model: z.strictObject({ app: z.string().max(40), name: z.string().min(1).max(200) }),
   download: z.strictObject({ name: z.string().max(200) }),
+  'folder-add': z.strictObject({ paths: z.array(z.string().min(1).max(4096)).min(1).max(200), confirm: z.boolean().default(false) }),
   block: z.strictObject({ sandbox: z.boolean() }),
   open: z.strictObject({ page: z.enum(['waiting', 'folders', 'dashboard']) }),
 };
@@ -152,10 +153,11 @@ export function createGuide(o: GuideOptions): Guide {
       case 'remove-practice': {
         if (job && (await practice()).job?.ended === false) core.cancelForPerson(job.id);
         job = undefined;
-        dropSource(home, PRACTICE_ID);
+        removeFolder(home, PRACTICE_ID);
         removeLetters(practiceDir);
         break;
       }
+      case 'folder-add': { const b = read(Body['folder-add']); core.folders.add(b.paths, { confirm: b.confirm }); break }
       case 'block': applyBlock(roots(), read(Body.block).sandbox, o); break;
       case 'open': { const { page } = read(Body.open); if (page === 'dashboard') o.openFloor(); else o.openApproval(`tab:${page}`); break }
       default: return false;
@@ -205,7 +207,13 @@ export function createGuide(o: GuideOptions): Guide {
     const given = req.headers['x-lw-token'];
     if (!token || typeof given !== 'string' || !same(given, token)) return refuse(res, 401, 'This page is not signed in.');
     seen = now();
-    if (!post) return name === 'state' ? send(res, 200, await state()) : refuse(res, 404, 'There is nothing here.');
+    if (!post) {
+      if (name === 'state') return send(res, 200, await state());
+      // The same picker as the approval page. Names of folders only, never files.
+      if (name === 'places') return send(res, 200, { places: await core.folders.places() });
+      if (name === 'browse') return send(res, 200, await core.folders.browse(new URL(req.url!, `http://${self}`).searchParams.get('path') || undefined));
+      return refuse(res, 404, 'There is nothing here.');
+    }
     const raw = await body(req);
     const known = await act(name, s => { const p = s.safeParse(raw); if (!p.success) throw new LwError('bad_input', 'The request could not be read.'); return p.data });
     return known ? send(res, 200, { ok: true }) : refuse(res, 404, 'There is nothing here.');

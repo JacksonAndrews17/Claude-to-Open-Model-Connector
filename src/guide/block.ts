@@ -6,7 +6,7 @@ import { copyFileSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, 
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { LwError } from '../contract/index.ts';
-import { within } from '../core/config.ts';
+import { isBroad, within } from '../core/config.ts';
 import { replaceFile } from '../core/home.ts';
 import { denies, denyRules } from '../private/routes.ts';
 
@@ -58,9 +58,9 @@ export function planBlock(roots: string[], o: BlockOptions = {}): BlockPlan {
   for (const root of roots) {
     if (deny.some(r => typeof r === 'string' && denies(r, root, home, platform))) { plan.covered++; continue }
     let whole = true;
-    try { whole = within(root, home) } catch { /* can't tell, so no rule */ }
+    try { whole = within(root, home) || isBroad(root) } catch { /* can't tell, so no rule */ }
     if (whole) {
-      plan.cannot.push({ path: root, why: 'It holds your whole home folder. A rule for it would stop Claude Code working in every project there, so Halfdoor doesn\'t add one. Don\'t use Claude Code on this computer, or choose smaller folders.' });
+      plan.cannot.push({ path: root, why: 'This is a whole home folder, drive or computer. A rule for all of it would stop Claude Code from working, so Halfdoor doesn\'t add one. Go back a step and also add the folders inside it that matter most. Each one then gets its own rule here. Or don\'t use Claude Code on this computer.' });
       continue;
     }
     try { plan.rules.push(...denyRules(root, home)) } catch (e) { plan.cannot.push({ path: root, why: (e as Error).message }) }

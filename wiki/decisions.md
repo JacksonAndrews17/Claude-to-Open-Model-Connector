@@ -56,6 +56,11 @@
 | 2027-01-01 | A hidden detail keeps one number in its folder, across files and jobs | Numbers used to restart in every answer, so `[name 1]` could be two people and Claude could mix them up |
 | 2027-01-01 | Numbers are never used again, and what they stand for stays in memory | A file with the names would be a list of everything worth hiding. After a restart, a reused number would point at the wrong person |
 | 2027-01-01 | Claude may put a label in an instruction, and the local model gets the real detail | Claude can ask about one person across files and never learn who it is |
+| 2027-01-01 | A whole home folder, drive or computer can be added, and is always private | People with files in many places gave up at one folder at a time. Open or `bypass` there would send Claude anything at all |
+| 2027-01-01 | In such a folder the person picks the files for every job | One request could otherwise read everything they own. It is also how Claude gets no count of matching names, which would tell it what the folder holds |
+| 2027-01-01 | Files named like passwords or keys are never read, in any folder | No job needs them, and a slip would cost the most. Names are all it checks, and the guides say so |
+| 2027-01-01 | One private folder may sit inside another, with its own settings | Add a big folder, then make one part of it stricter |
+| 2027-01-01 | Words hidden everywhere have their own file, `everywhere.json` | Older versions read `confirmed.json` strictly and would reject a new field |
 | 2027-01-01 | A finished copy is saved inside the private folder it came from | That folder is the one place the person has already blocked Claude from. A separate output folder would need the same setup again, and Claude works in the existing one |
 | 2027-01-01 | The person sees the filled draft and presses Save. Claude cannot save one | A wrong match puts the wrong name in a letter |
 | 2027-01-01 | A label that fits two people is left empty, never guessed | The full name is taken from the file when an answer has only a surname, and two people can share one |
@@ -67,6 +72,6 @@
 | 2027-01-01 | The setup page downloads only models on a short list in the code | A page that could make Ollama fetch any name would be a way in |
 | 2027-01-01 | The practice job is started by the person and its results never go to Claude | It shows real approving with nothing at stake. The log says a person started it |
 | 2027-01-01 | The Claude Code rules are written only on a click, after showing them, with a backup of the old file | Editing that file by hand was the hardest step, and it belongs to another program |
-| 2027-01-01 | No Claude Code rule is written for a whole home folder | Claude Code could then not open any project there |
+| 2027-01-01 | No Claude Code rule is written for a whole home folder, drive or computer. The page suggests adding the folders inside that matter | Claude Code could then not open any project there |
 | 2027-01-01 | A preview runs the same hiding code as a real answer, and leaves no event | Two copies of the code could disagree. An event would tell Claude when someone is checking a file |
 | 2027-01-01 | Words tried in a preview are not saved until the person keeps them, and can only add hiding | Trying a word should be safe, and should not change real answers |

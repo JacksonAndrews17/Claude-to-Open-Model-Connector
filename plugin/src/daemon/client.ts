@@ -164,7 +164,7 @@ export function createClient(o: ConnectOptions): Client {
   return {
     ensure,
     listSources: c => call('listSources', {}, c),
-    startJob: (c, i) => call('startJob', i, c),
+    startJob: (c, i, signal) => call('startJob', i, c, signal),
     checkJob: (c, i, signal) => call('checkJob', i, c, signal),
     cancelJob: (c, i) => call('cancelJob', i, c),
     floorStatus: () => call('floorStatus', {}),

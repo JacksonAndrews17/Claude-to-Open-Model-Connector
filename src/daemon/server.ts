@@ -23,7 +23,7 @@ const INTERNAL = 'Something went wrong inside Halfdoor. The details are in daemo
 type Run = (core: Core, caller: Caller, params: any, signal: AbortSignal) => Promise<unknown>;
 const METHODS: Record<string, { tool?: ToolName; run: Run }> = {
   listSources: { tool: 'list_sources', run: (core, c) => core.listSources(c) },
-  startJob: { tool: 'start_job', run: (core, c, p) => core.startJob(c, p) },
+  startJob: { tool: 'start_job', run: (core, c, p, signal) => core.startJob(c, p, signal) },
   checkJob: { tool: 'check_job', run: (core, c, p, signal) => core.checkJob(c, p, signal) },
   cancelJob: { tool: 'cancel_job', run: (core, c, p) => core.cancelJob(c, p) },
   floorStatus: { tool: 'floor_status', run: core => core.floorStatus() },
@@ -167,7 +167,7 @@ async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions[
   });
   const floor = floorRoutes({ core, openApproval: show => page.open(show) });
   const page: Page = await startPage({
-    home, desk: core.desk, levels: core.levels, copies: core.copies, preview: core.preview, settings: core.settings, stop: core.stopEverything, resume: core.resume,
+    home, desk: core.desk, levels: core.levels, copies: core.copies, preview: core.preview, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, stop: core.stopEverything, resume: core.resume,
     ...(openBrowser && { openBrowser }),
     also: (req, res) => guide.handle(req, res) || floor(req, res),
   });

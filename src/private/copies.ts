@@ -46,7 +46,8 @@ function makeFolder(root: string, folder: string): string {
   let at = root;
   for (const p of parts) {
     const next = join(at, p);
-    try { mkdirSync(next, { mode: 0o700 }) } catch (e) {
+    // Looked at first: in a whole drive the way there may lead through folders where nothing can be made.
+    try { if (!lstatSync(next, { throwIfNoEntry: false })) mkdirSync(next, { mode: 0o700 }) } catch (e) {
       if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw new LwError('path_blocked', 'That folder could not be made there. Choose another one. Nothing was saved.');
     }
     const s = lstatSync(next);
@@ -90,7 +91,8 @@ export interface Copies {
   /** The person's side. Returns where the file is, for the page only. */
   save(c: SaveChoice): string;
   discard(copy_id: string): void;
-  clear(): void;
+  /** Drops the drafts of one folder, or all of them. */
+  clear(source?: string): void;
   readonly size: number;
 }
 
@@ -99,6 +101,8 @@ export function createCopies(o: {
   names(source: string): ReadonlyMap<string, StandIn>;
   /** Where the folder really is. Throws unless it is ready and still private. */
   root(source: string): string;
+  /** Where in the folder copies go unless the person picks another place. */
+  folder?(source: string): string;
   config(): Config;
   emit(e: NewEvent): void; now(): Date; lastId?: number; onWaiting?: () => void;
 }): Copies {
@@ -137,7 +141,7 @@ export function createCopies(o: {
       sweep();
       return [...waiting.values()].map(c => ({
         copy_id: c.id, source: c.source, title: c.title, text: c.text, format: c.format,
-        names: c.names, folder: COPIES_FOLDER, expires_at: new Date(c.expires).toISOString(),
+        names: c.names, folder: o.folder?.(c.source) ?? COPIES_FOLDER, expires_at: new Date(c.expires).toISOString(),
       }));
     },
     save(s) {
@@ -163,6 +167,6 @@ export function createCopies(o: {
       return path;
     },
     discard(id) { const c = get(id); waiting.delete(id); o.emit({ type: 'copy.discarded', ...at(c), actor: person }) },
-    clear() { for (const c of waiting.values()) o.emit({ type: 'copy.discarded', ...at(c), actor: person }); waiting.clear() },
+    clear(source) { for (const c of waiting.values()) if (source === undefined || c.source === source) { waiting.delete(c.id); o.emit({ type: 'copy.discarded', ...at(c), actor: person }) } },
   };
 }
