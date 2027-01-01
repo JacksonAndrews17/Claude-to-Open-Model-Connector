@@ -24,6 +24,8 @@ export interface Core {
   resume(): Promise<void>;
   /** True while any job is queued, running or waiting for approval. The daemon uses it to decide when to exit. */
   busy(): boolean;
+  /** True while Claude has labels, such as [name 3], that would stop working if the process ended. */
+  readonly holding?: boolean;
   close(): Promise<void>;
 }
 
