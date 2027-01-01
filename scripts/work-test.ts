@@ -22,6 +22,7 @@ import type { WorkKind } from '../src/contract/index.ts';
 import { confirmSource } from '../src/core/confirm.ts';
 import { createCore } from '../src/core/core.ts';
 import { createModelClient } from '../src/core/model.ts';
+import { createOwnOllama } from '../src/core/own-ollama.ts';
 import { clean, createHider, modelSecrets, patternSecrets } from '../src/private/redact.ts';
 import type { Secret } from '../src/private/redact.ts';
 import { createSpecialist } from '../src/private/specialist-host.ts';
@@ -63,12 +64,17 @@ export async function run(o: Options) {
   const textOf = (job: string, file: string) => readFileSync(join(ROOT, job, 'files', file), 'utf8');
   const first = <T>(r: Record<string, T>) => Object.fromEntries(Object.entries(r).slice(0, limit));
 
+  // One for the whole run, as in the app. A model whose text Ollama would save is never asked in another way.
+  const own = createOwnOllama({ atOnce: () => o.parallel ?? 1, env: { ...process.env, ...(o.context && { OLLAMA_CONTEXT_LENGTH: String(o.context) }) } });
+  let used = new URL(o.url).origin;
+  const watched = { ...own, async origin() { const at = await own.origin(); if (at) used = at; return at } };
+
   // What the model app holds, asked every few seconds. Only Ollama says.
   const memory = { model_gb: 0, on_graphics_gb: 0, least_free_gb: freemem() / 1e9, halfdoor_gb: 0 };
   const look = async () => {
     memory.least_free_gb = Math.min(memory.least_free_gb, freemem() / 1e9); memory.halfdoor_gb = Math.max(memory.halfdoor_gb, process.memoryUsage().rss / 1e9);
     try {
-      const r = await (await fetch(new URL('/api/ps', o.url), { signal: AbortSignal.timeout(2_000) })).json() as { models?: { size?: number; size_vram?: number }[] };
+      const r = await (await fetch(`${used}/api/ps`, { signal: AbortSignal.timeout(2_000) })).json() as { models?: { size?: number; size_vram?: number }[] };
       memory.model_gb = Math.max(memory.model_gb, (r.models ?? []).reduce((n, m) => n + (m.size ?? 0), 0) / 1e9); memory.on_graphics_gb = Math.max(memory.on_graphics_gb, (r.models ?? []).reduce((n, m) => n + (m.size_vram ?? 0), 0) / 1e9);
     } catch { /* Another app, or busy. */ }
   };
@@ -84,7 +90,7 @@ export async function run(o: Options) {
       const src = { id: 'docs', path: docs, mode: 'open', approval_level: 'ask_every' } as const;
       writeFileSync(join(home, 'config.json'), JSON.stringify({ model: { base_url: o.url, name: o.model, max_parallel: o.parallel ?? 1, ...(o.context && { context_tokens: o.context }) }, sources: [src] }));
       confirmSource(home, src, docs);
-      const core = await createCore({ home }), me = { app: 'work-test' };
+      const core = await createCore({ home, own: { ...watched, close() {} } }), me = { app: 'work-test' };
       try {
         const { job_id } = await core.startJob(me, { source: 'docs', label: part, role: 'reader', split: 'per_file', instruction, output_schema: schema as Record<string, unknown> });
         const values = new Map<string, Values>(), files_of = new Map<string, string>(), failed = new Map<string, string>();
@@ -171,7 +177,7 @@ export async function run(o: Options) {
 
     if (only.has('hiding')) {
       const sets = readJson<{ file: string; secrets: { value: string; kind: string }[] }[]>('private', 'secrets.json').slice(0, limit), useful = readJson<Record<string, string[]>>('private', 'keep.json');
-      const client = createModelClient(Config.parse({ model: { base_url: o.url, name: o.model, timeout_seconds: 290 } })), context = o.context ?? Math.min(8192, (await client.probe()).context_tokens), signal = new AbortController().signal;
+      const client = createModelClient(Config.parse({ model: { base_url: o.url, name: o.model, timeout_seconds: 290 } }), undefined, { ollama: watched, allowed: () => false, told() {} }), context = o.context ?? Math.min(8192, (await client.probe()).context_tokens), signal = new AbortController().signal;
       const small = o.specialist && existsSync(join(o.specialist, 'details.onnx')) ? { model: join(o.specialist, 'details.onnx'), words: join(o.specialist, 'tokenizer.json') } : undefined, specialist = small && createSpecialist(() => small);
       const n = { main: 0, readable: 0, rest: 0, rest_readable: 0, useful: 0, hidden: 0, unfinished: 0 };
       const whole = (s: string) => new RegExp(`(?<![\\p{L}\\p{N}])${clean(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'u');
@@ -191,8 +197,8 @@ export async function run(o: Options) {
       say(`Health and descriptions still readable: ${share(n.rest_readable, n.rest)}. No mark is set for these. Held for the person because the check did not finish: ${n.unfinished} files.`);
       report['hiding'] = n;
     }
-  } finally { clearInterval(timer) }
-  await look();
+    await look();
+  } finally { clearInterval(timer); own.close() }
 
   const seconds = [...kept.values()].flatMap(k => k.seconds === undefined || k.key.startsWith('hiding') ? [] : [k.seconds]).sort((a, b) => a - b), failed = [...kept.values()].filter(k => k.failed);
   say(`\nAgainst the pass marks${limit < Infinity ? ' (ONLY SOME FILES: not a result)' : ''}`);
