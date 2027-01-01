@@ -137,3 +137,8 @@
 | 2027-01-01 | A job has one screen that shows one thing at a time | A simple job takes one press on the plan, and nobody has to learn a project board |
 | 2027-01-01 | When an answer has a warning, no button is the blue one | The beginner review found it too easy to press "Looks right" by habit |
 | 2027-01-01 | A note to Claude about a trial is copied and pasted by the person | They see every word, and no button in the app sends anything about a private job |
+| 2027-01-01 | A private job with steps is kept out of every list, event and count, instead of being masked in each | One forgotten place would tell Claude how it went. What isn't there can't leak |
+| 2027-01-01 | Checks on a private trial run after all its answers are in Review | Claude writes the checks, so a slow or failing one would answer a question it chose |
+| 2027-01-01 | Halfdoor's own code is a closed list with settings, and a value it can't read is a doubt | A formula could be used to ask about a hidden amount, and a guess looks as sure as a right answer |
+| 2027-01-01 | Scores and checks only suggest. The suggestion never gives every step away | Local models are getting better, and the person decides |
+| 2027-01-01 | When doing an answer again fails, the earlier one stays | A worse round should never cost the person what they had |

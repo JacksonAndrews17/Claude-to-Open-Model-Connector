@@ -280,11 +280,11 @@
       const answer = el('section', { class: 'panel' }, el('h3', null, 'The answer' + (u.made.some((m) => m.edited) ? ', changed by you' : '')),
         editing ? editor(j, u) : el('div', { class: 'text' }, u.made.map((m) => (m.text !== undefined ? el('div', { class: 'jobs-doc' }, docText(m))
           : el('dl', { class: 'finding' }, data.result.columns.map((c) => [el('dt', null, safe(c.title)), el('dd', null, cell(m, c))]))))));
-      const file = el('section', { class: 'panel' }, el('h3', null, 'Your file'), u.file && !u.many ? source(u) : el('div', { class: 'text' }, el('p', { class: 'muted' }, 'This was made from the answers of all the files, so there is no single file to show.'), (data.others || []).length ? [el('p', null, 'See what it was made from:'), data.others.map((o) => btn(o.title, () => { part = o.step; dataSig = ''; go('table'); load(j); }, { class: 'quiet', fid: 'from-' + o.step, needs: '' }))] : null));
+      const file = el('section', { class: 'panel' }, el('h3', null, 'Your file'), u.file && !u.many ? source(u) : el('div', { class: 'text' }, el('p', { class: 'muted' }, 'This was made from the answers of all the files, so there is no single file to show.'), (data.others || []).length ? [el('p', null, 'See what it was made from:'), data.others.map((o) => btn(o.title, () => look(o), { class: 'quiet jobs-from', fid: 'from-' + o.step, needs: '' }))] : null));
       const out = [
         inLine ? el('p', { class: 'from' }, 'Trial of \u201c', bdi(j.title), '\u201d. Is this right?') : btn(j.trial ? '\u2190 Back to the trial' : toTable(), () => { const was = j.trial ? u.id : u.key; go(j.trial ? 'sum' : 'table'); page.querySelector('[data-fid="row-' + was + '"]')?.focus(); }, { class: 'quiet back', fid: 'up', needs: '' }), head,
         u.doubts.length ? el('ul', { class: 'reasons' }, whys(u).map((w) => el('li', null, safe(w)))) : null,
-        el('div', { class: 'panels' }, answer, file)];
+        behind(), el('div', { class: 'panels' }, answer, file)];
       if (editing) return out;
       if (asking === 'redo') return [...out, redoForm(j, [u.id])];
       const mark = (m) => async () => {
@@ -394,7 +394,7 @@
       const us = entries(), r = data.result, docs = r.documents.length > 0, busy = j.state === 'running', bad = us.filter((u) => u.doubts.length).length, picking = asking === 'pick';
       const cols = docs ? [] : r.columns, parts = us.slice(0, all);
       const title = j.state === 'stopped' ? 'Stopped early' : j.state === 'failed' ? 'Only part of it is done' : docs ? (r.documents.length === 1 ? 'Your document is ready' : 'Your ' + r.documents.length + ' documents are ready') : us.length ? 'Your table is ready' : 'Nothing to show';
-      const lead = [quiet(j) ? 'Claude hasn\u2019t seen ' + (docs && r.documents.length > 1 ? 'them.' : 'it.') : null, bad ? count(bad, docs ? 'document needs' : 'answer needs', docs ? 'documents need' : 'answers need') + ' a look' + (us.length > bad ? ', and the others can still be wrong.' : '.') : 'The checks found nothing wrong, but that is no proof. Look at some yourself.'].filter(Boolean).join(' ');
+      const lead = [quiet(j) ? 'Claude hasn\u2019t seen ' + (docs && r.documents.length > 1 ? 'them.' : 'it.') : null, bad ? count(bad, docs ? 'document needs' : 'answer needs', docs ? 'documents need' : 'answers need') + ' a look' + (us.length > bad ? ', and the others can still be wrong.' : '.') : behind() ? '' : 'The checks found nothing wrong, but that is no proof. Look at some yourself.'].filter(Boolean).join(' ');
       const tickAll = (ids, on) => { for (const id of ids) if (on) picked.add(id); else picked.delete(id); again(); };
       const body = parts.map((u) => {
         const n = u.made.length, warn = u.doubts.length > 0;
@@ -410,14 +410,21 @@
         el('h2', null, title), el('p', { class: 'lead' }, '\u201c', bdi(j.title), '\u201d. ' + lead),
         picking ? [redoForm(j, [...picked]), el('div', { class: 'row' }, bad ? btn('Choose the ones with a warning', () => tickAll(us.filter((u) => u.doubts.length && !spent(j, u.id)).map((u) => u.id), true), { class: 'quiet', needs: '' }) : null, picked.size ? btn('Clear', () => tickAll([...picked], false), { class: 'quiet', needs: '' }) : null, el('span', { class: 'muted' }, 'Tick the ones to do again.'))] : null,
         !picking && mine2.length && !j.trial ? el('div', { class: 'card' }, el('h3', null, 'Still to do'), el('ul', { class: 'plain' }, mine2.map((s) => el('li', null, bdi(s.title), el('span', { class: 'muted' }, s.who === 'person' ? ' \u00b7 you' : j.mode === 'private' ? ' \u00b7 Claude, from what you choose to send' : ' \u00b7 Claude'))))) : null,
-        picking ? null : parts2(j),
+        picking ? null : [behind(), parts2(j)],
         part && docs ? r.documents.map((d) => el('section', { class: 'card' }, el('h3', null, bdi(d.title)), el('div', { class: 'text jobs-doc' }, docText(d)))) : us.length ? el('div', { class: 'card jobs-table' }, el('table', null, el('thead', null, el('tr', null, picking ? el('th', { scope: 'col' }, el('span', { class: 'sr' }, 'Do again')) : null, el('th', { scope: 'col' }, docs ? 'Document' : 'File'), cols.map((c) => el('th', { scope: 'col', class: c.type === 'number' ? 'num' : null }, safe(c.title))), el('th', { scope: 'col' }, 'Halfdoor\u2019s checks'))), el('tbody', null, body))) : null,
         us.length > all ? el('div', { class: 'row' }, btn('Show ' + Math.min(AT_ONCE, us.length - all) + ' more', () => { all += AT_ONCE; again('more'); }, { fid: 'more', needs: '' }), el('span', { class: 'muted' }, all + ' of ' + number(us.length) + ' are shown.')) : null,
         picking ? null : failures(j, true), empty(j),
         picking ? null
-          : [el('div', { class: 'decide jobs-save' }, us.length && !part ? btn('Do some again\u2026', () => { picked = new Set(us.filter((u) => u.doubts.length && !spent(j, u.id)).map((u) => u.id)); asking = 'pick'; again('why'); }, { fid: 'pick', needs: busy || us.every((u) => spent(j, u.id)) ? 'never' : 'release' }) : el('span'),
+          : [el('div', { class: 'decide jobs-save' + (part ? ' only' : '') }, us.length && !part ? btn('Do some again\u2026', () => { picked = new Set(us.filter((u) => u.doubts.length && !spent(j, u.id)).map((u) => u.id)); asking = 'pick'; again('why'); }, { fid: 'pick', needs: busy || us.every((u) => spent(j, u.id)) ? 'never' : 'release' }) : el('span'),
             btn(fixed(part ? 'Save this part as a new file' : j.unsaved || !ended(j) ? 'Save as a new file' : 'Save again'), () => go('save'), { class: 'primary', fid: 'save', needs: busy || !us.length || !data.save?.length ? 'never' : 'live' })),
           el('p', { class: 'muted small' }, 'Your own files aren\u2019t changed.' + (j.unsaved && quiet(j) ? ' These results are only in memory until you save them.' : '')), asking === 'remove' ? removing(j) : el('div', { class: 'row' }, us.length ? btn('Keep this job for next time', () => go('keep'), { class: 'quiet', fid: 'keep' }) : null, removeRow(j))]];
+    }
+    const look = (o) => { part = o.step; all = AT_ONCE; dataSig = ''; go('table'); load(now()); };
+    /** A total can look fine while a file behind it has a warning, such as a bill that was counted twice. */
+    function behind() {
+      const all2 = [...data.result.rows, ...data.result.documents], o = (data.others || []).filter((x) => x.doubtful).sort((a, b) => b.doubtful - a.doubtful)[0];
+      if (part || !o || all2.some((x) => x.doubts.length)) return null;
+      return el('div', { class: 'box warn' }, '\u26a0 ' + count(o.doubtful, 'answer this was made from has', 'answers this was made from have') + ' a warning. ', btn('See ' + (o.doubtful === 1 ? 'it' : 'them'), () => look(o), { class: 'quiet', fid: 'behind', needs: '' }));
     }
     /** What the other steps made, such as each bill beside the totals. To read and save, not to change. */
     function parts2(j) {

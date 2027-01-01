@@ -18,7 +18,7 @@
 #view-work .panels{align-items:start}#view-work .panel h3{color:var(--soft)}
 #view-work .panel .text{max-height:26rem}.jobs-file{font-size:.95rem;min-height:8rem}
 .jobs-doc+.jobs-doc{border-top:1px solid var(--line);margin-top:.9rem;padding-top:.9rem}
-.decide.jobs-mark{grid-template-columns:1fr 1fr}.decide.jobs-save{grid-template-columns:auto 1fr}
+.decide.jobs-mark{grid-template-columns:1fr 1fr}.decide.jobs-save{grid-template-columns:auto 1fr}.decide.jobs-save.only{grid-template-columns:1fr}.jobs-save.only>span{display:none}.jobs-from{text-align:left;margin-left:-.6rem;color:var(--accent)!important}
 .jobs-wrong{display:grid;gap:.5rem;margin:.7rem 0;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))}
 .jobs-said{margin:.9rem 0 .2rem}
 .jobs-table{padding:0;overflow:auto;max-height:70vh}
@@ -34,7 +34,7 @@
 .jobs-redo textarea,.card>textarea{min-height:0}.jobs-redo .decide{position:static;background:none;border:0;padding:.4rem 0 0}
 #view-work .field input[type=text],#view-work .field select{width:100%;max-width:none}
 .jobs-end{padding-top:5vh}
-.jobs-compare{display:flex;flex-wrap:wrap;gap:.3rem .8rem;align-items:center;margin:.3rem 0 .6rem}.jobs-compare label{font-weight:600}.jobs-compare select{flex:0 1 19rem;min-height:2.75rem;padding-inline:.6rem}
+.jobs-compare{display:flex;flex-wrap:wrap;gap:.3rem .8rem;align-items:center;margin:.3rem 0 .6rem}.jobs-compare label{font-weight:600}.jobs-compare select{flex:0 1 24rem;min-height:2.75rem;padding-inline:.6rem}
 @media (max-width:45.99rem){
   .jobs-steps>li{flex-wrap:wrap}.jobs-steps .grow{flex:1 1 calc(100% - 2.6rem)}.jobs-steps>li:not(:only-child)>:last-child:not(.grow){margin-left:2.5rem}.jobs-pick{flex:1 1 100%}
   .jobs-meter{grid-template-columns:1fr 1fr}.jobs-meter>div{grid-column:1/-1}

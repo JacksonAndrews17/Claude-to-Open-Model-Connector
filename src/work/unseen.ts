@@ -1,0 +1,106 @@
+/**
+ * Work that Claude must not notice: whole runs of a private folder, answers the person keeps for themselves, and the
+ * checks on a private trial. It writes no event, shows in no status and uses no worker on the floor. It only
+ * shares the model, so other jobs can be slower while it runs. LIMITATIONS.md says so.
+ */
+import { LwError } from '../contract/index.ts';
+import type { ErrorCode } from '../contract/index.ts';
+import type { ModelClient } from '../core/api.ts';
+import type { Engine, Piece, Plan } from './work.ts';
+
+export interface UnseenRun { root: string; model: ModelClient; modelName: string; context: number; wishes: string; length?: string }
+export interface UnseenJob { plan: Plan; pieces: Piece[]; run: UnseenRun; /** Everything is made already. */ checks?: true }
+interface Going extends UnseenJob {
+  queue: Piece[]; running: Map<Piece, AbortController>; tried: Map<Piece, string>; /** All files together are still to come. */ all: boolean;
+  /** How answers were before this, for when doing them again comes to nothing. */ before: Map<Piece, Piece>;
+  /** The model app went away. */ since?: number; waiting?: NodeJS.Timeout;
+}
+
+export interface Unseen {
+  add(j: UnseenJob): void;
+  /** Ends what runs for this job. Answers that are finished stay. */
+  halt(p: Plan): void; stop(): void; close(): void;
+  /** Something could start now. */ readonly ready: boolean;
+  /** Places taken at the model. */ readonly running: number;
+  readonly active: boolean;
+  /** Starts one piece. */ next(): void;
+}
+
+export function createUnseen(o: {
+  work(): Engine; /** Checks the folder again, then reads. */ read(p: Plan, root: string, rel: string, signal: AbortSignal): Promise<{ text: string; scanned?: boolean }>;
+  /** A place at the model is free. */ onFree(): void; graceMs: number; retryMs: number;
+}): Unseen {
+  const going = new Set<Going>();
+  let turn = 0;
+  const ready = () => [...going].filter(g => g.queue.length && !g.waiting);
+
+  function end(g: Going, status: 'done' | 'failed' | 'cancelled', error?: ErrorCode) {
+    if (!going.delete(g)) return;
+    clearTimeout(g.waiting);
+    for (const a of g.running.values()) a.abort();
+    restore(g);
+    for (const x of g.pieces) { delete x.note; delete x.last }
+    o.work().ended(g.plan, status, error);
+  }
+  /** An earlier answer is better than none. */
+  function restore(g: Going) {
+    for (const [x, was] of g.before) if (!x.done || x.fail) {
+      const failed = x.fail;
+      delete x.fail; Object.assign(x, was); g.before.delete(x);
+      if (failed) x.doubts.push({ step: '', code: 'not_checked', why: 'Doing this again did not work, so this is the earlier answer.' });
+    }
+  }
+  function step(g: Going) {
+    if (!going.has(g) || g.queue.length || g.running.size) return;
+    restore(g);
+    const { plan } = g, some = plan.pieces.some(x => x.done && !x.fail);
+    if (g.all && some) { g.all = false; g.queue.push(plan.all); return }
+    if (some && !plan.all.fail) end(g, 'done'); else end(g, 'failed', plan.all.fail ?? plan.pieces.findLast(x => x.fail)?.fail ?? 'internal');
+  }
+
+  async function run(g: Going, x: Piece) {
+    const { plan: p, run: r } = g, abort = new AbortController(), all = x === p.all, work = o.work(), hint = g.tried.get(x);
+    g.running.set(x, abort);
+    const live = () => going.has(g) && !abort.signal.aborted;
+    try {
+      const { text, scanned } = all ? { text: '' } : await o.read(p, r.root, x.rel, abort.signal);
+      if (!live()) return;
+      const ask = { ...r, signal: abort.signal };
+      if (!g.checks || (all && work.output(p).over !== 'all_together')) await work.make(p, x, text, ask, { ...(scanned && { scanned }), ...(hint && { hint }), again: hint !== undefined });
+      if (live()) await work.check(p, x, text, ask);
+      delete g.since;
+    } catch (e) {
+      if (!live()) return;
+      const code: ErrorCode = e instanceof LwError ? e.code : 'internal';
+      if (!(e instanceof LwError)) console.error('unit failed:', (e as Error).name);
+      if (code === 'model_offline') {
+        g.since ??= Date.now(); g.queue.unshift(x);
+        if (Date.now() - g.since >= o.graceMs) end(g, 'failed', code);
+        else g.waiting ??= setTimeout(() => { delete g.waiting; o.onFree() }, o.retryMs);
+      } else if (hint === undefined && (code === 'bad_format' || code === 'model_error' || code === 'model_timeout')) {
+        g.tried.set(x, code === 'bad_format' ? 'Your last answer did not match the required format. Follow the format exactly.' : ''); g.queue.unshift(x);
+      } else if (!g.checks) { x.fail = code; x.done = true }
+    } finally {
+      g.running.delete(x);
+      step(g); o.onFree();
+    }
+  }
+
+  return {
+    add({ plan, pieces, run, checks }) {
+      const work = o.work(), files = pieces.filter(x => x !== plan.all), g: Going = {
+        plan, pieces, run, ...(checks && { checks }), queue: files, running: new Map(), tried: new Map(), all: work.hasAll(plan),
+        before: new Map([...pieces, plan.all].filter(x => x.done && !x.fail && !checks).map(x => [x, { ...x, outs: new Map(x.outs), doubts: [...x.doubts], edited: new Set(x.edited) }])),
+      };
+      if (!checks) plan.model = run.modelName;
+      going.add(g); step(g); o.onFree();
+    },
+    halt(p) { for (const g of going) if (g.plan === p) end(g, 'cancelled'); o.onFree() },
+    stop() { for (const g of going) end(g, 'cancelled') },
+    close() { for (const g of going) end(g, 'cancelled') },
+    get ready() { return ready().length > 0 },
+    get running() { return [...going].reduce((n, g) => n + g.running.size, 0) },
+    get active() { return going.size > 0 },
+    next() { const r = ready(), g = r[turn++ % r.length]!; void run(g, g.queue.shift()!) },
+  };
+}

@@ -145,7 +145,7 @@ export interface PageState {
 
 /** A job with steps in the list. Its steps and results come with GET /api/work. `needs`: it waits for the person. `units`: which piece of a trial is which file. */
 export type PageWork = Omit<WorkJob, 'steps'> & { needs: boolean; units?: { file: string; unit_id: string }[] };
-export interface PageWorkJob { job: WorkJob; result?: WorkResult; /** Ways to save it, the best first. */ save?: SaveAs[] }
+export interface PageWorkJob { job: WorkJob; result?: WorkResult; /** Ways to save it, the best first. */ save?: SaveAs[]; /** What other steps made, to look at and save but not to change. */ others?: { step: string; title: string; /** Its answers with a warning. */ doubtful: number }[]; /** The step `result` is of, if not the last. */ step?: string }
 export type PageKept = Pick<KeptJob, 'id' | 'title' | 'for_what'>;
 /** `where` is the folder's own name. */
 export type PageSaved = Saved & { where: string };

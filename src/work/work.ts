@@ -1,0 +1,363 @@
+/**
+ * Jobs made of steps: who does each, what came of it, and what the person can do with it in the
+ * Halfdoor app. The core reads the files and has the model's queue. This keeps the plan and the
+ * answers, in memory only, and never talks to Claude.
+ */
+import { codeReads, HELPERS, LwError, MAX_ROUNDS } from '../contract/index.ts';
+import type { Doubt, ErrorCode, Helper, Mark, Mode, PlannedStep, ResultsTo, Scores, Step, Work, WorkColumn, WorkDocument, WorkJob, WorkResult, WorkRow } from '../contract/index.ts';
+import type { Shape } from '../core/schema.ts';
+import { locate } from '../private/redact.ts';
+import { askCheck, askStep, notCopied } from './ask.ts';
+import type { Ask, ReadyStep } from './ask.ts';
+import { gapsIn, rowsOf, runCode } from './code.ts';
+import type { Found, Out, Row } from './code.ts';
+import { standsIn } from './values.ts';
+
+/** What Claude calls the piece that puts all files together. */
+export const ALL_FILES = 'all files';
+
+/** `looked` is the step whose row is meant, and `rows` how many it had. */
+interface Noted extends Doubt { row?: number; looked?: string; rows?: number }
+/** One file of a job, or all of them together. */
+export interface Piece {
+  id: string; /** Real name. */ rel: string; /** What Claude and the prompts call it. */ label: string;
+  outs: Map<string, Out>; doubts: Noted[]; done: boolean; fail?: ErrorCode;
+  /** Values that stand in the file. */ quotes: string[]; edited: Set<number>;
+  /** For doing it again: what was wrong, and the answer that was about. */ note?: string; last?: string;
+}
+/** Which files were done again how often, shared by all the jobs that came out of one. */
+interface Rounds { count: Map<string, number>; better: number }
+export interface Plan {
+  id: string; source: string; root: string; mode: Mode; title: string; trial?: number; results_to: ResultsTo;
+  steps: Step[]; /** Real details in the place of labels. For the model only. */ asked: Map<string, string>; shapes: Map<string, Shape>; /** The step Claude or the person wants the answers of. */ wanted?: string;
+  chosen: Map<string, { who: Helper; by: 'person' | 'claude' }>;
+  /** Claude gets answers from it, so its choices rest only on what Claude may know. */ seen: boolean;
+  /** Every file it could be about. A trial takes some of them. */ pool: string[];
+  pieces: Piece[]; all: Piece; state: WorkJob['state']; error?: ErrorCode; model: string;
+  marks: Map<string, Mark>; saved: boolean; rounds: Rounds; /** Doubts before the last round. */ before?: { pieces: Piece[]; doubts: number };
+}
+
+export const newPiece = (id: string, rel: string, label: string): Piece => ({ id, rel, label, outs: new Map(), doubts: [], done: false, quotes: [], edited: new Set() });
+
+const MOST_KEPT = 40;
+const lookedAt = (s: Step) => s.code ? codeReads(s.code)[0] : s.uses.filter(u => u !== 'file').length === 1 ? s.uses.find(u => u !== 'file') : undefined;
+const strings = (v: unknown): string[] => typeof v === 'string' ? [v] : typeof v === 'object' && v !== null ? Object.values(v).flatMap(strings) : [];
+const makes = (s: Step) => s.kind !== 'check';
+const count = (o: Out | undefined) => !o ? 0 : 'rows' in o ? o.rows.length : o.texts.length;
+
+export interface WorkParts {
+  scores: Scores; model: () => string;
+  /** Puts pieces in the queue, unseen by Claude. Throws if the folder or the model can't be used now. */
+  launch(p: Plan, pieces: Piece[]): Promise<void>;
+  /** Ends whatever still runs for it. */ halt(p: Plan): void;
+  readText(source: string, rel: string): Promise<string>;
+  /** Picks files at random, and others than last time. */ pick(source: string, pool: string[], n: number): string[];
+  newId(): string;
+}
+
+export interface Engine extends Work {
+  /** Who does each step. Throws if nothing is left for this computer. */
+  planned(p: Plan, claudeAsks?: boolean): PlannedStep[];
+  add(p: Plan): void;
+  get(id: string): Plan | undefined;
+  /** The step that makes the result, and whether it needs all files together. */
+  output(p: Plan): Step;
+  /** Something is left to do once every file is read. */ hasAll(p: Plan): boolean;
+  /** Something is left to check. */ hasChecks(p: Plan): boolean;
+  make(p: Plan, piece: Piece, text: string, ask: Ask, o: { scanned?: boolean; hint?: string; again: boolean }): Promise<void>;
+  check(p: Plan, piece: Piece, text: string, ask: Ask): Promise<void>;
+  /** What Claude would get of it, before hiding. Nothing for a piece that only feeds a later one. */
+  answer(p: Plan, piece: Piece): { items: Row[] } | { text: string } | undefined;
+  /** Why an answer needs a look, in words. */
+  doubts(p: Plan, piece: Piece): string[];
+  ended(p: Plan, status: 'done' | 'failed' | 'cancelled', error?: ErrorCode): void;
+  /** Starts a round, if another is likely to help. Throws if not. */
+  again(p: Plan, pieces: Piece[], note: string): void;
+  /** The same job with its answers so far, as a new one that Claude can follow. */
+  branch(p: Plan, id: string): Plan;
+  /** Real names of the files in every job held here. */
+  names(): string[];
+  dropSource(source: string): void; clear(): void;
+}
+
+export function createWork(o: WorkParts): Engine {
+  const plans = new Map<string, Plan>();
+  const need = (id: string): Plan => { const p = plans.get(id); if (!p) throw new LwError('unknown_job', 'This job is not here any more. Halfdoor keeps results in memory until they are saved.'); return p };
+  const idle = (p: Plan) => { if (p.state === 'running') throw new LwError('bad_input', 'This job is still running. Wait until it has finished, or stop it first.') };
+  const piece = (p: Plan, id: string): Piece => { const x = id === p.all.id ? p.all : p.pieces.find(y => y.id === id); if (!x) throw new LwError('bad_input', 'That answer is not here any more.'); return x };
+
+  function planned(p: Plan, claudeAsks = p.seen): PlannedStep[] {
+    const open = claudeAsks ? o.scores.forClaude(o.model()) : o.scores.forPerson(o.model()), own = o.scores.forPerson(o.model());
+    const used = new Set(p.steps.flatMap(s => [...s.uses, ...s.code ? codeReads(s.code) : []])), several = p.steps.filter(makes).length > 1;
+    // Nothing is sent for a step, so Claude can't do one in a job whose results stay here.
+    const away: Helper[] = p.results_to === 'person' ? ['person'] : ['claude', 'person'];
+    const plan = p.steps.map((s): PlannedStep => {
+      const free = !used.has(s.id) && (!makes(s) || several), score = own.find(k => k.kind === s.kind);
+      const suggested: Helper = s.code ? 'code' : free && open.find(k => k.kind === s.kind)?.suggestion === 'better_elsewhere' ? away[0]! : 'local';
+      const mine = p.chosen.get(s.id), choice = mine && (claudeAsks && !p.seen && mine.by === 'person' ? undefined : mine);
+      const asked = choice?.who ?? (s.helper && { who: s.helper }.who), who = asked === undefined ? suggested : asked === 'claude' && !away.includes('claude') ? 'person' : asked;
+      return {
+        ...s, who, suggested, chosen_by: choice?.by === 'person' ? 'person' : asked ? 'claude' : 'halfdoor',
+        ...(score && !s.code && { score }), can: s.code ? ['code'] : HELPERS.filter(h => h === 'local' || (free && away.includes(h))),
+      };
+    });
+    // Suggestions alone never leave this computer without a part in the result.
+    const wanted = p.wanted === undefined ? plan.length - 1 : plan.findIndex(s => s.id === p.wanted), able = plan.slice(0, wanted + 1).filter(makes);
+    if (!able.some(s => s.who === 'local' || s.who === 'code')) { const s = able.findLast(x => x.chosen_by === 'halfdoor'); if (s) s.who = s.suggested = 'local' }
+    return plan;
+  }
+  /** Steps done on this computer, with their instructions. */
+  const here = (p: Plan): ReadyStep[] => planned(p).filter(s => s.who === 'local' || s.who === 'code').map(s => ({ ...s, asked: p.asked.get(s.id) ?? '', ...(p.shapes.has(s.id) && { shape: p.shapes.get(s.id)! }) }));
+  function output(p: Plan): Step {
+    const all = p.steps.filter(makes), can = new Set(here(p).map(s => s.id)), wanted = p.wanted === undefined ? all.length - 1 : all.findIndex(s => s.id === p.wanted);
+    const s = all.slice(0, wanted + 1).findLast(x => can.has(x.id));
+    if (!s) throw new LwError('bad_input', 'No step is left for this computer. Give at least one to the local model.');
+    return s;
+  }
+  const hasAll = (p: Plan) => here(p).some(s => s.over === 'all_together');
+  const hasChecks = (p: Plan) => here(p).some(s => !makes(s));
+
+  const name = (p: Plan) => (id: string) => p.pieces.find(x => x.id === id)?.[p.seen ? 'label' : 'rel'] ?? id;
+  const finished = (p: Plan) => p.pieces.filter(x => x.done && !x.fail);
+  /** What a step over all files reads: each earlier step's rows, with the piece each came from. */
+  function gathered(p: Plan): Map<string, Out> {
+    const outs = new Map(p.all.outs);
+    for (const s of p.steps) {
+      if (s.over !== 'each_file') continue;
+      const all = finished(p).flatMap(x => { const made = x.outs.get(s.id); return made ? [{ x, made }] : [] });
+      const from = all.flatMap(({ x, made }) => Array.from({ length: count(made) }, () => x.id));
+      outs.set(s.id, all.some(({ made }) => 'texts' in made) ? { texts: all.flatMap(({ made }) => 'texts' in made ? made.texts : []), from } : { rows: all.flatMap(({ made }) => 'rows' in made ? made.rows : []), from });
+    }
+    return outs;
+  }
+  /** Earlier results as lines of JSON. The model is told which file a row came from, by the name Claude may see. */
+  const lines = (p: Plan, s: Step, outs: ReadonlyMap<string, Out>, numbered = false): string[] => {
+    const ids = s.uses.filter(u => u !== 'file');
+    return ids.flatMap(id => rowsOf(outs.get(id), id).map(r => { const from = outs.get(id)?.from?.at(0) === undefined ? undefined : id; return { id, r, from } }))
+      .map(({ id, r }, k, all) => {
+        const at = k - all.findIndex(x => x.id === id), from = outs.get(id)?.from?.[at];
+        return JSON.stringify({ ...(numbered && { row: k + 1 }), ...(ids.length > 1 && { step: id }), ...(from !== undefined && { file: name(p)(from) }), ...r });
+      });
+  };
+  const note = (s: Step, found: Found[], rows: number): Noted[] => {
+    const looked = makes(s) && !s.code ? s.id : lookedAt(s);
+    return found.map(f => ({ ...f, step: s.id, ...(looked !== undefined && { looked, rows }) }));
+  };
+
+  async function make(p: Plan, x: Piece, text: string, ask: Ask, { scanned, hint, again }: { scanned?: boolean; hint?: string; again: boolean }) {
+    const together = x === p.all;
+    // A second try after a bad answer goes on where the first stopped.
+    if (!again) { x.outs = new Map(); x.doubts = []; x.edited = new Set(); x.quotes = []; delete x.fail; x.done = false }
+    if (scanned && !again) x.doubts.push({ step: '', code: 'scanned', why: 'This file was read from a picture, so letters and numbers can be wrong.' });
+    for (const s of here(p)) {
+      if (!makes(s) || (s.over === 'all_together') !== together || x.outs.has(s.id)) continue;
+      const outs = together ? gathered(p) : x.outs;
+      if (s.code) {
+        const r = runCode(s.code, outs, text, false, name(p));
+        x.outs.set(s.id, r.out); x.doubts.push(...note(s, r.found, count(outs.get(lookedAt(s)!))));
+        continue;
+      }
+      const said = [x.note, hint].filter(Boolean).join('\n');
+      const r = await askStep(s, ask, { ...(s.uses.includes('file') && !together && { text }), earlier: lines(p, s, outs), ...(said && { note: said }), ...(x.last && s.id === output(p).id && { last: x.last }) });
+      ask.signal.throwIfAborted();
+      x.outs.set(s.id, r.out);
+      if (r.cut) x.doubts.push({ step: s.id, code: 'cut_up', why: 'There was too much to read at once, so it was read in parts.' });
+      if (!together && s.uses.includes('file')) x.doubts.push(...note(s, notCopied(s, r.out, text), count(r.out)));
+    }
+    if (!together) { const has = standsIn(text); x.quotes = [...new Set([...x.outs.values()].flatMap(v => 'rows' in v ? strings(v.rows) : []))].filter(v => v.trim().length >= 3 && has(v)) }
+    x.done = true;
+    delete x.note; delete x.last;
+    if (!p.saved) return;
+    p.saved = false;
+  }
+
+  async function check(p: Plan, x: Piece, text: string, ask: Ask) {
+    const together = x === p.all, checks = new Set(p.steps.filter(s => !makes(s)).map(s => s.id));
+    for (const y of together ? [x, ...p.pieces] : [x]) y.doubts = y.doubts.filter(d => !checks.has(d.step) || (together && y !== x && p.steps.find(s => s.id === d.step)?.over === 'each_file'));
+    for (const s of here(p)) {
+      if (makes(s) || (s.over === 'all_together') !== together) continue;
+      const outs = together ? gathered(p) : x.outs, looked = lookedAt(s);
+      const found = s.code ? runCode(s.code, outs, text, true, name(p)).found
+        : await askCheck(s, ask, { ...(s.uses.includes('file') && !together && { text }), earlier: lines(p, s, outs, together) }, together);
+      ask.signal.throwIfAborted();
+      const from = looked === undefined ? undefined : outs.get(looked)?.from;
+      for (const d of note(s, found, count(looked === undefined ? undefined : outs.get(looked)))) {
+        // A check over all files says something about the file a row came from.
+        const id = together && d.row !== undefined ? from?.[d.row] : undefined, owner = id === undefined ? undefined : p.pieces.find(y => y.id === id);
+        if (owner && from) owner.doubts.push({ ...d, row: d.row! - from.indexOf(id!), rows: from.filter(f => f === id).length });
+        else x.doubts.push(d);
+      }
+    }
+  }
+
+  /** These put rows in another order or number, so a doubt about one row counts for all of its file. */
+  const shuffled = (p: Plan, over: Step['over']) => p.steps.some(s => s.over === over && makes(s) && (s.code?.do === 'sort_rows' || s.code?.do === 'sum' || (s.code?.do === 'join' && s.code.on)));
+  const meant = (d: Noted, step: string, n: number, rows: number, mixed: boolean) => d.row === undefined || (d.looked === step || (d.rows === rows && !mixed) ? d.row === n : true);
+  const tidy = (list: Noted[]): Doubt[] => [...new Map(list.map(({ step, code, why }) => [`${step}|${why}`, { step, code, why }])).values()];
+
+  function result(id: string, step?: string): WorkResult {
+    const p = need(id), s = step === undefined ? output(p) : p.steps.find(x => x.id === step && makes(x));
+    if (!s) throw new LwError('bad_input', 'This job has no such step.');
+    const together = s.over === 'all_together', rows: WorkRow[] = [], documents: WorkDocument[] = [];
+    if (p.state === 'to_start') throw new LwError('bad_input', 'This job has not started yet.');
+    for (const x of together ? [p.all] : finished(p)) {
+      const made = x.outs.get(s.id), total = count(made);
+      for (let n = 0; n < total; n++) {
+        const unit = together ? made!.from?.[n] : x.id, file = unit === undefined ? undefined : p.pieces.find(y => y.id === unit);
+        const doubts = x.doubts.filter(d => meant(d, s.id, n, total, shuffled(p, s.over)));
+        if (together && file) {
+          const nth = made!.from!.slice(0, n).filter(f => f === unit).length, mine = made!.from!.filter(f => f === unit).length;
+          doubts.push(...file.doubts.filter(d => meant(d, '', nth, mine, shuffled(p, 'each_file') || shuffled(p, 'all_together'))));
+        }
+        const base = { unit_id: x.id, n, ...(file && { file: file.rel }), doubts: tidy(doubts), ...(x.edited.has(n) && { edited: true as const }) };
+        const quotes = file?.quotes ?? [];
+        if ('rows' in made!) { const own = new Set(strings(made.rows[n])); rows.push({ ...base, values: made.rows[n]!, quotes: quotes.filter(q => own.has(q)) }) }
+        else {
+          const text = made!.texts[n]!, stem = (file?.rel ?? p.title).split('/').at(-1)!.replace(/\.[^.]+$/, '');
+          documents.push({ ...base, title: !together && total > 1 ? `${stem} ${n + 1}` : stem, text, gaps: s.code?.do === 'fill_template' ? gapsIn(text) : [], quotes: quotes.filter(q => text.includes(q)) });
+        }
+      }
+    }
+    const some = new Set([...rows, ...documents].flatMap(r => r.file ?? []));
+    return {
+      job_id: p.id, source: p.source, mode: p.mode, title: p.title, model: p.model, columns: columns(p, rows), rows, documents,
+      failures: [...p.pieces, p.all].flatMap(x => x.fail ? [{ unit_id: x.id, file: x.rel, why: x.fail }] : !x.done && x !== p.all && p.state !== 'running' ? [{ unit_id: x.id, file: x.rel, why: 'cancelled' as const }] : []),
+      empty: together && !rows.some(r => r.file) ? [] : finished(p).filter(x => !some.has(x.rel)).map(x => ({ unit_id: x.id, file: x.rel })),
+    };
+  }
+  function columns(p: Plan, rows: WorkRow[]): WorkColumn[] {
+    const known = new Map<string, WorkColumn>();
+    for (const shape of p.shapes.values()) for (const [key, f] of Object.entries((shape.one as { properties?: Record<string, { type?: unknown; title?: unknown }> }).properties ?? {})) {
+      const type = f?.type === 'number' || f?.type === 'integer' ? 'number' : f?.type === 'boolean' ? 'yes_no' : f?.type === 'string' ? shape.dates?.includes(key) ? 'date' : 'text' : undefined;
+      known.set(key, { key, title: typeof f?.title === 'string' ? f.title : title(key), ...(type && { type }) });
+    }
+    return [...new Set(rows.flatMap(r => Object.keys(r.values)))].map(key => {
+      const type = rows.every(r => typeof r.values[key] === 'number') ? 'number' as const : rows.every(r => typeof r.values[key] === 'boolean') ? 'yes_no' as const : undefined;
+      return known.get(key) ?? { key, title: title(key), ...(type && { type }) };
+    });
+  }
+  const title = (key: string) => { const s = key.replace(/[_-]+/g, ' ').trim(); return s.charAt(0).toUpperCase() + s.slice(1) };
+
+  const doubtful = (p: Plan) => { try { const r = result(p.id); return [...r.rows, ...r.documents].filter(x => x.doubts.length).length } catch { return 0 } };
+  /** One round by default, a second where the model is good at it, and another each time a round helped. */
+  function mostRounds(p: Plan): number {
+    const score = (p.seen ? o.scores.forClaude : o.scores.forPerson)(o.model()).find(k => k.kind === kindOf(p));
+    return Math.min(MAX_ROUNDS, 1 + Number(score?.suggestion === 'good') + p.rounds.better);
+  }
+  /** The kind of work the model did last on the way to the result. */
+  const kindOf = (p: Plan) => { const s = output(p), all = here(p); return (s.code ? all.slice(0, all.findIndex(x => x.id === s.id)).findLast(x => makes(x) && !x.code) : s)?.kind };
+  const doubtsIn = (pieces: Piece[]) => pieces.reduce((n, x) => n + x.doubts.length + (x.fail ? 1 : 0), 0);
+
+  const engine: Engine = {
+    planned, output, hasAll, hasChecks, make, check, result,
+    add(p) {
+      plans.set(p.id, p);
+      for (const old of plans.values()) if (plans.size > MOST_KEPT && old.state !== 'running' && old.state !== 'to_start' && (old.saved || old.seen || !finished(old).length)) plans.delete(old.id);
+    },
+    get: id => plans.get(id),
+    answer(p, x) {
+      const s = output(p);
+      if ((s.over === 'all_together') !== (x === p.all)) return undefined;
+      const made = x.outs.get(s.id)!;
+      return 'rows' in made ? { items: made.from ? made.rows.map((r, k) => ({ file: name(p)(made.from![k]!), ...r })) : made.rows } : { text: made.texts.join('\n\n') || 'Nothing found.' };
+    },
+    doubts: (p, x) => tidy([...x.doubts, ...x === p.all ? p.pieces.flatMap(y => y.doubts.map(d => ({ ...d, why: `${name(p)(y.id)}: ${d.why}` }))) : []]).map(d => d.why),
+    ended(p, status, error) {
+      if (p.before && status === 'done' && doubtsIn(p.before.pieces) < p.before.doubts) p.rounds.better++;
+      delete p.before;
+      p.state = status === 'done' ? 'done' : status === 'failed' ? 'failed' : 'stopped';
+      if (error) p.error = error; else delete p.error;
+    },
+    again(p, pieces, said) {
+      const most = mostRounds(p);
+      for (const x of pieces) if ((p.rounds.count.get(x.rel) ?? 0) >= most) throw new LwError('bad_input', `This was already done again ${most === 1 ? 'once' : `${most} times`}, and another round is not likely to help. Correct it by hand, or change the instruction and start a new job.`);
+      p.before = { pieces, doubts: doubtsIn(pieces) };
+      for (const x of pieces) {
+        p.rounds.count.set(x.rel, (p.rounds.count.get(x.rel) ?? 0) + 1);
+        const made = x.outs.get(output(p).id);
+        x.note = said;
+        if (made) x.last = ('rows' in made ? JSON.stringify(made.rows) : made.texts.join('\n\n')).slice(0, 4000);
+      }
+    },
+    branch(p, id) {
+      const copy = (x: Piece): Piece => ({ ...x, outs: new Map(x.outs), doubts: [...x.doubts], edited: new Set(x.edited) });
+      return { ...p, id, pieces: p.pieces.map(copy), all: copy(p.all), marks: new Map(), state: 'running', saved: false };
+    },
+    dropSource(source) { for (const p of plans.values()) if (p.source === source) { o.halt(p); plans.delete(p.id) } },
+    names: () => [...new Set([...plans.values()].flatMap(p => [...p.pool, ...p.pieces.map(x => x.rel)]))],
+    clear() { plans.clear() },
+
+    // ----- For the window -----
+    jobs: () => [...plans.values()].reverse().map((p): WorkJob => {
+      const steps = planned(p);
+      let out = '';
+      try { out = output(p).id } catch { /* the person gave every step away, and can still change that */ }
+      return {
+        job_id: p.id, source: p.source, mode: p.mode, title: p.title, ...(p.trial !== undefined && { trial: p.trial }), results_to: p.results_to, state: p.state, steps, output: out,
+        files: p.pieces.length, all_files: p.pool.length, done: finished(p).length, failed: p.pieces.filter(x => x.fail).length, doubtful: p.state === 'to_start' ? 0 : doubtful(p),
+        marked: Object.fromEntries(p.marks), unsaved: !p.saved && finished(p).length > 0, rounds: Object.fromEntries([...p.pieces, p.all].flatMap(x => p.rounds.count.has(x.rel) ? [[x.id, p.rounds.count.get(x.rel)!]] : [])), most_rounds: mostRoundsSafe(p),
+        ...(p.error && { error: p.error }),
+      };
+    }),
+    async source(id, unit) {
+      const p = need(id), x = piece(p, unit);
+      if (x === p.all) throw new LwError('bad_input', 'This answer comes from all the files together.');
+      const text = await o.readText(p.source, x.rel);
+      return { text, marks: x.quotes.flatMap(value => locate(text, { kind: 'other', value: value.slice(0, 500) })) };
+    },
+    assign(id, step, who) {
+      const p = need(id), s = planned(p).find(x => x.id === step);
+      if (p.state !== 'to_start') throw new LwError('bad_input', 'Who does what can only be changed before the job starts.');
+      if (!s?.can.includes(who)) throw new LwError('bad_input', 'That can\'t be changed for this step, because a later one needs it.');
+      p.chosen.set(step, { who, by: 'person' });
+    },
+    async start(id) {
+      const p = need(id);
+      if (p.state !== 'to_start') throw new LwError('bad_input', 'This job was started already.');
+      output(p); p.state = 'running';
+      try { await o.launch(p, p.pieces) } catch (e) { if (p.state === 'running') p.state = 'to_start'; throw e }
+    },
+    async runAgain(id, files) {
+      const p = need(id), { trial: _, error: _e, before: _b, ...rest } = p, { pool } = p;
+      const picked = files === 'all' ? pool : o.pick(p.source, pool, files), next: Plan = {
+        ...rest, id: o.newId(), ...(files !== 'all' && { trial: picked.length }), results_to: 'person', seen: false, chosen: new Map(p.chosen), state: 'running', saved: false,
+        pieces: picked.map((rel, k) => newPiece(`u${k + 1}`, rel, rel)), all: newPiece(`u${picked.length + 1}`, ALL_FILES, ALL_FILES), marks: new Map(), rounds: { count: new Map(), better: 0 },
+      };
+      output(next);
+      engine.add(next);
+      try { await o.launch(next, next.pieces) } catch (e) { plans.delete(next.id); throw e }
+      return next.id;
+    },
+    async redo(id, units, said) {
+      const p = need(id), pieces = [...new Set(units)].map(u => piece(p, u)), was = p.state;
+      idle(p);
+      if (!pieces.length || was === 'to_start') throw new LwError('bad_input', 'There is nothing to do again yet.');
+      engine.again(p, pieces, said.trim());
+      p.state = 'running';
+      try { await o.launch(p, pieces) } catch (e) {
+        p.state = was; delete p.before;
+        for (const x of pieces) { p.rounds.count.set(x.rel, p.rounds.count.get(x.rel)! - 1); delete x.note; delete x.last }
+        throw e;
+      }
+    },
+    edit(id, unit, n, change) {
+      const p = need(id), x = piece(p, unit), made = x.outs.get(output(p).id);
+      idle(p);
+      if (!made || n < 0 || n >= count(made) || ('text' in change) !== ('texts' in made)) throw new LwError('bad_input', 'That answer is not here any more.');
+      if ('texts' in made && 'text' in change) made.texts[n] = change.text;
+      else if ('rows' in made && 'values' in change) made.rows[n] = { ...made.rows[n], ...change.values };
+      x.edited.add(n); p.saved = false;
+    },
+    mark(id, unit, mark) {
+      const p = need(id), was = p.marks.get(piece(p, unit).id), kind = kindOf(p), say = (m: Mark, undo?: true) => { if (kind) o.scores.mark({ model: p.model, kind, mode: p.mode, right: m === 'right', ...(undo && { undo }) }) };
+      if (was === mark) return;
+      if (was) say(was, true);
+      say(mark); p.marks.set(unit, mark);
+    },
+    saved(id) { need(id).saved = true },
+    stop(id) { const p = need(id); if (p.state === 'running') o.halt(p); if (p.state === 'running' || p.state === 'to_start') p.state = 'stopped' },
+    discard(id) { const p = need(id); if (p.state === 'running') o.halt(p); plans.delete(id) },
+  };
+  const mostRoundsSafe = (p: Plan) => { try { return mostRounds(p) } catch { return 1 } };
+  return engine;
+}

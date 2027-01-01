@@ -4,11 +4,13 @@ import { mkdirSync, rmSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
-import { LwError } from '../src/contract/index.ts';
+import { setTimeout as later } from 'node:timers/promises';
+import { LwError, TOOLS } from '../src/contract/index.ts';
 import { standInSaver, standInWork } from '../src/fake-model/work.ts';
 import { SHOW } from '../src/private/page.ts';
 import { showFolder } from '../src/private/work-page.ts';
 import { createKeptJobs } from '../src/tasks/kept.ts';
+import { me, setup } from './helpers.ts';
 import { call, office, signIn } from './private-helpers.ts';
 
 async function start(t: TestContext) {
@@ -92,6 +94,34 @@ test('results are saved, and only the folder they went to can be opened', async 
   assert.deepEqual(opened, ['/made-up/Halfdoor finished copies']);
   await s.post('/api/work-start', { job_id: 'job_3' });
   assert.equal((await s.post('/api/work-save', { job_id: 'job_3', as, name: 'Early' })).status, 400, 'not while it runs');
+});
+
+test('a real job of totals: try some, then all, and see the bill that was counted twice', async t => {
+  const bill = (from: string, amount: number) => `Invoice\nFrom: ${from}\nAmount: ${amount}`;
+  const m = await setup({ mode: 'private', files: { 'a.md': bill('Ada Quill', 40.25), 'b.md': bill('Bo Marsh', 90), 'c.md': bill('Ada Quill', 40.25), 'd.md': bill('Cy Dole', 12) },
+    model: { answer: ({ system, user }) => JSON.stringify(system.startsWith('You find') ? { items: [{ from: /From: (.*)/.exec(user)![1], amount: Number(/Amount: (.*)/.exec(user)![1]) }] } : { supported: true, found: [], items: [] }) } });
+  const o = await office({ page: { work: m.core.work, saver: m.core.saver } });
+  t.after(async () => { await o.close(); await m.close() });
+  const s = await signIn(o), ended = async (id: string) => { for (let k = 0; k < 500; k++) { if (m.core.work.jobs().find(j => j.job_id === id)!.state === 'done') return; await later(10) } assert.fail('it never ended') };
+  const { job_id } = await m.core.startJob(me, TOOLS.start_job.input.parse({ source: 'docs', label: 'Bills', steps: [
+    { id: 'bill', title: 'Copy each bill', kind: 'copy', instruction: 'Who from, and how much?', output_schema: { type: 'object', properties: { from: { type: 'string' }, amount: { type: 'number' } }, required: ['from', 'amount'] } },
+    { id: 'total', title: 'Add up', kind: 'copy', over: 'all_together', code: { do: 'sum', of: 'bill', field: 'amount' } },
+    { id: 'twice', title: 'Look for doubles', kind: 'check', over: 'all_together', code: { do: 'duplicates', of: 'bill', fields: ['from', 'amount'] } },
+  ] }) as never);
+  const trial = (await s.post('/api/work-again', { job_id, files: 2 })).json.job_id as string;
+  assert.notEqual(trial, job_id);
+  await ended(trial);
+  assert.equal((await s.post('/api/work-again', { job_id: trial, files: 'all' })).json.job_id, job_id, 'the waiting job starts, not a copy of it');
+  await ended(job_id);
+  const got = (await s.get(`/api/work?job=${job_id}`)).json;
+  assert.deepEqual(got.result.rows.map((r: any) => r.values), [{ total: 182.5 }]);
+  assert.deepEqual(got.others, [{ step: 'bill', title: 'Copy each bill', doubtful: 1 }]);
+  assert.equal((await s.get(`/api/work?job=${job_id}&step=bill`)).json.result.rows.length, 4);
+  const save = (more: object) => s.post('/api/work-save', { job_id, as: { as: 'table', format: 'csv' }, name: 'Bills', ...more });
+  assert.equal((await save({ step: 'bill' })).status, 200);
+  assert.ok(m.core.work.jobs().find(j => j.job_id === job_id)!.unsaved, 'the result itself is not saved yet');
+  assert.deepEqual((await save({})).json.saved.files, ['Bills (2).csv']);
+  assert.ok(!m.core.work.jobs().find(j => j.job_id === job_id)!.unsaved);
 });
 
 test('a job kept for next time does not say who the person chose', async t => {
