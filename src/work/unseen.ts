@@ -13,7 +13,7 @@ export interface UnseenJob { plan: Plan; pieces: Piece[]; run: UnseenRun; /** Ev
 interface Going extends UnseenJob {
   queue: Piece[]; running: Map<Piece, AbortController>; tried: Map<Piece, string>; /** All files together are still to come. */ all: boolean;
   /** How answers were before this, for when doing them again comes to nothing. */ before: Map<Piece, Piece>;
-  /** The model app went away. */ since?: number; waiting?: NodeJS.Timeout;
+  /** The model app went away. */ since?: number; /** The person was told that it needs their choice. */ told?: boolean; waiting?: NodeJS.Timeout;
 }
 
 export interface Unseen {
@@ -28,7 +28,7 @@ export interface Unseen {
 
 export function createUnseen(o: {
   work(): Engine; /** Checks the folder again, then reads. */ read(p: Plan, root: string, rel: string, signal: AbortSignal): Promise<{ text: string; scanned?: boolean }>;
-  /** A place at the model is free. */ onFree(): void; graceMs: number; retryMs: number;
+  /** A place at the model is free. */ onFree(): void; /** The person has to choose first whether the model may be asked. That can take as long as it takes. */ choosing(): boolean; /** Lets them know. */ onChoosing(): void; graceMs: number; retryMs: number;
 }): Unseen {
   const going = new Set<Going>();
   let turn = 0;
@@ -68,14 +68,16 @@ export function createUnseen(o: {
       const ask = { ...r, signal: abort.signal };
       if (!g.checks || (all && work.output(p).over !== 'all_together')) await work.make(p, x, text, ask, { ...(scanned && { scanned }), ...(hint && { hint }), again: hint !== undefined });
       if (live()) await work.check(p, x, text, ask);
-      delete g.since;
+      delete g.since; delete g.told;
     } catch (e) {
       if (!live()) return;
       const code: ErrorCode = e instanceof LwError ? e.code : 'internal';
       if (!(e instanceof LwError)) console.error('unit failed:', (e as Error).name);
-      if (code === 'model_offline') {
-        g.since ??= Date.now(); g.queue.unshift(x);
-        if (Date.now() - g.since >= o.graceMs) end(g, 'failed', code);
+      const choosing = code === 'needs_confirmation' && o.choosing();
+      if (code === 'model_offline' || choosing) {
+        if (choosing) { delete g.since; if (!g.told) { g.told = true; o.onChoosing() } } else g.since ??= Date.now();
+        g.queue.unshift(x);
+        if (g.since !== undefined && Date.now() - g.since >= o.graceMs) end(g, 'failed', code);
         else g.waiting ??= setTimeout(() => { delete g.waiting; o.onFree() }, o.retryMs);
       } else if (hint === undefined && (code === 'bad_format' || code === 'model_error' || code === 'model_timeout')) {
         g.tried.set(x, code === 'bad_format' ? 'Your last answer did not match the required format. Follow the format exactly.' : ''); g.queue.unshift(x);

@@ -123,7 +123,7 @@ export async function askCheck(s: ReadyStep, a: Ask, i: Pick<Input, 'text' | 'ea
     if (typeof v?.right !== 'boolean') return missed('This check gave no usable answer.');
     return v.right ? [] : [{ code: 'check_failed', why: String(v.why || 'The check says this is wrong.').slice(0, 200) }];
   } catch (e) {
-    if (a.signal.aborted || (e instanceof LwError && e.code === 'model_offline')) throw e;
+    if (a.signal.aborted || (e instanceof LwError && ['model_offline', 'needs_confirmation'].includes(e.code))) throw e;
     return missed('This check could not run.');
   }
 }

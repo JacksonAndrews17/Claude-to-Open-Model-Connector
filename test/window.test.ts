@@ -258,6 +258,34 @@ test('a window closed with its own close button is noticed when something needs 
   assert.equal(opened.length, 3, 'asked for by name, so it opens');
 });
 
+test('a choice about saved texts counts as waiting, and brings the window back on Home', async t => {
+  const opened: string[] = [], shell: Shell = { open: url => { opened.push(url); return () => {} }, browser: () => {} };
+  let ask = true;
+  const settings = () => ({ model: 'm', bypass_minutes: 30, max_release_chars: 4000, ...(ask && { model_saves: 'ask' as const }) });
+  const page = await startPage({ home: folder(t), shell, fallbackMs: 60_000, routes: () => [], settings, desk: { jobs: () => [] }, levels: {}, copies: { list: () => [] }, records: {}, app: { installed: () => true } } as never);
+  t.after(() => page.close());
+  assert.deepEqual([page.waiting(), page.due()], [1, 'tab:home']);
+  page.nudge();
+  assert.equal(opened.length, 1);
+  ask = false;
+  assert.deepEqual([page.waiting(), page.due()], [0, undefined]);
+});
+
+test('the folder with saved texts is only shown, and only while there is one', async t => {
+  const opened: string[] = [], shown: string[] = [], shell: Shell = { open: url => { opened.push(url); return () => {} }, browser: () => {} };
+  let at: string | undefined = join(folder(t), 'ollama', 'kv-v1');
+  const settings = () => ({ model: 'm', bypass_minutes: 30, max_release_chars: 4000, ...(at && { saved_at: at }) });
+  const page = await startPage({ home: folder(t), shell, fallbackMs: 60_000, routes: () => [], settings, showFolder: (f: string) => { shown.push(f) }, desk: { jobs: () => [] }, levels: {}, copies: { list: () => [] }, records: {}, app: { installed: () => true } } as never);
+  t.after(() => page.close());
+  page.open();
+  const { token } = (await call(page.port, 'POST', '/api/session', { code: opened[0]!.split('#')[1]!.split('&')[0], front: true })).json as { token: string };
+  const post = async () => (await call(page.port, 'POST', '/api/saved-folder', {}, { 'x-lw-token': token })).status;
+  assert.equal(await post(), 200);
+  assert.deepEqual(shown, [join(at, '..')]);
+  at = undefined;
+  assert.equal(await post(), 400); assert.equal(shown.length, 1);
+});
+
 const AWKWARD = 'a b\'s "q" $x `y` 100% é日';
 
 test('Linux gets a desktop entry that survives awkward paths, and only Halfdoor\'s own is replaced or deleted', t => {

@@ -26,6 +26,8 @@ const Look = z.strictObject({
   key_reject: z.enum(['off', 'backspace', 'shift-backspace']).default('off'),
   /** What the local model is told about the length of a written answer. */
   length: z.enum(['as_asked', 'short', 'full']).default('as_asked'),
+  /** The notice about what Ollama saved earlier was read. */
+  saved_seen: z.boolean().default(false),
 });
 export type Choices = z.infer<typeof Look>;
 const Work = z.strictObject({
@@ -37,7 +39,7 @@ export type WorkChoices = z.infer<typeof Work>;
 const shape = Look.shape;
 export const Change = z.strictObject({
   look: shape.look.unwrap(), home: shape.home.unwrap(), waiting: shape.waiting.unwrap(), front: shape.front.unwrap(),
-  key_send: shape.key_send.unwrap(), key_reject: shape.key_reject.unwrap(), length: shape.length.unwrap(), ...Work.shape,
+  key_send: shape.key_send.unwrap(), key_reject: shape.key_reject.unwrap(), length: shape.length.unwrap(), saved_seen: shape.saved_seen.unwrap(), ...Work.shape,
 }).partial();
 export type Change = z.infer<typeof Change>;
 
@@ -92,9 +94,9 @@ export function resetChoices(home: string, levels: Levels): void {
     levels.changePrivacy(f.source, { folder_name: 'hidden', file_names: 'hidden', hide: [...new Set([...f.privacy.hide, ...STANDARD.hide])] }, { confirm: false });
     } catch (e) { if (!(e instanceof LwError) || e.code !== 'path_blocked') throw e } // On a disk that isn't connected now.
   }
-  // The three that loosen a rule go too. Back to a model here, if there was one.
+  // The ones that loosen a rule go too. Back to a model here, if there was one.
   if (readAgreed(home).other?.before) createOther(home).stop();
-  writeAgreed(home, { other: undefined, start_level: undefined, unread_chars: undefined });
+  writeAgreed(home, { other: undefined, start_level: undefined, unread_chars: undefined, saved: undefined });
   editConfig(home, raw => {
     for (const [part, keys] of [['model', ['max_parallel', 'timeout_seconds']], ['approval', ['expires_minutes', 'max_release_chars']], ['attribution', ['documents']]] as const) {
       const p = raw[part] as Record<string, unknown> | undefined;
