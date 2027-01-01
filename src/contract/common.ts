@@ -62,7 +62,8 @@ export const ErrorCode = z.enum([
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
-export const JobStatus = z.enum(['queued', 'running', 'waiting_approval', 'done', 'failed', 'cancelled']);
+/** `with_person`: the results stay with the person. It is the only status such a job ever has for Claude. */
+export const JobStatus = z.enum(['queued', 'running', 'waiting_approval', 'done', 'failed', 'cancelled', 'with_person']);
 export type JobStatus = z.infer<typeof JobStatus>;
 
 export const Count = z.number().int().nonnegative();

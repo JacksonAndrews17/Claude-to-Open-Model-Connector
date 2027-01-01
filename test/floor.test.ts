@@ -102,6 +102,7 @@ test('every event type has a sentence or is deliberately silent', () => {
     at(1, 'copy.waiting', { actor: server, source_id: 'contracts', copy_id: 'copy_1' }),
     ...[person, server].map(actor => at(1, 'copy.discarded', { actor, source_id: 'contracts', copy_id: 'copy_1' })),
     at(1, 'copy.saved', { actor: person, source_id: 'contracts', copy_id: 'copy_1' }),
+    ...[person, claude].map(actor => at(1, 'job.with_person', { ...job, actor, source_id: 'contracts', label: 'Bills' })),
     at(1, 'file.stamped', { actor: server, receipt_id: 'rcpt_1', setting: 'visible', format: 'pdf' }),
   ].map(e => Event.parse(e));
   const silent = (e: any) => e.type === 'unit.queued' || e.type === 'job.started'

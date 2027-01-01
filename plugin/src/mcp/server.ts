@@ -43,6 +43,7 @@ const run: Record<Tool, (core: Client, c: Caller, i: any, signal: AbortSignal, d
   list_tasks: async (_core, _c, i) => listTasks(i.task),
   start_job: (core, c, i, signal) => core.startJob(c, i, signal),
   check_job: (core, c, i, signal) => core.checkJob(c, i, signal),
+  list_scores: core => core.listScores(),
   cancel_job: (core, c, i) => core.cancelJob(c, i),
   floor_status: core => core.floorStatus(),
   floor_events: (core, _c, i) => core.floorEvents(i),

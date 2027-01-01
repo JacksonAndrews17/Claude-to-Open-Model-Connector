@@ -11,7 +11,7 @@ export interface Task {
   needs: DetailGroup[];
   /** What a person still has to check. Claude passes it on. */
   check: string;
-  job: Pick<ToolInput<'start_job'>, 'label' | 'role' | 'instruction' | 'split'> & { output_schema: Record<string, unknown> };
+  job: Pick<ToolInput<'start_job'>, 'label' | 'role' | 'split'> & { instruction: string; output_schema: Record<string, unknown> };
 }
 
 const text = (description: string) => ({ type: 'string', description });

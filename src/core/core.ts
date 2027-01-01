@@ -502,6 +502,9 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       let logged = false;
       try {
         reload();
+        if (i.steps || i.result || i.trial || i.results_to === 'person' || i.redo) throw new LwError('bad_input', 'Jobs with steps are not ready in this version. Give an instruction.');
+        const { instruction } = i;
+        if (!instruction) throw new LwError('bad_input', 'Give an instruction.');
         if (stopped) throw new LwError('floor_stopped', 'The person pressed Stop everything. Only they can start work again.');
         if (cfg.model.name === UNCHOSEN) throw new LwError('model_offline', 'No local model is chosen yet. Call setup_status to see what is left to set up, and offer to do it together.');
         const s = sources.get(i.source);
@@ -517,12 +520,12 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
           : 'The person needs to confirm this folder first. They do that in the Halfdoor app, which open_page can open for them.');
         const base = loadRoles(home).get(i.role);
         if (!base) throw new LwError('unknown_role', `There is no role called ${i.role}. Roles: ${[...loadRoles(home).keys()].join(', ')}.`);
-        const shape = i.output_schema && listShape(i.output_schema, i.instruction);
+        const shape = i.output_schema && listShape(i.output_schema, instruction);
         // A list has its own form. Only an answer in words has a length to choose.
         const role = shape ? base : { ...base, prompt: base.prompt + lengthRule(home) };
         const use = { model, name: cfg.model.name }, hush = s.mode === 'private' ? visible(s.id) : undefined;
         // Real details go back in for the local model. What it answers is hidden again.
-        const asked = s.mode === 'private' ? numbers.of(s.id).fill(i.instruction) : { text: i.instruction, used: [] };
+        const asked = s.mode === 'private' ? numbers.of(s.id).fill(instruction) : { text: instruction, used: [] };
         const stands_for = asked.used.map(({ label, value }) => ({ label, value }));
         // What is inside a private file is for the person to share, even as a count.
         // A message has no file type to go by.
@@ -556,7 +559,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
           const filled = i.find?.words.map(w => numbers.of(s.id).fill(w)) ?? [], also = filled.flatMap(f => f.used.map(({ label, value }) => ({ label, value })));
           const find = i.find && { ...i.find, words: filled.map(f => f.text) };
           const shown = [...new Map([...stands_for, ...also].map(x => [x.label, x])).values()];
-          const chosen = await asks.choose({ source: s.id, path: s.root, label: safeLine(i.label, 120), instruction: i.instruction, stands_for: shown, ...(find && { find }) }, pickWaitMs, signal);
+          const chosen = await asks.choose({ source: s.id, path: s.root, label: safeLine(i.label, 120), instruction, stands_for: shown, ...(find && { find }) }, pickWaitMs, signal);
           if (signal?.aborted) throw new LwError('cancelled', 'The request was cancelled.');
           if (!chosen) throw new LwError('needs_confirmation', 'The person has to pick the files for this job in the Halfdoor app, which should be open on their screen. Nothing has started. Tell them, and when they say they have picked, call start_job again with the same source and find.');
           files = chosen; skipped = 0;
@@ -585,7 +588,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
           run: { role, instruction: asked.text, ...(shape && { shape }), root: s.root, model: use.model, modelName: use.name, context, wishes: wishText(wishes) },
         };
         jobs.set(id, j);
-        if (s.mode === 'private') desk.open({ job_id: id, label, instruction: i.instruction, source: s.id, named: asked.used.map(u => u.secret), stands_for, wishes });
+        if (s.mode === 'private') desk.open({ job_id: id, label, instruction, source: s.id, named: asked.used.map(u => u.secret), stands_for, wishes });
         called(c, 'start_job', id); logged = true;
         log.append({ type: 'job.queued', job_id: id, mode: s.mode, actor: c.person ? { kind: 'person' } : claude(c), source_id: s.id, role: role.id, label, units: units.length, skipped, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }) });
         for (const u of units) log.append({ type: 'unit.queued', job_id: id, mode: s.mode, actor: server, unit: { id: u.id, index: u.index, of: units.length } });
@@ -620,6 +623,11 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         job_id: j.id, status: j.status, mode: j.mode, progress: progress(j), ...(j.error && { error_code: j.error }),
         note: UNTRUSTED_NOTE, results: out, next_after: i.after + out.length, more, failed_units: failedUnits(j),
       };
+    },
+
+    async listScores() {
+      reload();
+      return { model: cfg.model.name, scores: [] };
     },
 
     async cancelJob(c, i) {

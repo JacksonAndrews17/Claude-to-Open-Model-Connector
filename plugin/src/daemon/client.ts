@@ -28,7 +28,7 @@ export const START_ERROR_FILE = 'daemon.error.json';
 const WAIT_MS = process.platform === 'win32' ? 30_000 : 10_000;
 const NO_START = 'The Halfdoor background helper did not start. Ask the person to quit this app completely, open it again and try once more. If that doesn\'t help, restarting the computer usually does.';
 /** Safe to send twice. The others may have been carried out before the connection dropped. */
-const REPEATABLE = new Set(['listSources', 'checkJob', 'floorStatus', 'floorEvents', 'setupStatus']);
+const REPEATABLE = new Set(['listSources', 'checkJob', 'listScores', 'floorStatus', 'floorEvents', 'setupStatus']);
 
 /**
  * The Node.js that runs the helper. Windows can't delete a program that is running, so a helper
@@ -174,6 +174,7 @@ export function createClient(o: ConnectOptions): Client {
     listSources: c => call('listSources', {}, c),
     startJob: (c, i, signal) => call('startJob', i, c, signal),
     checkJob: (c, i, signal) => call('checkJob', i, c, signal),
+    listScores: () => call('listScores', {}),
     cancelJob: (c, i) => call('cancelJob', i, c),
     floorStatus: () => call('floorStatus', {}),
     floorEvents: i => call('floorEvents', i),
