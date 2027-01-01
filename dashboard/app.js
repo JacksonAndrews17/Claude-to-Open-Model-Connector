@@ -10,6 +10,10 @@ const put = (id, html) => { const e = $(id); if (e && e.lastHtml !== html) e.inn
 const say = (id, text) => { const e = $(id); if (e && e.textContent !== text) e.textContent = text; };
 const press = (id, f) => { const e = $(id); if (e) e.onclick = f; };
 const local = document.querySelector('meta[name=lw-source]');
+/** On the app's Home screen only the scene is shown. Around it the app has its own menu, buttons and words. */
+const atHome = !!local && window.parent !== window && new URLSearchParams(location.search).get('in') === 'home';
+let told = false;
+const tell = what => window.parent.postMessage({ halfdoor: 1, ...what }, '*');
 const SERVERS = ['host:halfdoor', 'host:Halfdoor'];
 const LEVEL_ORDER = ['ask_every', 'ask_per_job', 'ask_if_flagged', 'auto', 'bypass'];
 const STATES = { idle: 'Idle', working: 'Working', waiting: 'Waiting for you', retrying: 'Trying again', failed: 'Could not finish', offline: 'Offline' };
@@ -36,6 +40,7 @@ const handlers = mine => ({
       reduce(floor, e);
     }
     if (!laid) applyStatus(floor, status);
+    if (atHome && !told) { told = true; requestAnimationFrame(() => requestAnimationFrame(() => tell({ ready: scene ? '3d' : 'simple' }))); }
     draw(reset);
   },
   contact(ms) { if (mine === feed) { contact = ms; trouble = null; draw(); } },
@@ -260,9 +265,25 @@ function viewOf(id) {
   return ({ door: doorView, desk: deskView, bin: binView, hatch: hatchView, file: () => fileView(of), job: () => jobView(of), folder: () => folderView(of) }[k] ?? (() => workerView(id)))();
 }
 
+/** Where a click on Home leads in the app. Workers and files get a short note in the scene instead. */
+function leads(id) {
+  if (/^(?:folder|job):/.test(id)) return id;
+  if (id === 'door' || (id.startsWith('file:') && floor.files.get(id.slice(5))?.state === 'waiting')) return 'tab:waiting';
+  return PLACES.includes(id) ? 'tab:received' : null;
+}
+function homeNote(id) {
+  const f = id.startsWith('file:') ? floor.files.get(id.slice(5)) : null, w = f ? null : floor.workers.find(x => x.id === id), j = floor.jobs.get(f?.jobId ?? w?.jobId);
+  if (!f && !w) return null;
+  const line = f ? `${sign(FILE[f.state][1])}${FILE[f.state][0]}${f.state === 'failed' && f.code !== 'withheld' ? `: ${esc(plainError(f.code))}` : ''}.`
+    : w.unit ? `${sign(w.state)}Reading file ${w.unit.index} of ${w.unit.of}.` : `${sign(w.state)}${w.state === 'offline' ? 'The model on your computer is not running.' : w.state === 'waiting' ? 'Free. Its last answer waits for you.' : 'Free. Nothing to read right now.'}`;
+  return [f ? `File ${f.index} of ${f.of}` : w.role ? workerName(w) : `Worker ${w.num}`, `<p class="state">${line}</p>${j && (f || w.unit) ? go(`job:${j.id}`, esc(j.label), 'text') : ''}`];
+}
+
 /** Shows something in the panel and marks it in the scene. Nothing chosen shows everything. */
 function choose(id, { focus = false } = {}) {
   id ||= null;
+  const to = atHome && id && leads(id);
+  if (to) return tell({ open: to });
   if (id !== chosen) { lesson = null; sure = editing = null; note = ''; }
   chosen = id;
   if (id) tried.add(id.split(':')[0]);
@@ -274,6 +295,7 @@ function choose(id, { focus = false } = {}) {
 }
 /** On a phone the panel is below the scene: brings its top into view when it is off the screen or too low to use. */
 function bring() {
+  if (atHome) return;
   const { top } = $('panel').getBoundingClientRect();
   if (innerWidth <= 900 && (top < 0 || top > innerHeight * .4)) scrollBy({ top: top - innerHeight * .24, behavior: still.matches ? 'auto' : 'smooth' });
 }
@@ -281,9 +303,10 @@ function bring() {
 let held = false;
 function drawPanel() {
   if (held) return;
-  let got = viewOf(chosen);
-  if (!got) { chosen = null; got = home(); }
-  const e = $('panel'), html = `<div class="ptop"><h2>${got[0]}</h2>${chosen ? go('', 'Close', 'close') : ''}</div>${coach()}${got[1]}${note ? `<p class="lesson" role="status">${esc(note)}</p>` : ''}`;
+  let got = atHome ? chosen && homeNote(chosen) : viewOf(chosen);
+  if (atHome) $('panel').hidden = !got;
+  if (!got) { chosen = null; if (atHome) return; got = home(); }
+  const e = $('panel'), html = `<div class="ptop"><h2>${got[0]}</h2>${chosen ? go('', 'Close', 'close') : ''}</div>${atHome ? '' : coach()}${got[1]}${note ? `<p class="lesson" role="status">${esc(note)}</p>` : ''}`;
   if (e.lastHtml === html) return;
   // A redraw keeps the keyboard where it was, and never touches text being typed.
   const at = document.activeElement, inside = e.contains(at) && at !== e, key = inside && ['data-go', 'data-do', 'data-of', 'value', 'id'].map(a => at.getAttribute(a)).join('|');
@@ -304,7 +327,7 @@ function drawLabels() {
     ['door', n ? `${count(n)} for you` : 'Approval door', n ? 'Review' : 'Nothing waits', n ? 'call' : '', n ? 'waiting' : ''],
     ['bin', 'Not sent', bin ? count(bin) : 'Empty'], ['hatch', 'Open hatch', 'No approval'],
     ['desk', 'Claude', deskText()],
-  ];
+  ].filter(l => !atHome || (f.jobs.size && !(l[0] === 'door' && !n) && !(l[0] === 'bin' && !bin) && l[0] !== 'hatch' && !['idle', 'waiting'].includes(l[3])));
   const box = $('labels'), key = list.map(l => l[0]).join();
   if (box.dataset.key !== key) {
     box.dataset.key = key;
@@ -333,7 +356,7 @@ function placeLabels() {
   const t = $('tip'), p = tipFor && scene.where(tipFor);
   t.hidden = !p;
   if (p) t.style.transform = `translate(${Math.round(Math.max(4, Math.min(W - t.offsetWidth - 4, p.x - t.offsetWidth / 2)))}px,${Math.round(Math.max(4, p.y - t.offsetHeight - 8))}px)`;
-  $('b-face').hidden = !scene.turned && !chosen;
+  $('b-face').hidden = !scene.turned && (atHome || !chosen);
 }
 function hover(id) {
   scene.hover(id);
@@ -343,8 +366,18 @@ function hover(id) {
   placeLabels();
 }
 
+/** The simple view on Home: the four stops a file passes, as in the chat card. */
+function drawWay(list) {
+  const busy = floor.workers.filter(w => w.unit), n = floor.door.waiting, jobs = floor.jobs.size, at = p => list.filter(f => f.at === p).length, source = (active()[0] ?? [...floor.jobs.values()].at(-1))?.source;
+  const stop = (id, picture, count_, label, cls = '') => `<button type="button" class="${cls}" ${id ? `data-go="${esc(id)}"` : 'disabled'}><span class="pic">${picture}</span>${jobs ? `<b>${count(count_)}</b><span>${label}</span>` : `<span class="sr">${label}</span>`}</button>`;
+  put('board', stop(source ? `folder:${source}` : '', PICTURES.stack, at('folder'), 'to read')
+    + stop(busy[0]?.id ?? '', (busy.length ? busy.slice(0, 3) : [{ id: 'free', role: 'reader', state: floor.model.online === false ? 'offline' : 'idle' }]).map(w => workerArt(w.role, w.state).replace(/peg\d+/g, 'h' + esc(w.id))).join(''), busy.length, 'being read', 'crew')
+    + stop(n ? 'door' : '', PICTURES.door, n, 'waiting for you', n ? 'call' : '') + stop(jobs ? 'desk' : '', PICTURES.desk, at('desk'), 'for Claude'));
+}
+
 /** The simple view: the same floor as four columns. */
 function drawBoard(list) {
+  if (atHome) return drawWay(list);
   const f = floor, col = (title, body) => `<section><h2>${title}</h2>${body}</section>`, at = p => list.filter(x => x.at === p);
   put('board', col('Folders', [...f.sources.values()].map(s => `<div class="slot">${go(`folder:${s.id}`, `${sign(s.mode === 'private' ? 'door' : 'auto')}${folderName(s.id)}`)}${tiles(at('folder').filter(x => jobOf(x)?.source === s.id), 12)}</div>`).join(''))
     + col('Workers', f.workers.map(w => `<div class="slot who">${workerArt(w.role, w.state).replace(/peg\d+/g, 'p' + esc(w.id))}<div>${go(w.id, `${esc(w.role ? workerName(w) : `Worker ${w.num}`)}`)}${tiles(at('worker').filter(x => x.workerId === w.id))}</div></div>`).join(''))
@@ -486,7 +519,7 @@ const drawKey = art => put('key', Object.entries(KEY).map(([s, t]) => `<div>${ar
 if (globalThis.THREE && typeof createScene === 'function') {
   try {
     const canvas = $('scene');
-    scene = createScene(canvas, { dark: isDark(), reduced: () => still.matches, onframe: placeLabels });
+    scene = createScene(canvas, { dark: isDark(), reduced: () => still.matches, onframe: placeLabels, zooms: !atHome });
     if ($('key')) drawKey(s => `<img alt="" src="${scene.portrait('reader', s)}">`);
     $('b-view').hidden = false;
     const fit = new ResizeObserver(() => { if (!canvas.hidden) { scene.resize($('stage').clientWidth, $('stage').clientHeight); placeLabels(); } });
@@ -507,7 +540,7 @@ if (globalThis.THREE && typeof createScene === 'function') {
     canvas.onpointerleave = () => hover(null);
     for (const type of ['pointerover', 'focusin']) $('labels').addEventListener(type, e => hover(e.target.closest('button')?.dataset.go ?? null));
     for (const type of ['pointerleave', 'focusout']) $('labels').addEventListener(type, () => hover(null));
-    canvas.addEventListener('webglcontextlost', () => { $('b-view').hidden = true; view(true); });
+    canvas.addEventListener('webglcontextlost', () => { $('b-view').hidden = true; view(true); if (atHome) tell({ ready: 'simple' }); });
     press('b-view', () => { const flat = !canvas.hidden; keep.set(flat ? 'simple' : '3d'); view(flat); });
     press('b-face', () => { scene.face(); choose(null); });
     document.fonts?.ready.then(() => scene.wake());
@@ -516,7 +549,11 @@ if (globalThis.THREE && typeof createScene === 'function') {
 if (!scene) drawKey(s => workerArt('reader', s));
 view(!scene || keep.get() === 'simple');
 
-if (local) {
+if (atHome) {
+  for (const e of [...document.body.children]) if (e.tagName !== 'MAIN' && e.tagName !== 'SCRIPT') e.hidden = true;
+  document.body.classList.add('own', 'home');
+  live(frameReader(window), 1000, 5000);
+} else if (local) {
   for (const e of document.querySelectorAll('[data-public]')) e.remove();
   // The person's own floor shows their work and nothing else. The guide is folded away below it.
   document.body.classList.add('own');
