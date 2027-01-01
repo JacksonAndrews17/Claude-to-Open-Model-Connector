@@ -214,7 +214,6 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
 
   /* ---------- steps ---------- */
 
-  const sizeName = (name) => ({ '2b': 'Small', '4b': 'Medium', '9b': 'Large' })[name.split(':').pop()] || name;
   const gb = (n) => (n / 1e9).toFixed(1) + ' GB';
 
   function model() {
@@ -249,8 +248,8 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
         el('legend', null, 'This computer has ' + s.memory_gb + ' GB of memory' + (s.free_gb === undefined ? '' : ' and ' + s.free_gb + ' GB of free space')),
         s.offers.map((o) => el('label', { class: 'choice' },
           el('input', { type: 'radio', name: 'offer', 'data-id': 'o-' + o.name, checked: o === choice, on: { change: () => { picked = o.name; draw(); } } }),
-          el('span', null, el('b', null, sizeName(o.name)), o.suggested ? el('span', { class: 'badge' }, 'Suggested') : null,
-            el('br'), el('span', { class: 'muted' }, 'Qwen ' + o.name.split(':').pop().toUpperCase() + '. ' + o.about + ' ' + (o.installed ? 'Already downloaded.' : o.gb + ' GB to download.') + (o.fits ? '' : ' Probably too large for this computer.')))))));
+          el('span', null, el('b', null, o.tier), o.suggested ? el('span', { class: 'badge' }, 'Suggested') : null,
+            el('br'), el('span', { class: 'muted' }, o.name + '. ' + o.about + ' ' + (o.installed ? 'Already downloaded.' : o.gb + ' GB to download.') + (o.fits ? '' : ' Probably too large for this computer.')))))));
       const tight = !choice.installed && s.free_gb !== undefined && s.free_gb < choice.gb + 2;
       if (tight) out.push(box('warn', p('There isn\'t enough free space for this one. Free some up first, or choose a smaller model.')));
       const using = s.model && s.model.ready && s.model.app === 'Ollama' && s.model.name === choice.name;

@@ -26,7 +26,7 @@ import { applyBlock, planBlock } from './block.ts';
 import type { BlockOptions, BlockPlan } from './block.ts';
 import { createChat } from './chat.ts';
 import type { Chat, HalfdoorApp } from './chat.ts';
-import { createPuller, OFFERS, suggest } from './models.ts';
+import { createPuller, HIDING_TESTED, OFFERS, suggest } from './models.ts';
 import type { Download } from './models.ts';
 import { PRACTICE_ID, PRACTICE_JOB, practicePath, removeLetters, writeLetters } from './practice.ts';
 
@@ -38,7 +38,7 @@ export interface GuideState {
   platform: 'mac' | 'windows' | 'other'; stopped: boolean;
   memory_gb: number; free_gb?: number;
   apps: Found[];
-  offers: { name: string; gb: number; about: string; suggested: boolean; fits: boolean; installed: boolean }[];
+  offers: { name: string; tier: string; gb: number; about: string; suggested: boolean; fits: boolean; installed: boolean }[];
   download?: Download;
   /** `ready` is false when the chosen model is not in any app that is open now. */
   model?: { name: string; app?: string; ready: boolean };
@@ -143,7 +143,7 @@ export function createGuide(o: GuideOptions): Guide {
     return {
       platform: platform === 'darwin' ? 'mac' : platform === 'win32' ? 'windows' : 'other', stopped: core.desk.stopped,
       memory_gb: Math.round(memory), ...(free !== undefined && { free_gb: Math.floor(free) }), apps: list,
-      offers: OFFERS.map(({ name, gb, memory: needs, about }) => ({ name, gb, about, suggested: name === best, fits: memory >= needs, installed: list.some(f => f.app === 'Ollama' && has(f, name)) })),
+      offers: OFFERS.map(({ name, tier, gb, memory: needs, about }) => ({ name, tier, gb, about, suggested: name === best, fits: memory >= needs, installed: list.some(f => f.app === 'Ollama' && has(f, name)) })),
       ...(download && { download }),
       ...(model.name !== UNCHOSEN && { model: { name: model.name, ...(app && { app: app.app }), ready: !!app } }),
       practice: await practice(),
@@ -260,7 +260,7 @@ export function createGuide(o: GuideOptions): Guide {
   return {
     open, chat,
     models: {
-      async state() { const s = await state(); return { memory_gb: s.memory_gb, apps: s.apps.map(({ app, models }) => ({ app, models })), offers: s.offers, ...(s.model && { chosen: s.model }), ...(s.download && { download: s.download }) } },
+      async state() { const s = await state(); return { memory_gb: s.memory_gb, apps: s.apps.map(({ app, models }) => ({ app, models })), offers: s.offers, hiding_tested: [...HIDING_TESTED], ...(s.model && { chosen: s.model }), ...(s.download && { download: s.download }) } },
       choose, download, cancel: () => pull.cancel(),
     },
     guard: { plan: () => planBlock(roots(), o), add: sandbox => applyBlock(roots(), sandbox, o) },
