@@ -94,6 +94,8 @@ export interface Sources {
   read(id: string, rel: string): Promise<string>;
   /** Private details known for certain, such as who a message is from. To hide, on top of what the search finds. */
   known(id: string, rel: string): Secret[];
+  /** Who a message is from, for the person only. */
+  sender(id: string, rel: string): string | undefined;
   /** The same, and whether any of it was read from a picture. Use this one for anything that could reach Claude: such an answer must wait for the person. */
   readAll(id: string, rel: string, o?: ReadOptions): Promise<Reply>;
 }

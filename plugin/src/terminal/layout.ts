@@ -64,7 +64,7 @@ interface Doc { lines: Line[]; end: number; first: number }
 
 function answerDoc(item: Item, cols: number, now: number): Doc {
   const lines: Line[] = [], add = (...s: Span[]) => lines.push(...wrap(s, cols)), gap = () => lines.push([]);
-  add(span('From '), ...flat(item.file).map(s => ({ ...s, style: s.style ?? 'bold' as const })), ...(item.part ? [span(', '), ...flat(item.part)] : []));
+  add(span('From '), ...(item.sender ? [...flat(item.sender).map(s => ({ ...s, style: s.style ?? 'bold' as const })), span(': ')] : []), ...flat(item.file).map(s => ({ ...s, style: s.style ?? 'bold' as const })), ...(item.part ? [span(', '), ...flat(item.part)] : []));
   add(span('Claude asked: ', 'dim'), ...flat(item.label));
   gap();
   const odd = item.flags.filter(f => f !== 'private_detail');

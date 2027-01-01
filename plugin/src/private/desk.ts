@@ -28,6 +28,7 @@ export interface Answer {
   job_id: string; unit_id: string; item_id: string;
   /** Real name, for the page. */ file: string; alias: string; part?: string;
   /** Details known to be private without searching, such as the people a message is from and to. */ known?: Secret[];
+  /** Who a message is from, for the page. */ sender?: string;
   source_text: string; /** Some of it was read from a picture. */ scanned?: boolean; answer: { items: Record<string, unknown>[] } | { text: string };
   model: ModelClient; context: number; signal: AbortSignal;
 }
@@ -337,7 +338,7 @@ export function createDesk(o: {
         job_id: j.job_id, label: j.label, instruction: j.instruction, stands_for: j.stands_for ?? [], source: j.source, level: levels.of(j.source),
         running: j.running, rest_approved: j.rest, released: j.released.length, withheld: j.withheld, failures: j.failures,
         items: [...j.waiting.values()].map(i => refresh(i, choice(j.source))).map((i): PageItem => ({
-          key: i.key, file: i.file, alias: i.name, ...(i.part && { part: i.part }), text: i.text, hash: i.hash, structured: i.structured,
+          key: i.key, file: i.file, ...(i.sender && { sender: i.sender }), alias: i.name, ...(i.part && { part: i.part }), text: i.text, hash: i.hash, structured: i.structured,
           flags: i.flags, hidden: i.hidden, left_visible: i.left, expires_at: new Date(Number.isFinite(i.expires) ? i.expires : time() + o.expiresMinutes() * 60_000).toISOString(),
         })),
       }));
