@@ -22,6 +22,7 @@ What Halfdoor cannot do or protect. Updated whenever a test finds something.
 - **A saved letter is an ordinary file.** It sits in your private folder with the real details in it, and is only as safe from Claude as the other files there. Attaching it to a chat gives Claude everything in it.
 - **Claude can tell whether you saved or discarded a draft.** It is not told what you changed.
 - **Hiding dates and amounts misses some.** Lone years, weekday names and written-out amounts such as "two thousand pounds", the first part of a range such as "10 to 20 pounds", and small numbers with no currency sign in a sentence are not caught. A plain number equal to an amount in the file may be hidden when it did not need to be.
+- **A clean preview is not proof.** It runs the same checks as a real answer, so it misses the same kinds of thing, and the model can find slightly different details each time.
 - **An instruction can be written to get around redaction.** Asking for names spelled backwards, in code or described ("the only dentist in the village") can carry a detail past both passes. Levels `ask_every` and `ask_per_job` put a person in front of it. The other levels do not.
 - **A private file can be drawn out in small pieces.** At `ask_if_flagged` and `auto`, many small jobs could together release most of a file's unflagged text. The log shows each piece.
 - **Claude could press the buttons if it controls your browser or screen.** The approval page cannot tell who clicked. Do not give Claude browser or screen control while it is open.

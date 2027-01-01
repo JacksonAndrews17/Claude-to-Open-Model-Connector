@@ -6,6 +6,7 @@ import type { Config, Event, NewEvent, ToolInput, ToolOutput } from '../contract
 import type { Copies } from '../private/copies.ts';
 import type { Desk } from '../private/desk.ts';
 import type { Levels } from '../private/levels.ts';
+import type { Preview } from '../private/preview.ts';
 
 /** Which Claude app is calling, from the MCP handshake. Such as "claude-code". */
 export interface Caller { app: string }
@@ -35,6 +36,8 @@ export interface Core {
 /** The core itself, in the background process. The page and the web server need more than Claude's tools do. */
 export interface LocalCore extends Core {
   desk: Desk; levels: Levels; copies: Copies;
+  /** For the person's own page. Claude has no way to it. */
+  preview: Preview;
   settings(): { model: string; bypass_minutes: number; max_release_chars: number };
   /** The person cancels one job from the local dashboard. Logged as theirs, not Claude's. */
   cancelForPerson(jobId: string): void;

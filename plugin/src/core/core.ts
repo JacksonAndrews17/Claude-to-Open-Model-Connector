@@ -9,6 +9,7 @@ import { createCopies } from '../private/copies.ts';
 import { createDesk } from '../private/desk.ts';
 import { createLevels } from '../private/levels.ts';
 import type { Levels } from '../private/levels.ts';
+import { createPreview } from '../private/preview.ts';
 import { createNumbers } from '../private/numbers.ts';
 import { safeName, STANDARD, strictest } from '../private/rules.ts';
 import { checkModelUrl, loadConfig } from './config.ts';
@@ -75,6 +76,16 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const desk = createDesk({
     levels: gate, numbers, emit: e => { log.append(e) }, now, expiresMinutes: () => cfg.approval.expires_minutes, maxChars: () => cfg.approval.max_release_chars,
     onWaiting: () => core.onWaiting?.(), onChange: id => { const j = jobs.get(id); if (j) { settle(j); j.wake.forEach(f => f()) } },
+  });
+  const modelIsHere = () => ['127.0.0.1', 'localhost', '[::1]'].includes(checkModelUrl(cfg.model).hostname);
+  const preview = createPreview({
+    home, desk, stopped: () => stopped || closed,
+    use(id) {
+      reload();
+      if (sources.get(id).mode !== 'private') throw new LwError('bad_input', 'This folder is open, so Claude gets full results from it.');
+      if (!modelIsHere()) throw new LwError('private_mode_unavailable', 'Private folders only use a model on this computer, and the settings point to another one. Nothing was read.');
+      return { sources, model, modelName: cfg.model.name };
+    },
   });
   recover();
   if (stopped) desk.stop();
@@ -339,7 +350,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const ready = (j: Job) => j.mode === 'open' ? j.results : desk.stopped ? [] : desk.results(j.id);
 
   const core: LocalCore = {
-    desk, levels: gate, copies,
+    desk, levels: gate, preview, copies,
     get holding() { return numbers.inUse || copies.size > 0 },
     settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: cfg.approval.max_release_chars }),
 
@@ -376,7 +387,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         reload();
         if (stopped) throw new LwError('floor_stopped', 'The person pressed Stop everything. Only they can start work again.');
         const s = sources.get(i.source);
-        if (s.mode === 'private' && !['127.0.0.1', 'localhost', '[::1]'].includes(checkModelUrl(cfg.model).hostname)) {
+        if (s.mode === 'private' && !modelIsHere()) {
           throw new LwError('private_mode_unavailable', 'Private folders only use a model on this computer, and the settings point to another one. Nothing was read.');
         }
         if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', 'The person needs to confirm this folder first. They do that on the approval page, which open_page can open for them.');
@@ -520,17 +531,18 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     cancelForPerson(id) { end(getJob(id), 'cancelled', { kind: 'person' }) },
 
     async stopEverything() {
+      preview.forget();
       if (!stopped) { stopped = true; copies.clear(); desk.stop(); log.append({ type: 'floor.stopped', actor: { kind: 'person' } }) }
       for (const j of jobs.values()) end(j, 'cancelled', { kind: 'person' });
     },
     async resume() {
       if (stopped) { stopped = false; desk.resume(); log.append({ type: 'floor.resumed', actor: { kind: 'person' } }) }
     },
-    busy: () => [...jobs.values()].some(j => !ENDED.has(j.status)),
+    busy: () => preview.running || [...jobs.values()].some(j => !ENDED.has(j.status)),
     async close() {
       if (closed) return;
       for (const j of jobs.values()) end(j, 'failed', server, 'server_restarted');
-      closed = true; clearTimeout(probeTimer); desk.close(); gate.close(); log.close();
+      closed = true; preview.forget(); clearTimeout(probeTimer); desk.close(); gate.close(); log.close();
     },
   };
   return core;

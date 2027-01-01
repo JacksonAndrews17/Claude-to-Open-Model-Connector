@@ -63,3 +63,5 @@
 | 2027-01-01 | The approval page's script is kept in parts under `pages/approval/`, joined when the page is served | Several features add to it at once |
 | 2027-01-01 | Short answers of a big job are reviewed in one table, flagged first, each with its own tick and no "tick all" | The aim is less to read, not approving without reading |
 | 2026-12-31 | Every pull request runs the tests on Windows and Linux, and starts the Windows desktop file | Nobody on the project has a Windows computer at hand |
+| 2027-01-01 | A preview runs the same hiding code as a real answer, and leaves no event | Two copies of the code could disagree. An event would tell Claude when someone is checking a file |
+| 2027-01-01 | Words tried in a preview are not saved until the person keeps them, and can only add hiding | Trying a word should be safe, and should not change real answers |

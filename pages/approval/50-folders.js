@@ -49,7 +49,7 @@
       })));
       out.push(el('div', { class: 'row' }, button('Make this an open folder\u2026', () => choose({ kind: 'mode' }, 'back'), { fid: 'mode' })));
       if (p && p.kind === 'mode') out.push(confirmPanel(view, f, p, redraw));
-      out.push(...seenSection(view, f, redraw, choose));
+      out.push(...seenSection(view, f, redraw, choose), previewSection(view, f));
     } else {
       out.push(el('div', { class: 'row' }, button('Make this a private folder', () => { pending.delete(f.source); act('md' + f.source, '/api/mode', { source: f.source, mode: 'private', confirm: false }, 'The folder is now private.'); }, { class: 'primary', fid: 'mode' })));
     }
