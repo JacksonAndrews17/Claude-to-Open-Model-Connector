@@ -56,8 +56,8 @@ export interface PageOptions {
   also?: (req: IncomingMessage, res: ServerResponse) => boolean;
 }
 /** What the page shows first: `tab:folders`, `folder:<source>`, `job:<job_id>` or `item:<job_id>/<item_id>`. Only the person's own floor sets it, never Claude. */
-export const SHOW = /^(?:tab:(?:waiting|drafts|folders|mail|privacy|received|app)|folder:[a-z0-9][a-z0-9_-]{0,63}|job:job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
-export interface Page { port: number; /** Opens the page in Halfdoor's window, or else the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Shows the open window, at `show` if given, or opens one. */ bring(show?: string): void; /** Opens the dashboard, which needs no code because it only shows counts. */ openFloor(): void; /** Opens it unless one is already up. `front` then asks that one to come to the front. */ nudge(front?: boolean): void; /** What the socket may do about a terminal. None of it gives out private text. */ terminal: Pick<Pairing, 'ask' | 'claim' | 'cancel'>; close(): Promise<void> }
+export const SHOW = /^(?:tab:(?:home|waiting|drafts|folders|mail|privacy|received|app)|folder:[a-z0-9][a-z0-9_-]{0,63}|job:job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
+export interface Page { port: number; /** Opens the page in Halfdoor's window, or else the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Shows the open window, at `show` if given, or opens one. */ bring(show?: string): void; /** Shows Home, where the floor is. */ openFloor(): void; /** Opens it unless one is already up. `front` then asks that one to come to the front. */ nudge(front?: boolean): void; /** What the socket may do about a terminal. None of it gives out private text. */ terminal: Pick<Pairing, 'ask' | 'claim' | 'cancel'>; close(): Promise<void> }
 
 const secret = () => randomBytes(32).toString('base64url');
 const same = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y) };
@@ -126,9 +126,14 @@ export async function startPage(o: PageOptions): Promise<Page> {
       return `http://127.0.0.1:${port}/#${code.value}${first && SHOW.test(first) ? `&show=${first}` : ''}`;
     }, o.fallbackMs, quiet);
   };
-  const openFloor = () => {
-    const url = `http://127.0.0.1:${port}/floor?in=app`;
-    if (!shell.open(url, () => shell.browser(url))) shell.browser(url);
+  /** Where the window starts when it opens because something waits. Otherwise it starts on Home. */
+  const due = () => desk.jobs().some(j => j.items.length) || elsewhere() > 0 ? 'tab:waiting' : undefined;
+  let started = false;
+  const bring = (first?: string) => {
+    // Only our own window can come forward when asked. A browser can't, so there a new window takes over,
+    // unless the person is in the middle of typing something that would be lost.
+    if (now() - seen > SEEN_MS || (!canFront && !editing)) return open(first);
+    wish = first && SHOW.test(first) ? first : ''; show++;
   };
   const warnings = (path: string) => {
     const w = warned.get(path);
@@ -143,7 +148,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     return {
       ...(terminal && { terminal }), ...(pairing.on && { terminal_on: true as const }),
       ...(due && { records_due: due }),
-      server_time: new Date(now()).toISOString(), show, ...(wish && { show_first: wish }), stopped: desk.stopped, model: s.model,
+      server_time: new Date(now()).toISOString(), show, started: started ||= records.events().some(e => e.type === 'job.queued'), ...(wish && { show_first: wish }), stopped: desk.stopped, model: s.model,
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
       presets: PRESETS, preset_note: PRESET_NOTE,
       app: { installed: app.installed(), can_install: app.canInstall() },
@@ -212,7 +217,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     const self = `127.0.0.1:${port}`, url = new URL(req.url ?? '/', `http://${self}`), post = req.method === 'POST';
     const nonce = randomBytes(16).toString('base64');
     for (const [k, v] of Object.entries({
-      'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+      'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; img-src data:; frame-src http://127.0.0.1:${port}/floor; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
       'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY',
       'cross-origin-resource-policy': 'same-origin', 'cross-origin-opener-policy': 'same-origin',
     })) res.setHeader(k, v);
@@ -243,7 +248,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     }
     if (post && name === 'reopen') {
       if (now() - opened < REOPEN_MS) return refuse(res, 429, 'A page was just opened. Look for the Halfdoor window.');
-      open();
+      open(due());
       return send(res, 200, { ok: true });
     }
 
@@ -317,7 +322,6 @@ export async function startPage(o: PageOptions): Promise<Page> {
       }
       case 'preview-forget': o.preview?.forget(); break;
       case 'guard': need(o.guard).add(read(Body.guard).sandbox); break;
-      case 'live-view': openFloor(); break;
       case 'app-install': return send(res, 200, { ok: true, where: app.install() });
       case 'app-remove': app.remove(); break;
       case 'stop': await o.stop(); break;
@@ -342,18 +346,13 @@ export async function startPage(o: PageOptions): Promise<Page> {
 
   return {
     port, open,
-    openFloor,
-    bring(first) {
-      // Only our own window can come forward when asked. A browser can't, so there a new window takes over,
-      // unless the person is in the middle of typing something that would be lost.
-      if (now() - seen > SEEN_MS || (!canFront && !editing)) return open(first);
-      wish = first && SHOW.test(first) ? first : ''; show++;
-    },
+    openFloor: () => bring('tab:home'),
+    bring,
     nudge(front = false) {
       if (!front && pairing.here && !elsewhere()) return; // The person is reviewing in a terminal, and the answer shows up there.
-      if (now() - seen <= SEEN_MS) { if (!front) return; if (!canFront && !editing) return open(); wish = ''; show++; return }
+      if (now() - seen <= SEEN_MS) { if (!front) return; if (!canFront && !editing) return open(due()); wish = ''; show++; return }
       // A window that is still starting has an unused code. Once it signed in, only whether it is still there counts.
-      if (!code || now() - opened > CODE_MS) open(undefined, !front);
+      if (!code || now() - opened > CODE_MS) open(due(), !front);
     },
     terminal: {
       ask(hash) {

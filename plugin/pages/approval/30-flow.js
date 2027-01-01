@@ -52,7 +52,7 @@
           shiftedAt = Date.now(); // The next Approve sits where the last one was, so a double click must not reach it.
           window.scrollTo(0, 0);
           if (moved && step) heading(step);
-          shell.fit(step && step.wide ? 'table' : 'card');
+          shell.fit(step && step.wide ? 'big' : 'small');
         }
         const card = at.startsWith('item:') && cards.get(at.slice(5));
         if (card) scrollToQuote(card);

@@ -48,7 +48,7 @@ const URL_ = 'http://127.0.0.1:5000/#secretcode';
 
 test('on a Mac the address goes in on stdin and never in the arguments', () => {
   const m = shellOn('darwin');
-  for (const [path, width, height] of [['/#secretcode', 580, 780], ['/setup#secretcode', 1000, 800], ['/floor?in=app', 1200, 820]] as const) {
+  for (const [path, width, height] of [['/#secretcode', 1180, 820], ['/#secretcode&show=tab:home', 1180, 820], ['/#secretcode&show=tab:waiting', 580, 780], ['/#secretcode&show=item:job_1/item_1', 580, 780], ['/setup#secretcode', 1000, 800], ['/floor?in=app', 1200, 820]] as const) {
     assert.ok(m.shell.open(`http://127.0.0.1:5000${path}`, () => assert.fail()));
     const run = m.started.at(-1)!, given = JSON.parse(run.stdin);
     assert.deepEqual([run.command, run.args.slice(0, 2)], ['/usr/bin/osascript', ['-l', 'JavaScript']]);
@@ -69,7 +69,7 @@ test('Windows takes Edge, then Chrome, from their fixed places, in app mode with
     assert.ok(w.shell.open(URL_, () => assert.fail()));
     const run = w.started[0]!;
     assert.equal(run.command, want);
-    assert.deepEqual(run.args, [`--app=${URL_}`, `--user-data-dir=${join('/h', 'window')}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-sync', '--window-size=580,780']);
+    assert.deepEqual(run.args, [`--app=${URL_}`, `--user-data-dir=${join('/h', 'window')}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-sync', '--window-size=1180,820']);
     assert.equal(run.options.windowsHide, undefined, 'hiding would hide the window itself');
   }
 });

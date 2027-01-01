@@ -110,3 +110,4 @@
 | 2027-01-01 | The everyday choices are four. Pausing protection is under Advanced, with an end time | People stop reading prompts that come too often, so checking less has to be a clear, honest choice and not a workaround |
 | 2027-01-01 | There is no stored overall level. "All folders" changes each one, and a new folder starts careful | A folder added later must never start loose because of an old choice |
 | 2027-01-01 | Reviewing in a terminal needs a yes in the window, and uses a token that can do less | Claude Code can run the same command |
+| 2027-01-01 | The app opens on the live view, in a sandboxed frame. It starts on Review only when something waits and Halfdoor or Claude opened it | One place to look. The sandbox keeps the picture's code, including three.js, away from private text and the sign-in key |
