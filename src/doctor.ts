@@ -37,7 +37,7 @@ export async function runDoctor(home: string): Promise<number> {
   }
   const folders = config ? await checkFolders(config, home, say) : [];
   if (config) await checkModel(config, say);
-  if (folders.some(f => f.mode === 'private')) say('NOTE', 'Approval page: opens by itself when private text is waiting. To open it now, run: ' + command('review'));
+  if (folders.some(f => f.mode === 'private')) say('NOTE', 'Halfdoor opens by itself when an answer is waiting for you. To open it now, run: ' + command('review'));
   checkClaude(folders, say);
   return failed ? 1 : 0;
 }
@@ -58,7 +58,7 @@ async function checkFolders(config: Config, home: string, say: Say): Promise<Rea
       say('PROBLEM', `${name}: cannot be used. Check that it exists, that your account can open it, and that it is not inside the Halfdoor data folder.`);
       continue;
     }
-    if (s.not_ready_reason === 'needs_confirmation') say('PROBLEM', `${name}: needs your confirmation. Do that on the approval page, or run: ${command(`confirm ${s.id}`)}`);
+    if (s.not_ready_reason === 'needs_confirmation') say('PROBLEM', `${name}: needs your confirmation. Do that in Halfdoor, or run: ${command(`confirm ${s.id}`)}`);
     else if (!s.ready) say('PROBLEM', `${name}: is in a place Halfdoor will not read. Choose a different folder.`);
     else if (s.mode === 'private') say('OK', `${name}: ready and private, ${files}.${s.broad ? ' You pick the files for each job.' : ''} Claude gets only what its approval level releases.`);
     else say('OK', `${name}: ready, ${files}.`);

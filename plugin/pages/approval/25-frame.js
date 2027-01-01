@@ -1,93 +1,85 @@
   /* ---------- page frame ---------- */
 
+  // One window. What waits for the person is always the first screen.
+  const SCREENS = [['waiting', 'Review', 'M4 12.5l5 5L20 6.5'], ['folders', 'Folders', 'M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],
+    ['mail', 'Mail', 'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3.5 7.5L12 13l8.500-5.500'],
+    ['privacy', 'Privacy', 'M12 3l7.500 3v5.500c0 4.500-3 7.800-7.500 9.500-4.500-1.700-7.500-5-7.500-9.500V6z'], ['received', 'History', 'M12 7v5.200l3.300 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z']];
+  const LIVE_ICON = 'M3 12h4l3-7 4 14 3-7h4';
+
+  function icon(d) {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', class: 'icon', 'aria-hidden': 'true' })) s.setAttribute(k, v);
+    p.setAttribute('d', d);
+    s.append(p);
+    return s;
+  }
+
   function frame() {
     const u = ui = {};
-    const tabNames = [['waiting', 'Waiting'], ['drafts', 'Drafts'], ['folders', 'Folders and mail'], ['received', 'What Claude received']];
     u.tabs = {}; u.panels = {};
-    const list = el('div', { class: 'tabs wrap', role: 'tablist', 'aria-label': 'Views' });
-    for (const [id, label] of tabNames) {
-      u.tabs[id] = el('button', { type: 'button', role: 'tab', id: 'tab-' + id, 'aria-controls': 'view-' + id, on: {
-        click: () => showTab(id),
-        keydown: (e) => {
-          const i = tabNames.findIndex((t) => t[0] === id);
-          const j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabNames.length - 1 : null;
-          if (j === null) return;
-          e.preventDefault();
-          const next = tabNames[(j + tabNames.length) % tabNames.length][0];
-          showTab(next);
-          u.tabs[next].focus();
-        }
-      } }, label);
-      list.append(u.tabs[id]);
-      u.panels[id] = el('section', { role: 'tabpanel', id: 'view-' + id, 'aria-labelledby': 'tab-' + id });
+    u.count = el('span', { class: 'count', hidden: true });
+    for (const [id, label, d] of SCREENS) {
+      u.tabs[id] = el('button', { type: 'button', on: { click: () => { places.folders.open = places.mail.open = null; showTab(id); } } }, icon(d), el('span', null, label), id === 'waiting' ? u.count : null);
+      u.panels[id] = el('section', { id: 'view-' + id, 'aria-label': label });
     }
-    u.stop = button('Stop everything', () => act('stop', '/api/stop', {}, 'Stopped. Nothing more will be released.'), { class: 'stop' });
-    u.offline = el('div', { class: 'banner bad', role: 'alert', hidden: true }, el('div', { class: 'wrap' }, '\u26a0 Not connected. Nothing is being released from this page.'));
-    u.stopped = el('div', { class: 'banner bad', role: 'alert', hidden: true }, el('div', { class: 'wrap' },
-      el('span', null, '\u25a0 Stopped. All jobs are halted and waiting text is held.'),
-      button('Start again', () => act('resume', '/api/resume', {}, 'Started again.'))));
+    u.panels.app = el('section', { id: 'view-app', 'aria-label': 'Halfdoor in your apps' });
+    const mark = el('img', { class: 'logo', alt: '', src: document.querySelector('link[rel=icon]').href });
+    u.status = el('p', { class: 'status' });
+    u.stop = button('Stop everything', () => act('stop', '/api/stop', {}, 'Stopped. Nothing more will go to Claude.'), { class: 'quiet stop' });
+    const liveView = button([icon(LIVE_ICON), el('span', null, 'Live view')], () => act('live', '/api/live-view', {}), { class: 'nav' });
+    liveView.title = 'Watch the model work, in a window of its own';
+
+    u.offline = el('div', { class: 'banner bad', role: 'alert', hidden: true }, 'Not connected. Nothing is being sent from this window.');
+    u.stopped = el('div', { class: 'banner bad', role: 'alert', hidden: true },
+      el('span', null, 'Everything is stopped. Nothing goes to Claude.'), button('Start again', () => act('resume', '/api/resume', {}, 'Started again.')));
     u.bypass = el('div', { role: 'alert' });
-    u.model = el('small');
-
-    u.asks = el('div');
-    u.jobs = el('div');
-    u.empty = el('div', { class: 'empty', hidden: true },
-      el('h2', null, 'Nothing is waiting for you'),
-      el('p', null, 'When a job in a private folder has something for Claude, it appears here with the exact words Claude would get. Nothing is sent from a held item until you approve it. Keep this page open.'));
-    u.panels.waiting.append(el('h2', { class: 'sr' }, 'Waiting'), u.asks, u.empty, u.jobs);
-
-    u.drafts = el('div');
-    u.noDrafts = el('div', { class: 'empty' },
-      el('h2', null, 'No drafts are waiting'),
-      el('p', null, 'When Claude writes a letter with stand-ins such as [name 1], it appears here with the real details filled in. You check it and save it on this computer. Claude never gets the filled version.'));
-    u.saved = el('div', { role: 'status' });
-    u.kept = el('p');
-    u.forget = el('div', { class: 'job-actions', hidden: true }, u.kept,
-      el('div', { class: 'row' }, button('Forget real details now', () => act('forget', '/api/forget-names', {}, 'Forgotten. Drafts that were waiting are gone too.'))));
-    u.panels.drafts.append(el('h2', { class: 'sr' }, 'Drafts'), u.saved, u.noDrafts, u.drafts, u.forget);
-
-    u.folderList = el('div');
-    u.adder = el('section', { class: 'folder' });
-    u.everywhere = el('section', { class: 'folder' });
-    u.panels.folders.append(el('h2', { class: 'sr' }, 'Folders and mail'),
-      el('p', { class: 'box warn' }, 'This page controls only what goes through Halfdoor. If Claude can control your browser or screen, it could press these buttons, so don\'t let it while this page is open.'),
-      u.adder, u.everywhere, u.folderList);
-
-    u.received = el('div');
     u.due = el('div');
-    u.panels.received.append(el('h2', null, 'What Claude received'), recordSection(), deleteSection(),
-      el('p', { class: 'muted' }, 'The exact text that left, newest first (up to 200 entries).'),
-      el('div', { class: 'row' }, button('Refresh', loadReceived)), u.received);
+
+    u.bar = el('div', { class: 'meter', 'aria-hidden': 'true' }, el('i'));
+    u.asks = el('div'); u.jobs = el('div'); u.drafts = el('div'); u.empty = el('div', { class: 'end' });
+    u.panels.waiting.append(u.asks, u.jobs, u.drafts, u.empty);
+
+    u.folderList = el('div'); u.adder = el('section', { class: 'card' });
+    u.panels.folders.append(u.folderList, u.adder);
+    u.mailList = el('div');
+    u.panels.mail.append(u.mailList);
+    privacyScreen(u);
+    historyScreen(u);
 
     u.toastText = el('span');
-    u.toast = el('div', { class: 'toast', hidden: true }, u.toastText, el('button', { type: 'button', on: { click: () => { u.toast.hidden = true; } } }, 'Close'));
+    u.toast = el('div', { class: 'toast', hidden: true }, u.toastText, el('button', { type: 'button', class: 'quiet', on: { click: () => { u.toast.hidden = true; } } }, 'Close'));
 
     root.replaceChildren(
-      el('header', null,
-        el('div', { class: 'wrap bar' }, el('div', { class: 'brand' }, el('h1', null, 'Halfdoor'), u.model), u.stop),
-        list),
-      u.offline, u.stopped, u.bypass, u.due,
-      el('main', { class: 'wrap' }, Object.values(u.panels)),
+      el('div', { class: 'app' },
+        el('header', { class: 'side' },
+          el('div', { class: 'brand' }, mark, el('h1', null, 'Halfdoor')),
+          el('nav', { class: 'screens', 'aria-label': 'Screens' }, Object.values(u.tabs)),
+          el('div', { class: 'foot' }, liveView, u.status, u.stop)),
+        el('div', { class: 'body' }, u.bar, el('div', { class: 'banners' }, u.offline, u.stopped, u.bypass, u.due),
+          el('main', null, Object.values(u.panels)))),
       u.toast);
+    places.folders.open = places.mail.open = null;
+    flow.reset();
     showTab('waiting');
   }
 
   function showTab(id) {
+    if (id === 'drafts') id = 'waiting'; // Drafts come up in the same line as everything else that waits.
     tab = id;
-    for (const key of Object.keys(ui.tabs)) {
-      const on = key === id;
-      ui.tabs[key].setAttribute('aria-selected', String(on));
-      ui.tabs[key].tabIndex = on ? 0 : -1;
-      ui.panels[key].hidden = !on;
-    }
-    if (id === 'received') { loadReceived(); if (ui.records.open) ui.loadRecords(); }
-    if (id === 'waiting') for (const c of cards.values()) scrollToQuote(c);
+    const review = id === 'waiting';
+    for (const key of Object.keys(ui.panels)) ui.panels[key].hidden = key !== id;
+    for (const key of Object.keys(ui.tabs)) { if (key === id) ui.tabs[key].setAttribute('aria-current', 'page'); else ui.tabs[key].removeAttribute('aria-current'); }
+    ui.bar.hidden = !review;
+    if (id === 'received') loadHistory();
+    if (id === 'privacy') loadGuard();
+    if (state) { renderFolders(); flow.draw(); applyEnabled(); }
+    shell.fit(review ? flow.wide() ? 'table' : 'card' : id === 'app' ? 'card' : 'settings');
+    window.scrollTo(0, 0);
   }
 
   function render() {
     ui.offline.hidden = true;
     ui.stopped.hidden = !state.stopped;
-    if (ui.model.dataset.v !== state.model) { ui.model.dataset.v = state.model; ui.model.replaceChildren('Review before it leaves. Model on this computer: ', bdi(state.model)); }
     renderBypass();
     renderDue();
     ui.fillFolders();
@@ -97,41 +89,44 @@
     renderAdder();
     renderEverywhere();
     renderFolders();
-    const count = state.jobs.reduce((n, j) => n + j.items.length, 0) + state.asks.length;
-    const drafts = state.copies.length;
-    if (drafts !== lastDrafts) {
-      // Nothing else needs the person, so show what does. Never while they are on another task.
-      if (drafts && !count && lastDrafts < 1 && tab === 'waiting' && !first) showTab('drafts');
-      if (drafts > lastDrafts) say(drafts === 1 ? '1 draft is waiting.' : drafts + ' drafts are waiting.');
-      lastDrafts = drafts;
-      setText(ui.tabs.drafts, drafts ? 'Drafts (' + drafts + ')' : 'Drafts');
-      lastCount = -1;
-    }
+    renderPrivacy();
+    renderAppOffer();
+    flow.draw();
+    terminalPart.draw();
+    const count = flow.left();
+    ui.count.hidden = !count;
+    setText(ui.count, count > 99 ? '99+' : String(count));
+    ui.tabs.waiting.setAttribute('aria-label', count ? 'Review, ' + count + ' waiting for you' : 'Review');
+    setText(ui.status, state.stopped ? 'Stopped' : state.jobs.some((j) => j.running) ? 'Reading files\u2026' : 'Ready');
+    ui.stop.hidden = state.stopped;
     if (count !== lastCount) {
+      const more = count > lastCount;
+      if (more && lastCount === 0) shell.tell('show');
       lastCount = count;
-      setText(ui.tabs.waiting, count ? 'Waiting (' + count + ')' : 'Waiting');
-      document.title = (count + drafts ? '(' + (count + drafts) + ') ' : '') + 'Halfdoor: review';
-      say(count === 0 ? 'Nothing is waiting.' : count === 1 ? '1 item is waiting.' : count + ' items are waiting.');
+      document.title = (count ? '(' + count + ') ' : '') + 'Halfdoor';
+      if (more || !count) say(count === 0 ? 'Nothing is waiting for you.' : count === 1 ? '1 is waiting for you.' : count + ' are waiting for you.');
     }
     if (first) { const wish = first; first = ''; showFirst(wish); }
+    if (state.show && state.show !== shownAt) {
+      if (shownAt) { shell.tell('front'); if (state.show_first) showFirst(state.show_first); else if (count) showTab('waiting'); }
+      shownAt = state.show;
+    }
     applyEnabled();
   }
+  let shownAt = 0;
 
-  /** Where the dashboard asked to land. It only scrolls and focuses a heading, never a button, and ignores anything not on the page. */
+  /** Where the floor asked to land. It only picks what is seen first, never a button, and ignores anything not here. */
   function showFirst(wish) {
     const at = wish.indexOf(':'), kind = wish.slice(0, at), id = wish.slice(at + 1);
-    if (kind === 'tab' && Object.hasOwn(ui.tabs, id)) { showTab(id); return; }
-    const node = kind === 'item' ? cards.get(id)?.node : kind === 'job' ? jobViews.get(id)?.node : kind === 'folder' ? folderViews.get(id)?.node : null;
-    if (!node) return;
-    if (kind === 'item') table.reveal(cards.get(id));
-    showTab(kind === 'folder' ? 'folders' : 'waiting');
-    const fold = kind === 'folder' && node.querySelector('details.fold');
-    if (fold) fold.open = true;
-    const title = node.querySelector(kind === 'job' ? 'h2' : 'h3');
-    title.tabIndex = -1;
-    title.focus({ preventScroll: true });
-    node.scrollIntoView({ block: 'start' });
-    shiftedAt = Date.now();
+    if (kind === 'tab' && (id === 'drafts' || Object.hasOwn(ui.panels, id))) { showTab(id); return; }
+    if (kind === 'item' || kind === 'job') {
+      if (kind === 'item') table.reveal(cards.get(id));
+      showTab('waiting');
+      flow.go(kind, id);
+      return;
+    }
+    const f = kind === 'folder' && state.folders.find((x) => x.source === id);
+    if (f) openFolder(f);
   }
 
   function clock(iso) {
@@ -155,8 +150,8 @@
     const sig = JSON.stringify(on.map((f) => [f.source, f.bypass_ends_at, f.bypass_ends_at && left(f.bypass_ends_at)]));
     if (sig === bypassSig && ui.bypass.childElementCount === on.length) return;
     bypassSig = sig;
-    ui.bypass.replaceChildren(...on.map((f) => el('div', { class: 'banner warn' }, el('div', { class: 'wrap' },
-      el('span', null, '\u26a0 No protection on folder \u201c', bdi(f.source), '\u201d',
-        f.bypass_ends_at ? ' until ' + clock(f.bypass_ends_at) + ' (ends ' + left(f.bypass_ends_at) + ')' : '', '.'),
-      button('Turn protection back on', () => act('lv' + f.source, '/api/level', { source: f.source, level: 'ask_every', confirm: false }, 'Protection is back on.'))))));
+    ui.bypass.replaceChildren(...on.map((f) => el('div', { class: 'banner warn' },
+      el('span', null, '\u26a0 Protection is paused for \u201c', bdi(folderName(f)), '\u201d',
+        f.bypass_ends_at ? '. It comes back ' + left(f.bypass_ends_at) + ', at ' + clock(f.bypass_ends_at) : '', '.'),
+      button('Turn it back on now', () => act('lv' + f.source, '/api/level', { source: f.source, level: 'ask_every', confirm: false }, 'Protection is back on.')))));
   }

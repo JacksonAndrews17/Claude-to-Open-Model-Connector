@@ -48,7 +48,7 @@
     ui.only.replaceChildren(el('option', { value: '' }, 'All folders'), ...sources.map((s) => el('option', { value: s }, plain(nameOf(s)))));
     ui.only.value = sources.includes(chosen) ? chosen : '';
     const words = ui.find.value.trim().toLowerCase();
-    const list = receivedList.filter((h) => (!ui.only.value || h.source === ui.only.value) && (!words || ((h.label || '') + ' ' + JSON.stringify(h.results)).toLowerCase().includes(words)));
+    const list = receivedList.filter((h) => (!ui.only.value || h.source === ui.only.value) && (!words || ((h.label || '') + ' ' + Object.values(h.names || {}).join(' ') + ' ' + JSON.stringify(h.results)).toLowerCase().includes(words)));
     ui.find.parentElement.hidden = !receivedList.length;
     if (!list.length) {
       ui.received.replaceChildren(el('div', { class: 'card' }, el('p', null, el('strong', null, receivedList.length ? 'Nothing matches.' : 'Claude has not received anything yet.')),
@@ -64,7 +64,7 @@
   function historyRow(h) {
     const k = JSON.stringify([h.ts, h.job_id, h.chars]), n = h.results.length;
     const slot = el('div', { class: 'got' });
-    const fill = () => { if (!slot.firstChild) slot.append(el('p', { class: 'muted' }, h.job_id ? 'Claude received exactly this:' : 'Claude was shown these names:'), ...h.results.map(gotOne)); };
+    const fill = () => { if (!slot.firstChild) slot.append(el('p', { class: 'muted' }, h.job_id ? 'Claude received exactly this:' : 'Claude was shown these names:'), ...h.results.map((r, i) => gotOne(r, i, h))); };
     const details = el('details', { class: 'line', on: { toggle: () => { if (details.open) { openEntries.add(k); fill(); } else openEntries.delete(k); } } },
       el('summary', null, el('span', { class: 'grow' }, el('strong', null, h.job_id ? bdi(h.label || 'A job') : 'Names of your folders and files'),
         el('span', { class: 'muted' }, [h.source ? [bdi(nameOf(h.source)), ' \u00b7 '] : null, h.job_id ? (n === 1 ? '1 answer' : n + ' answers') : 'In a list of folders', h.mode === 'open' ? ' \u00b7 open folder' : ''])),
@@ -74,11 +74,14 @@
   }
 
   /** One answer, laid out the way it was when the person read it. Nothing from the file is left out. */
-  function gotOne(r) {
+  function gotOne(r, i, h) {
     if (!r || typeof r !== 'object') return el('div', { class: 'text' }, safe(JSON.stringify(r)));
     if (Array.isArray(r.names) || r.folder_name !== undefined) {
       return el('div', { class: 'text' }, r.folder_name !== undefined ? [bdi(r.folder_name), '\n'] : null, (r.names || []).map((x, i) => [i ? '\n' : '', bdi(x)]));
     }
     const text = r.items ? JSON.stringify(r.items, null, 2) : String(r.text ?? '');
-    return el('div', null, el('p', { class: 'from' }, el('b', null, bdi(r.file)), r.part ? [', ', bdi(r.part)] : null), el('div', { class: 'text' }, answerView({ text, structured: !!r.items })));
+    // Claude may have got a stand-in such as file_012. The person sees their own name for the file while Halfdoor still knows it.
+    const own = h.names && h.names[r.file], hidden = h.mode === 'private' && /^file_\d+$/.test(r.file) && own !== r.file;
+    return el('div', null, el('p', { class: 'from' }, el('b', null, hidden && !own ? 'Answer ' + (i + 1) : bdi(own || r.file)), r.part ? [', ', bdi(r.part)] : null,
+      hidden ? el('span', { class: 'muted small' }, ' \u00b7 ', own ? 'Claude wasn\u2019t told the file name' : 'file name not kept') : null), el('div', { class: 'text' }, answerView({ text, structured: !!r.items })));
   }

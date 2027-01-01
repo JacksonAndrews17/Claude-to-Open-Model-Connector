@@ -19,12 +19,12 @@ One style for the app, the card in the chat, the live view and the website. The 
 | Hidden detail label | navy, white text | `#eef4f7`, navy text |
 | Caution box | `#fff1c9`, `#4a3700` text | `#3d310f`, `#ffeaa8` text |
 | Error box | `#fde5dd`, `#7a1e06` text | `#4a1d10`, `#ffd9cc` text |
-| Reject, remove, stop (text only) | `#b93010` | `#ff9a7a` |
+| Don't send, remove, stop (text only) | `#b93010` | `#ff9a7a` |
 
 - Green is not used. "Done" is a navy circle with a yellow tick.
 - Yellow is never text on white and never a button. One small touch of it on a screen is enough.
-- Color never carries meaning alone. Approve is the wide, filled button and comes last. Reject is narrow, outlined and comes first. Each has its word on it.
-- A button that lets Claude see more uses the caution colors and a warning sign, never the blue of Approve.
+- Color never carries meaning alone. Send to Claude is the wide, filled button and comes last. Don't send is narrow, outlined and comes first. Each says what it does.
+- A button that lets Claude see more uses the caution colors and a warning sign, never the blue of Send to Claude.
 
 ## Type, spacing and shape
 
@@ -39,5 +39,6 @@ One style for the app, the card in the chat, the live view and the website. The 
 - Say what happens, in plain sentences. No file paths, ids, code, JSON or model names on an ordinary screen. Anything technical that has to stay goes under **Advanced**.
 - "The Halfdoor app" is all of it. "The review window" is the same app when it opens by itself because an answer is waiting.
 - Screens: Review, Folders, Mail, Privacy, History, and Live view.
-- "Waiting for you", "Claude will receive exactly this", "Approved", "Not sent".
+- "Waiting for you", "Send this answer to Claude?", "Claude will receive exactly this", "Not sent".
+- Buttons say what happens: **Don't send**, **Edit**, **Send to Claude**. Not "Approve" or "Reject".
 - The app ends with "Done. Go back to Claude to see the answer."

@@ -35,15 +35,17 @@ What Halfdoor cannot do or protect. Updated whenever a test finds something.
 - **A clean preview is not proof.** It runs the same checks as a real answer, so it misses the same kinds of thing, and the model can find slightly different details each time.
 - **An instruction can be written to get around redaction.** Asking for names spelled backwards, in code or described ("the only dentist in the village") can carry a detail past both passes. Levels `ask_every` and `ask_per_job` put a person in front of it. The other levels do not.
 - **A private file can be drawn out in small pieces.** At `ask_if_flagged` and `auto`, many small jobs could together release most of a file's unflagged text. The log shows each piece.
-- **Claude could press the buttons if it controls your browser or screen.** The approval page cannot tell who clicked. Do not give Claude browser or screen control while it is open.
-- **A search finds words, not meaning.** It misses other wordings, misspellings, scans and files kept only in the cloud. The approval page says how many files it could not look into, but not which. If you need every file checked, run the job without a search.
+- **Claude could press the buttons if it controls your browser or screen.** Halfdoor cannot tell who clicked. Do not give Claude browser or screen control while it is open.
+- **A search finds words, not meaning.** It misses other wordings, misspellings, scans and files kept only in the cloud. Halfdoor says how many files it could not look into, but not which. If you need every file checked, run the job without a search.
 - **Picking files tells Claude something.** If you use every match in a private folder, Claude learns how many files have the words it chose.
 - **A search of many PDF and Word files is slow.** Each is opened safely in its own process. In our test that took about a tenth of a second each, so 10,000 take about 15 minutes. Plain text is far quicker.
-- **A failed file is a small signal.** Claude writes the instruction, so it could ask for a broken answer when a file says a certain thing, and learn one yes or no per file from the failure. Timing can carry a little more. What you approve or reject is visible to Claude as well.
+- **A failed file is a small signal.** Claude writes the instruction, so it could ask for a broken answer when a file says a certain thing, and learn one yes or no per file from the failure. Timing can carry a little more. What you send or hold back is visible to Claude as well.
 - **A restart loses text that is waiting.** It is kept in memory only, so the job has to run again. The same happens if the model app stops for more than a minute while a job is running.
 - **Private folders need the model on this computer.** A model on another computer in your home is refused for them.
 - **Adding a file to a chat goes around it.** Typing `@`, dragging a file in, or using Quick Entry on a Mac gives the file, or what is on your screen, straight to Claude. Private mode does not see it.
-- **Your browser sees the approval page.** Browser extensions that can read every page can read private text on it.
+- **Sometimes Halfdoor opens in your browser.** It has a window of its own, without extensions. Where that can't open, your normal browser is used, and extensions that can read every page can read private text there.
+- **Reviewing in a terminal trusts that terminal.** Halfdoor refuses to do it inside Claude Code or a known recorder, but it can't detect every program that reads or records a terminal.
+- **History forgets your file names.** After a restart it still shows every answer Claude received, but no longer which file each one came from.
 - **Cloud models are spotted by name and by asking Ollama.** Another model app that quietly sends requests elsewhere would not be noticed.
 - **Mail has not been tried with a real mailbox.** Gmail and Outlook were tested with stand-in services and invented messages. A Mac's keychain held and returned a test key, but keeping a real sign-in has not been tried on a Mac or a Windows PC.
 - **A kept mail sign-in can be read by other programs running as you.** It is encrypted, and another program under your account can ask the system for the key. Leave "stay signed in" off if that worries you.

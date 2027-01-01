@@ -50,9 +50,9 @@ const run: Record<Tool, (core: Client, c: Caller, i: any, signal: AbortSignal, d
   stamp_copy: (core, c, i) => core.stampCopy(c, i),
   fill_names: (core, c, i) => core.fillNames(c, i),
   open_page: async (core, _c, { page }) => {
-    if (page === 'setup') { await core.openSetup(); return { page, note: 'The setup page should now be open in the browser. The person does the steps there. You can\'t see it.' } }
+    if (page === 'setup') { await core.openSetup(); return { page, note: 'Setup should now be open in its own window. The person does the steps there. You can\'t see it.' } }
     await (page === 'dashboard' ? core.openFloor() : core.showApproval());
-    return { page, note: page === 'dashboard' ? 'The dashboard should now be open in the browser.' : 'The review window should now be open on their screen. If it was open already, it was left as it is.' };
+    return { page, note: page === 'dashboard' ? 'The live view should now be open on their screen.' : 'The review window should now be open on their screen. If it was open already, it was left as it is.' };
   },
 };
 

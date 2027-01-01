@@ -48,15 +48,15 @@ const SAY: Record<Status['next'], string> = {
   add_folder: 'Offer to add a first folder of their own. If they agree, call set_up with step "folder", which opens their computer\'s folder chooser.',
   ready: 'Setup is done. Ask what they would like to know about their files, or suggest a task from list_tasks. Once only, you can offer the live floor with show_floor.',
 };
-const OWN_APP = 'First, once only, say: "Halfdoor has its own app, where you check what I receive. Want me to add it?" If they agree, call set_up with step "halfdoor_app". If they would rather not, it opens in the browser.';
+const OWN_APP = 'First, once only, say: "Halfdoor has its own app, where you check what I receive. Want me to add it?" If they agree, call set_up with step "halfdoor_app". If they would rather not, the review window still opens by itself when it is needed.';
 const FOLDER: Record<Folder, string> = {
   choosing: 'The folder chooser is open on their screen. It may be behind another window. Call setup_status with wait_seconds to see when they have picked.',
-  added: 'The folder is added as private: they check every answer in the review window before you get it. Tell them two things. Halfdoor controls only what goes through it, so you could still open the folder another way if they gave you access to it. And hiding can miss things, so they should read before they approve.',
+  added: 'The folder is added as private: they check every answer in the review window before you get it. Tell them two things. Halfdoor controls only what goes through it, so you could still open the folder another way if they gave you access to it. And hiding can miss things, so they should read before they send.',
   already_added: 'That folder was there already. Nothing changed.',
   cancelled: 'They closed the chooser without picking a folder. That is fine. Don\'t open it again unless they ask.',
   too_broad: 'They picked a whole home folder, drive or computer. Nothing was added. Suggest one folder inside it. If they do want all of it, they can add it in setup with open_page.',
   not_allowed: 'That folder can\'t be used, for example because it holds passwords, system files or Halfdoor\'s own data. Nothing was added. Suggest another.',
-  no_chooser: 'The folder chooser could not open here. Open the setup page with open_page instead. They can add a folder there.',
+  no_chooser: 'The folder chooser could not open here. Open setup with open_page instead. They can add a folder there.',
 };
 
 export function createChat(p: ChatParts): Chat {

@@ -12,6 +12,14 @@
     return p.length ? (/^[A-Za-z]:$/.test(p.at(-1)) ? 'Drive ' + p.at(-1) : p.at(-1)) : 'This whole computer';
   }
   const nameOf = (source) => { const f = state.folders.find((x) => x.source === source); return f ? folderName(f) : source; };
+  /** The checks in src/private/routes.ts speak to people who know the settings files. These say the same in a few words. */
+  const CODE_WAY = 'Claude Code could open it', APP_WAY = 'A Claude add-on could open it', NO_CHECK = 'Not fully checked';
+  const WAYS = {
+    [CODE_WAY]: 'Halfdoor controls only what goes through it. Claude\u2019s coding tool can open files by itself unless it is told to stay out.',
+    [APP_WAY]: 'Another add-on in the Claude app can reach this folder, so Claude could read it without asking you. Turn it off in the Claude app, under Settings, then Extensions.',
+    [NO_CHECK]: 'Halfdoor could not check every other way Claude might open this folder.',
+  };
+  const wayIn = (list) => [...new Set(list.map((w) => /could not be read|did not finish/.test(w) ? NO_CHECK : /Claude Desktop/.test(w) ? APP_WAY : CODE_WAY))];
   const inside = (f) => parts(f.path).at(-2);
   const needsYou = (f) => f.left_out.length > 0 || !!(f.asked_for && !leftAlone.has(f.source + JSON.stringify(f.asked_for))) || (f.kind === 'mail' && mailNeeds(f));
 
@@ -59,7 +67,7 @@
     const mail = f.kind === 'mail';
     const notes = [LEVEL_ROW[level], f.size && !mail ? filesText(f.size.files) + (f.size.counting ? ' so far' : '') : null].filter(Boolean).join(' \u00b7 ');
     view.row.replaceChildren(icon(SCREENS[mail ? 2 : 1][2]), el('span', { class: 'grow' }, el('strong', null, bdi(folderName(f))), el('span', { class: 'muted' }, notes)),
-      needsYou(f) ? el('span', { class: 'pill' }, mail ? 'Not ready yet' : 'Needs you') : f.warnings.length ? el('span', { class: 'pill' }, f.warnings.length === 1 ? '1 thing to know' : f.warnings.length + ' things to know') : '', icon(CHEVRON));
+      needsYou(f) ? el('span', { class: 'pill' }, mail ? 'Not ready yet' : 'Needs you') : f.warnings.length ? el('span', { class: 'pill' }, wayIn(f.warnings)[0]) : '', icon(CHEVRON));
   }
 
   function drawFolder(view) {
@@ -77,7 +85,9 @@
       el('button', { type: 'button', class: 'quiet back', 'data-fid': 'list', on: { click: () => openFolder(f, true) } }, '\u2190 ' + (mail ? 'All mailboxes' : 'All folders')),
       el('h2', null, bdi(folderName(f))),
       el('p', { class: 'lead' }, mail ? mailAccount(f).name : [at ? ['In ', bdi(at), '. '] : null, f.size ? sizeText(f.size) : null, f.broad ? ' You pick the files for each job.' : null]),
-      f.warnings.length ? el('details', { class: 'box warn', open: f.warnings.length === 1 || undefined }, el('summary', null, f.warnings.length === 1 ? 'One thing to know' : f.warnings.length + ' things to know'), f.warnings.map((w) => el('p', null, safe(w)))) : null,
+      f.warnings.length ? el('div', { class: 'box warn' }, wayIn(f.warnings).map((w) => [el('p', null, el('strong', null, w + '.')), el('p', null, WAYS[w])]),
+        wayIn(f.warnings).includes(CODE_WAY) ? el('div', { class: 'row' }, button('Keep Claude Code out', () => { showTab('privacy'); ui.guard.scrollIntoView({ block: 'center' }); }, { fid: 'guard', needs: '' })) : null,
+        el('details', { class: 'small' }, el('summary', null, 'Advanced'), f.warnings.map((w) => el('p', null, safe(w))))) : null,
       ...f.left_out.map((path) => leftOut(view, f, path)),
       f.asked_for && !leftAlone.has(f.source + JSON.stringify(f.asked_for)) ? askedFor(view, f) : null];
     if (mail) { mailStart(); out.push(el('section', { class: 'card' }, mailBoxFor(f.source).node)); }

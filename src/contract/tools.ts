@@ -80,7 +80,7 @@ export const Setup = z.strictObject({
   practice_job: z.strictObject({ source: SourceId, label: z.string(), role: RoleId, split: z.enum(['per_file', 'per_chunk']), instruction: z.string() }).optional().describe('Arguments for start_job.'),
   folders: Count.describe('Folders of their own, without the practice letters.'),
   folder: z.enum(['choosing', 'added', 'already_added', 'cancelled', 'too_broad', 'not_allowed', 'no_chooser']).optional().describe('What came of the folder chooser.'),
-  claude_code_can_open_folders: z.literal(true).optional().describe('Claude Code is used on this computer and no rule stops it opening a private folder directly. The setup page can add one.'),
+  claude_code_can_open_folders: z.literal(true).optional().describe('Claude Code is used on this computer and no rule stops it opening a private folder directly. The Halfdoor app can add one, under Privacy.'),
 });
 export type Setup = z.infer<typeof Setup>;
 
@@ -238,7 +238,7 @@ export const TOOLS = {
   },
   open_page: {
     title: 'Open a local page',
-    description: 'Open the setup page, the dashboard or the review window on the person\'s own computer. Use setup when setup_status and set_up can\'t do what is needed, or the person prefers a page. Use the others when they ask to see the workers, or to review, approve or change what is checked. You get no address and cannot see or press anything on it.',
+    description: 'Open setup, the live view or the review window on the person\'s own computer. Use setup when setup_status and set_up can\'t do what is needed, or the person prefers a page. Use the others when they ask to see the workers, or to review, approve or change what is checked. You get no address and cannot see or press anything on it.',
     annotations: read,
     input: z.strictObject({ page: z.enum(['setup', 'dashboard', 'approval']) }),
     output: z.strictObject({ page: z.enum(['setup', 'dashboard', 'approval']), note: z.string() }),

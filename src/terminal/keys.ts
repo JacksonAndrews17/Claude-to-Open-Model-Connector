@@ -3,7 +3,7 @@ import type { Frame, Item, Mode } from './layout.ts';
 
 /** A key held down, or pressed twice, must not decide about the answer that comes next. */
 export const SETTLE_MS = 400;
-export type Key = 'a' | 'r' | 'n' | 'p' | 'c' | 'h' | 'w' | 'q' | 'space' | 'up' | 'down' | 'back';
+export type Key = 's' | 'd' | 'n' | 'p' | 'c' | 'h' | 'w' | 'q' | 'space' | 'up' | 'down' | 'back';
 export type Todo = 'approve' | 'reject' | 'source' | 'window' | 'quit';
 
 export interface Ui {
@@ -50,9 +50,9 @@ export function press(ui: Ui, key: Key, now: number, f: Frame): { ui: Ui; todo?:
     }
     case 'h': return { ui: turn('hidden') };
     case 'c': return ui.mode === 'compare' ? { ui: turn('compare') } : { ui: turn('compare'), todo: 'source' };
-    case 'r': return { ui: { ...calm, busy: true }, todo: 'reject' };
-    case 'a':
-      if (ui.mode !== 'answer') return say('Go back to the answer first, so you see what you approve.');
+    case 'd': return { ui: { ...calm, busy: true }, todo: 'reject' };
+    case 's':
+      if (ui.mode !== 'answer') return say('Go back to the answer first, so you see what you send.');
       if (!ui.seen) return say('Read to the end first. Press space.');
       return { ui: { ...calm, busy: true }, todo: 'approve' };
   }
@@ -61,9 +61,9 @@ export function press(ui: Ui, key: Key, now: number, f: Frame): { ui: Ui; todo?:
 const SEQUENCES: Record<string, Key> = {
   ' ': 'space', '\x1b[A': 'up', '\x1bOA': 'up', '\x1b[B': 'down', '\x1bOB': 'down', '\x1b[6~': 'space', '\x1b[5~': 'back', '\x1b[C': 'n', '\x1bOC': 'n', '\x1b[D': 'p', '\x1bOD': 'p', '\x03': 'q', '\x04': 'q',
 };
-/** One key press, as the terminal sends it. Pasted text is no key press, so an "a" in it approves nothing. */
+/** One key press, as the terminal sends it. Pasted text is no key press, so an "s" in it sends nothing. */
 export function keyOf(data: string): Key | undefined {
   if (data.includes('\x03')) return 'q';
   const own = Object.hasOwn(SEQUENCES, data) ? SEQUENCES[data] : undefined;
-  return own ?? (/^[arnpchwq]$/i.test(data) ? data.toLowerCase() as Key : undefined);
+  return own ?? (/^[sdnpchwq]$/i.test(data) ? data.toLowerCase() as Key : undefined);
 }

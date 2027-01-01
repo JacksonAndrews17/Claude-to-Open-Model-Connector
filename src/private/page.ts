@@ -117,14 +117,14 @@ export async function startPage(o: PageOptions): Promise<Page> {
   const pairing = createPairing({ now, port: () => port, stops: () => desk.stops });
   const warned = new Map<string, { at: number; list: string[] }>();
 
-  const open = (first?: string) => {
+  const open = (first?: string, quiet = false) => {
     signedIn(); // An older address stops mattering once there is a newer one.
     signedIn = openOr(shell, () => {
       code = { value: secret(), until: now() + CODE_MS };
       opened = now();
       // After the #, so the browser never sends it in a request. It works once and not for long.
       return `http://127.0.0.1:${port}/#${code.value}${first && SHOW.test(first) ? `&show=${first}` : ''}`;
-    }, o.fallbackMs);
+    }, o.fallbackMs, quiet);
   };
   const openFloor = () => {
     const url = `http://127.0.0.1:${port}/floor?in=app`;
@@ -157,7 +157,11 @@ export async function startPage(o: PageOptions): Promise<Page> {
     try { text = readFileSync(receivedPath(o.home), 'utf8') } catch { return [] }
     const jobs = new Map(records.events().flatMap(e => e.type === 'job.queued' ? [[e.job_id, { label: e.label, source: e.source_id }] as const] : []));
     return text.split('\n').filter(Boolean).slice(-200).reverse().flatMap(l => {
-      try { const { ts, job_id, mode, chars, results } = JSON.parse(l) as Received; return [{ ts, job_id, mode, chars, results, ...(job_id && jobs.get(job_id)) }] } catch { return [] }
+      try {
+        const { ts, job_id, mode, chars, results } = JSON.parse(l) as Received, job = job_id ? jobs.get(job_id) : undefined;
+        const names = job ? results.flatMap(r => { const alias = (r as { file?: unknown } | null)?.file, real = typeof alias === 'string' && desk.fileName(job.source, alias); return real ? [[alias, real]] : [] }) : [];
+        return [{ ts, job_id, mode, chars, results, ...job, ...(names.length && { names: Object.fromEntries(names) as Record<string, string> }) }];
+      } catch { return [] }
     });
   };
 
@@ -312,6 +316,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       case 'guard': need(o.guard).add(read(Body.guard).sandbox); break;
       case 'live-view': openFloor(); break;
       case 'app-install': return send(res, 200, { ok: true, where: app.install() });
+      case 'app-remove': app.remove(); break;
       case 'stop': await o.stop(); break;
       case 'resume': await o.resume(); break;
       default: return refuse(res, 404, 'There is nothing here.');
@@ -324,7 +329,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     handle(req, res).catch((e: unknown) => {
       if (res.headersSent) return void res.destroy();
       if (e instanceof LwError) return send(res, 400, { error: { code: e.code, message: e.message } });
-      console.error('approval page failed:', (e as Error).name);
+      console.error('review window failed:', (e as Error).name);
       send(res, 500, { error: { code: 'internal', message: 'Something went wrong. Nothing was released.' } });
     });
   });
@@ -345,7 +350,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       if (!front && pairing.here && !elsewhere()) return; // The person is reviewing in a terminal, and the answer shows up there.
       if (now() - seen <= SEEN_MS) { if (!front) return; if (!canFront && !editing) return open(); wish = ''; show++; return }
       // A window that is still starting has an unused code. Once it signed in, only whether it is still there counts.
-      if (!code || now() - opened > CODE_MS) open();
+      if (!code || now() - opened > CODE_MS) open(undefined, !front);
     },
     terminal: {
       ask(hash) {

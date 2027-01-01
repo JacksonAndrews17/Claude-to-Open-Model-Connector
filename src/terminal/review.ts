@@ -81,7 +81,7 @@ async function pair(client: Client): Promise<Call | undefined> {
 const count = (n: number, one: string, many: string) => n === 1 ? `1 ${one}` : `${n} ${many}`;
 type Ending = 'done' | 'quit' | 'lost' | 'broken';
 export function ending(e: Ending, n: { approved: number; rejected: number; left: number; elsewhere: number }): string {
-  const tally = [n.approved && `${n.approved} approved`, n.rejected && `${n.rejected} not sent`].filter(Boolean).join(', ');
+  const tally = [n.approved && `${n.approved} sent`, n.rejected && `${n.rejected} not sent`].filter(Boolean).join(', ');
   const title = e === 'lost' ? 'This terminal was disconnected, so it shows nothing more.' : e === 'broken' ? 'Something went wrong, so the review here ended.'
     : e === 'quit' ? 'Review closed.' : n.approved ? 'Done. Go back to Claude to see the answer.' : n.rejected ? 'Done. Go back to Claude to carry on.' : 'Nothing is waiting for you.';
   return [title, tally && `${tally}.`, n.left && `${count(n.left, 'answer still waits', 'answers still wait')} for you. Nothing is sent until you decide.`,
@@ -176,7 +176,7 @@ function screen(call: Call, client: Client): Promise<string> {
     try {
       // The hash of what was drawn, so text that changed since can't go out.
       await (todo === 'approve' ? call('POST', '/api/approve', { items: [{ key: i.key, hash: i.hash }] }) : call('POST', '/api/reject', { key: i.key }));
-      if (todo === 'approve') { approved++; notice = 'Approved.' } else { rejected++; notice = 'Not sent.' }
+      if (todo === 'approve') { approved++; notice = 'Sent to Claude.' } else { rejected++; notice = 'Not sent.' }
     } catch (e) {
       if (e instanceof Lost) return end('lost');
       notice = e instanceof LwError ? e.message : 'Not connected. Check the list before you try again.';

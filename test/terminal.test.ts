@@ -167,7 +167,7 @@ test('an answer reads as names and values, with what Claude gets set apart', () 
   const f = layout(item({ structured: true, flags: ['private_detail', 'scanned'], hidden: [{ label: '[name 1]', value: 'Hana' }],
     text: JSON.stringify([{ tenant: '[name 1]', monthly_rent: 900, paid: true, note: '' }], null, 2) }), size, view());
   const s = read(f);
-  for (const want of ['1 of 3 waiting', 'From Lease.md', '! Read from a scan', 'Claude will receive exactly this\n│ Tenant: [name 1]\n│ Monthly rent: 900\n│ Paid: Yes\n│ Note: (empty)', '1 private detail hidden', 'Expires in 60 minutes', 'a approve']) assert.ok(s.includes(want), `${want}\n${s}`);
+  for (const want of ['1 of 3 waiting', 'From Lease.md', '! Read from a scan', 'Claude will receive exactly this\n│ Tenant: [name 1]\n│ Monthly rent: 900\n│ Paid: Yes\n│ Note: (empty)', '1 private detail hidden', 'Expires in 60 minutes', 's send to Claude']) assert.ok(s.includes(want), `${want}\n${s}`);
   assert.ok(!s.includes('Hana') && !s.includes('{'));
   assert.ok(f.lines.map(l => paint(l, false)).join('').includes('\x1b[7m[name 1]\x1b[0m'), 'a label is in reverse, also without color');
   assert.match(read(layout(item({ hidden: [{ label: '[name 1]', value: 'Hana' }] }), size, view({ mode: 'hidden' }))), /\[name 1\] stands for Hana/);
@@ -218,27 +218,27 @@ test('a long answer can be approved only once its end was on screen, and not by 
   let ui = arrived(begin(), [long, next], 0), f = see(ui);
   const go = (k: Parameters<typeof press>[1], now: number) => { const r = press(ui, k, now, f); ui = r.ui; f = see(ui); ui = shown(ui, f); return r.todo };
   ui = shown(ui, f);
-  assert.equal(go('a', 1000), undefined);
+  assert.equal(go('s', 1000), undefined);
   assert.match(ui.notice, /end first/);
   for (let i = 0; !ui.seen; i++) { assert.ok(i < 20); go('space', 1000) }
   go('up', 1000);
-  go('h', 1000); assert.equal(go('a', 1000), undefined, 'not while something else is on screen');
+  go('h', 1000); assert.equal(go('s', 1000), undefined, 'not while something else is on screen');
   go('h', 1000);
-  assert.equal(go('a', 1000), 'approve');
-  assert.equal(go('a', 1001), undefined, 'one decision at a time');
+  assert.equal(go('s', 1000), 'approve');
+  assert.equal(go('s', 1001), undefined, 'one decision at a time');
   ui = arrived({ ...ui, busy: false }, [next], 2000); f = see(ui); ui = shown(ui, f);
   assert.equal(ui.item, next);
-  assert.equal(go('a', 2000 + SETTLE_MS - 1), undefined);
-  assert.equal(go('a', 2000 + SETTLE_MS), 'approve');
+  assert.equal(go('s', 2000 + SETTLE_MS - 1), undefined);
+  assert.equal(go('s', 2000 + SETTLE_MS), 'approve');
   // Text that changed has to be read again.
   ui = arrived({ ...ui, busy: false }, [item({ ...next, text: 'Other.', hash: 'h3' })], 5000);
   assert.ok(!ui.seen && /just changed/.test(ui.notice) && ui.since === 5000);
-  assert.deepEqual(['a', 'A', ' ', '\x1b[B', '\x03', 'aaa', 'na', '\x1b', 'x', '__proto__'].map(keyOf), ['a', 'a', 'space', 'down', 'q', undefined, undefined, undefined, undefined, undefined]);
+  assert.deepEqual(['s', 'S', ' ', '\x1b[B', '\x03', 'sss', 'ns', '\x1b', 'x', '__proto__'].map(keyOf), ['s', 's', 'space', 'down', 'q', undefined, undefined, undefined, undefined, undefined]);
 });
 
 test('the last words on the normal screen are counts only', () => {
   const n = { approved: 2, rejected: 1, left: 0, elsewhere: 0 };
-  assert.equal(ending('done', n), 'Done. Go back to Claude to see the answer.\n2 approved, 1 not sent.');
+  assert.equal(ending('done', n), 'Done. Go back to Claude to see the answer.\n2 sent, 1 not sent.');
   assert.equal(ending('quit', { ...n, approved: 0, rejected: 0, left: 1 }), 'Review closed.\n1 answer still waits for you. Nothing is sent until you decide.');
 });
 
@@ -329,17 +329,17 @@ test('in a real terminal: private text is only ever on the second screen, and th
     return r;
   };
   const one = await join();
-  one.p.stdin.write('a');
+  one.p.stdin.write('s');
   await until(async () => (await check()).results.length === 1, 'approved');
   await until(() => one.out.includes('1 of 3 waiting'), 'the next one');
   await sleep(SETTLE_MS + 100);
-  one.p.stdin.write('r');
+  one.p.stdin.write('d');
   await until(async () => (await check()).progress.withheld === 1, 'rejected');
   one.p.stdin.write('\x03');
   await until(() => one.code !== undefined, 'Ctrl-C ends it');
   const first = clean(one.out);
   assert.match(first.inside, /Fennimore/);
-  assert.match(first.after, /Review closed\.\s+1 approved, 1 not sent\.\s+2 answers still wait/);
+  assert.match(first.after, /Review closed\.\s+1 sent, 1 not sent\.\s+2 answers still wait/);
   assert.equal((await page('GET', '/api/state')).json.terminal_on, undefined, 'signed out at once');
 
   for (const signal of ['SIGTERM', 'SIGHUP'] as const) {
@@ -349,13 +349,13 @@ test('in a real terminal: private text is only ever on the second screen, and th
     clean(r.out);
   }
   const last = await join();
-  last.p.stdin.write('a');
+  last.p.stdin.write('s');
   await until(async () => (await check()).results.length === 2, 'approved');
   await until(() => last.out.includes('1 of 1 waiting'), 'the last one');
   await sleep(SETTLE_MS + 100);
-  last.p.stdin.write('a');
+  last.p.stdin.write('s');
   await until(() => last.code !== undefined, 'ends by itself');
   assert.equal(last.code, 0);
-  assert.match(clean(last.out).after, /Done\. Go back to Claude to see the answer\.\s+2 approved\./);
+  assert.match(clean(last.out).after, /Done\. Go back to Claude to see the answer\.\s+2 sent\./);
   assert.ok(!onDisk(x.home, 'terminal-'), 'nothing about it in the log');
 });

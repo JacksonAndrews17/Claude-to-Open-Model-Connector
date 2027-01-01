@@ -88,7 +88,7 @@ Google says restricted permissions take about six weeks. They may also need a ye
 Record it after the app is registered, with an account that holds only invented mail. In English, one take, the whole window visible.
 
 1. The website, then its privacy policy.
-2. In the Claude app, ask for the approval page. Open **Folders and mail** and show that no mailbox is connected.
+2. In the Claude app, ask to open Halfdoor. Open **Mail** and show that no mailbox is connected.
 3. Choose **Connect Gmail** and whole messages, then go to Google's page. Show the address bar with the client ID, the app name and the permission. Allow it.
 4. Back on the page, choose one label and 30 days, and confirm.
 5. Ask Claude: "Use Halfdoor to list the deadlines in my mailbox." Show the answer waiting, with names hidden. Approve one and reject one.

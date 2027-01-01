@@ -27,8 +27,9 @@ export interface Shell {
   /**
    * Starts a window. Returns how to give up on it, or false when this computer has no window to offer.
    * `failed` is called later if the window program stops at once with an error.
+   * `quiet` shows it without taking the keyboard, where the system can, because the person may be typing elsewhere.
    */
-  open(url: string, failed: () => void): (() => void) | false;
+  open(url: string, failed: () => void, quiet?: boolean): (() => void) | false;
   browser(url: string): void;
 }
 
@@ -51,7 +52,7 @@ export function createShell(d: ShellDeps = {}): Shell {
   /** A window that failed once is not tried again while this process lives. */
   let broken = false;
 
-  function start(url: string): ChildProcess | undefined {
+  function start(url: string, quiet: boolean): ChildProcess | undefined {
     const page = new URL(url);
     if (page.protocol !== 'http:' || page.hostname !== '127.0.0.1') return undefined;
     const [width, height] = SIZES[page.pathname] ?? SIZES['/']!;
@@ -60,7 +61,7 @@ export function createShell(d: ShellDeps = {}): Shell {
       // The address goes in on stdin, never in the arguments, which other programs can list.
       const child = spawn(OSASCRIPT, ['-l', 'JavaScript', MAC_SCRIPT], { detached: true, stdio: ['pipe', 'ignore', 'ignore'] });
       child.stdin?.on('error', () => { /* it exited first, which `exit` reports */ });
-      child.stdin?.end(JSON.stringify({ url, width, height, icon: iconPath(exists) }));
+      child.stdin?.end(JSON.stringify({ url, width, height, icon: iconPath(exists), ...(quiet && { quiet }) }));
       return child;
     }
     const program = browserProgram(platform, env, exists);
@@ -76,10 +77,10 @@ export function createShell(d: ShellDeps = {}): Shell {
 
   return {
     browser,
-    open(url, failed) {
+    open(url, failed, quiet = false) {
       if (broken || env.HALFDOOR_WINDOW === 'browser') return false;
       let child: ChildProcess | undefined;
-      try { child = start(url) } catch { broken = true }
+      try { child = start(url, quiet) } catch { broken = true }
       if (!child) return false;
       const began = Date.now();
       let given = false;
@@ -106,7 +107,7 @@ export const appShell = createShell();
  * the normal browser opens with a new address from `address`: a code that was handed out is not used twice.
  * Returns what to call once somebody signed in.
  */
-export function openOr(shell: Shell, address: () => string, ms = WAIT_MS): () => void {
+export function openOr(shell: Shell, address: () => string, ms = WAIT_MS, quiet = false): () => void {
   let timer: NodeJS.Timeout | undefined, stop: (() => void) | false = false, waiting = true;
   const cancel = () => { waiting = false; clearTimeout(timer) };
   const give = () => {
@@ -116,7 +117,7 @@ export function openOr(shell: Shell, address: () => string, ms = WAIT_MS): () =>
     shell.browser(address());
   };
   const url = address();
-  stop = shell.open(url, give);
+  stop = shell.open(url, give, quiet);
   if (stop) timer = setTimeout(give, ms).unref();
   else { cancel(); shell.browser(url) }
   return cancel;

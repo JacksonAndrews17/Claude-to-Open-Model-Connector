@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { LwError } from '../contract/index.ts';
 import type { ErrorCode, ToolInput, ToolOutput } from '../contract/index.ts';
 import type { Core } from '../core/api.ts';
+import type { Claim } from '../private/pairing.ts';
 import { ensureHome, replaceFile } from '../core/home.ts';
 import { starter } from '../setup.ts';
 import { assertOwnFolder, socketPathFor } from './paths.ts';
@@ -67,11 +68,15 @@ interface Answer { ok?: boolean; result?: any; error?: { code: ErrorCode; messag
 
 export interface Client extends Core {
   ensure(): Promise<void>;
-  /** Opens the approval page in the person's browser. */
+  /** Opens the Halfdoor app. */
   openApproval(): Promise<void>;
   /** The same, unless one is already up. Opening a second one signs the first one out. */
   showApproval(): Promise<void>;
   openFloor(): Promise<void>;
+  /** Asks the person, in the Halfdoor window, to let this terminal show what waits. Gives back nothing private. */
+  pairTerminal(i: { hash: string }): Promise<{ id: string; number: number }>;
+  claimTerminal(i: { id: string; secret: string }): Promise<Claim>;
+  cancelTerminal(i: { id: string; secret: string }): Promise<void>;
   /** Opens the setup page. Works before anything is set up. */
   openSetup(): Promise<void>;
   /** Setup from the chat. These work before anything is set up too. */
@@ -181,6 +186,9 @@ export function createClient(o: ConnectOptions): Client {
     openApproval: async () => { await call('openApproval', {}) },
     showApproval: async () => { await call('showApproval', {}) },
     openFloor: async () => { await call('openFloor', {}) },
+    pairTerminal: i => call('pairTerminal', i),
+    claimTerminal: i => call('claimTerminal', i),
+    cancelTerminal: async i => { await call('cancelTerminal', i) },
     openSetup: async () => { starter(home); await call('openSetup', {}) },
     setupStatus: async i => { starter(home); return call('setupStatus', i) },
     setUp: async i => { starter(home); return call('setUp', i) },

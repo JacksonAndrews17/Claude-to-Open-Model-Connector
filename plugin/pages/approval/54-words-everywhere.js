@@ -8,8 +8,8 @@
     if (!fid && ui.everywhere.dataset.v === sig) return;
     ui.everywhere.dataset.v = sig;
     const save = (list, confirm, done) => act('everywhere', '/api/everywhere', { words: list, confirm }, done);
-    swap(ui.everywhere, [el('h3', null, 'Always hide these words'),
-      el('p', null, 'Hidden from Claude in every private folder, including ones you add later. To hide a word in one folder only, use \u201cYour own words\u201d in that folder below.'),
+    swap(ui.everywhere, [el('h3', null, 'Words to always hide'),
+      el('p', null, 'Hidden from Claude in every private folder, including ones you add later. To hide a word in one folder only, open that folder and use \u201cYour own words\u201d.'),
       wordsBox({ view: v, words, max: 1000, name: 'every folder', removing: v.removing, add: (more) => save([...words, ...more], false, more.length === 1 ? 'Word added.' : more.length + ' words added.'),
         ask: (w, f) => { v.removing = w; renderEverywhere('back'); v.from = f; },
         confirm: (w) => yesNo('Confirm showing Claude more', el('strong', null, 'Remove \u201c', bdi(w), '\u201d from this list?'), 'It will no longer be hidden as one of your words, so Claude may see it in answers and in shown names.',

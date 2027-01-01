@@ -234,7 +234,7 @@ export function createGuide(o: GuideOptions): Guide {
       return send(res, 200, { token });
     }
     if (post && name === 'reopen') {
-      if (now() - opened < REOPEN_MS) return refuse(res, 429, 'A page was just opened. Look for it in your browser.');
+      if (now() - opened < REOPEN_MS) return refuse(res, 429, 'A page was just opened. Look for the Halfdoor window.');
       open();
       return send(res, 200, { ok: true });
     }

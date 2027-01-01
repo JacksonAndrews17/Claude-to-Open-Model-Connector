@@ -7,10 +7,10 @@
     if (!fid && ui.adder.dataset.v === sig) return;
     ui.adder.dataset.v = sig;
     const again = (f) => renderAdder(f);
-    const title = el('h3', null, 'Add folders');
+    const title = el('h3', null, 'Add a folder');
     if (!a.open) {
-      return swap(ui.adder, [title, el('p', null, 'Let the local model read one folder, several, a whole drive or the whole computer. Everything you add starts private.'),
-        el('div', { class: 'row' }, button('Choose what to add\u2026', async () => {
+      return swap(ui.adder, [title, el('p', null, 'One folder, several, or a whole drive. Everything you add starts private, and you read every answer until you choose otherwise.'),
+        el('div', { class: 'row' }, button('Add a folder\u2026', async () => {
           a.open = true; again('close');
           const [p, b] = await Promise.all([ask('GET', '/api/places'), ask('GET', '/api/browse')]);
           a.places = p.data ? p.data.places : []; a.browse = b.data || null; a.error = p.error || b.error || ''; again();
@@ -36,16 +36,16 @@
       again(a.confirm ? 'back' : 'add');
     };
     swap(ui.adder, [title,
-      el('p', { class: 'muted' }, 'Tick as many as you like. What you add is private: Claude gets nothing from it until you approve it. Hidden files, and files and folders named like passwords or keys, are never read.'),
+      el('p', { class: 'muted' }, 'Tick as many as you like. What you add is private: Claude gets nothing from it until you send it. Hidden files, and files and folders named like passwords or keys, are never read.'),
       a.places ? [el('h4', null, 'Usual places'), el('ul', { class: 'picks' }, a.places.map((p) => row('place:' + p.label, p.paths, safe(p.label), p.broad, p.added)))] : el('p', null, 'Looking\u2026'),
-      b ? [el('h4', null, 'Or find a folder'), el('p', null, 'In ', bdi(b.path)),
+      b ? [el('h4', null, 'Or find a folder'), el('p', { class: 'muted' }, 'Looking in ', el('strong', null, bdi(parts(b.path).at(-1) || b.path))),
         el('div', { class: 'row' }, b.parent ? button('\u2191 Up one folder', () => go(b.parent, 'up'), { fid: 'up' }) : null),
         b.folders.length ? el('ul', { class: 'picks' }, b.folders.map((d) => { const li = row(d.path, [d.path], bdi(d.name), false, d.added); const o = button('Open', () => go(d.path, 'up'), { fid: 'go-' + d.path }); o.setAttribute('aria-label', 'Open ' + plain(d.name)); li.append(o); return li; })) : el('p', { class: 'muted' }, 'No folders in here.'),
         b.more ? el('p', { class: 'muted' }, 'And ' + number(b.more) + ' more that are not shown.') : null] : null,
-      picked.length ? el('p', null, el('strong', null, 'Chosen: '), picked.map((c, i) => [i ? ', ' : '', bdi(c.name.replace(/^place:/, ''))])) : null,
+      picked.length ? el('p', null, el('strong', null, 'Chosen: '), picked.map((c, i) => [i ? ', ' : '', bdi(c.name.startsWith('place:') ? c.name.slice(6) : parts(c.name).at(-1) || c.name)])) : null,
       a.error ? el('p', { class: 'box bad', role: 'alert' }, safe(a.error)) : null,
       a.confirm ? yesNo('Confirm adding a large area', el('strong', null, 'Let the local model read this much?'), [
-        'The model on this computer may read documents anywhere in it: text, Word, PDF, Excel and CSV files, and saved emails. Claude can\'t. You pick the files for every job, and nothing goes to Claude until your review level lets it.',
+        'The model on this computer may read documents anywhere in it: text, Word, PDF, Excel and CSV files, and saved emails. Claude can\'t. You pick the files for every job, and nothing goes to Claude until you send it, unless you choose otherwise.',
         'Left out: system files, app data, hidden files, other people\'s accounts, and anything named like a password or key. A password written inside an ordinary document is not noticed, so look for those when you review.',
         'Your computer may ask you to allow access to places such as Desktop, Documents and Downloads. The name it shows may be \u201cnode\u201d.'],
         'Yes, add it', () => send(true), () => { a.confirm = false; again('add'); })

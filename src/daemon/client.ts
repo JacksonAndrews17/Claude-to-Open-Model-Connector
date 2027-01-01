@@ -68,7 +68,7 @@ interface Answer { ok?: boolean; result?: any; error?: { code: ErrorCode; messag
 
 export interface Client extends Core {
   ensure(): Promise<void>;
-  /** Opens the approval page in the person's browser. */
+  /** Opens the Halfdoor app. */
   openApproval(): Promise<void>;
   /** The same, unless one is already up. Opening a second one signs the first one out. */
   showApproval(): Promise<void>;

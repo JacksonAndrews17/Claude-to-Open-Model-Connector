@@ -119,8 +119,9 @@ function run() {
   view.loadRequest($.NSURLRequest.requestWithURL($.NSURL.URLWithString(given.url)));
 
   win.center;
-  win.makeKeyAndOrderFront(null);
   win.makeFirstResponder(view);
-  app.activateIgnoringOtherApps(true);
+  // It opened by itself, so the person may be typing somewhere else: it is seen, but the keys stay where they were.
+  if (given.quiet) win.orderFrontRegardless;
+  else { win.makeKeyAndOrderFront(null); app.activateIgnoringOtherApps(true); }
   app.run;
 }

@@ -57,6 +57,8 @@ test('on a Mac the address goes in on stdin and never in the arguments', () => {
     assert.deepEqual([given.url, given.width, given.height], [`http://127.0.0.1:5000${path}`, width, height]);
     assert.equal(run.options.detached, true);
   }
+  m.shell.open(URL_, () => assert.fail(), true);
+  assert.equal(JSON.parse(m.started.at(-1)!.stdin).quiet, true, 'one that opens by itself leaves the keyboard alone');
 });
 
 test('Windows takes Edge, then Chrome, from their fixed places, in app mode with a profile of its own', () => {
@@ -122,7 +124,7 @@ test('the page falls back to the browser with a new code, and offers to install 
   let installed = false;
   const page = await startPage({
     home, shell, fallbackMs: 300, routes: () => [],
-    app: { installed: () => installed, canInstall: () => true, install: () => { installed = true; return 'It is here.' } },
+    app: { installed: () => installed, canInstall: () => true, install: () => { installed = true; return 'It is here.' }, remove: () => { installed = false } },
   } as Partial<PageOptions> as PageOptions);
   t.after(() => page.close());
   const signIn = (url: string) => call(page.port, 'POST', '/api/session', { code: url.split('#')[1]!.split('&')[0] });
@@ -142,6 +144,35 @@ test('the page falls back to the browser with a new code, and offers to install 
   const made = await call(page.port, 'POST', '/api/app-install', {}, { 'x-lw-token': r.json.token });
   assert.deepEqual(made.json, { ok: true, where: 'It is here.' });
   assert.ok(installed && SHOW.test('tab:app'));
+  assert.equal((await call(page.port, 'POST', '/api/app-remove', {}, { 'x-lw-token': r.json.token })).status, 200);
+  assert.equal(installed, false);
+});
+
+test('an open window is brought forward, and is only replaced when it cannot be and nobody is typing', async t => {
+  const opened: { url: string; quiet?: boolean }[] = [], shell: Shell = { open: (url, _failed, quiet) => { opened.push({ url, ...(quiet && { quiet }) }); return () => {} }, browser: () => {} };
+  const desk = { jobs: () => [], namesKept: false, stopped: false, stops: 0 }, levels = { folders: () => [], everywhere: () => [] }, copies = { list: () => [] }, records = { due: () => undefined, events: () => [] };
+  const page = await startPage({ home: folder(t), shell, fallbackMs: 60_000, routes: () => [], settings: () => ({ model: 'm', bypass_minutes: 30, max_release_chars: 4000 }), desk, levels, copies, records, app: { installed: () => false, canInstall: () => false } } as unknown as PageOptions);
+  t.after(() => page.close());
+  const signIn = async (front: boolean) => {
+    const r = await call(page.port, 'POST', '/api/session', { code: opened.at(-1)!.url.split('#')[1]!.split('&')[0], front }), h = { 'x-lw-token': r.json.token as string };
+    return { state: async (q = '') => (await call(page.port, 'GET', `/api/state${q}`, undefined, h)).json, post: (p: string) => call(page.port, 'POST', `/api/${p}`, {}, h) };
+  };
+  page.nudge();
+  assert.deepEqual([opened.length, opened[0]!.quiet], [1, true], 'it opened by itself');
+  const own = await signIn(true), before = (await own.state()).show;
+  page.bring('tab:folders');
+  const after = await own.state();
+  assert.deepEqual([opened.length, after.show, after.show_first], [1, before + 1, 'tab:folders']);
+  await own.post('bye');
+  page.nudge();
+  assert.equal(opened.length, 2, 'a closed window is not waited for');
+  const tab = await signIn(false);
+  await tab.state('?editing=1');
+  page.bring();
+  assert.equal(opened.length, 2, 'typing is not thrown away');
+  await tab.state();
+  page.bring();
+  assert.equal(opened.length, 3, 'a browser tab cannot come forward, so a new window takes over');
 });
 
 const AWKWARD = 'a b\'s "q" $x `y` 100% é日';

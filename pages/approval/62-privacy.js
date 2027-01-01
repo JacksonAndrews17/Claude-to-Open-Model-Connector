@@ -68,7 +68,7 @@
     ui.appCard.hidden = !a.can_install && !a.installed;
     const error = appOffer.error ? el('p', { class: 'box bad', role: 'alert' }, safe(appOffer.error)) : null;
     swap(ui.appCard, [el('h3', null, 'Halfdoor in your apps'),
-      a.installed ? el('p', null, el('span', { class: 'badge' }, '\u2713 '), appOffer.where ? safe(appOffer.where) : 'Halfdoor is in ' + WHERE + ', so you can open it without Claude.')
+      a.installed ? [el('p', null, el('span', { class: 'badge' }, '\u2713 '), appOffer.where ? safe(appOffer.where) : 'Halfdoor is in ' + WHERE + ', so you can open it without Claude.'), error, el('div', { class: 'row' }, button('Remove it from my apps', () => { appOffer.where = appOffer.error = ''; ui.appCard.dataset.v = ''; act('app-remove', '/api/app-remove', {}, 'Removed. Your folders and choices are still here.'); }, { class: 'quiet', fid: 'app-out' }))]
         : [el('p', null, 'Add Halfdoor to ' + WHERE + ', so you can open it any time without asking Claude.'), error, el('div', { class: 'row' }, button('Add Halfdoor to my apps', addApp, { fid: 'app' }))]]);
     const status = el('p', { class: 'muted', role: 'status' }), back = (words, kind) => el('button', { type: 'button', class: kind, on: { click: () => shell.close(status) } }, words);
     const mark = el('img', { class: 'biglogo', alt: '', src: document.querySelector('link[rel=icon]').href });

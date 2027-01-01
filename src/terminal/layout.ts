@@ -34,7 +34,7 @@ export interface Frame {
 }
 
 export const MIN: Size = { cols: 40, rows: 14 };
-const KEYS: [string, string][] = [['a', 'approve'], ['r', 'reject'], ['n', 'next'], ['p', 'previous'], ['c', 'compare'], ['h', 'hidden details'], ['w', 'open the window'], ['q', 'quit']];
+const KEYS: [string, string][] = [['s', 'send to Claude'], ['d', 'don\'t send'], ['n', 'next'], ['p', 'previous'], ['c', 'compare'], ['h', 'hidden details'], ['w', 'open the window'], ['q', 'quit']];
 const span = (text: string, style?: Style): Span => ({ text, ...(style && { style }) });
 
 /** `monthly_rent` reads as "Monthly rent". Only its look changes. */
@@ -77,7 +77,7 @@ function answerDoc(item: Item, cols: number, now: number): Doc {
   const end = lines.length - 1, n = item.hidden.length;
   gap();
   add(span(n ? `${n === 1 ? '1 private detail' : `${n} private details`} hidden. Press h to see ${n === 1 ? 'it' : 'them'}.` : 'Nothing needed hiding.', 'dim'));
-  add(span('Hiding can miss things, so read it before you approve.', 'dim'));
+  add(span('Hiding can miss things, so read it before you send it.', 'dim'));
   add(span(`Expires ${left(item.expires_at, now)}. If you do nothing, it is not sent.`, 'dim'));
   return { lines, end, first: 0 };
 }
@@ -137,12 +137,12 @@ export function layout(item: Item | undefined, size: Size, v: View): Frame {
       ...wrap([span('Halfdoor is still reading. The next answer shows up here by itself.')], cols), [], ...more, ...notice], keys(cols, k => k === 'w' || k === 'q', () => false)) };
   }
   const doc = document(item, cols, v);
-  const foot = keys(cols, () => true, k => k === 'a' && !(v.seen && v.mode === 'answer'), v.mode);
+  const foot = keys(cols, () => true, k => k === 's' && !(v.seen && v.mode === 'answer'), v.mode);
   const top: Line[] = [[span('Halfdoor', 'bold'), span(`   ${v.n} of ${v.of} waiting`)], []];
   const room = rows - top.length - foot.length - more.length - notice.length - 2, page = Math.max(1, room);
   const last = Math.max(0, doc.lines.length - page), at = Math.max(0, Math.min(v.at, last)), end = v.mode === 'answer' && at + page > doc.end;
   const body = doc.lines.slice(at, at + page), where = at < last
-    ? [span(v.mode === 'answer' && !end ? 'More below. Press space to read on. You can approve once you reach the end.' : 'More below. Press space to read on.', 'bold')]
+    ? [span(v.mode === 'answer' && !end ? 'More below. Press space to read on. You can send it once you reach the end.' : 'More below. Press space to read on.', 'bold')]
     : v.mode !== 'answer' ? [span(`Press ${v.mode === 'compare' ? 'c' : 'h'} to go back to the answer.`, 'bold')] : [];
   const status = wrap(where, cols);
   // On a narrow window this sentence takes two lines. The second one takes the blank line above it.

@@ -47,7 +47,7 @@ export interface PageJob {
   stands_for: Hidden[];
   /** More results may still arrive. */
   running: boolean;
-  /** The person pressed "Approve the rest of this job". */
+  /** The person pressed "Send the rest of this job without asking". */
   rest_approved: boolean;
   released: number; withheld: number; items: PageItem[];
   /** Files that gave no answer. Claude is told only that they failed. */
@@ -150,7 +150,7 @@ export interface PagePreview {
 }
 
 /** One line of received.jsonl: what Claude actually got. */
-export interface Received { ts: string; /** Missing when Claude listed the folders and was shown names. */ job_id?: string; mode: Mode; chars: number; results: unknown[]; /** What the job was called and where it read, if the log still says. */ label?: string; source?: string }
+export interface Received { ts: string; /** Missing when Claude listed the folders and was shown names. */ job_id?: string; mode: Mode; chars: number; results: unknown[]; /** What the job was called and where it read, if the log still says. */ label?: string; source?: string; /** The person's own names for the files Claude knows by a stand-in, as far as they are still in memory. */ names?: Record<string, string> }
 
 /** When old records go. `off` deletes nothing. `ask` waits for a yes on the page. `auto` does not. */
 export interface DeleteRule { mode: 'off' | 'ask' | 'auto'; keep_days: number; kinds: RecordKind[] }
@@ -243,6 +243,7 @@ export interface ClaudeRecord {
  *   POST /api/stop          {}                        -> {ok}
  *   POST /api/resume        {}                        -> {ok}
  *   POST /api/app-install   {}                        -> {ok, where}  adds Halfdoor to this computer's apps. `where` is a sentence saying where
+ *   POST /api/app-remove    {}                        -> {ok}  takes it out again. Only what Halfdoor made
  *
  * A connected terminal (`halfdoor review --here`) has a token of its own, good for these and nothing else:
  *   GET  /api/state?used=                             -> TerminalState   `used` when a key was pressed since the last time

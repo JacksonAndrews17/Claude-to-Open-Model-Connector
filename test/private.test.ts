@@ -205,6 +205,15 @@ test('the floor may choose what is seen first, and nothing else', async t => {
   assert.equal(TOOLS.open_page.input.safeParse({ page: 'approval', show: 'job:job_1' }).success, false, 'Claude cannot choose it');
 });
 
+test('History shows the person their own file name, which Claude did not get and the disk does not hold', async t => {
+  const o = await make(t), alias = o.numbers.of('docs').file('Lease for Hana.docx');
+  o.events.push({ v: 1, seq: 1, ts: '2027-01-10T12:00:00.000Z', type: 'job.queued', actor: { kind: 'server' }, job_id: 'job_9', mode: 'private', source_id: 'docs', role: 'reader', label: 'Rents', units: 1, skipped: 0 } as never);
+  writeFileSync(join(o.home, 'received.jsonl'), JSON.stringify({ ts: '2027-01-10T12:01:00.000Z', job_id: 'job_9', tool: 'check_job', mode: 'private', chars: 4, results: [{ file: alias, text: '900' }, { file: 'file_999', text: '901' }] }) + '\n');
+  const s = await signIn(o), [entry] = (await s.get('/api/received')).json.entries;
+  assert.deepEqual([entry.label, entry.source, entry.names], ['Rents', 'docs', { [alias]: 'Lease for Hana.docx' }]);
+  assert.ok(!onDisk(o.home, 'Lease for Hana'));
+});
+
 test('the page works only from its own address, with a link that works once', async t => {
   const o = await make(t), port = o.page.port;
   await o.submit(facts);

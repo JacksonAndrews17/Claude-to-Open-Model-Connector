@@ -62,6 +62,8 @@ export interface Desk {
   /** What each stand-in in this folder's released text stands for. */
   names(source: string): ReadonlyMap<string, StandIn>;
   readonly namesKept: boolean;
+  /** The person's own name for a file Claude knows as file_012, while it is still in memory. For the page only. */
+  fileName(source: string, alias: string): string | undefined;
   /** Labels Claude already has stop working everywhere, instructions included. */
   forgetNames(source?: string): void;
   stop(): void; resume(): void; close(): void;
@@ -282,6 +284,7 @@ export function createDesk(o: {
     forget(id) { jobs.delete(id) },
     levelChanged(source) { for (const j of jobs.values()) if (j.source === source) j.rest = false },
     names: source => keys.get(source)?.all() ?? new Map(),
+    fileName: (source, alias) => numbers.of(source).realFile(alias),
     get namesKept() { return [...keys.values()].some(k => k.all().size) },
     forgetNames(source) {
       if (source !== undefined) { numbers.forget(source); keys.delete(source); return }
@@ -310,7 +313,7 @@ export function createDesk(o: {
     },
     edit(key, hash, text) {
       const { j, i } = waiting(key, hash);
-      if (typeof text !== 'string' || !text.trim()) throw new LwError('bad_input', 'There is no text left to send. Use Reject instead.');
+      if (typeof text !== 'string' || !text.trim()) throw new LwError('bad_input', 'There is no text left to send. Use Don\'t send instead.');
       if (i.structured) {
         let v: unknown;
         try { v = JSON.parse(text) } catch { v = undefined }

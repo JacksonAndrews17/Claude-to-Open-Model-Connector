@@ -28,7 +28,7 @@ export interface InstallDeps {
   /** Runs a system program to its end and throws if it fails. */
   run?: (command: string, args: string[], env?: NodeJS.ProcessEnv) => void;
 }
-export interface AppInstaller { installed(): boolean; canInstall(): boolean; /** Returns a sentence saying where the app is. */ install(): string }
+export interface AppInstaller { installed(): boolean; canInstall(): boolean; /** Returns a sentence saying where the app is. */ install(): string; /** Takes it out again. */ remove(): void }
 
 function settings(d: InstallDeps) {
   const {
@@ -215,5 +215,5 @@ export function removeApp(d: InstallDeps = {}): void {
 }
 
 export const appFor = (home: string): AppInstaller => ({
-  installed: () => appInstalled({ home }), canInstall: () => canInstallApp({ home }), install: () => installApp({ home }),
+  installed: () => appInstalled({ home }), canInstall: () => canInstallApp({ home }), install: () => installApp({ home }), remove: () => removeApp({ home }),
 });
