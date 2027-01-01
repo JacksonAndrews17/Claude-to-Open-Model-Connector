@@ -62,6 +62,8 @@ I want this to be the right setup, made simple. Private files stay on your own m
 
 It takes about 20 minutes, most of it downloading. You don't need to type any commands.
 
+**For normal chats with Claude, use the download below.** The Halfdoor plugin doesn't work in chats, even if you add it there. It is for [Claude Code](#claude-code).
+
 ### 1. Download Halfdoor
 
 | Your computer | Download |
@@ -103,7 +105,7 @@ Halfdoor opens with the exact text waiting to go to Claude. Press **Send to Clau
 
 ### Claude Code
 
-Halfdoor is also a plugin for Claude Code. You need [Node.js](https://nodejs.org) 22.18 or newer.
+Halfdoor is also a plugin for Claude Code. Cowork should run it too when it works on your own computer, but nobody has tried that. In normal chats, Claude ignores the part of a plugin that runs on your computer, so use the [download](#1-download-halfdoor) there. You need [Node.js](https://nodejs.org) 22.18 or newer.
 
 1. In Claude Code, type these two lines:
 
