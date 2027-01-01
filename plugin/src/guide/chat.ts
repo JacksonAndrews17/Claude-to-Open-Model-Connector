@@ -41,14 +41,14 @@ const OPEN_WAIT = 20, PICK_WAIT = 40;
 const SAY: Record<Status['next'], string> = {
   get_app: 'The local model needs a free app called Ollama. If they agree, call set_up with step "model_app" to open its download page. They install and open it, then tell you.',
   open_app: 'The model app is installed but not answering. If they agree, call set_up with step "model_app" to open it.',
-  get_model: 'Tell them the suggested model, its size and that it downloads once. If they agree, call set_up with step "model".',
+  get_model: 'Tell them the suggested model. If it is installed already, say that a suitable model is there. If not, say its size and that it downloads once. If they agree, call set_up with step "model".',
   wait: 'The model is downloading. They can keep using the computer. Call setup_status with wait_seconds to follow it, and say how far it is now and then.',
   practice: 'Offer a practice run on three made-up letters. If they agree, call set_up with step "practice". If they would rather skip it, go on to step "folder".',
   finish_practice: 'The practice is under way. Don\'t offer it again. Call check_job for it. If answers are waiting, say: "I\'ve opened the review window. Check what I\'ll receive, then come back here." If they can\'t find the window, open_page with "approval" brings it up.',
   add_folder: 'Offer to add a first folder of their own. If they agree, call set_up with step "folder", which opens their computer\'s folder chooser.',
   ready: 'Setup is done. Ask what they would like to know about their files, or suggest a task from list_tasks. Once only, you can offer the live floor with show_floor.',
 };
-const OWN_APP = 'First, once only, say: "Halfdoor has its own app, where you check what I receive. Want me to add it?" If they agree, call set_up with step "halfdoor_app". If they would rather not, the review window still opens by itself when it is needed.';
+const OWN_APP = 'First, once only, say: "Halfdoor has its own app, where you check what I receive. Want me to add it?" Wait for their answer before you go on. If they agree, call set_up with step "halfdoor_app". If they would rather not, the review window still opens by itself when it is needed.';
 const FOLDER: Record<Folder, string> = {
   choosing: 'The folder chooser is open on their screen. It may be behind another window. Call setup_status with wait_seconds to see when they have picked.',
   added: 'The folder is added as private: they check every answer in the review window before you get it. Tell them two things. Halfdoor controls only what goes through it, so you could still open the folder another way if they gave you access to it. And hiding can miss things, so they should read before they send.',

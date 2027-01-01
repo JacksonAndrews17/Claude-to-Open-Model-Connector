@@ -105,7 +105,7 @@
     const row = (cells) => el('tr', null, cells.map((c, i) => el('td', { 'data-h': columns[i] }, c)));
     const counts = (j) => [j.sent, j.chars, j.approved + j.edited, j.rejected + j.expired];
     const rows = d.jobs.slice(0, 12).map((j) => row([
-      el('span', { class: 'clamp' }, bdi(j.label || j.job_id)), el('span', { class: 'clamp' }, bdi(j.source)),
+      el('span', { class: 'clamp' }, bdi(j.label || j.job_id)), el('span', { class: 'clamp' }, bdi(nameOf(j.source))),
       el('span', { class: 'clamp' }, j.mode === 'open' ? 'Open: not reviewed' : LEVEL_NAME[j.level] || 'Private'), clock(j.first), ...counts(j)]));
     const more = d.jobs.slice(12);
     if (more.length) {
@@ -117,7 +117,7 @@
       facts([
         ['Period', dayOf(d.from) + ' to ' + dayOf(d.to)],
         ['Made', new Date(d.made_at).toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })],
-        ['Folder', d.source ? bdi(d.source) : 'All folders'],
+        ['Folder', d.source ? bdi(nameOf(d.source)) : 'All folders'],
         ['Job', d.job_id ? bdi(d.jobs[0]?.label || jobName || d.job_id) : 'All jobs'],
         ['Local model', d.models.length ? bdi(d.models.join(', ')) : 'Not recorded']]),
       d.jobs.length || named ? [

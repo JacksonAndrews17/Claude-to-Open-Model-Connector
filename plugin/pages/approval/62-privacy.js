@@ -23,11 +23,11 @@
     renderOverall();
   }
 
-  let guardTick = { on: false };
+  let guardTick = { on: true };
   async function loadGuard(done) {
     const gen = generation, r = await ask('GET', '/api/guard');
     if (gen !== generation || !r.data) return;
-    const g = r.data, secret = state ? state.folders.filter((f) => f.mode === 'private' && f.kind !== 'mail').length : 0;
+    const g = r.data, secret = state ? state.folders.filter((f) => f.mode === 'private' && f.kind !== 'mail' && f.source !== 'practice').length : 0;
     ui.guard.hidden = !secret;
     if (!secret) return;
     const canLimit = g.sandbox === 'off', todo = !g.problem && (g.rules.length || canLimit);

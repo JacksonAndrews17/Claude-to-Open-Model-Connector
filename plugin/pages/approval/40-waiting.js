@@ -70,9 +70,9 @@
     if (sig === view.headSig) return;
     view.headSig = sig;
     view.head.replaceChildren(
-      el('summary', null, el('span', { class: 'muted' }, 'Claude asked: '), bdi(j.label || j.job_id)),
+      el('summary', null, el('span', { class: 'muted' }, 'About this job: '), bdi(j.label || 'no name')),
       el('dl', { class: 'facts' },
-        el('dt', null, 'In full'), el('dd', null, safe(j.instruction), standsFor(j.stands_for)),
+        el('dt', null, 'Claude asked'), el('dd', null, safe(j.instruction), standsFor(j.stands_for)),
         folder?.kind === 'mail' ? mailJobFacts(folder) : [el('dt', null, 'Folder'), el('dd', null, bdi(folder ? folderName(folder) : j.source))],
         el('dt', null, 'Your choice'), el('dd', null, LEVEL_NAME[j.level] || plain(j.level)),
         el('dt', null, 'So far'), el('dd', null, j.released + ' sent to Claude, ' + j.withheld + ' not sent. ' + (j.running ? 'Still reading, so more may come.' : 'All files are read.')),
@@ -184,7 +184,7 @@
     card.notice = el('p', { class: 'box warn', role: 'alert', hidden: true });
     const limit = state.approval.max_release_chars;
     // Hiding is the normal case, so it is said once under the text. Everything else gets a warning of its own.
-    const odd = item.flags.filter((f) => f !== 'private_detail');
+    const odd = item.flags.filter((f) => f !== 'private_detail' && !(f === 'free_text' && !item.structured));
     const reasons = odd.length
       ? el('ul', { class: 'reasons', 'aria-label': 'Why this needs a closer look' }, odd.map((f) => el('li', null, REASONS[f] || plain(f), f === 'too_long' ? ' (' + limit + ' characters)' : '',
         f === 'left_visible' && item.left_visible?.length ? ': ' + item.left_visible.map((g) => GROUP_SHORT[g] || plain(g)).join(', ') : '', '.')))
@@ -195,8 +195,8 @@
     card.sourceBox = el('div', null, el('p', { class: 'text' }, 'Opening your file\u2026'));
     const doubt = item.flags.some((f) => f === 'checker_failed' || f === 'scanned' || f === 'check_incomplete');
     const compare = el('details', { class: 'compare', open: doubt || undefined, on: { toggle: () => scrollToQuote(card) } }, el('summary', null, 'Compare with your file'),
-      el('p', { class: 'legend' }, el('mark', { class: 'm-private' }, 'Private detail'), ' ', el('mark', { class: 'm-quoted' }, 'Used in the answer')), card.sourceBox);
-    const seen = stillShowing(item);
+      el('p', { class: 'legend' }, el('mark', { class: 'm-private' }, 'Private detail'), ' ', card.usedKey = el('mark', { class: 'm-quoted' }, 'Used in the answer')), card.sourceBox);
+    const seen = stillShowing(item, card);
     const many = item.hidden.length > 4;
     const list = el('ul', { class: 'hidden-list' }, item.hidden.map((h) => el('li', null, el('span', { class: 'v' }, bdi(h.value)), el('span', { class: 'muted' }, 'Claude sees'), el('mark', { class: 'ph' }, plain(h.label)))));
     const hidden = item.hidden.length
@@ -206,10 +206,11 @@
     card.actions = el('div', { class: 'decide' },
       button('Don\u2019t send', async () => { if (await act(card.key, '/api/reject', { key: card.key }, 'Not sent.')) flow.tally(false); }, { class: 'no', guard: '1' }),
       button('Edit', () => startEdit(card), { fid: 'edit' }), card.approve);
+    const job = state.jobs.find((j) => j.job_id === card.jobId);
     card.node.replaceChildren(
-      el('p', { class: 'from' }, 'From ', el('b', null, bdi(item.file)), item.part ? [', ', bdi(item.part)] : null),
-      card.title, card.notice, ...(reasons ? [reasons] : []), card.left, seen, hidden,
-      el('p', { class: 'muted small' }, 'Hiding can miss things, so read it before you send it.'),
+      el('p', { class: 'from' }, 'From ', el('b', null, bdi(fileShown(job && job.source, item.file))), item.part ? [', ', bdi(item.part)] : null),
+      card.title, job ? el('p', { class: 'muted ask-line' }, 'Claude asked: ', bdi(job.instruction)) : '', card.notice, ...(reasons ? [reasons] : []), card.left, seen, hidden,
+      el('p', { class: 'muted small' }, (item.flags.includes('free_text') && !item.structured ? 'The model wrote this in its own words. ' : '') + 'Hiding can miss things, so read all of it before you send it.'),
       compare, card.expiry, card.actions);
     if (card.observer) card.observer.disconnect();
     card.observer = new IntersectionObserver((entries) => {
@@ -224,13 +225,33 @@
    * What is still readable and looks like a name, an amount or a number, listed so that the eye lands on it. It is a
    * plain pattern, not a check: it says what to look at, never that the rest is fine.
    */
-  function stillShowing(item) {
+  function stillShowing(item, card) {
     const text = item.text.replace(/\[[a-z]+(?: \d+)?\]/g, '\u0000'), found = [];
     for (const re of [/[\p{L}\d.+-]+@[\p{L}\d-]+\.[\p{L}\d.-]+/gu, /[$\u00a3\u20ac]\s?\d[\d,.]*\d|[$\u00a3\u20ac]\s?\d/gu, /(?<![\p{L}\d])(?:\d[ -]?){6,}(?![\p{L}\d])/gu,
       /(?<![\p{L}\d])\p{Lu}[\p{Ll}\u2019'-]+(?: (?:of|and|&|de|van) | )\p{Lu}[\p{Ll}\u2019'-]+(?: \p{Lu}[\p{Ll}\u2019'-]+)*/gu]) {
       for (const m of text.match(re) || []) { const t = m.trim().replace(/[.,]$/, ''); if (!found.includes(t)) found.push(t); }
     }
-    return found.length ? el('p', { class: 'showing' }, el('strong', null, 'Claude can read: '), found.slice(0, 8).map((t) => [el('span', { class: 'seen' }, bdi(t)), ' ']), found.length > 8 ? 'and ' + (found.length - 8) + ' more.' : null) : '';
+    if (!found.length) return '';
+    const more = el('div', { hidden: true });
+    return el('div', { class: 'showing' }, el('p', null, el('strong', null, 'Claude can read: '), found.slice(0, 8).map((t) => [button(bdi(t), () => hideThis(card, t, more), { class: 'seen', needs: '' }), ' ']), found.length > 8 ? 'and ' + (found.length - 8) + ' more. ' : null,
+      el('span', { class: 'muted small' }, 'Press one to hide it.')), more);
+  }
+
+  /** Something the hiding missed: out of this one answer, or out of everything from this folder. */
+  function hideThis(card, t, box) {
+    const job = state.jobs.find((j) => j.job_id === card.jobId), f = job && state.folders.find((x) => x.source === job.source);
+    const shut = () => { box.hidden = true; };
+    box.hidden = false;
+    box.replaceChildren(el('div', { class: 'box', role: 'group', 'aria-label': 'Hide this from Claude' },
+      el('p', null, el('strong', null, 'Hide \u201c', bdi(t), '\u201d from Claude?')),
+      el('div', { class: 'row' },
+        f ? button('In every answer from ' + (f.kind === 'mail' ? 'this mailbox' : 'this folder'), async () => {
+          if (await savePrivacy(f, { words: [...f.privacy.words, t] }, false)) { shut(); say('Hidden from now on. Read the answer once more, then send it.', true); }
+        }) : null,
+        button('Only in this answer', () => { shut(); startEdit(card, t); }, { needs: '' }),
+        button('Cancel', shut, { class: 'quiet', needs: '' }))));
+    applyEnabled();
+    box.querySelector('button').focus();
   }
 
   async function loadSource(card) {
@@ -264,6 +285,7 @@
       if (!card.quote && kinds.includes('quoted')) card.quote = mark;
       pre.append(mark);
     }
+    card.usedKey.hidden = !card.quote;
     card.pre = pre;
     card.scrolled = false;
     card.sourceBox.replaceChildren(pre);
@@ -306,17 +328,19 @@
         last.focus();
         return true;
       },
+      hideAll(t) { for (const b of boxes) b.box.value = b.box.value.split(t).join('[hidden]'); },
       clean() { for (const b of boxes) b.box.value = b.box.value.replace(UNSEEN, ''); },
       area: { get value() { return whole(); }, focus: () => (last || boxes[0].box).focus(), addEventListener: (e, f) => node.addEventListener(e, f) }
     };
   }
 
-  function startEdit(card) {
+  function startEdit(card, hideFirst) {
     card.edit = true;
     card.editBase = card.item.text;
     const fields = card.item.structured ? fieldEditor(card.item) : null;
     const area = fields ? fields.area : el('textarea', { spellcheck: 'false', 'aria-label': 'Text Claude will receive. You can change it.' });
-    if (!fields) area.value = card.item.text;
+    if (!fields) area.value = hideFirst ? card.item.text.split(hideFirst).join('[hidden]') : card.item.text;
+    else if (hideFirst) fields.hideAll(hideFirst);
     const warning = el('div', { hidden: true });
     const error = el('p', { class: 'box bad', role: 'alert', hidden: true });
     const changed = el('div', { hidden: true });

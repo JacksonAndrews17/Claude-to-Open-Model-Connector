@@ -37,7 +37,7 @@
     };
     swap(ui.adder, [title,
       el('p', { class: 'muted' }, 'Tick as many as you like. What you add is private: Claude gets nothing from it until you send it. Hidden files, and files and folders named like passwords or keys, are never read.'),
-      a.places ? [el('h4', null, 'Usual places'), el('ul', { class: 'picks' }, a.places.map((p) => row('place:' + p.label, p.paths, safe(p.label), p.broad, p.added)))] : el('p', null, 'Looking\u2026'),
+      a.places ? [el('h4', null, 'Usual places'), el('ul', { class: 'picks' }, [...a.places].sort((x, y) => x.broad - y.broad).map((p) => row('place:' + p.label, p.paths, safe(p.label), p.broad, p.added)))] : el('p', null, 'Looking\u2026'),
       b ? [el('h4', null, 'Or find a folder'), el('p', { class: 'muted' }, 'Looking in ', el('strong', null, bdi(parts(b.path).at(-1) || b.path))),
         el('div', { class: 'row' }, b.parent ? button('\u2191 Up one folder', () => go(b.parent, 'up'), { fid: 'up' }) : null),
         b.folders.length ? el('ul', { class: 'picks' }, b.folders.map((d) => { const li = row(d.path, [d.path], bdi(d.name), false, d.added); const o = button('Open', () => go(d.path, 'up'), { fid: 'go-' + d.path }); o.setAttribute('aria-label', 'Open ' + plain(d.name)); li.append(o); return li; })) : el('p', { class: 'muted' }, 'No folders in here.'),

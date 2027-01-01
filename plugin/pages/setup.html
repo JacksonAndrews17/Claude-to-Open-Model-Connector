@@ -321,7 +321,7 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
         p('Your computer may ask you to allow access to places such as Desktop and Documents. The name it shows may be \u201cnode\u201d.')),
       el('div', { class: 'row' }, button('sure', 'Yes, add it', () => addChosen(true), { class: 'primary' }), button('unsure', 'Go back', () => { a.confirm = false; draw(); }))];
     return [el('h3', null, 'Usual places'),
-      a.places ? el('ul', { class: 'picks', 'data-id': 'usual', 'data-scroll': true }, a.places.map((x) => row('place:' + x.label, { name: x.label, paths: x.paths, broad: x.broad }, x.added))) : p('Looking\u2026'),
+      a.places ? el('ul', { class: 'picks', 'data-id': 'usual', 'data-scroll': true }, [...a.places].sort((x, y) => x.broad - y.broad).map((x) => row('place:' + x.label, { name: x.label, paths: x.paths, broad: x.broad }, x.added))) : p('Looking\u2026'),
       b ? [el('h3', null, 'Or find a folder'), p('In ', el('bdi', null, b.path)),
         b.parent ? el('div', { class: 'row' }, button('up', '\u2191 Up one folder', () => look(b.parent))) : null,
         b.folders.length ? el('ul', { class: 'picks', 'data-id': 'found', 'data-scroll': true }, b.folders.map((d) => { const o = button('in-' + d.path, 'Open', () => look(d.path)); o.setAttribute('aria-label', 'Open ' + d.name); return row(d.path, { name: d.name, paths: [d.path], broad: false }, d.added, o); })) : p('No folders in here.'),

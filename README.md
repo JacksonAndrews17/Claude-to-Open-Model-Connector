@@ -135,7 +135,7 @@ Halfdoor opens with the exact text waiting to go to Claude. Press **Send to Clau
 ## Stay in control
 
 - **The Halfdoor app.** It opens by itself when an answer is waiting, and holds your folders, mail, privacy choices and history. You can add it to your apps, or ask Claude to open it. Claude can't press anything in it for you. Prefer a terminal? [Review there instead](docs/PRIVATE-FOLDERS.md#review-in-a-terminal).
-- **Stop everything.** One button in the app stops every job and holds all text you haven't released.
+- **Stop everything.** One button in the app stops every job. Answers that were waiting for you are dropped, not sent.
 - **How often it checks with you.** You read every answer until you choose otherwise, for one folder or all of them. Only you can change it. Answers from scans always wait for you. [What each choice does](docs/PRIVATE-FOLDERS.md#how-often-halfdoor-checks-with-you).
 - **What Claude can see.** For each private folder you choose whether names are shown, which kinds of detail are hidden, and your own words to hide, in one folder or in all of them. Hidden details get a number, such as `[name 3]`, so Claude can still follow who is who. Names, contact details, account numbers and health details start hidden, and dates and amounts start shown. Hiding helps you review. It misses things. [Choose what Claude can see](docs/PRIVATE-FOLDERS.md#choose-what-claude-can-see).
 - **Try it on a file.** Pick a file in a private folder and see it with its details hidden, or see the answer to a question as Claude would get it. Try out words to hide. No job runs and Claude gets nothing. [How to try it](docs/PRIVATE-FOLDERS.md#try-it-on-a-file).

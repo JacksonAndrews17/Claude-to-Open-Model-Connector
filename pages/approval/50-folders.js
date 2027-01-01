@@ -13,13 +13,25 @@
   }
   const nameOf = (source) => { const f = state.folders.find((x) => x.source === source); return f ? folderName(f) : source; };
   /** The checks in src/private/routes.ts speak to people who know the settings files. These say the same in a few words. */
-  const CODE_WAY = 'Claude Code could open it', APP_WAY = 'A Claude add-on could open it', NO_CHECK = 'Not fully checked';
+  const CODE_WAY = 'Claude Code could open it', APP_WAY = 'A Claude add-on could open it', PART_WAY = 'Claude Code is partly blocked', WIN_WAY = 'Claude Code is mostly blocked', NO_CHECK = 'Not fully checked';
+  const WAY_ORDER = [APP_WAY, CODE_WAY, PART_WAY, WIN_WAY, NO_CHECK];
   const WAYS = {
-    [CODE_WAY]: 'Halfdoor controls only what goes through it. Claude\u2019s coding tool can open files by itself unless it is told to stay out.',
+    [CODE_WAY]: 'Halfdoor controls only what goes through it. Claude\u2019s coding tool can open files by itself unless it is told to stay out. If nobody uses Claude Code on this computer, you can leave this.',
+    [PART_WAY]: 'It is told not to open this folder, but a script it runs still could. To close that too, tick \u201cAlso limit the commands it runs\u201d under Privacy.',
+    [WIN_WAY]: 'It is told not to open this folder, but a script it runs still could. Windows has no way to close that, so avoid using Claude Code on this computer for private work.',
     [APP_WAY]: 'Another add-on in the Claude app can reach this folder, so Claude could read it without asking you. Turn it off in the Claude app, under Settings, then Extensions.',
     [NO_CHECK]: 'Halfdoor could not check every other way Claude might open this folder.',
   };
-  const wayIn = (list) => [...new Set(list.map((w) => /could not be read|did not finish/.test(w) ? NO_CHECK : /Claude Desktop/.test(w) ? APP_WAY : CODE_WAY))];
+  const wayIn = (list) => {
+    const all = new Set(list.map((w) => /could not be read|did not finish/.test(w) ? NO_CHECK : /Claude Desktop/.test(w) ? APP_WAY : /sandbox does not run/.test(w) ? WIN_WAY : /sandbox/.test(w) ? PART_WAY : CODE_WAY));
+    if (all.has(CODE_WAY)) for (const w of [PART_WAY, WIN_WAY]) all.delete(w);
+    return [...all].sort((a, b) => WAY_ORDER.indexOf(a) - WAY_ORDER.indexOf(b));
+  };
+  /** A message's own subject and date, without the code that keeps two alike apart. */
+  const fileShown = (source, file) => {
+    const m = state.folders.some((f) => f.source === source && f.kind === 'mail') && /^(\d{4}-\d\d-\d\d) (.*) \([0-9a-f]{8}\)$/s.exec(String(file));
+    return m ? '\u201c' + m[2] + '\u201d, ' + new Date(m[1] + 'T12:00:00').toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) : file;
+  };
   const inside = (f) => parts(f.path).at(-2);
   const needsYou = (f) => f.left_out.length > 0 || !!(f.asked_for && !leftAlone.has(f.source + JSON.stringify(f.asked_for))) || (f.kind === 'mail' && mailNeeds(f));
 
@@ -32,6 +44,7 @@
   }
 
   function renderFolders() {
+    mailArrived();
     for (const f of state.folders) {
       let view = folderViews.get(f.source);
       if (!view) { view = { node: el('article'), sig: '', row: el('button', { type: 'button', class: 'line', on: { click: () => openFolder(view.folder) } }), rowSig: '' }; folderViews.set(f.source, view); }
@@ -55,7 +68,7 @@
     if (head.dataset.v === sig) return;
     head.dataset.v = sig;
     head.replaceChildren(...(place === 'folders'
-      ? [el('h2', null, 'Folders'), el('p', { class: 'lead' }, n ? 'The model on this computer can read these for you. Claude can\u2019t open them.' : 'Add a folder, and the model on this computer can read it for you. Claude can\u2019t open it.')]
+      ? [el('h2', null, 'Folders'), el('p', { class: 'lead' }, n ? 'The model on this computer can read these for you. Halfdoor never gives Claude the files.' : 'Add a folder, and the model on this computer can read it for you. Halfdoor never gives Claude the files.')]
       : [el('h2', null, 'Mail'), el('p', { class: 'lead' }, 'Let the model on this computer read mail for you. You choose what it may read, and what Claude gets is up to you.')]));
   }
 
@@ -65,9 +78,9 @@
     if (sig === view.rowSig) return;
     view.rowSig = sig;
     const mail = f.kind === 'mail';
-    const notes = [LEVEL_ROW[level], f.size && !mail ? filesText(f.size.files) + (f.size.counting ? ' so far' : '') : null].filter(Boolean).join(' \u00b7 ');
+    const notes = [mail ? mailAccount(f).name : null, LEVEL_ROW[level], f.size && !mail ? filesText(f.size.files) + (f.size.counting ? ' so far' : '') : null].filter(Boolean).join(' \u00b7 ');
     view.row.replaceChildren(icon(SCREENS[mail ? 2 : 1][2]), el('span', { class: 'grow' }, el('strong', null, bdi(folderName(f))), el('span', { class: 'muted' }, notes)),
-      needsYou(f) ? el('span', { class: 'pill' }, mail ? 'Not ready yet' : 'Needs you') : f.warnings.length ? el('span', { class: 'pill' }, wayIn(f.warnings)[0]) : '', icon(CHEVRON));
+      needsYou(f) ? el('span', { class: 'pill' }, mail ? (state.mail?.boxes.find((b) => b.source === f.source)?.signed_in === false ? 'Sign in again' : 'Choose what Halfdoor may read') : 'Needs you') : f.warnings.length ? el('span', { class: 'pill' }, wayIn(f.warnings)[0]) : '', icon(CHEVRON));
   }
 
   function drawFolder(view) {
@@ -86,7 +99,7 @@
       el('h2', null, bdi(folderName(f))),
       el('p', { class: 'lead' }, mail ? mailAccount(f).name : [at ? ['In ', bdi(at), '. '] : null, f.size ? sizeText(f.size) : null, f.broad ? ' You pick the files for each job.' : null]),
       f.warnings.length ? el('div', { class: 'box warn' }, wayIn(f.warnings).map((w) => [el('p', null, el('strong', null, w + '.')), el('p', null, WAYS[w])]),
-        wayIn(f.warnings).includes(CODE_WAY) ? el('div', { class: 'row' }, button('Keep Claude Code out', () => { showTab('privacy'); ui.guard.scrollIntoView({ block: 'center' }); }, { fid: 'guard', needs: '' })) : null,
+        wayIn(f.warnings).some((w) => w === CODE_WAY || w === PART_WAY) ? el('div', { class: 'row' }, button('Open Privacy', () => { showTab('privacy'); ui.guard.scrollIntoView({ block: 'center' }); }, { fid: 'guard', needs: '' })) : null,
         el('details', { class: 'small' }, el('summary', null, 'Advanced'), f.warnings.map((w) => el('p', null, safe(w))))) : null,
       ...f.left_out.map((path) => leftOut(view, f, path)),
       f.asked_for && !leftAlone.has(f.source + JSON.stringify(f.asked_for)) ? askedFor(view, f) : null];

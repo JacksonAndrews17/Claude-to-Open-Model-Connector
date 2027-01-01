@@ -18,6 +18,14 @@
     mailTop = { node: el('section', { class: 'mb card', 'aria-label': 'Connect a mailbox' }), sig: '', open: null, forms: {}, error: '', removed: null, problem: '' };
   }
 
+  /** A mailbox that was just connected opens by itself, because nothing can be read until the person chooses. */
+  let mailHad = null;
+  function mailArrived() {
+    const now = state.folders.filter((f) => f.kind === 'mail').map((f) => f.source), fresh = mailHad && now.find((s) => !mailHad.includes(s));
+    mailHad = now;
+    if (fresh && tab === 'mail') { places.mail.open = fresh; ui.toast.hidden = true; window.scrollTo(0, 0); }
+  }
+
   function mailAccount(f) {
     const [, provider, ...rest] = String(f.path).split(':');
     return { provider, address: rest.join(':'), name: MAIL_NAME[provider] || 'Mail' };
@@ -135,7 +143,7 @@
   function mailWaiting(signing, fid) {
     return el('div', { class: 'box warn' },
       el('p', { role: 'status' }, 'Waiting for you to sign in on ' + (MAIL_COMPANY[signing.provider] || 'the company') + '\'s page, in your browser.'),
-      el('div', { class: 'row' }, button('Cancel', () => mailSend('mail-cancel', '/api/mail-cancel', {}, () => {}), { fid })));
+      el('div', { class: 'row' }, button('Cancel', () => { ui.toast.hidden = true; mailSend('mail-cancel', '/api/mail-cancel', {}, () => {}); }, { fid })));
   }
 
   function mailForm(provider) {
@@ -182,7 +190,7 @@
       el('p', { class: 'muted' }, 'You sign in on the company\u2019s own page, in your browser. Halfdoor can only read. It can\u2019t send, change or delete anything.'),
       m.signing_in ? mailWaiting(m.signing_in, 'mc-wait') : null,
       m.problem ? el('div', { class: 'box bad' }, el('p', null, safe(m.problem)),
-        el('div', { class: 'row' }, button('Dismiss', () => mailSend('mail-cancel', '/api/mail-cancel', {}, () => {}), { fid: 'mc-dismiss' }))) : null,
+        el('div', { class: 'row' }, button('Dismiss', () => { ui.toast.hidden = true; mailSend('mail-cancel', '/api/mail-cancel', {}, () => {}); }, { fid: 'mc-dismiss' }))) : null,
       t.removed ? el('div', { class: 'box warn' }, el('p', { role: 'status' }, 'Disconnected. To finish, you can also remove Halfdoor in your ' + MAIL_COMPANY[t.removed] + ' account\'s app permissions.'),
         el('div', { class: 'row' }, button('Close', () => { t.removed = null; redraw(); }, { needs: '', fid: 'mc-removed' }))) : null,
       rows,

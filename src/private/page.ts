@@ -148,7 +148,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       presets: PRESETS, preset_note: PRESET_NOTE,
       app: { installed: app.installed(), can_install: app.canInstall() },
       jobs: desk.jobs(), copies: copies.list(), names_kept: desk.namesKept, asks: o.asks?.waiting() ?? [], everywhere: levels.everywhere(),
-      folders: levels.folders().map(f => ({ ...f, broad: false, left_out: [], ...o.about?.(f.source), kind: f.path.startsWith('mail:') ? 'mail' as const : 'folder' as const, warnings: f.mode === 'private' && !f.path.startsWith('mail:') ? warnings(f.path) : [] })),
+      folders: levels.folders().map(f => ({ ...f, broad: false, left_out: [], ...o.about?.(f.source), kind: f.path.startsWith('mail:') ? 'mail' as const : 'folder' as const, warnings: f.mode === 'private' && !f.path.startsWith('mail:') && f.source !== 'practice' ? warnings(f.path) : [] })),
       ...(o.mail && { mail: await o.mail.state() }),
     };
   };
@@ -156,11 +156,14 @@ export async function startPage(o: PageOptions): Promise<Page> {
     let text = '';
     try { text = readFileSync(receivedPath(o.home), 'utf8') } catch { return [] }
     const jobs = new Map(records.events().flatMap(e => e.type === 'job.queued' ? [[e.job_id, { label: e.label, source: e.source_id }] as const] : []));
+    const alone = new Set(records.events().flatMap(e => e.type === 'gate.auto_released' ? [`${e.job_id}/${e.item.id}`] : []));
     return text.split('\n').filter(Boolean).slice(-200).reverse().flatMap(l => {
       try {
         const { ts, job_id, mode, chars, results } = JSON.parse(l) as Received, job = job_id ? jobs.get(job_id) : undefined;
         const names = job ? results.flatMap(r => { const alias = (r as { file?: unknown } | null)?.file, real = typeof alias === 'string' && desk.fileName(job.source, alias); return real ? [[alias, real]] : [] }) : [];
-        return [{ ts, job_id, mode, chars, results, ...job, ...(names.length && { names: Object.fromEntries(names) as Record<string, string> }) }];
+        const said = JSON.stringify(results), stands_for = job ? [...desk.names(job.source).values()].filter(s => said.includes(s.label)).map(s => ({ label: s.label, value: s.value ?? s.forms.join(' or ') })) : [];
+        const unseen = results.flatMap(r => { const id = (r as { item_id?: unknown } | null)?.item_id; return typeof id === 'string' && alone.has(`${job_id}/${id}`) ? [id] : [] });
+        return [{ ts, job_id, mode, chars, results, ...job, ...(names.length && { names: Object.fromEntries(names) as Record<string, string> }), ...(stands_for.length && { stands_for }), ...(unseen.length && { unseen }) }];
       } catch { return [] }
     });
   };

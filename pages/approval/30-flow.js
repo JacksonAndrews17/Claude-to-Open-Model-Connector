@@ -60,6 +60,9 @@
       ui.due.hidden = tab === 'waiting' && !!step;
       const where = list.indexOf(step);
       ui.bar.firstChild.style.width = left + done ? Math.round(100 * done / (left + done)) + '%' : '0';
+      const asking = tab === 'waiting' && !!step;
+      if (!asking) { ui.app.classList.remove('menu'); ui.more.setAttribute('aria-expanded', 'false'); setText(ui.more, 'Menu'); }
+      ui.app.classList.toggle('asking', asking);
       drawNav(where, list.length);
       drawEnd(!step);
     }
@@ -80,7 +83,7 @@
       nav.node.hidden = of < 2;
       nav.back.disabled = where <= 0;
       nav.next.disabled = where >= of - 1;
-      setText(nav.text, (where + 1) + ' of ' + of);
+      setText(nav.text, (order.every((s) => s.key.startsWith('job:')) ? 'Job ' : '') + (where + 1) + ' of ' + of);
     }
 
     function drawEnd(on) {

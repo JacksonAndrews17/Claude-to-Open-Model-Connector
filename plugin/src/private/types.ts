@@ -150,7 +150,7 @@ export interface PagePreview {
 }
 
 /** One line of received.jsonl: what Claude actually got. */
-export interface Received { ts: string; /** Missing when Claude listed the folders and was shown names. */ job_id?: string; mode: Mode; chars: number; results: unknown[]; /** What the job was called and where it read, if the log still says. */ label?: string; source?: string; /** The person's own names for the files Claude knows by a stand-in, as far as they are still in memory. */ names?: Record<string, string> }
+export interface Received { ts: string; /** Missing when Claude listed the folders and was shown names. */ job_id?: string; mode: Mode; chars: number; results: unknown[]; /** What the job was called and where it read, if the log still says. */ label?: string; source?: string; /** The person's own names for the files Claude knows by a stand-in, as far as they are still in memory. */ names?: Record<string, string>; /** What the labels in these answers stand for, as far as that is still in memory. */ stands_for?: Hidden[]; /** Ids of the answers that went without the person reading them. */ unseen?: string[] }
 
 /** When old records go. `off` deletes nothing. `ask` waits for a yes on the page. `auto` does not. */
 export interface DeleteRule { mode: 'off' | 'ask' | 'auto'; keep_days: number; kinds: RecordKind[] }

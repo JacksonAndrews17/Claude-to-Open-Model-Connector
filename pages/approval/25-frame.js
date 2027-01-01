@@ -25,13 +25,18 @@
     u.panels.app = el('section', { id: 'view-app', 'aria-label': 'Halfdoor in your apps' });
     const mark = el('img', { class: 'logo', alt: '', src: document.querySelector('link[rel=icon]').href });
     u.status = el('p', { class: 'status' });
-    u.stop = button('Stop everything', () => act('stop', '/api/stop', {}, 'Stopped. Nothing more will go to Claude.'), { class: 'quiet stop' });
+    u.stop = button('Stop everything', async () => {
+      const n = flow.left();
+      if (!await act('stop', '/api/stop', {}, 'Stopped. Nothing more will go to Claude.')) return;
+      setText(u.stoppedText, 'Everything is stopped. Nothing goes to Claude.' + (n ? ' ' + (n === 1 ? 'What was waiting for you was' : 'The ' + n + ' things waiting for you were') + ' dropped and not sent. Ask Claude again if you need them.' : ''));
+    }, { class: 'quiet stop' });
+    u.stoppedText = el('span', null, 'Everything is stopped. Nothing goes to Claude.');
     const liveView = button([icon(LIVE_ICON), el('span', null, 'Live view')], () => act('live', '/api/live-view', {}), { class: 'nav' });
     liveView.title = 'Watch the model work, in a window of its own';
 
     u.offline = el('div', { class: 'banner bad', role: 'alert', hidden: true }, 'Not connected. Nothing is being sent from this window.');
     u.stopped = el('div', { class: 'banner bad', role: 'alert', hidden: true },
-      el('span', null, 'Everything is stopped. Nothing goes to Claude.'), button('Start again', () => act('resume', '/api/resume', {}, 'Started again.')));
+      u.stoppedText, button('Start again', () => act('resume', '/api/resume', {}, 'Started again.').then(() => setText(u.stoppedText, 'Everything is stopped. Nothing goes to Claude.'))));
     u.bypass = el('div', { role: 'alert' });
     u.due = el('div');
 
@@ -49,11 +54,12 @@
     u.toastText = el('span');
     u.toast = el('div', { class: 'toast', hidden: true }, u.toastText, el('button', { type: 'button', class: 'quiet', on: { click: () => { u.toast.hidden = true; } } }, 'Close'));
 
+    u.more = el('button', { type: 'button', class: 'more', 'aria-expanded': 'false', on: { click: () => { const on = u.app.classList.toggle('menu'); u.more.setAttribute('aria-expanded', String(on)); setText(u.more, on ? 'Close' : 'Menu'); } } }, 'Menu');
     root.replaceChildren(
-      el('div', { class: 'app' },
+      u.app = el('div', { class: 'app' },
         el('header', { class: 'side' },
           el('div', { class: 'brand' }, mark, el('h1', null, 'Halfdoor')),
-          el('nav', { class: 'screens', 'aria-label': 'Screens' }, Object.values(u.tabs)),
+          el('nav', { class: 'screens', 'aria-label': 'Screens' }, Object.values(u.tabs), u.more),
           el('div', { class: 'foot' }, liveView, u.status, u.stop)),
         el('div', { class: 'body' }, u.bar, el('div', { class: 'banners' }, u.offline, u.stopped, u.bypass, u.due),
           el('main', null, Object.values(u.panels)))),
@@ -66,6 +72,7 @@
   function showTab(id) {
     if (id === 'drafts') id = 'waiting'; // Drafts come up in the same line as everything else that waits.
     tab = id;
+    ui.toast.hidden = true;
     const review = id === 'waiting';
     for (const key of Object.keys(ui.panels)) ui.panels[key].hidden = key !== id;
     for (const key of Object.keys(ui.tabs)) { if (key === id) ui.tabs[key].setAttribute('aria-current', 'page'); else ui.tabs[key].removeAttribute('aria-current'); }
@@ -97,7 +104,7 @@
     ui.count.hidden = !count;
     setText(ui.count, count > 99 ? '99+' : String(count));
     ui.tabs.waiting.setAttribute('aria-label', count ? 'Review, ' + count + ' waiting for you' : 'Review');
-    setText(ui.status, state.stopped ? 'Stopped' : state.jobs.some((j) => j.running) ? 'Reading files\u2026' : 'Ready');
+    setText(ui.status, state.stopped ? 'Stopped' : state.jobs.some((j) => j.running) ? 'Reading\u2026' : 'Ready');
     ui.stop.hidden = state.stopped;
     if (count !== lastCount) {
       const more = count > lastCount;

@@ -66,7 +66,7 @@
     ui.toastText.replaceChildren(safe(message));
     ui.toast.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { ui.toast.hidden = true; }, 9000);
+    toastTimer = setTimeout(() => { ui.toast.hidden = true; }, 6000);
   }
 
   function setText(node, value) { if (node.textContent !== value) node.textContent = value; }

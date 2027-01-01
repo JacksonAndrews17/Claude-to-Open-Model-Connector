@@ -64,7 +64,8 @@
   function historyRow(h) {
     const k = JSON.stringify([h.ts, h.job_id, h.chars]), n = h.results.length;
     const slot = el('div', { class: 'got' });
-    const fill = () => { if (!slot.firstChild) slot.append(el('p', { class: 'muted' }, h.job_id ? 'Claude received exactly this:' : 'Claude was shown these names:'), ...h.results.map((r, i) => gotOne(r, i, h))); };
+    const fill = () => { if (!slot.firstChild) slot.append(el('p', { class: 'muted' }, h.job_id ? 'Claude received exactly this:' : 'Claude was shown these names:'), ...h.results.map((r, i) => gotOne(r, i, h)),
+      h.stands_for ? el('div', null, el('p', { class: 'muted' }, 'Who and what the labels mean. Only you see this:'), standsFor(h.stands_for)) : ''); };
     const details = el('details', { class: 'line', on: { toggle: () => { if (details.open) { openEntries.add(k); fill(); } else openEntries.delete(k); } } },
       el('summary', null, el('span', { class: 'grow' }, el('strong', null, h.job_id ? bdi(h.label || 'A job') : 'Names of your folders and files'),
         el('span', { class: 'muted' }, [h.source ? [bdi(nameOf(h.source)), ' \u00b7 '] : null, h.job_id ? (n === 1 ? '1 answer' : n + ' answers') : 'In a list of folders', h.mode === 'open' ? ' \u00b7 open folder' : ''])),
@@ -82,6 +83,7 @@
     const text = r.items ? JSON.stringify(r.items, null, 2) : String(r.text ?? '');
     // Claude may have got a stand-in such as file_012. The person sees their own name for the file while Halfdoor still knows it.
     const own = h.names && h.names[r.file], hidden = h.mode === 'private' && /^file_\d+$/.test(r.file) && own !== r.file;
-    return el('div', null, el('p', { class: 'from' }, el('b', null, hidden && !own ? 'Answer ' + (i + 1) : bdi(own || r.file)), r.part ? [', ', bdi(r.part)] : null,
-      hidden ? el('span', { class: 'muted small' }, ' \u00b7 ', own ? 'Claude wasn\u2019t told the file name' : 'file name not kept') : null), el('div', { class: 'text' }, answerView({ text, structured: !!r.items })));
+    return el('div', null, el('p', { class: 'from' }, el('b', null, hidden && !own ? 'Answer ' + (i + 1) : bdi(fileShown(h.source, own || r.file))), r.part ? [', ', bdi(r.part)] : null,
+      hidden ? el('span', { class: 'muted small' }, own ? ' \u00b7 Claude calls it ' + r.file : ' \u00b7 file name no longer known') : null,
+      (h.unseen || []).includes(r.item_id) ? [' ', el('span', { class: 'pill' }, 'Sent without you reading it')] : null), el('div', { class: 'text' }, answerView({ text, structured: !!r.items })));
   }

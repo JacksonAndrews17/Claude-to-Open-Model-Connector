@@ -18,7 +18,7 @@ If you have no Halfdoor tools, such as `list_sources`, use the `halfdoor-setup` 
    - `still_searching` means call again with the same values.
    - Tell the user what a search left out: `matched` above `max_files`, and any `not_searched`. A word search can miss files.
 3. Call `check_job` until the status is `done`, `failed` or `cancelled`. Pass `next_after` back as `after`. While `more` is true, there is another page ready.
-4. If the status is `waiting_approval`, say: "I've opened the review window. Check what I'll receive, then come back here." Stop polling, and carry on when they say they have finished.
+4. If the status is `waiting_approval`, say: "I've opened the review window. Check what I'll receive, then come back here." Stop polling, and carry on when they say they have finished. If they ask who "[name 1]" or which file "file_001" is, you can't know: tell them History in the Halfdoor app shows it to them.
 5. Report the result with every failed, skipped or withheld file. Small local models miss things and add wrong ones, so say what still needs a check.
 
 For a long job, call `say_step` when you move to a new step. Never put private details in it.
