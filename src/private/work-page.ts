@@ -20,7 +20,7 @@ const Body = {
   'work-redo': z.strictObject({ job_id, units: z.array(unit_id).min(1).max(2000), note: z.string().trim().min(1).max(2000) }),
   'work-edit': z.strictObject({ job_id, unit_id, n: z.number().int().min(0).max(100_000), change: z.union([z.strictObject({ values: z.record(z.string().max(200), z.unknown()) }), z.strictObject({ text: z.string().max(400_000) })]) }),
   'work-mark': z.strictObject({ job_id, unit_id, mark: Mark }),
-  'work-save': z.strictObject({ job_id, as: SaveAs, name: z.string().trim().min(1).max(200), into: z.string().min(1).max(200).optional() }),
+  'work-save': z.strictObject({ job_id, as: SaveAs, name: z.string().trim().min(1).max(200), step: StepId.optional(), into: z.string().min(1).max(200).optional() }),
   'work-keep': z.strictObject({ job_id, title: z.string().trim().min(1).max(120), for_what: z.string().trim().max(500) }),
   'kept-remove': z.strictObject({ id: KeptJobId }),
   'work-folder': z.strictObject({ job_id }),
@@ -55,8 +55,10 @@ export function createWorkPage(o: { work: Work; saver?: FileSaver; kept?: KeptJo
   const { work, saver, kept, show = showFolder } = o;
   /** Results the person opened, and where each job was last saved. Gone with the process, like the results. */
   const seen = new Set<string>(), folders = new Map<string, string>();
+  /** Trials the person started from a job that still waits. "Read all" then starts that job, or it would wait for ever. */
+  const from = new Map<string, string>();
   const find = (id: string) => { const j = work.jobs().find(x => x.job_id === id); if (!j) throw new LwError('unknown_job', 'That job is not here any more.'); return j };
-  const resultOf = (id: string) => { try { return work.result(id) } catch (e) { if (e instanceof LwError) return undefined; throw e } };
+  const resultOf = (id: string, step?: string) => { try { return work.result(id, step) } catch (e) { if (e instanceof LwError) return undefined; throw e } };
   const needs = (j: WorkJob) => j.state === 'to_start' || (ENDED.has(j.state) && j.unsaved && !seen.has(j.job_id));
   /** Which piece belongs to which file, so a trial answer can be marked while it waits under Review. Only where a name fits one piece. */
   const unitsOf = (j: WorkJob) => {
@@ -74,7 +76,13 @@ export function createWorkPage(o: { work: Work; saver?: FileSaver; kept?: KeptJo
     switch (name) {
       case 'work-assign': { const b = read(Body[name]); work.assign(b.job_id, b.step, b.who); break }
       case 'work-start': await work.start(read(Body[name]).job_id); break;
-      case 'work-again': { const b = read(Body[name]); return { ok: true, job_id: await work.runAgain(b.job_id, b.files) } }
+      case 'work-again': { const b = read(Body[name]); 
+        const first = from.get(b.job_id) ?? b.job_id, waits = work.jobs().some(j => j.job_id === first && j.state === 'to_start');
+        if (b.files === 'all' && waits) { await work.start(first); return { ok: true, job_id: first } }
+        const id = await work.runAgain(b.job_id, b.files);
+        if (waits) from.set(id, first);
+        return { ok: true, job_id: id };
+      }
       case 'work-redo': { const b = read(Body[name]); await work.redo(b.job_id, b.units, b.note); seen.delete(b.job_id); break }
       case 'work-edit': { const b = read(Body[name]); work.edit(b.job_id, b.unit_id, b.n, b.change); break }
       case 'work-mark': { const b = read(Body[name]); work.mark(b.job_id, b.unit_id, b.mark); break }
@@ -82,9 +90,10 @@ export function createWorkPage(o: { work: Work; saver?: FileSaver; kept?: KeptJo
         const b = read(Body[name]);
         if (!saver) throw new LwError('internal', 'Saving is not available here.');
         if (find(b.job_id).state === 'running') throw new LwError('bad_input', 'Halfdoor is still working on this. Save it when that is done.');
-        const s = await saver.save(work.result(b.job_id), b.as, b.name, b.into);
+        const s = await saver.save(work.result(b.job_id, b.step), b.as, b.name, b.into);
         folders.set(b.job_id, s.folder);
-        work.saved(b.job_id);
+        // What an earlier step made is not the whole result.
+        if (!b.step) work.saved(b.job_id);
         return { ok: true, saved: { ...s, where: basename(s.folder) } satisfies PageSaved };
       }
       case 'work-keep': {
@@ -105,7 +114,7 @@ export function createWorkPage(o: { work: Work; saver?: FileSaver; kept?: KeptJo
       case 'work-discard': {
         const b = read(Body[name]);
         if (find(b.job_id).unsaved && !b.confirm) throw new LwError('needs_confirmation', 'These results are not saved, and removing the job deletes them.');
-        work.discard(b.job_id); seen.delete(b.job_id); folders.delete(b.job_id);
+        work.discard(b.job_id); seen.delete(b.job_id); folders.delete(b.job_id); from.delete(b.job_id);
         break;
       }
     }
@@ -120,9 +129,10 @@ export function createWorkPage(o: { work: Work; saver?: FileSaver; kept?: KeptJo
     get(name, query) {
       const id = query.get('job') ?? '';
       if (name === 'work') return (async (): Promise<PageWorkJob> => {
-        const job = find(id), result = resultOf(id);
+        const job = find(id), step = query.get('step') || undefined, result = resultOf(id, step);
         if (result && ENDED.has(job.state)) seen.add(id);
-        return { job, ...(result && { result, save: saver?.choices(result) ?? [] }) };
+        const others = !ENDED.has(job.state) ? [] : job.steps.filter(s => s.kind !== 'check' && s.id !== job.output && (s.who === 'local' || s.who === 'code') && (r => r && (r.rows.length || r.documents.length))(resultOf(id, s.id))).map(s => ({ step: s.id, title: s.title }));
+        return { job, ...(result && { result, save: saver?.choices(result) ?? [] }), ...(others.length && { others }), ...(step && { step }) };
       })();
       if (name === 'kept') return (async () => { const k = kept?.list().find(x => x.id === id); if (!k) throw new LwError('bad_input', 'That job is not kept any more.'); return k })();
       if (name === 'work-source') return work.source(id, query.get('unit') ?? '');
