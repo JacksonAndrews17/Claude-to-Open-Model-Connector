@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Halfdoor: Claude plans, your computer goes through the files</title>
-<meta name="description" content="Claude plans the work, and AI models on your own computer go through the files. Get more done, and keep private files private. Free and open source. Tested on one Mac so far.">
+<title>Halfdoor: work with Claude privately</title>
+<meta name="description" content="Work with Claude privately. An AI model on your own computer reads your private files, and Claude only sees what you allow. Free and open source. Tested on one Mac so far.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Halfdoor: Claude plans, your computer goes through the files">
-<meta property="og:description" content="Claude plans the work, and AI models on your own computer go through the files. Get more done, and keep private files private. Free and open source. Tested on one Mac so far.">
+<meta property="og:title" content="Halfdoor: work with Claude privately">
+<meta property="og:description" content="Work with Claude privately. An AI model on your own computer reads your private files, and Claude only sees what you allow. Free and open source. Tested on one Mac so far.">
 <meta property="og:image" content="https://jacksonandrews17.github.io/Halfdoor/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -28,8 +28,9 @@
 
 <main id="main" tabindex="-1">
 <div class="band yellow s-hero"><div class="s-pitch">
-  <h1>Claude plans the work. Your computer goes through the files.</h1>
-  <p class="s-lead">Halfdoor is a free, open source tool that lets Claude hand file work to AI models running on your own computer. You get through more, and private files stay on your machine: Claude sees only the text you release.</p>
+  <h1>Work with Claude privately.</h1>
+  <p class="s-lead"><strong>Claude only sees what you allow.</strong> Halfdoor is a free, open source tool. An AI model on your own computer reads your private files, and you decide what goes to Claude.</p>
+  <p>Text you release does go to Claude, and hiding details can miss some. Halfdoor controls only what goes through it. <a href="#limits">See the limits</a>.</p>
   <div class="row"><a class="btn main" href="https://github.com/JacksonAndrews17/Halfdoor#install">Install</a><a class="btn" href="#floor">Try the demo</a></div>
   <p class="s-status"><strong>This is an early version.</strong> It has been tested on one Mac with Apple silicon, using Ollama. It installed in the Claude app, and with five invented contracts only the answers we approved reached Claude. Local models make mistakes: of 40 invented contracts, qwen3.5:9b got 38 fully right and qwen3.5:4b got 33, in one run each. The Windows version is experimental: it has passed automated tests, but nobody has tried it in the Claude app on a real Windows PC yet. Intel Macs and other models have not been tested, and nobody outside the project has reviewed Halfdoor. Use invented or public files only for now. GitHub has <a href="https://github.com/JacksonAndrews17/Halfdoor#what-has-been-tested">the full list of what was tested</a> and <a href="https://github.com/JacksonAndrews17/Halfdoor#remove-it">how to remove it</a>.</p>
 </div>
@@ -45,12 +46,12 @@
 
 <section class="band" id="summary">
   <h2>Executive summary</h2>
-  <p class="sub">Halfdoor is for people who want Claude to take on more file work, and for people who have files they would not give to Claude. You do not need to be technical.</p>
+  <p class="sub">Halfdoor is for people who have held back from using Claude because of what’s in their files. You do not need to be technical.</p>
 
-  <h3 class="s-h">Two reasons to use it</h3>
+  <h3 class="s-h">What it’s for</h3>
   <div class="cols">
-    <div><h4>Get more done</h4><p class="sub">Some jobs are one question asked of every file in a folder: sort these, pull the dates out of those, summarize each one. Claude plans the job and hands it to local models, which go through the files, several at once if your computer can. Claude then works from their results instead of reading every file itself.</p><p class="sub">In our test, a small model went through 40 invented contracts in 84 seconds on one Mac and got 33 fully right, so check what matters.</p></div>
-    <div><h4>Keep private files private</h4><p class="sub">Put client files or personal records in a private folder. The local model reads them, and Claude gets only the text you release.</p><p class="sub">You can use it for either one, or both. It works on folders on your computer, so you don’t need to connect an email or cloud storage account to Claude.</p></div>
+    <div><h4>Use Claude for private work</h4><p class="sub">Put client files or personal records in a private folder. The local model reads them, and Claude gets only the text you release. Claude can then compare, plan and write from that, without opening the files.</p><p class="sub">It works on folders on your computer, so you don’t need to connect an email or cloud storage account to Claude.</p></div>
+    <div><h4>Get more done</h4><p class="sub">It helps with files that aren’t private too. Some jobs are one question asked of every file in a folder: sort these, pull the dates out of those, summarize each one. Claude plans the job and hands it to local models, which go through the files, several at once if your computer can. Claude then works from their results instead of reading every file itself.</p><p class="sub">In our test, a small model went through 40 invented contracts in 84 seconds on one Mac and got 33 fully right, so check what matters.</p></div>
   </div>
 
   <h3 class="s-h">How it works</h3>

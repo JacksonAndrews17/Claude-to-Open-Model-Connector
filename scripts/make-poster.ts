@@ -28,9 +28,10 @@ await page.setContent(`<style>
 @font-face{font-family:B;src:url(${data('dashboard/fonts/barlow-semi-condensed-latin-600-normal.woff2', 'font/woff2')})}
 body{margin:0;width:1200px;height:630px;background:#ffd23f;color:#12222c;font-family:B;position:relative;overflow:hidden}
 header{position:absolute;left:64px;top:56px;display:flex;align-items:center;gap:24px;font-size:72px}header img{width:104px}
-h1{position:absolute;left:64px;top:212px;width:520px;margin:0;font-size:68px;line-height:1.06;font-weight:600}
+h1{position:absolute;left:64px;top:212px;width:520px;margin:0;font-size:84px;line-height:1.02;font-weight:600}
+p{position:absolute;left:64px;top:508px;margin:0;font-size:38px}
 .hero{position:absolute;right:10px;bottom:10px;width:650px}
-</style><header><img src="${data('dashboard/logo/halfdoor-icon.svg', 'image/svg+xml')}">Halfdoor</header><h1>${headline}</h1><img class="hero" src="${data('site/hero.webp', 'image/webp')}">`);
+</style><header><img src="${data('dashboard/logo/halfdoor-icon.svg', 'image/svg+xml')}">Halfdoor</header><h1>${headline}</h1><p>Claude only sees what you allow.</p><img class="hero" src="${data('site/hero.webp', 'image/webp')}">`);
 await page.evaluate('document.fonts.ready');
 await page.screenshot({ path: join(root, 'site/preview.png') });
 await browser.close();
