@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 import { createOwnOllama, ownEnv, savedByOllama } from '../src/core/own-ollama.ts';
 import type { OwnOllama } from '../src/core/own-ollama.ts';
 import { writeAgreed } from '../src/private/agreed.ts';
+import { TOOLS } from '../src/contract/index.ts';
 import { finish, job, me, setup } from './helpers.ts';
 
 const alive = (pid: number) => { try { process.kill(pid, 0); return true } catch { return false } };
@@ -104,15 +105,15 @@ async function ollama(format?: string) {
       if (path === '/v1/chat/completions') { texts.push(body); loaded.now = true }
       if (path === '/api/generate') { freed.push(body); loaded.now = false }
       r.end(JSON.stringify(path === '/api/version' ? { version: '9' } : path === '/api/show' ? { details: { ...(format && { format }) } } : path === '/v1/models' ? { data: [] } : path === '/api/ps' ? { models: loaded.now ? [{ name: 'tiny:latest' }] : [] }
-        : path === '/v1/chat/completions' ? { choices: [{ message: { content: 'Fine.' }, finish_reason: 'stop' }] } : {}));
+        : path === '/v1/chat/completions' ? { choices: [{ message: { content: body.includes('You check') ? '{"right": true, "why": ""}' : 'Fine.' }, finish_reason: 'stop' }] } : {}));
     });
   });
   await new Promise<void>(done => s.listen(0, '127.0.0.1', done));
   return { texts, freed, loaded, origin: `http://127.0.0.1:${(s.address() as { port: number }).port}`, close: () => new Promise(done => { s.closeAllConnections(); s.close(done) }) };
 }
-async function withOllama(format: string | undefined, own: { at?: string }, run: (s: Awaited<ReturnType<typeof setup>>, usual: Awaited<ReturnType<typeof ollama>>) => Promise<void>) {
+async function withOllama(format: string | undefined, own: { at?: string }, run: (s: Awaited<ReturnType<typeof setup>>, usual: Awaited<ReturnType<typeof ollama>>) => Promise<void>, files?: Record<string, string>) {
   const usual = await ollama(format), fake: OwnOllama = { origin: async () => own.at, again() {}, close() {} };
-  const s = await setup({ core: { own: fake, savedAt: () => undefined } });
+  const s = await setup({ ...(files && { files }), core: { own: fake, savedAt: () => undefined } });
   s.writeConfig({ model: { base_url: `${usual.origin}/v1`, name: 'tiny', context_tokens: 8192 } });
   try { await run(s, usual) } finally { await s.close(); await usual.close() }
 }
@@ -171,14 +172,33 @@ test('the ordinary Ollama lets go of its copy only when Halfdoor is about to loa
     usual.loaded.now = true;
     await s.core.floorStatus();
     assert.deepEqual(usual.freed, []);
-    const one = { ...job, files: ['a.md'] };
-    await finish(s.core, (await s.core.startJob(me, one)).job_id);
+    await finish(s.core, (await s.core.startJob(me, job)).job_id);
     const n = usual.freed.length; // Two files at a time can each ask.
     assert.ok(n > 0);
     for (const b of usual.freed) assert.deepEqual(JSON.parse(b), { model: 'tiny:latest', keep_alive: 0 });
     // Loaded again by the person: it is left alone while Halfdoor has its own.
     usual.loaded.now = true;
-    await finish(s.core, (await s.core.startJob(me, one)).job_id);
+    await finish(s.core, (await s.core.startJob(me, job)).job_id);
     assert.equal(usual.freed.length, n); assert.deepEqual(mine.freed, []);
   });
+});
+
+for (const results_to of ['claude', 'person'] as const) test(`steps wait for the choice too, and no check is left out (results to ${results_to})`, async t => {
+  const mine = await ollama('safetensors'); t.after(() => mine.close());
+  let chosen = false, called = 0;
+  // Gone after the first text, so the check is what has to wait.
+  const own = { get at() { return mine.texts.length === 1 && !chosen ? undefined : mine.origin } };
+  await withOllama('safetensors', own, async (s, usual) => {
+    s.core.onWaiting = () => { called++ };
+    const steps = [{ id: 'note', title: 'Write a note', kind: 'write', instruction: 'Write a note.' }, { id: 'look', title: 'Check it', kind: 'check', uses: ['file', 'note'], instruction: 'Does it fit?' }];
+    const { job_id } = await s.core.startJob(me, TOOLS.start_job.input.parse({ source: 'docs', label: 'Notes', steps, results_to }) as never);
+    const state = () => s.core.work.jobs().find(j => j.job_id === job_id)!.state;
+    await sleep(900);
+    assert.equal(state(), 'running'); assert.equal(mine.texts.length, 1); assert.equal(called, 1);
+    chosen = true;
+    for (let k = 0; k < 300 && state() === 'running'; k++) await sleep(20);
+    assert.equal(state(), 'done');
+    assert.deepEqual(s.core.work.result(job_id).documents.map(d => d.doubts), [[]]);
+    assert.ok(mine.texts.some(x => x.includes('You check'))); assert.deepEqual(usual.texts, []);
+  }, { 'a.md': 'One short file.' });
 });
