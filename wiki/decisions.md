@@ -134,6 +134,9 @@
 | 2027-01-01 | Saving several files is all or nothing, in a folder of their own | Half a set of letters is easy to take for a whole one |
 | 2027-01-01 | Files that failed are rows in the table, or a list beside the documents | A table that only holds what worked looks complete |
 | 2027-01-01 | Excel files are written by our own code, with every text stored as text | The zip and XML parts were there already, and a cell that can never be a formula needs no cleaning |
+| 2027-01-01 | A job has one screen that shows one thing at a time | A simple job takes one press on the plan, and nobody has to learn a project board |
+| 2027-01-01 | When an answer has a warning, no button is the blue one | The beginner review found it too easy to press "Looks right" by habit |
+| 2027-01-01 | A note to Claude about a trial is copied and pasted by the person | They see every word, and no button in the app sends anything about a private job |
 | 2027-01-01 | A private job with steps is kept out of every list, event and count, instead of being masked in each | One forgotten place would tell Claude how it went. What isn't there can't leak |
 | 2027-01-01 | Checks on a private trial run after all its answers are in Review | Claude writes the checks, so a slow or failing one would answer a question it chose |
 | 2027-01-01 | Halfdoor's own code is a closed list with settings, and a value it can't read is a doubt | A formula could be used to ask about a hidden amount, and a guess looks as sure as a right answer |

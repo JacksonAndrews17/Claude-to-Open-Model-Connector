@@ -19,12 +19,12 @@
     } finally { clearTimeout(timer); }
   }
 
-  async function act(id, path, body, done) {
+  async function act(id, path, body, done, ms) {
     if (busy.has(id) || !connected) return false;
     busy.add(id);
     const gen = generation;
     try {
-      const answer = await call('POST', path, body);
+      const answer = await call('POST', path, body, undefined, ms);
       if (done) say(done);
       return answer;
     } catch (e) {
