@@ -240,11 +240,11 @@ export const blindModel = (say: (user: string) => string = u => u): FakeModelOpt
   answer: ({ system, user }) => system.startsWith('You mark') ? '{"found":[]}' : system.startsWith('You check') ? '{"supported":true}' : say(user),
 });
 
-export async function room(t: TestContext, o: { model?: FakeModelOptions; parallel?: number } = {}) {
+export async function room(t: TestContext, o: { model?: FakeModelOptions; parallel?: number; /** In place of the key store held in memory. */ keys?: KeyStore } = {}) {
   const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'lw-mail-'))), home = join(base, 'home');
   const fake = await startFakeMail(), model = await startFakeModel(o.model ?? blindModel()), store = stubStore(), clock = { ahead: 0 };
   const now = () => new Date(Date.now() + clock.ahead);
-  const open = () => createCore({ home, now, mail: { hosts: fake.hosts, openBrowser: fake.openBrowser, keeper: createKeeper(home, store) } });
+  const open = () => createCore({ home, now, mail: { hosts: fake.hosts, openBrowser: fake.openBrowser, keeper: createKeeper(home, o.keys ?? store) } });
   mkdirSync(home);
   writeFileSync(join(home, 'config.json'), JSON.stringify({
     model: { base_url: model.url, name: 'fake-model', max_parallel: o.parallel ?? 2, context_tokens: 8192 }, sources: [],

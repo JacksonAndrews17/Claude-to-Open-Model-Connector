@@ -139,7 +139,12 @@ test('confirmation rules', () => {
   assert.equal(needs(src('open')), true);
 });
 
-test('a whole drive on a Mac is refused, and a folder inside it is not', { skip: process.platform !== 'darwin' && 'Mac only' }, () => {
-  for (const p of ['/Volumes', '/Volumes/', '/volumes/No Such Drive', '/Volumes/No Such Drive/']) refused(withSources(p), /whole drive.*one folder inside a drive/);
-  assert.ok(load(withSources('/Volumes/No Such Drive/Letters')));
+test('on a Mac the list of drives is refused, and a whole drive can only be private', { skip: process.platform !== 'darwin' && 'Mac only' }, () => {
+  const one = (path: string, mode: string) => ({ ...withSources(), sources: [{ id: 's0', path, mode }] });
+  for (const mode of ['open', 'private']) for (const p of ['/Volumes', '/Volumes/', '/volumes']) refused(one(p, mode), /is the list of drives/);
+  for (const p of ['/volumes/No Such Drive', '/Volumes/No Such Drive/']) {
+    refused(one(p, 'open'), /a whole drive.*can only be private/);
+    assert.ok(load(one(p, 'private')));
+  }
+  assert.ok(load(one('/Volumes/No Such Drive/Letters', 'open')));
 });
