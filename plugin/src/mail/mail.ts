@@ -262,6 +262,10 @@ export function createMail(o: MailOptions): Mail {
       if (scope.read === 'details') return compose(h);
       return compose(h, await services[scope.provider].body(getter(mailPath(scope)), h.id));
     },
+    /** The address is always there, because the name is whatever the writer typed. */
+    sender(scope, rel) {
+      return headOf(scope, rel)?.from.map(p => p.name && p.name !== p.address ? `${p.name} <${p.address}>` : p.address).filter(Boolean).join(', ').slice(0, 300) || undefined;
+    },
     known(scope, rel): Secret[] {
       const h = headOf(scope, rel);
       return [...(h ? everyone(h) : []), { name: '', address: scope.address }].flatMap((p): Secret[] => [

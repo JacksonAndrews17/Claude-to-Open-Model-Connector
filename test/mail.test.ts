@@ -39,6 +39,7 @@ for (const provider of BOTH) {
     assert.ok(!JSON.stringify(r.model.requests).includes('ATTACHMENT-CONTENT'));
 
     const items = r.items();
+    assert.deepEqual(items.map(i => i.sender).sort(), [`${SEUN[0]} <${SEUN[1]}>`, `${PRIYA[0]} <${PRIYA[1]}>`], 'the person sees who wrote');
     for (const name of [PRIYA[0], 'Priyanka', 'Raghunathan', PRIYA[1], 'Bartholomew', BART[1], 'Adebayo', SEUN[1], OWNER, 'Jo Tester']) {
       assert.ok(!items.some(i => i.text.includes(name)), `${name} is hidden though the model found nothing`);
     }
