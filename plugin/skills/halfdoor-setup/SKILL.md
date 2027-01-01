@@ -9,7 +9,7 @@ Many users have never opened a terminal. Give one step at a time, in plain words
 
 ## No Halfdoor tools
 
-- **Claude Desktop chat, claude.ai or a phone.** Chat does not run the local part of a plugin. On a Mac, they can install the Halfdoor desktop file (`.mcpb`) from the project's releases page: https://github.com/JacksonAndrews17/Halfdoor/releases. It cannot run on a phone or in a browser.
+- **Claude Desktop chat, claude.ai or a phone.** Chat does not run the local part of a plugin. On a Mac, or on Windows as an experiment, they can install the Halfdoor desktop file (`.mcpb`) from the project's releases page: https://github.com/JacksonAndrews17/Halfdoor/releases. It cannot run on a phone or in a browser.
 - **Claude Code or Cowork.** The plugin needs Node.js 22.18 or newer from https://nodejs.org, and a session that runs on their own computer. After installing Node.js, they start the app again.
 
 ## The setup page
@@ -24,7 +24,7 @@ Call `open_page` with `setup`. It opens a page on their screen that gets a model
 
 They can also make these choices in the plugin's own settings (in Claude Code: `/plugin`, Installed, Halfdoor, Configure) or in the desktop extension's settings. Then they start the app again. A folder added there gets a neutral id such as `private-1`, because you can see ids and a folder's real name may hold a client's.
 
-Names start hidden, and so do the main kinds of personal detail. The user alone can change this, on the approval page (Folders tab, "What Claude can see"), not in these settings. You can open the page with `open_page`. Do not push them to show more.
+Names start hidden, and so do the main kinds of personal detail. The user alone can change this, on the approval page (Folders and mail tab, "What Claude can see"), not in these settings. You can open the page with `open_page`. Do not push them to show more.
 
 There is also a question-and-answer version for a terminal, without the model download or the practice. Give them this exact command to run in their own terminal window:
 

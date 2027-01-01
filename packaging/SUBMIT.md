@@ -33,7 +33,7 @@ The check may say some scripts need a reviewer. That is expected: the plugin run
 | Question | Answer |
 |---|---|
 | Does it read or store personal data? | Yes. It reads files in folders the user chooses, and messages in a Gmail or Outlook mailbox if the user connects one. Both may hold personal data. Settings can include words the user asked to hide. Everything it stores is on the user's computer |
-| Does it send data to services beyond its connectors? | Only if the user connects a mailbox. Then it signs in to Google or Microsoft and reads the messages the user chose, with read-only permission. It sends file and message text to the model app at the address in the user's settings, by default on the same computer. Released results go to Claude, and so do a private folder's real names if the user chooses to show them, and a mailbox's subject lines if they choose that |
+| Does it send data to services beyond its connectors? | Only when the user asks for it. If they connect a mailbox, it signs in to Google or Microsoft and reads the messages they chose, with read-only permission. If they press Download on the setup page, it asks the Ollama app to fetch a model, and no user data is part of that. It sends file and message text to the model app at the address in the user's settings, by default on the same computer. Released results go to Claude, and so do a private folder's real names if the user chooses to show them, and a mailbox's subject lines if they choose that |
 | How long is data kept? | Until the user deletes it, or sooner if they turn on automatic deletion of old records. Letters they save stay in their own folder. The developer receives no files, messages or results. If mailboxes are connected, Google shows the developer daily totals of sign-ins and requests, without names |
 | Is it for people under 18? | No |
 
@@ -50,10 +50,14 @@ Paste this into the testing notes.
 > 3. Install the plugin in Claude Code and choose that folder as the private folder. Leave the other fields empty. Restart Claude Code.
 > 4. Ask: "What folders can Halfdoor use?" Claude should see `private-1`, with no folder path or file names.
 > 5. Ask: "Use Halfdoor to find every clause that allows less than 30 days' notice." The approval page opens in your browser. Claude can't see any answer yet.
-> 6. Approve one answer, edit one and reject one. Ask Claude to continue. It receives the first two only.
-> 7. On the approval page, open the Folders tab and find "What Claude can see". Add a word to hide, or choose to show file names. Showing more asks you to confirm. Claude has no tool to change these.
+> 6. Approve one answer, edit one and reject the rest. Ask Claude to continue. It receives the first two only.
+> 7. On the approval page, open the **Folders and mail** tab and find "What Claude can see". Add a word to hide, or choose to show file names. Showing more asks you to confirm. Claude has no tool to change these.
 > 8. Ask: "Show me the workers." The dashboard opens.
 > 9. Ask: "Give me the receipt for that job."
+>
+> Optional: ask "Open the Halfdoor setup page." It can add rules to Claude Code's `settings.json` that block Claude from the private folder. It shows the lines first, writes them only when you press the button, and keeps a copy of the old file. Claude has no tool that does this.
+>
+> A user can also add a whole drive or computer. It is then always private, system folders and password files are left out, and the user picks the files for every job.
 >
 > Connecting Gmail or Outlook is switched off until Halfdoor is registered with Google and Microsoft, so there is nothing to test there yet.
 >
