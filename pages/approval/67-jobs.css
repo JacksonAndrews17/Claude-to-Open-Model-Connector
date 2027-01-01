@@ -39,6 +39,7 @@
   .jobs-steps>li{flex-wrap:wrap}.jobs-steps .grow{flex:1 1 calc(100% - 2.6rem)}.jobs-steps>li:not(:only-child)>:last-child:not(.grow){margin-left:2.5rem}.jobs-pick{flex:1 1 100%}
   .jobs-meter{grid-template-columns:1fr 1fr}.jobs-meter>div{grid-column:1/-1}
   .decide.jobs-go{grid-template-columns:1fr 1fr}.decide.jobs-go>.primary{grid-column:1/-1}.decide.jobs-go>span{display:none}
+  #view-work .panel .jobs-file{max-height:15rem}
   .jobs-table{max-height:none;overflow:hidden}
   .jobs-table table,.jobs-table tbody{display:block}.jobs-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .jobs-table tr{display:flex;flex-wrap:wrap;align-items:flex-start;padding:.7rem 1rem;border-top:1px solid var(--line)}.jobs-table tr:first-child{border-top:0}.jobs-table .doubt{background:var(--warn-bg)}

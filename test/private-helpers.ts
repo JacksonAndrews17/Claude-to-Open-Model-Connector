@@ -12,6 +12,7 @@ import { createNumbers } from '../src/private/numbers.ts';
 import { createLevels } from '../src/private/levels.ts';
 import { createRecords } from '../src/core/records.ts';
 import { startPage } from '../src/private/page.ts';
+import type { PageOptions } from '../src/private/page.ts';
 
 /** Whether any file under a folder holds the words. */
 export const onDisk = (dir: string, words: string): boolean => readdirSync(dir, { recursive: true, withFileTypes: true })
@@ -32,7 +33,7 @@ export const redactorModel = (found: string[], o: { down?: () => boolean; suppor
   async probe() { return { context_tokens: 8192 } },
 });
 
-export async function office(o: { level?: ApprovalLevel; confirm?: boolean } = {}) {
+export async function office(o: { level?: ApprovalLevel; confirm?: boolean; page?: Partial<PageOptions> } = {}) {
   const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'lw-private-')));
   const home = join(base, 'home'), docs = join(base, 'docs'), other = join(base, 'other');
   for (const d of [home, docs, other]) mkdirSync(d);
@@ -61,7 +62,7 @@ export async function office(o: { level?: ApprovalLevel; confirm?: boolean } = {
     levels: new Proxy({} as typeof levels, { get: (_, k) => Reflect.get(levels, k) }),
     copies: new Proxy({} as typeof copies, { get: (_, k) => Reflect.get(copies, k) }),
     settings: () => ({ model: 'fake-model', bypass_minutes: 30, max_release_chars: 4000 }),
-    stop: async () => desk.stop(), resume: async () => desk.resume(),
+    stop: async () => desk.stop(), resume: async () => desk.resume(), ...o.page,
   });
   let n = 0;
   const answer = (a: Partial<Answer> & Pick<Answer, 'answer'>): Answer => {

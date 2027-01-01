@@ -130,3 +130,6 @@
 | 2027-01-01 | Saving several files is all or nothing, in a folder of their own | Half a set of letters is easy to take for a whole one |
 | 2027-01-01 | Files that failed are rows in the table, or a list beside the documents | A table that only holds what worked looks complete |
 | 2027-01-01 | Excel files are written by our own code, with every text stored as text | The zip and XML parts were there already, and a cell that can never be a formula needs no cleaning |
+| 2027-01-01 | A job has one screen that shows one thing at a time | A simple job takes one press on the plan, and nobody has to learn a project board |
+| 2027-01-01 | When an answer has a warning, no button is the blue one | The beginner review found it too easy to press "Looks right" by habit |
+| 2027-01-01 | A note to Claude about a trial is copied and pasted by the person | They see every word, and no button in the app sends anything about a private job |

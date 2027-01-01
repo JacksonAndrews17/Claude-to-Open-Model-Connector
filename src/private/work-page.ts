@@ -6,9 +6,10 @@ import { spawn } from 'node:child_process';
 import { lstatSync } from 'node:fs';
 import { basename, isAbsolute } from 'node:path';
 import { z } from 'zod';
-import { Helper, KeptJob, KeptJobId, LwError, MAX_TRIAL, Mark, SaveAs, StepId } from '../contract/index.ts';
+import { Helper, KeptJobId, LwError, MAX_TRIAL, Mark, SaveAs, StepId } from '../contract/index.ts';
 import type { KeptJobs, Work, WorkJob } from '../contract/index.ts';
 import type { FileSaver } from '../files/saver.ts';
+import { toKeep } from '../tasks/kept.ts';
 import type { PageKept, PageSaved, PageWork, PageWorkJob } from './types.ts';
 
 const job_id = z.string().max(40), unit_id = z.string().min(1).max(80);
@@ -89,12 +90,7 @@ export function createWorkPage(o: { work: Work; saver?: FileSaver; kept?: KeptJo
       case 'work-keep': {
         const b = read(Body[name]), j = find(b.job_id);
         if (!kept) throw new LwError('internal', 'Keeping a job is not available here.');
-        // Claude can read a kept job, so who the person chose for a step stays out of it.
-        const steps = j.steps.map(({ who: _w, suggested: _s, chosen_by, score: _c, can: _n, helper, ...s }) => ({ ...s, ...(helper && chosen_by !== 'person' && { helper }) }));
-        const good = KeptJob.safeParse({ id: 'kept_1', title: b.title, for_what: b.for_what, steps, output: { step: j.output } });
-        if (!good.success) throw new LwError('bad_input', 'This can\'t be kept with these words. Leave out labels such as [name 3].');
-        const { id: _, ...fine } = good.data;
-        kept.keep(fine);
+        kept.keep(toKeep(j, b.title, b.for_what));
         break;
       }
       case 'kept-remove': kept?.remove(read(Body[name]).id); break;

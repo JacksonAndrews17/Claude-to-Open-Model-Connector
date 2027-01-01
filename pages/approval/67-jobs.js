@@ -7,9 +7,9 @@
   const jobsPart = (function () {
     const ICON = 'M5 5h14M5 12h14M5 19h8', KEEP = 'M7 4h10v16l-5-4-5 4z';
     const WHO = { code: 'Halfdoor', claude: 'Claude', person: 'You' };
-    const MARKS = { right: 'Looks right', missed_something: 'Something is missing', added_something: 'Something was added that isn\u2019t in the file', wrong_detail: 'A detail is wrong', wrong_format: 'The layout is wrong' };
+    const MARKS = { right: 'Looks right', missed_something: 'Something is missing', added_something: 'Something was added that isn\u2019t in the file', wrong_detail: 'A detail is wrong', wrong_format: 'It\u2019s written the wrong way' };
     const WRONG = Object.keys(MARKS).slice(1);
-    const KIND = { copy: 'Copying facts', sort: 'Sorting into groups', judge: 'Weighing things up', write: 'Writing text', check: 'Checking answers' };
+    const KIND = { copy: 'Copying details', sort: 'Sorting', judge: 'Weighing things up', write: 'Writing', check: 'Checking answers' };
     const BASIS = { guess: () => 'A first guess from its size', short_check: (n) => 'Short check on this computer, ' + n + ' made-up tasks', tested_by_us: (n) => 'Tested for Halfdoor, ' + n + ' answers', own_files: (n) => n + (n === 1 ? ' answer' : ' answers') + ' you checked' };
     const STYLE = { 'table/xlsx': ['A spreadsheet', 'Opens in Excel, Numbers and Google Sheets.'], 'table/csv': ['A plain table', 'A CSV file, for bringing into another program.'],
       'document_each/docx': ['A Word document for each', 'One new document for every answer.'], 'document_each/md': ['A text file for each, with headings', 'Markdown files.'], 'document_each/txt': ['A plain text file for each', 'Just the words.'],
@@ -152,7 +152,7 @@
       const s = data.job.steps.find((x) => x.id === j.output), text = s && ((s.code && s.code.do === 'fill_template') || (!s.code && !s.output_schema && s.kind === 'write'));
       return text ? (s.over === 'all_together' ? 'A document' : 'A document for each file') : 'A table';
     }
-    const sees = (j) => (j.mode !== 'private' ? 'The answers, because this is an open folder' : quiet(j) ? 'Nothing from ' + (isMail(j) ? 'your mail' : 'these files') + ', and not how it goes' : 'Only the answers you send');
+    const sees = (j) => (j.mode !== 'private' ? 'The answers, because this is an open folder' : quiet(j) ? 'Nothing from ' + (isMail(j) ? 'your mail' : 'these files') + '. It isn\u2019t told how it goes either.' : 'Only the answers you send');
 
     function plan(j) {
       const steps = data.job.steps, can = steps.some((s) => s.can.length > 1);
@@ -169,7 +169,7 @@
         scored.length ? el('details', { class: 'card jobs-scores' }, el('summary', { 'data-fid': 'scores' }, 'How good is my model at this?'),
           el('p', { class: 'muted' }, 'The mark is the best estimate. The wider the band, the less sure it is. These are suggestions, and you can give your model any of this work.'), scored.map(meter)) : null,
         asking === 'remove' ? removing(j) : null,
-        el('div', { class: 'decide jobs-go' }, asking === 'remove' ? el('span') : btn('Don\u2019t run it', () => { asking = 'remove'; again('back'); }, { fid: 'remove', class: 'no' }),
+        el('div', { class: 'decide jobs-go' }, asking === 'remove' ? el('span') : btn('Remove\u2026', () => { asking = 'remove'; again('back'); }, { fid: 'remove', class: 'no' }),
           j.files > TRIAL ? btn('Try ' + TRIAL + ' files first', () => runAgain(TRIAL), { fid: 'try', needs: 'release' }) : el('span'),
           btn(j.files === 1 ? 'Start' : 'Start with all ' + number(j.files), async () => { if (await tell('/api/work-start', {}, 'Started.', 60000)) top(); }, { class: 'primary', fid: 'start', needs: 'release' }))];
     }
@@ -248,12 +248,20 @@
     const fileOf = (j, file) => (file ? bdi(fileShown(j.source, file)) : 'All files together');
     const whys = (u) => [...new Set(u.doubts.map((d) => d.why))];
     const shown = (v) => (v === null || v === undefined || v === '' ? el('span', { class: 'none' }, 'empty') : v === true ? 'Yes' : v === false ? 'No' : Array.isArray(v) ? v.map((x, i) => [i ? ', ' : '', shown(x)]) : typeof v === 'object' ? Object.entries(v).map(([k, x], i) => [i ? ', ' : '', fieldName(k), ': ', shown(x)]) : bdi(v));
+    const clean = (v) => (typeof v === 'number' ? Number(v.toPrecision(12)) : v);
+    /** Numbers in a column end alike, so 40 stands as 40.00 under 189.25. */
+    function cell(m, c) {
+      const v = clean(m.values[c.key]);
+      if (typeof v !== 'number') return shown(v);
+      const ends = data.result.rows.map((x) => (String(clean(x.values[c.key])).split('.')[1] || '').length), most = Math.max(...ends);
+      return bdi(most === 1 || most === 2 ? v.toFixed(2) : String(v));
+    }
     const simple = (v) => v === null || v === undefined || typeof v !== 'object';
 
     function docText(d) {
       const out = document.createDocumentFragment();
       let last = 0;
-      for (const m of d.text.matchAll(/\{\{[^{}\n]{1,100}\}\}/g)) { out.append(safe(d.text.slice(last, m.index)), el('mark', { class: 'm-private', title: 'A gap to fill in' }, safe(m[0]))); last = m.index + m[0].length; }
+      for (const m of d.text.matchAll(/\{\{[^{}\n]{1,100}\}\}/g)) { out.append(safe(d.text.slice(last, m.index)), el('mark', { class: 'm-private' }, safe(m[0].slice(2, -2)), ' is missing')); last = m.index + m[0].length; }
       out.append(safe(d.text.slice(last)));
       return out;
     }
@@ -265,7 +273,7 @@
       const head = el('div', { class: 'item-head' }, el('h2', null, fileOf(j, u.file)), us.length > 1 ? el('span', { class: 'muted' }, (k + 1) + ' of ' + us.length) : null);
       const answer = el('section', { class: 'panel' }, el('h3', null, 'The answer' + (u.made.some((m) => m.edited) ? ', changed by you' : '')),
         editing ? editor(j, u) : el('div', { class: 'text' }, u.made.map((m) => (m.text !== undefined ? el('div', { class: 'jobs-doc' }, docText(m))
-          : el('dl', { class: 'finding' }, data.result.columns.map((c) => [el('dt', null, safe(c.title)), el('dd', null, shown(m.values[c.key]))]))))));
+          : el('dl', { class: 'finding' }, data.result.columns.map((c) => [el('dt', null, safe(c.title)), el('dd', null, cell(m, c))]))))));
       const file = el('section', { class: 'panel' }, el('h3', null, 'Your file'), u.file ? source(u) : el('p', { class: 'text muted' }, 'This was made from the answers of all the files, so there is no single file to show.'));
       const out = [
         inLine ? el('p', { class: 'from' }, 'Trial of \u201c', bdi(j.title), '\u201d. Is this right?') : btn(j.trial ? '\u2190 Back to the trial' : toTable(), () => { const was = u.id; go(j.trial ? 'sum' : 'table'); page.querySelector('[data-fid="row-' + was + '"]')?.focus(); }, { class: 'quiet back', fid: 'up', needs: '' }), head,
@@ -278,12 +286,13 @@
         if (!await tell('/api/work-mark', { unit_id: u.id, mark: m }, m === 'right' ? 'Marked as right.' : 'Marked.')) return;
         if (inLine) { view = at = ''; await poll(); top(); } else again('mark');
       };
-      const tools = el('div', { class: 'row' }, btn('Change it', () => { asking = 'edit'; again(); page.querySelector('.editor textarea, .editor input, .editor select')?.focus(); }, { class: 'quiet', fid: 'edit', needs: busy ? 'never' : 'live' }),
+      const gaps = u.made.some((m) => m.gaps && m.gaps.length);
+      const tools = el('div', { class: 'row' }, btn(gaps ? 'Fill it in' : 'Change it', () => { asking = 'edit'; again(); page.querySelector('.editor textarea, .editor input, .editor select')?.focus(); }, { class: gaps && !j.trial ? 'primary' : 'quiet', fid: 'edit', needs: busy ? 'never' : 'live' }),
         btn('Do it again\u2026', () => { asking = 'redo'; again('why'); }, { class: 'quiet', fid: 'redo', needs: busy || spent(j, u.id) ? 'never' : 'release' }), spent(j, u.id) ? el('span', { class: 'muted small' }, 'Done again already. Another try seldom helps.') : null);
       if (asking === 'wrong') out.push(el('div', { class: 'card', role: 'group', 'aria-label': 'What is wrong?' }, el('h3', null, 'What is wrong?'), el('div', { class: 'jobs-wrong' }, WRONG.map((m, i) => btn(MARKS[m], mark(m), { fid: i ? 'w' + i : 'w0' }))), btn('Go back', () => { asking = ''; again('wrong'); }, { class: 'quiet', needs: '' })));
       else if (marked) out.push(el('p', { class: 'jobs-said' }, el('span', { class: 'muted' }, 'You said: '), el('strong', null, MARKS[marked]), ' ', btn('Say something else', () => { asking = 'mark'; again('right'); }, { class: 'quiet', fid: 'mark' })));
       if (asking === 'mark' || (!marked && asking !== 'wrong')) {
-        const ask2 = [btn('Something\u2019s wrong', () => { asking = 'wrong'; again('w0'); }, { fid: 'wrong' }), btn('Looks right', mark('right'), { class: j.trial ? 'primary' : '', fid: 'right' })];
+        const ask2 = [btn('Something\u2019s wrong', () => { asking = 'wrong'; again('w0'); }, { fid: 'wrong' }), btn('Looks right', mark('right'), { class: j.trial && !u.doubts.length ? 'primary' : '', fid: 'right' })];
         out.push(el('div', { class: j.trial ? 'decide jobs-mark' : 'row' }, ask2));
       }
       out.push(tools);
@@ -317,7 +326,7 @@
       const parts = u.made.map((m) => {
         if (m.text !== undefined) { const b = el('textarea', { 'aria-label': 'The text. You can change it.', rows: '14' }); b.value = m.text; boxes.push({ m, b, was: m.text, text: true }); return b; }
         return el('div', { class: 'finding-edit' }, cols.filter((c) => simple(m.values[c.key])).map((c) => {
-          const id = 'job-' + (++uid), v = m.values[c.key], was = v === null || v === undefined ? '' : String(v), yes = c.type === 'yes_no' || typeof v === 'boolean';
+          const id = 'job-' + (++uid), v = m.values[c.key], was = v === null || v === undefined ? '' : String(clean(v)), yes = c.type === 'yes_no' || typeof v === 'boolean';
           const b = yes ? el('select', { id }, [['', 'Empty'], ['true', 'Yes'], ['false', 'No']].map(([x, t]) => el('option', { value: x }, t))) : el('textarea', { id, rows: String(Math.min(6, Math.ceil(was.length / 40) || 1)), spellcheck: 'false' });
           b.value = was;
           boxes.push({ m, b, was, key: c.key, title: c.title, yes, num: c.type === 'number' || typeof v === 'number' });
@@ -354,7 +363,7 @@
       return [
         el('h2', null, title), el('p', { class: 'lead' }, 'Trial of \u201c', bdi(j.title), '\u201d. ' + (bad ? 'Claude can improve its instructions if you tell it what went wrong.' : 'A trial is small, so the full job can still have some mistakes.')),
         wait ? el('div', { class: 'box jobs-again' }, el('strong', null, count(wait, 'answer waits', 'answers wait') + ' for your yes.'), ' Claude uses them to improve its instructions, and gets none until you send them. ', btn('Open Review', () => { showTab('waiting'); flow.go('job', j.job_id); }, { class: 'quiet', fid: 'review', needs: '' })) : null,
-        el('div', { class: 'card lines' }, us.map((u) => el('button', { type: 'button', class: 'line', 'data-fid': 'row-' + u.id, on: { click: () => go('one', u.id) } }, el('span', { class: 'grow' }, el('strong', null, fileOf(j, u.file)), u.doubts.length ? el('span', { class: 'muted' }, safe(whys(u)[0])) : null),
+        el('div', { class: 'card lines' }, us.map((u) => el('button', { type: 'button', class: 'line', 'data-fid': 'row-' + u.id, on: { click: () => go('one', u.id) } }, el('span', { class: 'grow' }, el('strong', null, fileOf(j, u.file)), u.doubts.length ? el('span', { class: 'muted' }, '\u26a0 ', safe(whys(u)[0])) : null),
           j.marked[u.id] === 'right' ? el('span', { class: 'muted' }, '\u2713 Looks right') : j.marked[u.id] ? el('span', { class: 'pill' }, MARKS[j.marked[u.id]].replace(' that isn\u2019t in the file', '')) : el('span', { class: 'muted' }, 'Not checked'), icon(CHEVRON)))),
         failures(j, true),
         el('div', { class: 'decide jobs-go' }, bad ? go1('') : btn('Write Claude a note', () => go('note'), { fid: 'note', needs: '' }), btn('Try ' + TRIAL + ' other files', () => runAgain(TRIAL), { fid: 'more', needs: 'release' }), bad ? btn('Write Claude a note', () => go('note'), { class: 'primary', fid: 'note', needs: '' }) : go1('primary')),
@@ -364,7 +373,7 @@
     /** The only way anything from here reaches Claude: the person reads it, copies it, and pastes it themselves. */
     function note(j) {
       const us = units().filter((u) => j.marked[u.id]), n = (m) => us.filter((u) => j.marked[u.id] === m).length, bad = WRONG.filter(n);
-      const SAY = { missed_something: 'left something out', added_something: 'had something that is not in the file', wrong_detail: 'had a wrong detail', wrong_format: 'had the wrong layout' };
+      const SAY = { missed_something: 'left something out', added_something: 'had something that is not in the file', wrong_detail: 'had a wrong detail', wrong_format: 'was written the wrong way' };
       if (form.note === undefined) form.note = 'About the Halfdoor trial of \u201c' + plain(j.title) + '\u201d: ' + (us.length ? 'I checked ' + count(us.length, 'answer', 'answers') + ', and ' + n('right') + ' looked right.' + (bad.length ? ' ' + bad.map((m) => n(m) + ' ' + SAY[m]).join(', ') + '. Please improve the instructions and try again on other files.' : '') : '');
       const area = el('textarea', { 'aria-label': 'Your note to Claude', rows: '6', 'data-fid': 'area', on: { input: () => { form.note = area.value; } } });
       area.value = form.note;
@@ -386,18 +395,19 @@
         return u.made.map((m, i) => el('tr', { class: warn ? 'doubt' : null },
           i ? null : [picking ? el('td', { class: 'jobs-tick', rowspan: n }, box1(j, u)) : null,
             el('th', { scope: 'row', rowspan: n }, el('button', { type: 'button', class: 'jobs-open', 'data-fid': 'row-' + u.id, on: { click: () => go('one', u.id) } }, docs ? bdi(m.title) : fileOf(j, u.file)))],
-          cols.map((c) => el('td', { class: c.type === 'number' ? 'num' : c.type === 'date' ? 'date' : null }, el('span', { class: 'rt-key' }, safe(c.title)), shown(m.values[c.key]))),
+          cols.map((c) => el('td', { class: c.type === 'number' ? 'num' : c.type === 'date' ? 'date' : null }, el('span', { class: 'rt-key' }, safe(c.title)), cell(m, c))),
           i ? null : el('td', { class: 'jobs-check', rowspan: n }, warn ? ['\u26a0 ', safe(whys(u)[0]), whys(u).length > 1 ? ' And ' + (whys(u).length - 1) + ' more.' : ''] : u.made.some((x) => x.edited) ? 'Changed by you' : j.marked[u.id] ? (j.marked[u.id] === 'right' ? 'You said it is right' : plain(MARKS[j.marked[u.id]])) : el('span', { class: 'muted' }, 'No warning'))));
       });
       const mine2 = data.job.steps.filter((s) => s.who === 'person' || s.who === 'claude');
       return [
         j.trial ? btn('\u2190 Back to the trial', () => go('sum'), { class: 'quiet back', fid: 'up', needs: '' }) : null,
         el('h2', null, title), el('p', { class: 'lead' }, '\u201c', bdi(j.title), '\u201d. ' + lead),
-        mine2.length && !j.trial ? el('div', { class: 'card' }, el('h3', null, 'Still to do'), el('ul', { class: 'plain' }, mine2.map((s) => el('li', null, bdi(s.title), el('span', { class: 'muted' }, s.who === 'person' ? ' \u00b7 you' : j.mode === 'private' ? ' \u00b7 Claude, from what you choose to send' : ' \u00b7 Claude'))))) : null,
+        picking ? [redoForm(j, [...picked]), el('div', { class: 'row' }, bad ? btn('Choose the ones with a warning', () => tickAll(us.filter((u) => u.doubts.length && !spent(j, u.id)).map((u) => u.id), true), { class: 'quiet', needs: '' }) : null, picked.size ? btn('Clear', () => tickAll([...picked], false), { class: 'quiet', needs: '' }) : null, el('span', { class: 'muted' }, 'Tick the ones to do again.'))] : null,
+        !picking && mine2.length && !j.trial ? el('div', { class: 'card' }, el('h3', null, 'Still to do'), el('ul', { class: 'plain' }, mine2.map((s) => el('li', null, bdi(s.title), el('span', { class: 'muted' }, s.who === 'person' ? ' \u00b7 you' : j.mode === 'private' ? ' \u00b7 Claude, from what you choose to send' : ' \u00b7 Claude'))))) : null,
         us.length ? el('div', { class: 'card jobs-table' }, el('table', null, el('thead', null, el('tr', null, picking ? el('th', { scope: 'col' }, el('span', { class: 'sr' }, 'Do again')) : null, el('th', { scope: 'col' }, docs ? 'Document' : 'File'), cols.map((c) => el('th', { scope: 'col', class: c.type === 'number' ? 'num' : null }, safe(c.title))), el('th', { scope: 'col' }, 'Halfdoor\u2019s checks'))), el('tbody', null, body))) : null,
         us.length > all ? el('div', { class: 'row' }, btn('Show ' + Math.min(AT_ONCE, us.length - all) + ' more', () => { all += AT_ONCE; again('more'); }, { fid: 'more', needs: '' }), el('span', { class: 'muted' }, all + ' of ' + number(us.length) + ' are shown.')) : null,
         picking ? null : failures(j, true), empty(j),
-        picking ? [el('div', { class: 'row' }, bad ? btn('Choose the ones with a warning', () => tickAll(us.filter((u) => u.doubts.length && !spent(j, u.id)).map((u) => u.id), true), { class: 'quiet', needs: '' }) : null, picked.size ? btn('Clear', () => tickAll([...picked], false), { class: 'quiet', needs: '' }) : null), redoForm(j, [...picked])]
+        picking ? null
           : [el('div', { class: 'decide jobs-save' }, us.length ? btn('Do some again\u2026', () => { picked = new Set(us.filter((u) => u.doubts.length && !spent(j, u.id)).map((u) => u.id)); asking = 'pick'; again('why'); }, { fid: 'pick', needs: busy || us.every((u) => spent(j, u.id)) ? 'never' : 'release' }) : el('span'),
             btn(fixed(j.unsaved || !ended(j) ? 'Save as a new file' : 'Save again'), () => go('save'), { class: 'primary', fid: 'save', needs: busy || !us.length || !data.save?.length ? 'never' : 'live' })),
           el('p', { class: 'muted small' }, 'Your own files aren\u2019t changed.' + (j.unsaved && quiet(j) ? ' These results are only in memory until you save them.' : '')), asking === 'remove' ? removing(j) : el('div', { class: 'row' }, us.length ? btn('Keep this job for next time', () => go('keep'), { class: 'quiet', fid: 'keep' }) : null, removeRow(j))]];
@@ -451,7 +461,7 @@
       if (mail && !places2.some((f) => f.source === form.into)) form.into = places2[0]?.source;
       const into = mail && places2.length ? el('select', { id: 'job-into', 'data-fid': 'into', on: { change: () => { form.into = into.value; } } }, places2.map((f) => el('option', { value: f.source }, plain(nameOf(f.source))))) : null;
       if (into) into.value = form.into;
-      return [btn(toTable(), () => go('table'), { class: 'quiet back', fid: 'up', needs: '' }), el('h2', null, 'Save as a new file'), el('p', { class: 'lead' }, mail ? 'It goes in a folder of yours. Your mail isn\u2019t changed.' : ['It goes inside \u201c', bdi(folder(j)), '\u201d. Your own files aren\u2019t changed.']),
+      return [btn(toTable(), () => go('table'), { class: 'quiet back', fid: 'up', needs: '' }), el('h2', null, 'Save as a new file'), el('p', { class: 'lead' }, mail ? 'It goes in a folder of yours. Your mail isn\u2019t changed.' : ['It goes inside \u201c', bdi(folder(j)), '\u201d, in a folder called \u201cHalfdoor finished copies\u201d. Your own files aren\u2019t changed.']),
         mail && !into ? el('p', { class: 'box warn' }, 'Mail has no folder to save in. Add a folder first, then come back here. Your results stay until Halfdoor closes. ', btn('Add a folder', () => showTab('folders'), { needs: '' })) : null,
         el('section', { class: 'card' }, el('fieldset', null, el('legend', { class: 'sr' }, 'What to make'), el('div', { class: 'choices' }, ways.map((w) => {
           const id = style(w), b = el('input', { type: 'radio', name: 'save-as', 'data-fid': id, on: { change: () => { form.as = id; again(id); } } });
@@ -464,14 +474,14 @@
           const as = ways.find((w) => style(w) === form.as), title = form.name.trim();
           if (named && !title) { problem = 'Give it a name first.'; again('name'); return; }
           const s = await tell('/api/work-save', { as, name: title || plain(j.title).slice(0, 80), ...(into && { into: form.into }) }, 'Saved.', 120000);
-          if (s) { saved = s.saved; go('saved'); }
+          if (s) { saved = Object.assign(s.saved, into && { into: form.into }); go('saved'); }
         }, { class: 'primary', fid: 'save', needs: mail && !into ? 'never' : 'release' }))];
     }
 
     function afterSave(j) {
       const s = saved;
       return el('div', { class: 'end jobs-end' }, el('div', { class: 'tickmark', 'aria-hidden': 'true' }, '\u2713'), el('h2', null, 'Saved'),
-        el('p', null, s.files.length === 1 ? ['\u201c', bdi(s.files[0]), '\u201d is'] : number(s.files.length) + ' new files are', ' in the folder \u201c', bdi(s.where), '\u201d.'),
+        el('p', null, s.files.length === 1 ? ['\u201c', bdi(s.files[0]), '\u201d is'] : number(s.files.length) + ' new files are', ' in the folder \u201c', bdi(s.where), '\u201d, inside \u201c', bdi(s.into ? nameOf(s.into) : folder(j)), '\u201d.'),
         s.gaps ? el('p', { class: 'box warn' }, '\u26a0 ' + count(s.gaps, 'gap is', 'gaps are') + ' left to fill in. Look for the double curly brackets.') : null,
         s.failed ? el('p', { class: 'muted' }, things(j, s.failed) + ' gave no answer. The saved file names ' + (s.failed === 1 ? 'it.' : 'them.')) : null,
         el('div', { class: 'stack' }, btn('Open the folder', () => tell('/api/work-folder', {}), { class: 'primary big', fid: 'folder' }), btn('Save it another way', () => go('save'), { class: 'quiet', fid: 'other', needs: '' }), btn('Keep this job for next time', () => go('keep'), { class: 'quiet', fid: 'keep' }), btn(toTable().slice(2), () => go('table'), { class: 'quiet', fid: 'up', needs: '' })),
