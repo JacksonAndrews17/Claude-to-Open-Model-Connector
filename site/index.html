@@ -104,6 +104,12 @@ ol.steps{list-style:none;padding:0;counter-reset:s;display:grid;grid-template-co
 @media(max-width:1000px){.key{grid-template-columns:repeat(3,minmax(0,1fr))}#board{grid-template-columns:1fr 1fr}}
 @media(max-width:900px){.floor{grid-template-columns:minmax(0,1fr)}.stage{height:clamp(330px,58svh,620px)}.flat .stage{height:auto}.side{overflow:visible;padding:16px 16px 28px}.fresh .side{order:-1}}
 @media(max-width:620px){.own .soft-name{display:none}.own #what{order:3;flex:1 0 100%}.own .head{gap:4px 16px;justify-content:space-between}#labels .idle span,#labels .waiting span{display:none}#labels button{padding:3px 6px;font-size:13px}#labels b{font-size:14px}#labels .call b{font-size:18px}.key{grid-template-columns:1fr 1fr}#board{grid-template-columns:minmax(0,1fr);padding:16px}#list li{grid-template-columns:88px 18px minmax(0,1fr)}.head h1{font-size:26px}.hud p{font-size:14px}}
+.home .hud,.home #alerts,.home .band,.home .player{display:none!important}.home .app{height:100svh!important;border:0}.home .floor{display:block;position:relative}.home .stage{height:100%!important}
+.home .side{position:absolute;left:12px;right:12px;bottom:12px;max-width:380px;padding:14px 16px;gap:6px;border-radius:14px;background:var(--card);box-shadow:0 2px 6px #0a22303d,0 10px 28px #0a22303d;order:0}.home .ptop{align-items:center}.home .ptop h2{font-size:18px;padding:0}.home .close{padding:6px 12px;font-size:15px}
+@media(max-height:430px){.home #labels button:not(.call) span{display:none}.home .side{left:8px;right:8px;bottom:8px;padding:10px 12px}}
+.home #board{height:100%;min-height:200px;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:clamp(12px,3vw,32px);align-items:center}.home #board button{display:grid;justify-items:center;gap:2px;padding:14px 6px;border:0;border-radius:14px;background:none;color:#fff;opacity:1}.home #board button:not(:disabled):hover{background:#ffffff1f}.home #board button:disabled{cursor:default}
+.home #board .pic{height:clamp(56px,13vw,110px);display:flex;justify-content:center;align-items:end;margin-bottom:8px;width:100%}.home #board .pic svg{height:100%;max-width:100%}.home #board .crew .pic svg{flex:0 1 auto;width:auto}.home #board b{font-size:clamp(22px,4vw,34px)}.home #board button>span:last-child{font-weight:400}.home #board .call{background:#ffd23f;color:#12222c}.home #board .call:not(:disabled):hover{background:#ffdf70}
+@media(max-width:480px){.home #board{grid-template-columns:1fr 1fr;gap:6px}.home #board .pic{height:60px;margin-bottom:2px}.home #board button{padding:8px 6px}}
 
 html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -5165,6 +5171,25 @@ function localReader(base = '') {
   };
 }
 
+/** For the Home screen of the Halfdoor app, which shows this page in a closed-off frame. The frame cannot fetch, so it asks the app. */
+function frameReader(win) {
+  const waiting = new Map();
+  let last = 0;
+  win.addEventListener('message', e => {
+    if (e.source !== win.parent || e.data?.halfdoor !== 1 || !waiting.has(e.data.id)) return;
+    const { done, fail, timer } = waiting.get(e.data.id);
+    waiting.delete(e.data.id);
+    clearTimeout(timer);
+    if (e.data.failed || !e.data.data) fail(lwError(lwAway)); else done(e.data.data);
+  });
+  const ask = what => new Promise((done, fail) => {
+    const id = ++last;
+    waiting.set(id, { done, fail, timer: setTimeout(() => { waiting.delete(id); fail(lwError(lwAway)); }, 10000) });
+    win.parent.postMessage({ halfdoor: 1, id, ...what }, '*');
+  });
+  return { status: () => ask({ read: 'status' }), events: (after, limit) => ask({ read: 'events', after, limit }) };
+}
+
 function claudeReader(mcp, server) {
   const refused = 'You chose not to let this page show your live view.';
   const plain = e => {
@@ -5498,7 +5523,7 @@ const SCENE_LIGHT = { ground: '#2378a0', lines: '#4f9dc0', office: '#ffcb2e', ba
 const SCENE_DARK = { ground: '#12435b', lines: '#235f7b', office: '#b98312', back: '#8f6f2c', wall: '#40525e', edge: '#050c10', sky: .4, sun: 1.0, env: .3 };
 const BENCH_W = 2.5, GAP_X = 3.05, GAP_Z = 3.3, SHEET_W = .56, SHEET_D = .74;
 
-function createScene(canvas, { dark = false, reduced = () => false, onframe = () => {} } = {}) {
+function createScene(canvas, { dark = false, reduced = () => false, onframe = () => {}, zooms = true } = {}) {
   const T = globalThis.THREE;
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.shadowMap.enabled = true;
@@ -5803,6 +5828,7 @@ function createScene(canvas, { dark = false, reduced = () => false, onframe = ()
   }
   let aimed = null;
   function lookAt(v, k) {
+    if (!zooms) return;
     const to = v ? { ...flat(v), k } : { ...zoom, k: 1 }, from = { ...zoom }, mine = aimed = {};
     if (Math.abs(to.x - from.x) + Math.abs(to.y - from.y) + Math.abs(to.k - from.k) < .01) return;
     tween(650, q => { if (aimed !== mine) return; const e = ease(q); zoom = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, k: from.k + (to.k - from.k) * e }; aim(); }, () => { if (aimed === mine) { zoom = to; aim(); } });
@@ -6007,6 +6033,10 @@ const put = (id, html) => { const e = $(id); if (e && e.lastHtml !== html) e.inn
 const say = (id, text) => { const e = $(id); if (e && e.textContent !== text) e.textContent = text; };
 const press = (id, f) => { const e = $(id); if (e) e.onclick = f; };
 const local = document.querySelector('meta[name=lw-source]');
+/** On the app's Home screen only the scene is shown. Around it the app has its own menu, buttons and words. */
+const atHome = !!local && window.parent !== window && new URLSearchParams(location.search).get('in') === 'home';
+let told = false;
+const tell = what => window.parent.postMessage({ halfdoor: 1, ...what }, '*');
 const SERVERS = ['host:halfdoor', 'host:Halfdoor'];
 const LEVEL_ORDER = ['ask_every', 'ask_per_job', 'ask_if_flagged', 'auto', 'bypass'];
 const STATES = { idle: 'Idle', working: 'Working', waiting: 'Waiting for you', retrying: 'Trying again', failed: 'Could not finish', offline: 'Offline' };
@@ -6033,6 +6063,7 @@ const handlers = mine => ({
       reduce(floor, e);
     }
     if (!laid) applyStatus(floor, status);
+    if (atHome && !told) { told = true; requestAnimationFrame(() => requestAnimationFrame(() => tell({ ready: scene ? '3d' : 'simple' }))); }
     draw(reset);
   },
   contact(ms) { if (mine === feed) { contact = ms; trouble = null; draw(); } },
@@ -6257,9 +6288,25 @@ function viewOf(id) {
   return ({ door: doorView, desk: deskView, bin: binView, hatch: hatchView, file: () => fileView(of), job: () => jobView(of), folder: () => folderView(of) }[k] ?? (() => workerView(id)))();
 }
 
+/** Where a click on Home leads in the app. Workers and files get a short note in the scene instead. */
+function leads(id) {
+  if (/^(?:folder|job):/.test(id)) return id;
+  if (id === 'door' || (id.startsWith('file:') && floor.files.get(id.slice(5))?.state === 'waiting')) return 'tab:waiting';
+  return PLACES.includes(id) ? 'tab:received' : null;
+}
+function homeNote(id) {
+  const f = id.startsWith('file:') ? floor.files.get(id.slice(5)) : null, w = f ? null : floor.workers.find(x => x.id === id), j = floor.jobs.get(f?.jobId ?? w?.jobId);
+  if (!f && !w) return null;
+  const line = f ? `${sign(FILE[f.state][1])}${FILE[f.state][0]}${f.state === 'failed' && f.code !== 'withheld' ? `: ${esc(plainError(f.code))}` : ''}.`
+    : w.unit ? `${sign(w.state)}Reading file ${w.unit.index} of ${w.unit.of}.` : `${sign(w.state)}${w.state === 'offline' ? 'The model on your computer is not running.' : w.state === 'waiting' ? 'Free. Its last answer waits for you.' : 'Free. Nothing to read right now.'}`;
+  return [f ? `File ${f.index} of ${f.of}` : w.role ? workerName(w) : `Worker ${w.num}`, `<p class="state">${line}</p>${j && (f || w.unit) ? go(`job:${j.id}`, esc(j.label), 'text') : ''}`];
+}
+
 /** Shows something in the panel and marks it in the scene. Nothing chosen shows everything. */
 function choose(id, { focus = false } = {}) {
   id ||= null;
+  const to = atHome && id && leads(id);
+  if (to) return tell({ open: to });
   if (id !== chosen) { lesson = null; sure = editing = null; note = ''; }
   chosen = id;
   if (id) tried.add(id.split(':')[0]);
@@ -6271,6 +6318,7 @@ function choose(id, { focus = false } = {}) {
 }
 /** On a phone the panel is below the scene: brings its top into view when it is off the screen or too low to use. */
 function bring() {
+  if (atHome) return;
   const { top } = $('panel').getBoundingClientRect();
   if (innerWidth <= 900 && (top < 0 || top > innerHeight * .4)) scrollBy({ top: top - innerHeight * .24, behavior: still.matches ? 'auto' : 'smooth' });
 }
@@ -6278,9 +6326,10 @@ function bring() {
 let held = false;
 function drawPanel() {
   if (held) return;
-  let got = viewOf(chosen);
-  if (!got) { chosen = null; got = home(); }
-  const e = $('panel'), html = `<div class="ptop"><h2>${got[0]}</h2>${chosen ? go('', 'Close', 'close') : ''}</div>${coach()}${got[1]}${note ? `<p class="lesson" role="status">${esc(note)}</p>` : ''}`;
+  let got = atHome ? chosen && homeNote(chosen) : viewOf(chosen);
+  if (atHome) $('panel').hidden = !got;
+  if (!got) { chosen = null; if (atHome) return; got = home(); }
+  const e = $('panel'), html = `<div class="ptop"><h2>${got[0]}</h2>${chosen ? go('', 'Close', 'close') : ''}</div>${atHome ? '' : coach()}${got[1]}${note ? `<p class="lesson" role="status">${esc(note)}</p>` : ''}`;
   if (e.lastHtml === html) return;
   // A redraw keeps the keyboard where it was, and never touches text being typed.
   const at = document.activeElement, inside = e.contains(at) && at !== e, key = inside && ['data-go', 'data-do', 'data-of', 'value', 'id'].map(a => at.getAttribute(a)).join('|');
@@ -6301,7 +6350,7 @@ function drawLabels() {
     ['door', n ? `${count(n)} for you` : 'Approval door', n ? 'Review' : 'Nothing waits', n ? 'call' : '', n ? 'waiting' : ''],
     ['bin', 'Not sent', bin ? count(bin) : 'Empty'], ['hatch', 'Open hatch', 'No approval'],
     ['desk', 'Claude', deskText()],
-  ];
+  ].filter(l => !atHome || (f.jobs.size && !(l[0] === 'door' && !n) && !(l[0] === 'bin' && !bin) && l[0] !== 'hatch' && !['idle', 'waiting'].includes(l[3])));
   const box = $('labels'), key = list.map(l => l[0]).join();
   if (box.dataset.key !== key) {
     box.dataset.key = key;
@@ -6330,7 +6379,7 @@ function placeLabels() {
   const t = $('tip'), p = tipFor && scene.where(tipFor);
   t.hidden = !p;
   if (p) t.style.transform = `translate(${Math.round(Math.max(4, Math.min(W - t.offsetWidth - 4, p.x - t.offsetWidth / 2)))}px,${Math.round(Math.max(4, p.y - t.offsetHeight - 8))}px)`;
-  $('b-face').hidden = !scene.turned && !chosen;
+  $('b-face').hidden = !scene.turned && (atHome || !chosen);
 }
 function hover(id) {
   scene.hover(id);
@@ -6340,8 +6389,18 @@ function hover(id) {
   placeLabels();
 }
 
+/** The simple view on Home: the four stops a file passes, as in the chat card. */
+function drawWay(list) {
+  const busy = floor.workers.filter(w => w.unit), n = floor.door.waiting, jobs = floor.jobs.size, at = p => list.filter(f => f.at === p).length, source = (active()[0] ?? [...floor.jobs.values()].at(-1))?.source;
+  const stop = (id, picture, count_, label, cls = '') => `<button type="button" class="${cls}" ${id ? `data-go="${esc(id)}"` : 'disabled'}><span class="pic">${picture}</span>${jobs ? `<b>${count(count_)}</b><span>${label}</span>` : `<span class="sr">${label}</span>`}</button>`;
+  put('board', stop(source ? `folder:${source}` : '', PICTURES.stack, at('folder'), 'to read')
+    + stop(busy[0]?.id ?? '', (busy.length ? busy.slice(0, 3) : [{ id: 'free', role: 'reader', state: floor.model.online === false ? 'offline' : 'idle' }]).map(w => workerArt(w.role, w.state).replace(/peg\d+/g, 'h' + esc(w.id))).join(''), busy.length, 'being read', 'crew')
+    + stop(n ? 'door' : '', PICTURES.door, n, 'waiting for you', n ? 'call' : '') + stop(jobs ? 'desk' : '', PICTURES.desk, at('desk'), 'for Claude'));
+}
+
 /** The simple view: the same floor as four columns. */
 function drawBoard(list) {
+  if (atHome) return drawWay(list);
   const f = floor, col = (title, body) => `<section><h2>${title}</h2>${body}</section>`, at = p => list.filter(x => x.at === p);
   put('board', col('Folders', [...f.sources.values()].map(s => `<div class="slot">${go(`folder:${s.id}`, `${sign(s.mode === 'private' ? 'door' : 'auto')}${folderName(s.id)}`)}${tiles(at('folder').filter(x => jobOf(x)?.source === s.id), 12)}</div>`).join(''))
     + col('Workers', f.workers.map(w => `<div class="slot who">${workerArt(w.role, w.state).replace(/peg\d+/g, 'p' + esc(w.id))}<div>${go(w.id, `${esc(w.role ? workerName(w) : `Worker ${w.num}`)}`)}${tiles(at('worker').filter(x => x.workerId === w.id))}</div></div>`).join(''))
@@ -6483,7 +6542,7 @@ const drawKey = art => put('key', Object.entries(KEY).map(([s, t]) => `<div>${ar
 if (globalThis.THREE && typeof createScene === 'function') {
   try {
     const canvas = $('scene');
-    scene = createScene(canvas, { dark: isDark(), reduced: () => still.matches, onframe: placeLabels });
+    scene = createScene(canvas, { dark: isDark(), reduced: () => still.matches, onframe: placeLabels, zooms: !atHome });
     if ($('key')) drawKey(s => `<img alt="" src="${scene.portrait('reader', s)}">`);
     $('b-view').hidden = false;
     const fit = new ResizeObserver(() => { if (!canvas.hidden) { scene.resize($('stage').clientWidth, $('stage').clientHeight); placeLabels(); } });
@@ -6504,7 +6563,7 @@ if (globalThis.THREE && typeof createScene === 'function') {
     canvas.onpointerleave = () => hover(null);
     for (const type of ['pointerover', 'focusin']) $('labels').addEventListener(type, e => hover(e.target.closest('button')?.dataset.go ?? null));
     for (const type of ['pointerleave', 'focusout']) $('labels').addEventListener(type, () => hover(null));
-    canvas.addEventListener('webglcontextlost', () => { $('b-view').hidden = true; view(true); });
+    canvas.addEventListener('webglcontextlost', () => { $('b-view').hidden = true; view(true); if (atHome) tell({ ready: 'simple' }); });
     press('b-view', () => { const flat = !canvas.hidden; keep.set(flat ? 'simple' : '3d'); view(flat); });
     press('b-face', () => { scene.face(); choose(null); });
     document.fonts?.ready.then(() => scene.wake());
@@ -6513,7 +6572,11 @@ if (globalThis.THREE && typeof createScene === 'function') {
 if (!scene) drawKey(s => workerArt('reader', s));
 view(!scene || keep.get() === 'simple');
 
-if (local) {
+if (atHome) {
+  for (const e of [...document.body.children]) if (e.tagName !== 'MAIN' && e.tagName !== 'SCRIPT') e.hidden = true;
+  document.body.classList.add('own', 'home');
+  live(frameReader(window), 1000, 5000);
+} else if (local) {
   for (const e of document.querySelectorAll('[data-public]')) e.remove();
   // The person's own floor shows their work and nothing else. The guide is folded away below it.
   document.body.classList.add('own');
