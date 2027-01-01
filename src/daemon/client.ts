@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { LwError } from '../contract/index.ts';
 import type { ErrorCode } from '../contract/index.ts';
 import type { Core } from '../core/api.ts';
+import type { Claim } from '../private/pairing.ts';
 import { ensureHome, replaceFile } from '../core/home.ts';
 import { starter } from '../setup.ts';
 import { assertOwnFolder, socketPathFor } from './paths.ts';
@@ -72,6 +73,10 @@ export interface Client extends Core {
   /** The same, unless one is already up. Opening a second one signs the first one out. */
   showApproval(): Promise<void>;
   openFloor(): Promise<void>;
+  /** Asks the person, in the Halfdoor window, to let this terminal show what waits. Gives back nothing private. */
+  pairTerminal(i: { hash: string }): Promise<{ id: string; number: number }>;
+  claimTerminal(i: { id: string; secret: string }): Promise<Claim>;
+  cancelTerminal(i: { id: string; secret: string }): Promise<void>;
   /** Opens the setup page. Works before anything is set up. */
   openSetup(): Promise<void>;
 }
@@ -178,6 +183,9 @@ export function createClient(o: ConnectOptions): Client {
     openApproval: async () => { await call('openApproval', {}) },
     showApproval: async () => { await call('showApproval', {}) },
     openFloor: async () => { await call('openFloor', {}) },
+    pairTerminal: i => call('pairTerminal', i),
+    claimTerminal: i => call('claimTerminal', i),
+    cancelTerminal: async i => { await call('cancelTerminal', i) },
     openSetup: async () => { starter(home); await call('openSetup', {}) },
     /** Only the helper knows this, and only the helper asks. */
     busy: () => false,

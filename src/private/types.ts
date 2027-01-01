@@ -2,6 +2,7 @@
 import type { Preset } from './presets.ts';
 import type { ApprovalLevel, DetailGroup, ErrorCode, Find, Mode, Privacy, RecordKind, SourceKind } from '../contract/index.ts';
 import type { MailState } from '../mail/mail.ts';
+import type { TerminalAsk } from './pairing.ts';
 
 export type Kind = 'name' | 'organisation' | 'address' | 'email' | 'phone' | 'account' | 'id' | 'number' | 'link' | 'health' | 'code' | 'other'
   // Found only when the person asked for them. `hidden` is one of the person's own words.
@@ -117,9 +118,16 @@ export interface PageState {
   names_kept: boolean;
   /** Mailboxes, which are in `folders` too. */
   mail?: MailState;
+  /** A terminal window asks to show what waits. The person compares the number. */
+  terminal?: TerminalAsk;
+  /** A terminal is connected now. */
+  terminal_on?: true;
   /** Old records wait for the person's yes. Only in "ask" mode, and not after "Not now". */
   records_due?: DeletePlan;
 }
+
+/** All a terminal gets: what waits, and how many other things wait that only the window can show. */
+export interface TerminalState { server_time: string; elsewhere: number; jobs: Pick<PageJob, 'job_id' | 'label' | 'running' | 'items'>[] }
 
 export interface PageSource { text: string; marks: { start: number; end: number; kind: 'private' | 'quoted' }[] }
 
@@ -226,7 +234,17 @@ export interface ClaudeRecord {
  *   GET  /api/files?source=docs&find=lease             -> {files: string[], total}   real names, first 200
  *   POST /api/preview       {source, file, part?, instruction?, words?} -> PagePreview   can take minutes. Closing the request stops it
  *   POST /api/preview-forget {}                       -> {ok}      drops the preview kept in memory
+ *   POST /api/terminal-allow {id}                     -> {ok}      lets the terminal that is asking show what waits
+ *   POST /api/terminal-deny {id}                      -> {ok}      and no other may ask for a minute
+ *   POST /api/terminal-off  {}                        -> {ok}      disconnects it
  *   POST /api/stop          {}                        -> {ok}
  *   POST /api/resume        {}                        -> {ok}
  *   POST /api/app-install   {}                        -> {ok, where}  adds Halfdoor to this computer's apps. `where` is a sentence saying where
+ *
+ * A connected terminal (`halfdoor review --here`) has a token of its own, good for these and nothing else:
+ *   GET  /api/state?used=                             -> TerminalState   `used` when a key was pressed since the last time
+ *   GET  /api/source?item=job_7/item_12               -> PageSource
+ *   POST /api/approve       {items: [{key, hash}]}    -> {ok}      exactly one
+ *   POST /api/reject        {key}                     -> {ok}
+ *   POST /api/terminal-bye  {}                        -> {ok}      its token stops working
  */

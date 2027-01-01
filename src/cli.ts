@@ -21,6 +21,7 @@ Type one of these words at the end of: ${how('').trim()}
   resume            Allow jobs again after a stop
   confirm <folder>  Give your permission for a folder in your settings
   review            Open the page where you approve text and choose what is checked
+  review --here     Approve in this terminal instead, once you allow it on that page
   dashboard         Open the page that shows what the workers are doing
   doctor            Check that everything is set up, and say what to fix
   help              Show this list
@@ -110,6 +111,9 @@ try {
     if (!process.stdin.isTTY || !process.stdout.isTTY) throw new LwError('floor_stopped', 'Only you can allow jobs again. Open a terminal window and run this command there yourself.');
     await client().resume();
     say('Jobs are allowed again.');
+  } else if (command === 'review' && argument === '--here') {
+    const { reviewHere } = await import('./terminal/review.ts');
+    process.exitCode = await reviewHere(client());
   } else if (command === 'review') {
     await client().openApproval();
     say('The approval page should now be open in your browser.');

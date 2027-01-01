@@ -72,6 +72,8 @@ export interface Desk {
   jobs(): PageJob[];
   source(key: string): PageSource;
   readonly stopped: boolean;
+  /** How often everything was stopped, so that what was allowed before a stop can be refused after it. */
+  readonly stops: number;
 }
 
 const hashOf = (key: string, name: string, text: string) => createHash('sha256').update(JSON.stringify([key, name, text])).digest('hex');
@@ -92,7 +94,7 @@ export function createDesk(o: {
   const jobs = new Map<string, Job>();
   /** What the released stand-ins of each folder stand for. In memory only. */
   const keys = new Map<string, Key>();
-  let stopped = false, closed = false;
+  let stopped = false, closed = false, stops = 0;
   const time = () => now().getTime();
 
   async function supported(a: Answer, text: string): Promise<boolean | undefined> {
@@ -220,6 +222,7 @@ export function createDesk(o: {
 
   const desk: Desk = {
     get stopped() { return stopped },
+    get stops() { return stops },
     open(j) { jobs.set(j.job_id, { ...j, running: true, rest: false, waiting: new Map(), released: [], withheld: 0, failures: [] }) },
 
     async review(a) {
@@ -285,7 +288,7 @@ export function createDesk(o: {
       for (const s of [...keys.keys(), ...[...jobs.values()].map(j => j.source)]) numbers.forget(s);
       keys.clear();
     },
-    stop() { stopped = true; for (const id of jobs.keys()) desk.drop(id) },
+    stop() { stopped = true; stops++; for (const id of jobs.keys()) desk.drop(id) },
     resume() { stopped = false },
     close() { closed = true; clearInterval(timer); jobs.clear() },
 

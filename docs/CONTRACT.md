@@ -97,10 +97,23 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 - **The level in force** is the stricter of the settings file and what the person last confirmed on the approval page. A looser level in the file does nothing until confirmed. `bypass` in the file is ignored: it exists only in memory, with an end time.
 - **Waiting text** is held in memory, never on disk, in events or in errors. Released results of private jobs are also in memory, so a restart ends the job and Claude cannot fetch them again.
 - **Failures** say only `withheld`. The person sees the reason on the page.
-- **The approval page** is on `127.0.0.1` at a port chosen at start. `halfdoor review` opens it. Its address is never written down or returned to a caller.
+- **The approval page** is on `127.0.0.1` at a port chosen at start. `halfdoor review` opens it. Its address is never written down. The only caller that gets its port is a terminal the person said yes to.
 - **The table for big jobs.** Once a job has five or more short answers waiting, the page shows them as rows, flagged ones first. A row shows all of the text Claude would get. An answer that a row can't show in full stays a full card. A tick keeps the hash of the text in that row, and a row that changes loses its tick. The page sends the ticked hashes, and if one no longer matches, nothing is released. There is no "tick all".
 - **The model** must be on this computer.
 - **Anything read from a picture** (a photo, or a PDF page that pictures cover by half or more) is flagged `scanned` and waits for the person at every level, `bypass` and "approve the rest" included. Code that could send file text to Claude must use `readAll()` in [`sources.ts`](../src/core/sources.ts) and honor `scanned`.
+
+### Reviewing in a terminal
+
+`halfdoor review --here` shows what waits in the person's own terminal ([`src/terminal`](../src/terminal), [`pairing.ts`](../src/private/pairing.ts)). Claude Code can run the same command and reach the same socket, so the socket never gives out private text, or a token for it, on request.
+
+- **The person says yes in the Halfdoor window.** `pairTerminal` gives back an id and a two-digit number, and the window shows the same number. Only a click there, which needs the page's token, allows it.
+- **Only the terminal that asked can collect the answer.** It makes a secret, sends its SHA-256 hash with `pairTerminal`, and the secret itself with `claimTerminal`. After a yes, that gives a port and a token once.
+- **Asking is limited.** One request at a time, for two minutes. After a no, or no answer, none for a minute. At most five in ten minutes without a yes.
+- **The token is good for** reading what waits and the file behind it, approving one answer by its hash, rejecting one, and signing off. Edit, "approve the rest", levels, folders and everything else answer 403. Its state holds the waiting answers and a count of other things, nothing more.
+- **It ends** 15 minutes after the last key press, on Stop everything, on Disconnect in the window, when another terminal is connected, and when the review closes.
+- **Where it runs:** not without a terminal, not when Claude Code started it, not inside tmux, screen or a recorder, and not in a terminal without a second screen. These checks stop accidents. The question in the window is what stops a program.
+- **What is drawn:** private text only on the terminal's second screen, which is emptied and closed on every way out that a program can catch. The normal screen gets our own sentences and counts. Control, hidden and direction-changing characters show as markers.
+- **Approve** works only once the end of the answer was on screen, and not in the first 400 ms of an answer.
 
 ### Which files may be read
 
