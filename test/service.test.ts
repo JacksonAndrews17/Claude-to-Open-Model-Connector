@@ -161,7 +161,8 @@ test('the page builds with a strict policy', async () => {
     const { origin, close } = await serve({ dir });
     try {
       const r = await fetch(origin), policy = r.headers.get('content-security-policy')!;
-      assert.match(policy, /default-src 'none'/); assert.match(policy, /connect-src 'self';/);
+      assert.match(policy, /default-src 'none'/); // Exactly these and no more. The larger model comes from one folder, and its site passes the download on to the second address.
+      assert.equal(/connect-src ([^;]*);/.exec(policy)?.[1], "'self' https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/ https://us.aws.cdn.hf.co");
       assert.equal((await fetch(`${origin}/privacy`)).status, 200);
       assert.equal((await fetch(`${origin}/..%2f..%2fetc%2fpasswd`)).status, 404);
     } finally { await close() }
