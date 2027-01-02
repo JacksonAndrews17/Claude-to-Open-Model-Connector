@@ -251,6 +251,7 @@ export interface WorkResult {
   columns: WorkColumn[]; rows: WorkRow[]; documents: WorkDocument[];
   /** Files with no answer, and files where nothing was found. Saving must name both. */
   failures: { unit_id: string; file: string; why: ErrorCode }[]; empty: { unit_id: string; file: string; /** Why that may be wrong. */ doubts?: Doubt[] }[];
+  /** Files the model took for another kind than the job asks about, where this is or rests on a total. They are left out of it until the person counts them. */ other_kind?: { files: string[]; counted: boolean };
 }
 
 /** Scores for each kind of work (src/scores). */
@@ -322,6 +323,8 @@ export interface Work {
   /** A new job with the same steps: a trial on other files, or every file. */
   runAgain(job_id: string, files: number | 'all'): Promise<string>;
   redo(job_id: string, units: string[], note: string, /** Also what was left out as planted text. */ whole?: boolean): Promise<void>;
+  /** Whether totals also count files that the model took for another kind. What is made from all files is made again. */
+  countOthers(job_id: string, counted: boolean): Promise<void>;
   edit(job_id: string, unit_id: string, n: number, change: { values: Record<string, unknown> } | { text: string }): void;
   mark(job_id: string, unit_id: string, mark: Mark): void;
   /** After saving, so that the window stops warning. */
