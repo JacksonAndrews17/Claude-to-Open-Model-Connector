@@ -10,7 +10,7 @@ import type { Asked } from './asked-for.ts';
 import { AROUND, fileOf, given, READER, spot } from './spot.ts';
 import type { Looker } from './spot.ts';
 import { kindsIn, kindsInTitle } from './kind.ts';
-import { merged, oneRow } from './rows.ts';
+import { mayBeEmpty, merged, oneRow } from './rows.ts';
 import { standsIn } from './values.ts';
 import type { DateOrder } from '../core/region.ts';
 import { missing, standing } from './stands.ts';
@@ -43,16 +43,19 @@ const FORM = (one: object) => `\n\nAnswer with JSON: {"items": [...]}, one entry
 const ONE_ROW = (one: object) => `\n\nAnswer with JSON: {"items": [{...}]}, with one entry for what you were given. Always give that entry. For a detail that is not stated, give an empty text, or null where it can't be text. Still give the others. ${ENTRY(one)}`;
 /** For a step that copies out of a file. */
 const COPIES = 'Leave a detail empty if the file does not state it, and never work it out.';
-/** What the model says first, in the same answer, where the task names a kind of file. It is a note for the person, and never decides what is kept. */
+/** What the model says first, in the same answer, where the task names a kind of file. It comes before the details, so that an amount from a quote isn't copied as one to pay. The entry itself always stays. */
 const FIRST = {
   fields: { file_is: { type: 'string', maxLength: 80 }, right_kind: { type: 'boolean' } },
-  say: (one: object, kinds: string[], single: boolean) => `\n\nAnswer with JSON: {"file_is": "...", "right_kind": true, "items": [...]}. First say in a few words what kind of file this is. Then say whether it is what the task is about: ${kinds.join(' or ')}. A file about the same matter can be another kind: a quote, a delivery note or a reminder is not an invoice, and a draft is not the signed contract. If you are not sure, answer true. That is only a note for the person. Then do the task, whatever you said there: ${single ? 'always one entry for the file, with an empty text, or null where it cannot be text, for a detail that is not stated' : 'one entry per finding, or none if there is nothing to report'}. ${COPIES} ${ENTRY(one)}`,
+  say: (one: object, kinds: string[], single: boolean, /** The task itself lets other files give nothing. */ skips: boolean) => {
+    const k = kinds.join(' or ');
+    return `\n\nAnswer with JSON: {"file_is": "...", "right_kind": true, "items": [...]}. First say in a few words what kind of file this is. Then say whether the file itself is what the task is about: ${k}. A file that only mentions one, or is about the same matter, is another kind: a quote, an order confirmation, a statement, a delivery note or a reminder is not an invoice, and a draft, an advert or a letter about a contract is not the signed contract. The name on it may differ, such as bill for invoice. If you are not sure, answer true. Then give ${single ? 'always one entry for the file' : `one entry per finding, or none if there is nothing to report${skips ? '' : '. A file of another kind still gets its entry'}`}. If right_kind is true, fill in each detail the file states. If right_kind is false, fill in only who and what the file is about. Every amount, number and date that the task wants from ${k} is then not stated, whatever similar one the file has: the price in a quote is not an amount to pay. For a detail that is not stated, give an empty text, or null where it cannot be text. ${COPIES} ${ENTRY(one)}`;
+  },
 };
 const copies = (s: ReadyStep) => s.kind === 'copy' && !!s.shape && !!s.uses?.includes('file');
 /** The kinds of file the model is asked about. None in most tasks, and then it isn't asked. */
 const kindsOf = (s: ReadyStep, a: Pick<Ask, 'job'>): string[] => { if (!copies(s)) return []; const named = kindsIn(s.asked); return named.length ? named : kindsInTitle(a.job ?? '') };
 /** Fixed sentences, because Claude gets them where the person shares doubts. */
-const OTHER_KIND_ALONE = 'The model took this for another kind of file than the job asks about.', OTHER_KIND = `${OTHER_KIND_ALONE} What it copied is kept, so look whether it belongs here.`;
+const OTHER_KIND_ALONE = 'The model took this for another kind of file than the job asks about.', OTHER_KIND = `${OTHER_KIND_ALONE} What it copied is kept, though an amount or a date may be left blank. Look whether it belongs here.`;
 const RIGHT = { type: 'object', additionalProperties: false, required: ['right', 'why'], properties: { right: { type: 'boolean' }, why: { type: 'string', description: 'If it is wrong, what is wrong, in under 20 words. Otherwise empty.' } } };
 /** The model app failed in the middle of a check, which says nothing about the model. */
 export const COULD_NOT_RUN = 'This check could not run.';
@@ -64,7 +67,7 @@ const json = (text: string): unknown => { try { return JSON.parse(text.trim().re
 const tooLong = () => new LwError('too_large', 'The file is too long for this model.');
 /** Whether this step has to give a row for its file. */
 export const gives = (s: ReadyStep): boolean => !!s.shape && s.over !== 'all_together' && oneRow(s.rows, s.asked);
-const formOf = (s: ReadyStep, kinds: string[] = [], single = false) => !s.shape ? '' : kinds.length ? FIRST.say(s.shape.one, kinds, single) : `${(single ? ONE_ROW : FORM)(s.shape.one)}${copies(s) ? ` ${COPIES}` : ''}`;
+const formOf = (s: ReadyStep, kinds: string[] = [], single = false) => !s.shape ? '' : kinds.length ? FIRST.say(s.shape.one, kinds, single, mayBeEmpty(s.asked)) : `${(single ? ONE_ROW : FORM)(s.shape.one)}${copies(s) ? ` ${COPIES}` : ''}`;
 
 /** Whether the model has room for a step at all. */
 export const fits = (s: ReadyStep, a: Pick<Ask, 'context' | 'wishes'>): boolean => budget(a.context, AROUND + taskOf(s, a, formOf(s))).text >= 256;
@@ -79,13 +82,15 @@ function unwrapped(text: string): string {
 async function once(s: ReadyStep, a: Ask, data: string, extra: string, whole: boolean, /** The last turn over answers in parts. */ last = false): Promise<{ out: Out; found: Found[] }> {
   const single = (whole || last) && gives(s), shape = single ? s.shape!.single : s.shape;
   const kinds = whole ? kindsOf(s, a) : [], first = kinds.length ? FIRST : undefined, user = taskOf(s, a, formOf(s, kinds, single) + extra, single);
-  const base = shape?.schema as { required: string[]; properties: object } | undefined;
-  const schema = base && (first ? { ...base, required: [...Object.keys(first.fields), ...base.required], properties: { ...first.fields, ...base.properties } } : base);
+  const base = shape?.schema as { required: string[]; properties: object } | undefined, nulls = s.shape?.single.schema as { properties: { items: object } } | undefined;
+  // A file of another kind has no amount to give, so null is allowed there, also where the list may be empty.
+  const items = nulls && { ...nulls.properties.items, ...(!single && { minItems: 0 }) };
+  const schema = base && (first ? { ...base, required: [...Object.keys(first.fields), ...base.required], properties: { ...first.fields, ...base.properties, items } } : base);
   const r = await a.model.chat({ system: READER, before: given(data), user, ...(schema && { schema }), max_tokens: budget(a.context, AROUND + user).answer, signal: a.signal });
   if (r.cut_off) throw new LwError('too_large', 'The answer was too long.');
   const v = first && json(r.text) as { items?: unknown; right_kind?: unknown } | undefined;
   // A model app that doesn't keep to the form may give the list alone.
-  const rows = shape?.parse(v && typeof v === 'object' && 'items' in v ? JSON.stringify({ items: v.items }) : r.text), text = s.kind === 'write' && !s.shape ? unwrapped(r.text.trim()) : r.text.trim();
+  const listed = v && typeof v === 'object' && 'items' in v ? JSON.stringify({ items: v.items }) : r.text, rows = shape?.parse(listed) ?? (first && s.shape?.single.parse(listed)), text = s.kind === 'write' && !s.shape ? unwrapped(r.text.trim()) : r.text.trim();
   if (s.shape ? !rows : !text) throw new LwError('bad_format', 'The answer did not match the format.');
   if (!rows) return { out: { texts: [text] }, found: [] };
   // Only a doubt. What was copied always stays, because a small model often names an ordinary file oddly.

@@ -295,7 +295,7 @@
       const out = [
         inLine ? el('p', { class: 'from' }, 'Trial of \u201c', bdi(j.title), '\u201d. Is this right?') : btn(j.trial ? '\u2190 Back to the trial' : toTable(), () => { const was = j.trial ? u.id : u.key; go(j.trial ? 'sum' : 'table'); page.querySelector('[data-fid="row-' + was + '"]')?.focus(); }, { class: 'quiet back', fid: 'up', needs: '' }), head,
         u.doubts.length ? el('ul', { class: 'reasons' }, whys(u).map((w) => el('li', null, safe(w)))) : null,
-        behind(), el('div', { class: 'panels' }, answer, file)];
+        others1(j), behind(), el('div', { class: 'panels' }, answer, file)];
       if (editing) return out;
       if (asking === 'redo') return [...out, redoForm(j, [u.id])];
       const mark = (m) => async () => {
@@ -392,7 +392,7 @@
         wait ? el('div', { class: 'box jobs-again' }, el('strong', null, count(wait, 'answer waits', 'answers wait') + ' for your yes.'), ' Claude uses them to improve its instructions, and gets none until you send them. ', btn('Open Review', () => { showTab('waiting'); flow.go('job', j.job_id); }, { class: 'quiet', fid: 'review', needs: '' })) : null,
         el('div', { class: 'card lines' }, us.map((u) => el('button', { type: 'button', class: 'line', 'data-fid': 'row-' + u.id, on: { click: () => go('one', u.id) } }, el('span', { class: 'grow' }, el('strong', null, fileOf(j, u.file)), u.doubts.length ? el('span', { class: 'muted' }, '\u26a0 ', safe(whys(u)[0])) : null),
           j.marked[u.id] === 'right' ? el('span', { class: 'muted' }, '\u2713 Looks right') : j.marked[u.id] ? el('span', { class: 'pill' }, MARKS[j.marked[u.id]].replace(' that isn\u2019t in the file', '')) : el('span', { class: 'muted' }, 'Not checked'), icon(CHEVRON)))),
-        failures(j, true), empty(j, true),
+        others1(j), failures(j, true), empty(j, true),
         j.online && j.online.own && j.online.choice.level !== 'off' ? el('p', { class: 'muted small' }, 'What you allowed for this trial also counts when you read all the files: ' + onlinePart.line(j).replace(/^./, (c) => c.toLowerCase()) + '.') : null,
         el('div', { class: 'decide jobs-go' }, bad ? go1('') : btn('Write Claude a note', () => go('note'), { fid: 'note', needs: '' }), btn('Try ' + TRIAL + ' other files', () => runAgain(TRIAL), { fid: 'more', needs: 'release' }), bad ? btn('Write Claude a note', () => go('note'), { class: 'primary', fid: 'note', needs: '' }) : go1('primary')),
         el('div', { class: 'row' }, open1 && said.length ? btn('Check the other ' + (open1 === 1 ? 'one' : open1), () => go('one', nextOpen(j)), { class: 'quiet', fid: 'rest', needs: '' }) : null, btn('See it as a table', () => go('table'), { class: 'quiet', fid: 'table', needs: '' })), asking === 'remove' ? removing(j) : removeRow(j)];
@@ -432,7 +432,7 @@
         el('h2', null, title), el('p', { class: 'lead' }, '\u201c', bdi(j.title), '\u201d. ' + lead),
         picking ? [redoForm(j, [...picked]), el('div', { class: 'row' }, bad ? btn('Choose the ones with a warning', () => tickAll(us.filter((u) => u.doubts.length && !spent(j, u.id)).map((u) => u.id), true), { class: 'quiet', needs: '' }) : null, picked.size ? btn('Clear', () => tickAll([...picked], false), { class: 'quiet', needs: '' }) : null, el('span', { class: 'muted' }, 'Tick the ones to do again.'))] : null,
         !picking && mine2.length && !j.trial ? el('div', { class: 'card' }, el('h3', null, 'Still to do'), el('ul', { class: 'plain' }, mine2.map((s) => el('li', null, bdi(s.title), el('span', { class: 'muted' }, s.who === 'person' ? ' \u00b7 you' : j.mode === 'private' ? ' \u00b7 Claude, from what you choose to send' : ' \u00b7 Claude'))))) : null,
-        picking ? null : [behind(), parts2(j)],
+        picking ? null : [others1(j), behind(), parts2(j)],
         part && docs ? r.documents.map((d) => el('section', { class: 'card' }, el('h3', null, bdi(d.title)), el('div', { class: 'text jobs-doc' }, docText(d)), mailDraft(() => d, 'mail-' + d.unit_id + '-' + d.n))) : us.length ? el('div', { class: 'card jobs-table' }, el('table', null, el('thead', null, el('tr', null, picking ? el('th', { scope: 'col' }, el('span', { class: 'sr' }, 'Do again')) : null, el('th', { scope: 'col' }, docs ? 'Document' : 'File'), cols.map((c) => el('th', { scope: 'col', class: c.type === 'number' ? 'num' : null }, safe(c.title))), el('th', { scope: 'col' }, 'Halfdoor\u2019s checks'))), el('tbody', null, body))) : null,
         us.length > all ? el('div', { class: 'row' }, btn('Show ' + Math.min(AT_ONCE, us.length - all) + ' more', () => { all += AT_ONCE; again('more'); }, { fid: 'more', needs: '' }), el('span', { class: 'muted' }, all + ' of ' + number(us.length) + ' are shown.')) : null,
         picking ? null : failures(j, true), empty(j, !picking),
@@ -442,6 +442,15 @@
           el('p', { class: 'muted small' }, 'Your own files aren\u2019t changed.' + (j.unsaved && quiet(j) && fleeting(j) ? ' These results are only in memory until you save them.' : '')), asking === 'remove' ? removing(j) : el('div', { class: 'row' }, us.length ? btn('Keep this job for next time', () => go('keep'), { class: 'quiet', fid: 'keep' }) : null, us.length && ended(j) && canAct(j) ? btn('Use these on a website\u2026', () => go('act'), { class: 'quiet', fid: 'act', needs: '' }) : null, removeRow(j))]];
     }
     const look = (o) => { part = o.step; all = AT_ONCE; dataSig = ''; go('table'); load(now()); };
+    /** Papers that the model took for another kind, such as a quote among the bills. The person decides whether a total counts them. */
+    function others1(j) {
+      const o = data.result.other_kind, n = o && o.files.length;
+      if (!n) return null;
+      const press = () => tell('/api/work-count', { counted: !o.counted }, o.counted ? 'Leaving them out.' : 'Counting them.', 60000).then((ok) => { if (ok) again('count'); });
+      return el('div', { class: 'box warn' }, el('strong', null, '\u26a0 ' + count(n, 'file is', 'files are') + (o.counted ? ' counted that may not belong in the total' : ' left out of the total')),
+        el('p', null, 'The model took ' + (n === 1 ? 'it' : 'them') + ' for another kind of file than this job is about.'), names(j, o.files.map((file) => ({ file }))),
+        ended(j) ? el('div', { class: 'row' }, btn(o.counted ? 'Leave ' + (n === 1 ? 'it' : 'them') + ' out' : 'Count ' + (n === 1 ? 'it' : 'them') + ' too', press, { fid: 'count', needs: 'release' })) : null);
+    }
     /** A total can look fine while a file behind it has a warning, such as a bill that was counted twice. */
     function behind() {
       const all2 = [...data.result.rows, ...data.result.documents], o = (data.others || []).filter((x) => x.doubtful).sort((a, b) => b.doubtful - a.doubtful)[0];
