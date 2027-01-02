@@ -1,0 +1,27 @@
+order_ref,customer,contact,area,order,collect_date,price_gbp,deposit_gbp,notes
+SC-0201,Amber Whitehouse,07700 900412,Nether Wick,"3-tier wedding, lemon & elderflower",2027-05-15,385.00,100.00,"venue is Hatherley Barn; tasting booked 6 Mar"
+SC-0202,J. Baker,jbaker@example.com,Church End,24 cupcakes vanilla,2027-02-06,48.00,0.00,"pays on collection"
+SC-0203,Mrs Iris Penhallow,01632 960117,"the almshouses, Mill St",Simnel cake,2027-03-26,32.00,0.00,"diabetic - reduced sugar recipe; deliver, she can't get out"
+SC-0204,Rich Duke,07700 900655,Stowford,"50th birthday, chocolate",2027-02-13,75.00,25.00,"message: HAPPY 50TH MUM"
+SC-0205,the Little Acorns Nursery,office@littleacorns.example.org,Stowford,"60 mini muffins, NO NUTS NO SESAME",2027-02-12,54.00,0.00,"invoice monthly, attn Bev"
+SC-0206,Amber W,07700 900412,Nether Wick,tasting box,2027-03-06,15.00,15.00,"take off final balance"
+SC-0207,Olive Marsh,07700 900238,"Rose Cottage, Pound Lane",christening cake,2027-04-11,95.00,30.00,"baby's name THEO in blue; 2nd one free of charge was promised for the spoiled sponge in Jan"
+SC-0208,Dev (the postman),,,coffee & walnut,2027-02-05,22.00,0.00,"leave with neighbour at no. 3 if out"
+SC-0209,Father Michael,07700 900871,St Anne's presbytery,"Shrove Tuesday pancake batter, 5 litres",2027-02-09,18.00,0.00,"will collect 4pm"
+SC-0210,Penny Sterling,penny.s@example.com,Church End,gluten free brownies x 30,2027-02-20,45.00,0.00,"coeliac - use the separate tins"
+SC-0211,CLIVE OAKES,07700 900090,Nether Wick,retirement cake (fire engine),2027-02-27,110.00,40.00,"surprise!! do NOT ring the house, ring his mobile only... correction: this is from his wife Jan, ring HER on 07700 900091"
+SC-0212,R. Duke,07700 900655,Stowford,extra candles and topper,2027-02-13,6.50,0.00,"add to SC-0204"
+,,,,,,,,
+MONTH SUMMARY,,,,,,,,
+,orders taken,12,,,,,,
+,value,,,,,905.50,,
+,deposits held,,,,,,210.00,
+,,,,,,,,
+TO DO,,,,,,,,
+1,"order more boxes (10in and 12in) before the Easter rush",,,,,,,
+2,"hygiene inspection due in March - temperature log must be up to date",,,,,,,
+3,"put prices up from 1 April: tiers +£20, cupcakes £2.25 each",,,,,,,
+4,"chase Little Acorns for December invoice (£54), now 5 weeks late",,,,,,,
+5,"reply to Iris about Mothering Sunday - she wants the same as last year",,,,,,,
+6,"ask Mum if she can cover the stall on 20 Feb",,,,,,,
+7,"reply to the market office about the corner pitch, fee is going up to £28 a week from April",,,,,,,

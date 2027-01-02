@@ -1,8 +1,11 @@
 import { fromLink, lock, matchCode, MAX_CHARS, parts } from '../src/box.ts';
 import { aboutHealth, fillBack, gather, GROUPS, pieces, prepare, result } from '../src/details.ts';
+import { doubts, inPlace } from '../src/doubts.ts';
+import type { Doubt } from '../src/doubts.ts';
 import { join, NOTHING } from '../src/lines.ts';
 import type { Group, Piece } from '../src/details.ts';
 import type { Secret } from '../../src/private/redact.ts';
+import type { Mark } from '../../src/private/specialist.ts';
 import { TOTAL } from '../src/files.ts';
 import { read, Say } from './files.ts';
 import { Helper, Stopped } from './helper.ts';
@@ -10,6 +13,7 @@ import { Helper, Stopped } from './helper.ts';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const button = (id: string) => $<HTMLButtonElement>(id), box = (id: string) => $<HTMLTextAreaElement>(id);
 function make<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]>, ...kids: (Node | string)[]): HTMLElementTagNameMap[K] { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
+const SEND = fromLink(location.hash) ? 'Send to Claude' : 'Copy these lines';
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const SCREENS = ['start', 'cannot', 'work', 'review', 'done'] as const;
 
@@ -21,6 +25,10 @@ const helper = new Helper(), MB = Math.round(TOTAL / 1e6);
 /** Each document as its lines, and which of them go to Claude. */
 let docs: { lines: string[]; picked: Set<number> }[] = [], text = '', list: Piece[] = [], found: Secret[] = [], sent: Piece[] = [], run = 0;
 let healthy = false;
+/** The documents as one text, what the small model thought possible in it, and what the person is asked about. Nothing counts as answered until they tap. */
+let whole = '', marks: Mark[] = [], asking: Doubt[] = [];
+const answers = new Map<string, 'hide' | 'keep'>();
+const open = () => asking.filter(d => !answers.has(d.text)).length;
 let groups = new Set<Group>(['names', 'contact', 'numbers', 'health']), words: string[] = [], shown = new Set<string>();
 
 function notice(message = '') { $('notice').textContent = message; $('notice').hidden = !message; if (message) $('notice').scrollIntoView({ block: 'nearest' }) }
@@ -54,15 +62,16 @@ async function answer(raw: string[]) {
   try {
     await helper.start();
     let before = 0;
-    const next: typeof docs = [], secrets: Secret[] = [];
+    const next: typeof docs = [], secrets: Secret[] = [], low: Mark[] = [];
+    let all = '';
     for (const d of clean) {
       const at = (part: number) => 100 * (before + d.length * part) / size;
       const { lines, picked } = await helper.pick(asks, d, done => state('Finding the lines that matter', 'Your document stays in this browser.', at(.4 * done)));
       const more = await helper.find(d, done => state('Hiding private details', 'Your document stays in this browser.', at(.4 + .6 * done)));
       if (mine !== run) return;
-      next.push({ lines, picked: new Set(picked) }); secrets.push(...gather(d), ...more); before += d.length;
+      next.push({ lines, picked: new Set(picked) }); secrets.push(...gather(d), ...more.found); low.push(...more.marks.map(m => ({ ...m, start: m.start + all.length, end: m.end + all.length }))); all += `${d}\n\n`; before += d.length;
     }
-    docs = next; found = secrets; healthy = aboutHealth(asks); shown = new Set();
+    docs = next; found = secrets; whole = all; marks = low; answers.clear(); healthy = aboutHealth(asks); shown = new Set();
     $('asked').textContent = question;
     screen('review'); choice(); draw();
   } catch (e) {
@@ -88,7 +97,9 @@ const chosen = () => docs.map((d, i) => { const t = join(d.lines, [...d.picked].
 // ---------- Checking ----------
 function draw() {
   text = docs.some(d => d.picked.size) ? chosen() : '';
-  list = pieces(text, { groups, words, shown, found });
+  // Asked about without the answers, so that an answer can still be changed.
+  asking = text ? doubts(pieces(text, { groups, words, shown, found }), whole, marks, groups) : [];
+  list = pieces(text, { groups, words: [...words, ...asking.filter(d => answers.get(d.text) === 'hide').map(d => d.text)], shown, found });
   $('text').replaceChildren(...list.map(p => {
     if (p.key) return make('button', { type: 'button', className: p.hidden ? 'label' : 'seen', title: p.hidden ? `Hidden: ${p.text}. Tap to show it to Claude.` : 'Claude will see this. Tap to hide it.', onclick: () => { if (shown.has(p.key!)) shown.delete(p.key!); else shown.add(p.key!); draw() } }, p.hidden ? p.label! : p.text);
     if (p.maybe) return make('button', { type: 'button', className: 'maybe', title: 'Might be private. Tap to hide it.', onclick: () => hide(p.text) }, p.text);
@@ -96,10 +107,26 @@ function draw() {
   }));
   const hidden = new Set(list.filter(p => p.hidden).map(p => p.label)).size, maybe = new Set(list.filter(p => p.maybe).map(p => p.text)).size;
   $('health').hidden = !(healthy && groups.has('health') && list.some(p => p.hidden && p.key && /^\[health /.test(p.label!)));
-  button('send').disabled = !text; $('none').hidden = !!text;
+  questions();
+  $('none').hidden = !!text;
   $('tally').textContent = !text ? '' : `${hidden ? `${count(hidden, 'detail')} hidden. Tap a label to show it.` : 'Nothing is hidden.'}${maybe ? ` Tap an underlined word to hide it.` : ''} Select any words to hide them.`;
   $('groups').replaceChildren(...(Object.keys(GROUPS) as Group[]).map(g => make('label', { className: 'switch' }, make('input', { type: 'checkbox', checked: groups.has(g), onchange: () => { if (groups.has(g)) groups.delete(g); else groups.add(g); draw() } }), GROUPS[g])));
   $('words').replaceChildren(...words.map(w => make('li', {}, make('button', { type: 'button', title: 'Stop hiding this', ariaLabel: `Stop hiding ${w}`, onclick: () => { words = words.filter(x => x !== w); draw() } }, `${w} ×`))));
+}
+/** One row for each doubtful word, with the words around it. Neither button is chosen in advance. */
+function questions() {
+  const sentence = result(pieces(text, { groups, words, shown, found })), left = open(), at = (document.activeElement as HTMLElement | null)?.dataset.ask;
+  $('doubts').hidden = !asking.length;
+  $('doubt-list').replaceChildren(...asking.map(d => {
+    const [before, it, after] = inPlace(sentence, d.text), pick = (what: 'hide' | 'keep', words: string) => make('button', { type: 'button', ariaPressed: String(answers.get(d.text) === what), ariaLabel: `${words}: ${d.text}`, onclick: () => { answers.set(d.text, what); draw() } }, words);
+    const row = make('li', {}, make('p', {}, before, make('b', {}, it), after), make('div', { className: 'row' }, pick('hide', 'Hide it'), pick('keep', 'Claude can see it')));
+    row.querySelectorAll('button').forEach((b, i) => { b.dataset.ask = `${i}:${d.text}` });
+    return row;
+  }));
+  if (at) document.querySelector<HTMLElement>(`[data-ask="${CSS.escape(at)}"]`)?.focus();
+  $('doubt-left').textContent = left ? `${left} left to answer.` : 'All answered. You can still change them.';
+  button('send').disabled = !text || left > 0;
+  button('send').textContent = left ? `Answer ${count(left, 'question')} first` : SEND;
 }
 function hide(what: string) { const w = what.trim().replace(/\s+/g, ' '); if (w && !words.includes(w)) words.push(w); draw() }
 
@@ -108,6 +135,7 @@ const api = () => `/api/text/${parts(session!).id}`;
 const problem = async (r: Response) => ((await r.json().catch(() => ({}))) as { error?: string }).error ?? "It couldn't be sent. Try again.";
 async function send() {
   const out = result(list);
+  if (open()) return notice('Choose for each word first whether Claude can see it.');
   if (!out.trim()) return notice('There is nothing to send.');
   if (session && out.length > MAX_CHARS) return notice('That is too long to send. Take out some lines.');
   button('send').disabled = true;
@@ -123,7 +151,7 @@ async function send() {
       $('done-text').textContent = 'Nothing was sent from this page.';
     }
     sent = list; $('undo').hidden = !session; screen('done'); fill();
-  } catch { notice(session ? "It couldn't be sent. Check your connection and try again." : "It couldn't be copied. Select the text and copy it yourself.") } finally { button('send').disabled = !text }
+  } catch { notice(session ? "It couldn't be sent. Check your connection and try again." : "It couldn't be copied. Select the text and copy it yourself.") } finally { button('send').disabled = !text || open() > 0 }
 }
 async function undo() {
   try { const r = await fetch(api(), { method: 'DELETE' }); if (!r.ok) return notice(await problem(r)) } catch { return notice("It couldn't be taken back. Check your connection and try again.") }
@@ -134,7 +162,7 @@ function fill() {
   $('filled').hidden = !reply.trim(); $('filled-text').textContent = out;
   $('filled-note').textContent = missing.length ? `Not in your answer, so left as they are: ${missing.join(', ')}` : '';
 }
-function reset() { run++; docs = []; text = ''; list = []; found = []; words = []; shown = new Set(); box('paste').value = ''; button('use-paste').disabled = true; $('source').replaceChildren(); screen('start') }
+function reset() { run++; docs = []; text = ''; list = []; found = []; words = []; whole = ''; marks = []; asking = []; answers.clear(); shown = new Set(); box('paste').value = ''; button('use-paste').disabled = true; $('source').replaceChildren(); screen('start') }
 
 // ---------- Wiring ----------
 button('choose').onclick = () => $('files').click();
@@ -171,7 +199,7 @@ document.addEventListener('selectionchange', () => {
 
 if (link) { box('question').value = link.question; void matchCode(link.session).then(c => { for (const id of ['code', 'belongs']) { $(id).hidden = false; $(id).querySelector('b')!.textContent = c } }) }
 else {
-  button('send').textContent = 'Copy these lines'; $('review-title').textContent = 'Copy these lines for Claude?'; document.querySelector('label[for=question]')!.textContent = 'What do you want to know?';
+$('review-title').textContent = 'Copy these lines for Claude?'; document.querySelector('label[for=question]')!.textContent = 'What do you want to know?';
   if (location.hash.length > 1) notice('This link is not complete. Ask Claude for a new one, or carry on here and copy the lines yourself.');
 }
 void helper.kept().then(yes => { $('first').hidden = yes });

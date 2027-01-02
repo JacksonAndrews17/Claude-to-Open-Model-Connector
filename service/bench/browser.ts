@@ -11,7 +11,7 @@ try {
   await say({ ready: true, load_ms: Math.round(performance.now() - t) });
   for (const f of files.slice(0, Number(q.get('files') ?? 10))) {
     const text = prepare(f.text), a = performance.now(), { picked } = await h.pick(f.asks, text), b = performance.now(), found = await h.find(text);
-    await say({ file: f.file, chars: text.length, picked, found: found.length, pick_ms: Math.round(b - a), find_ms: Math.round(performance.now() - b) });
+    await say({ file: f.file, chars: text.length, picked, found: found.found.length, pick_ms: Math.round(b - a), find_ms: Math.round(performance.now() - b) });
   }
 } catch (e) { await say({ failed: String(e) }) }
 await say({ finished: true, memory: (performance as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize }); document.title = 'Finished';

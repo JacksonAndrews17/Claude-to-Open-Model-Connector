@@ -52,3 +52,6 @@ footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 24px;
 @media (max-width: 820px) { .columns { grid-template-columns: minmax(0, 1fr) } #start h1 { font-size: 1.6rem } .actions { position: sticky; bottom: 0; background: var(--bg); padding: 12px 0; margin: 0 } }
 @media (prefers-reduced-motion: no-preference) { section { animation: in .18s ease-out } @keyframes in { from { opacity: 0 } } }
 .ask { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 16px; padding: 12px 16px; border-radius: 10px; background: var(--sel) } .ask span { flex: 1 1 260px }
+#doubt-list { list-style: none; margin: 0; padding: 0 } #doubt-list li { border-top: 1px solid var(--line); padding: 12px 0 } #doubt-list p { margin: 0 0 8px; overflow-wrap: anywhere } #doubt-list b { background: var(--care); color: var(--on-care); border-radius: 4px; padding: 1px 4px; font-weight: 650 }
+#doubt-list button { flex: 0 1 auto } #doubt-list [aria-pressed=true] { background: var(--sel); border-color: var(--main) } #doubt-list [aria-pressed=true]::before { content: '✓ '; color: var(--main) } #doubt-left { margin: 4px 0 0 }
+@media (max-width: 820px) { #doubt-list button { flex: 1 1 0; padding: 8px } }
