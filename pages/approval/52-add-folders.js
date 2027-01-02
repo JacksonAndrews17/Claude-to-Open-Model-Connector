@@ -38,7 +38,7 @@
       again(a.confirm ? 'back' : 'add');
     };
     swap(ui.adder, [title,
-      el('p', { class: 'muted' }, 'Tick as many as you like. What you add is private: Claude gets nothing from it until you send it. ' + (limit('files') === 'all' ? '' : 'Hidden files, and files and folders named like passwords or keys, are not read.')),
+      el('p', { class: 'muted' }, 'Tick as many as you like. What you add is private: Claude gets nothing from it until you send it. ' + (limit('files') === 'all' ? '' : 'Hidden files, and files and folders named like passwords or keys, are not read. ') + 'The checks for private details were made and tested in English, and are likely to miss more in other languages.'),
       a.places ? [el('h4', null, 'Usual places'), el('ul', { class: 'picks' }, [...a.places].sort((x, y) => x.broad - y.broad).map((p) => row('place:' + p.label, p.paths, safe(p.label), p.broad, p.added)))] : el('p', null, 'Looking\u2026'),
       b ? [el('h4', null, 'Or find a folder'), el('p', { class: 'muted' }, 'Looking in ', el('strong', null, bdi(parts(b.path).at(-1) || b.path))),
         el('div', { class: 'row' }, b.parent ? button('\u2191 Up one folder', () => go(b.parent, 'up'), { fid: 'up' }) : null),

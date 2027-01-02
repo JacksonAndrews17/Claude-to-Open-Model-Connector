@@ -48,7 +48,7 @@
     u.mailList = el('div');
     u.panels.mail.append(u.mailList);
     historyScreen(u);
-    settings.build(u);
+    settings.build(u); helpPart.build(u);
 
     u.toastText = el('span');
     u.toast = el('div', { class: 'toast', hidden: true }, u.toastText, el('button', { type: 'button', class: 'quiet', on: { click: () => { u.toast.hidden = true; } } }, 'Close'));
@@ -58,11 +58,12 @@
       u.app = el('div', { class: 'app' },
         el('header', { class: 'side' },
           el('div', { class: 'brand' }, mark, el('h1', null, 'Halfdoor')),
-          el('nav', { class: 'screens', 'aria-label': 'Screens' }, Object.values(u.tabs), u.more),
-          el('div', { class: 'foot' }, u.status, u.stop)),
-        el('div', { class: 'body' }, u.bar, el('div', { class: 'banners' }, u.offline, u.stopped, u.bypass, u.away, u.saves, u.saved, u.gone, u.due),
+          el('nav', { class: 'screens', 'aria-label': 'Screens' }, Object.values(u.tabs), u.helpTop, u.more),
+          el('div', { class: 'foot' }, u.help, u.status, u.stop)),
+        el('div', { class: 'body' }, u.bar, el('div', { class: 'banners' }, u.offline, u.stopped, u.bypass, u.away, u.saves, u.saved, u.gone, u.due, newsPart.build(u)),
           el('main', null, Object.values(u.panels)), u.chat = el('div', { class: 'dock' }))),
       u.toast);
+    u.tabs.help = u.help;
     chatPart.build(u);
     places.folders.open = places.mail.open = null;
     flow.reset();
@@ -77,11 +78,13 @@
     const review = id === 'waiting';
     for (const key of Object.keys(ui.panels)) ui.panels[key].hidden = key !== id;
     for (const key of Object.keys(ui.tabs)) { if (key === id) ui.tabs[key].setAttribute('aria-current', 'page'); else ui.tabs[key].removeAttribute('aria-current'); }
+    if (id === 'help') ui.helpTop.setAttribute('aria-current', 'page'); else ui.helpTop.removeAttribute('aria-current');
     ui.bar.hidden = !review;
     if (id === 'home') home.shown();
     if (id === 'received') loadHistory();
     if (id === 'settings') settings.shown();
-    if (state) { renderFolders(); flow.draw(); jobsPart.draw(); applyEnabled(); }
+    if (id === 'help') helpPart.shown();
+    if (state) { newsPart.draw(); renderFolders(); flow.draw(); jobsPart.draw(); applyEnabled(); }
     shell.fit((review && !flow.wide()) || id === 'app' ? 'small' : 'big');
     window.scrollTo(0, 0);
   }
@@ -92,7 +95,7 @@
     renderBypass();
     renderDue();
     renderGone();
-    renderAway(); renderSaves();
+    renderAway(); renderSaves(); newsPart.draw(); helpPart.draw();
     ui.fillFolders();
     renderAsks();
     renderJobs();
