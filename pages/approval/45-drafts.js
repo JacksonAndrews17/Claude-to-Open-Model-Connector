@@ -108,6 +108,13 @@
     }, { class: 'primary', needs: 'release' });
     const drop = button('Discard', () => act(d.copy_id, '/api/copy-discard', { copy_id: d.copy_id }, 'Discarded.'));
 
+    const mail = mailDraft(() => {
+      error.hidden = true;
+      const missing = view.edited === null && fields.find((f) => !view.chosen[f.n.label].trim());
+      if (missing) { fail('Choose what ' + missing.n.label + ' should say first.', missing.input); return null; }
+      return { title: filled(d.title, d, view.chosen), text: view.edited !== null ? view.edited : filled(d.text, d, view.chosen) };
+    });
+
     view.routes = el('p', { class: 'box warn', hidden: true }, '\u26a0 Claude may be able to open files in this folder without Halfdoor, so it could read the saved copy too. Open it in Folders to see why.');
     view.node = el('article', { class: 'job' },
       el('div', { class: 'item-head' }, el('h3', { tabindex: '-1' }, view.title), view.expiry),
@@ -119,7 +126,7 @@
       el('div', { class: 'row' }, el('label', { for: place.id }, 'Folder inside ', bdi(folder ? folderName(folder) : d.source)), place),
       view.routes,
       el('p', { class: 'muted' }, 'Keep the saved copy out of the chat. Dragging it in, or pasting from it, gives Claude the real details.'),
-      error, el('div', { class: 'row' }, save, drop));
+      error, el('div', { class: 'row' }, save, drop), mail);
     draw();
     return view;
   }

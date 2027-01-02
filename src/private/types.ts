@@ -328,6 +328,7 @@ export interface ClaudeRecord {
  *   POST /api/pick          {id, paths, matching?}    -> {ok, files}  paths of folders or files. matching: only files that match
  *   POST /api/pick-none     {id}                      -> {ok}      turns the job down
  *   POST /api/copy-save     {copy_id, values: {label: value}, text?, name, folder} -> {ok, saved}   saved is the full path
+ *   POST /api/mail-draft {title, text, confirm}     -> {ok}      a new message in the person's mail app, without a receiver. Needs confirm: true
  *   POST /api/copy-discard  {copy_id}                 -> {ok}
  *   POST /api/forget-names  {}                        -> {ok}      forgets what every stand-in stood for, and drops waiting drafts
  *   GET  /api/files?source=docs&find=lease             -> {files: string[], total}   real names, first 200

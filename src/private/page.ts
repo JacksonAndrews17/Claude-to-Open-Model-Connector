@@ -22,6 +22,8 @@ import type { AppInstaller } from './install.ts';
 import type { Asks } from './asks.ts';
 import { Change, changeChoices, readChoices, readWork, resetChoices } from './choices.ts';
 import type { Copies } from './copies.ts';
+import { openInBrowser } from './browser.ts';
+import { mailAddress } from './mail-draft.ts';
 import { changeFollow, changeLimit, changeStart, changeUnread, Follow, followOf, LIMITS, MOST_CHARS, readLimits, startLevel, StartLevel, writeAgreed } from './agreed.ts';
 import type { LimitName } from './agreed.ts';
 import { goneFromForm, settleForm } from './form.ts';
@@ -125,6 +127,7 @@ const Body = {
   'pick-none': z.strictObject({ id: z.string().max(40) }),
   'copy-save': z.strictObject({ copy_id: z.string().max(40), values: z.record(z.string().max(80), z.string().max(1000)), text: z.string().optional(), name: z.string().max(400), folder: z.string().max(400) }),
   'terminal-allow': z.strictObject({ id: z.string().max(40) }),
+  'mail-draft': z.strictObject({ title: z.string().max(1000), text: z.string().max(400_000), confirm: z.boolean().default(false) }),
   'copy-discard': z.strictObject({ copy_id: z.string().max(40) }),
   preview: z.strictObject({
     source, file: z.string().min(1).max(4096), part: z.number().int().min(1).max(100_000).optional(),
@@ -399,6 +402,11 @@ export async function startPage(o: PageOptions): Promise<Page> {
       case 'records-delete': { const b = read(Body['records-delete']); records.remove(b.before, b.kinds, b.confirm); break }
       case 'records-later': records.later(); break;
       case 'copy-save': return send(res, 200, { ok: true, saved: copies.save(read(Body['copy-save'])) });
+      case 'mail-draft': {
+        const b = read(Body['mail-draft']);
+        if (!b.confirm) throw new LwError('needs_confirmation', 'A mail app may save this online, so it needs your confirmation.');
+        (o.openBrowser ?? openInBrowser)(mailAddress(b.title, b.text)); break;
+      }
       case 'copy-discard': copies.discard(read(Body['copy-discard']).copy_id); break;
       case 'terminal-allow': pairing.allow(read(Body['terminal-allow']).id); break;
       case 'terminal-deny': pairing.deny(read(Body['terminal-allow']).id); break;

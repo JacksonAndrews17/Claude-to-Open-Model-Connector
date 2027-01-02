@@ -339,6 +339,10 @@ Claude can write a letter with labels in it. The person gets it with the real de
 - **Note about AI help:** follows `attribution.documents`. `visible` adds a last line, and `properties` adds a property to a Word file and nothing to the other two.
 - **Events:** `copy.waiting`, `copy.saved` and `copy.discarded` hold `source_id` and `copy_id`. Claude can read them, so it can tell whether a draft was saved.
 
+### Into the person's mail app
+
+`POST /api/mail-draft` opens a `mailto:` address with a title and a text, and no receiver ([`mail-draft.ts`](../src/private/mail-draft.ts)). Only the person's page can call it, each time with `confirm: true`. Everything is encoded, so the text can't add a receiver. There is no event and no tool, so Claude can't ask for it or see it. A draft stays in Review until it is saved or discarded. No note about AI help is added.
+
 ### What Claude can see
 
 Each private source has `privacy`: `folder_name` and `file_names` (`hidden` or `shown`), `hide` (kinds of detail) and `words` (the person's own words).

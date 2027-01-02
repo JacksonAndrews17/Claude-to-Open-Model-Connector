@@ -45,7 +45,8 @@ export function createUnseen(o: {
     if (!going.delete(g)) return;
     clearTimeout(g.waiting);
     for (const a of g.running.values()) a.abort();
-    restore(g);
+    // Where Claude can follow the job, a failure is a failure. An earlier answer was made from what the file said then.
+    if (!g.then) restore(g);
     for (const x of g.pieces) { delete x.note; delete x.last }
     if (!g.then) o.work().ended(g.plan, status, error); else if (status !== 'cancelled') g.then(error);
   }
@@ -59,8 +60,8 @@ export function createUnseen(o: {
   }
   function step(g: Going) {
     if (!going.has(g) || g.queue.length || g.running.size || g.parked.size) return;
-    restore(g);
     if (g.then) { end(g, 'done'); return }
+    restore(g);
     const { plan } = g, some = plan.pieces.some(x => x.done && !x.fail);
     if (g.all && some) { g.all = false; g.queue.push(plan.all); return }
     if (some && !plan.all.fail) end(g, 'done'); else end(g, 'failed', plan.all.fail ?? plan.pieces.findLast(x => x.fail)?.fail ?? 'internal');

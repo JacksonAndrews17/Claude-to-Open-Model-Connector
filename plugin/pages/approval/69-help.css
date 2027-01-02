@@ -6,3 +6,7 @@
 button.erase{background:var(--danger);border-color:var(--danger);color:var(--on-danger)}
 @media (max-width:34rem){.ask-help{flex-wrap:wrap}.ask-help .grow{flex-basis:100%}}
 .end .card.left{text-align:left}
+@media (min-width:46rem){.side nav .help-top{display:none}}
+@media (max-width:45.99rem){.foot .nav{display:none}.side nav .help-top{flex:none;padding-inline:.5rem}.side nav .help-top .icon{display:block;width:1.25rem;height:1.25rem}}
+@media (max-width:45.99rem){.app.asking:not(.menu) .screens button.help-top:not(.more){display:flex;order:1}}
+@media (max-width:30rem){.screens{flex-wrap:wrap}.side nav .help-top{margin-left:auto}}
