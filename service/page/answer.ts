@@ -12,15 +12,18 @@ export type Why = 'phone' | 'browser' | 'graphics' | 'memory' | 'space';
 /** One fixed version. `head` is the start of the file, which lists the checksums of all its parts. See chat.ts. */
 const MODEL: Model = { url: 'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/c6a1202a829ddd234650c1adaebfa7215c935c8b/gemma-4-E2B-it-gpu.litertlm', sha256: '3128b3d7ac7f261fce24d69fb25f1c6138be9abda54f54d6693c759564121396', size: 2_386_877_044, head: { bytes: 16_384, sha256: 'd0a5abb096b8d02952a58eb509478b58a606994bb8c432e81511769373d15f66' } };
 export const CHAT = { name: 'Gemma 4 E2B', maker: 'Google', license: 'Apache 2.0', bytes: MODEL.size, from: 'huggingface.co' };
-/** Below these a page takes too long to read, or an answer too long to write. See bench/MEASUREMENTS.md. */
-const SUMS = 150, COPIES = 8, SPARE = 1.2, SPEED = 'chat-speed';
+/**
+ * Below these a page would take too long to read, or an answer too long to write. They leave room, because the same chip can be
+ * a third slower the next time. MEMORY, in GB, is the least we have tried. A browser that doesn't say gets no offer.
+ */
+const SUMS = 150, COPIES = 8, MEMORY = 16, SPARE = 1.2, SPEED = 'chat-speed';
 
 export async function canAnswer(): Promise<{ ok: true } | { ok: false; why: Why }> {
   const no = (why: Why) => ({ ok: false as const, why }), { phone, memory } = machine(navigator as Navigator & { deviceMemory?: number });
   if (phone) return no('phone');
   // Without these the model would be downloaded again on every visit, or not run at all. Chrome and Edge have both.
   if (!navigator.gpu || !('Suspending' in WebAssembly) || !getDefaultModelCache()) return no('browser');
-  if (memory !== undefined && memory < 8) return no('memory');
+  if (memory === undefined || memory < MEMORY) return no('memory');
   const chip = await graphics();
   if (!chip?.fits || chip.sums < SUMS || chip.copies < COPIES) return no('graphics');
   if (!await kept()) { const { quota = 0, usage = 0 } = await navigator.storage.estimate(); if (quota - usage < MODEL.size * SPARE) return no('space') }
