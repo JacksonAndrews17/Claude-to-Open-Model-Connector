@@ -9,7 +9,7 @@
       allow: 'Only buttons Halfdoor can\u2019t read for certain wait for you.'
     };
     const WARN = {
-      new_form: 'You haven\u2019t said yes to this form before', private_detail: 'It holds something that looks private', from_file: 'It copies a line from your file', long_code: 'It holds a long code, which can hide words', not_checked: 'Halfdoor couldn\u2019t check all of it',
+      new_form: 'You haven\u2019t said yes to this form before', private_detail: 'It holds something that looks private', from_file: 'It copies a line from your file', long_code: 'It holds a long code, which can hide words', not_checked: 'Halfdoor couldn\u2019t check all of it for private details',
       from_page: 'Part of it comes from this page, not from you', from_other_site: 'Part of it was read on another site', goes_elsewhere: 'The form sends to another site', unclear: 'Halfdoor can\u2019t tell what this button does', unread_part: 'Part of this form can\u2019t be read', address: 'The address itself can carry words to the site'
     };
     const DID = { opened: 'Opened', filled: 'Filled in, for the button', pressed: 'Pressed', sent: 'Sent with', handed_over: 'Handed over to you at', signed_in: 'You signed in', not_allowed: 'Not done' };
@@ -31,7 +31,7 @@
     const typed = new Map();
     const looser = (a, b) => ['forms', 'messages'].some((k) => ORDER.indexOf(b[k]) > ORDER.indexOf(a[k])) || ['sign_in', 'orders', 'home_network', 'long'].some((k) => b[k] && !a[k]) || (b.sites === 'any' && a.sites === 'named');
     const redraw = (fid) => { sig = ''; draw(); if (fid) { const n = ui.panels.online.querySelector('[data-fid="' + CSS.escape(fid) + '"]'); if (n) n.focus(); } };
-    const fold = (id, title, kids, open) => { const d = el('details', { class: 'card', open: unfolded.has(id) || open || null }, el('summary', { 'data-fid': id }, title), kids); d.addEventListener('toggle', () => { if (d.open) unfolded.add(id); else unfolded.delete(id); }); return d; };
+    const fold = (id, title, kids, open) => { const d = el('details', { class: id.startsWith('did-') ? 'acts-did' : 'card', open: unfolded.has(id) || open || null }, el('summary', { 'data-fid': id }, title), kids); d.addEventListener('toggle', () => { if (d.open) unfolded.add(id); else unfolded.delete(id); }); return d; };
 
     /* ----- what is allowed ----- */
     function save(to, confirm, fid) { want = null; act('acts', '/api/acts-choose', { choice: to, confirm }, 'Changed.').then(() => redraw(fid)); }
@@ -92,18 +92,18 @@
         a.left.length ? el('p', null, 'Still to fill in: ', a.left.map((l, i) => [i ? ', ' : '', bdi(l)]), '.') : null, el('p', null, 'Check everything there, then press \u201c', bdi(a.button || 'the button'), '\u201d yourself if you want it.'),
         el('div', { class: 'row' }, button('Let my model go on from there', send('carry_on'), { fid: 'a-on' }), button('I\u2019ll finish it myself', send('finished', null, 'The window stays open for you.'), { class: 'primary', fid: 'a-fin' })));
       const boxes = a.fields.map((f, i) => {
-        const key = a.id + i, id = 'f-' + key, long = f.value.length > 80 || f.value.includes('\n'), b = el(long ? 'textarea' : 'input', { id, 'data-fid': id, spellcheck: 'false', autocomplete: 'off', readonly: a.kind === 'address' || null, on: { input: () => typed.set(key, b.value) } });
+        const key = a.id + i, id = 'f-' + key, long = f.value.length > 80 || f.value.includes('\n'), b = el(long ? 'textarea' : 'input', { id, type: long ? null : 'text', 'data-fid': id, spellcheck: 'false', autocomplete: 'off', readonly: a.kind === 'address' || null, on: { input: () => typed.set(key, b.value) } });
         b.value = typed.has(key) ? typed.get(key) : f.value;
-        return { b, node: el('div', { class: 'acts-field' }, el('label', { for: id }, bdi(f.label)), b, f.warnings.length ? el('ul', { class: 'reasons' }, f.warnings.map((w) => el('li', null, WARN[w] + (w === 'private_detail' && f.private.length ? ': ' + f.private.slice(0, 5).map(plain).join(', ') : '')))) : null) };
+        return { b, node: el('div', { class: 'acts-field' }, el('label', { for: id }, bdi(f.label)), b, f.warnings.some((w) => w !== 'not_checked') ? el('ul', { class: 'reasons' }, f.warnings.filter((w) => w !== 'not_checked').map((w) => el('li', null, WARN[w] + (w === 'private_detail' && f.private.length ? ': ' + f.private.slice(0, 5).map(plain).join(', ') : '')))) : null) };
       });
-      const values = () => boxes.map((x) => x.b.value), own = a.warnings.filter((w) => !a.fields.some((f) => f.warnings.includes(w)) && !(w === 'new_form' && state.acts.choice[a.kind === 'message' ? 'messages' : 'forms'] === 'ask_each')), risky = a.warnings.some((w) => w !== 'new_form' && w !== 'address');
+      const values = () => boxes.map((x) => x.b.value), own = a.warnings.filter((w) => (w === 'not_checked' || !a.fields.some((f) => f.warnings.includes(w))) && !(w === 'new_form' && state.acts.choice[a.kind === 'message' ? 'messages' : 'forms'] === 'ask_each')), risky = a.warnings.some((w) => w !== 'new_form' && w !== 'address');
       const yes = a.why ? 'Fill it in and give me the page' : a.kind === 'message' ? 'Send' : a.kind === 'address' ? 'Open' : a.fields.length ? 'Fill in and press' : 'Press';
       return el('section', { class: 'acts-part' }, el('h3', null, a.kind === 'message' ? 'Send this message?' : a.kind === 'address' ? 'Open this address?' : a.fields.length ? 'Send this form?' : 'Press this button?'),
         el('p', { class: 'acts-to' }, 'On ', el('strong', null, bdi(a.site)), a.to.length ? [', and it says it sends to ', el('strong', null, a.to.map(bdi))] : '', a.button === undefined ? '' : [', with the button ', el('strong', null, '\u201c', bdi(a.button || 'no words on it'), '\u201d')], '.'),
         a.why ? el('p', null, WHY[a.why] + '. Halfdoor won\u2019t press it. You do that in the browser.') : null,
         boxes.length ? el('div', { class: 'acts-fields' }, boxes.map((x) => x.node)) : null, own.length ? el('ul', { class: 'reasons' }, own.map((w) => el('li', null, WARN[w]))) : null,
         a.left.length ? el('p', null, 'Left for you: ', a.left.map((l, i) => [i ? ', ' : '', bdi(l)]), '.') : null, el('p', { class: 'muted small' }, 'Nothing of this has reached the page yet.'),
-        el('div', { class: 'row' }, button('Don\u2019t', send('no', null, 'Not done.'), { fid: 'a-no' }), a.why || a.kind === 'address' ? null : button('Yes, and don\u2019t ask again for this form', send('always', values, 'Done. This form goes ahead from now on.'), { class: 'loosen', fid: 'a-always' }), button(yes, send('yes', values), { class: risky ? 'loosen' : 'primary', fid: 'a-yes' })));
+        el('div', { class: 'row' }, button('Don\u2019t', send('no', null, 'Not done.'), { fid: 'a-no' }), a.why || a.kind === 'address' ? null : button('Yes, and don\u2019t ask again for this form', send('always', values, 'Done. This form goes ahead from now on.'), { class: 'quiet', fid: 'a-always' }), button(yes, send('yes', values), { class: risky ? 'loosen' : 'primary', fid: 'a-yes' })));
     }
 
     const line = (l) => el('li', null, el('span', { class: 'muted' }, DID[l.did] + ' '), el('strong', null, bdi(l.words)), l.fields ? el('ul', null, l.fields.map((f) => el('li', null, bdi(f.label), ': ', bdi(f.value)))) : null, el('span', { class: 'muted online-when' }, timeOf(l.ts) + ' \u00b7 ', bdi(l.site), l.did === 'filled' || l.did === 'pressed' || l.did === 'sent' ? (l.by === 'asked' ? ' \u00b7 you said yes' : ' \u00b7 without asking') : ''));
