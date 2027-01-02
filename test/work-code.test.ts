@@ -58,7 +58,7 @@ test('what stands in a file is found in any way it can be written', () => {
 const step = (s: Partial<ReadyStep>): ReadyStep => ({ id: 's', title: 'S', kind: 'copy', over: 'each_file', uses: ['file'], asked: 'Do it.', ...s });
 const model = (answer: (user: string, system: string) => string): ModelClient & { asked: string[] } => {
   const asked: string[] = [];
-  return { asked, async chat({ user, system }) { asked.push(user); return { text: answer(user, system), cut_off: false } }, async probe() { return { context_tokens: 2000 } } };
+  return { asked, async chat({ before = [], user: last, system }) { const user = [...before.map(t => t.content), last].join('\n\n'); asked.push(user); return { text: answer(user, system), cut_off: false } }, async probe() { return { context_tokens: 2000 } } };
 };
 const with_ = (m: ModelClient, context = 2000) => ({ model: m, context, wishes: '', signal: new AbortController().signal });
 const shape = listShape({ type: 'object', properties: { n: { type: 'integer' } }, required: ['n'] });
@@ -71,7 +71,7 @@ test('a file that is too long is read in parts, and so are many earlier results'
   assert.deepEqual(rows(r.out).map(x => (x as { n: number }).n), Array.from({ length: 400 }, (_, k) => k));
   const w = model(u => u.includes('<your-answers>') ? 'All of it.' : 'Part.');
   const all = await askStep(step({ kind: 'write', uses: ['a'] }), with_(w), { earlier: text.split('\n') });
-  assert.deepEqual(all, { out: { texts: ['All of it.'] }, cut: true });
+  assert.deepEqual(all, { out: { texts: ['All of it.'] }, cut: true, found: [] });
 });
 
 test('a check that gives no clear answer is a doubt, never a pass', async () => {

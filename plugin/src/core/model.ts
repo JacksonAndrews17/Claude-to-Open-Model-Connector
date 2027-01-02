@@ -121,7 +121,7 @@ export function createModelClient(config: Config, before?: () => Promise<void>, 
   }
 
   return {
-    async chat({ system, user, schema, max_tokens, signal }): Promise<ModelReply> {
+    async chat({ system, before: turns = [], user, schema, max_tokens, signal }): Promise<ModelReply> {
       // Checked before every send: a model name can be pointed somewhere else at any time.
       const at = await place(signal);
       if (!at.installed) throw broken();
@@ -129,7 +129,7 @@ export function createModelClient(config: Config, before?: () => Promise<void>, 
       if (at.origin !== origin) await makeRoom(at.origin, signal);
       const res = await request(`${at.base}/chat/completions`, {
         model: name,
-        messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
+        messages: [{ role: 'system', content: system }, ...turns, { role: 'user', content: user }],
         temperature: 0,
         stream: false,
         max_tokens,

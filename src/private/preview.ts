@@ -5,7 +5,8 @@
  */
 import { LwError } from '../contract/index.ts';
 import type { ModelClient, Sources } from '../core/api.ts';
-import { loadRoles, prompts } from '../core/roles.ts';
+import { loadRoles, prompts, fixedPart } from '../core/roles.ts';
+import { spot } from '../work/spot.ts';
 import { budget, split } from '../core/split.ts';
 import type { Desk, Finds } from './desk.ts';
 import type { PagePreview } from './types.ts';
@@ -29,7 +30,7 @@ export interface Preview {
 }
 
 export function createPreview(o: {
-  home: string; desk: Pick<Desk, 'find' | 'preview'>; stopped: () => boolean;
+  home: string; desk: Pick<Desk, 'find' | 'preview'>; stopped: () => boolean; /** As in a real job. */ planted?: () => 'leave_out' | 'tell' | 'off';
   /** The settings now. Throws if this folder is not private or the model is not on this computer. */
   use: (source: string) => { sources: Sources; model: ModelClient; modelName: string };
 }): Preview {
@@ -62,8 +63,7 @@ export function createPreview(o: {
         const { text: whole, scanned } = await sources.readAll(source, file, { signal });
         if (!whole.trim()) throw new LwError('unreadable_file', 'This file has no text in it.');
         const { context_tokens: context } = await model.probe();
-        const role = loadRoles(o.home).get('reader')!, wishes = readWishes(o.home), empty = prompts(role, task, '', undefined, wishText(wishes));
-        const room = budget(context, empty.system + task);
+        const role = loadRoles(o.home).get('reader')!, wishes = readWishes(o.home), room = budget(context, fixedPart(role, task, undefined, wishText(wishes)));
         if (room.text < 256) throw new LwError('too_large', 'The question is too long for this model.');
         const ranges = split(whole, task ? room.text : Math.min(room.text, MAX_PIECE_TOKENS)), range = ranges[part - 1];
         if (!range) throw new LwError('bad_input', 'This file has no such part.');
@@ -74,7 +74,7 @@ export function createPreview(o: {
           keep(undefined);
           let answer = text;
           if (task) {
-            const p = prompts(role, task, text, undefined, wishText(wishes)), reply = await model.chat({ system: p.system, user: p.user, max_tokens: room.answer, signal });
+            const read = o.planted?.() === 'leave_out' ? (await spot(text, { model, context, signal })).text : text, p = prompts(role, task, read, undefined, wishText(wishes)), reply = await model.chat({ system: p.system, before: p.before, user: p.user, max_tokens: room.answer, signal });
             if (reply.cut_off) throw new LwError('too_large', 'The model\'s answer was too long. Ask for less.');
             if (!(answer = reply.text.trim())) throw new LwError('bad_format', 'The model gave no answer. Try another question.');
           }

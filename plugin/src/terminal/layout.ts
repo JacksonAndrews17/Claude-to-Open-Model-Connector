@@ -71,7 +71,8 @@ function answerDoc(item: Item, cols: number, now: number): Doc {
   const odd = item.flags.filter(f => f !== 'private_detail');
   for (const f of odd) lines.push(...wrap([span('! ', 'warn'), span(`${REASONS[f] ?? 'Needs a closer look'}${f === 'left_visible' && item.left_visible.length ? `: ${item.left_visible.map(g => GROUPS[g] ?? g).join(', ')}` : ''}.`, 'warn')], cols, 2));
   if (odd.some(f => f === 'checker_failed' || f === 'scanned' || f === 'check_incomplete')) add(span('  Press c to compare it with your file.'));
-  if (odd.length) gap();
+  if (item.planted) add(span(item.planted === 'read' ? 'Your file has text that looks like an instruction to an AI, and the model read it.' : 'Your file has text that looks like an instruction to an AI. The model read the file without it.', 'warn'));
+  if (odd.length || item.planted) gap();
   add(span('Claude will receive exactly this', 'head'));
   // The line down the side shows where Claude's text starts and stops, so it can't imitate the words around it.
   lines.push(...answer(item, cols - 2).map(l => [span('│ ', 'edge'), ...l]));
@@ -98,7 +99,7 @@ function compareDoc(item: Item, cols: number, source: View['source']): Doc {
   if (source === undefined || typeof source === 'string') { lines.push(...wrap(flat(source ?? 'Opening your file...'), cols)); return { lines, end: lines.length - 1, first: 0 } }
   const { text } = source, at = (n: number) => Math.max(0, Math.min(text.length, n | 0));
   // Each place where a mark starts or stops, in order, with what is switched on between them.
-  const turns = source.marks.map(m => ({ s: at(m.start), e: at(m.end), k: m.kind })).filter(m => m.e > m.s).flatMap(m => [{ at: m.s, k: m.k, by: 1 }, { at: m.e, k: m.k, by: -1 }]).sort((a, b) => a.at - b.at);
+  const turns = source.marks.flatMap(m => m.kind === 'planted' ? [] : [{ ...m, kind: m.kind }]).map(m => ({ s: at(m.start), e: at(m.end), k: m.kind })).filter(m => m.e > m.s).flatMap(m => [{ at: m.s, k: m.k, by: 1 }, { at: m.e, k: m.k, by: -1 }]).sort((a, b) => a.at - b.at);
   const on = { private: 0, quoted: 0 }, spans: Span[] = [];
   let from = 0, quote = -1;
   for (const t of [...turns, { at: text.length, k: 'private' as const, by: 0 }]) {

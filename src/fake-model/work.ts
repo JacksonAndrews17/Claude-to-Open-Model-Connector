@@ -96,7 +96,7 @@ export function standInWork(): Work {
       const r = result(id), made = [...r.rows, ...r.documents].find(x => x.unit_id === unit);
       if (!made) throw new LwError('bad_input', 'That answer is not here any more.');
       const quote = made.quotes[0]!, text = `A made-up file.\n\nFrom: ${quote}\n\nThank you.`, start = text.indexOf(quote);
-      return { text, marks: [{ start, end: start + quote.length }] };
+      return { text, marks: [{ start, end: start + quote.length }], left_out: [] };
     },
     assign(id, step, who) { const s = job(id).steps.find(x => x.id === step); if (!s?.can.includes(who)) throw new LwError('bad_input', 'That can\'t be done for this step.'); Object.assign(s, { who, chosen_by: 'person' }) },
     async start(id) { const j = job(id); if (j.state !== 'to_start') throw new LwError('bad_input', 'This job was started already.'); j.state = 'running' },

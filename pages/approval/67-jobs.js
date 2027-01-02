@@ -317,14 +317,24 @@
       return out;
     }
 
+    /** Says what the frame in the file means, with a way to have that text read after all. */
+    function leftOut(u, pre) {
+      const box = pre.parentElement, j = job(), busy = j.state === 'running';
+      if (!box || box.querySelector('.jobs-left')) return;
+      box.append(el('div', { class: 'jobs-left' }, el('p', { class: 'muted small' }, 'The text in the dashed frame looks like an instruction to an AI. The model read the file without it. If it is an ordinary part of your file, have it read too.'),
+        btn('Do it again with that text', async () => { if (await tell('/api/work-redo', { units: [u.id], note: 'Read the file again, all of it.', whole: true }, 'Doing it again.', 60000)) { sources.delete(u.id); again(); } }, { class: 'quiet', fid: 'whole', needs: busy ? 'never' : 'release' })));
+    }
+
     /** The file with the quoted words marked. Read once, and kept only while this job is open. */
     function source(u) {
       const key = u.id, pre = el('div', { class: 'text jobs-file', tabindex: '0', role: 'region', 'aria-label': 'Your file' }), turn = open;
       const fill = (s) => {
-        const marks = s.marks.filter((m) => m.end > m.start).sort((a, b) => a.start - b.start);
+        // What was left out is shown whole, so it wins over words of the answer inside it.
+        const out = (s.left_out || []).map((m) => ({ ...m, out: true })), marks = [...out, ...s.marks.filter((m) => m.end > m.start && !out.some((o) => m.start < o.end && m.end > o.start))].sort((a, b) => a.start - b.start);
+        if (out.length && s.read_whole !== true) leftOut(u, pre);
         let last = 0, hit = null;
         pre.replaceChildren();
-        for (const m of marks) { if (m.start < last) continue; pre.append(safe(s.text.slice(last, m.start))); const k = el('mark', { class: 'm-quoted', title: 'Used in the answer' }, safe(s.text.slice(m.start, m.end))); hit = hit || k; pre.append(k); last = m.end; }
+        for (const m of marks) { if (m.start < last) continue; pre.append(safe(s.text.slice(last, m.start))); const k = el('mark', m.out ? { class: 'm-planted', title: 'Looks like an instruction to an AI' } : { class: 'm-quoted', title: 'Used in the answer' }, safe(s.text.slice(m.start, m.end))); hit = hit || k; pre.append(k); last = m.end; }
         pre.append(safe(s.text.slice(last)));
         if (hit) requestAnimationFrame(() => { pre.scrollTop = Math.max(0, hit.offsetTop - pre.clientHeight / 3); });
       };

@@ -129,8 +129,10 @@ export interface Sources {
 }
 
 export interface ModelReply { text: string; /** The answer hit the token limit. */ cut_off: boolean }
+/** Something said before the question, such as a file that was handed over. */
+export interface Turn { role: 'user' | 'assistant'; content: string }
 export interface ModelClient {
-  chat(r: { system: string; user: string; schema?: object; max_tokens: number; signal: AbortSignal }): Promise<ModelReply>;
+  chat(r: { system: string; before?: Turn[]; user: string; schema?: object; max_tokens: number; signal: AbortSignal }): Promise<ModelReply>;
   /** Throws model_offline, or cloud_model_refused when the name would run on someone else's computer. */
   probe(): Promise<{ context_tokens: number }>;
 }

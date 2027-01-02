@@ -171,7 +171,7 @@ export type KeptJob = z.infer<typeof KeptJob>;
 // ---------- Inside the background process ----------
 
 /** One reason to look at an answer. `why` is a plain sentence. Person only for a private folder. */
-export interface Doubt { step: string; code: 'check_failed' | 'not_checked' | 'not_in_file' | 'unreadable_value' | 'gap' | 'scanned' | 'cut_up' | 'not_looked_up'; why: string }
+export interface Doubt { step: string; code: 'check_failed' | 'not_checked' | 'not_in_file' | 'unreadable_value' | 'gap' | 'scanned' | 'cut_up' | 'not_looked_up' | 'planted' | 'wrong_kind' | 'left_out'; why: string }
 export interface WorkColumn { key: string; title: string; /** From the step's schema, where that says. */ type?: 'text' | 'number' | 'date' | 'yes_no' }
 interface Made {
   /** The file's piece of the job. One file can give several answers, such as a letter for each row in it. */ unit_id: string; /** Which of them, from 0. */ n: number;
@@ -250,7 +250,7 @@ export interface Work {
   /** `step` shows what another step made, such as totals beside letters. Those can't be edited. */
   result(job_id: string, step?: string): WorkResult;
   /** The file behind an answer, with its quotes marked. */
-  source(job_id: string, unit_id: string): Promise<{ text: string; marks: { start: number; end: number }[] }>;
+  source(job_id: string, unit_id: string): Promise<{ text: string; marks: { start: number; end: number }[]; /** Text that looks like an instruction to an AI. The model read the file without it, unless `read_whole`. */ left_out: { start: number; end: number }[]; read_whole?: true }>;
   /** Before the job starts. Beats Claude's choice and the suggestion. */
   assign(job_id: string, step: string, who: Helper): void;
   /** What this job may do on the web. `undefined` goes back to the folder's setting. */
@@ -259,7 +259,7 @@ export interface Work {
   start(job_id: string): Promise<void>;
   /** A new job with the same steps: a trial on other files, or every file. */
   runAgain(job_id: string, files: number | 'all'): Promise<string>;
-  redo(job_id: string, units: string[], note: string): Promise<void>;
+  redo(job_id: string, units: string[], note: string, /** Also what was left out as planted text. */ whole?: boolean): Promise<void>;
   edit(job_id: string, unit_id: string, n: number, change: { values: Record<string, unknown> } | { text: string }): void;
   mark(job_id: string, unit_id: string, mark: Mark): void;
   /** After saving, so that the window stops warning. */

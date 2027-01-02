@@ -23,7 +23,7 @@ import type { Task } from './tasks.ts';
 import { TESTED } from './tested.ts';
 
 /** Raise this when the tasks change, or what the model is told for a step (KIND in work/ask.ts). Older checks then count as not done. */
-const SET = 2;
+const SET = 3;
 
 const Count = z.strictObject({ right: z.number().int().min(0), of: z.number().int().min(1), when: z.iso.date().optional() }).refine(t => t.right <= t.of);
 const PerKind = z.partialRecord(WorkKind, Count);
