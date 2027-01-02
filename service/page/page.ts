@@ -389,7 +389,7 @@ async function answerHere() {
   } catch (e) {
     if (!going()) return;
     console.warn(e); answering = undefined; screen('review');
-    notice((e as Error)?.message === 'download' ? "The model couldn't be downloaded. Check your connection, or send the lines to Claude instead." : "This computer couldn't answer by itself. You can still send the lines to Claude. Nothing was sent.");
+    notice((e as Error)?.message === 'download' ? "The model couldn't be downloaded. Check your connection, or send the lines to Claude instead." : (e as Error)?.message === 'wrong-file' ? "The downloaded model was not the one we tested, so this page refused it. You can still send the lines to Claude. Nothing was sent." : "This computer couldn't answer by itself. You can still send the lines to Claude. Nothing was sent.");
   }
 }
 
