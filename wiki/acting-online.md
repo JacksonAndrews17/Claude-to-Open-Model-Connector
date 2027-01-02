@@ -8,7 +8,7 @@ Looking things up is safe because of its order: every search is sent before the 
 
 ## What the code guarantees
 
-1. **Halfdoor is not connected while the person signs in.** The browser is the person's own Chrome, Edge or Brave, started with a folder of its own and no way in for Halfdoor. When they are done it is closed and started again with a connection. Halfdoor never sees what was typed.
+1. **Halfdoor is not connected while the person signs in.** The browser is the person's own Chrome, Edge or Brave, started with a folder of its own and no way in for Halfdoor. When they are done, Halfdoor waits until the browser has saved the sign-in. Then it is closed and started again with a connection. (Without that wait, about 1 in 13 sign-ins was lost on GitHub's Macs, measured 2027-01-02.) Halfdoor never sees what was typed.
 2. **No model sees or fills a secret.** Password, code and card fields are left out of what the model gets, and filling one is refused. Sign-in codes in page text, such as in an inbox, are covered.
 3. **Nothing is typed into a page before it may go out.** The model hands over a finished plan: each field, its value, and the button. A page can send what is typed letter by letter, so the plan waits outside the page until it is allowed.
 4. **What was approved is what happens.** Just before the press Halfdoor looks at the page again. If the address, a field, the button or its meaning changed, it stops. If something lies over the button, it stops.

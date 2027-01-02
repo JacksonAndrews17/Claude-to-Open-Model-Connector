@@ -43,7 +43,7 @@ export interface ActField { label: string; value: string; /** Parts that look pr
 /** Something that waits for the person. */
 export interface ActAsk {
   id: string; task_id: string; kind: 'form' | 'message' | 'address' | 'sign_in' | 'hand_over';
-  site: string; /** The sites it goes to, if not only that one. */ to: string[];
+  site: string; /** For a sign-in: the person had signed in, and the site no longer knows them. */ again?: true; /** The sites it goes to, if not only that one. */ to: string[];
   /** The words on the button. */ button?: string; fields: ActField[]; warnings: ActWarning[];
   /** For a hand-over: why the person does the rest. */ why?: 'buys' | 'agrees' | 'secret';
   /** What is left for the person to fill in or tick. */ left: string[];

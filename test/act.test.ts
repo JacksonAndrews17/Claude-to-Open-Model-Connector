@@ -14,7 +14,7 @@ import { setTimeout as later } from 'node:timers/promises';
 import { ACT_LEVELS, looserActs, NO_ACTS } from '../src/contract/act.ts';
 import type { ActChoice, ActTask } from '../src/contract/act.ts';
 import { AUTOMATIC, brings, createActs, names } from '../src/act/act.ts';
-import { findBrowser } from '../src/act/browser.ts';
+import { findBrowser, openForPerson } from '../src/act/browser.ts';
 import { openGate } from '../src/act/gate.ts';
 import { factsOf } from '../src/act/from-job.ts';
 import { coverCodes, linkSense, senseOf } from '../src/act/signs.ts';
@@ -314,7 +314,10 @@ test('signing in happens without a connection, lasts, and stays with its own sit
   await o.acts.signIn('shop.test');
   for (let k = 0; k < 300 && o.hits.length === before; k++) await later(20);
   await later(500);
-  await o.acts.signedIn('shop.test');
+  const kept = o.acts.signedIn('shop.test');
+  assert.equal(o.acts.settings().saving, true, 'the window stays open until the browser has saved it');
+  await kept;
+  assert.equal(o.acts.settings().signing_in, undefined);
   await o.acts.answer(ask.id, 'carry_on');
   await o.end();
   assert.match(o.saw.join('\n'), /Welcome back/);
@@ -322,6 +325,42 @@ test('signing in happens without a connection, lasts, and stays with its own sit
   assert.ok(o.acts.settings().sites[0]!.signed_in);
   await o.acts.signOut('shop.test');
   assert.equal(readdirSync(join(o.home, 'online-browser')).length, 0, 'the sign-in is gone from the disk');
+});
+
+test('a site that forgot the sign-in is said plainly, and asked about once', { skip }, async t => {
+  const o = await office({ 'shop.test': () => '<a href=/in>Log in</a>' }, [home, { do: 'stuck', text: 'No account.' }, home, { do: 'stuck', text: 'No account.' }], { sign_in: true });
+  t.after(o.done);
+  const signIn = async () => { const n = o.hits.length; await o.acts.signIn('shop.test'); for (let k = 0; k < 300 && o.hits.length === n; k++) await later(20); await o.acts.signedIn('shop.test') };
+  await signIn();
+  o.acts.start({ task: 'See my orders' });
+  const ask = (await o.rest()).asks[0]!;
+  assert.deepEqual([ask.kind, ask.again], ['sign_in', true]);
+  await signIn();
+  await o.acts.answer(ask.id, 'carry_on');
+  const s = await o.end();
+  assert.equal(s.state, 'stuck'); assert.match(s.note!, /forgot your sign-in .*Keep me signed in/);
+});
+
+test('stopping everything does not wait for a sign-in to be saved', { skip }, async t => {
+  const o = await office({ 'shop.test': () => 'Please sign in' }, [], { sign_in: true }, ['shop.test']);
+  t.after(o.done);
+  await o.acts.signIn('shop.test');
+  for (let k = 0; k < 300 && !o.hits.length; k++) await later(20);
+  const over = o.acts.signedIn('shop.test').catch(() => {}), from = Date.now();
+  o.acts.stopAll(); await over;
+  assert.ok(Date.now() - from < 15_000); assert.equal(o.acts.settings().signing_in, undefined);
+});
+
+test('a sign-in counts as kept once the browser wrote it, and not when the writing was cut off', async t => {
+  const window = (folder: string) => openForPerson({ folder, gate: 1 }, 'http://shop.test/', { program: process.execPath, saveMs: 1500, spawn: ((p: string, _: string[], o: object) => spawn(p, ['-e', 'setInterval(() => {}, 1000)'], o)) as never });
+  const folders = [1, 2, 3].map(() => mkdtempSync(join(tmpdir(), 'hd-kept-')));
+  t.after(() => folders.forEach(f => rmSync(f, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })));
+  const [saved, cut, quiet] = folders.map(window), file = (k: number, end = '') => join(folders[k]!, 'Default', 'Cookies' + end);
+  for (const k of [0, 1, 2]) writeFileSync(file(k), 'old');
+  await later(50);
+  const ends = [saved!, cut!, quiet!].map(w => w.close(true));
+  writeFileSync(file(0), 'new'); writeFileSync(file(1, '-journal'), 'half');
+  assert.deepEqual(await Promise.all(ends), [true, false, true]);
 });
 
 for (const level of ['ask_if_unsure', 'allow'] as const) test(`what one site showed is carried to another, level ${level}`, { skip }, async t => {
