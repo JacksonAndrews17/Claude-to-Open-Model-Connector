@@ -194,7 +194,7 @@ One run through the steps of a job, with `qwen3.5:4b` on a Mac laptop. It used o
 
 Writing is marked strictly: one missing fact or one made-up number counts as a fault. When it checks, it doubts too much: it caught 35 of 36 wrong claims, and also doubted 25 of 36 that were true. So a warning is a reason to look, not proof of a mistake. [All results](wiki/stage-0.md#kinds-of-work-through-steps).
 
-**An older test** asked one question, without steps. It wanted every short-notice clause in 40 invented contracts:
+**An older test**, with version 0.2.0 on a laptop with an M-series chip, asked one question without steps. The times are rough. It wanted every short-notice clause in 40 invented contracts:
 
 | Model | Time | Contracts fully right | Clauses missed | Wrongly added |
 |---|---|---|---|---|
