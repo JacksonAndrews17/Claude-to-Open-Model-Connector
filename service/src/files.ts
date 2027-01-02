@@ -25,9 +25,9 @@ export interface Choice {
   about: string;
 }
 export const LEVELS: Readonly<Record<Level, Choice>> = {
-  light: { name: 'Light', finder: [{ name: 'finder-light.onnx', bytes: 32_604_136, sha256: '1565e8c27548d88624c257beda35ab8d5df65e347155e93f8d674899d1f6bff9' }], sure: 0.6, graphics: false, seconds: 1, about: 'Smallest and quickest.' },
-  standard: { name: 'Standard', finder: [{ name: 'finder-standard.onnx', bytes: 32_604_136, sha256: '1565e8c27548d88624c257beda35ab8d5df65e347155e93f8d674899d1f6bff9' }], sure: 0.6, graphics: false, seconds: 2, about: 'Right for most computers.' },
-  strong: { name: 'Strong', finder: [{ name: 'finder-strong.onnx', bytes: 32_604_136, sha256: '1565e8c27548d88624c257beda35ab8d5df65e347155e93f8d674899d1f6bff9' }], sure: 0.6, graphics: true, seconds: 1, about: 'Misses the least. For computers with a good graphics chip.' },
+  light: { name: 'Light', finder: [{ name: 'finder-light.onnx', bytes: 21_232_865, sha256: 'b62163a68e92fd7034050e16aa98b68166bc8eec63f3d4bd9da6faef0032e39e' }], sure: 0.6, graphics: false, seconds: 1, about: 'Smallest and quickest.' },
+  standard: { name: 'Standard', finder: [{ name: 'finder-standard.onnx', bytes: 32_604_136, sha256: '095cd5003f7f3ac189a8b81811eee2db9b968358c1befd2973a23a3e1f251428' }], sure: 0.5, graphics: false, seconds: 2, about: 'Right for most computers.' },
+  strong: { name: 'Strong', finder: [{ name: 'finder-strong.onnx', bytes: 32_604_136, sha256: '095cd5003f7f3ac189a8b81811eee2db9b968358c1befd2973a23a3e1f251428' }], sure: 0.6, graphics: true, seconds: 1, about: 'Misses the least. For computers with a good graphics chip.' },
 };
 export const START: Level = 'standard';
 export const filesOf = (level: Level): readonly ModelFile[] => [RANKER.ranker, RANKER.rankerWords, WORDS, ...LEVELS[level].finder];

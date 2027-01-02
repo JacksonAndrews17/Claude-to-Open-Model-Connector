@@ -65,3 +65,10 @@ test('a guessed name stays readable only where our own model read it and gave it
   // One doubtful place is enough to keep hiding it.
   assert.ok(!calm(text, [own(text, 'Bycatch', 'name', .3)]).has('Bycatch'));
 });
+
+test('the desktop model is treated exactly as before: nothing of ours applies to its marks', () => {
+  const text = 'K and mum met Priya Raman at Harbour Line. She takes metformin.', plain = (value: string, label: string, score = .9) => { const { own: _, ...m } = own(text, value, label, score); return m };
+  assert.deepEqual(fromMarks(text, [plain('K', 'name', 1), plain('mum', 'name', 1), plain('She', 'name', 1), plain('Priya Raman', 'name'), plain('Harbour Line', 'location address'), plain('metformin', 'drug', .7), plain('met', 'name', .6)]), [
+    { kind: 'name', value: 'Priya Raman', parts: ['priya', 'raman'] }, { kind: 'address', value: 'Harbour Line' }, { kind: 'health', value: 'metformin' },
+  ]);
+});
