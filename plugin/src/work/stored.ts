@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { deserialize, serialize } from 'node:v8';
 import { replaceFile, storedDir } from '../core/home.ts';
 import { listShape } from '../core/schema.ts';
-import type { Plan } from './work.ts';
+import type { Piece, Plan } from './work.ts';
 
 /** Goes up when the shape of a plan changes. Files of another version are left out. */
 const VERSION = 1, WAIT_MS = 3_000;
@@ -27,7 +27,7 @@ export function createStored(o: { home: string; on: () => boolean }): Stored {
   let timer: NodeJS.Timeout | undefined;
 
   function write(p: Plan) {
-    const { shapes: _, before: _b, ...plan } = p, temp = `${file(p.id)}.tmp`;
+    const { shapes: _, before: _b, ...rest } = p, bare = ({ looks: _l, ...x }: Piece) => x, /* No text of web pages on the disk. */ plan = { ...rest, pieces: p.pieces.map(bare), all: bare(p.all) }, temp = `${file(p.id)}.tmp`;
     try {
       mkdirSync(dir, { recursive: true, mode: 0o700 });
       writeFileSync(temp, serialize({ version: VERSION, plan }), { mode: 0o600 });

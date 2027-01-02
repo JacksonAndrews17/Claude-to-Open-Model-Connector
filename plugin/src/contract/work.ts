@@ -7,6 +7,7 @@
  * answer to Claude, an event or an error.
  */
 import { z } from 'zod';
+import type { OnlineChoice, WorkOnline } from './online.ts';
 import { Count, ErrorCode, JobId, Mode, SourceId, UnitId } from './common.ts';
 
 /** copy: find details and write them down as they stand. sort: put in one of a few groups. judge: answer a question that takes weighing. write: new text. check: say whether an earlier step is right. */
@@ -77,6 +78,7 @@ export const Step = z.strictObject({
   instruction: z.string().trim().min(1).max(8_000).optional().describe('For a model. It sees only what `uses` names and this text.'),
   output_schema: z.record(z.string(), z.unknown()).optional().describe('JSON Schema with type "object" for one row, as in start_job. Not for a check, which has its own form.'),
   code: CodeStep.optional().describe('Instead of an instruction, for work that Halfdoor\'s own code does exactly.'),
+  look_up: z.literal(true).optional().describe('Set it when the step needs something that is not in the files, such as a current rate or what a term means. It only suggests: nothing goes online unless the person turned that on in Halfdoor. Only for a step with an instruction for each file.'),
 });
 export type Step = z.infer<typeof Step>;
 
@@ -85,7 +87,7 @@ export const HAS_LABEL = /\[(?:name|organi[sz]ation|address|email|phone|account|
 
 /** The first thing that is wrong with a list of steps, in a sentence Claude can act on. */
 export function stepsProblem(steps: readonly Step[]): string | undefined {
-  const before = new Map<string, Step>();
+  const before = new Map<string, Step>(), web = new Set<string>();
   let together = false;
   for (const s of steps) {
     const say = (m: string) => `Step "${s.id}": ${m}`;
@@ -108,6 +110,12 @@ export function stepsProblem(steps: readonly Step[]): string | undefined {
       if (from.kind === 'check') return say(`it uses "${id}", and nothing can use a check.`);
       if (from.helper === 'claude' || from.helper === 'person') return say(`it uses "${id}", which is not done on this computer.`);
     }
+    if (s.look_up && (s.code || s.kind === 'check' || together)) return say('look_up is for a step with an instruction that runs for each file, and not for a check.');
+    if (s.look_up && s.helper && s.helper !== 'local') return say('look_up is for the local model. Leave helper out.');
+    // What a page says must never decide what is looked up next.
+    const from = [...s.uses, ...s.code ? codeReads(s.code) : []].some(id => web.has(id));
+    if (s.look_up && from) return say('it uses what an earlier step looked up, so it can\'t look anything up itself. Look everything up in one step.');
+    if (s.look_up || from) web.add(s.id);
     before.set(s.id, s);
   }
   if (!steps.some(s => s.kind !== 'check')) return 'The job has only checks. It needs a step that makes something.';
@@ -163,7 +171,7 @@ export type KeptJob = z.infer<typeof KeptJob>;
 // ---------- Inside the background process ----------
 
 /** One reason to look at an answer. `why` is a plain sentence. Person only for a private folder. */
-export interface Doubt { step: string; code: 'check_failed' | 'not_checked' | 'not_in_file' | 'unreadable_value' | 'gap' | 'scanned' | 'cut_up'; why: string }
+export interface Doubt { step: string; code: 'check_failed' | 'not_checked' | 'not_in_file' | 'unreadable_value' | 'gap' | 'scanned' | 'cut_up' | 'not_looked_up'; why: string }
 export interface WorkColumn { key: string; title: string; /** From the step's schema, where that says. */ type?: 'text' | 'number' | 'date' | 'yes_no' }
 interface Made {
   /** The file's piece of the job. One file can give several answers, such as a letter for each row in it. */ unit_id: string; /** Which of them, from 0. */ n: number;
@@ -232,6 +240,7 @@ export interface WorkJob {
   /** Marked by the person, so far. */ marked: Record<string, Mark>;
   /** Answers that are only in memory. They are lost if Halfdoor closes. */ unsaved: boolean;
   /** How often each piece was done again, and the most that is worth it here. */ rounds: Record<string, number>; most_rounds: number;
+  /** Only for a job with a step that could look something up. */ online?: WorkOnline;
 }
 
 /** Jobs with steps, for Halfdoor's own window (src/work). Claude has no way to any of this. Every method throws LwError with a sentence for the person. */
@@ -244,6 +253,8 @@ export interface Work {
   source(job_id: string, unit_id: string): Promise<{ text: string; marks: { start: number; end: number }[] }>;
   /** Before the job starts. Beats Claude's choice and the suggestion. */
   assign(job_id: string, step: string, who: Helper): void;
+  /** What this job may do on the web. `undefined` goes back to the folder's setting. */
+  goOnline(job_id: string, choice: OnlineChoice | undefined): void;
   /** The only way a full run of a private folder begins. */
   start(job_id: string): Promise<void>;
   /** A new job with the same steps: a trial on other files, or every file. */

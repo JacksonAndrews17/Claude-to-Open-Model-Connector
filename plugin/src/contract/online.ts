@@ -29,6 +29,12 @@ export function looserOnline(from: OnlineChoice, to: OnlineChoice): boolean {
   return ONLINE_LEVELS.indexOf(to.level) > ONLINE_LEVELS.indexOf(was.level) || (own(to) && !own(was)) || (net(to) && !net(was));
 }
 
+/** Who does the searching: a company that needs no account, one that needs the person's key, or a SearXNG server of their own. */
+export const SearchPick = z.strictObject({ service: z.enum(['parallel', 'brave', 'own']), /** Of their own server. */ address: z.string().max(500).optional(), /** Goes in and never comes out again. */ key: z.string().max(400).optional() });
+export type SearchPick = z.infer<typeof SearchPick>;
+/** Nothing is chosen until the person picks. */
+export interface SearchState { service?: SearchPick['service']; /** As the person is told. */ name?: string; address?: string; has_key: boolean; /** It is still there after a restart. */ key_kept: boolean }
+
 /** search: words for the search service. page: an address the model wrote. result: a page that a search found. */
 export type OnlineKind = 'search' | 'page' | 'result';
 /** Why words look as if they should stay here. */

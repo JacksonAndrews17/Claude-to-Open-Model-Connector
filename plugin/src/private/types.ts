@@ -2,7 +2,7 @@
 import type { Follow, Limits, StartLevel } from './agreed.ts';
 import type { Choices, WorkChoices } from './choices.ts';
 import type { Preset } from './presets.ts';
-import type { ApprovalLevel, DetailGroup, ErrorCode, Find, KeptJob, Mode, Privacy, RecordKind, SaveAs, Saved, SourceKind, WorkJob, WorkResult } from '../contract/index.ts';
+import type { ApprovalLevel, DetailGroup, ErrorCode, Find, KeptJob, Mode, OnlineChoice, Privacy, RecordKind, SaveAs, Saved, SearchState, SourceKind, WorkJob, WorkResult } from '../contract/index.ts';
 import type { MailState } from '../mail/mail.ts';
 import type { TerminalAsk } from './pairing.ts';
 
@@ -98,6 +98,7 @@ export interface PageFolder {
   size?: { files: number; counting: boolean; /** Folders the system would not open. */ unopened: number; cut: boolean };
   /** Other ways Claude may be able to open this folder. */
   warnings: string[];
+  /** What the local model may do on the web for jobs on it. */ online?: OnlineChoice;
 }
 
 /** Claude asked for a job, and the person has to pick the files first. */
@@ -131,6 +132,7 @@ export interface PageState {
   /** The model app is not answering, so a running job waits for it. */ model_off?: true;
   /** The model is not on this computer. Shown on every screen. `agreed`: private folders may use it. */
   other_computer?: { address: string; model: string; encrypted: boolean; agreed: boolean };
+  /** Who does the searching for local models. */ search?: SearchState;
   /** Ollama saves what it reads here. `ask`: no file is read until the person agrees. */ model_saves?: 'ask' | 'agreed';
   /** The folder where Ollama saved texts earlier. Left out once the person has read the notice. */ saved_at?: string;
   /** Folders from the form in a Claude app, which came back empty. Claude can't use them until the person decides. */
@@ -149,7 +151,7 @@ export interface PageState {
 }
 
 /** A job with steps in the list. Its steps and results come with GET /api/work. `needs`: it waits for the person. `units`: which piece of a trial is which file. */
-export type PageWork = Omit<WorkJob, 'steps'> & { needs: boolean; units?: { file: string; unit_id: string }[] };
+export type PageWork = Omit<WorkJob, 'steps'> & { needs: boolean; /** How many things were looked up. The list comes with GET /api/work. */ looked?: number; units?: { file: string; unit_id: string }[] };
 export interface PageWorkJob { job: WorkJob; result?: WorkResult; /** Ways to save it, the best first. */ save?: SaveAs[]; /** What other steps made, to look at and save but not to change. */ others?: { step: string; title: string; /** Its answers with a warning. */ doubtful: number }[]; /** The step `result` is of, if not the last. */ step?: string }
 export type PageKept = Pick<KeptJob, 'id' | 'title' | 'for_what'>;
 /** `where` is the folder's own name. */
@@ -322,6 +324,13 @@ export interface ClaudeRecord {
  *   GET  /api/kept?job=kept_2                         -> KeptJob
  *   POST /api/work-stop     {job_id}                  -> {ok}
  *   POST /api/work-discard  {job_id, confirm}         -> {ok}      results that aren't saved need confirm: true
+ *   POST /api/online-search {service, address?, key?, confirm} -> {ok}  who does the searching. Always needs confirm: true
+ *   POST /api/online-key-forget {}                   -> {ok}      forgets the person's key
+ *   POST /api/online-folder {source, choice, confirm} -> {ok}      what the model may do on the web. Anything looser needs confirm: true
+ *   POST /api/online-job    {job_id, choice, confirm} -> {ok}      the same for one job. null goes back to the folder's setting
+ *   POST /api/online-answer {id, send, words?}        -> {ok}      words that wait to go out. `words` are the person's own version
+ *   GET  /api/online                                  -> {lines: OnlineLine[]}   everything that went out, newest first
+ *   POST /api/online-clear  {confirm}                 -> {ok}      deletes that list. Always needs confirm: true
  *   POST /api/terminal-allow {id}                     -> {ok}      lets the terminal that is asking show what waits
  *   POST /api/terminal-deny {id}                      -> {ok}      and no other may ask for a minute
  *   POST /api/terminal-off  {}                        -> {ok}      disconnects it

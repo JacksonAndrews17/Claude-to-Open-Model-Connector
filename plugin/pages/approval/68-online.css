@@ -2,3 +2,4 @@
 .online-ask label{display:block;font-weight:600;margin-bottom:.35rem}.online-ask label .muted{font-weight:400}.online-ask input{width:100%}
 .online-more{margin-top:.5rem}
 .online-lines{margin:.6rem 0 0}.online-lines li{padding:.55rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.online-when{display:block;font-size:.9rem}
+.online-field{margin:.5rem 0 .75rem}.online-field label{display:block;font-weight:600;margin-bottom:.35rem}.online-field input{width:100%;min-height:2.6rem;font:inherit;padding:.4rem .6rem;color:var(--ink);background:var(--card);border:1.5px solid var(--edge);border-radius:6px}

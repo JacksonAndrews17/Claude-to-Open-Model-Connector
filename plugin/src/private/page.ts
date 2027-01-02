@@ -41,6 +41,7 @@ import { MAX_TRIAL_WORDS } from './preview.ts';
 import type { Preview } from './preview.ts';
 import { MAX_WISH_CHARS } from './wishes.ts';
 import { otherRoutes } from './routes.ts';
+import type { Online } from '../online/online.ts';
 import { createWorkPage, showFolder } from './work-page.ts';
 import type { PageFolder, PageModels, PageSettings, PageState, Received, TerminalState } from './types.ts';
 
@@ -56,7 +57,7 @@ const CODE_MS = 60_000, SEEN_MS = 10_000, REOPEN_MS = 3_000, ALIVE_MS = 4_000, M
 
 export interface PageOptions {
   home: string; desk: Desk; levels: Levels; copies: Copies; mail?: Mail; records: Records; preview?: Preview; chat?: Chat; scores?: LocalScores;
-  /** Jobs with steps, and making files of them. */ work?: Work; saver?: FileSaver; kept?: KeptJobs; /** For tests. */ showFolder?: (folder: string) => void;
+  /** Jobs with steps, and making files of them. */ work?: Work; saver?: FileSaver; kept?: KeptJobs; /** What models may do on the web. */ online?: Online; /** For tests. */ showFolder?: (folder: string) => void;
   /** Left out in tests of the other parts. */
   asks?: Asks; folders?: Folders; about?: (source: string) => Pick<PageFolder, 'broad' | 'left_out' | 'size'>;
   settings: () => { model: string; model_off?: boolean; model_saves?: 'ask' | 'agreed'; saved_at?: string; bypass_minutes: number; max_release_chars: number };
@@ -145,7 +146,7 @@ const Body = {
 export async function startPage(o: PageOptions): Promise<Page> {
   const { desk, levels, copies, records, now = Date.now, routes = otherRoutes, app = appFor(o.home) } = o;
   const shell = o.shell ?? (o.openBrowser ? browserOnly(o.openBrowser) : appShell);
-  const work = o.work && createWorkPage({ work: o.work, ...(o.saver && { saver: o.saver }), ...(o.kept && { kept: o.kept }), ...(o.showFolder && { show: o.showFolder }) });
+  const work = o.work && createWorkPage({ work: o.work, ...(o.saver && { saver: o.saver }), ...(o.kept && { kept: o.kept }), ...(o.online && { online: o.online }), ...(o.showFolder && { show: o.showFolder }) });
   let signedIn = () => { /* nothing was opened yet */ };
   const html = approvalHtml();
   let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, looks = 0, opened = 0, port = 0, show = 1, wish = '', canFront = false, editing = false;
@@ -203,12 +204,12 @@ export async function startPage(o: PageOptions): Promise<Page> {
     return {
       ...(terminal && { terminal }), ...(early && { ended_early: early }), ...(pairing.on && { terminal_on: true as const }),
       ...(due && { records_due: due }),
-      server_time: new Date(now()).toISOString(), show, started: started ||= records.events().some(e => e.type === 'job.queued'), ...(wish && { show_first: wish }), ...(s.model_off && { model_off: true as const }), ...(s.model_saves && { model_saves: s.model_saves }), ...(s.saved_at && { saved_at: s.saved_at }), stopped: desk.stopped, model: s.model,
+      server_time: new Date(now()).toISOString(), show, started: started ||= records.events().some(e => e.type === 'job.queued'), ...(wish && { show_first: wish }), ...(s.model_off && { model_off: true as const }), ...(s.model_saves && { model_saves: s.model_saves }), ...(s.saved_at && { saved_at: s.saved_at }), stopped: desk.stopped, model: s.model, ...(o.online && { search: o.online.company() }),
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
       limits: readLimits(o.home), start_level: startLevel(o.home), presets: PRESETS, preset_note: PRESET_NOTE,
       app: { installed: app.installed(), can_install: app.canInstall() },
       jobs: desk.jobs(), copies: copies.list(), names_kept: desk.namesKept, asks: o.asks?.waiting() ?? [], everywhere: levels.everywhere(), form_gone: goneFromForm(o.home), ...(away && { other_computer: away }),
-      folders: levels.folders().map(f => ({ ...f, broad: false, left_out: [], ...o.about?.(f.source), follow: f.mode === 'private' ? followOf(o.home, f.source, f.path) : 'nothing' as const, kind: f.path.startsWith('mail:') ? 'mail' as const : 'folder' as const, warnings: f.mode === 'private' && !f.path.startsWith('mail:') && f.source !== 'practice' ? warnings(f.path) : [] })),
+      folders: levels.folders().map(f => ({ ...f, broad: false, left_out: [], ...o.about?.(f.source), ...(o.online && !f.path.startsWith('mail:google:') && { online: o.online.folder(f.source) }), follow: f.mode === 'private' ? followOf(o.home, f.source, f.path) : 'nothing' as const, kind: f.path.startsWith('mail:') ? 'mail' as const : 'folder' as const, warnings: f.mode === 'private' && !f.path.startsWith('mail:') && f.source !== 'practice' ? warnings(f.path) : [] })),
       ...(work && { work: work.list(), kept: work.kept() }),
       ...(o.mail && { mail: await o.mail.state() }),
     };

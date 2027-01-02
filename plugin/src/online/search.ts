@@ -1,12 +1,11 @@
 /**
- * The search service, behind one small shape so that another can take its place. This one is Parallel's free search,
- * which needs no account and no key. It gets the search words and this computer's internet address, and nothing else.
+ * Parallel's free search, which needs no account and no key. Others are in services.ts. It gets the search words and this computer's internet address, and nothing else.
  */
 import { LwError } from '../contract/common.ts';
 import { clean } from '../private/redact.ts';
 
 export interface Hit { url: string; title: string; /** What the service says of the page. */ text: string }
-export interface SearchService { /** The company, as the person is told. */ name: string; search(words: string, signal: AbortSignal): Promise<Hit[]> }
+export interface SearchService { /** The company, as the person is told. */ name: string; search(words: string, signal: AbortSignal): Promise<Hit[]>; /** False when nobody is chosen or a key is missing. */ ready?(): boolean }
 
 const MS = 20_000, MOST_BYTES = 2_000_000, MOST_HITS = 10;
 const odd = () => new LwError('model_error', 'The search service did not answer as expected.');
@@ -29,6 +28,16 @@ async function answer(res: Response, id: number): Promise<Obj> {
   const got = find();
   if (!got) throw odd();
   return got;
+}
+
+/** A whole plain answer, up to the most that is read. */
+export async function readAnswer(res: Response): Promise<unknown> {
+  const parts: Uint8Array[] = [];
+  let n = 0;
+  for await (const part of res.body ?? []) { n += (part as Uint8Array).length; if (n > MOST_BYTES) throw odd(); parts.push(part as Uint8Array) }
+  const v = json(Buffer.concat(parts).toString('utf8'));
+  if (!isObj(v)) throw odd();
+  return v;
 }
 
 /** Whatever list of pages is in an answer. Services name these things in different ways. */
