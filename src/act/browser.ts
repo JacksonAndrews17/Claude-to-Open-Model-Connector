@@ -39,15 +39,30 @@ function flagsFor(o: OpenBrowser, more: string[]): string[] {
     '--no-first-run', '--no-default-browser-check', '--disable-sync', '--disable-background-networking', '--disable-component-update', '--disable-extensions', '--hide-crash-restore-bubble', ...more];
 }
 const ended = (c: ChildProcess) => c.exitCode !== null || c.signalCode !== null ? Promise.resolve() : new Promise<void>(ok => { c.once('exit', () => ok()); c.once('error', () => ok()) });
-async function end(c: ChildProcess, ms = 5000) { if (await Promise.race([ended(c).then(() => true), later(ms, false)])) return; c.kill('SIGKILL'); await Promise.race([ended(c), later(2000)]) }
+/** The browser and its helpers. On some systems what was started is a script that starts the real one. */
+const tell = (c: ChildProcess, signal: NodeJS.Signals) => { try { if (process.platform === 'win32' || !c.pid) c.kill(signal); else process.kill(-c.pid, signal) } catch { /* all gone */ } };
+const left = (c: ChildProcess) => { try { return process.platform !== 'win32' && !!c.pid && process.kill(-c.pid, 0) } catch { return false } };
+/** Waits until all of it is gone, and then no longer. Something may still be writing to the folder until then. */
+async function end(c: ChildProcess, ms = 5000) {
+  const until = Date.now() + ms;
+  await Promise.race([ended(c), later(ms)]);
+  while (left(c) && Date.now() < until) await later(50);
+  if (left(c) || (c.exitCode === null && c.signalCode === null)) { tell(c, 'SIGKILL'); await Promise.race([ended(c), later(2000)]); await later(100) }
+}
+const own = process.platform !== 'win32';
+/** As if the person closed it, so that it keeps the sign-in. Only the browser itself is told: ending its helpers first would lose it. */
+function askToEnd(c: ChildProcess) {
+  if (own || !c.pid) { c.kill('SIGTERM'); return }
+  spawnProcess(win32.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'taskkill.exe'), ['/PID', String(c.pid)], { stdio: 'ignore', windowsHide: true }).on('error', () => c.kill());
+}
 
 /** For the person to sign in. Nothing of Halfdoor is connected to it. */
 export function openForPerson(o: OpenBrowser, url: string, d: BrowserDeps = {}): { closed: Promise<void>; close(): Promise<void> } {
   const program = d.program ?? findBrowser();
   if (!program) throw noBrowser();
-  const c = (d.spawn ?? spawnProcess)(program, [...flagsFor(o, d.flags ?? []), '--new-window', url], { stdio: 'ignore' });
+  const c = (d.spawn ?? spawnProcess)(program, [...flagsFor(o, d.flags ?? []), '--new-window', url], { stdio: 'ignore', detached: own });
   c.on('error', () => { /* seen as closed */ });
-  return { closed: ended(c), async close() { c.kill('SIGTERM'); await end(c) } };
+  return { closed: ended(c), async close() { askToEnd(c); await end(c, 8000) } };
 }
 
 type Msg = { id?: number; method?: string; params?: any; result?: any; error?: { message: string }; sessionId?: string };
@@ -67,7 +82,7 @@ export interface Page {
 export async function openPage(o: OpenBrowser, may: (url: string) => boolean, d: BrowserDeps = {}): Promise<Page> {
   const program = d.program ?? findBrowser();
   if (!program) throw noBrowser();
-  const c = (d.spawn ?? spawnProcess)(program, [...flagsFor(o, d.flags ?? []), '--remote-debugging-pipe', 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
+  const c = (d.spawn ?? spawnProcess)(program, [...flagsFor(o, d.flags ?? []), '--remote-debugging-pipe', 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], detached: own });
   const to = c.stdio[3] as Writable, from = c.stdio[4] as Readable, waits = new Map<number, { ok(v: any): void; no(e: Error): void }>();
   const gone = () => new LwError('cancelled', 'The browser window was closed.');
   let id = 0, parts: Buffer[] = [], over = false, target = '', session = '', stopped: string[] = [], asked: string[] = [];
@@ -168,6 +183,6 @@ export async function openPage(o: OpenBrowser, may: (url: string) => boolean, d:
     // Pages from last time come back with their sign-in. They are closed unread.
     for (const t of (await send('Target.getTargets', {}, '')).targetInfos) if (t.type === 'page' && t.targetId !== target) quiet(send('Target.closeTarget', { targetId: t.targetId }, ''));
     await hold();
-  } catch (e) { c.kill('SIGKILL'); throw e }
+  } catch (e) { tell(c, 'SIGKILL'); throw e }
   return page;
 }
