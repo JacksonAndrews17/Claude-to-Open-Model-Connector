@@ -49,6 +49,7 @@ export async function makeMacProgram(script: string, icon: string | undefined, d
     const set = async (key: string, type: string, value: string) => { try { await tell(`Set :${key} ${value}`) } catch { await tell(`Add :${key} ${type} ${value}`) } };
     for (const key of ['CFBundleName', 'CFBundleDisplayName']) await set(key, 'string', 'Halfdoor');
     await set('CFBundleIdentifier', 'string', `app.halfdoor.${name === 'mac' ? 'window' : name}`);
+    if (name === 'mac') await set('OSAAppletStayOpen', 'bool', 'true'); // mac.js ends, and the window stays.
     if (name !== 'mac') await set('LSUIElement', 'bool', 'true'); // Only the window belongs in the Dock.
     // The page comes from this computer over plain http.
     await tell('Add :NSAppTransportSecurity dict').catch(() => {});
