@@ -1,6 +1,6 @@
 /** Temporary: how often is a sign-in lost when the window is closed? */
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -77,6 +77,34 @@ async function four() {
   } catch (e) { ev = [String(e).slice(0, 200)] }
   console.log(JSON.stringify({ ok, me, first, rows: ok ? '' : rows(folder), files: ok ? '' : readdirSync(join(folder, 'Default')).filter(f => /ook|Net|Trust/.test(f)).join(' ') })); ev.slice(0, 40).forEach(e => console.log('   ', e)); rmSync(log, { force: true }); return ok;
 }
-let kept = 0, lost = 0;
-for (let k = 0; k < Number(process.argv[3]); k += 3) for (const ok of await Promise.all([1, 2, 3].map(() => four().catch(e => { console.log('ERR', String(e)); return false })))) ok ? kept++ : lost++;
-console.log('SUM kept', kept, 'lost', lost); process.exit(0);
+
+/** What is in the file between the two windows, and what each window says about it. warm: the folder was opened once before. */
+const sql = (f: string, q: string) => { try { return execFileSync('sqlite3', [`file:${f}?mode=ro`, q], { stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim().replace(/\n/g, ';') } catch (e) { return 'bad: ' + String((e as any).stderr ?? e).slice(0, 120) } };
+function cookieFile(folder: string) {
+  const d = join(folder, 'Default'), out: Record<string, string> = {};
+  for (const f of ['Cookies', 'Cookies-journal', 'Cookies-wal', 'Network/Cookies', 'Network/Cookies-journal', 'Safe Browsing Cookies']) { try { const x = statSync(join(d, f)); out[f] = `${x.size}b born ${Math.round(x.birthtimeMs) % 1e7} wrote ${Math.round(x.mtimeMs) % 1e7}` } catch { /* not there */ } }
+  const c = [join(d, 'Network', 'Cookies'), join(d, 'Cookies')].find(existsSync); if (!c) return { ...out, sql: 'no file' };
+  const copy = mkdtempSync(join(tmpdir(), 'hd-c-')); for (const e of ['', '-journal', '-wal']) if (existsSync(c + e)) copyFileSync(c + e, join(copy, 'C' + e));
+  return { ...out, rows: sql(join(copy, 'C'), 'select host_key,length(value),length(encrypted_value),hex(substr(encrypted_value,1,3)),has_expires,is_persistent from cookies'), meta: sql(join(copy, 'C'), 'select key,value from meta'), tables: sql(join(copy, 'C'), 'select name from sqlite_master') };
+}
+function story(log: string, host: string) {
+  try {
+    const t = readFileSync(log, 'utf8'), names = Object.entries(JSON.parse('{' + /"logEventTypes":\s*(\{[^}]*\})/.exec(t)![0] + '}').logEventTypes).filter(([k]) => /COOKIE/.test(k)) as [string, number][], by = new Map(names.map(([k, v]) => [v, k.replace('COOKIE_', '')]));
+    return t.split('\n').filter(l => l.startsWith('{"')).flatMap(l => { try { const e = JSON.parse(l.replace(/,$/, '')); return by.has(e.type) ? [`${Number(e.time) % 1e7} ${by.get(e.type)} p${e.phase} s${e.source?.id} ${JSON.stringify(e.params ?? {}).slice(0, 200)}`] : [] } catch { return [] } });
+  } catch (e) { return [String(e).slice(0, 200)] }
+}
+async function five(warm: boolean) {
+  const me = ++n, host = `v${me}.test`, folder = mkdtempSync(join(tmpdir(), 'hd-t-')), flags = ['--headless=new', ...root], say = ['--net-log-capture-mode=IncludeSensitive'];
+  if (warm) { const w = await openPage({ folder, gate: gate.port }, () => true, { program, flags }); await w.go(`http://warm${me}.test/`); await w.close() }
+  const before = warm ? cookieFile(folder) : {}, t0 = Date.now() % 1e7;
+  const b = openForPerson({ folder, gate: gate.port }, `http://${host}/`, { program, flags: [...flags, ...say, `--log-net-log=${folder}-1.json`] });
+  for (let k = 0; k < 1500 && !hits.some(h => h.host === host); k++) await later(20);
+  await later(2500); const open = cookieFile(folder), t1 = Date.now() % 1e7; await b.close(); const t2 = Date.now() % 1e7, shut = cookieFile(folder);
+  const p = await openPage({ folder, gate: gate.port }, () => true, { program, flags: [...flags, ...say, `--log-net-log=${folder}-2.json`] }); const from = hits.length; await p.go(`http://${host}/`); await p.close();
+  const ok = hits.slice(from).some(h => h.host === host && h.cookie);
+  if (!ok || me <= 2) { console.log(JSON.stringify({ ok, warm, me, t0, t1, t2, before, open, shut }, null, 1)); for (const k of [1, 2]) { console.log(' window', k); story(`${folder}-${k}.json`, host).slice(0, 30).forEach(e => console.log('   ', e)) } }
+  rmSync(folder, { recursive: true, force: true }); for (const k of [1, 2]) rmSync(`${folder}-${k}.json`, { force: true }); return ok;
+}
+const warm = process.argv[2] === 'warm'; let kept = 0, lost = 0;
+for (let k = 0; k < Number(process.argv[3]); k += 3) for (const ok of await Promise.all([1, 2, 3].map(() => five(warm).catch(e => { console.log('ERR', String(e)); return false })))) ok ? kept++ : lost++;
+console.log('SUM', warm ? 'warm' : 'new', 'kept', kept, 'lost', lost); process.exit(0);

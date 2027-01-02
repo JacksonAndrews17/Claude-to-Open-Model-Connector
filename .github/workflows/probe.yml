@@ -9,7 +9,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: [a, b, c]
+        n: [new, warm]
+        again: [1, 2]
     runs-on: macos-latest
     timeout-minutes: 12
     steps:
@@ -20,4 +21,4 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node tmp-probe/signin.ts ${{ matrix.n }} 60
+      - run: node tmp-probe/signin.ts ${{ matrix.n }} 90
