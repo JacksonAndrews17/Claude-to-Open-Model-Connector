@@ -72,11 +72,11 @@ export function standsIn(text: string): (v: unknown) => boolean {
 
 const MONEY: Record<string, string> = { '£': 'gbp', gbp: 'gbp', pound: 'gbp', pounds: 'gbp', '€': 'eur', eur: 'eur', euro: 'eur', euros: 'eur', $: 'usd', usd: 'usd', '¥': 'jpy', jpy: 'jpy', yen: 'jpy' };
 /** The words around a number, so that "Flat 12" is not taken for "House 12", nor 12 EUR for 12 USD. A sign and a code for the same money are one. */
-function around(v: unknown): string {
+export function around(v: unknown): string {
   if (typeof v !== 'string') return '';
   return (v.normalize('NFKC').toLowerCase().match(/\p{L}+|\p{Sc}/gu) ?? []).map(w => MONEY[w] ?? w).join(' ');
 }
-const coin = (s: string) => Object.values(MONEY).includes(s) || /^\p{Sc}$|^(?:chf|cad|aud|nzd|sek|nok|dkk|pln|czk|huf|ron|inr|cny|hkd|sgd|aed|zar|try|brl|mxn)$/u.test(s);
+export const coin = (s: string) => Object.values(MONEY).includes(s) || /^\p{Sc}$|^(?:chf|cad|aud|nzd|sek|nok|dkk|pln|czk|huf|ron|inr|cny|hkd|sgd|aed|zar|try|brl|mxn)$/u.test(s);
 /** Two amounts in different money can't be put in order. */
 export const otherMoney = (a: unknown, b: unknown): boolean => { const x = around(a), y = around(b); return x !== y && coin(x) && coin(y) };
 
@@ -102,8 +102,8 @@ export function toYes(v: unknown): boolean | undefined {
 }
 
 export type Unit = 'days' | 'weeks' | 'months' | 'years';
-const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
-const TENS = ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+export const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+export const TENS = ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
 /** A length of time such as 30, "30 days", "three (3) months" or "a year". Its own unit beats `unit`. Working days need a calendar of holidays, so they are not read. */
 export function toSpan(v: unknown, unit: Unit): { n: number; unit: Unit } | undefined {
   if (typeof v === 'number') return Number.isInteger(v) && v >= 0 && v <= 10_000 ? { n: v, unit } : undefined;
