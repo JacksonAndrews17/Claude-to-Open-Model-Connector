@@ -128,15 +128,15 @@
       pageSig = sig;
       const res = data.result, full = res && (res.rows.length || res.documents.length || res.failures.length || res.empty.length);
       const again = j.state === 'running' && Object.keys(j.rounds).length > 0;
-      box.classList.toggle('wide', !!full && !['save', 'saved', 'note', 'keep'].includes(view) && (ended(j) || again) && !(view === '' && j.trial && !units().length));
+      box.classList.toggle('wide', !!full && !['save', 'saved', 'note', 'keep', 'act'].includes(view) && (ended(j) || again) && !(view === '' && j.trial && !units().length));
       const kids = j.state === 'to_start' ? plan(j) : j.state === 'running' && !again ? running(j)
         : !full ? nothing(j)
-        : view === 'save' ? saving(j) : view === 'saved' ? afterSave(j) : view === 'note' ? note(j) : view === 'keep' ? keeping(j)
+        : view === 'save' ? saving(j) : view === 'saved' ? afterSave(j) : view === 'note' ? note(j) : view === 'keep' ? keeping(j) : view === 'act' ? acting(j)
         : view === 'one' || view === 'walk' ? one(j) : view === 'table' || (!j.trial && view === '') ? table(j)
         : view === 'sum' || !nextOpen(j) ? trialDone(j) : one(j, nextOpen(j));
       const had = page.contains(document.activeElement);
       const y = first ? null : window.scrollY, unfolded = new Map([...page.querySelectorAll('summary[data-fid]')].map((s) => [s.dataset.fid, s.parentElement.open]));
-      const web = j.online && !['save', 'saved', 'note', 'keep'].includes(view) && j.state !== 'to_start';
+      const web = j.online && !['save', 'saved', 'note', 'keep', 'act'].includes(view) && j.state !== 'to_start';
       swap(page, [back(), again ? working(j) : null, web ? onlinePart.asks(j) : null, kids, web && asking !== 'remove' ? online(j) : null]);
       // One way back at a time, to the screen before this one.
       if (page.querySelector('[data-fid=up].back')) page.firstChild.remove();
@@ -429,7 +429,7 @@
         picking ? null
           : [el('div', { class: 'decide jobs-save' + (part ? ' only' : '') }, us.length && !part ? btn('Do some again\u2026', () => { picked = new Set(us.filter((u) => u.doubts.length && !spent(j, u.id)).map((u) => u.id)); asking = 'pick'; again('why'); }, { fid: 'pick', needs: busy ? 'never' : 'release' }) : el('span'),
             btn(fixed(part ? 'Save this part as a new file' : j.unsaved || !ended(j) ? 'Save as a new file' : 'Save again'), () => go('save'), { class: 'primary', fid: 'save', needs: busy || !us.length || !data.save?.length ? 'never' : 'live' })),
-          el('p', { class: 'muted small' }, 'Your own files aren\u2019t changed.' + (j.unsaved && quiet(j) && fleeting(j) ? ' These results are only in memory until you save them.' : '')), asking === 'remove' ? removing(j) : el('div', { class: 'row' }, us.length ? btn('Keep this job for next time', () => go('keep'), { class: 'quiet', fid: 'keep' }) : null, removeRow(j))]];
+          el('p', { class: 'muted small' }, 'Your own files aren\u2019t changed.' + (j.unsaved && quiet(j) && fleeting(j) ? ' These results are only in memory until you save them.' : '')), asking === 'remove' ? removing(j) : el('div', { class: 'row' }, us.length ? btn('Keep this job for next time', () => go('keep'), { class: 'quiet', fid: 'keep' }) : null, us.length && ended(j) && canAct(j) ? btn('Use these on a website\u2026', () => go('act'), { class: 'quiet', fid: 'act', needs: '' }) : null, removeRow(j))]];
     }
     const look = (o) => { part = o.step; all = AT_ONCE; dataSig = ''; go('table'); load(now()); };
     /** A total can look fine while a file behind it has a warning, such as a bill that was counted twice. */
@@ -479,6 +479,38 @@
     function empty(j) {
       const list = data.result.empty;
       return list.length ? el('details', { class: 'card' }, el('summary', { 'data-fid': 'empty' }, 'Nothing was found in ' + count(list.length, 'file', 'files')), names(j, list)) : null;
+    }
+
+    /* ----- using results on websites ----- */
+
+    const canAct = (j) => !!state.acts && !((state.folders.find((f) => f.source === j.source) || {}).path || '').startsWith('mail:google:');
+    function acting(j) {
+      const a = state.acts, us = entries(), good = us.filter((u) => !u.doubts.length), bad = us.length - good.length, one1 = us.length === 1;
+      if (form.task === undefined) {
+        // What Claude planned for the person to do is a start. Labels in it mean nothing to a website.
+        const s = data.job.steps.filter((x) => x.who === 'person' && x.kind !== 'check').pop(), t = s ? s.instruction || s.title : '';
+        Object.assign(form, { task: /\[[a-z]+(?: \d+)?\]/i.test(t) ? '' : plain(t), together: false, doubtful: !good.length, level: '' });
+      }
+      const use = form.doubtful ? us : good, to = form.level ? Object.assign({}, a.choice, { forms: form.level, messages: form.level }) : null, none = !a.sites.length && a.choice.sites !== 'any', shut = a.choice.forms === 'off' && a.choice.messages === 'off' && !form.level;
+      const box2 = el('textarea', { id: 'job-act', maxlength: '4000', 'data-fid': 'act-task', placeholder: 'For example: fill in the form on portal.example.com with the number, date and amount.', on: { input: () => { form.task = box2.value; } } });
+      box2.value = form.task;
+      const level = el('select', { id: 'job-act-level', 'data-fid': 'act-level', on: { change: () => { form.level = level.value; level.blur(); again('act-level'); } } }, el('option', { value: '' }, 'As chosen on the Online screen'), ['ask_each', 'ask_if_unsure', 'allow'].map((l) => el('option', { value: l }, actsPart.LEVELS[l])));
+      level.value = form.level;
+      const pick = (fid, on, title, note) => { const b = el('input', { type: 'radio', name: 'act-how', 'data-fid': fid, on: { change: () => { form.together = fid === 'act-all'; again(fid); } } }); b.checked = on; return el('label', { class: 'choice' + (on ? ' on' : '') }, b, el('span', null, el('strong', null, title), el('span', { class: 'muted' }, note))); };
+      const more = el('input', { type: 'checkbox', 'data-fid': 'act-bad', on: { change: () => { form.doubtful = more.checked; again('act-bad'); } } });
+      more.checked = form.doubtful;
+      return [btn(toTable(), () => go('table'), { class: 'quiet back', fid: 'up', needs: '' }), el('h2', null, 'Use these results on a website'), el('p', { class: 'lead' }, 'Your model does this in a browser window of its own. Claude isn\u2019t told.'),
+        none ? el('p', { class: 'box warn' }, 'Your model has no website it may open yet. ', btn('Choose on the Online screen', () => showTab('online'), { needs: '' })) : null,
+        el('section', { class: 'card acts-task' }, el('label', { for: 'job-act' }, el('strong', null, 'What should it do?')), box2,
+          one1 ? null : el('fieldset', null, el('legend', { class: 'sr' }, 'How many tasks'), el('div', { class: 'choices' }, pick('act-each', !form.together, 'The same for each one', number(use.length) + ' in all, one after another. It sees only the one it works on.'), pick('act-all', form.together, 'Once, with all of them', 'It sees them all at the same time.'))),
+          bad && good.length ? el('label', { class: 'choice' + (form.doubtful ? ' on' : '') }, more, el('span', null, el('strong', null, 'Also ' + (bad === 1 ? 'the one that needs' : 'the ' + number(bad) + ' that need') + ' a look'), el('span', { class: 'muted' }, 'Left out unless you say so.'))) : null,
+          el('div', { class: 'field' }, el('label', { for: 'job-act-level' }, 'Before it sends anything'), level, shut ? el('p', { class: 'muted small' }, 'Now it may only read. Forms and messages are off there.') : null)),
+        el('div', { class: 'box warn' }, el('p', null, el('strong', null, 'What these results hold can go to the websites your model opens, and can\u2019t be taken back.'), ' It may open ' + (a.choice.sites === 'any' ? 'any website.' : 'only the sites on your list.') + ' Anything that buys, pays or agrees still waits for you.'),
+          to && actsPart.looser(a.choice, to) ? el('p', null, actsPart.RISK.messages) : null, to && to.forms === 'allow' && a.choice.sites === 'any' ? el('p', null, el('strong', null, actsPart.BOTH)) : null),
+        el('div', { class: 'decide' }, btn('Cancel', () => go('table'), { needs: '' }), el('span'), btn('Start', async () => {
+          if (!form.task.trim()) { problem = 'Say what it should do first.'; again('act-task'); return; }
+          if (await tell('/api/acts-from-job', Object.assign({ task: form.task, together: form.together, units: use.map((u) => u.key), confirm: true }, part ? { step: part } : null, to ? { choice: to } : null), 'Started.', 60000)) { go('table'); showTab('online'); }
+        }, { class: 'loosen', fid: 'act-go', needs: none || !use.length ? 'never' : 'release' }))];
     }
 
     /* ----- saving ----- */

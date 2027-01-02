@@ -12,6 +12,7 @@ Halfdoor, in effect from 1 January 2027.
 | Messages in a mailbox, only if you connect one | Fetched from Google or Microsoft straight to your computer, and read by the model app there. See [Mailboxes](#mailboxes) |
 | Results from an open folder, with file names | To the Claude app you are using |
 | Results from a private folder or a mailbox | Held in memory until released under the approval level you chose, then sent to the Claude app. Results you keep to yourself are not sent |
+| What your model types or sends on websites, only if you turn that on | To the websites you allow. See [Doing things on websites](#doing-things-on-websites) |
 | Words your model looks up online, only if you turn that on | To a search company and to the websites it opens. See [Looking things up online](#looking-things-up-online) |
 | Names of private folders and files | Stand-ins go to the Claude app. Real names go only if you choose to show them |
 | Activity: job names, counts, sizes, times | To the Claude app when it asks, and to the dashboard on your computer |
@@ -28,11 +29,25 @@ Your local model can search the web and read pages for a job with steps. This is
 - **Who gets it.** The search words go to whoever you choose. Nobody is chosen for you. [Parallel](https://parallel.ai/customer-terms) needs no account, and its terms let it train its AI on searches. [Brave Search](https://api-dashboard.search.brave.com/privacy-policy) needs your own key, and says it keeps searches for up to 90 days. We found nothing there about training. Or you give the address of a SearXNG search server that you run, which passes the words on to the search sites you set up in it. Your computer then opens up to three of the pages found for each file. The search company and those websites see your internet address and what was asked for, and keep it under their own terms, which can change.
 - **Your key.** If you use Brave, your key goes only to Brave. It is encrypted in `.halfdoor` with a key held by your operating system. Where that isn't possible, it stays in memory until Halfdoor restarts. You can have it forgotten.
 - **Two more choices, both off.** Letting the model open addresses it writes itself, which can carry words from your files to whoever owns the site. And letting those addresses lead to devices on your home network.
-- **What it can't do.** It only searches and reads. It doesn't sign in, fill in forms, send or buy anything, and it uses none of your browser's sign-ins.
+- **What it can't do.** Looking things up only searches and reads. It doesn't sign in, fill in forms, send or buy anything, and it uses none of your browser's sign-ins. Doing things on websites is a separate choice, described next.
 - **What is saved.** A list of every search and page, with the time, the words and the name of your file, in plain text in `.halfdoor`. It is written before anything is sent. You see it in History and can delete it there. Claude isn't given it.
 - **If you let Claude have answers from a private folder,** those answers can hold text from web pages. They still go through your approval level, and Claude is told not to trust them. A missing look can be one of the reasons an answer is marked doubtful, if you let Claude hear about doubts. Claude isn't told which reason it was.
 - **Gmail.** Jobs on a Gmail mailbox can't look anything up. Nothing from those messages goes to a search company or a website.
 - **Outlook.** You can allow it for an Outlook mailbox, with the same choices. It is off until you do. Search words can then hold something from a message, and a message from a stranger can be written to make your model search for what other messages say.
+
+## Doing things on websites
+
+Your local model can use websites for you: open them, fill in forms, send messages through them and prepare orders. All of this is off until you turn it on in Halfdoor. Each part is a separate choice, and each warning says what could go wrong. Claude can't turn it on, start it or see it. Halfdoor doesn't tell Claude that it happened.
+
+- **The browser.** Halfdoor uses Chrome, Edge, Brave or Chromium on your computer, with a separate folder of its own. It doesn't touch your own browser's sign-ins, history or saved passwords. Halfdoor doesn't send your model's work through us or anyone else. The browser's maker may receive what that browser normally sends.
+- **Signing in.** You do it yourself, in that browser. Halfdoor isn't connected to the window while you do, so it never sees your password or code. Each site keeps its sign-in in its own folder on your computer until you press "Sign out" or remove the site. Saving of passwords, cards and addresses is switched off in these windows.
+- **What leaves your computer.** What goes into a form or message goes to that website, with real details in it if the task or the results you chose hold them. Websites also see your internet address, as in any browser. What was sent can't be taken back.
+- **What you can choose.** See every field first, be asked only when something is new, looks private or is unclear, or let it go ahead. A message nobody looked at ends with a line that says it was sent automatically. The sites are the ones you name, or any site if you choose that.
+- **What always waits for you.** Buying, paying and accepting terms. Halfdoor lets go of the page, and you press that button. It recognizes such pages by their words, prices and fields, and that can go wrong.
+- **With results from your folders.** You can have your model use the results of a job on a website. That starts only when you press Start, and the model sees only the file it is working on, unless you choose all at once.
+- **If a page tricks your model.** A web page can hold hidden instructions. Halfdoor's own code holds your choices, whatever the model says. But if you choose both "go ahead without asking" and "any website", a page can make your model send out what another page showed.
+- **What is kept.** What was opened, filled in and sent, with the words and the file's name, in plain text on your computer. It is under History until you delete it.
+- **Gmail.** Your model can't use Gmail's website, and results from a Gmail mailbox can't be used on websites.
 
 ## Mailboxes
 
@@ -63,6 +78,7 @@ All of it is on your computer, in the `.halfdoor` folder in your home folder, re
 - a copy of the text Claude received, including any folder and file names you chose to show
 - results from open folders
 - what your local model looked up online, if you allowed that: the words, the addresses and your file's name, in plain text
+- what your local model did on websites, if you allowed that: the sites, what was filled in and sent, and your file's name, in plain text. Also the sites you named, and the sign-ins you made there, kept by the browser
 - receipts
 - results you haven't saved yet, with real details in them, only if you chose that
 - your mailbox sign-in, encrypted, if you chose to stay signed in
@@ -73,7 +89,7 @@ If you have Halfdoor block Claude Code, it adds the paths of your private folder
 
 If you add Halfdoor to your apps, it makes a small starter on your computer: in your own Applications folder on a Mac, in the Start menu on Windows, or in the applications menu on Linux. It holds the place where Halfdoor is installed and nothing about your files. You can remove it in Halfdoor, in Settings. On Windows and Linux, Halfdoor's window is Edge or Chrome with a separate profile in `.halfdoor`, apart from your own browsing. If no such window can open, your normal browser is used.
 
-While Halfdoor runs, its history can show you your own file names next to what Claude received. Those names are in memory only. The list of what was looked up online is the exception: it keeps them until you delete it.
+While Halfdoor runs, its history can show you your own file names next to what Claude received. Those names are in memory only. The lists of what was looked up and done online are the exception: they keep them until you delete it.
 
 What you say in the private chat, and what the model answers, is in memory only in Halfdoor. Claude can't see it. It is gone when you press Clear or Halfdoor closes.
 
@@ -93,6 +109,7 @@ To erase everything, open Settings in Halfdoor, then What Halfdoor keeps, and pr
 - **Your model app** receives the files' text, and [may save it](#what-it-stores) on your computer. Halfdoor refuses models it can recognize as cloud models. It cannot tell if another app quietly sends requests elsewhere.
 - **Google or Microsoft**, if you connect a mailbox, sees that Halfdoor signed in and which messages it asked for. It gets no answers and nothing from your folders.
 - **The search company you choose, and the websites it finds**, only if you let your model look things up. See [above](#looking-things-up-online).
+- **The websites your model works on**, only if you let it. See [above](#doing-things-on-websites).
 - **Your mail app**, only if you press "Open in my mail app" on a finished text and confirm it. It gets the title and the text, with real details in them, as a new message without a receiver. Most mail apps save that online at once, so your mail company can have it even if you never send it. Halfdoor can't send it or take it back.
 - **Another computer in your home,** only if you turn that on and confirm it. The full text of files you use, private folders included, then goes to the model app on that computer over your home network, before anything is hidden. So do the names and words you asked to hide, when the model is asked to look for them, and what you write in the private chat. This is usually not encrypted, and Halfdoor tells you before you agree. That model app may keep its own logs, which Halfdoor can't check or delete. Turning it off ends jobs that are being read there. It can't undo what was sent. Every screen shows when it is on. Mail is never sent there. Halfdoor keeps that computer's address and the number of its network card, to recognize it.
 - **Nobody else.** There are no analytics, no advertising and no sale of data. Nothing is used by us to train a model.

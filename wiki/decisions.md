@@ -163,6 +163,11 @@
 | 2027-01-02 | Open question: whether Parallel's rule against storing or sharing its results touches Halfdoor, and whether its customer terms cover free use without an account | Its terms don't say. Until it is clear, only addresses, times and the person's own words are kept, not results or page text |
 | 2027-01-02 | In a private folder whose answers Claude may have, files that may be looked up are all worked on out of sight first | A file that waits for the person would otherwise show in the events and counts |
 | 2027-01-02 | Gmail can't look things up. Outlook can, if the person allows it | The text for Google's review says Gmail messages are only read on this computer. Google's review doesn't cover Outlook |
+| 2027-01-02 | A local model may act on websites: forms, messages, orders up to the last press. The owner asked for it | It is the person's model. It starts off, and each part is theirs to turn on. The rules are in code, because no model reliably notices planted instructions |
+| 2027-01-02 | The person always presses what buys, pays or agrees, and Halfdoor disconnects from the page first | Such a step binds them, and a model can be tricked into it |
+| 2027-01-02 | "Go ahead" together with "any website" is allowed, behind a warning that says what our test showed | The owner wants full control for the user. The warning names the real harm |
+| 2027-01-02 | Messages nobody looked at say that they were sent automatically | The person who gets it should know |
+| 2027-01-02 | Gmail's website and results from Gmail are left out of it | The text for Google's review says that Halfdoor only reads those messages on this computer |
 | 2027-01-02 | Signing in, forms, sending and buying are not built, and there is no switch for them | A switch that does nothing would mislead |
 | 2027-01-02 | A finished text opens in the person's mail app through a plain mail link, without a receiver | It works with any mail app and needs no permission to a mailbox. The person presses Send. A connected mailbox stays read-only |
 | 2027-01-02 | No model is the default. Halfdoor looks at the computer and suggests two to four, from several makers, and the person picks | Computers and people differ. Before, it was one of three models from one maker, by memory alone |

@@ -18,6 +18,7 @@ export const KEEP_NOTHING = { OLLAMA_KV_CACHE_DISK_SIZE: '0' };
 export interface OwnOllama {
   /** Where it answers, started if needed. Nothing when it can't be used. */
   origin(): Promise<string | undefined>;
+  /** The port it answers on, once it has run. */ port?(): number | undefined;
   /** Try again at the next question, instead of a little later. */
   again(): void;
   close(): void;
@@ -53,7 +54,7 @@ export interface OwnOptions { /** How many questions come at a time. */ atOnce?:
 
 export function createOwnOllama(o: OwnOptions = {}): OwnOllama {
   const { program = ollamaProgram, startMs = 30_000, againMs = 60_000 } = o;
-  let running: { keeper: ChildProcess; origin: Promise<string | undefined>; end(): void } | undefined, failed = -Infinity, closed = false;
+  let port: number | undefined, running: { keeper: ChildProcess; origin: Promise<string | undefined>; end(): void } | undefined, failed = -Infinity, closed = false;
 
   function start(file: string) {
     const ext = import.meta.url.endsWith('.ts') ? 'ts' : 'js', script = fileURLToPath(new URL(`./own-ollama-keeper.${ext}`, import.meta.url));
@@ -71,7 +72,7 @@ export function createOwnOllama(o: OwnOptions = {}): OwnOllama {
     createInterface({ input: keeper.stdout! }).on('line', line => {
       const [what, n] = line.split(' ');
       if (what === 'pid') pid = Number(n);
-      if (what === 'port' && /^\d{1,5}$/.test(n ?? '')) { clearTimeout(timer); tell(`http://127.0.0.1:${n}`) }
+      if (what === 'port' && /^\d{1,5}$/.test(n ?? '')) { clearTimeout(timer); port = Number(n); tell(`http://127.0.0.1:${n}`) }
       if (what === 'ended') { pid = 0; if (!closed) failed = Date.now() }
     });
     keeper.stdin!.on('error', () => {});
@@ -95,6 +96,7 @@ export function createOwnOllama(o: OwnOptions = {}): OwnOllama {
       }
       return running.origin;
     },
+    port: () => port,
     again() { failed = -Infinity },
     close() { closed = true; running?.end() },
   };
