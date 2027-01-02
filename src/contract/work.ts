@@ -78,7 +78,7 @@ export const CodeStep = z.discriminatedUnion('do', [
     into: Into.default('change'),
   }).describe('Says same, different, missing or new for each row, and what changed in a second field that ends in _note.'),
   z.strictObject({ do: z.literal('duplicates'), of: StepId, fields: z.array(Field).min(1).max(10).describe('Rows that agree in all of these are duplicates.'), into: Into.default('duplicate') }),
-  z.strictObject({ do: z.literal('in_file'), of: StepId, fields: z.array(Field).min(1).max(20).describe('Each of these has to stand in the file, word for word.'), into: Into.default('in_file') }),
+  z.strictObject({ do: z.literal('in_file'), of: StepId, fields: z.array(Field).min(1).max(20).describe('Each of these has to stand in the file, word for word. Dates, times and amounts count however they are written, and one the file leaves unclear is marked.'), into: Into.default('in_file') }),
   z.strictObject({ do: z.literal('sort_rows'), of: StepId, by: Field, order: z.enum(['up', 'down']).default('up') }),
   z.strictObject({ do: z.literal('join'), left: StepId, right: StepId, on: Field.describe('A field both steps have. Within one file, leave it out to put single rows side by side.').optional() }),
   z.strictObject({ do: z.literal('fill_template'), of: StepId, template: z.string().min(1).max(20_000).describe('Text with gaps such as {{name}}, filled from the fields of each row. A gap that can\'t be filled stays visible.') }),

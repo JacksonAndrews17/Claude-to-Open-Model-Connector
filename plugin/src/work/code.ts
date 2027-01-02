@@ -1,6 +1,7 @@
 /** The steps that Halfdoor's own code does. Nothing here runs anything that Claude or a file wrote. */
 import type { CodeStep, Condition, Doubt, Value } from '../contract/index.ts';
-import { asDate, between, keyOf, otherMoney, plain, same, shift, standsIn, stated, toDay, toNumber, toSpan, toYes } from './values.ts';
+import { missing, standing } from './stands.ts';
+import { asDate, between, keyOf, otherMoney, plain, same, shift, stated, toDay, toNumber, toSpan, toYes } from './values.ts';
 
 export type Row = Record<string, unknown>;
 /** What one step made of one file, or of all of them together. */
@@ -170,11 +171,12 @@ export function runCode(c: CodeStep, outs: ReadonlyMap<string, Out>, text: strin
       return { out: keep(rows, c.of), found };
     }
     case 'in_file': {
-      const has = standsIn(text ?? '');
+      const stands = standing(text ?? '');
       const rows = get(c.of).map((w, k) => {
-        const missing = c.fields.filter(f => !has(w[f]) || w[f] === undefined || w[f] === null || w[f] === '');
-        for (const f of check ? missing : []) found.push({ row: k, code: 'not_in_file', why: `${f} says ${shown(w[f])}, and that does not stand in the file.` });
-        return check ? w : { ...w, [c.into]: !missing.length };
+        const not = c.fields.flatMap(f => missing(w[f] === undefined || w[f] === null || w[f] === '' ? { is: 'no' } : stands(w[f]), f, shown(w[f]), k)), gone = not.some(x => x.code === 'not_in_file');
+        // What is unclear counts as there, and is always said.
+        found.push(...not.filter(x => check || x.code !== 'not_in_file'));
+        return check ? w : { ...w, [c.into]: !gone };
       });
       return { out: keep(rows, c.of), found };
     }
