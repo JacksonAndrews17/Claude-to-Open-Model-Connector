@@ -371,3 +371,19 @@ The model gave most of the remaining details no score at all, so a lower limit w
 | Tenth, eleventh, twelfth and `health-fresh-2` | 37 of 2,728 | 36 | 1,306, then 1,312 |
 
 **This is no new leak figure.** The rules were written from that set, and on the other four they found only one more. They cost next to nothing, but on new files expect a small gain. Four of the 38 are not leaks: the signature "T" is counted because "don't" ends in a t. What is left needs understanding: "three flights of stairs to your current flat", "40!!!!!" after "its my birthday", "The land by the stream".
+
+### The larger model again, with twice the training
+
+The model for a stronger level (Ettin 150m, about 150 MB) got three more hours of training, about five and a half in all. Same files and rules for both, each at its better limit:
+
+| Sets, all seen | Standard, 33 MB | Larger model, 150 MB |
+|---|---|---|
+| Tenth, eleventh, twelfth, `health-fresh-2`: readable, no help | 33 of 2,728 (1.2%) | 38 (1.4%) |
+| The same, after good answers | 27 | 30 |
+| The same, hidden but on no list | 1,369 of 6,786 | 1,256 of 6,673 |
+| The same, health readable | 175 of 462 | 152 |
+| Thirteenth: readable, no help | 38 of 1,873 (2.0%) | 44 (2.3%) |
+| Thirteenth, hidden but on no list | 473 of 2,753 | 446 of 2,731 |
+| Thirteenth, health readable | 111 of 321 | 106 |
+
+It now does about as well as Standard, no better, for more than four times the download and about five times the work. **So it stays out, and the page keeps two levels.** The rules were written from Standard's misses on the thirteenth set, which favors Standard a little there. All figures come from seen sets, so they only compare the two. The figures for the larger model, and for Standard in the first four rows, were made with the Python copy of the models and differ slightly from the page's own.
