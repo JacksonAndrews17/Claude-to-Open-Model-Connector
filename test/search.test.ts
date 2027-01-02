@@ -5,9 +5,10 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import { Find, LwError, TOOLS } from '../src/contract/index.ts';
+import type { AnswerRequest } from '../src/fake-model/server.ts';
 import { finish, job, me, setup } from './helpers.ts';
 import type { SetupOptions } from './helpers.ts';
-import { onDisk } from './private-helpers.ts';
+import { onDisk, sortPhrases } from './private-helpers.ts';
 
 const files = { 'a.md': 'The invoice is overdue.', 'b.md': 'A garden in spring.', 'c.md': 'Invoice paid, not overdue.', 'd.md': 'Invoice only.', 'broken.pdf': 'not a pdf' };
 const find = (f: object) => Find.parse(f);
@@ -61,6 +62,24 @@ for (const mode of ['hidden', 'shown'] as const) test(`a private folder gives on
   assert.equal(await core.asks.pick(id, ['a.md', 'b.md'], true), 1, 'only the matching one of those ticked');
   const r = await s.core.startJob(me, i);
   assert.deepEqual([r.units, r.search, r.skipped], [1, undefined, 0]);
+});
+
+test('a label is never looked up in file names, so a search can\'t tell Claude who it stands for', async t => {
+  const answer = ({ system, user }: AnswerRequest) => {
+    if (system.startsWith('You check')) return '{"supported": true}';
+    if (system.startsWith('You sort')) return sortPhrases(user);
+    const who = ['Ada Quill', 'Bo Marsh'].find(n => user.includes(n)) ?? '';
+    return system.includes('"found"') || !user.includes('Name the client') ? JSON.stringify({ found: who ? [{ kind: 'name', text: who }] : [] }) : `The client is ${who}.`;
+  };
+  const s = await make(t, { mode: 'private', parallel: 1, files: { 'Ada Quill bill.md': 'Client: Ada Quill', 'Bo Marsh bill.md': 'Client: Bo Marsh' }, model: { answer } }), { levels } = s.core as any;
+  levels.changePrivacy('docs', { file_names: 'shown' }, { confirm: true }); levels.change('docs', 'auto', { confirm: true });
+  const ask = { ...job, instruction: 'Name the client.' }, first = await finish(s.core, (await s.core.startJob(me, ask)).job_id);
+  const labels = first.results.map(r => /\[name \d+\]/.exec(r.text ?? '')?.[0]);
+  assert.equal(new Set(labels.filter(Boolean)).size, 2, 'Claude has a label for each');
+  const names = (words: string[]) => s.core.startJob(me, { ...ask, find: find({ words, look_in: 'names' }) });
+  assert.equal((await names(['Quill'])).units, 1, 'what Claude can already see in a name can be searched');
+  const unknown = await refusal(names(['[name 99]']));
+  for (const label of labels) assert.deepEqual(await refusal(names([label!])), unknown, 'the same answer as for a label that stands for nothing');
 });
 
 test('best matches, which words each file has, and a flood of searches', async t => {

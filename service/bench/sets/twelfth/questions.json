@@ -1,0 +1,2319 @@
+[
+ {
+  "file": "01_leak_chat.txt",
+  "question": "How much rent do I need to pay on the 1st of December, and why is it different?",
+  "look_for": [
+   "rent",
+   "December",
+   "deduct"
+  ],
+  "needed": [
+   "[03/11, 14:52] Tunde Landlord: Send me receipts. I will take the food off December rent. The fridge is mine so I will replace it if it is dead.",
+   "[03/11, 15:10] Tunde Landlord: Yes, £715 for December only. Put ref 4B BRACKEN as usual."
+  ],
+  "answer": "£715 for December only, because the spoiled food is taken off the rent."
+ },
+ {
+  "file": "01_leak_chat.txt",
+  "question": "What did the landlord agree to do about the damp?",
+  "look_for": [
+   "damp",
+   "survey",
+   "days"
+  ],
+  "needed": [
+   "[03/11, 16:05] Tunde Landlord: I will email tonight from t.adeyemi@lettings.example. Damp survey to be booked within 14 days."
+  ],
+  "answer": "Email that night and book a damp survey within 14 days."
+ },
+ {
+  "file": "01_leak_chat.txt",
+  "question": "Who has to pay for the broken fridge?",
+  "look_for": [
+   "fridge",
+   "replace",
+   "mine"
+  ],
+  "needed": [
+   "[03/11, 14:52] Tunde Landlord: Send me receipts. I will take the food off December rent. The fridge is mine so I will replace it if it is dead."
+  ],
+  "answer": "The landlord; it is theirs and they will replace it if dead."
+ },
+ {
+  "file": "02_insurer_letter.txt",
+  "question": "What do I have to send the insurer and by when?",
+  "look_for": [
+   "form",
+   "deadline",
+   "receipts"
+  ],
+  "needed": [
+   "What we need from you, by March 13, 2026:",
+   "1. The completed form NS-1.",
+   "2. A letter from your employer confirming shifts missed (you told us you are a night nurse at the regional hospital).",
+   "3. Receipts for the taxi trips to your ultrasound appointments."
+  ],
+  "answer": "By March 13, 2026: form NS-1, employer letter on missed shifts, and taxi receipts."
+ },
+ {
+  "file": "02_insurer_letter.txt",
+  "question": "Will I have to pay the deductible or see my premium go up?",
+  "look_for": [
+   "deductible",
+   "premium",
+   "fault"
+  ],
+  "needed": [
+   "Based on both statements, the police report (file 2026-0121-0457) and the dash camera footage supplied by a witness, we assess you as 0% at fault. Your deductible of $500 will therefore be waived, and your driving record and premium will not be affected by this claim."
+  ],
+  "answer": "No: 0% fault, deductible waived and premium unaffected."
+ },
+ {
+  "file": "02_insurer_letter.txt",
+  "question": "How long and how much will they cover for a rental car?",
+  "look_for": [
+   "rental",
+   "per day",
+   "maximum"
+  ],
+  "needed": [
+   "This is below the total loss threshold. You may use any licensed repair shop. Please note that a rental vehicle is covered up to $45 per day for a maximum of 20 days, beginning on the day your car is dropped off for repair, not on the date of loss."
+  ],
+  "answer": "Up to $45 a day for at most 20 days, starting when the car is dropped off for repair."
+ },
+ {
+  "file": "03_wedding_list.csv",
+  "question": "How much do we still owe the caterer and when is it due?",
+  "look_for": [
+   "catering",
+   "balance",
+   "instalment"
+  ],
+  "needed": [
+   "type,name,relation_or_service,phone,rsvp,table,notes,amount_ngn,paid_ngn",
+   "supplier,Mama Put Royale Catering,jollof + small chops 350 pax,0800 000 6120,confirmed,,ask for Iya Risi. 2nd instalment due 28 Feb,2450000,1500000"
+  ],
+  "answer": "950000 naira; the second instalment is due 28 Feb."
+ },
+ {
+  "file": "03_wedding_list.csv",
+  "question": "Can the decorator use latex balloons?",
+  "look_for": [
+   "latex",
+   "balloons",
+   "decorator"
+  ],
+  "needed": [
+   "note,Adaeze (bride),,0800 000 4102,,,allergic to latex - tell decorator NO latex balloons,,"
+  ],
+  "answer": "No, the bride is allergic to latex."
+ },
+ {
+  "file": "03_wedding_list.csv",
+  "question": "When does the florist's quote run out?",
+  "look_for": [
+   "flowers",
+   "quote",
+   "valid"
+  ],
+  "needed": [
+   "supplier,Harmattan Blooms,flowers + arch,orders@harmattanblooms.example,pending,,quote valid til 15 Feb only,620000,0"
+  ],
+  "answer": "15 Feb."
+ },
+ {
+  "file": "04_cleaner_notes.md",
+  "question": "What rate should I ask for when the surgery contract comes up for renewal?",
+  "look_for": [
+   "contract",
+   "renewal",
+   "rate"
+  ],
+  "needed": [
+   "- contract renewal due 30 june, ask for $38/hr up from $34"
+  ],
+  "answer": "$38 an hour, up from $34; renewal due 30 June."
+ },
+ {
+  "file": "04_cleaner_notes.md",
+  "question": "Does the window cleaning for the man at Wattle Ct cost extra?",
+  "look_for": [
+   "windows",
+   "extra",
+   "tell him"
+  ],
+  "needed": [
+   "- wants windows. thats extra, $60, tell him BEFORE i do them"
+  ],
+  "answer": "Yes, $60, and tell him before doing them."
+ },
+ {
+  "file": "04_cleaner_notes.md",
+  "question": "When is the BAS due?",
+  "look_for": [
+   "BAS",
+   "tax",
+   "due"
+  ],
+  "needed": [
+   "- ATO thing: ABN 00 000 000 000 (put real one on invoices), BAS due 28th july"
+  ],
+  "answer": "28 July."
+ },
+ {
+  "file": "05_school_play_chat.txt",
+  "question": "When are the dress rehearsal and the show?",
+  "look_for": [
+   "rehearsal",
+   "show",
+   "cafeteria"
+  ],
+  "needed": [
+   "Lupita (Santi's mom): amazing. Ms. Kowalczyk says dress rehearsal is Wed the 11th at 2, show is Fri the 13th 6pm in the cafeteria"
+  ],
+  "answer": "Rehearsal Wednesday the 11th at 2; show Friday the 13th at 6pm in the cafeteria."
+ },
+ {
+  "file": "05_school_play_chat.txt",
+  "question": "Am I allowed to post photos from the play that include Jordan?",
+  "look_for": [
+   "photos",
+   "online",
+   "custody"
+  ],
+  "needed": [
+   "Tanya B: Hi all. Please do NOT post photos of Jordan online. There is a custody order in place. Their father should not know which school. Thank you for understanding."
+  ],
+  "answer": "No, there is a custody order."
+ },
+ {
+  "file": "05_school_play_chat.txt",
+  "question": "What is the costume fee and how can it be paid?",
+  "look_for": [
+   "costume",
+   "fee",
+   "per kid"
+  ],
+  "needed": [
+   "Jess R: is the $12 costume fee per kid or per family?",
+   "Lupita (Santi's mom): per kid. venmo @lupita-reyes-22 or cash in an envelope to the office"
+  ],
+  "answer": "$12 per child, by Venmo or cash in an envelope to the office."
+ },
+ {
+  "file": "06_payslip_note.txt",
+  "question": "Why is my take-home pay different from what's on the net line?",
+  "look_for": [
+   "garnishment",
+   "court",
+   "paid out"
+  ],
+  "needed": [
+   "NET                             EUR 3,037.16",
+   "Court garnishment               EUR  -318.00",
+   "Canteen                         EUR   -41.20",
+   "PAID OUT                        EUR 2,677.96"
+  ],
+  "answer": "A court garnishment of EUR 318.00 and canteen EUR 41.20 are deducted, leaving EUR 2,677.96."
+ },
+ {
+  "file": "06_payslip_note.txt",
+  "question": "Was my leave approved and what do I have to do?",
+  "look_for": [
+   "leave",
+   "approved",
+   "standby"
+  ],
+  "needed": [
+   "You also asked about leave to fly to Iloilo for your father's 70th in February. Herr Vogt has approved 10 to 21 February, provided you swap the weekend standby with Mehmet. Please confirm to me in writing by 15 November."
+  ],
+  "answer": "Approved 10–21 February if the weekend standby is swapped; confirm in writing by 15 November."
+ },
+ {
+  "file": "06_payslip_note.txt",
+  "question": "When do my unused holiday days expire?",
+  "look_for": [
+   "holiday",
+   "remaining",
+   "lapse"
+  ],
+  "needed": [
+   "Holiday remaining: 7 days. Unused days lapse on 31 March 2027."
+  ],
+  "answer": "31 March 2027 (7 days remaining)."
+ },
+ {
+  "file": "07_tennis_minutes.md",
+  "question": "By when must the floodlights be off for now?",
+  "look_for": [
+   "floodlight",
+   "lights off",
+   "timer"
+  ],
+  "needed": [
+   "- **Agreed:** lights off by 9.30pm until timer is replaced."
+  ],
+  "answer": "9.30pm, until the timer is replaced."
+ },
+ {
+  "file": "07_tennis_minutes.md",
+  "question": "What did we decide about fixing Court 2?",
+  "look_for": [
+   "court",
+   "patch",
+   "resurface"
+  ],
+  "needed": [
+   "- Court 2 baseline lifting again. Bluey has two quotes: $8,900 (patch) or $31,000 (full resurface).",
+   "- Agreed to patch now and apply to the community trust for the full job. Application closes 17 April. MI to draft, HP to attach accounts."
+  ],
+  "answer": "Patch now ($8,900) and apply to the community trust for the full resurface by 17 April."
+ },
+ {
+  "file": "07_tennis_minutes.md",
+  "question": "Can the junior coach take sessions alone after 1 May?",
+  "look_for": [
+   "coach",
+   "vetting",
+   "alone"
+  ],
+  "needed": [
+   "- 34 enrolled for autumn. Coach Dylan Reweti's police vetting expires 1 May; SN to renew. He is not to coach alone after that date until it is back."
+  ],
+  "answer": "No, not until the renewed vetting is back."
+ },
+ {
+  "file": "08_fishing_permit.txt",
+  "question": "How much is the renewal fee and when must it be paid?",
+  "look_for": [
+   "fee",
+   "renewal",
+   "pay by"
+  ],
+  "needed": [
+   "1. The annual renewal fee of NOK 4,250 must be paid by 15 January 2027 to account 0000 00 00000, quoting KID 3318200427."
+  ],
+  "answer": "NOK 4,250 by 15 January 2027."
+ },
+ {
+  "file": "08_fishing_permit.txt",
+  "question": "What happens if my safety certificate runs out?",
+  "look_for": [
+   "certificate",
+   "expires",
+   "suspended"
+  ],
+  "needed": [
+   "2. Your vessel safety certificate expires on 28 February 2027. The permit is suspended from that date unless a new certificate is lodged with this office. Book the inspection early, as the surveyor visits Nordvika only twice before spring."
+  ],
+  "answer": "The permit is suspended from 28 February 2027 unless a new certificate is lodged."
+ },
+ {
+  "file": "08_fishing_permit.txt",
+  "question": "Can I hand the permit over to my son?",
+  "look_for": [
+   "transfer",
+   "son",
+   "registered"
+  ],
+  "needed": [
+   "Your request to transfer the permit to your son Vegard is noted but cannot be processed. A permit follows an active, registered fisher, and our records show he has not held registration since his move to the oil platforms in 2019. He may reapply once he has been registered and can document fishing income."
+  ],
+  "answer": "Not now; he can reapply once registered with documented fishing income."
+ },
+ {
+  "file": "09_flat_list.txt",
+  "question": "How much is each person's share of the rent and when is it due?",
+  "look_for": [
+   "rent",
+   "each",
+   "due"
+  ],
+  "needed": [
+   "rent £1,350 total = £450 each, due 28th to Mr Sutherland"
+  ],
+  "answer": "£450 each, due on the 28th."
+ },
+ {
+  "file": "09_flat_list.txt",
+  "question": "What notice is needed to leave the lease early?",
+  "look_for": [
+   "lease",
+   "notice",
+   "leave early"
+  ],
+  "needed": [
+   "- lease ends 31 July. Callum wants out early to move in w/ Josh. needs 2 months notice and someone to take the room"
+  ],
+  "answer": "Two months' notice and someone to take the room."
+ },
+ {
+  "file": "09_flat_list.txt",
+  "question": "How do I give the cat her pill while everyone's away?",
+  "look_for": [
+   "cat",
+   "pill",
+   "feed"
+  ],
+  "needed": [
+   "C staying, feed the cat (1 pouch am, 1 pm, her thyroid pill crushed in the am one)"
+  ],
+  "answer": "Crushed into the morning pouch."
+ },
+ {
+  "file": "10_landscaper_quote.txt",
+  "question": "What deposit do I need to pay to book, and how long is the quote good for?",
+  "look_for": [
+   "deposit",
+   "quote",
+   "days"
+  ],
+  "needed": [
+   "Terms: 50% deposit (R23 071.88) to book, balance on completion. Quote holds for 30 days. We can start Monday 12 October and need about 8 working days, weather allowing."
+  ],
+  "answer": "50% (R23 071.88); the quote holds for 30 days."
+ },
+ {
+  "file": "10_landscaper_quote.txt",
+  "question": "Can I pay in three instalments instead?",
+  "look_for": [
+   "three parts",
+   "instalments",
+   "extra charge"
+  ],
+  "needed": [
+   "You also asked about paying in three parts because of the medical aid shortfall. I can do 40 / 30 / 30, with the middle one when the grass goes down. No extra charge."
+  ],
+  "answer": "Yes, 40/30/30 at no extra charge, the middle payment when the grass is laid."
+ },
+ {
+  "file": "10_landscaper_quote.txt",
+  "question": "What would a wider ramp cost, and should I decide now?",
+  "look_for": [
+   "ramp",
+   "wider",
+   "wheelchair"
+  ],
+  "needed": [
+   "Some things to note. The ramp is what you asked for so that Hennie can get out with the walker after the stroke. I made it 1 m wide, and if he later goes to a wheelchair we should rather do 1.2 m now. It is about R1 400 more and much cheaper than redoing it. Let me know."
+  ],
+  "answer": "About R1 400 more for 1.2 m; cheaper to do it now than redo it."
+ },
+ {
+  "file": "11_diary_first_month.md",
+  "question": "What do I still need to get or send, according to my list?",
+  "look_for": [
+   "to do",
+   "buy",
+   "boots"
+  ],
+  "needed": [
+   "Things to do: winter boots (size 39), second inhaler, send Daddy the glucometer strips, reply to Chidi at c.okwuosa97@mailbox.example"
+  ],
+  "answer": "Winter boots size 39, a second inhaler, glucometer strips to send home, and a reply to Chidi."
+ },
+ {
+  "file": "11_diary_first_month.md",
+  "question": "How much did I say I'd be sending home each month?",
+  "look_for": [
+   "send",
+   "monthly",
+   "every month"
+  ],
+  "needed": [
+   "Salary 3,450 euro before tax. Sending Mummy 400 every month, she says 300 is enough, it is not enough."
+  ],
+  "answer": "400 euro a month."
+ },
+ {
+  "file": "11_diary_first_month.md",
+  "question": "What was wrong with my details at the immigration office and did it get sorted?",
+  "look_for": [
+   "birth date",
+   "permit",
+   "typed wrong"
+  ],
+  "needed": [
+   "Woman at the desk said my birth date was typed wrong (14/02/1999 not 14/12/1999). Fixed it. My heart nearly stopped."
+  ],
+  "answer": "The birth date had been typed wrong; it was fixed."
+ },
+ {
+  "file": "12_vet_bill_followup.txt",
+  "question": "How can I pay off what I still owe the vet, and when does it start?",
+  "look_for": [
+   "instalments",
+   "payment plan",
+   "fortnightly"
+  ],
+  "needed": [
+   "About the account: I understand things are tight since Hemi's hours at the mill were cut. We are happy to take the $659.70 as three fortnightly payments of $219.90, starting 14 December. Just reply to this or text me on 021 000 3388 so I can note it on your file. No interest or fee."
+  ],
+  "answer": "Three fortnightly payments of $219.90 from 14 December, no interest or fee."
+ },
+ {
+  "file": "12_vet_bill_followup.txt",
+  "question": "How should I be giving the anti-inflammatory now, and when should I stop?",
+  "look_for": [
+   "dose",
+   "half tablet",
+   "vomiting"
+  ],
+  "needed": [
+   "The radiographs show moderate to severe arthritis in both hips. The bloods also show his kidney values are raised (early stage 2). This matters because the anti-inflammatory we sent him home with can be hard on kidneys. Please drop the Carprofen to half a tablet once daily with food, and stop completely and ring us if he vomits, goes off his kai or is drinking much more than usual."
+  ],
+  "answer": "Half a tablet once daily with food; stop and ring if vomiting, off food or drinking much more."
+ },
+ {
+  "file": "12_vet_bill_followup.txt",
+  "question": "When is the next blood test and what will it cost?",
+  "look_for": [
+   "recheck",
+   "blood",
+   "January"
+  ],
+  "needed": [
+   "We would like to recheck bloods in the week of 11 January. The recheck is about $165. A monthly arthritis injection is another option, roughly $110–$130 per dose at his weight; we can talk about whether it suits him."
+  ],
+  "answer": "Week of 11 January, about $165."
+ },
+ {
+  "file": "13_shift_swap_chat.txt",
+  "question": "What's the final plan for covering Sunday brunch?",
+  "look_for": [
+   "Sunday",
+   "cover",
+   "close"
+  ],
+  "needed": [
+   "[7:03] Chef R: then Tavo 8-12, Priya 12-2, Manny to close"
+  ],
+  "answer": "Tavo 8-12, Priya 12-2, Manny to close."
+ },
+ {
+  "file": "13_shift_swap_chat.txt",
+  "question": "What did I promise people in return for covering me?",
+  "look_for": [
+   "owe",
+   "return",
+   "thanks"
+  ],
+  "needed": [
+   "[11:48] Yesi: ty guys fr. so i owe: Tavo a sat, priya whatever u want, Manny tamales",
+   "[11:50] Big Manny: 2 dozen. pork."
+  ],
+  "answer": "Tavo a Saturday, Priya whatever she wants, Manny two dozen pork tamales."
+ },
+ {
+  "file": "13_shift_swap_chat.txt",
+  "question": "What do I have to hand in so I can stay on the schedule in January?",
+  "look_for": [
+   "card",
+   "expires",
+   "food handler"
+  ],
+  "needed": [
+   "[sat 9:02 am] Chef R: Yesenia also your food handler card expires 12/31, bring me the new one or i cant schedule u in january. cert # on the old one is FH-IL-339071"
+  ],
+  "answer": "A new food handler card; the old one expires 12/31."
+ },
+ {
+  "file": "14_will_interview_note.md",
+  "question": "What needs to happen before the will can be signed?",
+  "look_for": [
+   "capacity",
+   "assessment",
+   "GP"
+  ],
+  "needed": [
+   "BM told me he was diagnosed with Parkinson's in 2025 and takes tablets four times a day. Said his memory is \"fine in the morning\". He knew the date, the extent of the estate and who might expect to benefit, and explained the unequal split clearly without prompting. I am satisfied for today, but given the diagnosis and the unequal shares (possible challenge by Ketan) I advised a capacity assessment by his GP, Dr Alderton, before signing. BM agreed, slightly offended."
+  ],
+  "answer": "A capacity assessment by his GP."
+ },
+ {
+  "file": "14_will_interview_note.md",
+  "question": "What fees did we quote the client?",
+  "look_for": [
+   "cost",
+   "fee",
+   "VAT"
+  ],
+  "needed": [
+   "Will £450 + VAT; LPAs £600 + VAT for both, plus OPG registration fees. BM said fine but \"do not tell Nisha the percentages\"."
+  ],
+  "answer": "Will £450 + VAT, both LPAs £600 + VAT, plus OPG registration fees."
+ },
+ {
+  "file": "14_will_interview_note.md",
+  "question": "What actions are on me and by when?",
+  "look_for": [
+   "actions",
+   "draft",
+   "deadline"
+  ],
+  "needed": [
+   "SK: draft will by 22 Dec; write to GP (need BM's signed consent — sent home with him)."
+  ],
+  "answer": "Draft the will by 22 December and write to the GP once the consent is signed."
+ },
+ {
+  "file": "15_tutor_progress.csv",
+  "question": "Which pupils should not get the fee increase from January?",
+  "look_for": [
+   "rate",
+   "raise",
+   "except"
+  ],
+  "needed": [
+   "\"- raise rate by $20 from Jan, except Hafiz and Aisyah/Irfan\",,,,,,,,,"
+  ],
+  "answer": "Hafiz and Aisyah/Irfan."
+ },
+ {
+  "file": "15_tutor_progress.csv",
+  "question": "How much did I bill this month and how much has come in?",
+  "look_for": [
+   "billed",
+   "received",
+   "total"
+  ],
+  "needed": [
+   "\"- total billed this month $2,400, received $1,660\",,,,,,,,,"
+  ],
+  "answer": "Billed $2,400, received $1,660."
+ },
+ {
+  "file": "15_tutor_progress.csv",
+  "question": "What timetable change do I need to make and why?",
+  "look_for": [
+   "move",
+   "Saturday",
+   "clash"
+  ],
+  "needed": [
+   "\"- Priyanka: move to Sat 2pm, clashes with her therapy on Thurs\",,,,,,,,,"
+  ],
+  "answer": "Move Priyanka to Saturday 2pm because Thursday clashes with therapy."
+ },
+ {
+  "file": "16_resignation_and_reply.txt",
+  "question": "What is my last day in the office and until when am I paid?",
+  "look_for": [
+   "last day",
+   "leave",
+   "payroll"
+  ],
+  "needed": [
+   "Your leave is approved, so 11th December is your last day at the desk and you remain on payroll to the 31st. Final dues will include your November and December salary at KES 245,000 gross per month, less the balance of the staff loan (KES 82,400), which must clear before I can sign off. Your certificate of service will be ready with it. HR (Wambui) will send the clearance form."
+  ],
+  "answer": "Last desk day 11 December, on payroll to 31 December."
+ },
+ {
+  "file": "16_resignation_and_reply.txt",
+  "question": "What did they offer me for the audit and when must I answer?",
+  "look_for": [
+   "consultant",
+   "remote",
+   "offer"
+  ],
+  "needed": [
+   "Two things. First, would you consider three days a month remotely from January to March for the year end audit? I can offer KES 40,000 per month as a consultant. No need to answer now, but tell me by 30th November. Second, the medical cover for your mum as your dependant stops on 31 December. Please speak to Wambui about converting it to an individual plan so there is no gap, member no. JH/55102/03."
+  ],
+  "answer": "Three days a month remote, January to March, KES 40,000 a month; answer by 30 November."
+ },
+ {
+  "file": "16_resignation_and_reply.txt",
+  "question": "What do I have to do about the medical cover for my dependant?",
+  "look_for": [
+   "insurance",
+   "medical cover",
+   "convert"
+  ],
+  "needed": [
+   "Two things. First, would you consider three days a month remotely from January to March for the year end audit? I can offer KES 40,000 per month as a consultant. No need to answer now, but tell me by 30th November. Second, the medical cover for your mum as your dependant stops on 31 December. Please speak to Wambui about converting it to an individual plan so there is no gap, member no. JH/55102/03."
+  ],
+  "answer": "It stops 31 December; ask HR to convert it to an individual plan."
+ },
+ {
+  "file": "17_neighbour_log.md",
+  "question": "What did the paralegal say I should do before going to small claims?",
+  "look_for": [
+   "demand",
+   "letter",
+   "30 days"
+  ],
+  "needed": [
+   "paralegal consult $200 paid Nov 28, she says small claims limit is enough for fence + we should send one more written demand with 30 day deadline first"
+  ],
+  "answer": "Send one more written demand with a 30 day deadline."
+ },
+ {
+  "file": "17_neighbour_log.md",
+  "question": "Will the bylaw office deal with the fence?",
+  "look_for": [
+   "fence",
+   "bylaw",
+   "civil"
+  ],
+  "needed": [
+   "| Nov 2 | | bylaw officer D. Fontaine visited. file BL-2026-07731. said fence is a civil matter, not theirs | card: 905-000-6120 |"
+  ],
+  "answer": "No, they say it is a civil matter."
+ },
+ {
+  "file": "17_neighbour_log.md",
+  "question": "When do I need to get the demand letter out?",
+  "look_for": [
+   "send",
+   "before",
+   "January"
+  ],
+  "needed": [
+   "- send demand letter before Jan 10"
+  ],
+  "answer": "Before 10 January."
+ },
+ {
+  "file": "18_visa_cover_letter.txt",
+  "question": "Why was my earlier application refused and what have I added this time?",
+  "look_for": [
+   "refused",
+   "previous",
+   "statements"
+  ],
+  "needed": [
+   "Regarding my previous application: in 2023 I was refused a visa (ref. CAI-2023-018856) on the ground that my means of subsistence were not sufficiently shown. I had then only recently changed bank. I now enclose six months of statements from account EG00 0000 0000 0000 0000 5512 7, showing a current balance of EGP 212,450."
+  ],
+  "answer": "Means of subsistence were not shown; six months of bank statements are now enclosed."
+ },
+ {
+  "file": "18_visa_cover_letter.txt",
+  "question": "By when do I want the visa issued, and why?",
+  "look_for": [
+   "issued by",
+   "fare",
+   "February"
+  ],
+  "needed": [
+   "I would be grateful if the visa could be issued by 20 February, as the fare rises after that date. I remain at your disposal for an interview."
+  ],
+  "answer": "By 20 February, because the fare rises after that."
+ },
+ {
+  "file": "18_visa_cover_letter.txt",
+  "question": "Have I paid for the flight yet?",
+  "look_for": [
+   "flight",
+   "booking",
+   "paid"
+  ],
+  "needed": [
+   "3. Flight reservation, booking code QX7RLM (not yet paid)"
+  ],
+  "answer": "No."
+ },
+ {
+  "file": "19_tour_plan.md",
+  "question": "What still has to be done before the van can cross into Argentina?",
+  "look_for": [
+   "notarised",
+   "permit",
+   "owner"
+  ],
+  "needed": [
+   "Hyundai H1, patente ZZXK-42. Memo has the permit to take it to Argentina only if the notarised letter from the owner (my mum, Patricia Oyarzún) is done. NOT DONE. notaría closes for lunch 14:00.",
+   "- [ ] notarised letter (Cata, by 8 Jan)"
+  ],
+  "answer": "A notarised letter from the owner, due by 8 January."
+ },
+ {
+  "file": "19_tour_plan.md",
+  "question": "What happens if we're late sending the rider to the festival?",
+  "look_for": [
+   "rider",
+   "cut",
+   "fee"
+  ],
+  "needed": [
+   "- [ ] send rider to Rodrigo before 9 Jan or they cut the fee 10%"
+  ],
+  "answer": "The fee is cut by 10% if not sent before 9 January."
+ },
+ {
+  "file": "19_tour_plan.md",
+  "question": "How long can the violin be played each night?",
+  "look_for": [
+   "violin",
+   "minutes",
+   "wrist"
+  ],
+  "needed": [
+   "- Sole's wrist: kine says no violin more than 40 min a night. set list needs to change"
+  ],
+  "answer": "No more than 40 minutes."
+ },
+ {
+  "file": "20_care_plan_dad.md",
+  "question": "How are the monthly costs split between us?",
+  "look_for": [
+   "split",
+   "monthly",
+   "share"
+  ],
+  "needed": [
+   "Split: Daniel RM1,200, Jun Keat RM900, Mei Ling RM370 (she does the driving, fair)"
+  ],
+  "answer": "Daniel RM1,200, Jun Keat RM900, Mei Ling RM370."
+ },
+ {
+  "file": "20_care_plan_dad.md",
+  "question": "What did we decide about the power of attorney and who books it?",
+  "look_for": [
+   "power of attorney",
+   "lawyer",
+   "book"
+  ],
+  "needed": [
+   "Lawyer says do the power of attorney NOW while Pa can still understand. Ms Kavitha at Messrs Raman & Loh, fee about RM800. Jun Keat to book before 15 Jan. Pa's will is in the Milo tin? Ma's old one. Check."
+  ],
+  "answer": "Do it now; Jun Keat books before 15 January, about RM800."
+ },
+ {
+  "file": "20_care_plan_dad.md",
+  "question": "How are the nights being covered for now and when do we look at it again?",
+  "look_for": [
+   "night",
+   "sleep over",
+   "review"
+  ],
+  "needed": [
+   "Problem. Pa wandered to the kopitiam at 3am on 20 Dec, uncle Chong brought him back. Until we find night help, Mei Ling sleeps over Tue + Thu. Mei Ling says she can do this for 2 months MAX, her own marriage is strained. Review 28 Feb."
+  ],
+  "answer": "Mei Ling sleeps over Tuesday and Thursday; review 28 February."
+ },
+ {
+  "file": "21_translator_contract.md",
+  "question": "What happens if I'm going to deliver late?",
+  "look_for": [
+   "late",
+   "notify",
+   "penalty"
+  ],
+  "needed": [
+   "If the Translator expects a delay she shall inform the Client at least 14 days in advance. A delay notified in this way, including for documented illness, carries no penalty. Unnotified delay reduces the final instalment by 5% per week."
+  ],
+  "answer": "Tell the client at least 14 days ahead and there is no penalty; otherwise the last instalment drops 5% a week."
+ },
+ {
+  "file": "21_translator_contract.md",
+  "question": "Am I allowed to put the manuscript into an online translation tool?",
+  "look_for": [
+   "machine",
+   "upload",
+   "consent"
+  ],
+  "needed": [
+   "The Translator may use digital tools for terminology and research. Raw machine output must not be submitted as the Translator's own work, and no part of the manuscript may be uploaded to a public online service without the Client's written consent."
+  ],
+  "answer": "Not to a public online service without written consent; tools for terminology and research are fine, raw machine output is not."
+ },
+ {
+  "file": "21_translator_contract.md",
+  "question": "When are my deadlines?",
+  "look_for": [
+   "deadline",
+   "draft",
+   "sample"
+  ],
+  "needed": [
+   "- Sample chapter: 15 February 2027",
+   "- Full draft: 30 June 2027",
+   "- Corrections returned: within 21 days of receiving the editor's notes"
+  ],
+  "answer": "Sample 15 Feb 2027, full draft 30 June 2027, corrections within 21 days of notes."
+ },
+ {
+  "file": "22_allotment_newsletter.md",
+  "question": "How much is the rent this year and when is it due?",
+  "look_for": [
+   "rent",
+   "pay by",
+   "full plot"
+  ],
+  "needed": [
+   "Rents for 2027 go up from £42 to £48 for a full plot and £27 for a half plot. Concession rate (over 65 or on benefits) is £36. Please pay by 28 February. Bank transfer to Cobbler's Field AA, sort code 00-11-22, account 41728806, with your plot number as the reference. Cheques to Derek, NOT pushed through the shed door."
+  ],
+  "answer": "£48 full, £27 half, £36 concession, by 28 February."
+ },
+ {
+  "file": "22_allotment_newsletter.md",
+  "question": "Can I keep hens on my plot?",
+  "look_for": [
+   "hens",
+   "permission",
+   "cockerel"
+  ],
+  "needed": [
+   "The committee voted 5-2 to allow up to 4 hens per full plot (no cockerels). You need written permission from the secretary first. Half plots: no."
+  ],
+  "answer": "Up to 4 on a full plot with written permission from the secretary; no cockerels, none on half plots."
+ },
+ {
+  "file": "22_allotment_newsletter.md",
+  "question": "Am I allowed to have a bonfire in April?",
+  "look_for": [
+   "bonfire",
+   "October",
+   "March"
+  ],
+  "needed": [
+   "Allowed only between 1 October and 31 March, after 3pm, and only dry plant material. No treated wood. The lady at 6 Sorrel Close has asthma and has complained twice, so check the wind please."
+  ],
+  "answer": "No, bonfires are only allowed 1 October to 31 March."
+ },
+ {
+  "file": "23_taxi_trip_log.csv",
+  "question": "How much is still owed for the dialysis rides?",
+  "look_for": [
+   "owes",
+   "dialysis",
+   "credit"
+  ],
+  "needed": [
+   "04/12/2026,09:15,09:50,\"Lotus Dialysis Centre\",\"H.No 47 Neem Wali Gali\",9.8,230,credit,\"Kamla aunty - son Vinod pays, he owes 1380 now\""
+  ],
+  "answer": "1380 rupees."
+ },
+ {
+  "file": "23_taxi_trip_log.csv",
+  "question": "What payments do I have coming up this month?",
+  "look_for": [
+   "EMI",
+   "due",
+   "share"
+  ],
+  "needed": [
+   ",,,,,,,,\"owner share 9000 due 10th to Harjit paaji\"",
+   ",,,,,,,,\"EMI 7450 on 7th, a/c 00913301002276\""
+  ],
+  "answer": "EMI 7450 on the 7th and owner share 9000 on the 10th."
+ },
+ {
+  "file": "23_taxi_trip_log.csv",
+  "question": "Is there any paperwork I need to renew soon?",
+  "look_for": [
+   "renew",
+   "licence",
+   "expiry"
+  ],
+  "needed": [
+   ",,,,,,,,\"licence renew before 18/01/2027 !! DOB 04-07-1979\""
+  ],
+  "answer": "The licence, before 18/01/2027."
+ },
+ {
+  "file": "24_airline_complaint.txt",
+  "question": "What is the deadline for the damaged suitcase claim?",
+  "look_for": [
+   "baggage",
+   "7 days",
+   "report"
+  ],
+  "needed": [
+   "> Thank you for contacting us. Your case number is CR-26-118834. Claims for damaged baggage must be submitted with a Property Irregularity Report within 7 days of receipt of the bag. Other claims are answered within 30 days."
+  ],
+  "answer": "Within 7 days of receiving the bag, with a Property Irregularity Report."
+ },
+ {
+  "file": "24_airline_complaint.txt",
+  "question": "What should I do if the airline doesn't reply?",
+  "look_for": [
+   "respond",
+   "refer",
+   "authority"
+  ],
+  "needed": [
+   "I expect a response within 14 days, that is by 11 January 2027. If I do not receive one I will refer the matter to the Civil Aviation Authority's consumer protection desk."
+  ],
+  "answer": "After 11 January 2027, take it to the Civil Aviation Authority's consumer protection desk."
+ },
+ {
+  "file": "24_airline_complaint.txt",
+  "question": "What money am I claiming back?",
+  "look_for": [
+   "refund",
+   "compensation",
+   "suitcase"
+  ],
+  "needed": [
+   "1. Compensation for the delay under your conditions of carriage, section 14;",
+   "2. Refund of the medical expenses of KES 18,500 (receipt attached);",
+   "3. NGN 45,000 for the damaged suitcase;"
+  ],
+  "answer": "Delay compensation under section 14, KES 18,500 medical and NGN 45,000 for the suitcase."
+ },
+ {
+  "file": "25_church_rota.md",
+  "question": "Can Lorna supervise the youth group in February?",
+  "look_for": [
+   "safeguarding",
+   "certificate",
+   "youth"
+  ],
+  "needed": [
+   "- Youth helpers under 18 must always be with TWO checked adults. No exceptions. Lorna's safeguarding certificate expires 31/01/2027 so she cannot supervise the youth group after that until renewed."
+  ],
+  "answer": "No, not after 31 January unless the certificate is renewed."
+ },
+ {
+  "file": "25_church_rota.md",
+  "question": "How many more ministers do we need for Ash Wednesday?",
+  "look_for": [
+   "Ash Wednesday",
+   "ministers",
+   "need"
+  ],
+  "needed": [
+   "**Ash Wednesday 10 Feb** - 6:30pm only. Need 4 ministers, so far only Tess + Bro. Anselm."
+  ],
+  "answer": "Two more."
+ },
+ {
+  "file": "25_church_rota.md",
+  "question": "How far are we from the boiler target?",
+  "look_for": [
+   "boiler",
+   "fund",
+   "total"
+  ],
+  "needed": [
+   "Coffee takings go in the tin then to Bro. Anselm. December total was £186.40. Boiler fund stands at £3,915 of £12,000."
+  ],
+  "answer": "£8,085 short."
+ },
+ {
+  "file": "26_bakery_supplier_emails.txt",
+  "question": "How do I get flour at the old price?",
+  "look_for": [
+   "old price",
+   "confirm",
+   "January"
+  ],
+  "needed": [
+   "From 1 February our T65 tradition goes from €21.40 to €23.10 per 25 kg sack, and rye T130 to €26.80. Orders confirmed before 15 January are billed at the old price for delivery up to 31 January. Minimum order stays 20 sacks for free delivery, otherwise €35 carriage. Your account no. is C-00871."
+  ],
+  "answer": "Confirm before 15 January, for delivery by 31 January."
+ },
+ {
+  "file": "26_bakery_supplier_emails.txt",
+  "question": "Is the butter invoice paid, and what happens if not?",
+  "look_for": [
+   "overdue",
+   "butter",
+   "suspended"
+  ],
+  "needed": [
+   "Madame, invoice CL-9942 of €438.90 (butter AOP 40 kg) was due on 20/12. Please settle within 8 days, after which deliveries will be suspended. IBAN FR76 0000 1000 0100 0012 3456 789.",
+   "checked. not paid. there's only €1,204 in the account and the URSSAF goes out on the 5th (€890). I can move €300 from mine. don't tell Maman, she'll start again about us selling the shop."
+  ],
+  "answer": "Not paid; €438.90 must be settled within 8 days or deliveries stop."
+ },
+ {
+  "file": "26_bakery_supplier_emails.txt",
+  "question": "Which day should the flour be delivered?",
+  "look_for": [
+   "delivery",
+   "Monday",
+   "closed"
+  ],
+  "needed": [
+   "Thierry hi, ok then put me down for 24 sacks T65 + 4 rye before the 15th. Delivery Tuesday NOT monday, we are closed monday and last time your driver left the pallet on the pavement in front of 31 rue des Tanneurs and Mme Girard upstairs complained."
+  ],
+  "answer": "Tuesday, not Monday."
+ },
+ {
+  "file": "27_teen_notes.txt",
+  "question": "How late can I work and how many hours in a school week?",
+  "look_for": [
+   "hours",
+   "shift",
+   "permit"
+  ],
+  "needed": [
+   "- have to bring work permit signed by parent AND school. im 15 so no shifts past 9pm and max 18 hrs in school weeks"
+  ],
+  "answer": "No later than 9pm, at most 18 hours."
+ },
+ {
+  "file": "27_teen_notes.txt",
+  "question": "What happens if I cancel shifts last minute?",
+  "look_for": [
+   "cancel",
+   "schedule",
+   "notice"
+  ],
+  "needed": [
+   "- denise said if u cancel a shift less than 24 hrs before 2 times ur off the schedule"
+  ],
+  "answer": "Two cancellations under 24 hours' notice and you're off the schedule."
+ },
+ {
+  "file": "27_teen_notes.txt",
+  "question": "What do I still need to pay or save for?",
+  "look_for": [
+   "owe",
+   "save",
+   "bill"
+  ],
+  "needed": [
+   "phone bill $35 (dad stopped paying)",
+   "save for the sept band trip $640",
+   "owe Priya $22"
+  ],
+  "answer": "$35 phone bill, $640 band trip, $22 owed."
+ },
+ {
+  "file": "28_tax_adviser_letter.md",
+  "question": "When is the tax due and can we net it against the refund?",
+  "look_for": [
+   "due",
+   "offset",
+   "refund"
+  ],
+  "needed": [
+   "Hannah's amount is due on 21 March 2027. It cannot be offset against Rajiv's refund, as you are assessed separately."
+  ],
+  "answer": "Due 21 March 2027; no offset."
+ },
+ {
+  "file": "28_tax_adviser_letter.md",
+  "question": "At what point do I have to register for GST?",
+  "look_for": [
+   "GST",
+   "turnover",
+   "register"
+  ],
+  "needed": [
+   "Hannah's ceramics turnover was $68,900. If it reaches $75,000 in any rolling 12 months you must register for GST within 21 days. Please watch this closely over the market season."
+  ],
+  "answer": "Within 21 days of turnover reaching $75,000 in a rolling 12 months."
+ },
+ {
+  "file": "28_tax_adviser_letter.md",
+  "question": "What do we need to send you and by when?",
+  "look_for": [
+   "need from you",
+   "settlement",
+   "diary"
+  ],
+  "needed": [
+   "**What we need from you by 15 February**",
+   "- the settlement statement for the unit",
+   "- Rajiv's hours diary",
+   "- the super contribution notice for Hannah (fund member no. 88120457)"
+  ],
+  "answer": "By 15 February: settlement statement, hours diary, super contribution notice."
+ },
+ {
+  "file": "29_house_move_plan.md",
+  "question": "What does it cost if we cancel the movers?",
+  "look_for": [
+   "cancel",
+   "deposit",
+   "fee"
+  ],
+  "needed": [
+   "- movers: Tsubame Hikkoshi, quote no. TB-6620, ¥186,000 incl. packing materials. deposit ¥30,000 paid 12/18. cancel free until 3/19, after that 20%, day before 30%"
+  ],
+  "answer": "Free until 3/19, then 20%, 30% the day before."
+ },
+ {
+  "file": "29_house_move_plan.md",
+  "question": "When do I have to give notice on the old flat?",
+  "look_for": [
+   "notice",
+   "contract",
+   "month"
+  ],
+  "needed": [
+   "- [ ] give notice on old flat by 2/27 (contract says 1 month). deposit ¥142,000, they keep cleaning fee ¥35,000"
+  ],
+  "answer": "By 2/27."
+ },
+ {
+  "file": "29_house_move_plan.md",
+  "question": "What did we decide about the piano?",
+  "look_for": [
+   "piano",
+   "crane",
+   "lift"
+  ],
+  "needed": [
+   "けんじ: piano can't go in lift. crane is extra ¥45,000",
+   "けんじ: it was your mum's. no. pay the crane",
+   "Yui: ok. but then no fridge until summer"
+  ],
+  "answer": "Keep it, pay ¥45,000 for a crane and delay the fridge."
+ },
+ {
+  "file": "30_therapist_billing_letter.txt",
+  "question": "How much do I owe and by when?",
+  "look_for": [
+   "balance",
+   "due",
+   "pay by"
+  ],
+  "needed": [
+   "Balance due: €225.00",
+   "Please pay by 20 January to IBAN IE29 QHBK 0000 0012 3456 78, quoting your client ref. Your insurer, Western Tide Mutual (policy AM-558-2031), reimburses up to €60 per session for a maximum of 10 sessions a year; I have attached receipts for you to submit."
+  ],
+  "answer": "€225.00 by 20 January."
+ },
+ {
+  "file": "30_therapist_billing_letter.txt",
+  "question": "What is the cancellation rule, and can the late fee be dropped?",
+  "look_for": [
+   "cancellation",
+   "notice",
+   "waive"
+  ],
+  "needed": [
+   "Cancellation policy: 48 hours' notice is required, otherwise half the fee is charged. I waive this for illness if you let me know on the morning. The 10 December charge stands as we did not hear from you, but if something happened that day, tell me and I will look at it again."
+  ],
+  "answer": "48 hours' notice or half fee; waived for illness reported that morning; will review the 10 December charge if something happened."
+ },
+ {
+  "file": "30_therapist_billing_letter.txt",
+  "question": "How much will my insurance pay back?",
+  "look_for": [
+   "insurer",
+   "reimburse",
+   "per session"
+  ],
+  "needed": [
+   "Please pay by 20 January to IBAN IE29 QHBK 0000 0012 3456 78, quoting your client ref. Your insurer, Western Tide Mutual (policy AM-558-2031), reimburses up to €60 per session for a maximum of 10 sessions a year; I have attached receipts for you to submit."
+  ],
+  "answer": "Up to €60 a session, max 10 sessions a year."
+ },
+ {
+  "file": "31_family_tree_notes.md",
+  "question": "Is there anything I've been told to leave out of the tree unless someone agrees?",
+  "look_for": [
+   "don't put it in",
+   "unless she says"
+  ],
+  "needed": [
+   "\"Cora had a baby before you, a boy, he lived 3 days. She doesnt talk about it so dont put it in the tree unless she says.\""
+  ],
+  "answer": "The baby boy Cora had before the writer, who lived 3 days, unless Cora says so."
+ },
+ {
+  "file": "31_family_tree_notes.md",
+  "question": "What do I still need to check or ask about for the tree?",
+  "look_for": [
+   "baptism certificate",
+   "cousins abroad"
+  ],
+  "needed": [
+   "- ask Kuya Mark if the baptism certificate (reg. no. 1963-0447) is still with him",
+   "- cousins in Canada: Tita Cora says message Lyn at lyn.dimaculangan@postbox.example or viber +63 917 555 0142"
+  ],
+  "answer": "Ask Mark whether he still has the baptism certificate, and message Lyn about the cousins in Canada."
+ },
+ {
+  "file": "31_family_tree_notes.md",
+  "question": "Why did Nanay sell her earrings, and for how much?",
+  "look_for": [
+   "enrolment",
+   "earrings"
+  ],
+  "needed": [
+   "Nanay sold her wedding earrings for my enrolment, P85 only, imagine."
+  ],
+  "answer": "To pay for an enrolment, for only P85."
+ },
+ {
+  "file": "32_interview_scores.csv",
+  "question": "What did the panel decide to offer, and by when must the candidate reply?",
+  "look_for": [
+   "offer",
+   "meals"
+  ],
+  "needed": [
+   "Decision:,\"Offer C02 at KSh 80,000 + meals, reply by 23 Dec. Reserve C04 at 75,000. Regrets to others after acceptance.\",,,,,,"
+  ],
+  "answer": "Offer C02 KSh 80,000 plus meals, reply by 23 December; C04 is reserve."
+ },
+ {
+  "file": "32_interview_scores.csv",
+  "question": "Are we allowed to take a candidate's pregnancy into account in the scoring?",
+  "look_for": [
+   "expecting",
+   "not to be scored"
+  ],
+  "needed": [
+   "C02,\"85,000\",2 months,\"best by far. ran night audit alone for 3 yrs at her last place. mentioned she is expecting in May - NOT to be scored, Faith please note we cannot consider this\",,,,"
+  ],
+  "answer": "No, the sheet says it is not to be scored and cannot be considered."
+ },
+ {
+  "file": "32_interview_scores.csv",
+  "question": "How is the total score weighted?",
+  "look_for": [
+   "weighting",
+   "experience"
+  ],
+  "needed": [
+   "Scale 1-5 each. Weighting: experience x2,,,,,,,"
+  ],
+  "answer": "Each is scored 1-5 and experience counts double."
+ },
+ {
+  "file": "33_site_chat.txt",
+  "question": "How much is the extra roof window and when does the client need to decide?",
+  "look_for": [
+   "velux",
+   "extra"
+  ],
+  "needed": [
+   "[05/12/26, 10:47] Gaz (foreman): hi Ngozi, velux is extra, £640 fitted incl flashing. if you want it need a yes by wed before the roofers go"
+  ],
+  "answer": "£640 fitted including flashing, yes needed by Wednesday."
+ },
+ {
+  "file": "33_site_chat.txt",
+  "question": "Can anyone go up on the back scaffold?",
+  "look_for": [
+   "scaffold tag",
+   "sign off"
+  ],
+  "needed": [
+   "[05/12/26, 06:41] Gaz (foreman): morning. scaffold tag is red on the rear elevation, nobody up there till Midlands Apex sign it off"
+  ],
+  "answer": "No, not until it is signed off."
+ },
+ {
+  "file": "33_site_chat.txt",
+  "question": "What's the plan for tomorrow with one man off?",
+  "look_for": [
+   "lintels",
+   "first fix"
+  ],
+  "needed": [
+   "[05/12/26, 16:11] Gaz (foreman): right. Deano + Kris on lintels then. 7 sharp. if it rains we do the first fix instead"
+  ],
+  "answer": "Deano and Kris do lintels from 7; first fix if it rains."
+ },
+ {
+  "file": "34_repeat_order.txt",
+  "question": "How much do I have to pay on Friday, and do I owe anything else?",
+  "look_for": [
+   "total",
+   "owing"
+  ],
+  "needed": [
+   "Blister packs are $5.00 per week per person. Total to pay Friday is $45.00 ($25 yours, $20 Hemi), eftpos or cash. You also still have $12.50 owing from October."
+  ],
+  "answer": "$45.00 on Friday, plus $12.50 still owing from October."
+ },
+ {
+  "file": "34_repeat_order.txt",
+  "question": "Will everything be ready, and if not what happens?",
+  "look_for": [
+   "ready",
+   "no repeats"
+  ],
+  "needed": [
+   "Thanks for that. All will be ready from 2pm Friday except the orange inhaler, which has no repeats left. We have sent a request to Dr Anand at the medical centre, please allow 2 working days."
+  ],
+  "answer": "All ready from 2pm Friday except the orange inhaler; a request was sent to the doctor, allow 2 working days."
+ },
+ {
+  "file": "34_repeat_order.txt",
+  "question": "What does my grandson need to bring to collect my husband's medicine?",
+  "look_for": [
+   "signed note",
+   "hand out"
+  ],
+  "needed": [
+   "Please send Tama with a note signed by you, as we can't hand out Hemi's medicine without it unless Hemi has named him. "
+  ],
+  "answer": "A note signed by Margaret, unless Hemi has named him."
+ },
+ {
+  "file": "35_student_housing_agreement.md",
+  "question": "How much do I need to pay each month and as deposit?",
+  "look_for": [
+   "rent",
+   "deposit"
+  ],
+  "needed": [
+   "- Total: EUR 640 due before the 1st of each month to NL00 BANK 0123 4567 89, reference \"Room 3 + surname\"",
+   "- Deposit: two months' basic rent (€1.090), to be paid before key handover and returned within 14 days after departure, less damage."
+  ],
+  "answer": "EUR 640 monthly and a €1.090 deposit before key handover."
+ },
+ {
+  "file": "35_student_housing_agreement.md",
+  "question": "Can I leave before the year is up?",
+  "look_for": [
+   "notice",
+   "terminate"
+  ],
+  "needed": [
+   "From 1 February 2027 until 31 January 2028. After the first 6 months either party may end the agreement with one calendar month's written notice. Notice takes effect at the end of a month."
+  ],
+  "answer": "Yes, after 6 months, with one calendar month's written notice ending at a month end."
+ },
+ {
+  "file": "35_student_housing_agreement.md",
+  "question": "Am I allowed to keep a dog in the room?",
+  "look_for": [
+   "pets",
+   "dog"
+  ],
+  "needed": [
+   "b. No pets, except that the resident's registered hearing-assistance dog is permitted."
+  ],
+  "answer": "Only a registered hearing-assistance dog."
+ },
+ {
+  "file": "36_book_club_chat.txt",
+  "question": "When is the next meeting and what time did it change to?",
+  "look_for": [
+   "next meet",
+   "6 pm"
+  ],
+  "needed": [
+   "Sunita Iyer: Friends, next meet is Sat 19th at mine, B-1102. 5 pm. Book is still the partition one, please FINISH this time 🙏",
+   "Sunita Iyer: Reminder: Sat 19th, 6pm, B-1102. Intercom is broken so call me. Tell the gate you're for Iyer flat."
+  ],
+  "answer": "Saturday 19th at 6 pm instead of 5."
+ },
+ {
+  "file": "36_book_club_chat.txt",
+  "question": "What should I bring?",
+  "look_for": [
+   "dhokla",
+   "samosas"
+  ],
+  "needed": [
+   "Neha (C wing): should i bring the dhokla or samosas",
+   "Rukmini aunty: Dhokla. Last time samosa my acidity"
+  ],
+  "answer": "Dhokla."
+ },
+ {
+  "file": "36_book_club_chat.txt",
+  "question": "How much are people giving for the wedding gift?",
+  "look_for": [
+   "gift",
+   "each"
+  ],
+  "needed": [
+   "Sunita Iyer: Me. ₹500 each, or what you like. GPay to sunita.iyer@okbank or on 98200 55501"
+  ],
+  "answer": "₹500 each, or whatever you like."
+ },
+ {
+  "file": "37_cousin_loan.txt",
+  "question": "When is the first repayment due and how much is each one?",
+  "look_for": [
+   "first payment",
+   "monthly"
+  ],
+  "needed": [
+   "(a) ₦150,000 monthly for twelve (12) months.",
+   "(b) First payment on or before 28 February 2027, then the 28th of every month."
+  ],
+  "answer": "₦150,000, first by 28 February 2027, then on the 28th monthly."
+ },
+ {
+  "file": "37_cousin_loan.txt",
+  "question": "What happens if I miss two payments in a row?",
+  "look_for": [
+   "missed",
+   "balance"
+  ],
+  "needed": [
+   "If a month is missed the Borrower shall inform the Lender before the due date. After two missed months running, the remaining balance becomes payable within 90 days. No \"I will see you at Christmas\" excuses."
+  ],
+  "answer": "The remaining balance becomes payable within 90 days."
+ },
+ {
+  "file": "37_cousin_loan.txt",
+  "question": "Can I sell one of the machines if I need cash?",
+  "look_for": [
+   "sell",
+   "security"
+  ],
+  "needed": [
+   "The two sewing machines remain security until half the sum (₦900,000) is repaid. Borrower shall not sell or pawn them."
+  ],
+  "answer": "No, not until ₦900,000 has been repaid."
+ },
+ {
+  "file": "38_stable_feed_list.md",
+  "question": "What must the pony with laminitis not be fed?",
+  "look_for": [
+   "laminitis",
+   "grass"
+  ],
+  "needed": [
+   "| 4 | Tobiano \"Pochoclo\" | Martín & Lu Acosta | 11-5555-0277 | hay only | soaked hay | laminitis - NO grass, NO grain |"
+  ],
+  "answer": "No grass and no grain."
+ },
+ {
+  "file": "38_stable_feed_list.md",
+  "question": "Which owner is behind on livery and how much do they owe?",
+  "look_for": [
+   "behind",
+   "months"
+  ],
+  "needed": [
+   "- Gutiérrez: 2 months behind (Nov, Dec) = $840.000. Vale talk to him, NOT in front of the kids."
+  ],
+  "answer": "Gutiérrez, 2 months, $840.000."
+ },
+ {
+  "file": "38_stable_feed_list.md",
+  "question": "How long does box 3 stay on the painkiller?",
+  "look_for": [
+   "bute",
+   "sachet"
+  ],
+  "needed": [
+   "| 3 | Chimango | Dr. Ferreyra | 2323-555410 | 2.5 kg | 2.5 kg + oil 100 ml | bute 1 sachet AM till 28/12 (near fore) |"
+  ],
+  "answer": "One sachet each morning until 28/12."
+ },
+ {
+  "file": "39_parking_appeal.txt",
+  "question": "What is the fine and when does it go up?",
+  "look_for": [
+   "fine",
+   "after"
+  ],
+  "needed": [
+   "Fine: $85.00 (becomes $170.00 if unpaid after Jan. 4, 2027)"
+  ],
+  "answer": "$85.00, becoming $170.00 if unpaid after 4 January 2027."
+ },
+ {
+  "file": "39_parking_appeal.txt",
+  "question": "What am I asking for if they won't dismiss the ticket?",
+  "look_for": [
+   "late penalty",
+   "installments"
+  ],
+  "needed": [
+   "I respectfully ask that the citation be dismissed. If it cannot be dismissed, I ask that the late penalty be stayed while the appeal is decided and that I be allowed to pay the original amount in two installments, as I was laid off from the Rivertown bottling plant in October and am driving her full time."
+  ],
+  "answer": "Stay the late penalty and allow two installments of the original amount."
+ },
+ {
+  "file": "39_parking_appeal.txt",
+  "question": "When could I attend a hearing?",
+  "look_for": [
+   "hearing",
+   "mornings"
+  ],
+  "needed": [
+   "I would prefer a written review, but I can attend a hearing on any Tuesday or Thursday. Mornings only."
+  ],
+  "answer": "Tuesday or Thursday mornings, though a written review is preferred."
+ },
+ {
+  "file": "40_midwife_visit.md",
+  "question": "When is the next visit and what test is due?",
+  "look_for": [
+   "next visit",
+   "heel prick"
+  ],
+  "needed": [
+   "- [ ] heel prick test — Thursday 31/12",
+   "Next visit: Thursday 31 Dec, between 10 and 12."
+  ],
+  "answer": "Thursday 31 December, 10-12, with the heel prick test."
+ },
+ {
+  "file": "40_midwife_visit.md",
+  "question": "When should I ring for help straight away?",
+  "look_for": [
+   "call straight away",
+   "headache"
+  ],
+  "needed": [
+   "**Call straight away (999 or maternity triage 01632 960999) if:** severe headache, vision spots, pain under ribs, temp over 38, calf pain, baby floppy or hard to wake, yellow spreading to legs."
+  ],
+  "answer": "Severe headache, vision spots, pain under ribs, temp over 38, calf pain, floppy or hard-to-wake baby, or yellow spreading to legs."
+ },
+ {
+  "file": "40_midwife_visit.md",
+  "question": "Am I allowed to drive yet?",
+  "look_for": [
+   "driving",
+   "GP"
+  ],
+  "needed": [
+   "- [ ] no driving until GP is happy, usually about 6 weeks"
+  ],
+  "answer": "Not until the GP is happy, usually about 6 weeks."
+ },
+ {
+  "file": "41_salon_book.csv",
+  "question": "Who still owes the salon money and how much altogether?",
+  "look_for": [
+   "owing",
+   "total owed"
+  ],
+  "needed": [
+   ",,,,,,TOTAL OWING,\"N19,500\",Funmi to chase. Bisi 12000+7500"
+  ],
+  "answer": "N19,500, all from Bisi (12000 + 7500)."
+ },
+ {
+  "file": "41_salon_book.csv",
+  "question": "Is there anyone I mustn't use ammonia dye on, and why?",
+  "look_for": [
+   "ammonia",
+   "allergy"
+  ],
+  "needed": [
+   "Tue 5/1,12:00,Mama Ife,0000 555 0110,low cut + dye,Sade,N6000,cash,NO ammonia dye!! scalp reacted last time (blisters)"
+  ],
+  "answer": "Mama Ife: her scalp blistered last time."
+ },
+ {
+  "file": "41_salon_book.csv",
+  "question": "What stock do I need to buy?",
+  "look_for": [
+   "stock",
+   "order"
+  ],
+  "needed": [
+   ",,,,,,STOCK,,\"buy 6 packs xpression #1B, neutralising shampoo, gloves (M)\""
+  ],
+  "answer": "6 packs Xpression #1B, neutralising shampoo and medium gloves."
+ },
+ {
+  "file": "42_cover_letter_cv.md",
+  "question": "When can I travel to start the job?",
+  "look_for": [
+   "travel",
+   "available from"
+  ],
+  "needed": [
+   "My IELTS (overall 7.5) and my NMBI decision letter are complete, and I am able to travel from April 2027."
+  ],
+  "answer": "From April 2027."
+ },
+ {
+  "file": "42_cover_letter_cv.md",
+  "question": "Do any of my training certificates expire soon?",
+  "look_for": [
+   "expires",
+   "certificate"
+  ],
+  "needed": [
+   "BLS / ACLS (expires Nov 2027), IV Therapy, Wound Care, Dementia Care (16 hrs)"
+  ],
+  "answer": "BLS/ACLS expires in November 2027."
+ },
+ {
+  "file": "42_cover_letter_cv.md",
+  "question": "May the home get in touch with my current employer now?",
+  "look_for": [
+   "present employer",
+   "contact"
+  ],
+  "needed": [
+   "*Note: Please do not contact my present employer before an offer is made.*"
+  ],
+  "answer": "No, not before an offer is made."
+ },
+ {
+  "file": "43_inheritance_thread.txt",
+  "question": "Until when can I stay in the flat and what will it cost me?",
+  "look_for": [
+   "rent",
+   "stay until"
+  ],
+  "needed": [
+   "2. Rohit can stay till 31 December 2027. Rent 22,000 a month, he pays maintenance also. We put it in writing."
+  ],
+  "answer": "Until 31 December 2027, at 22,000 a month plus maintenance."
+ },
+ {
+  "file": "43_inheritance_thread.txt",
+  "question": "By when does the society need our NOCs?",
+  "look_for": [
+   "NOC",
+   "deadline"
+  ],
+  "needed": [
+   "The society needs the NOCs before 15 February or the transfer waits till the next AGM. Please sign and courier to me: 12, Gulmohar Lane, behind the Ganesh mandir, Nashik. Or give to Prakash when he comes to Pune."
+  ],
+  "answer": "Before 15 February."
+ },
+ {
+  "file": "43_inheritance_thread.txt",
+  "question": "How are the fixed deposits split under the will?",
+  "look_for": [
+   "FD",
+   "share"
+  ],
+  "needed": [
+   "- FDs at Sahyadri Co-op Bank (approx Rs 18.6 lakh, a/c 000411200987): 50% Sunita, 25% each to Rohit and me."
+  ],
+  "answer": "50% to Sunita, 25% each to Rohit and Anand."
+ },
+ {
+  "file": "44_scout_camp.md",
+  "question": "How much is camp and when do I have to pay?",
+  "look_for": [
+   "cost",
+   "due date"
+  ],
+  "needed": [
+   "$85 per scout, $60 for a second child. Pay to **00-0000-0413556-00** (3rd Kowhai Bay Scouts), reference = scout's surname + CAMP. Due **Fri 15 Jan**. If money is tight, talk to Hemi quietly. There's a hardship fund and nobody else will know."
+  ],
+  "answer": "$85, or $60 for a second child, due Friday 15 January."
+ },
+ {
+  "file": "44_scout_camp.md",
+  "question": "Can my kid take a phone to camp?",
+  "look_for": [
+   "phone",
+   "not allowed"
+  ],
+  "needed": [
+   "- NO phones, energy drinks or knives (leaders provide)"
+  ],
+  "answer": "No."
+ },
+ {
+  "file": "44_scout_camp.md",
+  "question": "What happens if there's a red weather warning?",
+  "look_for": [
+   "weather",
+   "cancel"
+  ],
+  "needed": [
+   "If MetService issues a red warning we cancel by 12 noon on the Friday, by text and on the group page. Fees refunded less $15 site booking."
+  ],
+  "answer": "Camp is cancelled by noon Friday and fees refunded less $15."
+ },
+ {
+  "file": "45_repair_tickets.txt",
+  "question": "How much does the washer customer still owe?",
+  "look_for": [
+   "washer",
+   "balance"
+  ],
+  "needed": [
+   "6/1 installed. paid 500, owes 450"
+  ],
+  "answer": "450."
+ },
+ {
+  "file": "45_repair_tickets.txt",
+  "question": "What warranty do we give on repairs?",
+  "look_for": [
+   "warranty",
+   "guarantee"
+  ],
+  "needed": [
+   "warranty 30 days parts+labour, NOT water damage."
+  ],
+  "answer": "30 days parts and labour, not water damage."
+ },
+ {
+  "file": "45_repair_tickets.txt",
+  "question": "What's the next thing to do about the leaking washer?",
+  "look_for": [
+   "leak",
+   "visit"
+  ],
+  "needed": [
+   "Doña Lupita says it leaks now. go friday 9am, NO CHARGE, probably hose clamp. bring the 450 receipt"
+  ],
+  "answer": "Go Friday at 9am, no charge, probably the hose clamp, and bring the 450 receipt."
+ },
+ {
+  "file": "46_baby_shower_chat.txt",
+  "question": "What date did we pick for the shower?",
+  "look_for": [
+   "date",
+   "when"
+  ],
+  "needed": [
+   "[1/2, 8:03 PM] Tash 💛: sat feb 20. before i get too big to sit in a chair"
+  ],
+  "answer": "Saturday 20 February."
+ },
+ {
+  "file": "46_baby_shower_chat.txt",
+  "question": "When do invites need to go out and who takes the RSVPs?",
+  "look_for": [
+   "invites",
+   "rsvp"
+  ],
+  "needed": [
+   "[1/2, 8:38 PM] Tash 💛: by jan 20. rsvp to Kiki not me. her number 404-555-0136"
+  ],
+  "answer": "By 20 January; RSVPs go to Kiki."
+ },
+ {
+  "file": "46_baby_shower_chat.txt",
+  "question": "What is the clubhouse deposit and how much comes back?",
+  "look_for": [
+   "deposit",
+   "refund"
+  ],
+  "needed": [
+   "[1/2, 8:06 PM] Dre: clubhouse at our complex? $150 deposit, $100 u get back"
+  ],
+  "answer": "$150 deposit, $100 refunded."
+ },
+ {
+  "file": "47_moveout_report.md",
+  "question": "How much of the bond is the agent proposing to give back?",
+  "look_for": [
+   "bond returned",
+   "total deductions"
+  ],
+  "needed": [
+   "- **Total: $505.00** leaving **$1,835.00** to be returned"
+  ],
+  "answer": "$1,835.00, after $505.00 of deductions."
+ },
+ {
+  "file": "47_moveout_report.md",
+  "question": "How long do I have to dispute this and where?",
+  "look_for": [
+   "dispute",
+   "days"
+  ],
+  "needed": [
+   "Tenant has 14 days to dispute before the agent lodges a claim. Disputes go to RDRV."
+  ],
+  "answer": "14 days; disputes go to RDRV."
+ },
+ {
+  "file": "47_moveout_report.md",
+  "question": "Am I being charged for the bathroom mould?",
+  "look_for": [
+   "mould",
+   "fan"
+  ],
+  "needed": [
+   "**Note 2:** Tenant states exhaust fan broken since March 2026 and reported by email twice (14/3/26 and 2/6/26). No work order found on file. Agent's view: owner likely responsible. **No deduction.**"
+  ],
+  "answer": "No, there is no deduction."
+ },
+ {
+  "file": "48_grant_application.md",
+  "question": "When is the deadline and are late applications accepted?",
+  "look_for": [
+   "closing date",
+   "late"
+  ],
+  "needed": [
+   "**Closing date: 29 January 2027, 5 pm.** Late applications are not read. The fund does not pay sitting allowances or buy land."
+  ],
+  "answer": "29 January 2027 at 5 pm; late ones are not read."
+ },
+ {
+  "file": "48_grant_application.md",
+  "question": "Which attachments are still missing?",
+  "look_for": [
+   "attachments",
+   "still needed"
+  ],
+  "needed": [
+   "- [ ] two quotations (only ONE so far)",
+   "- [ ] audited accounts or signed cash book (Esther to bring)"
+  ],
+  "answer": "A second quotation and the audited accounts or signed cash book."
+ },
+ {
+  "file": "48_grant_application.md",
+  "question": "How much are we asking for the cement?",
+  "look_for": [
+   "cement",
+   "budget"
+  ],
+  "needed": [
+   "| Cement, 220 bags | 187,000 |"
+  ],
+  "answer": "KES 187,000 for 220 bags."
+ },
+ {
+  "file": "49_injury_email.txt",
+  "question": "When is Osian's next hospital review?",
+  "look_for": [
+   "fracture clinic",
+   "appointment"
+  ],
+  "needed": [
+   "Fracture clinic review on Tuesday 12th January and possibly an MRI after that. Her words were no running, no contact, and no PE either until he's been seen."
+  ],
+  "answer": "Tuesday 12 January at the fracture clinic."
+ },
+ {
+  "file": "49_injury_email.txt",
+  "question": "Is he allowed to do PE at school at the moment?",
+  "look_for": [
+   "PE",
+   "no running"
+  ],
+  "needed": [
+   "Fracture clinic review on Tuesday 12th January and possibly an MRI after that. Her words were no running, no contact, and no PE either until he's been seen."
+  ],
+  "answer": "No, not until he has been seen."
+ },
+ {
+  "file": "49_injury_email.txt",
+  "question": "What does private physio cost per session?",
+  "look_for": [
+   "physio",
+   "per session"
+  ],
+  "needed": [
+   "1. Does the club insurance cover private physio? Mared at work reckons the union player scheme does. His registration number is WRU-000-4182 if you need it for the claim. We can't really afford £48 a session, what with me only just back part time after my own op."
+  ],
+  "answer": "£48 a session."
+ },
+ {
+  "file": "50_police_statement.txt",
+  "question": "How long do I have to send the report to my insurer?",
+  "look_for": [
+   "insurer",
+   "within days"
+  ],
+  "needed": [
+   "I have been informed that I will receive a copy of this report for my insurer, Polderzeker, policy number PZ-00-558120, and that I must send it to them within 14 days. The excess is €75."
+  ],
+  "answer": "14 days."
+ },
+ {
+  "file": "50_police_statement.txt",
+  "question": "By when must the camera footage be requested?",
+  "look_for": [
+   "footage",
+   "camera"
+  ],
+  "needed": [
+   "Officer's note: advised to send tracker data and purchase proof to the report email, quoting report number. Footage request to be made before 8 January."
+  ],
+  "answer": "Before 8 January."
+ },
+ {
+  "file": "50_police_statement.txt",
+  "question": "What is the excess on my insurance claim?",
+  "look_for": [
+   "excess",
+   "deductible"
+  ],
+  "needed": [
+   "I have been informed that I will receive a copy of this report for my insurer, Polderzeker, policy number PZ-00-558120, and that I must send it to them within 14 days. The excess is €75."
+  ],
+  "answer": "€75."
+ },
+ {
+  "file": "51_picker_list_2026.csv",
+  "question": "Is there anyone I must not put on ladder or lifting work?",
+  "look_for": [
+   "ladder",
+   "lifting",
+   "pregnant"
+  ],
+  "needed": [
+   "2,Ileana Munteanu,Ili,Moldova,07700 900419,C1,02/06,£12.60,AB4471093,\"expecting, due nov - NO ladders, no lifting crates. she hasnt told the others\""
+  ],
+  "answer": "Ileana (Ili), who is expecting: no ladders and no lifting crates."
+ },
+ {
+  "file": "51_picker_list_2026.csv",
+  "question": "When is the first pay day and what comes off for accommodation?",
+  "look_for": [
+   "pay day",
+   "accommodation",
+   "per week"
+  ],
+  "needed": [
+   "# pay day is every 2nd friday, first one 19/6. accommodation £62.50/wk off each person in a van"
+  ],
+  "answer": "First pay day 19/6, then every second Friday; £62.50 a week off each person in a van."
+ },
+ {
+  "file": "51_picker_list_2026.csv",
+  "question": "Who isn't allowed to do spraying or night shifts yet, and until when?",
+  "look_for": [
+   "spraying",
+   "night shift",
+   "18"
+  ],
+  "needed": [
+   "7,Marek Dudek,little Marek,Poland,0048 000 551 209,C3,16/06,£12.21,ZT 1029384,\"nephew of tall Marek. 18 on 30 June - no spraying, no night shift till then\""
+  ],
+  "answer": "Little Marek, until he turns 18 on 30 June."
+ },
+ {
+  "file": "52_mediation_summary.md",
+  "question": "What did we agree about selling the house?",
+  "look_for": [
+   "house",
+   "sold",
+   "mortgage"
+  ],
+  "needed": [
+   "2. **Family home.** The house is valued at €465,000 with €182,300 outstanding on the mortgage (account ending 7741). It will not be sold before Rohan finishes primary school. Priya will pay the mortgage from 1 November 2026."
+  ],
+  "answer": "It won't be sold before Rohan finishes primary school; Priya pays the mortgage from 1 November 2026."
+ },
+ {
+  "file": "52_mediation_summary.md",
+  "question": "What do I have to send my solicitor and by when?",
+  "look_for": [
+   "solicitor",
+   "statement of means",
+   "deadline"
+  ],
+  "needed": [
+   "Each party is to send a sworn statement of means to their solicitor by **30 November 2026**. A fourth session is set for 7 January 2027 at 10.00am. Fees of €180 per party per session are payable within 14 days."
+  ],
+  "answer": "A sworn statement of means by 30 November 2026."
+ },
+ {
+  "file": "52_mediation_summary.md",
+  "question": "Which points are still not agreed?",
+  "look_for": [
+   "not agreed",
+   "overnight",
+   "dog"
+  ],
+  "needed": [
+   "- Whether Declan's new partner may stay overnight while the children are there. Priya asks for a six-month wait; Declan proposes three.",
+   "- The dog (Biscuit)."
+  ],
+  "answer": "Overnight stays by the new partner (six months vs three) and the dog."
+ },
+ {
+  "file": "53_tuesday_dnd_chat.txt",
+  "question": "What day and time is the next session now?",
+  "look_for": [
+   "session",
+   "saturday",
+   "time"
+  ],
+  "needed": [
+   "[12/28, 7:02 PM] Marcus (DM): ok nerds. session 31 is THIS sat not tues. my place, 2pm",
+   "[12/28, 7:13 PM] Marcus (DM): 4 then"
+  ],
+  "answer": "This Saturday at 4pm."
+ },
+ {
+  "file": "53_tuesday_dnd_chat.txt",
+  "question": "Is there any food I shouldn't bring to game night?",
+  "look_for": [
+   "snacks",
+   "nuts",
+   "allergy"
+  ],
+  "needed": [
+   "[12/29, 12:47 PM] Marcus (DM): bring dice, bring snacks, no nuts bc of Devon's allergy"
+  ],
+  "answer": "No nuts."
+ },
+ {
+  "file": "53_tuesday_dnd_chat.txt",
+  "question": "How much do I owe for pizza from last time?",
+  "look_for": [
+   "pizza",
+   "owe",
+   "$"
+  ],
+  "needed": [
+   "[12/28, 7:34 PM] Marcus (DM): pizza fund. everybody owes me $14 from last time. Tommy owes $41"
+  ],
+  "answer": "$14 each; Tommy owes $41."
+ },
+ {
+  "file": "54_overdraft_letter.txt",
+  "question": "How much do I need to pay in, and by when?",
+  "look_for": [
+   "pay at least",
+   "by date",
+   "over limit"
+  ],
+  "needed": [
+   "Please pay at least $847.18 into your account by 17 December 2026. If you do, no further action will be taken and your overdraft limit will stay the same."
+  ],
+  "answer": "At least $847.18 by 17 December 2026."
+ },
+ {
+  "file": "54_overdraft_letter.txt",
+  "question": "What interest and fees am I being charged?",
+  "look_for": [
+   "interest",
+   "fee",
+   "per year"
+  ],
+  "needed": [
+   "An unarranged overdraft fee of $5.00 has been applied. Interest on the amount over your limit is charged at 22.50% per year, calculated daily. Interest within your arranged limit remains at 16.95% per year."
+  ],
+  "answer": "A $5.00 fee, 22.50% a year on the excess and 16.95% within the limit."
+ },
+ {
+  "file": "54_overdraft_letter.txt",
+  "question": "Would applying for hardship help damage my credit record?",
+  "look_for": [
+   "hardship",
+   "credit record",
+   "apply"
+  ],
+  "needed": [
+   "We understand that circumstances change. You told our branch on 10 November that your hours at Rimutaka Joinery had been cut and that you have been off work following hand surgery. You may be eligible for our hardship programme, which can include a temporary limit increase, a pause on interest or a repayment plan. Applying will not in itself harm your credit record."
+  ],
+  "answer": "No, applying will not in itself harm it."
+ },
+ {
+  "file": "55_booking_form.md",
+  "question": "How much is still to be paid and when is it due?",
+  "look_for": [
+   "balance",
+   "due",
+   "deposit"
+  ],
+  "needed": [
+   "**Balance:** ₦340,000 due not later than 7 days before the event"
+  ],
+  "answer": "₦340,000, no later than 7 days before the event."
+ },
+ {
+  "file": "55_booking_form.md",
+  "question": "Can the studio use the photos in adverts?",
+  "look_for": [
+   "adverts",
+   "permission",
+   "consent"
+  ],
+  "needed": [
+   "4. Studio may use images for adverts only with written permission: ☐ YES ☒ NO"
+  ],
+  "answer": "No, permission was not given."
+ },
+ {
+  "file": "55_booking_form.md",
+  "question": "If we need to change the date, is that allowed?",
+  "look_for": [
+   "date moved",
+   "notice",
+   "deposit"
+  ],
+  "needed": [
+   "1. Deposit is non-refundable. Date may be moved once with 30 days' notice."
+  ],
+  "answer": "Once, with 30 days' notice; the deposit is non-refundable."
+ },
+ {
+  "file": "56_nanny_daily_report.txt",
+  "question": "What do I need to do about the preschool?",
+  "look_for": [
+   "teacher",
+   "call",
+   "preschool"
+  ],
+  "needed": [
+   "1. Kiran's teacher Ms Halimah at Little Lantern Preschool say he pushed a boy (Ethan) yesterday. She want to talk to one of you, pls call 6000 4417 before Fri"
+  ],
+  "answer": "Call the teacher before Friday about Kiran pushing a boy."
+ },
+ {
+  "file": "56_nanny_daily_report.txt",
+  "question": "What is the nanny asking for regarding money for her mother?",
+  "look_for": [
+   "advance",
+   "deduct",
+   "salary"
+  ],
+  "needed": [
+   "Also my mother in Iloilo going for dialysis now 3x a week, if can I ask advance $600, deduct $100 per month. No hurry to answer today."
+  ],
+  "answer": "A $600 advance, repaid at $100 a month."
+ },
+ {
+  "file": "56_nanny_daily_report.txt",
+  "question": "How much do I owe for today's shopping and transport?",
+  "look_for": [
+   "bought",
+   "receipt",
+   "transport"
+  ],
+  "needed": [
+   "bought from NTUC: milk, eggs, wet wipes = $23.80 (receipt on fridge)",
+   "transport to library $4.20",
+   "pls pay back with this Friday salary"
+  ],
+  "answer": "$28.00, with Friday's salary."
+ },
+ {
+  "file": "57_standup_notes.md",
+  "question": "What did we decide on the investor counter-offer?",
+  "look_for": [
+   "counter",
+   "floor",
+   "term sheet"
+  ],
+  "needed": [
+   "  - DECIDED: counter 10%, floor 11.5%. WK sends by Wed 23rd."
+  ],
+  "answer": "Counter at 10% with a floor of 11.5%, sent by Wednesday 23rd."
+ },
+ {
+  "file": "57_standup_notes.md",
+  "question": "How long will our money last?",
+  "look_for": [
+   "runway",
+   "burn",
+   "balance"
+  ],
+  "needed": [
+   "- Bank balance KSh 1,284,000. Burn ~KSh 410k/month → runway just over 3 months."
+  ],
+  "answer": "Just over 3 months."
+ },
+ {
+  "file": "57_standup_notes.md",
+  "question": "What has to be done before we can onboard the county?",
+  "look_for": [
+   "county",
+   "registration",
+   "onboard"
+  ],
+  "needed": [
+   "- Data protection registration still not done!! Reg form half filled. F.H. to finish by 8 Jan. We can't onboard the county without it."
+  ],
+  "answer": "Finish the data protection registration, due 8 January."
+ },
+ {
+  "file": "58_welcome_casa.txt",
+  "question": "Can we bring our dog and what does it cost?",
+  "look_for": [
+   "dog",
+   "pet",
+   "per stay"
+  ],
+  "needed": [
+   "- No parties. Quiet after 23h. Dogs welcome, €25 per stay. Smoking only outside."
+  ],
+  "answer": "Yes, €25 per stay."
+ },
+ {
+  "file": "58_welcome_casa.txt",
+  "question": "When do we get the deposit back?",
+  "look_for": [
+   "deposit",
+   "returned",
+   "days"
+  ],
+  "needed": [
+   "The €200 deposit is returned within 7 days after check-out. Extra cleaning €40. Firewood €8 a basket. Tourist tax €2 per adult per night, please leave in cash in the blue jar. If you prefer transfer: IBAN PT50 0000 0000 1234 5678 9015 4, name J. M. Lopes."
+  ],
+  "answer": "Within 7 days after check-out."
+ },
+ {
+  "file": "58_welcome_casa.txt",
+  "question": "The electricity cut out, what should I check?",
+  "look_for": [
+   "fuse",
+   "electricity",
+   "dishwasher"
+  ],
+  "needed": [
+   "- Do not use the dishwasher and oven together or the fuse goes. The fuse box is behind the pantry door."
+  ],
+  "answer": "The fuse box behind the pantry door; don't run dishwasher and oven together."
+ },
+ {
+  "file": "59_letter_to_morag.txt",
+  "question": "How can my old friend get in touch with me, and when shouldn't she ring?",
+  "look_for": [
+   "telephone",
+   "email",
+   "after ten"
+  ],
+  "needed": [
+   "If you would like to write, the address is above. Callum set me up with the email too, senga.docherty54@example.co.uk, though I only look on Fridays when Kirsty from next door helps. Or telephone, 01632 960 447, any time after ten. I do not answer before ten."
+  ],
+  "answer": "By post, email (checked Fridays) or phone; not before ten."
+ },
+ {
+  "file": "59_letter_to_morag.txt",
+  "question": "What am I apologising for in this letter?",
+  "look_for": [
+   "sorry",
+   "said",
+   "cruel"
+  ],
+  "needed": [
+   "I have thought often about the way we parted. I said a cruel thing about you and Dougie Rennie that I had no business saying, and it wasn't even true, I was jealous you were going and I wasn't. I am sorry. I ought to have written in 1976."
+  ],
+  "answer": "Saying a cruel, untrue thing about her and Dougie out of jealousy."
+ },
+ {
+  "file": "59_letter_to_morag.txt",
+  "question": "What do I have coming in each month?",
+  "look_for": [
+   "pension",
+   "a month",
+   "manage"
+  ],
+  "needed": [
+   "As for me, I am not bad for seventy-two. The eyes are going (the macular thing, they give me injections) so forgive the big writing. I have a wee pension and Alec's, about £1,100 a month between them, and the house is paid, so I manage."
+  ],
+  "answer": "About £1,100 a month from two pensions."
+ },
+ {
+  "file": "60_renta_y_reparaciones.csv",
+  "question": "When do I have to give notice of the rent increase, and how much is it?",
+  "look_for": [
+   "rent increase",
+   "notice",
+   "April"
+  ],
+  "needed": [
+   ",,,,,,,\"rents go up 5% from April, give notice in writing by 1 Feb\""
+  ],
+  "answer": "5% from April, written notice by 1 February."
+ },
+ {
+  "file": "60_renta_y_reparaciones.csv",
+  "question": "How much is still outstanding on the roof waterproofing and when do I pay it?",
+  "look_for": [
+   "roof",
+   "waterproofing",
+   "second half"
+  ],
+  "needed": [
+   "09/11/26,azotea,impermeabilizante (Techos Garza),roof,8750,4000,4750,\"2nd half when dry. invoice TG-2291\""
+  ],
+  "answer": "4750 MXN, once it is dry."
+ },
+ {
+  "file": "60_renta_y_reparaciones.csv",
+  "question": "What payment plan did we agree with the family in flat 4 for the arrears?",
+  "look_for": [
+   "plan",
+   "arrears",
+   "extra"
+  ],
+  "needed": [
+   "01/12/26,4,Ortiz Vela,renta dic + atraso,12600,8000,4600,\"Sra. Vela working nights at the clinic now. plan: 1150 extra x 4 months from Jan\""
+  ],
+  "answer": "1150 extra a month for 4 months from January."
+ }
+]
