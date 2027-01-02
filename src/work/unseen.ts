@@ -12,11 +12,14 @@ import type { Engine, Piece, Plan } from './work.ts';
 
 export interface UnseenRun { root: string; model: ModelClient; modelName: string; context: number; wishes: string; length?: string }
 export interface UnseenJob { plan: Plan; pieces: Piece[]; run: UnseenRun; /** Everything is made already. */ checks?: true;
-  /** Only the answers from single files are made here. The job goes on where Claude can follow it, and gets a code if the model can't be reached. Not called when it is stopped. */ then?(error?: ErrorCode): void }
+  /** Only the answers from single files are made here. The job goes on where Claude can follow it, and gets a code if the model can't be reached. Not called when it is stopped. */ then?(error?: ErrorCode): void;
+  /** What each file said when its answer was made. */ said?(x: Piece, from: Said): void }
+export interface Said { text: string; scanned?: boolean }
 interface Going extends UnseenJob {
   queue: Piece[]; running: Map<Piece, AbortController>; tried: Map<Piece, string>; /** All files together are still to come. */ all: boolean;
   /** How answers were before this, for when doing them again comes to nothing. */ before: Map<Piece, Piece>;
   /** Files that wait for the person's yes to a look at the web, and those that had it. They keep what is done so far. */ parked: Set<Piece>; resumed: Set<Piece>;
+  /** What a file said when its work began. It can change while it waits, and every step and check has to see the same. */ texts: Map<Piece, Said>;
   /** The model app went away. */ since?: number; /** The person was told that it needs their choice. */ told?: boolean; waiting?: NodeJS.Timeout;
 }
 
@@ -68,11 +71,15 @@ export function createUnseen(o: {
     g.running.set(x, abort);
     const live = () => going.has(g) && !abort.signal.aborted;
     try {
-      const { text, scanned } = all ? { text: '' } : await o.read(p, r.root, x.rel, abort.signal);
+      // Read again each time, so a folder that was removed is refused.
+      const now: Said = all ? { text: '' } : await o.read(p, r.root, x.rel, abort.signal);
       if (!live()) return;
+      const { text, scanned } = g.texts.get(x) ?? now;
+      if (!all && !g.texts.has(x)) { g.texts.set(x, now); g.said?.(x, now) }
       const ask = { ...r, signal: abort.signal };
       if (!g.checks || (all && work.output(p).over !== 'all_together')) await work.make(p, x, text, ask, { ...(scanned && { scanned }), ...(hint && { hint }), again: hint !== undefined || resumed });
       if (live() && !g.then) await work.check(p, x, text, ask);
+      g.texts.delete(x);
       delete g.since; delete g.told;
     } catch (e) {
       if (!live()) return;
@@ -99,9 +106,9 @@ export function createUnseen(o: {
   }
 
   return {
-    add({ plan, pieces, run, checks, then }) {
+    add({ plan, pieces, run, checks, then, said }) {
       const work = o.work(), files = pieces.filter(x => x !== plan.all), g: Going = {
-        plan, pieces, run, ...(checks && { checks }), ...(then && { then }), queue: files, running: new Map(), tried: new Map(), parked: new Set(), resumed: new Set(), all: !then && work.hasAll(plan),
+        plan, pieces, run, ...(checks && { checks }), ...(then && { then }), ...(said && { said }), texts: new Map(), queue: files, running: new Map(), tried: new Map(), parked: new Set(), resumed: new Set(), all: !then && work.hasAll(plan),
         before: new Map([...pieces, plan.all].filter(x => x.done && !x.fail && !checks).map(x => [x, { ...x, outs: new Map(x.outs), doubts: [...x.doubts], edited: new Set(x.edited) }])),
       };
       if (!checks) plan.model = run.modelName;

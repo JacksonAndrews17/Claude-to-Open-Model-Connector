@@ -5,6 +5,7 @@
 const PLAY_FOLDERS = [
   { id: 'contracts', mode: 'private', level: 'ask_every' },
   { id: 'staff-notes', mode: 'private', level: 'ask_every' },
+  { id: 'bills', mode: 'private', level: 'ask_every' },
   { id: 'public-guides', mode: 'open', level: null },
 ];
 const PLAY_JOBS = {
@@ -55,6 +56,29 @@ const PLAY_JOBS = {
   },
 };
 
+/**
+ * A job with steps, as on the app's Jobs screen. The full job stays with the person: Claude and the room hear
+ * nothing of it. Two of the pretend answers are wrong, one with a warning and one without.
+ */
+export const PLAY_STEPS = {
+  folder: 'bills', label: 'Turn the bills into one table', ask: 'Turn the bills in my private folder into one table, and check that each total adds up.', trial: 3,
+  steps: [['Copy who each bill is from, when it is due and its total', 'model'], ['Copy the amounts that make up each total', 'model'], ['Check that the parts come to the total', 'halfdoor']],
+  docs: [
+    { name: 'Water bill', text: '[[organization 1|Clearbrook Water]]. Bill for January. Supply 42.00. Waste water 31.50. Total 73.50. Please pay by 12 February. Customer [[account 1|7714 2208]].', from: 'Clearbrook Water', due: '12 February', total: '73.50' },
+    { name: 'Window cleaning', text: '[[organization 2|Brightpane]]. Shop front 25.00. Upstairs 15.00. Total 40.00. Please pay by 20 February.', from: 'Brightpane', due: '20 February', total: '40.00' },
+    { name: 'Phone and internet', text: '[[organization 3|Larkline]]. Line 18.00. Internet 29.00. Total 47.00. Please pay by 15 February. Account [[account 2|0093 5581]].', from: 'Larkline', due: '15 February', total: '47.00' },
+    { name: 'Electricity', text: '[[organization 4|Hollin Power]]. Standing charge 16.20. Used 113.40. Total 129.60. Please pay by 24 February.', from: 'Hollin Power', due: '24 February', total: '192.60', right: ['total', '129.60'], warn: 'The parts come to 129.60, not 192.60' },
+    { name: 'Waste collection', text: '[[organization 5|Tidy Cart]]. Bill date 3 February. Two collections 36.00. Extra bags 8.00. Total 44.00. Please pay by 3 March.', from: 'Tidy Cart', due: '3 February', total: '44.00', right: ['due', '3 March'] },
+    { name: 'Insurance', text: '[[organization 6|Fernhill Insurance]]. Monthly premium 58.00. Fee 2.00. Total 60.00. Please pay by 28 February.', from: 'Fernhill Insurance', due: '28 February', total: '60.00' },
+  ],
+};
+/** The trial is an ordinary job on a few files, so its answers stop at the door. */
+const PLAY_TRIAL = {
+  folder: PLAY_STEPS.folder, role: 'reader', label: 'Trial of the bills table', ask: PLAY_STEPS.ask,
+  docs: PLAY_STEPS.docs.slice(0, PLAY_STEPS.trial).map((d, i) => ({ name: d.name, text: d.text, answer: `From [[organization ${i + 1}|${d.from}]]. Due ${d.due}. Total ${d.total}.`, find: d.total })),
+  end(got) { return got.length ? `I read the ${got.length === 1 ? 'answer' : `${got.length} answers`} you sent. The steps work as planned. You can start the full job in Halfdoor.` : 'I received no answers, so I can’t tell if the steps work. You can still start the full job in Halfdoor.'; },
+};
+
 /** A marked-up text in parts: {text, kind: 'plain' | 'hidden' | 'missed', label}. */
 export function playParts(marked) {
   return String(marked).split(/(\[\[[^\]]+\]\]|\(\([^)]+\)\))/).filter(Boolean).map(s => {
@@ -62,25 +86,25 @@ export function playParts(marked) {
     return s.startsWith('((') ? { kind: 'missed', text: s.slice(2, -2) } : { kind: 'plain', text: s };
   });
 }
-const PLAY_KIND = { name: 'people', address: 'contact', email: 'contact', phone: 'contact', account: 'numbers' };
+const PLAY_KIND = { name: 'people', address: 'contact', email: 'contact', phone: 'contact', account: 'numbers', organization: 'organisations' };
 const playHides = (part, hide) => part.kind === 'hidden' && hide.includes(PLAY_KIND[part.label.split(' ')[0]]);
 /** What would leave the computer: hidden details become [name 1]. */
 export const playSends = (marked, hide = Object.values(PLAY_KIND)) => playParts(marked).map(p => playHides(p, hide) ? `[${p.label}]` : p.text).join('');
 
 export function playSource(on, { clock, startedAt = Date.now() } = {}) {
   const t = lwTimers(clock);
-  const privacy = Object.fromEntries(PLAY_FOLDERS.filter(f => f.mode === 'private').map(f => [f.id, { file_names: 'hidden', hide: ['people', 'contact', 'numbers', 'health'] }]));
+  const privacy = Object.fromEntries(PLAY_FOLDERS.filter(f => f.mode === 'private').map(f => [f.id, { file_names: 'hidden', hide: ['people', 'organisations', 'contact', 'numbers', 'health'] }]));
   const levels = Object.fromEntries(PLAY_FOLDERS.map(f => [f.id, f.level]));
   const given = Object.fromEntries(PLAY_FOLDERS.map(f => [f.id, new Set()]));
-  const namesIn = id => Object.values(PLAY_JOBS).filter(k => k.folder === id).flatMap(k => k.docs.map(d => d.name));
+  const namesIn = id => [...Object.values(PLAY_JOBS), PLAY_STEPS].filter(k => k.folder === id).flatMap(k => k.docs.map(d => d.name));
   const jobs = new Map(), items = new Map(), tasks = [];
   const workers = [1, 2, 3].map(n => ({ id: `worker-${n}`, busy: null }));
-  let seq = 0, playing = false, base = 0, anchor = 0, timer = null, jobCount = 0, itemCount = 0, stopped = false, out = [];
+  let seq = 0, playing = false, base = 0, anchor = 0, timer = null, jobCount = 0, itemCount = 0, stopped = false, out = [], steps = null, moved = false;
 
   const position = () => playing ? base + t.now() - anchor : base;
   const claude = { kind: 'claude', id: 'claude-desktop' }, server = { kind: 'server' }, person = { kind: 'person' };
   const say = (type, more) => out.push({ v: 1, seq: ++seq, ts: new Date(startedAt + position()).toISOString(), type, ...more });
-  const flush = () => { if (!out.length) return; const events = out; out = []; on.batch({ events, status: null, reset: false }); };
+  const flush = () => { if (!out.length && !moved) return; moved = false; const events = out; out = []; on.batch({ events, status: null, reset: false }); };
   const later = (ms, job, f) => tasks.push({ at: position() + ms, job, f });
   const plan = () => {
     if (timer !== null) t.clearTimeout(timer);
@@ -158,6 +182,34 @@ export function playSource(on, { clock, startedAt = Date.now() } = {}) {
     for (const u of j.units) u.waiting = false;
     say('job.cancelled', { job_id: j.id, mode: j.mode, actor: person, totals: { done: j.done, failed: j.failed, cancelled: j.units.length - j.done - j.failed } });
   }
+  /** As in the real tool, the list comes first and holds the names of files in every folder that shows them. */
+  function listed() {
+    say('claude.called', { actor: claude, tool: 'list_sources' });
+    for (const x of PLAY_FOLDERS) if (x.mode === 'open' || privacy[x.id].file_names === 'shown') for (const n of namesIn(x.id)) given[x.id].add(n);
+  }
+  function begin(kind, name) {
+    const f = PLAY_FOLDERS.find(x => x.id === kind.folder), id = `job_${++jobCount}`;
+    const units = kind.docs.map((doc, i) => ({ id: `u${i + 1}`, key: `${id}/u${i + 1}`, index: i + 1, doc, alias: f.mode === 'open' ? doc.name : `file_${String(i + 1).padStart(3, '0')}` }));
+    const j = { id, name, kind, folder: f.id, mode: f.mode, units, queue: [...units], done: 0, failed: 0, coming: 0, got: [], ended: false, answer: null };
+    jobs.set(id, j);
+    for (const u of units) items.set(u.key, u);
+    listed();
+    say('claude.called', { actor: claude, tool: 'start_job', job_id: id });
+    say('job.queued', { job_id: id, mode: f.mode, actor: claude, source_id: f.id, role: kind.role, label: kind.label, units: units.length, skipped: 0, ...(f.mode === 'private' && { approval_level: levels[f.id] }) });
+    for (const u of units) say('unit.queued', { ...info(j, u), actor: server });
+    later(900, j, () => { say('job.started', { job_id: id, mode: f.mode, actor: server }); hand(); });
+    return id;
+  }
+  function haltSteps() {
+    for (let i = tasks.length; i--;) if (tasks[i].job === steps) tasks.splice(i, 1);
+    if (steps?.state === 'running') { steps.state = 'stopped'; moved = true; }
+  }
+  /** The full job: one pretend file after the other, with nothing said to Claude or the log. */
+  function step() {
+    moved = true;
+    if (++steps.done === steps.docs.length) { steps.state = 'done'; return; }
+    later(1100, steps, step);
+  }
   const act = f => (...a) => { const r = f(...a); settle(); return r; };
 
   return {
@@ -174,21 +226,7 @@ export function playSource(on, { clock, startedAt = Date.now() } = {}) {
     pause: act(() => { base = position(); playing = false; }),
     play: act(() => { if (!playing) { anchor = t.now(); playing = true; } }),
     /** Claude asks for one of PLAY_JOBS. */
-    ask: act(name => {
-      const kind = PLAY_JOBS[name], f = PLAY_FOLDERS.find(x => x.id === kind.folder), id = `job_${++jobCount}`;
-      const units = kind.docs.map((doc, i) => ({ id: `u${i + 1}`, key: `${id}/u${i + 1}`, index: i + 1, doc, alias: f.mode === 'open' ? doc.name : `file_${String(i + 1).padStart(3, '0')}` }));
-      const j = { id, name, kind, folder: f.id, mode: f.mode, units, queue: [...units], done: 0, failed: 0, coming: 0, got: [], ended: false, answer: null };
-      jobs.set(id, j);
-      for (const u of units) items.set(u.key, u);
-      // As in the real tool, the list comes first and holds the names of files in every folder that shows them.
-      say('claude.called', { actor: claude, tool: 'list_sources' });
-      for (const x of PLAY_FOLDERS) if (x.mode === 'open' || privacy[x.id].file_names === 'shown') for (const n of namesIn(x.id)) given[x.id].add(n);
-      say('claude.called', { actor: claude, tool: 'start_job', job_id: id });
-      say('job.queued', { job_id: id, mode: f.mode, actor: claude, source_id: f.id, role: kind.role, label: kind.label, units: units.length, skipped: 0, ...(f.mode === 'private' && { approval_level: levels[f.id] }) });
-      for (const u of units) say('unit.queued', { ...info(j, u), actor: server });
-      later(900, j, () => { say('job.started', { job_id: id, mode: f.mode, actor: server }); hand(); });
-      return id;
-    }),
+    ask: act(name => begin(PLAY_JOBS[name], name)),
     /** The visitor's decision: 'approved', 'edited' with new text, or 'rejected'. */
     decide: act((key, how, text) => {
       const u = items.get(key), j = jobs.get(key.split('/')[0]);
@@ -203,8 +241,26 @@ export function playSource(on, { clock, startedAt = Date.now() } = {}) {
       finish(j);
       return true;
     }),
+    /** Claude plans PLAY_STEPS, which then waits for the visitor. */
+    plan: act(() => {
+      if (steps?.state === 'running') return;
+      listed();
+      say('claude.called', { actor: claude, tool: 'start_job' });
+      steps = { state: 'to_start', done: 0, trial: null, saved: false, docs: PLAY_STEPS.docs.map(d => ({ ...d, edited: false })) };
+    }),
+    tryFirst: act(() => { steps.trial = begin(PLAY_TRIAL, 'trial'); return steps.trial; }),
+    startSteps: act(() => {
+      if (steps?.state !== 'to_start' || stopped) return;
+      steps.state = 'running';
+      say('job.with_person', { job_id: `job_${++jobCount}`, mode: 'private', actor: person, source_id: PLAY_STEPS.folder, label: PLAY_STEPS.label });
+      later(1100, steps, step);
+    }),
+    stopSteps: act(haltSteps),
+    changeStep: act((n, values) => { const d = steps.docs[n]; for (const k of ['due', 'total']) if (values[k] !== d[k]) { d[k] = values[k]; d.edited = true; } if (d.edited) { d.warn = null; steps.saved = false; } }),
+    saveSteps: act(() => { steps.saved = true; }),
+    get steps() { return steps; },
     cancel: act(id => { const j = jobs.get(id); if (j) { halt(j); hand(); } }),
-    stopAll: act(() => { if (!stopped) { stopped = true; say('floor.stopped', { actor: person }); for (const j of jobs.values()) halt(j); } }),
+    stopAll: act(() => { if (!stopped) { stopped = true; say('floor.stopped', { actor: person }); for (const j of jobs.values()) halt(j); haltSteps(); } }),
     resume: act(() => { if (stopped) { stopped = false; say('floor.resumed', { actor: person }); } }),
     setLevel: act((id, to) => { const from = levels[id]; if (from !== to) { levels[id] = to; say('gate.level_changed', { actor: person, source_id: id, from, to }); } }),
     /** Changes 'file_names' or one kind of detail to hide. Counts for later results only. */

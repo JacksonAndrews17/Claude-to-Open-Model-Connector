@@ -1,0 +1,372 @@
+{
+ "Brightmoor cleaning contract signed.txt": {
+  "other_side": [
+   "Brightmoor Facility Care Ltd",
+   "Brightmoor Facility Care"
+  ],
+  "start_date": "2026-03-01",
+  "end_date": "2027-02-28",
+  "notice": [
+   "90 days",
+   "90"
+  ],
+  "notice_clause": "9.2",
+  "kind_of_agreement": "services",
+  "renews": "yes",
+  "leave_early": "no",
+  "price_can_rise": "yes",
+  "cap": "yes",
+  "pass_on": "yes",
+  "last_notice_day": "2026-11-30"
+ },
+ "Quillon copier hire QH-2291.md": {
+  "other_side": [
+   "Quillon Office Rentals Ltd",
+   "Quillon Office Rentals"
+  ],
+  "start_date": "2024-06-01",
+  "end_date": "2027-05-31",
+  "notice": [
+   "three months",
+   "3 months"
+  ],
+  "notice_clause": "3.3",
+  "kind_of_agreement": "rent_or_hire",
+  "renews": "yes",
+  "leave_early": "no",
+  "price_can_rise": "yes",
+  "cap": "no",
+  "pass_on": "yes",
+  "last_notice_day": "2027-02-28"
+ },
+ "LumenLedger subscription + side letter.txt": {
+  "other_side": [
+   "Lumen Ledger Systems Ltd",
+   "LUMEN LEDGER SYSTEMS LTD",
+   "Lumen Ledger Systems"
+  ],
+  "start_date": "2025-03-15",
+  "end_date": "2027-03-14",
+  "notice": [
+   "60 days",
+   "60"
+  ],
+  "notice_clause": [
+   "6",
+   "clause 6"
+  ],
+  "kind_of_agreement": "software",
+  "renews": "yes",
+  "leave_early": "no",
+  "price_can_rise": "yes",
+  "cap": "yes",
+  "pass_on": "not_stated",
+  "last_notice_day": "2027-01-13"
+ },
+ "NDA_Tessaly_mutual_v3_FINAL.md": {
+  "other_side": [
+   "Tessaly Hospitality Group LLP",
+   "Tessaly Hospitality Group"
+  ],
+  "start_date": "2026-10-01",
+  "end_date": "2027-09-30",
+  "notice": null,
+  "notice_clause": null,
+  "kind_of_agreement": "confidentiality",
+  "renews": "no",
+  "leave_early": "yes",
+  "price_can_rise": "no",
+  "cap": "no",
+  "pass_on": "no",
+  "last_notice_day": null
+ },
+ "Calderbrook fabric supply 2027.txt": {
+  "other_side": [
+   "Calderbrook Weavers Limited",
+   "Calderbrook Weavers Ltd",
+   "Calderbrook Weavers"
+  ],
+  "start_date": "2027-01-01",
+  "end_date": "2027-12-31",
+  "notice": null,
+  "notice_clause": null,
+  "kind_of_agreement": "supply_of_goods",
+  "renews": "no",
+  "leave_early": "yes",
+  "price_can_rise": "yes",
+  "cap": "yes",
+  "pass_on": "no",
+  "last_notice_day": null
+ },
+ "Unit 11 licence - Ostrander.txt": {
+  "other_side": [
+   "Ostrander Property Holdings Ltd",
+   "Ostrander Property Holdings"
+  ],
+  "start_date": "2024-09-29",
+  "end_date": "2027-09-28",
+  "notice": [
+   "six months",
+   "6 months"
+  ],
+  "notice_clause": "7.3",
+  "kind_of_agreement": "rent_or_hire",
+  "renews": "yes",
+  "leave_early": "no",
+  "price_can_rise": "yes",
+  "cap": "no",
+  "pass_on": "yes",
+  "last_notice_day": "2027-03-28"
+ },
+ "kestrel pest letter.txt": {
+  "other_side": [
+   "Kestrel Hygiene Services Ltd",
+   "Kestrel Hygiene Services"
+  ],
+  "start_date": "2026-04-01",
+  "end_date": null,
+  "notice": [
+   "one month",
+   "1 month"
+  ],
+  "notice_clause": [
+   "5",
+   "clause 5"
+  ],
+  "kind_of_agreement": "services",
+  "renews": "yes",
+  "leave_early": "no",
+  "price_can_rise": "no",
+  "cap": "no",
+  "pass_on": "not_stated",
+  "last_notice_day": null
+ },
+ "Marrowfield pattern licence.md": {
+  "other_side": [
+   "Marrowfield Print Studio Ltd",
+   "Marrowfield Print Studio"
+  ],
+  "start_date": "2026-07-01",
+  "end_date": "2028-06-30",
+  "notice": null,
+  "notice_clause": null,
+  "kind_of_agreement": "other",
+  "renews": "no",
+  "leave_early": "no",
+  "price_can_rise": "no",
+  "cap": "yes",
+  "pass_on": "no",
+  "last_notice_day": null
+ },
+ "Dunmore van lease with variation.txt": {
+  "other_side": [
+   "Dunmore Fleet Hire Ltd",
+   "DUNMORE FLEET HIRE LTD",
+   "Dunmore Fleet Hire"
+  ],
+  "start_date": "2025-02-01",
+  "end_date": "2028-01-31",
+  "notice": [
+   "two months",
+   "2 months",
+   "two months'"
+  ],
+  "notice_clause": [
+   "6",
+   "clause 6"
+  ],
+  "kind_of_agreement": "rent_or_hire",
+  "renews": "yes",
+  "leave_early": "yes",
+  "price_can_rise": "no",
+  "cap": "yes",
+  "pass_on": "no",
+  "last_notice_day": "2027-11-30"
+ },
+ "Fennick timber T&Cs agreed.md": {
+  "other_side": [
+   "Fennick Timber Merchants Ltd",
+   "Fennick Timber Merchants"
+  ],
+  "start_date": "2026-05-01",
+  "end_date": "2027-04-30",
+  "notice": [
+   "45 days",
+   "45"
+  ],
+  "notice_clause": "7.3",
+  "kind_of_agreement": "supply_of_goods",
+  "renews": "yes",
+  "leave_early": "no",
+  "price_can_rise": "yes",
+  "cap": "yes",
+  "pass_on": "yes",
+  "last_notice_day": "2027-03-16"
+ },
+ "Wrenfield sponsorship.txt": {
+  "other_side": [
+   "Wrenfield Community Arts Trust",
+   "the Wrenfield Community Arts Trust"
+  ],
+  "start_date": "2026-11-01",
+  "end_date": "2027-10-31",
+  "notice": null,
+  "notice_clause": null,
+  "kind_of_agreement": "other",
+  "renews": "no",
+  "leave_early": "no",
+  "price_can_rise": "no",
+  "cap": "no",
+  "pass_on": "not_stated",
+  "last_notice_day": null
+ },
+ "FW Pinnock IT support - confirmed terms.txt": {
+  "other_side": [
+   "Pinnock & Vale IT Ltd",
+   "Pinnock & Vale IT",
+   "Pinnock and Vale IT Ltd"
+  ],
+  "start_date": "2026-07-01",
+  "end_date": "2027-06-30",
+  "notice": [
+   "8 weeks",
+   "8"
+  ],
+  "notice_clause": [
+   "6",
+   "point 6"
+  ],
+  "kind_of_agreement": "services",
+  "renews": "yes",
+  "leave_early": "yes",
+  "price_can_rise": "no",
+  "cap": "yes",
+  "pass_on": "not_stated",
+  "last_notice_day": "2027-05-05"
+ },
+ "Orrery CRM order form.md": {
+  "other_side": [
+   "Orrery Cloud Ltd",
+   "Orrery Cloud"
+  ],
+  "start_date": "2026-09-01",
+  "end_date": "2027-08-31",
+  "notice": null,
+  "notice_clause": null,
+  "kind_of_agreement": "software",
+  "renews": "no",
+  "leave_early": "no",
+  "price_can_rise": "no",
+  "cap": "yes",
+  "pass_on": "yes",
+  "last_notice_day": null
+ },
+ "scan_0447 waste services.txt": {
+  "other_side": [
+   "GREYLING ENVIRONMENTAL LTD",
+   "Greyling Environmental Ltd",
+   "Greyling Environmental"
+  ],
+  "start_date": "2026-02-20",
+  "end_date": "2028-02-19",
+  "notice": [
+   "3 months",
+   "three months"
+  ],
+  "notice_clause": "4.2",
+  "kind_of_agreement": "services",
+  "renews": "yes",
+  "leave_early": "no",
+  "price_can_rise": "yes",
+  "cap": "no",
+  "pass_on": "yes",
+  "last_notice_day": "2027-11-19"
+ },
+ "AK Architects confidentiality letter.txt": {
+  "other_side": [
+   "Ambrose Kettle Architects LLP",
+   "Ambrose Kettle Architects"
+  ],
+  "start_date": "2026-03-09",
+  "end_date": "2027-03-08",
+  "notice": [
+   "30 days",
+   "30"
+  ],
+  "notice_clause": "3.3",
+  "kind_of_agreement": "confidentiality",
+  "renews": "yes",
+  "leave_early": "no",
+  "price_can_rise": "no",
+  "cap": "no",
+  "pass_on": "not_stated",
+  "last_notice_day": "2027-02-06"
+ },
+ "Coppergate paint supply (amended).md": {
+  "other_side": [
+   "Coppergate Coatings Ltd",
+   "Coppergate Coatings"
+  ],
+  "start_date": "2025-08-01",
+  "end_date": "2027-07-31",
+  "notice": [
+   "120 days",
+   "120"
+  ],
+  "notice_clause": "6.1",
+  "kind_of_agreement": "supply_of_goods",
+  "renews": "yes",
+  "leave_early": "yes",
+  "price_can_rise": "no",
+  "cap": "no",
+  "pass_on": "no",
+  "last_notice_day": "2027-04-02"
+ },
+ "Saffron Grid stock system agreement.txt": {
+  "other_side": [
+   "Saffron Grid Software Ltd",
+   "SAFFRON GRID SOFTWARE LTD",
+   "Saffron Grid Software"
+  ],
+  "start_date": "2026-10-05",
+  "end_date": null,
+  "notice": [
+   "six months",
+   "6 months",
+   "six months'"
+  ],
+  "notice_clause": "3.3",
+  "kind_of_agreement": "software",
+  "renews": "yes",
+  "leave_early": "no",
+  "price_can_rise": "yes",
+  "cap": "yes",
+  "pass_on": "yes",
+  "last_notice_day": null
+ },
+ "Hollis Reed brand licence 2026.txt": {
+  "other_side": [
+   "HOLLIS REED DESIGNS LIMITED",
+   "Hollis Reed Designs Limited",
+   "Hollis Reed Designs Ltd",
+   "Hollis Reed Designs"
+  ],
+  "start_date": "2026-01-01",
+  "end_date": "2027-12-31",
+  "notice": [
+   "six months",
+   "6 months"
+  ],
+  "notice_clause": [
+   "11",
+   "clause 11"
+  ],
+  "kind_of_agreement": "other",
+  "renews": "yes",
+  "leave_early": "yes",
+  "price_can_rise": "yes",
+  "cap": "no",
+  "pass_on": "not_stated",
+  "last_notice_day": "2027-06-30"
+ }
+}

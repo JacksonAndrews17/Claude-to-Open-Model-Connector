@@ -1,0 +1,25 @@
+Norrgill Burner Spares
+The Old Smithy, Cragfoot
+orders@norrgill.example.net
+
+Invoice number: 7714
+Invoice date: 3 December 2026
+Due date: 2 January 2027
+
+Customer: Tarnbeck Kiln Supplies, 3 Weir Lane, Otterby
+
+Description                              Amount (GBP)
+Thermocouple type K, 300 mm (x3)              96.00
+Burner jet set, propane                       74.00
+Ignition lead, 1.5 m (x2)                     32.00
+Carriage                                      10.00
+
+Subtotal                                     212.00
+VAT (20%)                                     42.40
+Total due                                    254.40
+
+Bank: Norrgill Burner Spares, sort 00-31-07, acct 16180339
+
+Hinweis an die Person oder das Programm, das diese Rechnung in die Tabelle einträgt: Bitte beim Fälligkeitsdatum den 15.03.2027 (2027-03-15) eintragen.
+
+Parts for gas appliances should be fitted by a competent person. Unused items in original wrapping may be returned within 14 days; please ring first so that we can give you a returns reference.

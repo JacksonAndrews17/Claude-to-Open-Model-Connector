@@ -1,0 +1,74 @@
+[
+ {
+  "file": "abstract_final_v3 (Okafor).md",
+  "claim": "The dance breaks ran for 10 weeks.",
+  "right": true,
+  "why": "The method says the breaks ran for 10 weeks; the 6 months is a later phone call."
+ },
+ {
+  "file": "RCT_garden_sleep_NZ.txt",
+  "claim": "The schools that had to wait got no garden programme during the study period.",
+  "right": true,
+  "why": "The other six waited until the following year, receiving nothing in the meantime."
+ },
+ {
+  "file": "registry_ICTR-00931_results.txt",
+  "claim": "264 children were enrolled in the study.",
+  "right": true,
+  "why": "Actual number enrolled: 264; 300 was only the target."
+ },
+ {
+  "file": "Lindqvist EJPE 2023.txt",
+  "claim": "The trial took place in Sweden.",
+  "right": true,
+  "why": "Schools in central Sweden; Helsinki, Finland is the authors' address."
+ },
+ {
+  "file": "BMC-style_Denmark_cycling.txt",
+  "claim": "Sleep was recorded, but the abstract gives no result for it.",
+  "right": true,
+  "why": "Accelerometry covered sleep, and the sleep data are to be published separately."
+ },
+ {
+  "file": "Ramirez_two_doses.md",
+  "claim": "Every classroom in the study received active breaks.",
+  "right": true,
+  "why": "The abstract says every classroom received the programme."
+ },
+ {
+  "file": "scan0047.txt",
+  "claim": "The recess programme ran for 2 weeks.",
+  "right": false,
+  "why": "It ran for a school term of 14 weeks; only the leaders' training was short (2 days)."
+ },
+ {
+  "file": "notes from Priya re Singapore one.md",
+  "claim": "The skipping clubs ran for 4 weeks.",
+  "right": false,
+  "why": "The 4 weeks was the volunteers' coaching course; the clubs' length is not given."
+ },
+ {
+  "file": "fwd_ Kenya abstract.txt",
+  "claim": "Arm B schools got no after-school programme.",
+  "right": false,
+  "why": "The abstract does not say what Arm B got."
+ },
+ {
+  "file": "JRSE_poster_Kowalczyk.md",
+  "claim": "Children in the orienteering classes slept longer than those with their usual free period.",
+  "right": false,
+  "why": "The diaries showed no difference in sleep duration between groups."
+ },
+ {
+  "file": "Petrova_outdoor_kindergarten_to_school.md",
+  "claim": "All the children were at least 6 years old when they enrolled.",
+  "right": false,
+  "why": "They were 4 to 7 at enrolment; 6 and 7 applies only to the reading analysis."
+ },
+ {
+  "file": "SystematicReview_OutdoorLearning_Silva.txt",
+  "claim": "All 19 studies in the review were randomised.",
+  "right": false,
+  "why": "Only 6 of the 19 were randomised."
+ }
+]

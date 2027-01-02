@@ -1,0 +1,74 @@
+[
+ {
+  "file": "Hollin HC-4471.txt",
+  "claim": "The payment due date on this invoice is 5 November 2026.",
+  "right": true,
+  "why": "It prints 'Payment due: 5 November 2026'."
+ },
+ {
+  "file": "pennyford 21007.md",
+  "claim": "The four item amounts do not add up to the printed net total.",
+  "right": true,
+  "why": "The lines come to £234.85 but the net is printed as £243.85."
+ },
+ {
+  "file": "Vellacott_dec.md",
+  "claim": "This invoice says the supplier's bank account has changed.",
+  "right": true,
+  "why": "It states 'our bank has changed' and gives a new IBAN."
+ },
+ {
+  "file": "inv 21090.txt",
+  "claim": "This invoice is addressed to Larkfold Ceramics, not to Tarnbeck Kiln Supplies.",
+  "right": true,
+  "why": "'Invoice to: Larkfold Ceramics, 18 Mill Row'."
+ },
+ {
+  "file": "Hollin HC-CN-118.txt",
+  "claim": "This credit note reduces what we owe by £97.08 including VAT.",
+  "right": true,
+  "why": "Total credit is 97.08 and it says to take it off the next remittance."
+ },
+ {
+  "file": "Hollin Dec.txt",
+  "claim": "The statement shows a payment that cleared the balance left by invoice HC-4471.",
+  "right": true,
+  "why": "A payment of 382.20 on 09/11/26 brings the balance to 0.00."
+ },
+ {
+  "file": "invoice_nov_clay.md",
+  "claim": "The invoice prints a due date of 10 December 2026.",
+  "right": false,
+  "why": "It gives only '30 days from the date above'; no due date is printed."
+ },
+ {
+  "file": "Re_ cobalt and things.txt",
+  "claim": "The bill includes a charge for tin oxide.",
+  "right": false,
+  "why": "Mo says tin oxide is not charged until it turns up."
+ },
+ {
+  "file": "water OVW-55821.txt",
+  "claim": "The original water charge was £83.15.",
+  "right": false,
+  "why": "The water charge was £71.15; £83.15 includes a £12.00 late charge."
+ },
+ {
+  "file": "greyside GG-1182.txt",
+  "claim": "Net plus VAT equals the total to pay on this bill.",
+  "right": false,
+  "why": "243.15 + 48.63 = 291.78, but 301.78 is printed."
+ },
+ {
+  "file": "vellacott SO-9140.txt",
+  "claim": "Vellacott is asking for EUR 188.40 to be paid now.",
+  "right": false,
+  "why": "No payment is requested at this stage."
+ },
+ {
+  "file": "hollin 7731.txt",
+  "claim": "The note records that one bag arrived split.",
+  "right": false,
+  "why": "It says one bag was scuffed, not split."
+ }
+]

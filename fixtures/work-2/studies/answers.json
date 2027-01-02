@@ -1,0 +1,291 @@
+{
+ "Haugen_2024_NJSchoolHealth.txt": {
+  "country": "Norway",
+  "children": 418,
+  "weeks": 16,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "yes"
+ },
+ "abstract_final_v3 (Okafor).md": {
+  "country": "Nigeria",
+  "children": 506,
+  "weeks": 10,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "yes"
+ },
+ "RCT_garden_sleep_NZ.txt": {
+  "country": [
+   "New Zealand",
+   "Aotearoa New Zealand"
+  ],
+  "children": 297,
+  "weeks": 20,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "yes"
+ },
+ "JRSE_poster_Kowalczyk.md": {
+  "country": "Poland",
+  "children": 188,
+  "weeks": 8,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "yes"
+ },
+ "registry_ICTR-00931_results.txt": {
+  "country": "Australia",
+  "children": 264,
+  "weeks": 12,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "yes"
+ },
+ "scan0047.txt": {
+  "country": "Chile",
+  "children": 1032,
+  "weeks": 14,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "yes"
+ },
+ "Lindqvist EJPE 2023.txt": {
+  "country": [
+   "Sweden",
+   "central Sweden"
+  ],
+  "children": 142,
+  "weeks": 20,
+  "design": "trial_by_chance",
+  "age": "not_stated",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "not_stated"
+ },
+ "notes from Priya re Singapore one.md": {
+  "country": "Singapore",
+  "children": 389,
+  "weeks": null,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "not_stated",
+  "fits": "not_stated"
+ },
+ "HealthPromotionAbstracts_S4-12.txt": {
+  "country": [
+   "IRELAND",
+   "Ireland"
+  ],
+  "children": 611,
+  "weeks": 18,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "not_stated",
+  "length": "yes",
+  "fits": "not_stated"
+ },
+ "fwd_ Kenya abstract.txt": {
+  "country": "Kenya",
+  "children": 840,
+  "weeks": 12,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "not_stated",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "not_stated"
+ },
+ "abstract 7B yoga.txt": {
+  "country": null,
+  "children": 530,
+  "weeks": 9,
+  "design": "trial_by_chance",
+  "age": "not_stated",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "not_stated"
+ },
+ "Petrova_outdoor_kindergarten_to_school.md": {
+  "country": "Bulgaria",
+  "children": 231,
+  "weeks": 24,
+  "design": "trial_by_chance",
+  "age": "no",
+  "chance": "yes",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "no"
+ },
+ "Sleep camp pilot - Japan.txt": {
+  "country": "Japan",
+  "children": 64,
+  "weeks": 3,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "not_stated",
+  "sleep": "yes",
+  "length": "no",
+  "fits": "no"
+ },
+ "BMC-style_Denmark_cycling.txt": {
+  "country": "Denmark",
+  "children": 1276,
+  "weeks": 24,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "yes",
+  "sleep": "no",
+  "length": "yes",
+  "fits": "no"
+ },
+ "Ramirez_two_doses.md": {
+  "country": "Mexico",
+  "children": 702,
+  "weeks": 16,
+  "design": "trial_by_chance",
+  "age": "yes",
+  "chance": "no",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "no"
+ },
+ "Yilmaz - volunteer schools.txt": {
+  "country": [
+   "Türkiye",
+   "Turkey"
+  ],
+  "children": 246,
+  "weeks": 12,
+  "design": "compared_groups",
+  "age": "yes",
+  "chance": "no",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "no"
+ },
+ "IN_kabaddi_abstract.txt": {
+  "country": "India",
+  "children": 174,
+  "weeks": 6,
+  "design": "compared_groups",
+  "age": "no",
+  "chance": "no",
+  "sleep": "no",
+  "length": "yes",
+  "fits": "no"
+ },
+ "Muller_Waldklassen_summary.md": {
+  "country": "Austria",
+  "children": 199,
+  "weeks": 30,
+  "design": "compared_groups",
+  "age": "yes",
+  "chance": "no",
+  "sleep": "not_stated",
+  "length": "yes",
+  "fits": "no"
+ },
+ "Evaluation report extract - Wee Runners.txt": {
+  "country": [
+   "Scotland",
+   "United Kingdom",
+   "UK"
+  ],
+  "children": 155,
+  "weeks": 24,
+  "design": "before_and_after",
+  "age": "yes",
+  "chance": "no",
+  "sleep": "yes",
+  "length": "yes",
+  "fits": "no"
+ },
+ "camp_abstract_KR.md": {
+  "country": [
+   "South Korea",
+   "Korea"
+  ],
+  "children": 87,
+  "weeks": 2,
+  "design": "before_and_after",
+  "age": "not_stated",
+  "chance": "no",
+  "sleep": "yes",
+  "length": "no",
+  "fits": "no"
+ },
+ "Survey_NL_greenyards.txt": {
+  "country": [
+   "Netherlands",
+   "the Netherlands"
+  ],
+  "children": 2214,
+  "weeks": null,
+  "design": "survey",
+  "age": "yes",
+  "chance": "no",
+  "sleep": "yes",
+  "length": "no",
+  "fits": "no"
+ },
+ "untitled abstract (from Marek).txt": {
+  "country": null,
+  "children": 1340,
+  "weeks": null,
+  "design": "survey",
+  "age": "no",
+  "chance": "no",
+  "sleep": "yes",
+  "length": "no",
+  "fits": "no"
+ },
+ "SystematicReview_OutdoorLearning_Silva.txt": {
+  "country": null,
+  "children": null,
+  "weeks": null,
+  "design": "review",
+  "age": [
+   "no",
+   "not_stated"
+  ],
+  "chance": "no",
+  "sleep": "yes",
+  "length": "not_stated",
+  "fits": "no"
+ },
+ "rapid review - movement breaks.md": {
+  "country": null,
+  "children": null,
+  "weeks": null,
+  "design": "review",
+  "age": "not_stated",
+  "chance": "no",
+  "sleep": "no",
+  "length": "not_stated",
+  "fits": "no"
+ }
+}

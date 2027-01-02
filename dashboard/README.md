@@ -11,7 +11,7 @@ What a card shows is kept with the conversation, so it uses only the counts from
 
 ## The live view window
 
-One page where you follow each file, see what waits for approval and what Claude received, and stop work. Everything in the scene can be clicked: folders, workers, numbered files, the approval door and Claude. The side panel explains what you clicked and offers what you can do there.
+One page where you follow each file, see what waits for review and what Claude received, and stop work. Everything in the scene can be clicked: folders, workers, numbered files, the review door and Claude. The side panel explains what you clicked and offers what you can do there.
 
 It reads `floor_status` and `floor_events` only, which hold counts, times and IDs. So Claude's desk can say which folders Claude has file names from, but not list them. The demo lists them, because its files are invented.
 
@@ -41,7 +41,7 @@ The 3D view draws a frame only when an event, a click or a resize changes someth
 | Demo | Anywhere. You start a job, approve, edit or reject, and change settings. Nothing is real | At once |
 | Saved log | On the public demo page, choose any `events.jsonl`. It is read in the page and not uploaded | Plays by itself |
 | Local page | The Home screen of the Halfdoor app, in a sandboxed frame. Also `/floor` on your own computer, from [`serve.ts`](../src/dashboard/serve.ts) | Every second |
-| Claude artifact | A Live button appears for the artifact's owner inside the Claude app. It reconnects by itself next time. **Not tested yet** | Every 30 seconds |
+| Claude artifact | **Switched off** until someone has seen it work in the Claude app: `LIVE_BUTTON` in `app.js`. When on, a Live button appears for the artifact's owner and reconnects by itself next time | Every 30 seconds |
 
 On your own computer the page shows only your work. The guide is folded away at the bottom. Before the first job it offers two sentences to copy into the chat.
 

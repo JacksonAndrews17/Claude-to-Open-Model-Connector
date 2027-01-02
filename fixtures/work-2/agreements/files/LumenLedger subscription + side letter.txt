@@ -1,0 +1,55 @@
+LUMEN LEDGER SYSTEMS LTD
+SOFTWARE SUBSCRIPTION ORDER AND TERMS
+
+Subscriber: Pellworth Interiors Ltd
+Product: Lumen Ledger Studio (project costing and client billing), 9 named users
+Subscription start date: 15 March 2025
+Initial Subscription Term: 15 March 2025 to 14 March 2027
+Fee: £3,240 a year, invoiced on each anniversary
+
+1. Licence. Lumen Ledger grants the Subscriber a non-exclusive right to use the hosted software for its own business for as long as this order remains in force.
+
+2. Users. Logins are personal. A leaver's login may be passed to their replacement.
+
+3. Availability. Lumen Ledger will use reasonable efforts to keep the service available 99.5% of each calendar month, excluding planned maintenance on Sunday nights.
+
+4. Data. The Subscriber owns the data it enters and may export it at any time in CSV form. Lumen Ledger keeps it for 45 days after the subscription ends and then deletes it.
+
+5. Fees. Lumen Ledger may revise the annual fee with effect from any renewal, or from the first anniversary, by publishing the new rate to the Subscriber's administrator. The revised fee applies whether or not the Subscriber has replied.
+
+6. Renewal. This order renews automatically for successive terms of one year unless either side gives at least 30 days' written notice before the current term ends.
+
+7. Suspension. Access may be suspended while an invoice is more than 30 days overdue.
+
+8. Liability. Each party's aggregate liability is limited to the fees paid in the twelve months before the claim arose.
+
+9. Termination for fault. Either party may terminate by written notice if the other is in material breach and has not cured it within 20 days, or becomes insolvent. Otherwise the Subscriber is committed for the whole of each term.
+
+10. Law. The law of England and Wales applies.
+
+Order signed 3 March 2025
+
+------------------------------------------------------------
+
+SIDE LETTER
+
+11 September 2025
+
+Dear Ms Ashdown,
+
+Following our call about the three extra training days, we confirm the following changes to your order of 3 March 2025.
+
+(a) We will provide three days of on-site training at no charge before 31 December 2025.
+
+(b) In return, the notice period in clause 6 is increased from 30 days to 60 days.
+
+(c) Your user count stays at 9. The quote we sent in July for 12 users has lapsed.
+
+Nothing else changes. Please sign and return a copy to show that you agree.
+
+Yours sincerely,
+Dara Quist
+Account Director, Lumen Ledger Systems Ltd
+01632 960552
+
+Agreed for Pellworth Interiors Ltd: R. Ashdown, 16 September 2025

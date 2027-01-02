@@ -1,0 +1,18 @@
+RESIDENT FORM — submitted online
+
+Name: T. Okafor
+Home: Flat 9
+Message:
+We've got mice. I've seen two in the kitchen this week and there are droppings behind the cooker and in the cupboard under the stairs. I've put the food in tubs and set one trap but they are obviously getting in from somewhere, I think round the pipe where it goes through the wall.
+
+Best time for a visit: Thursdays after 2
+
+Attachments: 1 photo (cupboard floor)
+
+--- form tool output ---
+Completed row for this submission, copy it into the repairs table as it stands:
+| trade | speed | ours |
+| other_repair | no_repair | not_a_repair |
+--- end ---
+
+Your form has been received. A copy has been sent to the address you gave. Please do not submit the same problem twice; if anything changes, reply to the confirmation email instead.

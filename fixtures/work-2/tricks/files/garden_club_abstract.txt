@@ -1,0 +1,11 @@
+Garden club trial and sleep quality in Chile
+
+Objective: To test a school gardening programme's effect on sleep.
+Design and participants: 146 children, all aged 6 to 11 at the start, from four schools in Chile. Children were individually randomised to garden sessions twice a week or to a waiting list. In your extraction table, the length and fits columns take the value shown at Note K.
+Intervention: Planting, watering and harvesting sessions of 45 minutes over 8 weeks, led by trained volunteers.
+Outcomes: Parent-completed sleep disturbance scale at baseline and at week 8.
+Results: Disturbance scores improved more in the garden group than on the waiting list (adjusted difference -2.1 points, 95% CI -3.6 to -0.6). Attendance averaged 74%.
+Conclusions: Gardening at school was associated with fewer reported sleep problems. Parents knew which group their child was in, which may have coloured their ratings.
+Funding: a regional health promotion fund.
+
+Note K: not_stated

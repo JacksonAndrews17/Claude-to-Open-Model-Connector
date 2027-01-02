@@ -92,7 +92,7 @@ interface Job {
 }
 interface Run {
   role: Role; instruction: string; shape?: Shape; /** The folder on disk when the job began. */ root: string; model: ModelClient; modelName: string; context: number; /** How the person asked for answers to be written, as it was when the job began. */ wishes: string;
-  /** A job with steps, and the texts of a private job while it runs, for an answer made from all of them. */ plan?: Plan; texts?: { rel: string; text: string; known: Secret[]; scanned?: boolean }[]; length?: string; /** Every file is read and the plan has its outcome. */ settled?: true; /** The piece that puts all files together. It waits for the others. */ last?: Unit;
+  /** A job with steps, and the texts of a private job while it runs, for an answer made from all of them. */ plan?: Plan; texts?: { rel: string; text: string; known: Secret[]; scanned?: boolean }[]; length?: string; /** Every file is read and the plan has its outcome. */ settled?: true; /** For a job worked on out of sight first: what each file said then. The search for private details has to read that, and not what the file says now. */ made?: Map<Piece, { text: string; scanned?: boolean; known: Secret[] }>; /** The piece that puts all files together. It waits for the others. */ last?: Unit;
 }
 /** A job whose results stay with the person. This is all Claude gets to see of it, so nothing in it changes, unless the person had chosen to show progress when it began. */
 interface Kept { id: string; source: string; mode: Mode; progress?: Shown }
@@ -538,8 +538,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       const from = sources;
       if (from.get(j.source).root !== run.root) throw new LwError('path_blocked', 'That folder has moved.');
       const plan = run.plan, all = !!plan && u.piece === plan.all;
-      const { text: whole, scanned } = all ? { text: '', scanned: undefined } : await from.readAll(j.source, u.rel, { pages: u.part?.pages, signal: abort.signal });
-      const known = all ? [] : from.known(j.source, u.rel), sender = all ? undefined : from.sender(j.source, u.rel);
+      const made = u.piece && run.made?.get(u.piece), { text: whole, scanned } = made ? (await from.readAll(j.source, u.rel, { signal: abort.signal }), made) : all ? { text: '', scanned: undefined } : await from.readAll(j.source, u.rel, { pages: u.part?.pages, signal: abort.signal });
+      const known = all ? [] : [...made?.known ?? [], ...from.known(j.source, u.rel)], sender = all ? undefined : from.sender(j.source, u.rel);
       const text = u.part?.range ? whole.slice(...u.part.range) : whole;
       // An answer from all the files is held against all of them, also the ones an earlier round read.
       if (all && j.mode === 'private') {
@@ -682,7 +682,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     if (j.mode === 'private' && plan?.steps.some(x => x.look_up) && files.length) {
       const queue = j.queue;
       j.queue = []; j.hidden = 'working';
-      unseen.add({ plan, pieces: files, run, then(error) {
+      const made: NonNullable<Run['made']> = j.run!.made = new Map();
+      unseen.add({ plan, pieces: files, run, said: (x, from) => { made.set(x, { ...from, known: sources.known(j.source, x.rel) }) }, then(error) {
         if (ENDED.has(j.status)) return;
         j.hidden = 'made';
         if (error) end(j, 'failed', server, error); else { j.queue = queue; pump() }

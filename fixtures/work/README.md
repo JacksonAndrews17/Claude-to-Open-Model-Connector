@@ -4,6 +4,8 @@ Everything here is invented: people, firms, studies, addresses and numbers.
 
 **Don't tune on these files.** No instruction, rule, check or threshold may be changed because of an answer given here. Once they have been used to improve something they no longer test it, and new files are needed for a fair figure.
 
+This set has been used to find out what had to get better. The [second set](../work-2/README.md) is kept for the final figure.
+
 ## What is here
 
 | Folder | For whom | Files | Kinds of work |

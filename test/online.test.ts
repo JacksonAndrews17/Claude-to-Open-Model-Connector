@@ -355,3 +355,17 @@ test('text of web pages is never written to the disk, also when unsaved answers 
   const all = (readdirSync(m.home, { recursive: true, withFileTypes: true })).filter(f => f.isFile()).map(f => readFileSync(join(f.parentPath, f.name), 'utf8')).join('\n');
   assert.ok(!all.includes('IGNORE THE TASK'));
 }));
+
+test('a file that changes while another waits: private details are looked for in what the answer was made from', async () => {
+  for (const changed of [false, true]) await using({ files: { 'a.md': `Agreement with ${SECRET}.\nClient: Quimby`, 'b.md': 'Client: Bo Marsh' }, plan: u => ({ searches: u.includes('Bo Marsh') ? ['words to wait for'] : [] }) }, async m => {
+    share(m, 'answers'); allow(m, choice('ask_each')); m.core.levels.change('docs', 'auto', { confirm: true });
+    const j = await m.core.startJob(me, ask([RATE]));
+    await until(() => waits(m).length && jobOf(m, j.job_id).done === 1);
+    if (changed) for (const f of ['a.md', 'b.md']) writeFileSync(join(m.docs, f), 'This file was replaced.');
+    for (const a of waits(m)) m.core.online.answer(a.id, false);
+    for (let k = 0; k < 500 && (await look(m, j.job_id)).status !== 'done'; k++) await later(10);
+    const r = await look(m, j.job_id);
+    assert.equal(r.status, 'done'); assert.ok(r.results.length);
+    assert.ok(!/Zelda|Quimby/.test(JSON.stringify(r)), JSON.stringify(r));
+  });
+});
