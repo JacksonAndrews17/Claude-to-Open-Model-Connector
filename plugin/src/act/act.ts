@@ -35,7 +35,7 @@ export interface ActDeps {
   onWaiting(): void; /** The person paused all work. Nothing new is begun until they go on. */ paused?(): boolean; /** What of Halfdoor itself no page may reach. */ own?(): Own[]; browser?: BrowserDeps; resolve?: Resolve; /** When a start counts as slow. */ slowMs?: number;
   /** What to do with text on a page that talks to an AI, and whether the model is asked to look for it too. */ planted?(): 'leave_out' | 'tell' | 'off'; steering?(): boolean;
 }
-export interface ActSettings { choice: ActChoice; sites: ActSite[]; /** How many forms no longer wait. */ known: number; /** A browser that can be used is here. */ browser: boolean; signing_in?: string }
+export interface ActSettings { choice: ActChoice; sites: ActSite[]; /** How many forms no longer wait. */ known: number; /** A browser that can be used is here. */ browser: boolean; signing_in?: string; /** They said they are done, and the browser is saving it. */ saving?: true }
 export type ActAnswer = 'yes' | 'no' | /** Yes, and this form no longer waits. */ 'always' | /** After a hand-over or a sign-in. */ 'carry_on' | 'finished';
 export interface Acts {
   settings(): ActSettings;
@@ -125,7 +125,7 @@ export function createActs(o: ActDeps): Acts {
   const { home, now } = o, path = join(home, 'acts.json'), list = join(home, 'acts.jsonl'), folders = join(home, 'online-browser');
   const tasks = new Map<string, Running>(), groups = new Map<string, Group>(), /** Windows the person took over and still has open. */ taken = new Map<Page, { r: Running; folders: string[] }>();
   const ports = new Set<number>();
-  let turn: Promise<unknown> = Promise.resolve(), signing: { host: string; close(): Promise<void>; gate: Gate } | undefined, gone = false;
+  let turn: Promise<unknown> = Promise.resolve(), signing: { host: string; close(keep?: boolean): Promise<boolean>; gate: Gate; ending?: Promise<boolean> } | undefined, gone = false;
 
   const read = (): Saved => { try { return Saved.parse(JSON.parse(readFileSync(path, 'utf8'))) as Saved } catch { return { choice: NO_ACTS, sites: [], known: [] } } };
   function write(change: Partial<Saved>) {
@@ -445,7 +445,14 @@ export function createActs(o: ActDeps): Acts {
 
   const need = (host: string): ActSite => { const s = read().sites.find(x => x.host === host); if (!s) throw new LwError('bad_input', 'That site is not on your list.'); return s };
   const busy = () => { if ([...tasks.values()].some(r => LIVE.has(r.view.state) && !(r.view.asks[0]?.kind === 'sign_in'))) throw new LwError('bad_input', 'A task is using the browser. Wait for it, or stop it first.') };
-  async function shut() { const s = signing; signing = undefined; if (s) { await s.close(); s.gate.close() } }
+  /** Closes the sign-in window. One that is being saved is waited for, unless everything stops. Says if the sign-in was kept. */
+  async function shut(how: 'save' | 'close' | 'now' = 'close'): Promise<boolean> {
+    const s = signing;
+    if (!s) return false;
+    if (s.ending && how === 'now') void s.close();
+    s.ending ??= (async () => { try { return await s.close(how === 'save') } finally { s.gate.close(); if (signing === s) signing = undefined } })();
+    return s.ending;
+  }
   function ready(task: string, choice?: ActChoice, confirm?: boolean): string {
     if (gone) throw new LwError('floor_stopped', 'Halfdoor is closing.');
     const text = task.trim(), all = read();
@@ -479,7 +486,7 @@ export function createActs(o: ActDeps): Acts {
   }
   const acts: Acts = {
     closePort(port) { ports.add(port) },
-    settings: () => { const s = read(); return { choice: s.choice, sites: s.sites, known: s.known.length, browser: !!(o.browser?.program ?? findBrowser()), ...(signing && { signing_in: signing.host }) } },
+    settings: () => { const s = read(); return { choice: s.choice, sites: s.sites, known: s.known.length, browser: !!(o.browser?.program ?? findBrowser()), ...(signing && { signing_in: signing.host, ...(signing.ending && { saving: true }) }) } },
     choose(to, confirm) {
       if (looserActs(read().choice, to) && confirm !== true) throw new LwError('needs_confirmation', 'This lets your model do more, so it needs your confirmation.');
       const was = read().choice;
@@ -511,12 +518,12 @@ export function createActs(o: ActDeps): Acts {
     async signedIn(host) {
       const s = siteFor(host);
       if (!s || signing?.host !== s.host) throw new LwError('bad_input', 'Open the site to sign in first.');
-      await shut();
+      if (!await shut('save')) throw new LwError('bad_input', 'Your browser closed before it had saved the sign-in. Sign in once more, please.');
       write({ sites: read().sites.map(x => x.host === s.host ? { ...x, signed_in: now().toISOString() } : x) });
     },
     async signOut(host) {
       const s = need(host);
-      busy(); if (signing?.host === s.host) await shut();
+      busy(); if (signing?.host === s.host) await shut('now');
       rmSync(folderOf(s.host), { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
       write({ sites: read().sites.map(x => x.host === s.host ? { host: x.host, start: x.start } : x) });
     },
@@ -558,7 +565,7 @@ export function createActs(o: ActDeps): Acts {
       if (r.view.state === 'queued') { change(r, { state: 'stopped' }); delete r.view.note }
       for (const p of r.pages.values()) void p.close();
     },
-    stopAll() { for (const id of tasks.keys()) acts.stop(id); void shut() },
+    stopAll() { for (const id of tasks.keys()) acts.stop(id); void shut('now') },
     busy: () => !!signing || [...tasks.values()].some(r => LIVE.has(r.view.state)),
     discard(id) { acts.stop(id); groups.get(id)?.ids.forEach(k => tasks.delete(k)); groups.delete(id); tasks.delete(id) },
     history() {
@@ -573,7 +580,7 @@ export function createActs(o: ActDeps): Acts {
       const temp = `${list}.${process.pid}.tmp`;
       writeFileSync(temp, keep.map(l => JSON.stringify(l) + '\n').join(''), { mode: 0o600 }); replaceFile(temp, list);
     },
-    async close() { gone = true; const open = [...tasks.values()].flatMap(r => [...r.pages.values()]); for (const id of tasks.keys()) acts.stop(id); await shut(); await turn; await Promise.all(open.map(p => p.close().catch(() => {}))) },
+    async close() { gone = true; const open = [...tasks.values()].flatMap(r => [...r.pages.values()]); for (const id of tasks.keys()) acts.stop(id); await shut('now'); await turn; await Promise.all(open.map(p => p.close().catch(() => {}))) },
   };
   return acts;
 }

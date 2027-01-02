@@ -71,7 +71,8 @@
 
     /* ----- sites ----- */
     function signingIn(s, done) {
-      return el('div', { class: 'box', role: 'status' }, el('p', null, el('strong', null, 'Sign in to ', bdi(s), ' in the window that opened.')), el('p', null, 'Halfdoor isn\u2019t connected to that window. Check that the address at the top is the right one. When you\u2019re signed in, come back here.'), el('div', { class: 'row' }, button('I\u2019m signed in', () => act('acts-in', '/api/acts-signed-in', { host: s }, 'The sign-in is kept for this site only.', 30000).then((ok) => { if (ok && done) done(); }), { class: 'primary', fid: 'acts-signed' })));
+      if (state.acts.saving) return el('div', { class: 'box', role: 'status' }, el('p', null, el('strong', null, 'Saving your sign-in to ', bdi(s), '.')), el('p', null, 'Your browser takes up to a minute for this. Leave its window open. It closes by itself.'));
+      return el('div', { class: 'box', role: 'status' }, el('p', null, el('strong', null, 'Sign in to ', bdi(s), ' in the window that opened.')), el('p', null, 'Halfdoor isn\u2019t connected to that window. Check that the address at the top is the right one. When you\u2019re signed in, come back here.'), el('div', { class: 'row' }, button('I\u2019m signed in', () => act('acts-in', '/api/acts-signed-in', { host: s }, 'The sign-in is kept for this site only.', 90000).then((ok) => { if (ok && done) done(); }), { class: 'primary', fid: 'acts-signed' })));
     }
     function sites() {
       const a = state.acts, box = el('input', { id: 'acts-new', type: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: 'example.com', 'data-fid': 'acts-new', on: { input: () => { site = box.value; } } });

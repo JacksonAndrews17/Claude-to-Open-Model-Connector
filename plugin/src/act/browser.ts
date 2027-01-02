@@ -5,7 +5,7 @@
  */
 import { spawn as spawnProcess } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, win32 } from 'node:path';
 import type { Readable, Writable } from 'node:stream';
@@ -24,7 +24,7 @@ export function findBrowser(platform: NodeJS.Platform = process.platform, env: N
   return ['google-chrome', 'google-chrome-stable', 'microsoft-edge', 'brave-browser', 'chromium', 'chromium-browser'].map(b => `/usr/bin/${b}`).find(exists);
 }
 
-export interface BrowserDeps { program?: string; /** For tests. */ flags?: string[]; spawn?: typeof spawnProcess; /** How long the first start may take. */ startMs?: number }
+export interface BrowserDeps { program?: string; /** For tests. */ flags?: string[]; spawn?: typeof spawnProcess; /** How long the first start may take. */ startMs?: number; /** How long to wait for the browser to save a sign-in. */ saveMs?: number }
 export interface OpenBrowser { /** Its own folder. */ folder: string; /** The gate every connection goes through. */ gate: number; /** Gives up on a start that is still going on. */ signal?: AbortSignal }
 const noBrowser = () => new LwError('bad_input', 'This needs Chrome, Edge or Brave on this computer. Install one of them, then try again.');
 
@@ -58,13 +58,46 @@ function askToEnd(c: ChildProcess) {
   spawnProcess(win32.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'taskkill.exe'), ['/PID', String(c.pid)], { stdio: 'ignore', windowsHide: true }).on('error', () => c.kill());
 }
 
+/** The browser's file of sign-ins. Only its time and size are looked at, never what is in it. */
+const about = (folder: string, end = '') => ['Cookies', join('Network', 'Cookies')].map(f => { try { const x = statSync(join(folder, 'Default', f + end)); return { at: x.mtimeMs, size: x.size } } catch { return { at: 0, size: 0 } } });
+const written = (folder: string) => Math.max(...about(folder).map(f => f.at));
+/** A change to that file is under way, or was cut off. */
+const halfway = (folder: string) => about(folder, '-journal').some(f => f.size > 0);
+
+export interface PersonsBrowser {
+  closed: Promise<void>;
+  /**
+   * With `keep`, the window stays open until the browser has saved the sign-in, and the answer says if it was kept.
+   * Chrome saves up to 30 seconds after a change. Closed before that, it starts to save on its way out, and the helper
+   * that does so ends with the browser, often halfway. A second call without `keep` ends the wait.
+   */
+  close(keep?: boolean): Promise<boolean>;
+}
 /** For the person to sign in. Nothing of Halfdoor is connected to it. */
-export function openForPerson(o: OpenBrowser, url: string, d: BrowserDeps = {}): { closed: Promise<void>; close(): Promise<void> } {
+export function openForPerson(o: OpenBrowser, url: string, d: BrowserDeps = {}): PersonsBrowser {
   const program = d.program ?? findBrowser();
   if (!program) throw noBrowser();
   const c = (d.spawn ?? spawnProcess)(program, [...flagsFor(o, d.flags ?? []), '--new-window', url], { stdio: 'ignore', detached: own });
   c.on('error', () => { /* seen as closed */ });
-  return { closed: ended(c), async close() { askToEnd(c); await end(c, 8000) } };
+  const closed = ended(c);
+  let over = false, hurry = false;
+  void closed.then(() => { over = true });
+  async function saved() {
+    const before = written(o.folder), until = Date.now() + (d.saveMs ?? 45_000);
+    while (!over && !hurry && Date.now() < until) {
+      await later(250);
+      if (written(o.folder) <= before || halfway(o.folder)) continue;
+      await later(500);
+      if (!halfway(o.folder)) return true;
+    }
+    return false;
+  }
+  return { closed, async close(keep = false) {
+    hurry ||= !keep;
+    const safe = keep && await saved();
+    askToEnd(c); await end(c, 8000);
+    return safe || (keep && !hurry && !halfway(o.folder));
+  } };
 }
 
 type Msg = { id?: number; method?: string; params?: any; result?: any; error?: { message: string }; sessionId?: string };

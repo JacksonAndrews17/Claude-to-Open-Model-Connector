@@ -9,8 +9,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: [inproc, commit, fixed]
-        again: [1, 2]
+        n: [keep]
+        again: [1, 2, 3]
     runs-on: macos-latest
     timeout-minutes: 14
     steps:

@@ -122,10 +122,10 @@ async function six(mode: string) {
     await later(300);
   }
   if (mode === 'fixed') await later(32_000 - (Date.now() - t0));
-  const t1 = Date.now(); await b.close(); const closed = Date.now() - t1, shut = cookieFile(folder) as Record<string, string>;
+  const t1 = Date.now(), said = await b.close(mode === 'keep'); const closed = Date.now() - t1, shut = cookieFile(folder) as Record<string, string>;
   const p = await openPage({ folder, gate: gate.port }, () => true, { program, flags }); const from = hits.length; await p.go(`http://${host}/`); await p.close();
   const ok = hits.slice(from).some(h => h.host === host && h.cookie);
-  console.log(JSON.stringify({ mode, ok, me, procs: ps.length, net: net.length, waited, closed, t0: t0 % 1e7 }));
+  console.log(JSON.stringify({ mode, ok, said, me, procs: ps.length, net: net.length, waited, closed, t0: t0 % 1e7 }));
   if (!ok || stuck) { console.log(JSON.stringify({ before, stuck, shut }, null, 1)); story(`${folder}-1.json`, host).slice(0, 30).forEach(e => console.log('   ', e)) }
   rmSync(folder, { recursive: true, force: true }); rmSync(`${folder}-1.json`, { force: true }); return ok;
 }
