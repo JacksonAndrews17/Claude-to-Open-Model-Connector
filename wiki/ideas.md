@@ -8,7 +8,7 @@ Not built, and not promised.
 
 ## Mail limits that could become a choice for Outlook
 
-Gmail and Outlook have the same rules today. Gmail's stay until Google's review is over. Google's review doesn't cover Outlook, so these could open up there, each off at first and with one warning. Nothing here is built, and Microsoft's own terms have not been checked for it.
+Apart from looking things up online, which only Outlook can have, Gmail and Outlook have the same rules today. Gmail's stay until Google's review is over. Google's review doesn't cover Outlook, so these could open up there, each off at first and with one warning. Nothing here is built, and Microsoft's own terms have not been checked for it.
 
 | Limit today | The choice it could become | What has to change first |
 |---|---|---|

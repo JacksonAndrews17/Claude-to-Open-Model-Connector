@@ -77,7 +77,7 @@
           } } });
           input.checked = follow ? follow.to === to : on;
           return [el('label', { class: 'choice' + (on ? ' on' : '') + (follow && follow.to === to ? ' asking' : '') }, input, el('span', null, el('strong', null, FOLLOW[to][0]), on ? el('span', { class: 'pill on' }, 'On now') : null, el('span', { class: 'muted' }, FOLLOW[to][1]))),
-            follow && follow.to === to ? yesNo('Confirm telling Claude more', el('strong', null, 'Let Claude have \u201c' + FOLLOW[to][0].replace(/^./, (c) => c.toLowerCase()) + '\u201d?'), FOLLOW_WARNING[to], 'Yes, tell Claude more',
+            follow && follow.to === to ? yesNo('Confirm telling Claude more', el('strong', null, 'Let Claude have \u201c' + FOLLOW[to][0].replace(/^./, (c) => c.toLowerCase()) + '\u201d?'), FOLLOW_WARNING[to] + (to === 'progress' ? '' : ' ' + onlinePart.sharing(f)), 'Yes, tell Claude more',
               () => { pending.delete(f.source); redraw(fid); setFollow(f, to, true); }, () => { pending.delete(f.source); redraw('fo-' + f.follow); }) : null];
         }))),
 

@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import type { Config } from '../contract/config.ts';
 import { LwError } from '../contract/common.ts';
+import { OnlineChoice, SearchPick } from '../contract/online.ts';
 import { editConfig, loadConfig } from '../core/config.ts';
 import { ensureHome, replaceFile } from '../core/home.ts';
 
@@ -19,6 +20,8 @@ export type StartLevel = z.infer<typeof StartLevel>;
 /** `origin` is the one address agreed to, and `card` the hardware address of the computer that answered there then. */
 const Other = z.strictObject({ origin: z.url(), card: z.string().regex(/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/), before: z.strictObject({ base_url: z.url(), name: z.string() }).optional() });
 export type Other = z.infer<typeof Other>;
+/** What the local model may do on the web for one folder, tied to where that folder is. */
+const Web = OnlineChoice.extend({ root: z.string() });
 
 /**
  * Limits the person can lift, for everything at once. The first choice of each is the careful one and the one in force
@@ -47,9 +50,11 @@ export type Limits = { [K in LimitName]: (typeof LIMITS)[K][number] };
 export const Follow = z.enum(['nothing', 'progress', 'answers', 'doubts']);
 export type Follow = z.infer<typeof Follow>;
 
+/** Who the person picked to do the searching. */
+const Search = z.strictObject({ service: SearchPick.shape.service, address: z.url().optional() }).refine(s => s.service !== 'own' || !!s.address);
 const shape = { start_level: StartLevel, unread_chars: z.number().int().min(USUAL_CHARS).max(MOST_CHARS), other: Other, saved: z.literal(true),
-  limits: z.record(z.string(), z.string()), follow: z.record(z.string(), z.strictObject({ root: z.string(), to: Follow })) };
-export interface Agreed { start_level?: StartLevel; unread_chars?: number; other?: Other; /** Ollama may save what it reads, because Halfdoor can't prevent it here. */ saved?: true; limits?: Record<string, string>; /** By folder. `root` ties it to the folder it was chosen for. */ follow?: Record<string, { root: string; to: Follow }> }
+  limits: z.record(z.string(), z.string()), follow: z.record(z.string(), z.strictObject({ root: z.string(), to: Follow })), online: z.record(z.string(), Web), search: Search };
+export interface Agreed { start_level?: StartLevel; unread_chars?: number; other?: Other; /** Ollama may save what it reads, because Halfdoor can't prevent it here. */ saved?: true; limits?: Record<string, string>; /** By folder. `root` ties it to the folder it was chosen for. */ follow?: Record<string, { root: string; to: Follow }>; online?: Record<string, z.infer<typeof Web>>; search?: z.infer<typeof Search> }
 
 const path = (home: string) => join(home, 'agreed.json');
 /** Anything missing or damaged counts as never agreed. */

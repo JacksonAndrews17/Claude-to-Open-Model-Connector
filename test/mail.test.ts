@@ -403,6 +403,39 @@ test('the setup page lists folders only, so it never writes a rule for a mailbox
   assert.deepEqual([s.folders, s.block.rules], [[], []]);
 });
 
+test('words from Gmail never go online, whatever anyone asks for', async t => {
+  const r = await room(t, { model: blindModel(() => '{"items":[{"rate":"20"}]}') });
+  await r.connect('google');
+  r.choose('google', { days: 5 });
+  const free = { level: 'allow' as const, own_addresses: true, home_network: true };
+  assert.throws(() => r.core.online.setFolder('mail-1', free, true), code('unknown_source'));
+  const { job_id } = await r.core.startJob(me, { ...jobFor(), instruction: undefined, output_schema: undefined, trial: undefined, steps: [{ id: 'a', title: 'A', kind: 'judge', look_up: true, instruction: 'What is the rate?', output_schema: { type: 'object', properties: { rate: { type: 'string' } } } }] } as never);
+  const job = () => r.core.work.jobs().find(j => j.job_id === job_id)!;
+  assert.equal(job().online, undefined, 'the app offers no choice that does nothing');
+  assert.throws(() => r.core.work.goOnline(job_id, free), code('bad_input'));
+  r.core.work.start(job_id);
+  await until(() => job().state === 'done');
+  assert.deepEqual([r.core.online.history(), r.core.online.waiting()], [[], []]);
+  assert.ok(!r.model.requests.some(q => JSON.stringify(q).includes('You prepare')), 'nothing is even planned');
+});
+
+test('Outlook: lookups are off until the person chooses them, and then follow the same rules', async t => {
+  const r = await room(t, { model: { answer: q => q.system.startsWith('You prepare') ? '{"searches":["current VAT rate"]}' : (blindModel(() => '{"items":[{"rate":"20"}]}').answer as (r: typeof q) => string)(q) } });
+  await r.connect('microsoft'); r.choose('microsoft', { days: 5 });
+  assert.equal(r.core.online.folder('mail-1').level, 'off');
+  const ask = { level: 'ask_each' as const, own_addresses: false, home_network: false };
+  assert.throws(() => r.core.online.setFolder('mail-1', ask, false), code('needs_confirmation'));
+  await r.core.online.choose({ service: 'parallel' }, true);
+  r.core.online.setFolder('mail-1', ask, true);
+  const { job_id } = await r.core.startJob(me, { ...jobFor(), instruction: undefined, output_schema: undefined, trial: undefined, steps: [{ id: 'a', title: 'A', kind: 'judge', look_up: true, instruction: 'What is the rate?', output_schema: { type: 'object', properties: { rate: { type: 'string' } } } }] } as never);
+  const job = () => r.core.work.jobs().find(j => j.job_id === job_id)!;
+  void r.core.work.start(job_id);
+  await until(() => r.core.online.waiting().length > 0);
+  for (const a of r.core.online.waiting()) assert.equal(a.words, 'current VAT rate');
+  await until(() => { for (const a of r.core.online.waiting()) r.core.online.answer(a.id, false); return job().state === 'done' });
+  assert.deepEqual(r.core.online.history(), []);
+});
+
 test('the looser limits never reach mail: the person still picks, nothing is kept on the disk, and doubts stay here', async t => {
   const r = await room(t);
   await r.ready('google'); r.choose('google', { days: 30, most: 100, only: [], never: [] });

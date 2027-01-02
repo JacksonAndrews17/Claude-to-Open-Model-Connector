@@ -141,6 +141,21 @@ The Jobs screen ([`67-jobs.js`](../pages/approval/67-jobs.js), with its calls in
 - **A trial from a waiting job:** "Read all" then starts that job, so none is left waiting for ever.
 - **Doubtful answers come first,** and a screen with a warning favors no button.
 
+### Looking things up online
+
+[`src/online`](../src/online) and [`look-up.ts`](../src/work/look-up.ts). A step can carry `look_up: true`. That only suggests: the person decides, in the window.
+
+- **The choice** is for a folder or one job: `off` (the start), `ask_each`, `ask_if_private` or `allow`. Two more are off at first: `own_addresses` (open addresses the model wrote) and `home_network` (let those lead to the home network). Anything looser needs `confirm: true`. Anything stricter counts at once, also for what already waits. A folder's choice is in `agreed.json`, tied to the place on disk, so a moved folder starts at `off`.
+- **The order is the protection.** First the model plans searches from the task and the file. Then Halfdoor checks the words, asks if it must, writes the line in `online.jsonl` and sends. Then it opens the first three pages in the search company's own order. Only then does the model see any page, in the question that gives the final answer. Nothing is sent after that, so a page can't start a search, choose a page or change what is sent. For the same reason a step that uses what another looked up can't look anything up itself.
+- **Checks on the words** are the hiding checks for an answer, and a look for four words in a row from the file, long codes, and addresses that carry words. At `allow` nobody is asked and only the quick checks run, for the list.
+- **Stricter counts for words that were let through too.** Just before each one goes out it is held against the setting again, and asked about if it no longer passes, with the full checks. A no that came from the setting or a stop ends with it. A no from the person ends when they have the piece done again.
+- **In a private folder Claude learns nothing of it.** No tool, event, status, count, error or receipt says what the choice is, or whether something was looked up, waited or was refused. Results of a job with `look_up` stay with the person, a trial too, unless `follow` is at `answers` or `doubts`. Then each file's part is made in the unseen queue, and the job goes on in view only when all files are through. What a file said at its first read is kept in memory until the job ends, and the search for private details reads that, because the file can change while it waits. This is so whatever the choice is, so the order of events says nothing. At `progress` the counts come at the end. At `doubts` a missing look counts like any other doubt.
+- **In an open folder** Claude can tell that a job waits for the person. About a missing look it gets one fixed sentence, without the words or the reason.
+- **Answers can hold text from web pages.** The note beside every result says so, in every job, and the person is told once when both choices are on. That text is never written to the disk, only the addresses and times.
+- **Pages** are fetched with GET, without cookies or sign-ins, up to 2 MB, 15 seconds and five redirects. Each name is turned into a number once and checked before the connection. Only public addresses on ports 80 and 443 are opened. With `home_network` the first address may be on the home network, but no page can redirect there. This computer itself is never opened.
+- **Who searches** is the person's pick, in [`services.ts`](../src/online/services.ts): `parallel`, `brave` with their own key, or `own`, a SearXNG address. Nothing is picked at first, and no choice but `off` is taken until something is. It is kept as `search` in `agreed.json`. The key is kept like a mailbox sign-in, in `search-key.json`, or only in memory. It never comes back out to the window, the log or Claude. Their own server may be on this computer or the home network, because the person typed the address. Redirects are refused.
+- **Gmail is left out.** Google and the person were told that those messages are only read on this computer. Outlook has the same choices as a folder.
+
 ### Saving results
 
 [`src/files`](../src/files) turns a finished job into new files, when the person asks for it in the app. `createSaver` is the `Saver` of `work.ts`.
@@ -437,6 +452,7 @@ Only the Halfdoor app reaches these. Claude has no tool for them.
 | `jobs/` | Results of open-folder jobs, with origin tags. Private results are never written here |
 | `roles/` | The person's own worker roles. Optional |
 | `numbers.json` | How far the numbers in labels have got. Nothing about what they stand for |
+| `online.jsonl` | Every search and page a local model looked up: time, job, file, words, address and warnings. Real file names, for the person only |
 | `received.jsonl` | The exact text Claude received, with time, job and size. Names shown by `list_sources` have no job |
 | `receipts/` | One file per receipt |
 | `records.json` | When to delete old records. Missing until the person chooses |

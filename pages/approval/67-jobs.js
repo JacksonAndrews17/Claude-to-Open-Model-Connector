@@ -48,7 +48,7 @@
       forget();
       open = null;
     }
-    function forget() { mine++; data = null; dataSig = pageSig = ''; view = at = asking = problem = part = ''; change = false; all = AT_ONCE; form = {}; picked = new Set(); saved = null; sources.clear(); }
+    function forget() { mine++; data = null; dataSig = pageSig = ''; view = at = asking = problem = part = ''; change = false; all = AT_ONCE; form = {}; picked = new Set(); saved = null; sources.clear(); onlinePart.forget(); }
 
     function openJob(id) { forget(); page.replaceChildren(); open = id; if (tab !== 'work') showTab('work'); else draw(); top(); }
     function openList() { const was = open; forget(); open = null; draw(); window.scrollTo(0, 0); const r = rows.querySelector('[data-fid="job-' + was + '"]') || rows.querySelector('h2'); if (r) { if (r.tagName === 'H2') r.tabIndex = -1; r.focus({ preventScroll: true }); } }
@@ -58,7 +58,7 @@
 
     /** Fetched when something about the job changed, not on every look. */
     async function load(j) {
-      const sig = JSON.stringify([j.state, j.failed, j.doubtful, j.rounds, j.unsaved, j.state === 'running' ? 0 : j.done, part]);
+      const sig = JSON.stringify([j.state, j.failed, j.doubtful, j.rounds, j.unsaved, j.state === 'running' ? 0 : j.done, part, j.looked, j.online && j.online.choice]);
       if (sig === dataSig) return;
       dataSig = sig;
       const id = j.job_id, turn = ++mine, r = await ask('GET', '/api/work?job=' + encodeURIComponent(id) + (part && '&step=' + encodeURIComponent(part)));
@@ -93,18 +93,18 @@
     /* ----- the list ----- */
 
     function drawList() {
-      const sig = JSON.stringify([list().map((j) => [j.job_id, j.title, j.state, j.files, j.done, j.failed, j.doubtful, j.unsaved, j.needs, Object.keys(j.marked).length]), state.folders, state.kept]);
+      const sig = JSON.stringify([list().map((j) => [j.job_id, j.title, j.state, j.files, j.done, j.failed, j.doubtful, j.unsaved, j.needs, j.online && j.online.waiting.length, Object.keys(j.marked).length]), state.folders, state.kept]);
       if (sig === listSig && rows.childElementCount) return;
       listSig = sig;
       const row = (j) => el('button', { type: 'button', class: 'line', 'data-fid': 'job-' + j.job_id, on: { click: () => openJob(j.job_id) } }, icon(ICON),
         el('span', { class: 'grow' }, el('strong', null, bdi(j.title)), el('span', { class: 'muted' }, line(j))),
-        j.state === 'to_start' ? el('span', { class: 'pill' }, 'Ready to start') : j.trial ? (ended(j) && Object.keys(j.marked).length < j.done ? el('span', { class: 'pill' }, 'To check') : '') : j.unsaved && ended(j) ? el('span', { class: 'pill' }, 'Not saved') : '', icon(CHEVRON));
+        j.online && j.online.waiting.length ? el('span', { class: 'pill' }, 'May this go out?') : j.state === 'to_start' ? el('span', { class: 'pill' }, 'Ready to start') : j.trial ? (ended(j) && Object.keys(j.marked).length < j.done ? el('span', { class: 'pill' }, 'To check') : '') : j.unsaved && ended(j) ? el('span', { class: 'pill' }, 'Not saved') : '', icon(CHEVRON));
       const group = (title, js) => (js.length ? [el('h3', { class: 'day' }, title), el('div', { class: 'card lines' }, js.map(row))] : []);
       const js = list();
       swap(rows, [!js.length ? [el('h2', null, 'Jobs'), el('p', { class: 'lead' }, 'Bigger work on your files, done on this computer.'),
         el('section', { class: 'card' }, el('h3', null, 'No jobs yet'), el('p', null, 'Tell Claude what you need in your own words, such as \u201cGo through my bills and list what is due\u201d. Claude plans the steps. You check a few answers here, then let it do the rest.'))]
         : [el('h2', null, 'Jobs'), el('p', { class: 'lead' }, 'Bigger work on your files, done on this computer.'),
-          group('Waiting for you', js.filter((j) => j.state === 'to_start')), group(state.model_saves === 'ask' ? 'On hold' : 'Working now', js.filter((j) => j.state === 'running')), group('Finished', js.filter(ended))],
+          group('Waiting for you', js.filter((j) => j.state === 'to_start' || (j.online && j.online.waiting.length))), group(state.model_saves === 'ask' ? 'On hold' : 'Working now', js.filter((j) => j.state === 'running' && !(j.online && j.online.waiting.length))), group('Finished', js.filter(ended))],
         (state.kept || []).length ? [el('h3', { class: 'day' }, 'Kept for next time'), el('div', { class: 'card lines' }, state.kept.map((k) => el('button', { type: 'button', class: 'line', 'data-fid': 'job-' + k.id, on: { click: () => openJob(k.id) } }, icon(KEEP), el('span', { class: 'grow' }, el('strong', null, bdi(k.title)), k.for_what ? el('span', { class: 'muted' }, bdi(k.for_what)) : null), icon(CHEVRON))))] : []]);
     }
     function line(j) {
@@ -120,7 +120,7 @@
     function drawJob(j) {
       // Nothing moves while the person types. It is drawn as soon as they leave the box.
       const typing = page.contains(document.activeElement) && /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox' && document.activeElement.type !== 'radio';
-      const sig = JSON.stringify([j, view, at, change, all, asking, problem, [...picked], saved, state.stopped, !!state.other_computer, !!state.model_off, state.model_saves || null, waitingIn(j), isMail(j) && state.folders.map((f) => [f.source, f.mode]), dataSig, left0(j), state.limits, followed(j)]);
+      const sig = JSON.stringify([j, view, at, change, all, asking, problem, [...picked], saved, state.stopped, !!state.other_computer, !!state.model_off, state.model_saves || null, waitingIn(j), isMail(j) && state.folders.map((f) => [f.source, f.mode]), dataSig, left0(j), onlinePart.sig(), state.limits, followed(j)]);
       if (sig === pageSig || (pageSig && typing)) return;
       // The state is a step ahead of the answers for a moment. They are on their way.
       if (data.job.state !== j.state) return;
@@ -136,7 +136,8 @@
         : view === 'sum' || !nextOpen(j) ? trialDone(j) : one(j, nextOpen(j));
       const had = page.contains(document.activeElement);
       const y = first ? null : window.scrollY, unfolded = new Map([...page.querySelectorAll('summary[data-fid]')].map((s) => [s.dataset.fid, s.parentElement.open]));
-      swap(page, [back(), again ? working(j) : null, kids]);
+      const web = j.online && !['save', 'saved', 'note', 'keep'].includes(view) && j.state !== 'to_start';
+      swap(page, [back(), again ? working(j) : null, web ? onlinePart.asks(j) : null, kids, web && asking !== 'remove' ? online(j) : null]);
       // One way back at a time, to the screen before this one.
       if (page.querySelector('[data-fid=up].back')) page.firstChild.remove();
       if (problem) { const p = el('p', { class: 'box bad', role: 'alert' }, safe(problem)), d = page.querySelector('.decide'); if (d) d.before(p); else page.append(p); }
@@ -153,6 +154,8 @@
       const s = data.job.steps.find((x) => x.id === j.output), text = s && ((s.code && s.code.do === 'fill_template') || (!s.code && !s.output_schema && s.kind === 'write'));
       return text ? (s.over === 'all_together' ? 'A document' : 'A document for each file') : 'A table';
     }
+    /** What the model may look up, and what it did. */
+    const online = (j) => onlinePart.job(j, data.job, again);
     /** Claude sees how far this one is: allowed when it began, and still. */
     const followed = (j) => !!j.shows_progress && state.folders.some((f) => f.source === j.source && f.mode === 'private' && f.follow !== 'nothing');
     /** What is not saved yet would be gone after a restart. */
@@ -167,11 +170,12 @@
         el('h2', null, bdi(j.title)), el('p', { class: 'lead' }, 'Ready to start. This is what will happen.'),
         el('section', { class: 'card' },
           el('dl', { class: 'facts jobs-facts' }, el('dt', null, 'Reads'), el('dd', null, things(j, j.files) + ' in ', bdi(folder(j))),
-            el('dt', null, 'You get'), el('dd', null, gives(j) + ', to check and save as new files'), el('dt', null, 'Claude sees'), el('dd', null, sees(j)),
+            el('dt', null, 'You get'), el('dd', null, gives(j) + ', to check and save as new files'), el('dt', null, 'Claude sees'), el('dd', null, sees(j)), j.online ? [el('dt', null, 'Goes online'), el('dd', null, onlinePart.line(j))] : null,
             quiet(j) && fleeting(j) ? [el('dt', null, 'Remember'), el('dd', null, 'Save the results when it is done. Restarting the computer before that loses them.')] : null)),
         el('section', { class: 'card' }, el('div', { class: 'item-head' }, el('h3', null, steps.length === 1 ? 'The work' : 'The steps'),
           can ? btn(change ? 'Done' : 'Change who does what', () => { change = !change; again('change'); }, { class: 'quiet', fid: 'change', needs: '' }) : null),
         el('ol', { class: 'jobs-steps' }, steps.map((s) => step(j, s)))),
+        j.online ? online(j) : null,
         scored.length ? el('details', { class: 'card jobs-scores' }, el('summary', { 'data-fid': 'scores' }, 'How good is my model at this?'),
           el('p', { class: 'muted' }, 'The mark is the best estimate. The wider the band, the less sure it is. These are suggestions, and you can give your model any of this work.'), scored.map(meter)) : null,
         asking === 'remove' ? removing(j) : null,
@@ -224,7 +228,7 @@
     function running(j) {
       return [
         el('h2', null, bdi(j.title)),
-        el('p', { class: 'lead' }, state.model_saves === 'ask' ? 'On hold. Nothing is read until you answer the first note above.' : state.model_off ? (state.other_computer ? 'On hold, because the model on your other computer is not answering. Check that it is on.' : 'On hold, because your model is not answering. Open Ollama or LM Studio, and it goes on by itself.') : ModelWhere() + ' is reading ' + (j.trial ? 'a few files as a trial.' : 'your files.')),
+        el('p', { class: 'lead' }, j.online && j.online.waiting.length ? 'Waiting for you before something is looked up.' : state.model_saves === 'ask' ? 'On hold. Nothing is read until you answer the first note above.' : state.model_off ? (state.other_computer ? 'On hold, because the model on your other computer is not answering. Check that it is on.' : 'On hold, because your model is not answering. Open Ollama or LM Studio, and it goes on by itself.') : ModelWhere() + ' is reading ' + (j.trial ? 'a few files as a trial.' : 'your files.')),
         el('section', { class: 'card' }, bar(j), el('div', { class: 'item-head' }, el('strong', null, number(j.done + j.failed) + ' of ' + number(j.files) + (j.files === 1 ? ' file' : ' files')), el('span', { class: 'muted' }, left0(j))),
           el('p', { class: 'muted' }, quiet(j) ? (followed(j) ? 'Claude sees how many files are done, and nothing else.' : j.mode === 'private' ? 'Claude can\u2019t see any of this.' : 'Claude gets none of these answers.') : j.mode === 'private' ? (read1st(j) ? 'Each answer waits for you before Claude can have it.' : 'Claude gets the answers that pass what you chose for this folder.') : 'Claude gets the answers, because this is an open folder.')),
         failures(j, false),
@@ -379,6 +383,7 @@
         el('div', { class: 'card lines' }, us.map((u) => el('button', { type: 'button', class: 'line', 'data-fid': 'row-' + u.id, on: { click: () => go('one', u.id) } }, el('span', { class: 'grow' }, el('strong', null, fileOf(j, u.file)), u.doubts.length ? el('span', { class: 'muted' }, '\u26a0 ', safe(whys(u)[0])) : null),
           j.marked[u.id] === 'right' ? el('span', { class: 'muted' }, '\u2713 Looks right') : j.marked[u.id] ? el('span', { class: 'pill' }, MARKS[j.marked[u.id]].replace(' that isn\u2019t in the file', '')) : el('span', { class: 'muted' }, 'Not checked'), icon(CHEVRON)))),
         failures(j, true),
+        j.online && j.online.own && j.online.choice.level !== 'off' ? el('p', { class: 'muted small' }, 'What you allowed for this trial also counts when you read all the files: ' + onlinePart.line(j).replace(/^./, (c) => c.toLowerCase()) + '.') : null,
         el('div', { class: 'decide jobs-go' }, bad ? go1('') : btn('Write Claude a note', () => go('note'), { fid: 'note', needs: '' }), btn('Try ' + TRIAL + ' other files', () => runAgain(TRIAL), { fid: 'more', needs: 'release' }), bad ? btn('Write Claude a note', () => go('note'), { class: 'primary', fid: 'note', needs: '' }) : go1('primary')),
         el('div', { class: 'row' }, open1 && said.length ? btn('Check the other ' + (open1 === 1 ? 'one' : open1), () => go('one', nextOpen(j)), { class: 'quiet', fid: 'rest', needs: '' }) : null, btn('See it as a table', () => go('table'), { class: 'quiet', fid: 'table', needs: '' })), asking === 'remove' ? removing(j) : removeRow(j)];
     }

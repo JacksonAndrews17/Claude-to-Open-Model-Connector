@@ -98,7 +98,7 @@ export function resetChoices(home: string, levels: Levels): void {
   }
   // The ones that loosen a rule go too. Back to a model here, if there was one.
   if (readAgreed(home).other?.before) createOther(home).stop();
-  writeAgreed(home, { other: undefined, start_level: undefined, unread_chars: undefined, saved: undefined, limits: undefined, follow: undefined });
+  writeAgreed(home, { other: undefined, start_level: undefined, unread_chars: undefined, saved: undefined, limits: undefined, follow: undefined, online: undefined, search: undefined });
   editConfig(home, raw => {
     for (const [part, keys] of [['model', ['max_parallel', 'timeout_seconds']], ['approval', ['expires_minutes', 'max_release_chars']], ['attribution', ['documents']]] as const) {
       const p = raw[part] as Record<string, unknown> | undefined;
