@@ -269,7 +269,7 @@
     }
 
     /* Pausing is in each folder, so this only leads there. */
-    const pausePage = () => { const list = secret(); return [el('p', { class: 'lead' }, 'Claude then gets everything from that folder, with nothing hidden or held. It is meant for trying things out with invented files. Choose the folder, then \u201cAdvanced\u201d.'),
+    const pausePage = () => { const list = secret(); return [el('p', { class: 'lead' }, 'Claude then gets everything from that folder, with nothing hidden or held. Use it at your own risk. Choose the folder, then \u201cAdvanced\u201d.'),
       el('div', { class: 'card lines' }, list.length ? list.map((f) => button([el('span', { class: 'grow' }, el('strong', null, bdi(folderName(f))), el('span', { class: 'muted' }, LEVEL_ROW[f.level])), icon('M9 6l6 6-6 6')], () => openFolder(f), { class: 'line set', needs: '', fid: 'p-' + f.source })) : el('p', { class: 'line muted' }, 'You have no private folders yet.'))]; };
 
     /* Drawing */

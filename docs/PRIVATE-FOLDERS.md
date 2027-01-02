@@ -2,7 +2,7 @@
 
 This guide is for people who have never opened a terminal. You will only edit settings and click buttons.
 
-> **Practise with invented files only** until [LIMITATIONS.md](../LIMITATIONS.md) says otherwise.
+> **Use it at your own risk.** Hiding misses some details, so practise with files that aren't private first. What it can't protect is in [LIMITATIONS.md](../LIMITATIONS.md).
 
 Setting up well **lowers the risk that Claude reads a private file directly. It does not remove it.**
 
@@ -121,7 +121,7 @@ You choose for each private folder, or for all of them at once in **Settings**. 
 
 The last two rely on automatic hiding to catch everything, and it will not. Checking less needs your confirmation in the app. Checking more applies at once. Claude has no tool to change either. An answer longer than about 800 words waits for you in any case. You can raise that in the same place, to about 12,000 words.
 
-Under **Advanced** in a folder you can also **pause protection** for a set time (30 minutes unless changed, 8 hours at most). Nothing is hidden or held then, except answers from scans, which wait unless you changed that. Use it only with invented files.
+Under **Advanced** in a folder you can also **pause protection** for a set time (30 minutes unless changed, 8 hours at most). Nothing is hidden or held then, except answers from scans, which wait unless you changed that. Use it at your own risk.
 
 In the settings file these are `ask_every`, `ask_per_job`, `ask_if_flagged`, `auto` and `bypass`.
 
