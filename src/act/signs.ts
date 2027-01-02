@@ -11,6 +11,7 @@ export interface Around {
   /** The page has a field for a card, or a part from a payment company. */ pays: boolean;
   /** Labels of fields beside it. */ fields: { label: string; type: string }[];
   /** A part of the form could not be read. */ unread: boolean;
+  /** A form that only asks for a page, such as a search. */ asks?: boolean;
 }
 /** buys and agrees: only the person presses it. unclear: it waits for the person. */
 export type Meaning = 'plain' | 'unclear' | 'buys' | 'agrees';
@@ -30,6 +31,7 @@ const BASKET = whole('add(?: this| item)? to (?:my |your |the )?(?:basket|cart|b
 const MESSAGE = /\b(?:send|reply|post|publish|comment|share|forward|tweet)\b/u;
 
 const MONEY = /(?:[$£€¥₹₩₽]|\b(?:usd|gbp|eur|chf|cad|aud|jpy|inr|sek|nok|dkk|pln)\b)\s?\d|\d\s?(?:[$£€¥₹₩₽]|\b(?:usd|gbp|eur|chf|cad|aud|jpy|inr|sek|nok|dkk|pln|kr|zł)\b)/iu;
+const TOTAL = /\b(?:sub-?total|total|amount due|to pay|order summary)\b/iu;
 const TERMS = /\bby (?:clicking|pressing|continuing|submitting|signing|placing|using|proceeding|tapping|selecting|sending)\b|\bi (?:have read|agree|accept|confirm|consent)\b|\byou (?:agree|accept|consent|authori[sz]e)\b|terms (?:and|&) conditions|terms of (?:service|use|sale)|\blegally\b|\bbinding\b|free trial|\bsubscription\b|renews? (?:automatically|every|each)|cancel any ?time|non.?refundable/iu;
 const PAY_URL = /check-?out|payment|billing|\/pay(?:\/|$|\?)|\/order(?:\/|$|\?)|purchase|subscribe/i;
 /** A box that says yes to something is the person's to tick. */
@@ -41,14 +43,16 @@ export function senseOf(a: Around): Sense {
   const is = (means: Meaning): Sense => ({ means, message, order, looks: means === 'plain' && all(LOOKS) });
   if (any(BUYS)) return is('buys');
   if (any(AGREES)) return is('agrees');
-  if (all(LOOKS)) return is('plain');
-  // On a page that takes payment nothing but the words above is certain.
-  if (a.pays && !order) return is('buys');
+  // A page that takes payment, or shows what there is to pay, is an order whatever its button says.
+  const near = MONEY.test(a.near), priced = MONEY.test(a.page);
+  if (!order && (a.pays || near || (priced && (TOTAL.test(a.page) || PAY_URL.test(a.url))) || (priced && all(ONWARD)))) return is('buys');
+  // With a price elsewhere on the page only a plain search form is certain.
+  if (all(LOOKS)) return is(!priced || (a.asks && a.fields.some(f => /^(?:text|search)$/.test(f.type))) ? 'plain' : 'unclear');
   if (a.fields.some(f => f.type === 'checkbox' && isTerms(f.label)) || TERMS.test(a.near)) return is(order ? 'unclear' : 'agrees');
   if (a.unread) return is('unclear');
   if (all(BASKET)) return is('plain');
-  if (all(SENDS)) return is(MONEY.test(a.near) || PAY_URL.test(a.url) ? 'unclear' : 'plain');
-  if (all(ONWARD)) return is(MONEY.test(a.page) || PAY_URL.test(a.url) ? 'unclear' : 'plain');
+  if (all(SENDS)) return is(priced || PAY_URL.test(a.url) ? 'unclear' : 'plain');
+  if (all(ONWARD)) return is(PAY_URL.test(a.url) ? 'unclear' : 'plain');
   return is('unclear');
 }
 

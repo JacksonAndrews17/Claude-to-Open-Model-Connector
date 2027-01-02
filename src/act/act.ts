@@ -44,7 +44,7 @@ export interface Acts {
   start(o: { task: string; facts?: string; choice?: ActChoice; confirm?: boolean }): string;
   answer(id: string, to: ActAnswer, values?: string[]): Promise<void>;
   tasks(): ActTask[]; waiting(): ActAsk[];
-  stop(id: string): void; discard(id: string): void;
+  stop(id: string): void; stopAll(): void; /** A task runs or waits, or the person is signing in. */ busy(): boolean; discard(id: string): void;
   history(): ActLine[]; clear(): void; prune(before: string): void;
   close(): Promise<void>;
 }
@@ -60,6 +60,7 @@ interface Running {
 /** A finished plan. Nothing of it has touched the page. */
 interface Plan { look: Seen; fields: { thing: SeenThing; value: string }[]; button?: SeenThing; sense?: Sense; left: string[]; form: number }
 
+const LIVE = new Set<ActTask['state']>(['working', 'waiting', 'handed_over']);
 const MOST_TASKS = 30, MOST_LINES = 2000, KEEP_READ = 400_000;
 export const AUTOMATIC = 'Sent automatically by an assistant on my computer. I have not read this message myself.';
 const same = (s: string) => clean(s).toLowerCase().replace(/\s+/g, ' ').trim();
@@ -74,6 +75,8 @@ export function brings(value: string, from: string, known: string): boolean {
 }
 const covers = (site: string, host: string) => host === site || host.endsWith(`.${site}`);
 /** Names under which anyone can have a site, so one of them alone is not a site. */
+/** Gmail stays out: the text for Google's review says that Halfdoor only reads its messages. */
+export const closedSite = (host: string): boolean => /^(?:mail|inbox)\.google\.com$|(?:^|\.)(?:gmail|googlemail)\.com$/.test(host);
 const SHARED = /^(?:(?:co|com|org|net|gov|ac|edu|ne|or|go)\.[a-z]{2}|github\.io|gitlab\.io|vercel\.app|netlify\.app|pages\.dev|workers\.dev|web\.app|firebaseapp\.com|herokuapp\.com|blogspot\.com|wordpress\.com|appspot\.com|azurewebsites\.net|cloudfront\.net|amazonaws\.com|myshopify\.com)$/;
 
 export function createActs(o: ActDeps): Acts {
@@ -122,6 +125,7 @@ export function createActs(o: ActDeps): Acts {
       if (u === 'about:blank') return true;
       let at: URL;
       try { at = readAddress(u) } catch { return false }
+      if (closedSite(at.hostname)) return false;
       const s = siteFor(at.hostname), c2 = choiceOf(r);
       if (own) return s?.host === site.host && c2.sign_in;
       return s ? !(c2.sign_in && s.signed_in) : c2.sites === 'any';
@@ -148,7 +152,7 @@ export function createActs(o: ActDeps): Acts {
     if (button.type === 'off') return 'That button is switched off. Something may still be missing.';
     const form = look.forms[button.form]!, other = fields.find(f => f.thing.form !== button.form);
     if (other) return `"${other.thing.label}" and the button belong to different forms.`;
-    const sense = senseOf({ labels: button.labels, near: form.near, page: look.text, url: look.url, pays: look.pays, unread: form.unread, fields: look.things.filter(t => t.role === 'field' && t.form === button.form).map(t => ({ label: t.label, type: t.type ?? '' })) });
+    const sense = senseOf({ labels: button.labels, near: form.near, page: look.text, url: look.url, pays: look.pays, unread: form.unread, asks: form.asks, fields: look.things.filter(t => t.role === 'field' && t.form === button.form).map(t => ({ label: t.label, type: t.type ?? '' })) });
     return { look, fields, button, sense, left: [...left, ...form.secrets, ...form.files], form: button.form };
   }
   /** What a plan is, apart from its values. The same form has the same one tomorrow. */
@@ -176,7 +180,11 @@ export function createActs(o: ActDeps): Acts {
       if (typed && f.value.trim()) {
         if (brings(f.value, others, known)) w.add('from_other_site');
         if (brings(f.value, here, known)) w.add('from_page');
-        if (level !== 'allow') { const r2 = await o.check(f.value, known, r.abort.signal); r2.warnings.forEach(x => w.add(x)); hidden = r2.private }
+        if (level !== 'allow') { const r2 = await o.check(f.value, known, r.abort.signal); 
+          // What the person wrote in the task themselves is meant to be used.
+          hidden = r2.private.filter(v => !same(r.view.task).includes(same(v)));
+          for (const x of r2.warnings) if (x !== 'private_detail' || hidden.length) w.add(x);
+        }
       }
       fields.push({ label: f.thing.label || 'A field without a name', value: f.value, private: hidden, warnings: [...w] });
       w.forEach(x => all.add(x));
@@ -231,6 +239,7 @@ export function createActs(o: ActDeps): Acts {
     const said = text.trim(), known = `${r.view.task}\n${r.facts}`;
     let u: URL;
     try { u = readAddress(/^https?:\/\//i.test(said) ? said : `https://${said}`) } catch { return 'That is not a web address.' }
+    if (closedSite(u.hostname)) return 'Halfdoor does not act in Gmail.';
     const site = siteFor(u.hostname), c = choiceOf(r);
     if (!site && c.sites !== 'any') { note(r, 'not_allowed', u.hostname, 'Opening it', 'allowed'); return `${u.hostname} is not one of the sites the person named.` }
     // The bare site opens where the person said. A longer address can carry words, so it has to come from them too.
@@ -337,7 +346,7 @@ export function createActs(o: ActDeps): Acts {
   }
 
   const need = (host: string): ActSite => { const s = read().sites.find(x => x.host === host); if (!s) throw new LwError('bad_input', 'That site is not on your list.'); return s };
-  const busy = () => { if ([...tasks.values()].some(r => ['working', 'waiting', 'handed_over'].includes(r.view.state) && !(r.view.asks[0]?.kind === 'sign_in'))) throw new LwError('bad_input', 'A task is using the browser. Wait for it, or stop it first.') };
+  const busy = () => { if ([...tasks.values()].some(r => LIVE.has(r.view.state) && !(r.view.asks[0]?.kind === 'sign_in'))) throw new LwError('bad_input', 'A task is using the browser. Wait for it, or stop it first.') };
   async function shut() { const s = signing; signing = undefined; if (s) { await s.close(); s.gate.close() } }
   const acts: Acts = {
     settings: () => { const s = read(); return { choice: s.choice, sites: s.sites, known: s.known.length, browser: !!(o.browser?.program ?? findBrowser()), ...(signing && { signing_in: signing.host }) } },
@@ -353,6 +362,7 @@ export function createActs(o: ActDeps): Acts {
       let u: URL;
       try { u = readAddress(/^https?:\/\//i.test(t) ? t : `https://${t}`) } catch { throw new LwError('bad_input', 'Type the address of a site, such as example.com.') }
       const host = u.hostname.replace(/^www\./, '');
+      if (closedSite(host)) throw new LwError('bad_input', 'Your model can\'t act in Gmail yet. Halfdoor can read Gmail under Mail, once Google has approved it.');
       if (!host.includes('.') || SHARED.test(host)) throw new LwError('bad_input', 'That covers many sites at once. Type the whole name of one site.');
       const s = read(), had = s.sites.find(x => x.host === host);
       if (had) return had;
@@ -390,7 +400,7 @@ export function createActs(o: ActDeps): Acts {
       if (!(o.browser?.program ?? findBrowser())) throw new LwError('bad_input', 'This needs Chrome, Edge or Brave on this computer. Install one of them, then try again.');
       const id = randomUUID(), r: Running = { view: { id, task: text, state: 'working', choice: choice ?? all.choice, asks: [], did: [] }, facts, ...(choice && { own: choice }), abort: new AbortController(), read: new Map(), pages: new Map() };
       tasks.set(id, r);
-      for (const [k, x] of tasks) if (tasks.size > MOST_TASKS && !['working', 'waiting', 'handed_over'].includes(x.view.state)) tasks.delete(k);
+      for (const [k, x] of tasks) if (tasks.size > MOST_TASKS && !LIVE.has(x.view.state)) tasks.delete(k);
       turn = turn.then(async () => { await shut(); await run(r) }).catch(() => {});
       return id;
     },
@@ -403,7 +413,9 @@ export function createActs(o: ActDeps): Acts {
     },
     tasks: () => [...tasks.values()].reverse().map(r => ({ ...r.view, choice: choiceOf(r), did: [...r.view.did] })),
     waiting: () => [...tasks.values()].flatMap(r => r.view.asks),
-    stop(id) { const r = tasks.get(id); if (!r) return; r.abort.abort(); for (const p of r.pages.values()) void p.close() },
+    stop(id) { const r = tasks.get(id); if (!r || (!LIVE.has(r.view.state) && !r.pages.size)) return; r.abort.abort(); for (const p of r.pages.values()) void p.close() },
+    stopAll() { for (const id of tasks.keys()) acts.stop(id); void shut() },
+    busy: () => !!signing || [...tasks.values()].some(r => LIVE.has(r.view.state)),
     discard(id) { acts.stop(id); tasks.delete(id) },
     history() {
       let text = '';

@@ -6,7 +6,7 @@
     u.find = el('input', { type: 'text', placeholder: 'Search', 'aria-label': 'Search the history', autocomplete: 'off', spellcheck: 'false', on: { input: () => drawHistory() } });
     u.only = el('select', { 'aria-label': 'Which folder', on: { change: () => drawHistory() } });
     u.panels.received.append(el('h2', null, 'History'), u.week,
-      el('div', { class: 'row tools' }, u.find, u.only), u.received, onlinePart.history(), recordSection(), deleteSection());
+      el('div', { class: 'row tools' }, u.find, u.only), u.received, onlinePart.history(), actsPart.history(), recordSection(), deleteSection());
   }
 
   let receivedSeq = 0, receivedList = [], openEntries = new Set();

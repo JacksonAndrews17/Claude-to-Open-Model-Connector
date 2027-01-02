@@ -85,8 +85,10 @@ test('buttons that bind are told from others, and unknown words are never taken 
   for (const b of ['I agree', 'Accept and continue', 'Accept all', 'Sign up', 'Create account', 'Sign', 'Join']) assert.equal(sense(b).means, 'agrees', b);
   for (const b of ['Search', 'Show more', 'Send', 'Send message', 'Reply', 'Next', 'Save changes', 'Add to basket']) assert.equal(sense(b).means, 'plain', b);
   for (const b of ['', '→', 'Delete', 'Confirm', 'Apply', 'Вuy', 'Send it all away', 'Finish', 'OK, charge me', 'Tilaa nyt', 'Yes']) assert.notEqual(sense(b).means, 'plain', b);
-  assert.equal(sense('Continue', { page: 'Total: £49.99' }).means, 'unclear');
-  assert.equal(sense('Send', { near: 'Total 20 EUR' }).means, 'unclear');
+  // A page that shows what there is to pay is an order, whatever its button says.
+  for (const b of ['Search', 'Send', 'Continue', 'Show more']) for (const more of [{ page: 'Total: £49.99' }, { near: 'Lamp 20 EUR', page: 'Lamp 20 EUR' }, { pays: true }]) assert.equal(sense(b, more).means, 'buys', b + JSON.stringify(more));
+  assert.equal(sense('Send', { page: 'Lamps from £20' }).means, 'unclear'); assert.equal(sense('Search', { page: 'Lamps from £20' }).means, 'unclear');
+  assert.equal(sense('Search', { page: 'Lamps from £20', asks: true, fields: [{ label: 'Find', type: 'search' }] }).means, 'plain');
   assert.equal(sense('Continue', { near: 'By continuing you agree to our terms and conditions' }).means, 'agrees');
   assert.equal(sense('Save', { pays: true }).means, 'buys');
   assert.equal(sense('Submit', { fields: [{ label: 'I have read the terms', type: 'checkbox' }] }).means, 'agrees');

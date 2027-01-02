@@ -8,7 +8,7 @@ export interface SeenThing {
   /** For a field. */ type?: string; value?: string; options?: string[]; required?: boolean; checked?: boolean;
   /** Which form it belongs to. */ form: number;
 }
-export interface SeenForm { /** Where it says it sends to. */ action: string; near: string; /** Labels of secret fields in it. */ secrets: string[]; /** A file can be added here. */ files: string[]; unread: boolean }
+export interface SeenForm { /** Where it says it sends to. */ action: string; /** It only asks for a page. */ asks: boolean; near: string; /** Labels of secret fields in it. */ secrets: string[]; /** A file can be added here. */ files: string[]; unread: boolean }
 export interface Seen { /** Another one for each page. */ doc: string; url: string; title: string; /** Text with [3] in front of what has a number. */ text: string; things: SeenThing[]; forms: SeenForm[]; password: boolean; pays: boolean; /** Parts from other sites that could not be read. */ frames: string[] }
 
 const SCRIPT = () => {
@@ -37,7 +37,7 @@ const SCRIPT = () => {
   };
   const formOf = (el: any) => {
     const r = region(el); let i = formEls.indexOf(r);
-    if (i < 0) { i = formEls.push(r) - 1; let action = location.href; if (r.tagName === 'FORM') try { action = new URL(r.getAttribute('action') || location.href, location.href).href } catch { action = 'unknown:' } forms.push({ action, near: tidy(r.innerText).slice(0, 6000), secrets: [], files: [], unread: false }) }
+    if (i < 0) { i = formEls.push(r) - 1; let action = location.href; if (r.tagName === 'FORM') try { action = new URL(r.getAttribute('action') || location.href, location.href).href } catch { action = 'unknown:' } forms.push({ action, asks: r.tagName === 'FORM' && r.method === 'get', near: tidy(r.innerText).slice(0, 6000), secrets: [], files: [], unread: false }) }
     return i;
   };
   const named = (el: any) => tidy(el.getAttribute('aria-label') || byIds(el, 'aria-labelledby') || [...el.labels ?? []].map((l: any) => l.innerText).join(' ') || el.getAttribute('placeholder') || el.getAttribute('title') || el.getAttribute('name') || '').slice(0, 300);
