@@ -143,6 +143,11 @@
 | 2027-01-01 | Halfdoor's own code is a closed list with settings, and a value it can't read is a doubt | A formula could be used to ask about a hidden amount, and a guess looks as sure as a right answer |
 | 2027-01-01 | Scores and checks only suggest. The suggestion never gives every step away | Local models are getting better, and the person decides |
 | 2027-01-01 | When doing an answer again fails, the earlier one stays | A worse round should never cost the person what they had |
+| 2027-01-02 | Every protection is a starting point that the person can change, after one warning. Claude, a file or a web page never can | Owner's choice. People should be able to work with their own model however they like. This replaces the earlier "always" and "never" rules for scans, unfinished checks, searches, files named like passwords, repeated preferences and full private jobs |
+| 2027-01-02 | The ones that loosen a rule everywhere are a short list with one careful value each, in `agreed.json` | The settings file can be edited by a program, so it may only make things stricter |
+| 2027-01-02 | What Claude gets from a full private job is chosen for each folder, and fixed when a job starts | The risk depends on the files. Loosening later must not open a job that began closed |
+| 2027-01-02 | Claude hears that an answer is doubtful, never why | The reason can hold a real name, and the person has it on their screen |
+| 2027-01-02 | Mail keeps its stricter rules: the person picks the messages, and nothing is kept on the disk | The privacy page promises it, and Google reviews that promise |
 | 2027-01-02 | A local model may search the web and read pages, if the person allows it. Replaces "no model goes online". The owner asked for it | Some jobs need more than the files, and it is the person's model. It starts off, and every level is theirs to pick |
 | 2027-01-02 | All words are planned and sent before the model sees any page | A page can then spoil an answer but never cause a search. Filters for planted instructions miss too many to rely on |
 | 2027-01-02 | The pages to open are picked by the search company's order, not by the model | A model that picks could be talked into it by a title in the list |

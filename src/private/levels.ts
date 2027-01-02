@@ -7,6 +7,7 @@ import type { ApprovalLevel, Config, Mode, NewEvent, Privacy, SourceConfig } fro
 import { editConfig, folderProblem, holds, isBroad, loadConfig, rootOf, spotter } from '../core/config.ts';
 import { confirmSource, readConfirmed } from '../core/confirm.ts';
 import { readEverywhere, writeEverywhere } from './everywhere.ts';
+import { dropFollow } from './agreed.ts';
 import { looser, samePrivacy, STANDARD, strictest, tidy } from './rules.ts';
 
 const rank = (l: ApprovalLevel) => APPROVAL_LEVELS.indexOf(l);
@@ -74,6 +75,7 @@ export function createLevels(o: { home: string; emit: (e: NewEvent) => void; now
     // A stricter setting in the file is taken at once and for good, so a later edit cannot quietly undo it.
     if (root && src.mode === 'private' && (c ? c.mode === 'open' || rank(base) < rank(c.approval_level) || !samePrivacy(privacy, agreedTo) : remember || !samePrivacy(privacy, STANDARD))) {
       confirmSource(home, { ...src, approval_level: base, privacy }, root, now());
+      if (c?.mode === 'open') dropFollow(home, src.id);
       if (c?.mode === 'open') emit({ type: 'gate.mode_changed', actor: { kind: 'server' }, source_id: src.id, mode: 'private' });
     }
     return { root, base, openAgreed: c?.mode === 'open', privacy, fileLooser: looser(privacy, wanted) };
@@ -188,6 +190,7 @@ export function createLevels(o: { home: string; emit: (e: NewEvent) => void; now
         if (config.sources.some(x => x.id !== id && !x.mail && holds(at(src.path), at(x.path)))) throw new LwError('bad_input', 'Another of your folders is inside this one, so this one has to stay private.');
         if (confirm !== true) throw new LwError('needs_confirmation', 'An open folder sends full results and real file names to Claude, so it needs your confirmation.');
         end(id, base, 'person');
+        dropFollow(home, id);
         const kept = strictest(STANDARD, privacy);
         save(id, { mode: 'open', approval_level: 'ask_every', privacy: kept });
         confirmSource(home, { ...src, mode: 'open', approval_level: 'ask_every', privacy: kept }, root, now());

@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { lstatSync } from 'node:fs';
 import { basename, isAbsolute } from 'node:path';
 import { z } from 'zod';
-import { Helper, KeptJobId, looserOnline, LwError, MAX_TRIAL, Mark, OnlineChoice, SaveAs, StepId } from '../contract/index.ts';
+import { Helper, KeptJobId, looserOnline, LwError, MAX_TRIAL, Mark, OnlineChoice, SaveAs, SearchPick, StepId } from '../contract/index.ts';
 import type { Online } from '../online/online.ts';
 import type { KeptJobs, Work, WorkJob } from '../contract/index.ts';
 import type { FileSaver } from '../files/saver.ts';
@@ -30,6 +30,8 @@ const Body = {
   'online-folder': z.strictObject({ source: z.string().min(1).max(200), choice: OnlineChoice, confirm: z.boolean().default(false) }),
   'online-job': z.strictObject({ job_id, choice: OnlineChoice.nullable(), confirm: z.boolean().default(false) }),
   'online-answer': z.strictObject({ id: z.string().max(60), send: z.boolean(), words: z.string().max(1000).optional() }),
+  'online-search': SearchPick.extend({ confirm: z.boolean().default(false) }),
+  'online-key-forget': z.strictObject({}),
   'online-clear': z.strictObject({ confirm: z.boolean().default(false) }),
 };
 
@@ -134,6 +136,8 @@ export function createWorkPage(o: { work: Work; saver?: FileSaver; kept?: KeptJo
         break;
       }
       case 'online-answer': { const b = read(Body[name]); web().answer(b.id, b.send, b.words); break }
+      case 'online-search': { const { confirm, ...pick } = read(Body[name]); await web().choose(pick, confirm); break }
+      case 'online-key-forget': read(Body[name]); web().forgetKey(); break;
       case 'online-clear': if (!read(Body[name]).confirm) throw new LwError('needs_confirmation', 'A deleted list can\'t be brought back, so this needs your confirmation.'); web().clear(); break;
     }
     return { ok: true };

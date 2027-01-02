@@ -9,18 +9,21 @@
     auto: 'Doesn\u2019t ask you', bypass: 'Protection is paused', open: 'Open: Claude gets everything'
   };
   const LEVEL_TAG = { ask_every: 'Good to start with' };
+  /** Choices that count for everything, such as whether scans always wait. */
+  const limit = (name) => (state && state.limits ? state.limits[name] : '');
+  const scansWait = () => limit('scans') !== 'level';
   const LEVEL_TRUTH = {
     ask_every: 'Nothing goes to Claude until you send it. Halfdoor hides private details first but misses some, so you are the real check.',
     ask_per_job: 'Answers wait until the job is done. Then you read them together and send them with one press.',
     ask_if_flagged: 'Answers that look fine go straight to Claude. Halfdoor can miss things, so a private detail may go without you seeing it.',
-    auto: 'Every answer goes straight to Claude, with the details Halfdoor finds hidden. What it misses goes too. Only scans and very long answers wait for you.',
-    bypass: 'Nothing is hidden or checked until the time you choose. Only answers from scans wait for you. Use it only with invented files.'
+    get auto() { return 'Every answer goes straight to Claude, with the details Halfdoor finds hidden. What it misses goes too. Only ' + (scansWait() ? 'scans and ' : '') + 'very long answers' + (limit('unfinished') === 'level' ? '' : ', and ones a check could not finish,') + ' wait for you.'; },
+    get bypass() { return 'Nothing is hidden or checked until the time you choose. ' + (scansWait() ? 'Only answers from scans wait for you. ' : '') + 'Use it only with invented files.'; }
   };
   const STOPS_CHECKING = {
     ask_per_job: 'You will no longer see answers one at a time as they arrive. You read them together at the end, and one button can send them all.',
     ask_if_flagged: 'Answers that look fine will go to Claude without you reading them. The checks miss things.',
     auto: 'You will no longer read anything first, even answers with warnings. Only the automatic hiding stands between your files and Claude, and it misses things.',
-    bypass: 'Nothing will be hidden, checked or held. Claude receives full answers until the time runs out. Only answers from scans still wait for you. Use this only with invented files.'
+    get bypass() { return 'Nothing will be hidden, checked or held. Claude receives full answers until the time runs out. ' + (scansWait() ? 'Only answers from scans still wait for you. ' : '') + 'Use this only with invented files.'; }
   };
   const OPEN_WARNING = 'Claude will receive real file names and full answers from this folder. Nothing will be hidden or held for you.';
   const REASONS = {
@@ -46,6 +49,18 @@
   };
   const GROUP_NOTE = { people: ' (showing these can also show some company names)' };
   const GROUP_SHORT = { people: 'people', organisations: 'organizations', contact: 'contact details', numbers: 'numbers', health: 'health', dates: 'dates', amounts: 'amounts' };
+  /** What Claude gets from a job on all files of a folder, the strictest first: the choice, and what it means. */
+  const FOLLOW = {
+    nothing: ['Nothing', 'You start the job and keep the results. Claude isn\u2019t told how it goes.'],
+    progress: ['How far it is', 'Claude can start the job and sees how many files are done. You keep the results.'],
+    answers: ['The answers', 'Claude can start the job and gets the answers, checked the way you chose for this folder.'],
+    doubts: ['The answers, and which ones look doubtful', 'Claude can also have those done again.']
+  };
+  const FOLLOW_WARNING = {
+    progress: 'Claude writes the steps, so it could write one that fails on certain files. The count alone could then tell it something about them.',
+    answers: 'Answers from every file can then reach Claude, and not only from a trial of a few. How many of them you read first depends on your choice for this folder.',
+    doubts: 'Answers from every file can then reach Claude. It also writes the checks, so each doubt it hears about is a yes or no to a question it chose about that file.'
+  };
   const NAMES_WARNING = 'Names often say who a file is about, so Claude may learn who an answer is about even when names inside the text are hidden. Inside a shown name, only your own words and details with a fixed pattern, such as an email address, are hidden. The local model does not check names.';
 
   // Secrets stay in these variables only: never storage, cookies or the page.

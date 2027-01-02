@@ -49,8 +49,8 @@ export const systemStore = (): KeyStore => process.platform === 'darwin' ? mac :
 
 interface File { id: string; note?: string; kept: Record<string, { iv: string; tag: string; data: string }> }
 
-export function createKeeper(home: string, store: KeyStore = systemStore()): Keeper {
-  const path = join(home, 'mail-signin.json');
+export function createKeeper(home: string, store: KeyStore = systemStore(), file = 'mail-signin.json'): Keeper {
+  const path = join(home, file);
   let key: Buffer | undefined, works: Promise<boolean> | undefined;
   const read = (): File | undefined => {
     try { const f = JSON.parse(readFileSync(path, 'utf8')) as File; return typeof f.id === 'string' && typeof f.kept === 'object' && f.kept ? f : undefined } catch { return undefined }

@@ -56,7 +56,7 @@ In a private folder the answers of a trial come to you once the user approves th
 ## 5. Run it over everything
 
 - **Open folder:** start the job without `trial`. When it ends, use `check_job` with `view: "to_check"` to read the doubtful answers and a few others, not all of them. Send back what is wrong with `redo` and a note. Once is usually enough.
-- **Private folder:** start the job without `trial` and leave `results_to` out. The user starts it, checks it and saves it in the Halfdoor app. Tell them: "It's ready in the Halfdoor app. Press start there. Save the results before you close Halfdoor, because they are kept only in memory until then." You get no results and no progress, so don't keep checking and don't guess how it went. If they want a change, ask them to describe it in their own words, without private details.
+- **Private folder:** start the job without `trial` and leave `results_to` out. The user starts it, checks it and saves it in the Halfdoor app. Tell them: "It's ready in the Halfdoor app. Press start there. Save the results before you close Halfdoor, because they are kept only in memory until then." Unless they chose otherwise, you get no results and no progress, so don't keep checking and don't guess how it went. What `start_job` says tells you which it is. If you do get answers, treat them as in a trial: only what was released, and no questions shaped to find out what is hidden. If they want a change, ask them to describe it in their own words, without private details.
 
 ## 6. Keep it
 

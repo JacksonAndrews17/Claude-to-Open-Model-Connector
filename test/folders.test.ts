@@ -11,6 +11,7 @@ import type { Scans } from '../src/core/sources.ts';
 import { Find } from '../src/contract/index.ts';
 import { loadConfig } from '../src/core/config.ts';
 import { tester } from '../src/core/find.ts';
+import { changeLimit } from '../src/private/agreed.ts';
 import { startFakeModel } from '../src/fake-model/server.ts';
 import { createFolders } from '../src/private/folders.ts';
 import { startPage } from '../src/private/page.ts';
@@ -52,6 +53,16 @@ const HOME_FILES = {
   'Documents/Lease Zanzibar.md': 'lease', 'Documents/Old/Lease 2019.txt': 'old lease', 'Documents/Recipe.md': 'soup', 'Documents/script.py': 'print(1)',
   'Documents/Passwords.txt': 'hunter2', 'Desktop/Invoice.csv': 'a,b', '.secret/Lease.md': 'hidden', 'AppData/Lease.md': 'app', 'Library/Lease.md': 'app', 'Code/node_modules/x/Lease.md': 'code',
 };
+
+test('with every limit on files and picking lifted, a whole home folder still leaves out hidden and system places', async t => {
+  const p = await person(t, HOME_FILES);
+  p.core.folders.add([p.user], { confirm: true });
+  changeLimit(p.home, 'picking', 'claude', true); changeLimit(p.home, 'files', 'all', true);
+  assert.equal((await p.list())[0]!.person_picks_files, undefined);
+  const found = (await createSources(loadConfig(p.home), p.home).list('private-1')).files.map(f => f.rel);
+  assert.ok(found.includes('Documents/Passwords.txt'), 'chosen');
+  assert.ok(!found.some(f => f.startsWith('.') || f.includes('node_modules')), found.join());
+});
 
 test('a whole home folder is private, asks the person for the files, and reads only those', async t => {
   const p = await person(t, HOME_FILES);

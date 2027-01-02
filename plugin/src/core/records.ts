@@ -11,8 +11,9 @@ import { LwError, RECORD_KINDS, RecordKind } from '../contract/index.ts';
 import type { Event } from '../contract/index.ts';
 import type { DeletePlan, DeleteRule, RecordsState } from '../private/types.ts';
 import type { EventLog } from './api.ts';
-import { jobsDir, receiptsDir, receivedPath, recordsRulePath, replaceFile } from './home.ts';
+import { jobsDir, receiptsDir, receivedPath, recordsRulePath, replaceFile, storedDir } from './home.ts';
 import { readReceived } from './record.ts';
+import { STORED } from '../work/stored.ts';
 
 const DAY = 86_400_000, CHECK_MS = 3_600_000, LATER_MS = 7 * DAY;
 const Saved = z.strictObject({
@@ -38,8 +39,6 @@ export interface Records {
 export function createRecords(o: {
   home: string; log: EventLog; now: () => Date;
   onDeleted: (gone: { jobs: Set<string>; /** Lists of names went too. */ names: boolean }) => void;
-  /** Goes with the text Claude received. Not counted, because Claude can read the counts. */
-  onOld?: (before: string) => void;
 }): Records {
   const { home, log, now } = o;
   const events = () => log.read(0, Infinity).events;
@@ -89,7 +88,7 @@ export function createRecords(o: {
         if (line?.job_id !== undefined) gone.jobs.add(line.job_id); else gone.names = true;
       } else keep.push(raw);
     }
-    const results = kinds.includes('results') ? files(jobsDir(home), /^(job_\d+)\.jsonl$/, oldJob) : [];
+    const results = kinds.includes('results') ? [...files(jobsDir(home), /^(job_\d+)\.jsonl$/, oldJob), ...files(storedDir(home), STORED, (_, m) => m < cut)] : [];
     const receipts = kinds.includes('receipts') ? files(receiptsDir(home), /^(rcpt_\d+)\.json$/, (id, m) => (made.get(id) ?? m) < cut) : [];
     for (const r of results) gone.jobs.add(r.id);
     return { keep: keep.reverse(), received, results, receipts, gone };
@@ -104,7 +103,6 @@ export function createRecords(o: {
 
   function erase(before: string, kinds: RecordKind[], by: 'person' | 'server') {
     const f = find(before, kinds), counts = { received: 0, results: 0, receipts: 0 };
-    if (kinds.includes('received')) o.onOld?.(before);
     try {
       if (f.received) { write(receivedPath(home), f.keep.map(l => l + '\n').join('')); counts.received = f.received }
       for (const k of ['results', 'receipts'] as const) for (const { path } of f[k]) { rmSync(path, { force: true }); counts[k]++ }

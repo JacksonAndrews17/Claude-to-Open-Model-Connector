@@ -15,7 +15,6 @@ import type { Mail } from '../mail/mail.ts';
 import type { Records } from './records.ts';
 import type { Chat } from '../private/chat.ts';
 import type { KeptStore } from '../tasks/kept.ts';
-import type { Online } from '../online/online.ts';
 import type { Preview } from '../private/preview.ts';
 import type { LocalScores } from '../scores/scores.ts';
 
@@ -52,8 +51,6 @@ export interface LocalCore extends Core {
   desk: Desk; levels: Levels; copies: Copies; records: Records; mail: Mail; asks: Asks; folders: Folders;
   /** Jobs with steps, for the person's own page. Claude has no way to it. */
   work: Work;
-  /** What the local model may do on the web, and what it did. Claude has no way to it. */
-  online: Online;
   /** Makes new files of what a job made. */
   saver: FileSaver;
   /** What the page shows about a folder's size and reach. */

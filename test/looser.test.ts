@@ -52,7 +52,7 @@ test('a longer limit needs a yes, and the settings file alone can only lower it'
   assert.equal(now(), 4000);
   const s = await signIn(o);
   assert.equal((await s.post('/api/unread-chars', { chars: 8000 })).json.error.code, 'needs_confirmation');
-  assert.equal((await s.post('/api/unread-chars', { chars: 50_000, ...yes })).status, 400);
+  assert.equal((await s.post('/api/unread-chars', { chars: 70_000, ...yes })).status, 400);
   assert.equal((await s.post('/api/unread-chars', { chars: 8000, ...yes })).status, 200);
   assert.equal(now(), 8000);
   edit(o.home, c => { c.approval.max_release_chars = 1000 });
@@ -74,7 +74,7 @@ test('the agreed file: damage counts as never agreed, and putting everything bac
 
 test('only the signed-in page can loosen anything', async t => {
   const o = await office(); t.after(() => o.close());
-  for (const p of ['start-level', 'unread-chars', 'other-look', 'other-use', 'other-stop']) assert.equal((await call(o.page.port, 'POST', `/api/${p}`, {})).status, 401, p);
+  for (const p of ['start-level', 'unread-chars', 'limits', 'follow', 'other-look', 'other-use', 'other-stop']) assert.equal((await call(o.page.port, 'POST', `/api/${p}`, {})).status, 401, p);
 });
 
 test('a network card is read from the lists of all three systems, for exactly that address', () => {

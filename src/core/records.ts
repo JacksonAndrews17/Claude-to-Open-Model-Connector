@@ -11,8 +11,9 @@ import { LwError, RECORD_KINDS, RecordKind } from '../contract/index.ts';
 import type { Event } from '../contract/index.ts';
 import type { DeletePlan, DeleteRule, RecordsState } from '../private/types.ts';
 import type { EventLog } from './api.ts';
-import { jobsDir, receiptsDir, receivedPath, recordsRulePath, replaceFile } from './home.ts';
+import { jobsDir, receiptsDir, receivedPath, recordsRulePath, replaceFile, storedDir } from './home.ts';
 import { readReceived } from './record.ts';
+import { STORED } from '../work/stored.ts';
 
 const DAY = 86_400_000, CHECK_MS = 3_600_000, LATER_MS = 7 * DAY;
 const Saved = z.strictObject({
@@ -89,7 +90,7 @@ export function createRecords(o: {
         if (line?.job_id !== undefined) gone.jobs.add(line.job_id); else gone.names = true;
       } else keep.push(raw);
     }
-    const results = kinds.includes('results') ? files(jobsDir(home), /^(job_\d+)\.jsonl$/, oldJob) : [];
+    const results = kinds.includes('results') ? [...files(jobsDir(home), /^(job_\d+)\.jsonl$/, oldJob), ...files(storedDir(home), STORED, (_, m) => m < cut)] : [];
     const receipts = kinds.includes('receipts') ? files(receiptsDir(home), /^(rcpt_\d+)\.json$/, (id, m) => (made.get(id) ?? m) < cut) : [];
     for (const r of results) gone.jobs.add(r.id);
     return { keep: keep.reverse(), received, results, receipts, gone };

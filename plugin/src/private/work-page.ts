@@ -6,8 +6,7 @@ import { spawn } from 'node:child_process';
 import { lstatSync } from 'node:fs';
 import { basename, isAbsolute } from 'node:path';
 import { z } from 'zod';
-import { Helper, KeptJobId, looserOnline, LwError, MAX_TRIAL, Mark, OnlineChoice, SaveAs, StepId } from '../contract/index.ts';
-import type { Online } from '../online/online.ts';
+import { Helper, KeptJobId, LwError, MAX_TRIAL, Mark, SaveAs, StepId } from '../contract/index.ts';
 import type { KeptJobs, Work, WorkJob } from '../contract/index.ts';
 import type { FileSaver } from '../files/saver.ts';
 import { toKeep } from '../tasks/kept.ts';
@@ -27,10 +26,6 @@ const Body = {
   'work-folder': z.strictObject({ job_id }),
   'work-stop': z.strictObject({ job_id }),
   'work-discard': z.strictObject({ job_id, confirm: z.boolean().default(false) }),
-  'online-folder': z.strictObject({ source: z.string().min(1).max(200), choice: OnlineChoice, confirm: z.boolean().default(false) }),
-  'online-job': z.strictObject({ job_id, choice: OnlineChoice.nullable(), confirm: z.boolean().default(false) }),
-  'online-answer': z.strictObject({ id: z.string().max(60), send: z.boolean(), words: z.string().max(1000).optional() }),
-  'online-clear': z.strictObject({ confirm: z.boolean().default(false) }),
 };
 
 /** Shows a folder in Finder, Explorer or the like. Never runs what is in it. */
@@ -56,15 +51,15 @@ export interface WorkPage {
   post(name: string, raw: unknown): Promise<object> | undefined;
 }
 
-export function createWorkPage(o: { work: Work; saver?: FileSaver; kept?: KeptJobs; online?: Online; show?: (folder: string) => void }): WorkPage {
-  const { work, saver, kept, online, show = showFolder } = o;
+export function createWorkPage(o: { work: Work; saver?: FileSaver; kept?: KeptJobs; show?: (folder: string) => void }): WorkPage {
+  const { work, saver, kept, show = showFolder } = o;
   /** Results the person opened, and where each job was last saved. Gone with the process, like the results. */
   const seen = new Set<string>(), folders = new Map<string, string>();
   /** Trials the person started from a job that still waits. "Read all" then starts that job, or it would wait for ever. */
   const from = new Map<string, string>();
   const find = (id: string) => { const j = work.jobs().find(x => x.job_id === id); if (!j) throw new LwError('unknown_job', 'That job is not here any more.'); return j };
   const resultOf = (id: string, step?: string) => { try { return work.result(id, step) } catch (e) { if (e instanceof LwError) return undefined; throw e } };
-  const needs = (j: WorkJob) => j.state === 'to_start' || !!j.online?.waiting.length || (ENDED.has(j.state) && j.unsaved && !seen.has(j.job_id));
+  const needs = (j: WorkJob) => j.state === 'to_start' || (ENDED.has(j.state) && j.unsaved && !seen.has(j.job_id));
   /** Which piece belongs to which file, so a trial answer can be marked while it waits under Review. Only where a name fits one piece. */
   const unitsOf = (j: WorkJob) => {
     const r = j.trial ? resultOf(j.job_id) : undefined, by = new Map<string, Set<string>>();
@@ -72,12 +67,9 @@ export function createWorkPage(o: { work: Work; saver?: FileSaver; kept?: KeptJo
     return [...by].flatMap(([file, u]) => u.size === 1 ? [{ file, unit_id: [...u][0]! }] : []);
   };
   const list = (): PageWork[] => work.jobs().map(j => {
-    const { steps: _, online: web, ...rest } = j, units = unitsOf(j);
-    // The list of what was looked up can be long, and comes with the job itself.
-    return { ...rest, ...(web && { online: { ...web, looked: [] }, looked: web.looked.length }), needs: needs(j), ...(units.length && { units }) };
+    const { steps: _, ...rest } = j, units = unitsOf(j);
+    return { ...rest, needs: needs(j), ...(units.length && { units }) };
   });
-
-  const web = (): Online => { if (!online) throw new LwError('internal', 'This is not available here.'); return online };
 
   async function run(name: keyof typeof Body, raw: unknown): Promise<object> {
     const read = <T>(s: z.ZodType<T>): T => { const p = s.safeParse(raw); if (!p.success) throw new LwError('bad_input', 'The request could not be read.'); return p.data };
@@ -125,16 +117,6 @@ export function createWorkPage(o: { work: Work; saver?: FileSaver; kept?: KeptJo
         work.discard(b.job_id); seen.delete(b.job_id); folders.delete(b.job_id); from.delete(b.job_id);
         break;
       }
-      case 'online-folder': { const b = read(Body[name]); web().setFolder(b.source, b.choice, b.confirm); break }
-      case 'online-job': {
-        const b = read(Body[name]), now = find(b.job_id).online;
-        if (!now) throw new LwError('bad_input', 'No step of this job looks anything up.');
-        if (looserOnline(now.choice, b.choice ?? now.folder) && !b.confirm) throw new LwError('needs_confirmation', 'This lets more leave this computer, so it needs your confirmation.');
-        work.goOnline(b.job_id, b.choice ?? undefined);
-        break;
-      }
-      case 'online-answer': { const b = read(Body[name]); web().answer(b.id, b.send, b.words); break }
-      case 'online-clear': if (!read(Body[name]).confirm) throw new LwError('needs_confirmation', 'A deleted list can\'t be brought back, so this needs your confirmation.'); web().clear(); break;
     }
     return { ok: true };
   }
@@ -156,7 +138,6 @@ export function createWorkPage(o: { work: Work; saver?: FileSaver; kept?: KeptJo
         return { job, ...(result && { result, save: saver?.choices(result) ?? [] }), ...(others.length && { others }), ...(step && { step }) };
       })();
       if (name === 'kept') return (async () => { const k = kept?.list().find(x => x.id === id); if (!k) throw new LwError('bad_input', 'That job is not kept any more.'); return k })();
-      if (name === 'online') return (async () => ({ lines: online?.history() ?? [] }))();
       if (name === 'work-source') return work.source(id, query.get('unit') ?? '');
       return undefined;
     },

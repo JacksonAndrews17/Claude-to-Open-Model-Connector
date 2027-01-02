@@ -11,7 +11,7 @@ Halfdoor, in effect from 1 January 2027.
 | Files in the folders you choose | Read on your computer and sent to the model app at the address in your settings. That is on the same computer, unless you choose [another one at home](#who-else-gets-it) |
 | Messages in a mailbox, only if you connect one | Fetched from Google or Microsoft straight to your computer, and read by the model app there. See [Mailboxes](#mailboxes) |
 | Results from an open folder, with file names | To the Claude app you are using |
-| Results from a private folder or a mailbox | Held in memory until released under the approval level you chose, then sent to the Claude app |
+| Results from a private folder or a mailbox | Held in memory until released under the approval level you chose, then sent to the Claude app. Results you keep to yourself are not sent |
 | Words your model looks up online, only if you turn that on | To a search company and to the websites it opens. See [Looking things up online](#looking-things-up-online) |
 | Names of private folders and files | Stand-ins go to the Claude app. Real names go only if you choose to show them |
 | Activity: job names, counts, sizes, times | To the Claude app when it asks, and to the dashboard on your computer |
@@ -61,6 +61,7 @@ All of it is on your computer, in the `.halfdoor` folder in your home folder, re
 - results from open folders
 - what your local model looked up online, if you allowed that: the words, the addresses and your file's name, in plain text
 - receipts
+- results you haven't saved yet, with real details in them, only if you chose that
 - your mailbox sign-in, encrypted, if you chose to stay signed in
 - a technical log
 
@@ -72,7 +73,7 @@ While Halfdoor runs, its history can show you your own file names next to what C
 
 What you say in the private chat, and what the model answers, is in memory only in Halfdoor. Claude can't see it. It is gone when you press Clear or Halfdoor closes.
 
-Letters, tables and documents you choose to save, with the real details in them, go in your own folder and stay there until you delete them. Until you save them, the results of a job you keep from Claude are in memory only.
+Letters, tables and documents you choose to save, with the real details in them, go in your own folder and stay there until you delete them. Until you save them, the results of a job you keep from Claude are in memory only. In Settings you can have them kept in the `.halfdoor` folder instead, so that a restart doesn't lose them. They then stay there until you remove the job, remove the folder, delete old records or change that setting. Results from a mailbox are never kept that way.
 
 Apart from those, Halfdoor itself does not store private text that was never released. Your model app is a separate program and may. Ollama can save the full text of what a model read, in a form that can be read back. Version 0.3.0 and earlier do not prevent that. From version 0.6.0 Halfdoor prevents it by running its own copy of Ollama, and asks you first if it can't. Copies from earlier use may still be on your computer. [What we know about it, and how to clear them](LIMITATIONS.md). Other model apps may keep logs, so check their settings.
 

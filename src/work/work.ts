@@ -1,7 +1,7 @@
 /**
  * Jobs made of steps: who does each, what came of it, and what the person can do with it in the
  * Halfdoor app. The core reads the files and has the model's queue. This keeps the plan and the
- * answers, in memory only, and never talks to Claude.
+ * answers in memory, and never talks to Claude. With `stored` they are also on the disk.
  */
 import { codeReads, HELPERS, LwError, MAX_ROUNDS } from '../contract/index.ts';
 import type { Doubt, ErrorCode, Helper, Mark, Mode, PlannedStep, OnlineChoice, ResultsTo, Scores, Step, Work, WorkColumn, WorkDocument, WorkJob, WorkOnline, WorkResult, WorkRow } from '../contract/index.ts';
@@ -14,6 +14,7 @@ import { gapsIn, rowsOf, runCode } from './code.ts';
 import type { Found, Out, Row } from './code.ts';
 import { pagesText, planLook, WEB } from './look-up.ts';
 import type { LookState } from './look-up.ts';
+import type { Stored } from './stored.ts';
 import { standsIn } from './values.ts';
 
 /** What Claude calls the piece that puts all files together. */
@@ -35,6 +36,7 @@ export interface Plan {
   id: string; source: string; root: string; mode: Mode; title: string; trial?: number; results_to: ResultsTo;
   steps: Step[]; /** Real details in the place of labels. For the model only. */ asked: Map<string, string>; shapes: Map<string, Shape>; /** The step Claude or the person wants the answers of. */ wanted?: string;
   chosen: Map<string, { who: Helper; by: 'person' | 'claude' }>;
+  /** Claude may see how far it is, though not the answers. */ shows?: true;
   /** Claude gets answers from it, so its choices rest only on what Claude may know. */ seen: boolean;
   /** Every file it could be about. A trial takes some of them. */ pool: string[];
   pieces: Piece[]; all: Piece; state: WorkJob['state']; error?: ErrorCode; model: string;
@@ -61,8 +63,10 @@ export interface WorkParts {
   web?: {
     of(p: Plan): OnlineChoice; set(p: Plan, c: OnlineChoice | undefined): void; /** Undefined where nothing can go online. */ view(p: Plan): WorkOnline | undefined; copy(from: string, to: string): void;
     /** Throws Paused while the person has to decide. */ look(p: Plan, x: Piece, want: { searches: string[]; addresses: string[] }, text: string, ask: Ask): Promise<Looked>;
-    end(id: string): void; forget(id: string): void;
+    end(id: string): void; forget(id: string): void; /** An earlier no is asked again. */ again(id: string): void;
   };
+  /** Keeps jobs over a restart, if the person wants that. */ stored?: Stored;
+  /** The person lets Claude have an answer done again as often as it likes. */ anyRounds?: () => boolean;
 }
 
 export interface Engine extends Work {
@@ -81,17 +85,18 @@ export interface Engine extends Work {
   /** Why an answer needs a look, in words. */
   doubts(p: Plan, piece: Piece): string[];
   ended(p: Plan, status: 'done' | 'failed' | 'cancelled', error?: ErrorCode): void;
-  /** Starts a round, if another is likely to help. Throws if not. */
-  again(p: Plan, pieces: Piece[], note: string): void;
+  /** Starts a round. Claude may not start one that is unlikely to help. */
+  again(p: Plan, pieces: Piece[], note: string, by: 'person' | 'claude'): void;
   /** The same job with its answers so far, as a new one that Claude can follow. */
   branch(p: Plan, id: string): Plan;
   /** Real names of the files in every job held here. */
   names(): string[];
+  /** Puts every job on the disk, once the person wants that. */ keepAll(): void;
   dropSource(source: string): void; clear(): void;
 }
 
 export function createWork(o: WorkParts): Engine {
-  const plans = new Map<string, Plan>();
+  const plans = new Map<string, Plan>(), { stored } = o;
   const need = (id: string): Plan => { const p = plans.get(id); if (!p) throw new LwError('unknown_job', 'This job is not here any more. Halfdoor keeps results in memory until they are saved.'); return p };
   const idle = (p: Plan) => { if (p.state === 'running') throw new LwError('bad_input', 'This job is still running. Wait until it has finished, or stop it first.') };
   const piece = (p: Plan, id: string): Piece => { const x = id === p.all.id ? p.all : p.pieces.find(y => y.id === id); if (!x) throw new LwError('bad_input', 'That answer is not here any more.'); return x };
@@ -178,8 +183,8 @@ export function createWork(o: WorkParts): Engine {
     if (!together) { const has = standsIn(text); x.quotes = [...new Set([...x.outs.values()].flatMap(v => 'rows' in v ? strings(v.rows) : []))].filter(v => v.trim().length >= 3 && has(v)) }
     x.done = true;
     delete x.note; delete x.last;
-    if (!p.saved) return;
     p.saved = false;
+    stored?.changed(p);
   }
 
   /** What the web says for one step and one file, as far as the person allows it. Doubts say what is missing. */
@@ -273,11 +278,14 @@ export function createWork(o: WorkParts): Engine {
   const kindOf = (p: Plan) => { const s = output(p), all = here(p); return (s.code ? all.slice(0, all.findIndex(x => x.id === s.id)).findLast(x => makes(x) && !x.code) : s)?.kind };
   const doubtsIn = (pieces: Piece[]) => pieces.reduce((n, x) => n + x.doubts.length + (x.fail ? 1 : 0), 0);
 
+  /** The person's setting and the words they refused are theirs to know. */
+  const forClaude = (list: Noted[]) => list.map(d => d.code === 'not_looked_up' ? { ...d, why: 'Something this step was to look up is missing.' } : d);
+  const drop = (id: string) => { plans.delete(id); stored?.gone(id); o.web?.forget(id) };
   const engine: Engine = {
     planned, output, hasAll, hasChecks, make, check, result,
     add(p) {
-      plans.set(p.id, p);
-      for (const old of plans.values()) if (plans.size > MOST_KEPT && old.state !== 'running' && old.state !== 'to_start' && (old.saved || old.seen || !finished(old).length)) plans.delete(old.id);
+      plans.set(p.id, p); stored?.changed(p);
+      for (const old of plans.values()) if (plans.size > MOST_KEPT && old.state !== 'running' && old.state !== 'to_start' && (old.saved || old.seen || !finished(old).length)) drop(old.id);
     },
     get: id => plans.get(id),
     answer(p, x) {
@@ -286,17 +294,19 @@ export function createWork(o: WorkParts): Engine {
       const made = x.outs.get(s.id)!;
       return 'rows' in made ? { items: made.from ? made.rows.map((r, k) => ({ file: name(p)(made.from![k]!), ...r })) : made.rows } : { text: made.texts.join('\n\n') || 'Nothing found.' };
     },
-    doubts: (p, x) => tidy([...x.doubts, ...x === p.all ? p.pieces.flatMap(y => y.doubts.map(d => ({ ...d, why: `${name(p)(y.id)}: ${d.why}` }))) : []]).map(d => d.why),
+    doubts: (p, x) => tidy([...forClaude(x.doubts), ...x === p.all ? p.pieces.flatMap(y => forClaude(y.doubts).map(d => ({ ...d, why: `${name(p)(y.id)}: ${d.why}` }))) : []]).map(d => d.why),
     ended(p, status, error) {
       if (p.before && status === 'done' && doubtsIn(p.before.pieces) < p.before.doubts) p.rounds.better++;
       delete p.before;
       o.web?.end(p.id);
       p.state = status === 'done' ? 'done' : status === 'failed' ? 'failed' : 'stopped';
       if (error) p.error = error; else delete p.error;
+      if (plans.has(p.id)) stored?.changed(p);
     },
-    again(p, pieces, said) {
+    again(p, pieces, said, by) {
       const most = mostRounds(p);
-      for (const x of pieces) if ((p.rounds.count.get(x.rel) ?? 0) >= most) throw new LwError('bad_input', `This was already done again ${most === 1 ? 'once' : `${most} times`}, and another round is not likely to help. Correct it by hand, or change the instruction and start a new job.`);
+      o.web?.again(p.id);
+      if (by === 'claude' && !o.anyRounds?.()) for (const x of pieces) if ((p.rounds.count.get(x.rel) ?? 0) >= most) throw new LwError('bad_input', `This was already done again ${most === 1 ? 'once' : `${most} times`}, and another round is not likely to help. Change the instruction and start a new job, or ask the person to look.`);
       p.before = { pieces, doubts: doubtsIn(pieces) };
       for (const x of pieces) {
         p.rounds.count.set(x.rel, (p.rounds.count.get(x.rel) ?? 0) + 1);
@@ -309,8 +319,9 @@ export function createWork(o: WorkParts): Engine {
       const copy = (x: Piece): Piece => ({ ...x, outs: new Map(x.outs), doubts: [...x.doubts], edited: new Set(x.edited) });
       return { ...p, id, pieces: p.pieces.map(copy), all: copy(p.all), marks: new Map(), state: 'running', saved: false };
     },
-    dropSource(source) { for (const p of plans.values()) if (p.source === source) { o.halt(p); plans.delete(p.id) } },
+    dropSource(source) { for (const p of plans.values()) if (p.source === source) { o.halt(p); drop(p.id) } },
     names: () => [...new Set([...plans.values()].flatMap(p => [...p.pool, ...p.pieces.map(x => x.rel)]))],
+    keepAll() { for (const p of plans.values()) stored?.changed(p) },
     clear() { plans.clear() },
 
     // ----- For the window -----
@@ -320,7 +331,7 @@ export function createWork(o: WorkParts): Engine {
       try { out = output(p).id } catch { /* the person gave every step away, and can still change that */ }
       const online = p.steps.some(s => s.look_up) ? o.web?.view(p) : undefined;
       return {
-        job_id: p.id, source: p.source, mode: p.mode, title: p.title, ...(p.trial !== undefined && { trial: p.trial }), results_to: p.results_to, state: p.state, steps, output: out,
+        job_id: p.id, source: p.source, mode: p.mode, title: p.title, ...(p.trial !== undefined && { trial: p.trial }), results_to: p.results_to, ...(p.shows && { shows_progress: true as const }), state: p.state, steps, output: out,
         files: p.pieces.length, all_files: p.pool.length, done: finished(p).length, failed: p.pieces.filter(x => x.fail).length, doubtful: p.state === 'to_start' ? 0 : doubtful(p),
         marked: Object.fromEntries(p.marks), unsaved: !p.saved && finished(p).length > 0, rounds: Object.fromEntries([...p.pieces, p.all].flatMap(x => p.rounds.count.has(x.rel) ? [[x.id, p.rounds.count.get(x.rel)!]] : [])), most_rounds: mostRoundsSafe(p),
         ...(p.error && { error: p.error }), ...(online && { online }),
@@ -336,7 +347,7 @@ export function createWork(o: WorkParts): Engine {
       const p = need(id), s = planned(p).find(x => x.id === step);
       if (p.state !== 'to_start') throw new LwError('bad_input', 'Who does what can only be changed before the job starts.');
       if (!s?.can.includes(who)) throw new LwError('bad_input', 'That can\'t be changed for this step, because a later one needs it.');
-      p.chosen.set(step, { who, by: 'person' });
+      p.chosen.set(step, { who, by: 'person' }); stored?.changed(p);
     },
     goOnline(id, choice) {
       const p = need(id);
@@ -350,7 +361,7 @@ export function createWork(o: WorkParts): Engine {
       try { await o.launch(p, p.pieces) } catch (e) { if (p.state === 'running') p.state = 'to_start'; throw e }
     },
     async runAgain(id, files) {
-      const p = need(id), { trial: _, error: _e, before: _b, ...rest } = p, { pool } = p;
+      const p = need(id), { trial: _, error: _e, before: _b, shows: _s, ...rest } = p, { pool } = p;
       const picked = files === 'all' ? pool : o.pick(p.source, pool, files), next: Plan = {
         ...rest, id: o.newId(), ...(files !== 'all' && { trial: picked.length }), results_to: 'person', seen: false, chosen: new Map(p.chosen), state: 'running', saved: false,
         pieces: picked.map((rel, k) => newPiece(`u${k + 1}`, rel, rel)), all: newPiece(`u${picked.length + 1}`, ALL_FILES, ALL_FILES), marks: new Map(), rounds: { count: new Map(), better: 0 },
@@ -358,14 +369,14 @@ export function createWork(o: WorkParts): Engine {
       output(next);
       o.web?.copy(p.id, next.id);
       engine.add(next);
-      try { await o.launch(next, next.pieces) } catch (e) { plans.delete(next.id); o.web?.forget(next.id); throw e }
+      try { await o.launch(next, next.pieces) } catch (e) { drop(next.id); throw e }
       return next.id;
     },
     async redo(id, units, said) {
       const p = need(id), pieces = [...new Set(units)].map(u => piece(p, u)), was = p.state;
       idle(p);
       if (!pieces.length || was === 'to_start') throw new LwError('bad_input', 'There is nothing to do again yet.');
-      engine.again(p, pieces, said.trim());
+      engine.again(p, pieces, said.trim(), 'person');
       p.state = 'running';
       try { await o.launch(p, pieces) } catch (e) {
         p.state = was; delete p.before;
@@ -379,18 +390,19 @@ export function createWork(o: WorkParts): Engine {
       if (!made || n < 0 || n >= count(made) || ('text' in change) !== ('texts' in made)) throw new LwError('bad_input', 'That answer is not here any more.');
       if ('texts' in made && 'text' in change) made.texts[n] = change.text;
       else if ('rows' in made && 'values' in change) made.rows[n] = { ...made.rows[n], ...change.values };
-      x.edited.add(n); p.saved = false;
+      x.edited.add(n); p.saved = false; stored?.changed(p);
     },
     mark(id, unit, mark) {
       const p = need(id), was = p.marks.get(piece(p, unit).id), kind = kindOf(p), say = (m: Mark, undo?: true) => { if (kind) o.scores.mark({ model: p.model, kind, mode: p.mode, right: m === 'right', ...(undo && { undo }) }) };
       if (was === mark) return;
       if (was) say(was, true);
-      say(mark); p.marks.set(unit, mark);
+      say(mark); p.marks.set(unit, mark); stored?.changed(p);
     },
-    saved(id) { need(id).saved = true },
-    stop(id) { const p = need(id); if (p.state === 'running') o.halt(p); if (p.state === 'running' || p.state === 'to_start') p.state = 'stopped' },
-    discard(id) { const p = need(id); if (p.state === 'running') o.halt(p); plans.delete(id); o.web?.forget(id) },
+    saved(id) { const p = need(id); p.saved = true; stored?.changed(p) },
+    stop(id) { const p = need(id); if (p.state === 'running') o.halt(p); if (p.state === 'running' || p.state === 'to_start') p.state = 'stopped'; stored?.changed(p) },
+    discard(id) { const p = need(id); if (p.state === 'running') o.halt(p); drop(id) },
   };
   const mostRoundsSafe = (p: Plan) => { try { return mostRounds(p) } catch { return 1 } };
+  for (const p of stored?.load() ?? []) plans.set(p.id, p);
   return engine;
 }

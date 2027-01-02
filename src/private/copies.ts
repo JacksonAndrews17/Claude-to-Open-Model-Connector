@@ -10,6 +10,7 @@ import { LwError } from '../contract/index.ts';
 import type { Config, NewEvent, ToolInput, ToolOutput } from '../contract/index.ts';
 import type { ReadySource } from '../core/api.ts';
 import { within } from '../core/config.ts';
+import { replaceFile } from '../core/home.ts';
 import { COPIES_FOLDER } from '../core/sources.ts';
 import { docx } from './docx.ts';
 import { labelWord } from './types.ts';
@@ -83,6 +84,21 @@ export function makeFolder(root: string, folder: string): string {
 
 /** Puts bytes in a file that was just made. Only tests use another one. */
 export type Put = (fd: number, bytes: Buffer) => void;
+
+/**
+ * Puts a new version in the place of an ordinary file. The old one stays until the new one is whole.
+ * Anything else with that name, such as a shortcut, is left alone.
+ */
+export function replace(dir: string, name: string, bytes: Buffer, put?: Put): string {
+  const target = join(dir, name), old = lstatSync(target, { throwIfNoEntry: false });
+  if (!old?.isFile() || old.nlink > 1) return write(dir, name, bytes, put);
+  const temp = write(dir, `.${name}`, bytes, put);
+  try { replaceFile(temp, target) } catch {
+    try { unlinkSync(temp) } catch { /* the reason below matters more */ }
+    throw new LwError('path_blocked', `The earlier "${name}" could not be replaced. Close it if it is open, then save again.`);
+  }
+  return target;
+}
 
 /** Never writes over a file. */
 export function write(dir: string, name: string, bytes: Buffer, put: Put = writeFileSync): string {

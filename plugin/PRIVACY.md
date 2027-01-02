@@ -2,7 +2,7 @@
 
 Halfdoor, in effect from 1 January 2027.
 
-**The short version:** Halfdoor runs on your computer. The people who make it receive no files, no messages and no error reports. If you connect a mailbox, Google and Microsoft can show them totals, such as how many people signed in. Text you release goes to Claude, and from then on Anthropic's terms apply to it. Your local model stays offline unless you let it look things up.
+**The short version:** Halfdoor runs on your computer. The people who make it receive no files, no messages and no error reports. If you connect a mailbox, Google and Microsoft can show them totals, such as how many people signed in. Text you release goes to Claude, and from then on Anthropic's terms apply to it.
 
 ## What it handles
 
@@ -11,25 +11,12 @@ Halfdoor, in effect from 1 January 2027.
 | Files in the folders you choose | Read on your computer and sent to the model app at the address in your settings. That is on the same computer, unless you choose [another one at home](#who-else-gets-it) |
 | Messages in a mailbox, only if you connect one | Fetched from Google or Microsoft straight to your computer, and read by the model app there. See [Mailboxes](#mailboxes) |
 | Results from an open folder, with file names | To the Claude app you are using |
-| Results from a private folder or a mailbox | Held in memory until released under the approval level you chose, then sent to the Claude app |
-| Words your model looks up online, only if you turn that on | To a search company and to the websites it opens. See [Looking things up online](#looking-things-up-online) |
+| Results from a private folder or a mailbox | Held in memory until released under the approval level you chose, then sent to the Claude app. Results you keep to yourself are not sent |
 | Names of private folders and files | Stand-ins go to the Claude app. Real names go only if you choose to show them |
 | Activity: job names, counts, sizes, times | To the Claude app when it asks, and to the dashboard on your computer |
 | What you type to Claude | To Anthropic, as with any chat. Halfdoor receives only the instructions Claude passes on |
 
 Automatic redaction misses things. It helps you review. It does not make text anonymous. See [LIMITATIONS.md](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md).
-
-## Looking things up online
-
-Your local model can search the web and read pages for a job with steps. This is off until you turn it on in Halfdoor, for a folder or for one job. Claude can suggest it and can't turn it on. For a folder you chose as private, Halfdoor doesn't tell Claude that anything was looked up.
-
-- **What leaves your computer.** The search words, and the address of each page. The model writes the words after reading your file, so they can hold something from it. The file itself is not sent.
-- **What you can choose.** See and change the words each time, be asked only when they look private, or let everything go. Halfdoor looks for private details in the words first. It misses some, above all a private fact put in other words. If you let everything go, nothing is held back.
-- **Who gets it.** The search words go to [Parallel](https://parallel.ai/privacy-policy), a search company, without an account or a key. Your computer then opens up to three of the pages it finds for each file. Parallel and those websites see your internet address and what was asked for, and keep it under their own terms.
-- **Two more choices, both off.** Letting the model open addresses it writes itself, which can carry words from your files to whoever owns the site. And letting those addresses lead to devices on your home network.
-- **What it can't do.** It only searches and reads. It doesn't sign in, fill in forms, send or buy anything, and it uses none of your browser's sign-ins.
-- **What is saved.** A list of every search and page, with the time, the words and the name of your file, in plain text in `.halfdoor`. It is written before anything is sent. You see it in History and can delete it there. Claude isn't given it.
-- **Mail.** Jobs on a mailbox can't look anything up. Nothing from your messages goes to a search company.
 
 ## Mailboxes
 
@@ -59,8 +46,8 @@ All of it is on your computer, in the `.halfdoor` folder in your home folder, re
 - a log of activity, without file names or contents
 - a copy of the text Claude received, including any folder and file names you chose to show
 - results from open folders
-- what your local model looked up online, if you allowed that: the words, the addresses and your file's name, in plain text
 - receipts
+- results you haven't saved yet, with real details in them, only if you chose that
 - your mailbox sign-in, encrypted, if you chose to stay signed in
 - a technical log
 
@@ -68,17 +55,17 @@ If you have Halfdoor block Claude Code, it adds the paths of your private folder
 
 If you add Halfdoor to your apps, it makes a small starter on your computer: in your own Applications folder on a Mac, in the Start menu on Windows, or in the applications menu on Linux. It holds the place where Halfdoor is installed and nothing about your files. You can remove it in Halfdoor, in Settings. On Windows and Linux, Halfdoor's window is Edge or Chrome with a separate profile in `.halfdoor`, apart from your own browsing. If no such window can open, your normal browser is used.
 
-While Halfdoor runs, its history can show you your own file names next to what Claude received. Those names are in memory only. The list of what was looked up online is the exception: it keeps them until you delete it.
+While Halfdoor runs, its history can show you your own file names next to what Claude received. Those names are in memory only.
 
 What you say in the private chat, and what the model answers, is in memory only in Halfdoor. Claude can't see it. It is gone when you press Clear or Halfdoor closes.
 
-Letters, tables and documents you choose to save, with the real details in them, go in your own folder and stay there until you delete them. Until you save them, the results of a job you keep from Claude are in memory only.
+Letters, tables and documents you choose to save, with the real details in them, go in your own folder and stay there until you delete them. Until you save them, the results of a job you keep from Claude are in memory only. In Settings you can have them kept in the `.halfdoor` folder instead, so that a restart doesn't lose them. They then stay there until you remove the job, remove the folder, delete old records or change that setting. Results from a mailbox are never kept that way.
 
 Apart from those, Halfdoor itself does not store private text that was never released. Your model app is a separate program and may. Ollama can save the full text of what a model read, in a form that can be read back. Version 0.3.0 and earlier do not prevent that. From version 0.6.0 Halfdoor prevents it by running its own copy of Ollama, and asks you first if it can't. Copies from earlier use may still be on your computer. [What we know about it, and how to clear them](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md). Other model apps may keep logs, so check their settings.
 
 ## How long it is kept
 
-Until you delete it. In Halfdoor, under History, you can have Halfdoor delete old copies of what Claude received, results from open folders and receipts: when you press the button, after asking you, or automatically after a number of days you choose. Automatic deletion is off unless you turn it on, and runs only while Halfdoor is running. Old lines in the list of what was looked up online go together with the old copies of what Claude received. The activity log and your settings stay. Deleting here does not delete anything from Claude or from backups of your computer.
+Until you delete it. In Halfdoor, under History, you can have Halfdoor delete old copies of what Claude received, results from open folders and receipts: when you press the button, after asking you, or automatically after a number of days you choose. Automatic deletion is off unless you turn it on, and runs only while Halfdoor is running. The activity log and your settings stay. Deleting here does not delete anything from Claude or from backups of your computer.
 
 To erase everything, disconnect any mailbox first, because deleting the folder does not withdraw the permission at Google or Microsoft or remove the key your system holds for a kept sign-in. Then stop your jobs, close the Claude app and delete the `.halfdoor` folder. Uninstalling the plugin or extension does not delete it. What your model app saved is not in that folder. The steps are under [Remove it](https://github.com/JacksonAndrews17/Halfdoor/blob/main/README.md#remove-it).
 
@@ -87,7 +74,6 @@ To erase everything, disconnect any mailbox first, because deleting the folder d
 - **Anthropic** receives what the Claude app receives, under [its privacy policy](https://www.anthropic.com/legal/privacy).
 - **Your model app** receives the files' text, and [may save it](#what-it-stores) on your computer. Halfdoor refuses models it can recognize as cloud models. It cannot tell if another app quietly sends requests elsewhere.
 - **Google or Microsoft**, if you connect a mailbox, sees that Halfdoor signed in and which messages it asked for. It gets no answers and nothing from your folders.
-- **Parallel and the websites it finds**, only if you let your model look things up. See [above](#looking-things-up-online).
 - **Another computer in your home,** only if you turn that on and confirm it. The full text of files you use, private folders included, then goes to the model app on that computer over your home network, before anything is hidden. So do the names and words you asked to hide, when the model is asked to look for them, and what you write in the private chat. This is usually not encrypted, and Halfdoor tells you before you agree. That model app may keep its own logs, which Halfdoor can't check or delete. Turning it off ends jobs that are being read there. It can't undo what was sent. Every screen shows when it is on. Mail is never sent there. Halfdoor keeps that computer's address and the number of its network card, to recognize it.
 - **Nobody else.** There are no analytics, no advertising and no sale of data. Nothing is used by us to train a model.
 

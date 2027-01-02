@@ -1,8 +1,8 @@
 /** What the approval page and the private-mode code agree on. Everything here stays on this computer. */
-import type { StartLevel } from './agreed.ts';
+import type { Follow, Limits, StartLevel } from './agreed.ts';
 import type { Choices, WorkChoices } from './choices.ts';
 import type { Preset } from './presets.ts';
-import type { ApprovalLevel, DetailGroup, ErrorCode, Find, KeptJob, Mode, OnlineChoice, Privacy, RecordKind, SaveAs, Saved, SourceKind, WorkJob, WorkResult } from '../contract/index.ts';
+import type { ApprovalLevel, DetailGroup, ErrorCode, Find, KeptJob, Mode, Privacy, RecordKind, SaveAs, Saved, SourceKind, WorkJob, WorkResult } from '../contract/index.ts';
 import type { MailState } from '../mail/mail.ts';
 import type { TerminalAsk } from './pairing.ts';
 
@@ -86,6 +86,8 @@ export interface PageFolder {
   privacy: Privacy;
   /** The settings file asks to show Claude more than the person confirmed. That has no effect. */
   privacy_file_looser: boolean;
+  /** What Claude gets from a job with steps over all of it. */
+  follow: Follow;
   /** A whole home folder, drive or computer. */
   broad: boolean;
   /** The id of the folder this one sits inside. This one keeps its own settings. */
@@ -96,7 +98,6 @@ export interface PageFolder {
   size?: { files: number; counting: boolean; /** Folders the system would not open. */ unopened: number; cut: boolean };
   /** Other ways Claude may be able to open this folder. */
   warnings: string[];
-  /** What the local model may do on the web for jobs on it. */ online?: OnlineChoice;
 }
 
 /** Claude asked for a job, and the person has to pick the files first. */
@@ -121,6 +122,7 @@ export interface PageState {
   app: { installed: boolean; can_install: boolean };
   /** Claude has given Halfdoor a job before, as far as the log goes back. */
   started: boolean;
+  /** The limits that count for everything. */ limits: Limits;
   jobs: PageJob[]; folders: PageFolder[]; asks: PageAsk[]; copies: PageCopy[];
   /** The person's own words, hidden in every private folder. */
   everywhere: string[];
@@ -147,7 +149,7 @@ export interface PageState {
 }
 
 /** A job with steps in the list. Its steps and results come with GET /api/work. `needs`: it waits for the person. `units`: which piece of a trial is which file. */
-export type PageWork = Omit<WorkJob, 'steps'> & { needs: boolean; /** How many things were looked up. The list comes with GET /api/work. */ looked?: number; units?: { file: string; unit_id: string }[] };
+export type PageWork = Omit<WorkJob, 'steps'> & { needs: boolean; units?: { file: string; unit_id: string }[] };
 export interface PageWorkJob { job: WorkJob; result?: WorkResult; /** Ways to save it, the best first. */ save?: SaveAs[]; /** What other steps made, to look at and save but not to change. */ others?: { step: string; title: string; /** Its answers with a warning. */ doubtful: number }[]; /** The step `result` is of, if not the last. */ step?: string }
 export type PageKept = Pick<KeptJob, 'id' | 'title' | 'for_what'>;
 /** `where` is the folder's own name. */
@@ -211,7 +213,7 @@ export interface JobSummary {
 /** Everything the Settings screen shows. */
 export interface PageSettings {
   choices: Choices; work: WorkChoices;
-  /** These two loosen a rule, so a looser one is refused without `confirm`. */ start_level: StartLevel; unread_chars: number;
+  /** These two loosen a rule, so a looser one is refused without `confirm`. */ start_level: StartLevel; unread_chars: number; limits: Limits;
   /** What this computer can do. */ can: { icon: boolean };
   /** Only with `?models=1`, because looking for them takes a moment. */ models?: PageModels;
 }
@@ -274,6 +276,8 @@ export interface ClaudeRecord {
  *   POST /api/scores-forget {}                        -> {ok}      drops every answer the person marked as right or wrong
  *   POST /api/start-level   {level, confirm?}         -> {ok}      how a folder added later starts
  *   POST /api/unread-chars  {chars, confirm?}         -> {ok}      longer answers than this always wait
+ *   POST /api/limits        {name, value, confirm?}   -> {ok}      one of LIMITS in agreed.ts, now in `limits` of the state
+ *   POST /api/follow        {source, to, confirm?}    -> {ok}      what Claude gets from a full job of this folder
  *   POST /api/other-look    {address}                 -> {origin, address, encrypted, models}  asks a computer on the home network
  *   POST /api/other-use     {origin, name, confirm}   -> {ok}      files are read there from now on
  *   POST /api/other-stop    {}                        -> {ok}      back to the model used here before
@@ -318,11 +322,6 @@ export interface ClaudeRecord {
  *   GET  /api/kept?job=kept_2                         -> KeptJob
  *   POST /api/work-stop     {job_id}                  -> {ok}
  *   POST /api/work-discard  {job_id, confirm}         -> {ok}      results that aren't saved need confirm: true
- *   POST /api/online-folder {source, choice, confirm} -> {ok}      what the model may do on the web. Anything looser needs confirm: true
- *   POST /api/online-job    {job_id, choice, confirm} -> {ok}      the same for one job. null goes back to the folder's setting
- *   POST /api/online-answer {id, send, words?}        -> {ok}      words that wait to go out. `words` are the person's own version
- *   GET  /api/online                                  -> {lines: OnlineLine[]}   everything that went out, newest first
- *   POST /api/online-clear  {confirm}                 -> {ok}      deletes that list. Always needs confirm: true
  *   POST /api/terminal-allow {id}                     -> {ok}      lets the terminal that is asking show what waits
  *   POST /api/terminal-deny {id}                      -> {ok}      and no other may ask for a minute
  *   POST /api/terminal-off  {}                        -> {ok}      disconnects it

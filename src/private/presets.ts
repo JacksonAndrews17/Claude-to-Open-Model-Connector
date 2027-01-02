@@ -45,12 +45,12 @@ export const PRESETS: readonly Preset[] = [
 
 /** The choices after a preset: the stricter of the two on every point, own words kept. */
 export const withPreset = (now: Privacy, p: Preset): Privacy =>
-  strictest(now, { ...now, folder_name: 'hidden', file_names: 'hidden', hide: [...p.hide] });
+  strictest(now, { ...now, folder_name: 'hidden', file_names: 'hidden', codes: 'hidden', hide: [...p.hide] });
 
 /** Needs no confirmation, because it can only hide more. */
 export function applyPreset(levels: Pick<Levels, 'privacy' | 'changePrivacy'>, source: string, id: string): void {
   const p = PRESETS.find(x => x.id === id);
   if (!p) throw new LwError('bad_input', 'There is no preset with that name.');
-  const { folder_name, file_names, hide } = withPreset(levels.privacy(source), p);
-  levels.changePrivacy(source, { folder_name, file_names, hide });
+  const { folder_name, file_names, codes, hide } = withPreset(levels.privacy(source), p);
+  levels.changePrivacy(source, { folder_name, file_names, codes, hide });
 }

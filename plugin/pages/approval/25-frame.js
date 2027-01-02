@@ -182,13 +182,14 @@
   const ModelWhere = () => modelWhere().replace('the', 'The');
   /** Stays on every screen for as long as files are read somewhere else. */
   function renderAway() {
-    const o = state.other_computer, sig = JSON.stringify(o || null);
+    const o = state.other_computer, c = settings.chosen(), hidden = o && o.agreed && c && c.away_seen === o.address, sig = JSON.stringify([o || null, !!hidden]);
     if (ui.away.dataset.v === sig) return;
     ui.away.dataset.v = sig;
-    ui.away.replaceChildren(...(!o ? [] : [el('div', { class: 'banner warn' },
+    ui.away.replaceChildren(...(!o || hidden ? [] : [el('div', { class: 'banner warn' },
       el('span', { class: 'grow' }, o.agreed ? ['Your files are read on another computer, ', bdi(o.address), '. The connection is ' + (o.encrypted ? '' : 'not ') + 'encrypted.']
         : ['The settings name a model on another computer, ', bdi(o.address), '. Private folders are not read there, because you have not agreed to it.']),
-      o.agreed ? button('Read here instead', () => act('away', '/api/other-stop', {}, 'Your files are read on this computer again.')) : button('Open Settings', () => { settings.go('models', true); showTab('settings'); }, { needs: '' }))]));
+      o.agreed ? button('Read here instead', () => act('away', '/api/other-stop', {}, 'Your files are read on this computer again.')) : null,
+      o.agreed ? button('Don\u2019t show this again', () => settings.save({ away_seen: o.address }, 'Hidden. It stays in Settings, under the model.'), { class: 'quiet' }) : button('Open Settings', () => { settings.go('models', true); showTab('settings'); }, { needs: '' }))]));
   }
 
   let sureSaves = false;
@@ -196,13 +197,14 @@
   function renderSaves() {
     const how = state.model_saves, old = state.saved_at;
     if (how !== 'ask') sureSaves = false;
-    const sig = JSON.stringify([how || null, sureSaves]), draw = () => { renderSaves(); applyEnabled(); };
+    const c = settings.chosen(), hidden = how === 'agreed' && !!c && c.saves_seen, sig = JSON.stringify([how || null, sureSaves, hidden]), draw = () => { renderSaves(); applyEnabled(); };
     if (ui.saves.dataset.v !== sig) {
       ui.saves.dataset.v = sig;
       const again = button('Try again', () => act('saves', '/api/model-again', {}, 'Tried again.'));
-      ui.saves.replaceChildren(...(!how ? [] : how === 'agreed' ? [el('div', { class: 'banner warn' },
+      ui.saves.replaceChildren(...(!how || hidden ? [] : how === 'agreed' ? [el('div', { class: 'banner warn' },
         el('span', { class: 'grow' }, 'Ollama saves the text of files it reads on this computer, and you agreed to that.'), again,
-        button('Don\u2019t allow it any more', () => act('saves', '/api/model-saves', { agree: false }, 'No file is read while Ollama would save it.')))]
+        button('Don\u2019t allow it any more', () => act('saves', '/api/model-saves', { agree: false }, 'No file is read while Ollama would save it.')),
+        button('Don\u2019t show this again', () => settings.save({ saves_seen: true }, 'Hidden. You can change this in Settings, under Advanced.'), { class: 'quiet' }))]
         : sureSaves ? [yesNo('Confirm that Ollama may save your files\u2019 text', el('strong', null, 'Let Ollama save the text of your files?'), [
           'It saves the full text, with the real names, in a form that can be read back. Anyone who can use your account on this computer, and programs that run in it, could get to it.',
           'It stays for about a day after its last use, or longer if Ollama is closed. Backups of this computer may keep it. It is not sent to Claude.'],

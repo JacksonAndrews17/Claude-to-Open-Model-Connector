@@ -90,15 +90,15 @@
     const pv = f.privacy, all = Object.keys(GROUP_SHORT), seen = all.filter((g) => !pv.hide.includes(g)), mail = f.kind === 'mail';
     const names = [!mail && pv.folder_name === 'shown' && 'folder name', pv.file_names === 'shown' && (mail ? 'subjects' : 'file names')].filter(Boolean);
     const named = names.length ? ' It also gets the real ' + andList(names) + '.' : '';
-    if (f.level === 'bypass') return 'every answer in full, because protection is paused. Only answers from scans wait for you.' + named;
-    return { ask_every: 'only the answers you have read and sent.', ask_per_job: 'only the answers you send, once you have seen the whole job.', ask_if_flagged: 'answers that look fine right away, and the rest when you send them.', auto: 'every answer right away, except scans and very long ones.' }[f.level]
-      + (seen.length === all.length ? ' Only passwords, codes and your own words are hidden.' : ' Private details are hidden where Halfdoor finds them.' + (seen.length ? ' ' + andList(seen.map((g) => SEEN[g])).replace(/^./, (c) => c.toUpperCase()) + ' are shown.' : '')) + named;
+    if (f.level === 'bypass') return 'every answer in full, because protection is paused.' + (scansWait() ? ' Only answers from scans wait for you.' : '') + named;
+    return { ask_every: 'only the answers you have read and sent.', ask_per_job: 'only the answers you send, once you have seen the whole job.', ask_if_flagged: 'answers that look fine right away, and the rest when you send them.', auto: 'every answer right away, except ' + (scansWait() ? 'scans and ' : '') + 'very long ones' + (limit('unfinished') === 'level' ? '.' : ', and ones a check could not finish.') }[f.level]
+      + (f.follow === 'progress' ? ' It also sees how far a job on all files is.' : '') + (seen.length === all.length ? (pv.codes === 'shown' ? ' Only your own words are hidden.' : ' Only passwords, codes and your own words are hidden.') : ' Private details are hidden where Halfdoor finds them.' + (seen.length ? ' ' + andList(seen.map((g) => SEEN[g])).replace(/^./, (c) => c.toUpperCase()) + ' are shown.' : '') + (pv.codes === 'shown' ? ' Passwords and long codes are shown.' : '')) + named;
   }
 
   function drawFolder(view) {
     const f = view.folder, mail = f.kind === 'mail';
     const p = pending.get(f.source);
-    const sig = JSON.stringify([f, p && [p.kind, p.level, p.key, p.path], onlinePart.sig(), leftAlone.has(f.source + JSON.stringify(f.asked_for)), state.approval.bypass_minutes]);
+    const sig = JSON.stringify([f, p && [p.kind, p.level, p.key, p.path], leftAlone.has(f.source + JSON.stringify(f.asked_for)), state.approval.bypass_minutes, state.limits]);
     if (sig === view.sig) return;
     view.sig = sig;
     const had = view.node.contains(document.activeElement) && document.activeElement.getAttribute('data-fid');
@@ -109,7 +109,7 @@
     const out = [
       el('button', { type: 'button', class: 'quiet back', 'data-fid': 'list', on: { click: () => openFolder(f, true) } }, '\u2190 ' + (mail ? 'All mailboxes' : 'All folders')),
       el('h2', null, bdi(folderName(f))),
-      el('p', { class: 'lead' }, mail ? mailAccount(f).name : [at ? ['In ', bdi(at), '. '] : null, f.size ? sizeText(f.size) : null, f.broad ? ' You pick the files for each job.' : null]),
+      el('p', { class: 'lead' }, mail ? mailAccount(f).name : [at ? ['In ', bdi(at), '. '] : null, f.size ? sizeText(f.size) : null, f.broad && limit('picking') !== 'claude' ? ' You pick the files for each job.' : null]),
       el('p', { class: 'gets' }, el('strong', null, 'Claude gets: '), claudeGets(f)),
       secret ? el('div', { class: 'row own' }, button(f.privacy.words.length ? 'Your own words to hide: ' + f.privacy.words.length : 'Add your own words to hide', () => {
         const part = view.node.querySelector('[data-fid="pv-words"]')?.parentElement;
@@ -141,7 +141,6 @@
         el('div', { class: 'row' }, button('Make it private', () => { pending.delete(f.source); act('md' + f.source, '/api/mode', { source: f.source, mode: 'private', confirm: false }, 'The folder is now private.'); }, { class: 'primary', fid: 'mode' }))));
     }
 
-    if (f.online) out.push(onlinePart.folder(f, redraw));
     const more = view.more || (view.more = { open: false });
     const advanced = el('details', { class: 'card', open: more.open || (p && (p.kind === 'mode' || p.level === 'bypass')) || undefined }, el('summary', { 'data-fid': 'more' }, 'Advanced'),
       el('dl', { class: 'facts' },
