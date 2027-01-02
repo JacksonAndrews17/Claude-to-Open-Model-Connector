@@ -1,6 +1,6 @@
 /** Temporary: how often is a sign-in lost when the window is closed? */
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -30,9 +30,25 @@ async function once(head: boolean, wait: number, what: string) {
   console.log(JSON.stringify({ what, ok, load: first - t0, count, early, exit: info, closed, kept, again, ...(!ok && { err: err.slice(-1500), files: readdirSync(join(folder, 'Default')).join(' ') }) }));
   return ok;
 }
-const sum: Record<string, [number, number]> = {};
-for (const [head, wait] of (process.env.ONLY ? [[false, 500]] : [[false, 500], [true, 500], [false, 5000], [true, 5000]]) as const) {
-  const what = `${head ? 'window' : 'headless'} ${wait}`; sum[what] = [0, 0];
-  for (let k = 0; k < Number(process.argv[2] ?? 4); k++) for (const ok of await Promise.all([1, 2, 3].map(() => once(head, wait, what).catch(e => { console.log('ERR', what, String(e)); return false })))) sum[what]![ok ? 0 : 1]++;
+
+/** mode: term, inproc, commit (waits for the file to be written after the person is done), cdp, cdp-inproc */
+async function two(mode: string) {
+  const host = `m${++n}.test`, folder = mkdtempSync(join(tmpdir(), 'hd-q-')), head = n % 2 === 0, flags = [...(head ? [] : ['--headless=new']), ...root, ...(mode.includes('inproc') ? ['--enable-features=NetworkServiceInProcess2,NetworkServiceInProcess'] : [])];
+  let waited = 0, closed = 0, helpers = '';
+  if (mode.startsWith('cdp')) {
+    const p = await openPage({ folder, gate: gate.port }, () => true, { program, flags }); await p.go(`http://${host}/`); const t = Date.now(); await p.close(); closed = Date.now() - t;
+  } else {
+    const b = openForPerson({ folder, gate: gate.port }, `http://${host}/`, { program, flags });
+    for (let k = 0; k < 1500 && !hits.some(h => h.host === host); k++) await later(20);
+    await later(500 + Math.random() * 2000);
+    helpers = execFileSync('sh', ['-c', `ps -axo args | grep -c "${folder}.*NetworkService" || true`]).toString().trim();
+    if (mode === 'commit') { const t = Date.now(), f = join(folder, 'Default'), at = () => Math.max(...['Cookies', 'Network/Cookies', 'Cookies-wal', 'Network/Cookies-wal'].map(x => { try { return statSync(join(f, x)).mtimeMs } catch { return 0 } })); while (at() <= t && Date.now() - t < 40_000) await later(100); waited = Date.now() - t }
+    const t = Date.now(); await b.close(); closed = Date.now() - t;
+  }
+  const p = await openPage({ folder, gate: gate.port }, () => true, { program, flags }); const from = hits.length; await p.go(`http://${host}/`); await p.close();
+  const ok = hits.slice(from).some(h => h.host === host && h.cookie);
+  console.log(JSON.stringify({ mode, head, ok, waited, closed, helpers })); return ok;
 }
-console.log('SUM kept/lost', JSON.stringify(sum)); process.exit(0);
+const mode = process.argv[2]!, total = Number(process.argv[3]), each = mode === 'commit' ? 6 : 3, until = Date.now() + Number(process.argv[4] ?? 480_000); let kept = 0, lost = 0;
+for (let k = 0; k < total && Date.now() < until; k += each) for (const ok of await Promise.all(Array.from({ length: each }, () => two(mode).catch(e => { console.log('ERR', String(e)); return false })))) ok ? kept++ : lost++;
+console.log('SUM', mode, 'kept', kept, 'lost', lost); process.exit(0);

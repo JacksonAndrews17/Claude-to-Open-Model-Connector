@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: [1, 2, 3]
+        n: [term, inproc, commit, cdp, cdp-inproc]
     runs-on: macos-latest
     timeout-minutes: 12
     steps:
@@ -20,4 +20,4 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node tmp-probe/signin.ts 5
+      - run: node tmp-probe/signin.ts ${{ matrix.n }} 120
