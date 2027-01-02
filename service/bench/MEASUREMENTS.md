@@ -284,3 +284,34 @@ The page shows the lines first and then looks for private details, in parts of 2
 On the other seven sets nearly every part holds a chosen line, and nothing changed. After good answers to the questions there was no difference on any set. **These files have three parts at most.** In a long document far more is skipped, and that has not been measured.
 
 One file of 110,000 characters (about 37 pages) in headless Chrome on a 4-core cloud machine: 35 seconds until the lines showed, then about 50 more for private details in all of it, or 6 seconds for only the parts with a chosen line. A photo of a page took 5 seconds until the lines showed, and a three-page scan 13.
+
+## Our own finding models, 2027-01-02
+
+Until now the page used GLiNER PII Edge, a published model of 84 MB. It misses homes described in words, family words, initials and birthdays in passing, and it hides many ordinary words. So we trained our own on open and invented texts. How: [`scripts/finder/`](../../scripts/finder/).
+
+Measured on `sets/tenth`, `sets/eleventh`, `sets/twelfth` and the desktop's `health-fresh-2` together: 172 files, 2,728 names, addresses, numbers and birth dates in the picked lines, through the page's own loader. **All of these files were seen before, and the details to train on were chosen after reading what was missed in them. So these figures flatter, and only compare the models.**
+
+| Model | Download | Readable, no help | Readable, after good answers | Hidden, but on no list | Health readable |
+|---|---|---|---|---|---|
+| GLiNER PII Edge, until now | 84 MB | 112 (4.1%) | 65 (2.4%) | 1,331 | 169 of 462 |
+| Light | 21 MB | 50 (1.8%) | 35 (1.3%) | 1,435 | 159 |
+| Standard | 33 MB | 33 (1.2%) | 28 (1.0%) | 1,316 | 176 |
+
+- **Hidden, but on no list** counts words hidden that the writers of the files did not list. Some are private all the same. It is the best sign of hiding too much, so always give it beside what stays readable.
+- **Health did not improve.** 397 more texts with health in everyday words made no difference (174 readable before and 167 after, which is within chance). What is missed needs understanding: "can't manage steps", "seat at front", "left one whistling".
+- Weights are stored in 8 bits, which costs nothing for Standard. For Light only the word list is, because 8 bits for everything let 7 more through. 4 bits ruins both.
+
+### Showing guessed names again
+
+The fixed rules hide every capitalised word that could be a name. Our model has read the same words in their place. One setting shows a guessed name again, underlined as "maybe", where the model gives it under 1 in 10. It is `CALM_ON` in `src/details.ts`, and it is **off**, because it loosens a privacy rule.
+
+| Standard | Readable, no help | After good answers | Hidden, but on no list |
+|---|---|---|---|
+| Off, as shipped | 33 (1.2%) | 28 (1.0%) | 1,316 |
+| On | 62 (2.3%) | 53 (1.9%) | 911 |
+
+### Tried and left out
+
+- **Our model and GLiNER Edge together.** No better than ours alone, and 84 MB more.
+- **An Ettin reranker of 17M for choosing the lines.** Everything needed was picked for 169 of 180 questions, and for 171 with today's MiniLM, which is smaller.
+- **Model files from Hugging Face.** It limits downloads for each internet address, and blocked our own test machine after a few files. It would also see the visitor's address. Our own website takes files up to 100 MB, and larger ones are split.

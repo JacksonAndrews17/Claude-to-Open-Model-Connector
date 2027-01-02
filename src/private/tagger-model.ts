@@ -1,5 +1,5 @@
 /**
- * Runs the finding models trained for Halfdoor (scripts/train-tagger). The runtime and the tokenizer are handed in, as in
+ * Runs the finding models trained for Halfdoor (scripts/finder). The runtime and the tokenizer are handed in, as in
  * specialist-model.ts, and the marks have the same shape. This kind of model reads a text once and says for every piece of
  * a word how likely it is that a private detail of each kind goes on there, and that one starts there.
  */
@@ -73,6 +73,8 @@ export async function loadTagger<T>(runtime: TaggerRuntime<T>, model: Uint8Array
       const part = all.slice(from, from + LOOK), ids = [CLS, ...part.map(b => b.id), END];
       const out = (await session.run({ input_ids: numbers(ids), attention_mask: numbers(ids.map(() => 1)) })).scores?.data as Float32Array;
       if (out?.length !== ids.length * wide) throw new Error('The model gave an answer of the wrong size.');
+      // A graphics chip can give back no number at all. That must never look like a page with nothing private in it.
+      if (!out.every(Number.isFinite)) throw new Error('The model gave an answer that is not a number.');
       for (let i = 0; i < part.length * wide; i++) scores[from * wide + i] = Math.max(scores[from * wide + i]!, out[wide + i]!);
       if (from + LOOK >= all.length) break;
     }

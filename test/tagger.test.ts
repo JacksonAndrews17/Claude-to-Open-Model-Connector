@@ -72,3 +72,11 @@ test('the desktop model is treated exactly as before: nothing of ours applies to
     { kind: 'name', value: 'Priya Raman', parts: ['priya', 'raman'] }, { kind: 'address', value: 'Harbour Line' }, { kind: 'health', value: 'metformin' },
   ]);
 });
+
+test('an answer that is not a number is an error, never a page with nothing private in it', async () => {
+  for (const bad of [NaN, Infinity]) {
+    const runtime = { InferenceSession: { create: async () => ({ run: async (f: Record<string, BigInt64Array>) => { const data = new Float32Array(f.input_ids!.length * 18); data[20] = bad; return { scores: { data } } } }) }, Tensor: function (_: string, d: BigInt64Array) { return d } as unknown as new (t: 'int64', d: BigInt64Array, n: readonly number[]) => BigInt64Array };
+    const mark = await loadTagger(runtime, new Uint8Array(), { encode: t => ({ ids: [...t].map((_, i) => i) }) }, { least: .08, sure: .6 });
+    await assert.rejects(mark('Priya'), /not a number/);
+  }
+});
