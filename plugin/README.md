@@ -11,7 +11,7 @@ Halfdoor is for people who have held back from using Claude because of where the
 
 Free and open source. An independent project, not made or endorsed by Anthropic.
 
-> **Early version. Use invented or public files only for now.** Nobody outside the project has reviewed its security yet. What you type to Claude and what you release does go to Claude, hiding details can miss some, and Halfdoor controls only what goes through it. See [what it can't protect](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md).
+> **Early version. Use it at your own risk.** Nobody outside the project has reviewed its security yet. What you type to Claude and what you release does go to Claude, hiding details can miss some, and Halfdoor controls only what goes through it. See [what it can't protect](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md).
 
 ## What it's for
 

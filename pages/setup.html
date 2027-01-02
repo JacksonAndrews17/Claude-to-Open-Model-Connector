@@ -344,7 +344,7 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
     const s = state;
     return [el('h2', { tabindex: '-1' }, 'Add the folders it may read'),
       p('Halfdoor reads only the folders you add. Each one starts private: you check every answer before Claude gets it.'),
-      box('warn', p(el('b', null, 'Early version.'), ' Use invented or public files for now. ', link(DOCS + 'LIMITATIONS.md', 'What it can\'t protect'))),
+      box('warn', p(el('b', null, 'Early version.'), ' Use it at your own risk. ', link(DOCS + 'LIMITATIONS.md', 'What it can\'t protect'))),
       s.folders.length ? el('ul', { class: 'list' }, s.folders.map((f) => el('li', null, el('b', null, el('bdi', null, folderName(f.path))), el('br'),
         el('span', { class: 'muted' }, f.private ? 'Private. You check every answer, unless you chose otherwise.' : 'Open. Claude gets file names and results without asking you.')))) : p('No folders yet.'),
       box('info', p(el('b', null, 'Made for English.'), ' The privacy checks were made and tested in English. In other languages they are likely to miss private details more often, so read those answers with extra care.')),
