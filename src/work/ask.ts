@@ -5,7 +5,8 @@ import type { ModelClient } from '../core/api.ts';
 import type { Shape } from '../core/schema.ts';
 import { budget, split, tokens } from '../core/split.ts';
 import type { Found, Out } from './code.ts';
-import { standsIn } from './values.ts';
+import type { DateOrder } from '../core/region.ts';
+import { missing, standing } from './stands.ts';
 
 /** A step with its instruction ready: real details in the place of labels. */
 export type ReadyStep = Step & { asked: string; shape?: Shape };
@@ -134,10 +135,9 @@ export async function askCheck(s: ReadyStep, a: Ask, i: Pick<Input, 'text' | 'ea
 }
 
 /** What a copying step wrote down that does not stand in the file. Only free text and numbers: a word from a fixed list is the step's own. */
-export function notCopied(s: ReadyStep, out: Out, text: string): Found[] {
+export function notCopied(s: ReadyStep, out: Out, text: string, order?: DateOrder): Found[] {
   const fields = (s.shape?.one as { properties?: Record<string, { type?: unknown; enum?: unknown; const?: unknown }> } | undefined)?.properties;
   if (s.kind !== 'copy' || !fields || !('rows' in out)) return [];
-  const has = standsIn(text), look = Object.keys(fields).filter(k => !fields[k]!.enum && fields[k]!.const === undefined && ['string', 'number', 'integer'].includes(fields[k]!.type as string));
-  return out.rows.flatMap((r, row) => look.filter(k => r[k] !== undefined && r[k] !== null && !/^(?:not stated|none|unknown|n\/a)?$/i.test(String(r[k]).trim()) && !has(r[k]))
-    .map(k => ({ row, code: 'not_in_file' as const, why: `${k} says "${String(r[k]).slice(0, 60)}", and that does not stand in the file.` })));
+  const stands = standing(text, order), look = Object.keys(fields).filter(k => !fields[k]!.enum && fields[k]!.const === undefined && ['string', 'number', 'integer'].includes(fields[k]!.type as string));
+  return out.rows.flatMap((r, row) => look.filter(k => r[k] !== undefined && r[k] !== null && !/^(?:not stated|none|unknown|n\/a)?$/i.test(String(r[k]).trim())).flatMap(k => missing(stands(r[k]), k, `"${String(r[k]).slice(0, 60)}"`, row)));
 }

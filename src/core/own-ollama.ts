@@ -43,7 +43,7 @@ export function ownEnv(from: NodeJS.ProcessEnv, atOnce = 2): NodeJS.ProcessEnv {
     OLLAMA_NO_CLOUD: '1',
     // It shares the folder of models with the person's own Ollama, which may be downloading. Tidying there is not its job.
     OLLAMA_NOPRUNE: '1',
-    // As many as Halfdoor asks at a time. By itself Ollama may take one, which took 40% longer in our test and no less memory.
+    // As many as Halfdoor asks at a time. Each one more is quicker and takes more memory.
     OLLAMA_NUM_PARALLEL: String(atOnce),
     // Gives the memory back soon after the work, like the extra check does.
     OLLAMA_KEEP_ALIVE: '2m',

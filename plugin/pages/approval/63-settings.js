@@ -8,7 +8,7 @@
     const PARENT = { main: null, checking: 'main', hiding: 'main', models: 'main', app: 'main', keeps: 'main', advanced: 'main', guard: 'advanced', wishes: 'advanced', pause: 'advanced' };
     const TITLE = { main: 'Settings', checking: 'When Halfdoor checks with you', hiding: 'What is hidden from Claude', models: 'The model that reads your files', app: 'Halfdoor in your apps', keeps: 'What Halfdoor keeps', advanced: 'Advanced', guard: 'Keep Claude Code out', wishes: 'How answers are written', pause: 'Pause protection' };
     const LEAD = { main: 'Halfdoor works well without changing anything here.', keeps: 'All of this is on this computer only.', advanced: 'For when you want it exactly your way.' };
-    const DEFAULTS = { look: 'auto', home: '3d', waiting: 'open', front: false, key_send: 'enter', key_reject: 'off', length: 'as_asked', away_seen: '', saves_seen: false };
+    const DEFAULTS = { look: 'auto', home: '3d', waiting: 'open', front: false, key_send: 'enter', key_reject: 'off', length: 'as_asked', dates: 'auto', away_seen: '', saves_seen: false };
     const CMD = MAC ? '\u2318' : 'Ctrl+', KEYS = MAC ? { enter: 'Return', shift: 'Shift ', back: 'Delete' } : { enter: 'Enter', shift: 'Shift+', back: 'Backspace' };
     let typed = '', whole = false, page = 'main', data = null, models = null, rule = null, asking = false, words = '', view = null, timer = 0, seq = 0, trouble = '', scores = null, scoreTimer = 0, scoreSeq = 0;
     /** A looser choice that waits for a yes, and what is going on with another computer. */
@@ -83,7 +83,7 @@
             ['level', checks(), 'For all your folders and mailboxes', go('checking'), 'When Halfdoor checks with you', 'approve review ask'],
             ['hide', '', 'Names, addresses, numbers' + (n ? ' and ' + (n === 1 ? '1 word' : number(n) + ' words') + ' of your own' : ', and any words you add'), go('hiding'), 'What is hidden from Claude', 'redact words']]],
           ['This computer', [
-            ['parallel', '', 'Balanced leaves room for your other programs', () => few('parallel', [[1, 'Light'], [2, 'Balanced'], [4, 'Full']]), 'How much power Halfdoor may use', 'speed slow fast'],
+            ['parallel', '', 'Light reads one file at a time and uses the least memory. Balanced reads two, which is quicker', () => few('parallel', [[1, 'Light'], [2, 'Balanced'], [4, 'Full']]), 'How much power Halfdoor may use', 'speed slow fast'],
             ['model', chosen ? '' : 'Choose one', chosen ? (state.other_computer ? 'On another computer at home' : 'On this computer, not on the internet') : 'Halfdoor needs one to read your files', go('models'), 'The model that reads your files', 'download ollama lm studio another computer network score confidence check test']]],
           ['The app', [
             ['waiting', '', '', () => many('waiting', [['open', 'Open the window'], data.can.icon ? ['icon', 'Only show the icon at the top'] : null, ['nothing', 'Do nothing']].filter(Boolean)), 'When an answer waits for you', 'notify popup icon menu bar tray'],
@@ -96,10 +96,11 @@
           ['', [['advanced', '', 'Every limit, and the keys', go('advanced'), 'Advanced', '']]]],
         advanced: [
           ['Reading', [
-            ['parallel2', '', 'More is faster, and slows down your other programs', () => many('parallel', [1, 2, 3, 4, 6, 8].map((v) => [v, String(v)])), 'Files read at the same time', 'speed power parallel'],
+            ['parallel2', '', 'More is quicker, needs more memory, and slows down your other programs', () => many('parallel', [1, 2, 3, 4, 6, 8].map((v) => [v, String(v)])), 'Files read at the same time', 'speed power parallel'],
             ['timeout_seconds', '', 'After this, Halfdoor gives up on that file', () => many('timeout_seconds', [60, 120, 180, 240, 290].map((v) => [v, seconds(v)]), seconds), 'Longest time for one file', 'timeout slow'],
             ['wishes', '', 'In your own words, such as \u201cuse plain English\u201d', go('wishes'), 'How answers are written', 'preferences style tone language'],
             ['length', '', 'Claude can still ask for something else', () => many('length', [['as_asked', 'What Claude asks for'], ['short', 'Short'], ['full', 'Detailed']]), 'Usual length of an answer', 'short long detailed'],
+            ['dates', '', 'When nothing else in the file settles it. ' + (data.dates_here ? 'In this computer\u2019s region the ' + data.dates_here + ' comes first' : 'This computer doesn\u2019t say what is usual here'), () => many('dates', [['auto', 'As in this region'], ['day', '3 April'], ['month', 'March 4'], ['ask', 'Always point it out']]), 'A date like 03/04/2026 means', 'day month first american european format'],
             state.model_saves === 'agreed' ? ['saves', 'Allowed', 'Stop this, and no file is read while Ollama would save it', go(() => act('saves', '/api/model-saves', { agree: false }, 'No file is read while Ollama would save it.')), 'Ollama saves what it reads', 'cache disk'] : null]],
           ['Checking and hiding', [
             ['start', '', 'A whole drive always starts with every answer read', () => loose('start', LEVELS.slice(0, 4).map((l) => [l, LEVEL_NAME[l]]), data.start_level, '/api/start-level', 'level'), 'New folders start with', 'default level approve'],
