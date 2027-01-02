@@ -39,6 +39,8 @@ export const LIMITS = {
   files: ['usual', 'copies', 'all'],
   /** A result saved under a name that is taken. */
   same_name: ['both', 'replace'],
+  /** Prices, times, days and job titles that the model lists as private and that, by how they are written, are nobody's detail: hidden too, or shown. */
+  useful: ['hide', 'show'],
   /** Where results that stay with the person are until they are saved. */
   keep_results: ['memory', 'disk'],
   /** How often Claude may have the same answer done again. The person is never limited. */

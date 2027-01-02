@@ -61,7 +61,7 @@ function figure(text: string, value: string, at: Span[]): boolean {
   if (LENGTH.test(v)) return !BABY.test(text) && !healthWords(text).length && !at.some(p => BIRTH.test(line(text, p)));
   // A table of birthdays says so once, in its heading. There a day is handed back only where its own line explains it.
   const births = BIRTHDAYS.test(text) || BABY.test(text);
-  return DATE.test(v) && at.every(p => { const l = line(text, p); return !BIRTH.test(l) && (!births || (ARRANGED.test(l) && !ROW.test(l))) });
+  return DATE.test(v) && at.every(p => { const l = line(text, p); return !BIRTH.test(l) && !BABY.test(l) && (!births || (ARRANGED.test(l) && !ROW.test(l))) });
 }
 /** A job title of two words or more, such as "Senior Conveyancer". */
 function job(value: string): boolean {
@@ -78,12 +78,13 @@ export function useful(text: string, s: Secret): boolean {
   return LETTERS.has(value) || figure(text, value, at) || (s.kind !== 'address' && s.kind !== 'other' && job(value));
 }
 
-/** What the main model found, without the useful words. `others` is what every other check found: where one of them overlaps, nothing is handed back. */
-export function keepUseful(text: string, found: readonly Secret[], others: readonly Secret[] = []): Secret[] {
-  const taken = others.flatMap(s => locate(text, s));
+/** What the main model found, without the useful words. `others` is what every other check found: where one of them overlaps, nothing is handed back. `file` is what an answer is about, which says more about a word than the answer does. */
+export function keepUseful(text: string, found: readonly Secret[], others: readonly Secret[] = [], file?: string): Secret[] {
+  const places = (t: string) => others.flatMap(s => locate(t, s)), all = [text, ...file === undefined ? [] : [file]].map(t => ({ t, taken: places(t) }));
+  const fine = (s: Secret) => all.every(({ t, taken }) => useful(t, s) && !locate(t, { kind: 'other', value: s.value }).some(a => taken.some(b => b.start < a.end && a.start < b.end)));
   return found.flatMap(s => {
     // The model sometimes runs two lines into one find, such as a job title and the email address under it.
-    const lines = s.value.split('\n').filter(l => l.trim()), parts = lines.length > 1 && lines.some(l => useful(text, { ...s, value: l })) ? lines.map(value => ({ ...s, value: value.trim() })) : [s];
-    return parts.filter(p => !useful(text, p) || locate(text, { kind: 'other', value: p.value }).some(a => taken.some(t => t.start < a.end && a.start < t.end)));
+    const lines = s.value.split('\n').filter(l => l.trim()), parts = lines.length > 1 && lines.some(l => fine({ ...s, value: l.trim() })) ? lines.map(value => ({ ...s, value: value.trim() })) : [s];
+    return parts.filter(p => !fine(p));
   });
 }

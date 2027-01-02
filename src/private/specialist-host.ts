@@ -10,9 +10,10 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import type { Finds } from './desk.ts';
 import type { ModelClient } from '../core/api.ts';
-import { clean, modelSecrets } from './redact.ts';
+import { clean, modelSecrets, patternSecrets } from './redact.ts';
 import { fromMarks } from './specialist.ts';
 import type { Mark } from './specialist.ts';
+import { keepUseful } from './useful.ts';
 import { pieces } from './specialist-model.ts';
 
 export interface Specialist {
@@ -23,10 +24,12 @@ export interface Specialist {
 /** Where the model and its word pieces are, or nothing if they are not on this computer. */
 export type ModelFiles = () => { model: string; words: string } | undefined;
 
-/** What the main model and the specialist find. Each only adds to the other. They run side by side, because the main model uses the graphics chip and this one a single processor core. */
-export async function searchBoth(text: string, a: { model: ModelClient; context: number; signal: AbortSignal }, specialist?: Specialist): Promise<Finds> {
+/** What the main model and the specialist find. Each only adds to the other, unless `useful` hands the useful words of the main model back. They run side by side, because the main model uses the graphics chip and this one a single processor core. */
+export async function searchBoth(text: string, a: { model: ModelClient; context: number; signal: AbortSignal }, specialist?: Specialist, useful?: { /** The file, when `text` is an answer about it. A word must be harmless in both. */ file?: string }): Promise<Finds> {
   const [main, extra] = await Promise.all([modelSecrets(text, a.model, a.context, a.signal), specialist?.find(text, a.signal)]);
-  return { secrets: [...main.secrets, ...extra?.secrets ?? []], complete: main.complete && extra?.complete !== false };
+  const more = extra?.secrets ?? [], others = useful ? [...more, ...patternSecrets(text), ...useful.file === undefined ? [] : patternSecrets(useful.file)] : [];
+  const kept = useful ? keepUseful(text, main.secrets, others, useful.file) : main.secrets;
+  return { secrets: [...kept, ...more], complete: main.complete && extra?.complete !== false };
 }
 
 interface Helper<T> { ask(text: string): Promise<T>; stop(): void; readonly gone: boolean }

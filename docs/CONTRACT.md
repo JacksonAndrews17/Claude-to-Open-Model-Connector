@@ -299,6 +299,7 @@ Every protection is a starting point. The person can change it, and Claude, a fi
 | `unfinished`: a check that did not finish, or an answer that repeats a preference | `wait`, `level` | `/api/limits` |
 | `picking`: who picks files for a search, or in a broad or very large private folder | `person`, `claude` | `/api/limits` |
 | `files` that are left out | `usual`, `copies`, `all` | `/api/limits` |
+| `useful`: prices, times, days and job titles that the main model lists as private, by how they are written nobody's detail | `hide`, `show` | `/api/limits` |
 | `same_name` when saving | `both`, `replace` | `/api/limits` |
 | `keep_results` not saved yet | `memory`, `disk` | `/api/limits` |
 | `rounds` Claude may ask for | `few`, `any` | `/api/limits` |

@@ -149,6 +149,7 @@ Under **Settings**, **Advanced**:
 |---|---|---|
 | Answers read from scans | Always wait for you | A misread name may not be recognized, and then goes to Claude unhidden where you chose not to be asked |
 | Answers a check could not finish | Always wait for you | Part of the answer may not have been searched for private details |
+| Useful words: prices, times, days and job titles that your model hides by mistake | Hide them too | A day or a job title can say who someone is to a person who knows them. Mail, and folders where you hide dates or amounts, stay as they are |
 | When a job needs only some files | You pick them | Claude can search inside your private files and is told how many match. That alone can say something, such as whether a name is in any of them |
 | Files that are left out | Hidden files, files named like passwords, and Halfdoor's own copies | Passwords in those files can end up in an answer, and a draft can be taken for one of your own papers |
 | Where unsaved results are kept | In memory | On the disk they survive a restart. They hold real names, and programs you run could open them |
