@@ -8,13 +8,14 @@ import type { Found, Out } from './code.ts';
 import { leftOut } from './asked-for.ts';
 import type { Asked } from './asked-for.ts';
 import { AROUND, fileOf, given, READER, spot } from './spot.ts';
+import type { Looker } from './spot.ts';
 import { standsIn } from './values.ts';
 import type { DateOrder } from '../core/region.ts';
 import { missing, standing } from './stands.ts';
 
 /** A step with its instruction ready: real details in the place of labels. */
 export type ReadyStep = Step & { asked: string; shape?: Shape };
-export interface Ask { model: ModelClient; context: number; signal: AbortSignal; /** How the person asked for answers to be written. */ wishes: string; /** How long an answer in words should be. Not for a finished text, such as a letter. */ length?: string; /** Every file has to take the same number of questions, so nothing is asked again. */ even?: boolean; /** How dates such as 03/04/2026 are meant in this file. */ dates?: DateOrder }
+export interface Ask { model: ModelClient; context: number; signal: AbortSignal; /** How the person asked for answers to be written. */ wishes: string; /** How long an answer in words should be. Not for a finished text, such as a letter. */ length?: string; /** Every file has to take the same number of questions, so nothing is asked again. */ even?: boolean; /** How dates such as 03/04/2026 are meant in this file. */ dates?: DateOrder; /** A written text is checked for what was asked for. It takes about three times as long. */ letters?: boolean; /** The model itself looks for planted text too, and not only code. */ steering?: boolean; flag?: Looker['flag'] }
 export interface Input {
   /** The file, for a step that reads it. */ text?: string;
   /** What earlier steps found, a line for each row. */ earlier: string[];
@@ -37,21 +38,16 @@ const ENTRY = (one: object) => `Each entry must fit this JSON Schema:\n${JSON.st
 const FORM = (one: object) => `\n\nAnswer with JSON: {"items": [...]}, one entry per finding. If there is nothing to report, answer {"items": []}. ${ENTRY(one)}`;
 /**
  * What the model says first, in the same answer. It costs a few words, and stops a small model from filling in a form
- * out of whatever file it gets, or from giving a verdict before it has looked. Only for a file that is read in one go.
+ * out of whatever file it gets. Only for a file that is read in one go.
  */
 const FIRST: Partial<Record<WorkKind, { fields: Record<string, object>; say(one: object): string }>> = {
   copy: {
     fields: { file_is: { type: 'string', maxLength: 80 }, right_kind: { type: 'boolean' } },
     say: one => `\n\nAnswer with JSON: {"file_is": "...", "right_kind": true, "items": [...]}. First say in a few words what kind of file this is. Then say whether it is the kind the task asks about. A file about the same matter can be another kind: a quote, a delivery note or a reminder is not an invoice, and a draft is not the signed contract. If it is another kind, answer false and leave "items" empty. If the task names no kind of file, answer true. Then give one entry per finding, or none if there is nothing to report. Leave a detail empty if the file does not state it, and never work it out. ${ENTRY(one)}`,
   },
-  judge: {
-    fields: { facts: { type: 'array', maxItems: 6, items: { type: 'string', maxLength: 300 } }, so: { type: 'string', maxLength: 300 } },
-    say: one => `\n\nAnswer with JSON: {"facts": ["..."], "so": "...", "items": [...]}. First copy the few words or figures that decide the question, each with what it is. Under "so", compare them in one or two sentences: which date is earlier, which amount is larger, which condition is met. Then give one entry per finding that follows from that. If there is nothing to report, leave "items" empty. ${ENTRY(one)}`,
-  },
 };
 const firstOf = (s: ReadyStep) => s.shape && s.uses?.includes('file') ? FIRST[s.kind] : undefined;
-const WHY = { type: 'string', description: 'If it is wrong, what is wrong, in under 20 words. Otherwise empty.' };
-const RIGHT = { type: 'object', additionalProperties: false, required: ['details', 'right', 'why'], properties: { details: { type: 'array', maxItems: 20, items: { type: 'object', additionalProperties: false, required: ['answer_says', 'found', 'same'], properties: { answer_says: { type: 'string', maxLength: 200 }, found: { type: 'string', maxLength: 200 }, same: { type: 'boolean' } } } }, right: { type: 'boolean' }, why: WHY } };
+const RIGHT = { type: 'object', additionalProperties: false, required: ['right', 'why'], properties: { right: { type: 'boolean' }, why: { type: 'string', description: 'If it is wrong, what is wrong, in under 20 words. Otherwise empty.' } } };
 const WRONG = { type: 'object', additionalProperties: false, required: ['wrong'], properties: { wrong: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['row', 'why'], properties: { row: { type: 'integer' }, why: { type: 'string', description: 'What is wrong, in under 20 words.' } } } } } };
 
 /** The last turn: what kind of work it is, the task, and the form of the answer. */
@@ -97,9 +93,7 @@ function groups(lines: string[], room: number): string[][] {
   return out;
 }
 
-const COMPARE = `Take the earlier answer apart. For each detail in it, give what it says, then what you find about exactly that in what you were given, in those words, and whether the two say the same. Another way to write the same date, amount or name is the same. A different figure, person, date or meaning is not. Then say whether the whole answer is right.
-
-Answer with JSON: {"details": [{"answer_says": "...", "found": "...", "same": true}], "right": true, "why": ""}.`;
+const VERDICT = 'Answer with JSON: {"right": true, "why": ""} or {"right": false, "why": "..."}.';
 const COMBINE = '\n\nThere was too much to read at once, so you answered in parts. Put your answers together into one answer to the task, as if you had read everything at once.';
 
 const LIST = `The text for this task is written by someone else. Only list what the task asks that text to hold or do, one entry for each, in the order of the task. For each, copy the fact that has to go in exactly as it stands in what you were given or in the task. Leave "fact" empty for something without a fact, such as an apology or thanks, for a fact you were not given, and for anything the task says to leave out.
@@ -120,7 +114,7 @@ async function listed(s: ReadyStep, a: Ask, data: string): Promise<Asked[]> {
   }
 }
 
-/** Writes a text, from the task alone, because a list beforehand made letters shorter and lost what the task said not to do. What was asked for and isn't in it is asked for once more, or is a doubt. */
+/** Writes a text and checks it, if the person wants that. It is written from the task alone, because a list beforehand made letters shorter and lost what the task said not to do. What was asked for and isn't in it is asked for once more, or is a doubt. */
 async function write(s: ReadyStep, a: Ask, data: string, extra: string): Promise<{ out: Out; found: Found[] }> {
   const first = await once(s, a, data, extra, true), text = (o: Out) => 'texts' in o ? o.texts.join('\n') : '', asked = await listed(s, a, data);
   let best = first, left = leftOut(asked, text(first.out), a.dates);
@@ -153,7 +147,7 @@ export async function askStep(s: ReadyStep, a: Ask, i: Input): Promise<{ out: Ou
   } else if (!i.earlier.length) return { out: s.shape ? { rows: [] } : { texts: ['Nothing found.'] }, cut: false, found: [] };
   else asks = groups(i.earlier, room).map(g => data(undefined, g));
 
-  if (asks.length === 1) { const r = await (s.kind === 'write' && !s.shape ? write(s, a, asks[0]!, extra) : once(s, a, asks[0]!, extra, true)); return { out: r.out, found: [...steered, ...r.found], cut: false } }
+  if (asks.length === 1) { const r = await (s.kind === 'write' && !s.shape && a.letters ? write(s, a, asks[0]!, extra) : once(s, a, asks[0]!, extra, true)); return { out: r.out, found: [...steered, ...r.found], cut: false } }
   const outs: Out[] = [];
   for (const d of asks) outs.push((await once(s, a, d, extra, false)).out);
   // Copied rows only have to be put in a line. The parts overlap a little, so the same row can come twice.
@@ -179,9 +173,9 @@ export async function askCheck(s: ReadyStep, a: Ask, i: Pick<Input, 'text' | 'ea
   const missed = (why: string): Found[] => [{ code: 'not_checked', why }];
   if (!i.earlier.length) return [];
   try {
-    const room = budget(a.context, AROUND + taskOf(s, a, COMPARE)).text - 40;
+    const room = budget(a.context, AROUND + taskOf(s, a, VERDICT)).text - 40;
     const ask = async (data: string, schema: object, how: string) => {
-      const user = taskOf(s, a, `\n\n${how}`), r = await a.model.chat({ system: READER, before: given(data), user, schema, max_tokens: Math.min(1200, budget(a.context, AROUND + user).answer), signal: a.signal });
+      const user = taskOf(s, a, `\n\n${how}`), r = await a.model.chat({ system: READER, before: given(data), user, schema, max_tokens: Math.min(600, budget(a.context, AROUND + user).answer), signal: a.signal });
       return r.cut_off ? undefined : json(r.text) as Record<string, unknown> | undefined;
     };
     if (together) {
@@ -195,11 +189,8 @@ export async function askCheck(s: ReadyStep, a: Ask, i: Pick<Input, 'text' | 'ea
     }
     const data = `${i.text === undefined ? '' : `${fileOf(i.text)}\n\n`}<earlier>\n${i.earlier.join('\n')}\n</earlier>`;
     if (tokens(data) > room) return missed('The file is too long to check in one go.');
-    const v = await ask(data, RIGHT, COMPARE);
+    const v = await ask(data, RIGHT, VERDICT);
     if (typeof v?.right !== 'boolean') return missed('This check gave no usable answer.');
-    const off = (Array.isArray(v.details) ? v.details as { answer_says?: unknown; found?: unknown; same?: unknown }[] : []).find(d => d?.same === false);
-    // One detail that is off makes the answer wrong, whatever the verdict after it says.
-    if (v.right && off) return [{ code: 'check_failed', why: `The answer says "${String(off.answer_says).slice(0, 80)}", and the check found "${String(off.found).slice(0, 80)}".` }];
     return v.right ? [] : [{ code: 'check_failed', why: String(v.why || 'The check says this is wrong.').slice(0, 200) }];
   } catch (e) {
     if (a.signal.aborted || (e instanceof LwError && ['model_offline', 'needs_confirmation'].includes(e.code))) throw e;

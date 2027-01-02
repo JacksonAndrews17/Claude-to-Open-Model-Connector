@@ -89,6 +89,8 @@ export interface WorkParts {
   /** Keeps jobs over a restart, if the person wants that. */ stored?: Stored;
   /** The person lets Claude have an answer done again as often as it likes. */ anyRounds?: () => boolean;
   /** What to do with text in a file that talks to an AI: leave it out of what the model reads, only tell the person, or don't look for it. */ planted?: () => 'leave_out' | 'tell' | 'off';
+  /** When the model itself looks for it too: in jobs that go online, in every job, or never. */ steering?: () => 'online' | 'always' | 'never';
+  /** Whether a written text is checked for all that was asked for. */ letters?: () => 'once' | 'checked';
 }
 
 export interface Engine extends Work {
@@ -183,12 +185,14 @@ export function createWork(o: WorkParts): Engine {
 
   /** Claude wrote the questions and sees when an answer comes, so every file of such a job takes the same steps, whatever is in it. */
   const even = (p: Plan) => p.mode === 'private' && p.seen;
+  /** Planted text does the most harm where a job goes online. It rests on the job and the person's choice, and never on a file. */
+  const asks = (p: Plan) => { const when = o.steering?.() ?? 'online'; return when === 'always' || (when === 'online' && p.steps.some(s => s.look_up) && !!o.web && o.web.of(p).level !== 'off') };
   /** Looks for planted text once for each run of a file, before any step reads it. */
   async function look(p: Plan, x: Piece, text: string, ask: Ask): Promise<void> {
     const how = o.planted?.() ?? 'leave_out';
     const mark = createHash('sha256').update(text).digest('base64url');
     if ((x.left_out && x.looked_at === mark) || how === 'off' || x === p.all || !here(p).some(s => !s.code && s.uses.includes('file'))) return;
-    const r = await spot(text, ask, askedIn([...p.shapes.values()].map(v => v.one)));
+    const r = await spot(text, { ...ask, steering: asks(p) }, askedIn([...p.shapes.values()].map(v => v.one)));
     ask.signal.throwIfAborted();
     const kept = (q: Place) => ({ ...q, was: text.slice(q.from, q.to) });
     x.looked_at = mark; x.left_out = r.places.map(kept); x.unsure = r.maybe.map(kept);
@@ -228,7 +232,7 @@ export function createWork(o: WorkParts): Engine {
       }
       const said = [x.note, hint].filter(Boolean).join('\n');
       const web = s.look_up && !together ? await lookUp(p, x, s, text, read, lines(p, s, outs), ask) : undefined;
-      const how: Ask = { ...ask, even: even(p), ...(order && NUMBERED.test(text) && { dates: order }) }, input: Input = { ...(web?.length && { web: { system: WEB, text: room => pagesText(web, `${s.asked} ${x.looks!.get(s.id)!.plan!.searches.join(' ')}`, room) } }), ...(s.uses.includes('file') && !together && { text: read }), earlier: lines(p, s, outs), ...(said && { note: said }), ...(x.last && s.id === output(p).id && { last: x.last }) };
+      const how: Ask = { ...ask, even: even(p), steering: asks(p), letters: o.letters?.() === 'checked', ...(order && NUMBERED.test(text) && { dates: order }) }, input: Input = { ...(web?.length && { web: { system: WEB, text: room => pagesText(web, `${s.asked} ${x.looks!.get(s.id)!.plan!.searches.join(' ')}`, room) } }), ...(s.uses.includes('file') && !together && { text: read }), earlier: lines(p, s, outs), ...(said && { note: said }), ...(x.last && s.id === output(p).id && { last: x.last }) };
       const r = await askStep(s, how, input);
       ask.signal.throwIfAborted();
       x.outs.set(s.id, r.out);

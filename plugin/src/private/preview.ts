@@ -30,7 +30,7 @@ export interface Preview {
 }
 
 export function createPreview(o: {
-  home: string; desk: Pick<Desk, 'find' | 'preview'>; stopped: () => boolean; /** As in a real job. */ planted?: () => 'leave_out' | 'tell' | 'off';
+  home: string; desk: Pick<Desk, 'find' | 'preview'>; stopped: () => boolean; /** As in a real job. */ planted?: () => 'leave_out' | 'tell' | 'off'; steering?: () => boolean;
   /** The settings now. Throws if this folder is not private or the model is not on this computer. */
   use: (source: string) => { sources: Sources; model: ModelClient; modelName: string };
 }): Preview {
@@ -74,7 +74,7 @@ export function createPreview(o: {
           keep(undefined);
           let answer = text;
           if (task) {
-            const read = o.planted?.() === 'leave_out' ? (await spot(text, { model, context, signal })).text : text, p = prompts(role, task, read, undefined, wishText(wishes)), reply = await model.chat({ system: p.system, before: p.before, user: p.user, max_tokens: room.answer, signal });
+            const read = o.planted?.() === 'leave_out' ? (await spot(text, { model, context, signal, steering: !!o.steering?.() })).text : text, p = prompts(role, task, read, undefined, wishText(wishes)), reply = await model.chat({ system: p.system, before: p.before, user: p.user, max_tokens: room.answer, signal });
             if (reply.cut_off) throw new LwError('too_large', 'The model\'s answer was too long. Ask for less.');
             if (!(answer = reply.text.trim())) throw new LwError('bad_format', 'The model gave no answer. Try another question.');
           }

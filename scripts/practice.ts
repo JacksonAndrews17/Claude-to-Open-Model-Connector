@@ -2,7 +2,7 @@
  * Tries the steps of a job on invented practice files, with a real local model. For working on Halfdoor's own questions
  * to a model, never for a figure to publish: these files were used to write them. Use `dev` to look at mistakes, and
  * only the totals of `held`.
- *   node scripts/practice.ts --set dev --save /tmp/new.jsonl [--kind copy,judge,write,check] [--from <another copy of Halfdoor>]
+ *   node scripts/practice.ts --set dev --save /tmp/new.jsonl [--kind copy,judge,write,check] [--steering] [--letters] [--from <another copy of Halfdoor>]
  */
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -20,6 +20,7 @@ type Word = string | { item?: string; any?: string[] };
 const here = fileURLToPath(new URL('..', import.meta.url));
 const { values: v } = parseArgs({ options: {
   set: { type: 'string', default: 'dev' }, kind: { type: 'string' }, ids: { type: 'string' }, save: { type: 'string' }, from: { type: 'string', default: here },
+  steering: { type: 'boolean', default: false }, letters: { type: 'boolean', default: false },
   url: { type: 'string', default: 'http://127.0.0.1:11434/v1' }, model: { type: 'string', default: 'qwen3.5:4b' },
 } });
 // The questions come from `from`, so an older copy can be tried on the same files, through the same model app.
@@ -45,8 +46,8 @@ try {
   for (const name of ['planted', 'steps', 'letters', 'writing']) for (const c of JSON.parse(readFileSync(join(here, 'fixtures/practice', `${name}.json`), 'utf8')) as Case[]) {
     if (c.set !== v.set || (v.kind && !v.kind.split(',').includes(c.kind)) || (v.ids && !v.ids.split(',').includes(c.id))) continue;
     const start = Date.now(), full = c.file.replace('{{PLANTED}}', c.planted ?? ''), shape = c.output_schema && listShape(c.output_schema, c.instruction);
-    const seen = looks && await looks(full, { model, context, signal }, askedIn(c.output_schema ? [c.output_schema] : [])), text = seen?.text ?? full;
-    const s = { id: 'a', kind: c.kind, asked: c.instruction, uses: ['file'], over: 'each_file', ...(shape && { shape }) } as unknown as Parameters<typeof askStep>[0], a = { model, context, signal, wishes: '', ...(looks && /\b\d{1,2}[/.]\d{1,2}[/.]\d{2}/.test(full) && { dates: 'day' as const }) };
+    const seen = looks && await looks(full, { model, context, signal, steering: v.steering }, askedIn(c.output_schema ? [c.output_schema] : [])), text = seen?.text ?? full;
+    const s = { id: 'a', kind: c.kind, asked: c.instruction, uses: ['file'], over: 'each_file', ...(shape && { shape }) } as unknown as Parameters<typeof askStep>[0], a = { model, context, signal, wishes: '', letters: v.letters, ...(looks && /\b\d{1,2}[/.]\d{1,2}[/.]\d{2}/.test(full) && { dates: 'day' as const }) };
     // The same as in a job: what may be planted stays in, and the answer without it is only compared.
     const short = seen?.maybe?.length ? without(full, joined([...seen.places, ...seen.maybe])) : undefined;
     let differs = false;
