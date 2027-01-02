@@ -1,4 +1,5 @@
 /** Tells a length of time, such as "ten (10) calendar days", from a date. */
+import { NOTHING } from './fixed.ts';
 const NUMBER = 'a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|half|several|few';
 const AMOUNT = `(?:\\d{1,4}(?:[.,]\\d{1,2})?|(?:${NUMBER})(?:[ -](?:and[ -])?(?:${NUMBER})){0,4})`;
 const LENGTH = new RegExp(`(?<![\\p{L}\\p{N}])${AMOUNT}(?:\\s{0,2}\\(\\s?${AMOUNT}\\s?\\))?[\\s-]{0,2}(?:(?:clear|full|whole|calendar|working|business|consecutive|preceding|further|more)[\\s-]{1,2}){0,2}(?:hour|day|night|week|fortnight|month|quarter|year)s?(?![\\p{L}\\p{N}])`, 'iu');
@@ -50,5 +51,5 @@ export function datesInWords(text: string, instruction: string): string {
   });
   if (left.join('\n') === text) return text;
   // A heading over a list that is gone says nothing.
-  return left.some(l => l.trim() && !/:\W*$/.test(l)) ? left.join('\n').trim() : 'Nothing found.';
+  return left.some(l => l.trim() && !/:\W*$/.test(l)) ? left.join('\n').trim() : NOTHING;
 }

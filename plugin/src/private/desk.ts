@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { LwError } from '../contract/index.ts';
 import type { ApprovalLevel, DetailGroup, ErrorCode, NewEvent, Origin, Privacy, ResultItem } from '../contract/index.ts';
 import type { ModelClient } from '../core/api.ts';
+import { withoutFixed } from '../core/fixed.ts';
 import { budget, tokens } from '../core/split.ts';
 import type { Limits } from './agreed.ts';
 import type { Levels } from './levels.ts';
@@ -127,9 +128,11 @@ export function createDesk(o: {
     const secrets = [...found, ...[...a.known ?? [], ...wishes.flatMap(w => w.details)].filter(k => !found.includes(k))];
     const h = createHider(secrets, { ...hiding(privacy, source), ...(!look && { label: numbers.of(from).label }) }), structured = 'items' in a.answer;
     const safe = 'items' in a.answer ? { items: hideIn(a.answer.items, h) as Record<string, unknown>[] } : { text: h.hide(clean(a.answer.text)) };
+    // The same without Halfdoor's own sentences, where a word can't be a detail from a file.
+    const bare = 'items' in safe ? JSON.stringify(safe.items, (_, v: unknown) => typeof v === 'string' ? withoutFixed(v) : v, 2) : withoutFixed(safe.text);
     const text = show(safe), hidden = h.hidden(), key = `${a.job_id}/${a.item_id}`;
     const name = privacy.file_names === 'shown' ? safeName(privacy, a.file) : a.alias;
-    const open = secrets.filter(s => !hides(privacy, s.kind) && !hides(privacy, shownKind(s)) && locate(text, s).length), left = [...new Set(open.flatMap(s => groupOf(s.kind) ?? []))];
+    const open = secrets.filter(s => !hides(privacy, s.kind) && !hides(privacy, shownKind(s)) && locate(bare, s).length), left = [...new Set(open.flatMap(s => groupOf(s.kind) ?? []))];
     const flags: Flag[] = [
       ...(open.length ? ['left_visible' as const] : []),
       ...(hidden.length ? ['private_detail' as const] : []),
