@@ -101,6 +101,15 @@ export function offer(lines: readonly string[], scores: readonly (readonly numbe
   if ([...out].some(i => WITHIN.test(lines[i]!))) for (const i of lines.flatMap((l, n) => l.length < 80 && DATED.test(l) ? [n] : []).slice(0, 2)) out.add(i);
   return [...out].sort((a, b) => a - b);
 }
+const NEXT = /(?:[?.;]\s+|,?\s+(?:and|or|but)\s+|,\s+)(?=(?:(?:by|for|from|to|with|until|at|on|in)\s+)?(?:who|whom|whose|what|when|where|why|how|which|is|are|do|does|did|can|could|should|will|was|were|must|have|has)\b)/i;
+/**
+ * "What does it cost, and who pays?" asks two things, and one of them would take all the places for lines. So the question
+ * is looked up whole and each part by itself. Claude names what to look for, and a person who types a question doesn't.
+ */
+export function inParts(question: string): string[] {
+  const parts = question.split(NEXT).map(p => p.trim()).filter(p => /\S\s+\S/.test(p));
+  return parts.length > 1 ? [question, ...parts.slice(0, 4)] : [question];
+}
 /** The lines as they are sent. A gap shows where something was left out. */
 export function join(lines: readonly string[], picked: readonly number[]): string {
   return picked.map((i, n) => `${n && picked[n - 1] !== i - 1 ? '[…]\n' : ''}${lines[i]}`).join('\n');

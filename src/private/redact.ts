@@ -6,6 +6,7 @@
 import { healthWords } from './health.ts';
 import { LwError } from '../contract/index.ts';
 import type { ModelClient } from '../core/api.ts';
+import { fixedLines } from '../core/fixed.ts';
 import { findPatterns } from '../core/patterns.ts';
 import { split, tokens } from '../core/split.ts';
 import { JOBS } from '../tasks/jobs.ts';
@@ -242,8 +243,9 @@ export function createHider(secrets: Secret[], { hides = () => true, extras = ()
     hide(given: string): string {
       const text = given.replace(LOOKALIKE, '($1)');
       learn(apart([...people, ...patternSecrets(text)]));
+      const fixed = fixedLines(text), ours = (p: Span) => fixed.some(f => p.start >= f.start && p.end <= f.end);
       const spans = [
-        ...known.flatMap(s => locate(text, s).map(p => ({ ...(s.kind === 'phone' ? withPrefix(text, p) : p), s }))),
+        ...known.flatMap(s => locate(text, s).filter(p => !ours(p)).map(p => ({ ...(s.kind === 'phone' ? withPrefix(text, p) : p), s }))),
         ...extras(text).map(e => ({ start: e.start, end: e.end, s: same(e, text.slice(e.start, e.end)) })),
       ].sort((a, b) => a.start - b.start || b.end - a.end);
       const merged: typeof spans = [];

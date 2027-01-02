@@ -2,7 +2,7 @@ import { fromLink, lock, matchCode, MAX_CHARS, parts } from '../src/box.ts';
 import { aboutHealth, fillBack, gather, GROUPS, pieces, prepare, result } from '../src/details.ts';
 import { doubts, healthy as healthText, inPlace } from '../src/doubts.ts';
 import type { Doubt } from '../src/doubts.ts';
-import { join, NOTHING, offer } from '../src/lines.ts';
+import { inParts, join, NOTHING, offer } from '../src/lines.ts';
 import { appReason, Doc, pagesOf, SLOW, timeLeft } from '../src/work.ts';
 import type { Opened } from '../src/work.ts';
 import type { Group, Piece } from '../src/details.ts';
@@ -145,7 +145,7 @@ async function answer() {
   if (!question) return screen('start');
   const texts = wanted(), size = texts.reduce((n, d) => n + d.length, 0), mine = ++run, going = () => mine === run;
   // What Claude wants to find counts only while its question is unchanged.
-  const asks = [question, ...(link && question === link.question ? link.look : [])];
+  const look = link && question === link.question ? link.look : [], asks = look.length ? [question, ...look] : inParts(question);
   leaveHere(); $('slow').hidden = true; screen('work'); state('Getting ready', 'Starting in your browser.', 0);
   if (!chose) letPick(size);
   onload = () => { if (going()) state(helper.first ? 'Setting up your browser' : 'Getting ready', helper.first ? `${loading()}. Your browser keeps it, so this happens once. Your lines show before it is finished.` : 'Starting in your browser.', got * 100) };

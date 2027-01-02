@@ -1,5 +1,6 @@
 /** The steps that Halfdoor's own code does. Nothing here runs anything that Claude or a file wrote. */
 import type { CodeStep, Condition, Doubt, Value } from '../contract/index.ts';
+import { FIXED } from '../core/fixed.ts';
 import type { DateOrder } from '../core/region.ts';
 import { missing, standing } from './stands.ts';
 import { asDate, between, keyOf, otherMoney, plain, same, shift, stated, toDay, toNumber, toSpan, toYes } from './values.ts';
@@ -139,7 +140,7 @@ export function runCode(c: CodeStep, outs: ReadonlyMap<string, Out>, text: strin
         if (key(w) === undefined) return open(`This can't be compared: ${lack(w)} is not stated.`);
         if (earlier && place(w) === undefined) return open(`This can't be put in order: ${c.order_by} says ${shown(w[c.order_by!])}.`);
         const all = before.get(k);
-        if (!all) return { is: 'new', note: earlier ? 'Nothing earlier about this.' : 'Not among what it was compared with.' };
+        if (!all) return { is: 'new', note: earlier ? FIXED.no_earlier : FIXED.not_among };
         if (!c.match.length && all.length > 1) return open('There is more than one thing to compare this with.');
         all.forEach(n => used.add(n));
         // Of several with the same name, the closest one counts.
@@ -157,7 +158,7 @@ export function runCode(c: CodeStep, outs: ReadonlyMap<string, Out>, text: strin
       if (c.all_expected) theirs.forEach((w, n) => {
         if (used.has(n) || key(w) === undefined) return;
         if (check) { found.push({ code: 'check_failed', why: `Expected, and not found: ${c.match.map(f => shown(w[f])).join(', ')}.` }); return }
-        rows.push({ ...Object.fromEntries(c.match.map(f => [f, w[f]])), [c.into]: 'missing', [`${c.into}_note`]: 'Expected, and not found.' }); at?.push('');
+        rows.push({ ...Object.fromEntries(c.match.map(f => [f, w[f]])), [c.into]: 'missing', [`${c.into}_note`]: FIXED.expected }); at?.push('');
       });
       return { out: { rows, ...(at && { from: at }) }, found };
     }
