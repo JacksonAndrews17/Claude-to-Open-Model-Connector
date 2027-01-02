@@ -93,11 +93,11 @@ test('the lines show early, chosen parts are read first, and reading less is onl
   assert.equal(pagesOf({ text: 'x' }).join(''), 'x'); assert.deepEqual(pagesOf({ text: 'a b', pages: ['a', 'b'] }), ['a', 'b']);
 });
 
-test('time left is never promised too short, and the app is suggested only for a reason', () => {
+test('time left is never promised too short, and the app is suggested for the most useful reason', () => {
   assert.deepEqual([3000, 21_000, 60_000, 121_000].map(timeLeft), ['A few seconds left.', 'About 30 seconds left.', 'About a minute left.', 'About 3 minutes left.']);
-  const usual = { files: 1, scanned: false, seconds: 5, times: 1 };
-  assert.equal(appReason(usual), undefined);
-  assert.deepEqual([{ files: 2 }, { scanned: true }, { seconds: 90 }, { times: 3 }].map(x => appReason({ ...usual, ...x })!.why), ['many', 'scan', 'long', 'again']);
+  const usual = { files: 1, scanned: false, health: false, seconds: 5, times: 1 };
+  assert.equal(appReason(usual).why, 'more');
+  assert.deepEqual([{ health: true, files: 2 }, { files: 2 }, { scanned: true }, { seconds: 90 }, { times: 3 }].map(x => appReason({ ...usual, ...x }).why), ['health', 'many', 'scan', 'long', 'again']);
 });
 
 test('the server takes only links it made, small answers, and deletes them after ten minutes', async () => {

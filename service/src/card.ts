@@ -11,7 +11,8 @@ body{margin:0;background:transparent;color:var(--ink);font:16px/1.45 var(--font-
 h1{margin:0;font-size:18px;line-height:1.3;font-weight:600;overflow-wrap:anywhere}p{margin:0}.soft{font-size:14px;color:var(--soft)}#acts{display:flex;flex-wrap:wrap;gap:8px}
 button{font:600 16px/1.2 var(--font-sans,system-ui,sans-serif);min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--color-border-primary,light-dark(#12222c66,#eef4f766));background:transparent;color:var(--ink);cursor:pointer}
 button.main{background:light-dark(#1d6f94,#8fd0ee);border-color:light-dark(#1d6f94,#8fd0ee);color:light-dark(#fff,#0b171e)}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid light-dark(#1d6f94,#8fd0ee);outline-offset:2px}
-@media (max-width:420px){button{flex:1 1 100%}}`;
+button.link{all:unset;cursor:pointer;color:light-dark(#1d6f94,#8fd0ee);text-decoration:underline;padding:4px 0}button.link:focus-visible{outline:3px solid light-dark(#1d6f94,#8fd0ee);outline-offset:2px}
+@media (max-width:420px){#acts button{flex:1 1 100%}}`;
 
 /** Runs in the card. Written as plain browser code, because the card is one file that loads nothing. */
 function run(trial: boolean) {
@@ -31,6 +32,7 @@ function run(trial: boolean) {
     at('code').textContent = info && !ready && !gone && !asked ? `The page should show the code ${info.code}.` : ''; at('code').hidden = !at('code').textContent;
     const go = at('go'), page = at('page');
     go.hidden = gone || asked || !(ready || (opened && blind)) || !can.message; page.hidden = gone || asked || ready || !info || !can.openLinks;
+    at('more').hidden = !can.openLinks;
     page.textContent = opened ? 'Open the page again' : 'Open Halfdoor'; page.className = opened ? '' : 'main';
   }
   async function look() {
@@ -56,6 +58,7 @@ function run(trial: boolean) {
     if (m.method === 'ui/notifications/tool-result') { const r = m.params?.structuredContent; if (typeof r?.link === 'string' && typeof r.session === 'string') { info = r; draw(); void look() } }
   });
   at('page').onclick = async () => { try { const r = await ask('ui/open-link', { url: info!.link }); if (r?.isError) throw new Error('refused'); opened = true; since = Date.now(); say(''); draw(); void look() } catch { say('The page didn\'t open. Use the link in Claude\'s message.') } };
+  at('app').onclick = async () => { try { const r = await ask('ui/open-link', { url: 'https://halfdoor.app' }); if (r?.isError) throw new Error('refused') } catch { say('The page didn\'t open. The app is at halfdoor.app.') } };
   at('go').onclick = async () => {
     (at('go') as HTMLButtonElement).disabled = true;
     try { const r = await ask('ui/message', { role: 'user', content: [{ type: 'text', text: 'I\'ve sent the lines from my document. Please collect them and answer.' }] }); if (r?.isError) throw new Error('refused'); asked = true; say(''); draw() } catch { say('That didn\'t send. Type to Claude: "It\'s sent."') }
@@ -77,5 +80,5 @@ function run(trial: boolean) {
 }
 
 export const card = (trial = false): string => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Halfdoor</title><style>${CSS}</style></head>
-<body><main id="card"><h1 id="title" role="status">Getting your link</h1><p id="line"></p><p id="code" class="soft" hidden></p><div id="acts"><button id="go" class="main" type="button" hidden>Continue</button><button id="page" class="main" type="button" hidden>Open Halfdoor</button></div><p id="note" class="soft" role="status" hidden></p><p id="trial" class="soft" hidden></p></main>
+<body><main id="card"><h1 id="title" role="status">Getting your link</h1><p id="line"></p><p id="code" class="soft" hidden></p><div id="acts"><button id="go" class="main" type="button" hidden>Continue</button><button id="page" class="main" type="button" hidden>Open Halfdoor</button></div><p id="note" class="soft" role="status" hidden></p><p id="more" class="soft" hidden>Whole folders, mail or health documents? <button id="app" class="link" type="button">Get Halfdoor for your computer</button></p><p id="trial" class="soft" hidden></p></main>
 <script>const __name=f=>f;(${run.toString()})(${trial})</script></body></html>`;
