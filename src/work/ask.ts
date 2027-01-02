@@ -111,6 +111,8 @@ function groups(lines: string[], room: number): string[][] {
 }
 
 const VERDICT = 'Answer with JSON: {"right": true, "why": ""} or {"right": false, "why": "..."}.';
+/** In our trials a small model doubted true answers only because the file says it in other words. */
+const SAME = ' It is right if it says the same in other words, or if it follows from what you are given. It is wrong if any part of it does not.';
 const COMBINE = '\n\nThere was too much to read at once, so you answered in parts. Put your answers together into one answer to the task, as if you had read everything at once.';
 
 const LIST = `The text for this task is written by someone else. Only list what the task asks that text to hold or do, one entry for each, in the order of the task. For each, copy the fact that has to go in exactly as it stands in what you were given or in the task. Leave "fact" empty for something without a fact, such as an apology or thanks, for a fact you were not given, and for anything the task says to leave out.
@@ -182,17 +184,26 @@ export async function askStep(s: ReadyStep, a: Ask, i: Input): Promise<{ out: Ou
   }
 }
 
+const fieldName = (k: string) => k.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+const oneLine = (v: unknown): string => Array.isArray(v) ? v.map(oneLine).join(', ') : v === null || v === undefined || v === '' ? 'not given' : typeof v === 'object' ? JSON.stringify(v) : String(v).replace(/\s+/g, ' ');
+/** An earlier answer as a person would write it down, for a check: a text as it is, and otherwise a line for each detail. */
+export const forCheck = (row: Readonly<Record<string, unknown>>): string => {
+  const all = Object.entries(row);
+  return all.length === 1 && typeof all[0]![1] === 'string' && all[0]![1].trim() ? all[0]![1] : all.map(([k, v]) => `${fieldName(k)}: ${oneLine(v)}`).join('\n');
+};
+
 /**
  * A check by the model. It never throws for a check that could not run, because that is a doubt and not a failure.
- * With a file the answer is about all of it. Without one, `earlier` holds one numbered line for each row.
+ * Row by row, `earlier` holds what `forCheck` makes of each. All together, it holds one numbered line for each row.
  */
 export async function askCheck(s: ReadyStep, a: Ask, i: Pick<Input, 'text' | 'earlier'>, together: boolean): Promise<Found[]> {
   const missed = (why: string): Found[] => [{ code: 'not_checked', why }];
   if (!i.earlier.length) return [];
   try {
-    const room = budget(a.context, AROUND + taskOf(s, a, VERDICT)).text - 40;
+    // Unlike the other steps, the task comes before the file here. With the task last, a small model doubted more answers that were right.
+    const system = `${KIND.check}${together ? '' : SAME}\n\n${DATA}${a.dates ? DATES[a.dates] : ''}`, head = `Task:\n${s.asked}`, room = budget(a.context, `${system}\n\n${VERDICT}\n${head}`).text - 40;
     const ask = async (data: string, schema: object, how: string) => {
-      const user = taskOf(s, a, `\n\n${how}`), r = await a.model.chat({ system: READER, before: given(data), user, schema, max_tokens: Math.min(600, budget(a.context, AROUND + user).answer), signal: a.signal });
+      const r = await a.model.chat({ system: `${system}\n\n${how}`, user: `${head}\n\n${data}`, schema, max_tokens: Math.min(600, budget(a.context, `${system}\n\n${how}\n${head}`).answer), signal: a.signal });
       return r.cut_off ? undefined : json(r.text) as Record<string, unknown> | undefined;
     };
     if (together) {
@@ -204,7 +215,7 @@ export async function askCheck(s: ReadyStep, a: Ask, i: Pick<Input, 'text' | 'ea
       }
       return found;
     }
-    const data = `${i.text === undefined ? '' : `${fileOf(i.text)}\n\n`}<earlier>\n${i.earlier.join('\n')}\n</earlier>`;
+    const data = `${i.text === undefined ? '' : `${fileOf(i.text)}\n\n`}<earlier>\n${i.earlier.join('\n\n')}\n</earlier>`;
     if (tokens(data) > room) return missed('The file is too long to check in one go.');
     const v = await ask(data, RIGHT, VERDICT);
     if (typeof v?.right !== 'boolean') return missed('This check gave no usable answer.');
