@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CHECKED, known, MODELS, tested } from '../src/guide/catalog.ts';
+import { CHECKED, known, MODELS, reported, tested } from '../src/guide/catalog.ts';
 import { APPLE_CHIPS, canDownload, judge, suggest } from '../src/guide/fit.ts';
 import type { Computer } from '../src/guide/fit.ts';
 import { appleChip, nvidia, registry } from '../src/guide/hardware.ts';
@@ -18,7 +18,8 @@ test('every model on the list is whole, and only measured ones count as tested',
   for (const m of MODELS) {
     assert.ok(canDownload(m.name), m.name); assert.match(m.license.page, /^https:\/\//);
     assert.ok(m.license.open || m.license.note, `${m.name} needs a note on its license`);
-    assert.doesNotMatch(m.good, /\bwe (?:have )?tested\b/i);
+    assert.doesNotMatch(`${m.good} ${m.weak}`, /\bwe (?:have )?tested\b/i);
+    if (m.says) { assert.match(m.says.page, /^https:\/\//); assert.match(reported(m)!, /We haven\u2019t checked that figure/) }
     assert.equal(!!tested(m.name), TESTED.some(t => t.model === m.name), m.name);
   }
   // wiki/stage-0.md, "What gets past redaction", has figures for these models only. Add a name here together with its figures.
@@ -39,7 +40,7 @@ test('the suggestions follow the parts, not the memory alone', () => {
   assert.equal(names(mac(16, 'm3'))[0], 'qwen3.5:4b');
   assert.ok(names(mac(16, 'm3')).includes('qwen3.5:9b'), 'offered as a tight fit, with a note');
   const level = (c: Computer) => suggest(c)[0]!.model.level;
-  assert.ok(level(pc(32, 16)) > level(pc(32)), 'a graphics card allows a stronger one');
+  assert.ok(level(pc(32, 24)) > level(pc(32)), 'a graphics card allows a stronger one');
   assert.ok(level(mac(64, 'm4 pro')) > level(mac(16, 'm4')));
   assert.equal(suggest(mac(512, 'm5 ultra'))[0]!.model.name, 'mistral-5-flash');
   assert.ok(judge(known('qwen3.5:4b')!, pc(16, 8)).words > judge(known('qwen3.5:4b')!, pc(16)).words);
@@ -50,7 +51,7 @@ test('the suggestions follow the parts, not the memory alone', () => {
 test('advice on memory: none when it fits, and never a refusal', () => {
   const of = (c: Computer, name: string) => offersFor(c, () => false).find(o => o.name === name)!;
   assert.equal(of(mac(16, 'm3'), 'qwen3.5:4b').note, undefined);
-  assert.match(of(mac(16, 'm3'), 'qwen3.5:9b').note!, /16 GB of memory.*used up to 10 GB in our tests.*Qwen3\.5 4B is the better choice/);
+  assert.match(of(mac(16, 'm3'), 'qwen3.5:9b').note!, /16 GB of memory.*used up to 10 GB in our tests.*Nemotron 3\.5 Bolt E4B is the better choice/);
   assert.match(of(mac(16, 'm3'), 'gpt-oss:20b').note!, /by our estimate.*too little/);
   assert.match(of(pc(4), 'granite4.2:3b').note!, /too little.*another|too little.*16 GB works better/);
   assert.equal(offersFor(pc(4), () => false).length, MODELS.length, 'the whole list is there on any computer');
