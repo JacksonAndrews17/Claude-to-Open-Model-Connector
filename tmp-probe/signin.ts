@@ -49,6 +49,19 @@ async function two(mode: string) {
   const ok = hits.slice(from).some(h => h.host === host && h.cookie);
   console.log(JSON.stringify({ mode, head, ok, waited, closed, helpers })); return ok;
 }
-const mode = process.argv[2]!, total = Number(process.argv[3]), each = mode === 'commit' ? 6 : 3, until = Date.now() + Number(process.argv[4] ?? 480_000); let kept = 0, lost = 0;
-for (let k = 0; k < total && Date.now() < until; k += each) for (const ok of await Promise.all(Array.from({ length: each }, () => two(mode).catch(e => { console.log('ERR', String(e)); return false })))) ok ? kept++ : lost++;
+
+/** What Chrome itself says, for the ones that are lost and the ones that are kept. */
+async function three(mode: string) {
+  const host = `t${++n}.test`, folder = mkdtempSync(join(tmpdir(), 'hd-r-')), flags = ['--headless=new', ...root, ...(mode.includes('mock') ? ['--use-mock-keychain'] : [])]; let err = '';
+  const b = openForPerson({ folder, gate: gate.port }, `http://${host}/`, { program, flags: [...flags, '--enable-logging=stderr', '--v=0', '--vmodule=*os_crypt*=3,*keychain*=3,*cookie*=3,*encrypt*=3,*key_provider*=3'], spawn: ((p: string, a: string[], o: object) => { const c = spawn(p, a, { ...o, stdio: ['ignore', 'ignore', 'pipe'] }); c.stderr!.on('data', d => { err += d }); return c }) as never });
+  for (let k = 0; k < 1500 && !hits.some(h => h.host === host); k++) await later(20);
+  await later(1500); await b.close();
+  const p = await openPage({ folder, gate: gate.port }, () => true, { program, flags }); const from = hits.length; await p.go(`http://${host}/`); await p.close();
+  const ok = hits.slice(from).some(h => h.host === host && h.cookie);
+  const lines = [...new Set(err.split('\n').filter(l => /crypt|keychain|cookie|sqlite|key_provider|OSStatus/i.test(l)).map(l => l.replace(/^\[[^\]]*?:(\w+:)/, '[$1').slice(0, 260)))];
+  console.log(JSON.stringify({ mode, ok, n, lines })); return ok;
+}
+if (process.platform === 'darwin') for (const c of ['security list-keychains', 'security default-keychain', 'security show-keychain-info 2>&1', 'security find-generic-password -s "Chrome Safe Storage" 2>&1 | head -5 | cut -c1-100']) { try { console.log('$', c, '\n', execFileSync('sh', ['-c', c]).toString()) } catch (e) { console.log('$', c, String(e).slice(0, 200)) } }
+const mode = process.argv[2]!, total = Number(process.argv[3]), each = mode.endsWith('one') ? 1 : 3; let kept = 0, lost = 0;
+for (let k = 0; k < total; k += each) for (const ok of await Promise.all(Array.from({ length: each }, () => three(mode).catch(e => { console.log('ERR', String(e)); return false })))) ok ? kept++ : lost++;
 console.log('SUM', mode, 'kept', kept, 'lost', lost); process.exit(0);
