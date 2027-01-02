@@ -1,6 +1,6 @@
 /** Temporary: how often is a sign-in lost when the window is closed? */
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -11,7 +11,7 @@ import { openGate } from '../src/act/gate.ts';
 const program = findBrowser()!, root = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
 console.log(program, execFileSync(program, ['--version', ...root]).toString().trim());
 const hits: { host: string; cookie: string; at: number }[] = [];
-const server = createServer((q, r) => { const host = (q.headers.host ?? '').split(':')[0]!; if (q.url === '/favicon.ico') { r.writeHead(404).end(); return } hits.push({ host, cookie: q.headers.cookie ?? '', at: Date.now() }); r.writeHead(200, { 'content-type': 'text/html', 'set-cookie': 'who=me; Max-Age=9999' }).end('<title>x</title>hello') });
+const server = createServer((q, r) => { const host = (q.headers.host ?? '').split(':')[0]!; if (q.url === '/favicon.ico') { r.writeHead(404).end(); return } hits.push({ host, cookie: q.headers.cookie ?? '', at: Date.now() }); r.writeHead(200, { 'content-type': 'text/html', 'set-cookie': 'who=me; Max-Age=9999' }).end('<title>x</title>hello<script>setTimeout(()=>fetch("/echo"),800)</script>') });
 await new Promise<void>(ok => server.listen(0, '127.0.0.1', ok));
 const port = (server.address() as AddressInfo).port;
 const gate = await openGate({ home_network: () => false, resolve: async () => [{ address: '127.0.0.1', port }] });
@@ -61,7 +61,22 @@ async function three(mode: string) {
   const lines = [...new Set(err.split('\n').filter(l => /crypt|keychain|cookie|sqlite|key_provider|OSStatus/i.test(l)).map(l => l.replace(/^\[[^\]]*?:(\w+:)/, '[$1').slice(0, 260)))];
   console.log(JSON.stringify({ mode, ok, n, lines })); return ok;
 }
-if (process.platform === 'darwin') for (const c of ['security list-keychains', 'security default-keychain', 'security show-keychain-info 2>&1', 'security find-generic-password -s "Chrome Safe Storage" 2>&1 | head -5 | cut -c1-100']) { try { console.log('$', c, '\n', execFileSync('sh', ['-c', c]).toString()) } catch (e) { console.log('$', c, String(e).slice(0, 200)) } }
-const mode = process.argv[2]!, total = Number(process.argv[3]), each = mode.endsWith('one') ? 1 : 3; let kept = 0, lost = 0;
-for (let k = 0; k < total; k += each) for (const ok of await Promise.all(Array.from({ length: each }, () => three(mode).catch(e => { console.log('ERR', String(e)); return false })))) ok ? kept++ : lost++;
-console.log('SUM', mode, 'kept', kept, 'lost', lost); process.exit(0);
+
+/** With Chrome's own log of the network, and the page asking again, to see if the sign-in was ever there. */
+async function four() {
+  const me = ++n, host = `u${me}.test`, folder = mkdtempSync(join(tmpdir(), 'hd-s-')), log = `${folder}.json`, flags = ['--headless=new', ...root];
+  const b = openForPerson({ folder, gate: gate.port }, `http://${host}/`, { program, flags: [...flags, `--log-net-log=${log}`, '--net-log-capture-mode=IncludeSensitive'] });
+  for (let k = 0; k < 1500 && !hits.some(h => h.host === host); k++) await later(20);
+  await later(2500); await b.close();
+  const first = hits.filter(h => h.host === host).map(h => h.cookie || '-').join(',');
+  const p = await openPage({ folder, gate: gate.port }, () => true, { program, flags }); const from = hits.length; await p.go(`http://${host}/`); await p.close();
+  const ok = hits.slice(from).some(h => h.host === host && h.cookie); let ev: string[] = [];
+  if (!ok || me === 1) try {
+    const t = readFileSync(log, 'utf8'), names = Object.entries(JSON.parse('{' + /"logEventTypes":\s*(\{[^}]*\})/.exec(t)![0] + '}').logEventTypes).filter(([k]) => /COOKIE|STORAGE/.test(k)) as [string, number][], by = new Map(names.map(([k, v]) => [v, k]));
+    ev = t.split('\n').filter(l => l.startsWith('{"')).flatMap(l => { try { const e = JSON.parse(l.replace(/,$/, '')); return by.has(e.type) && (JSON.stringify(e.params ?? {}).includes(host) || !e.params?.domain) ? [`${e.time} ${by.get(e.type)} p${e.phase} s${e.source?.id} ${JSON.stringify(e.params ?? {}).slice(0, 260)}`] : [] } catch { return [] } });
+  } catch (e) { ev = [String(e).slice(0, 200)] }
+  console.log(JSON.stringify({ ok, me, first, rows: ok ? '' : rows(folder), files: ok ? '' : readdirSync(join(folder, 'Default')).filter(f => /ook|Net|Trust/.test(f)).join(' ') })); ev.slice(0, 40).forEach(e => console.log('   ', e)); rmSync(log, { force: true }); return ok;
+}
+let kept = 0, lost = 0;
+for (let k = 0; k < Number(process.argv[3]); k += 3) for (const ok of await Promise.all([1, 2, 3].map(() => four().catch(e => { console.log('ERR', String(e)); return false })))) ok ? kept++ : lost++;
+console.log('SUM kept', kept, 'lost', lost); process.exit(0);
