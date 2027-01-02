@@ -23,7 +23,7 @@ test('every model on the list is whole, and only measured ones count as tested',
     assert.equal(!!tested(m.name), TESTED.some(t => t.model === m.name), m.name);
   }
   // wiki/stage-0.md, "What gets past redaction", has figures for these models only. Add a name here together with its figures.
-  assert.deepEqual(HIDING_TESTED, ['qwen3.5:2b', 'qwen3.5:4b']);
+  assert.deepEqual(HIDING_TESTED, ['qwen3.5:2b', 'qwen3.5:4b', 'halfdoor-bolt:e4b']);
   assert.ok(known('inkling-2-mini:latest')); assert.equal(known('mine'), undefined);
 });
 
