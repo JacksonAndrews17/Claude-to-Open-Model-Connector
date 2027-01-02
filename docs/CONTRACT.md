@@ -247,6 +247,7 @@ The view is a page that the Claude app draws in the chat ([`chat-page.js`](../da
 - **Starting a private job, going on and allowing work again** open the right screen in Halfdoor instead, unless the person chose `in_chat: start`.
 - **It shows only what Claude can get another way.** Labels, counts and titles of kept jobs. A job the person began is called "A private job". No file name, no answer, no reason. Nothing can be approved, edited or loosened there.
 - **A job that stays with the person** looks the same whatever becomes of it, and every press on it gets the same answer at the same speed, also when the job is gone. Its progress shows only where `follow` is `progress` or more.
+- **A window in use keeps its screen.** Anything Claude could have asked for, such as `view_press` and `open_page`, is ignored while Halfdoor's window has the focus or an editor is open, so no button moves under the person's hand.
 - **The log** marks these presses with `from: "view"`.
 
 **Pause** (`floor.paused`, `floor.went_on`) holds every job, seen and unseen. Files being read are finished, no other is begun, and nothing is lost. It outlasts a restart. Time spent paused doesn't count as time without the model app. Stop everything ends a pause. The private chat, previews and the short check go on. Claude is told that work is paused, and nothing about what was under way out of its sight.

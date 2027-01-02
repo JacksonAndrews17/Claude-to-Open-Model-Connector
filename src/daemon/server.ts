@@ -141,7 +141,7 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
         const press = ViewPress.safeParse(asked.data.params);
         if (!press.success) throw new LwError('bad_input', 'The request did not have the expected fields.');
         const { open } = await view.press(press.data);
-        if (open) page.bring(open);
+        if (open) page.bring(open, { fromClaude: true });
         return send(res, 200, { ok: true, result: { did: open ? 'opened' : 'done' } });
       }
       if (asked.success && (asked.data.method === 'setupStatus' || asked.data.method === 'setUp')) {
