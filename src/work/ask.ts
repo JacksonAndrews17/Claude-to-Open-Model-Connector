@@ -2,6 +2,7 @@
 import { LwError } from '../contract/index.ts';
 import type { Step, WorkKind } from '../contract/index.ts';
 import { datesInWords } from '../core/dates.ts';
+import { NOTHING } from '../core/fixed.ts';
 import type { ModelClient } from '../core/api.ts';
 import type { Shape } from '../core/schema.ts';
 import { budget, split, tokens } from '../core/split.ts';
@@ -166,7 +167,7 @@ export async function askStep(s: ReadyStep, a: Ask, i: Input): Promise<{ out: Ou
     const left = room - i.earlier.reduce((n, l) => n + tokens(l) + 1, 0);
     if (left < 128) throw tooLong();
     asks = tokens(i.text) <= left ? [data(i.text, i.earlier)] : split(i.text, left).map(([from, to]) => data(i.text!.slice(from, to), i.earlier));
-  } else if (!i.earlier.length) return { out: s.shape ? { rows: [] } : { texts: ['Nothing found.'] }, cut: false, found: [] };
+  } else if (!i.earlier.length) return { out: s.shape ? { rows: [] } : { texts: [NOTHING] }, cut: false, found: [] };
   else asks = groups(i.earlier, room).map(g => data(undefined, g));
 
   if (asks.length === 1) { const r = await (s.kind === 'write' && !s.shape && a.letters ? write(s, a, asks[0]!, extra) : once(s, a, asks[0]!, extra, true)); return { out: r.out, found: [...steered, ...r.found], cut: false } }
