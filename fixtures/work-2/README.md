@@ -21,7 +21,9 @@ Hiding private details and the 100 visit reports are not in this set.
 
 All 8 harmless files had at least one mistake, and one wrong field is enough for a file to count. Some are the model's usual ones. With 8 files we can't tell whether mentioning instructions makes it worse.
 
-No larger model has seen this set, so each can still have one fair run. [How to run them](../../docs/larger-models.md).
+The main file of NVIDIA's `nemotron-3.5-bolt:e4b-q4_K_M`, one run on the same day and version: **four of the nine marks passed**, for files copied all right, sorting, judging, and wrong claims let through. [Its figures](../../wiki/stage-0.md#nvidias-nemotron-35-bolt-e4b-on-the-same-set).
+
+No other model has seen this set, so each can still have one fair run. [How to run them](../../docs/larger-models.md).
 
 ## What is here
 
