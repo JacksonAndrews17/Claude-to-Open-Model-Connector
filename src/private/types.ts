@@ -167,13 +167,13 @@ export interface PageNews {
 /** What Halfdoor keeps, for the page that can delete it. */
 export interface PageKeeps {
   bytes: Record<'history' | 'results' | 'jobs' | 'choices' | 'mail' | 'programs', number>;
-  /** Things in the data folder that Halfdoor did not make. They stay. */ others: number;
+  /** Things in the data folder that Halfdoor did not make. They stay. */ others: number; /** Part of it is somewhere else, through a link the person made. */ linked: boolean;
   folders: number; mailboxes: number; /** Halfdoor is in the person's apps. */ app: boolean; /** The made-up letters are in the home folder. */ practice: boolean;
   /** Claude Code was told to stay out of private folders. Those lines stay. */ blocked: boolean;
   /** In Ollama, and of the kinds Halfdoor downloads. Each is only deleted if ticked. */ models: { name: string; tier: string; gb: number }[];
 }
 /** What was left after deleting everything. */
-export interface PageErased { ok: true; /** Something could not be deleted. */ files: boolean; models: string[]; /** Has to be withdrawn at Microsoft. */ outlook: boolean; /** The mailbox could not be signed out. */ mail: boolean; app: boolean }
+export interface PageErased { ok: true; /** Something could not be deleted. */ files: boolean; /** What is behind a link stays. */ linked: boolean; /** The window's own files go once it is closed. */ window: boolean; models: string[]; /** Has to be withdrawn at Microsoft. */ outlook: boolean; /** The mailbox could not be signed out. */ mail: boolean; app: boolean }
 
 /** All a terminal gets: what waits, and how many other things wait that only the window can show. */
 export interface TerminalState { server_time: string; elsewhere: number; jobs: Pick<PageJob, 'job_id' | 'label' | 'running' | 'items'>[] }
