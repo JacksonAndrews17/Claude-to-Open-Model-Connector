@@ -16,8 +16,9 @@ const COLUMN: [RegExp, Kind][] = [
   [/card|account|acct|iban|sort.?code|bank|routing/i, 'account'], [/user.?name|login|handle/i, 'name'],
   [/birth|(?:^|\W|_)dob(?:$|\W|_)|passport|licen[cs]e|national|insurance|ssn|nhs|(?:^|\W|_)(?:id|ref|reference|mrn|plate)(?:$|\W|_)|(?:customer|client|patient|member|employee|staff|policy|claim|case|invoice|order).?(?:no|number)/i, 'id'],
   [/address|street|post.?code|zip|town|city|lives|suburb|village/i, 'address'],
-  [/(?:^|\W|_)(?:last|first|given|family|maiden)(?:$|\W|_)|(?:^|\W|_)(?:name|surname|customer|client|patient|tenant|employee|contact|guest|member|attendee|owner|guardian|parent|pupil|student)(?:$|\W|_)/i, 'name'],
+  [/(?:^|\W|_)(?:last|first|given|family|maiden)(?:$|\W|_)|(?:^|\W|_)(?:name|who|surname|customer|client|patient|tenant|employee|contact|guest|member|attendee|owner|guardian|parent|pupil|student)(?:$|\W|_)/i, 'name'],
 ];
+const HOME = /^(?:room|rm|flat|unit|apartment|apt|bed|plot|house|door|cabin)(?: ?(?:no|number|#)\.?)?$/i;
 /** The cells of one row. Commas inside quotes don't split. */
 const cells = (line: string, by: string): string[] => by === ',' ? [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map(m => (m[1] ?? m[2] ?? '').trim()) : line.replace(/^\||\|$/g, '').split(by).map(c => c.trim());
 const EMPTY = /^(?:yes|no|none|nil|n\/?a|tbc|tba|unknown|total|pending|same|as above|all|various)$/i;
@@ -32,6 +33,8 @@ function tables(text: string): Secret[] {
     while (end < lines.length && lines[end]!.trim() && cells(lines[end]!, by).length === head.length) end++;
     if (end - i < 3) continue;
     const kinds = head.map(h => COLUMN.find(([re]) => re.test(h))?.[1]);
+    // "1 (front, big)" in a list of tenants says where somebody lives. Without people in the table a room is only a room.
+    if (kinds.includes('name')) head.forEach((h, c) => { if (HOME.test(h.replace(/[*_]/g, ''))) kinds[c] = 'address' });
     for (const row of lines.slice(i + 1, end)) cells(row, by).forEach((value, c) => { const kind = kinds[c]; if (kind && !(kind === 'id' && /^(?:\d{1,4}[./-]){1,2}\d{2,4}$|^\d{1,2} \p{L}{3,9} \d{4}$/u.test(value) && !/birth|dob|born/i.test(head[c]!)) && value.length > 1 && /[\p{L}\p{N}]/u.test(value) && !EMPTY.test(value) && (!ordinary(value) || (/^\p{Lu}/u.test(value) && (kind === 'name' || kind === 'address')))) { out.push({ kind, value }); if (kind === 'name') out.push(...turned(value)) } });
     i = end - 1; break;
   }
@@ -48,7 +51,7 @@ const NUMBERS: [RegExp, Kind][] = [
   [/(?<=\b(?:card|account|acct|a\/c)\b[^.\d]{0,24}\b(?:ending|ends|last (?:four|4))\b[^.\d]{0,12})\d{3,5}(?!\d)/giu, 'account'],
   [/(?<=\bending (?:in )?)\d{4}(?!\d)|(?<=[*•xX]{2,} ?)\d{3,5}(?!\d)|(?<=\bcard )\d{4}(?= )/giu, 'account'],
   [/(?<![\d-])\d{2}-\d{2}-\d{2}(?![\d-])/g, 'account'],
-[/(?<!\p{L})(?:ward|room|flat|apt|apartment|plot|locker|house no)\.?:?[ \t]{1,2}(?:number |no\.? )?\d{1,4}[a-z]?(?![\p{L}\p{N}])/giu, 'address'],
+[/(?<!\p{L})(?:ward|room|rm|(?<!\d[ -]?)bed|cabin|berth|flat|apt|apartment|plot|locker|house no)\.?:?[ \t]{1,2}(?:number |no\.? )?\d{1,4}[a-z]?(?![\p{L}\p{N}])/giu, 'address'],
   [/(?<!\p{L})(?:unit|suite|box|no|number)\.?[ \t](?:number |no\.? )?\d{1,4}[a-z]?(?= *(?:[,;)\n!?]|\.\s|\.?$)| (?:isn|is|has|have|took|said|says|who|which|was)\b)/giu, 'address'],
   [/(?<=(?<!\p{L})(?:key ?safe|door|gate|alarm|entry|access|pass ?code|pin|password|pass ?word)(?: (?:code|number|pin))?(?: is| was|:| -)? {1,2})(?=\S*\d)[^\s,.;]{3,20}/giu, 'code'],
   [/(?<=(?<!\p{L})(?:log-?in|user ?name|user ?id|insta(?:gram)?|github|twitter|tiktok|snapchat|handle|venmo|paypal)(?: is| was|:|,)? {1,2})@?[\p{L}\p{N}][\p{L}\p{N}._-]*[\p{N}._-][\p{L}\p{N}._-]*/giu, 'name'],
@@ -101,6 +104,21 @@ const STREET = new RegExp(`(?<!\\p{L})(?:(?:\\p{Lu}[\\p{L}'’-]+ ){1,3}(?:Stree
 const SMALL_STREET = /(?<=(?<!\p{L})(?:on|at|in|near|along|off|down|to|from|of|by|past|behind) )(?!(?:the|a|an|my|our|your|his|her|their|this|that|every|each|any|one|some|both|busy|main|same|next|other|wrong|right|left) )\p{Ll}[\p{Ll}'’-]+(?: \p{Ll}[\p{Ll}'’-]+)? (?:street|road|rd|avenue|ave|lane|drive|close|crescent|terrace|gardens|grove|mews|hill|park|cottages)(?!\p{L})/gu;
 /** "Grace Chapel": everyday words, and still one place that somebody goes to. */
 const PLACE = new RegExp(`(?<!\\p{L})${FIRST}(?:\\p{Lu}[\\p{L}'’.-]+ ){1,4}(?:Chapel|Church|Mosque|Temple|Synagogue|School|Academy|College|Nursery|Surgery|Clinic|Hospital|Hospice|Pharmacy|Dental|Vets?|Practice|Library|Gym|Club|Choir|Trust|Lettings|Properties|Solicitors|Builders|Plumbing|Motors|Garage|Caf[eé]|Bakery|Salon)(?!\\p{L})`, 'gu');
+/** "don't let mum see this": with no "my" or "the" before it, the word is somebody's name, also in small letters. */
+const SMALL_RELATIVE = /(?<![\p{L}\p{N}'’-])(?<!(?:^|[^\p{L}])(?:my|your|ur|his|her|our|their|the|a|an|this|that|every|each|any|some|no|new|single|one|other|first|step|host|foster|working|another|be|being|of|as|for|or|\p{L}+['’]s|\p{L}+s['’])[ \t](?:\p{L}+[ \t])?)(?:mum|mom|mam|mummy|mommy|mama|dad|daddy|papa|nana|granny|grandma|grandad|granddad|grandpa|baba|amma)(?![\p{L}\p{N}-])(?! (?:of|friends?|bod|jokes?|jeans|group|van)(?!\p{L}))/giu;
+const DATE = `(?:\\d{1,2}(?:st|nd|rd|th)?(?: of)? (?:${MONTHS})|(?:${MONTHS})\\.? \\d{1,2}(?:st|nd|rd|th)?)(?![\\p{L}\\p{N}])`;
+/** "My birthday is still 2nd February", and who turns how old. */
+const PASSING = [new RegExp(`(?<=(?<!\\p{L})(?:birthday|bday|b-day)(?!\\p{L})[^\\n.!?\\d]{0,24}(?<!\\p{L}))${DATE}`, 'giu'), new RegExp(`(?<![\\p{L}\\p{N}])${DATE}(?=[^\\n.!?\\d]{0,16}(?<!\\p{L})(?:birthday|bday|b-day)(?!\\p{L}))`, 'giu'), new RegExp(`(?<=(?<!\\p{L})(?:turn(?:s|ed|ing)?|he['’]?s|she['’]?s|will be|(?:he|she|i|who) (?:is|was|be)|i['’]?m) |\\p{L}, )\\d{1,3}(?= (?:in|on|this|next) (?:the )?(?:${MONTHS}|\\d{1,2}))`, 'giu')];
+/** The dates in a list of birthdays. The list ends at an empty line. */
+function birthdays(text: string): { start: number; end: number; kind: Kind }[] {
+  const out: { start: number; end: number; kind: Kind }[] = [];
+  for (const m of text.matchAll(/^[^\n]{0,60}(?<!\p{L})(?:(?:birth|b-?)days|(?:birth|b-?)day (?:list|dates?|calendar))(?!\p{L})[^\n]{0,60}\n+((?:[^\n]*\S[^\n]*(?:\n|$)){1,40})/gimu)) {
+    const from = m.index + m[0].length - m[1]!.length;
+    for (const d of m[1]!.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])${DATE}`, 'giu'))) out.push({ start: from + d.index, end: from + d.index + d[0].length, kind: 'id' });
+  }
+  return out;
+}
+
 /**
  * Places in the text, for what has no shape of its own: one capital letter that stands for a person, and a bare number of
  * four digits or more that is not a year, an amount or a measure. Nobody can tell what such a number is, so it is hidden.
@@ -118,6 +136,11 @@ export function loose(text: string): { start: number; end: number; kind: Kind }[
   add(/(?<![\p{N}.])\d{2,6}(?:\.\d{2,6}){2,4}(?![\p{N}])(?<!\d\d\.\d\d\.(?:\d\d|\d{4}))/gu, 'number');
   add(/#\d{1,6}(?!\p{N})/gu, 'id');
   add(RELATIVE, 'name');
+  add(SMALL_RELATIVE, 'name');
+  for (const re of PASSING) add(re, 'id');
+  out.push(...birthdays(text));
+  // One letter on a line of its own is how somebody signs.
+  add(/(?<=\n[ \t]*)\p{Lu}(?=\.?(?: ?x+)?[ \t]*(?:\n|$))/gu, 'name');
   add(/(?<=(?<![\p{L}\p{N}])(?:[Uu]ncle|[Aa]unt(?:ie|y)?|[Cc]ousin|[Ss]ister|[Bb]rother|[Nn]ana?|[Gg]ran(?:dad|dma|ny)?|[Tt][ií][ao]) )\p{Lu}\p{Ll}+(?![\p{L}\p{N}])/gu, 'name');
   // A birth date with spaces in it, as in "DOB 5 / 2 / 2010".
   add(/(?<=(?<!\p{L})(?:dob|d\.o\.b\.?|born|birth|birthday)(?!\p{L})[^\n\d]{0,20})\d{1,4} ?[-/.] ?\d{1,2} ?[-/.] ?\d{2,4}(?!\d)/giu, 'id');
