@@ -39,6 +39,11 @@ test('an amount stands in the file however it is written', () => {
   all('no', [['£1,200.00', '€1200'], ['Total 1200', '€1,200'], ['£1,200.50', 1200], ['£1,200.50', '£1205'], ['£1,200 and 1 dog', '£2,400'], ['1,200 kg', '1200 tons'], ['£1,200', '1200 paid by Ada'], ['none', 0.2]]);
 });
 
+test('a currency on its own stands in the file as its sign, and a sign that fits several is taken as meant', () => {
+  all('yes', [['Total £90', 'GBP'], ['Total £90', 'pounds sterling'], ['Total GBP 90', '£'], ['90 €', 'EUR'], ['Total $90', 'USD'], ['Total $90', 'CAD'], ['Total $90. All prices in AUD', 'AUD'], ['C$90', 'CAD'], ['90 dollars', 'US dollars'], ['90 kr', 'SEK'], ['¥900', 'CNY'], ['₹900', 'INR'], ['Rs. 900', 'INR'], ['R 900', 'ZAR'], ['900 zł', 'PLN'], ['£90 and EUR 5', 'GBP'], ['$90', 'AUD 90'], ['USD 90 or $50, CAD 7', 'CAD'], ['CA$1,200', '1200 CAD'], ['1,200 pounds sterling', '£1200']]);
+  all('no', [['Total £90', 'EUR'], ['Total £90', 'USD'], ['Total 90', 'GBP'], ['$90. All prices in USD', 'CAD'], ['US$90', 'AUD'], ['$90, in USD', 'AUD 90'], ['90 kr', 'EUR'], ['£90', '$'], ['Ada paid', 'GBP']]);
+});
+
 test('a code step counts what is unclear as there, and says so', () => {
   const rows = [{ d: '2026-11-17' }, { d: '2026-04-03' }, { d: '2026-01-01' }, { d: '' }], go = (check: boolean) => runCode(CodeStep.parse({ do: 'in_file', of: 'a', fields: ['d'] }), new Map([['a', { rows }]]), '17 Nov 2026, then 03/04/2026', check);
   const r = go(false); assert.deepEqual('rows' in r.out && r.out.rows.map(x => x.in_file), [true, true, false, false]);
