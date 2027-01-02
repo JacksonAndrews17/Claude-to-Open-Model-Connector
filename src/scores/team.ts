@@ -6,7 +6,7 @@ import { MODELS } from '../guide/catalog.ts';
 import type { Model } from '../guide/catalog.ts';
 import { WORK_KINDS } from '../contract/index.ts';
 import type { KindScore, WorkKind } from '../contract/index.ts';
-import { TESTED } from './tested.ts';
+import { SHORT, TESTED } from './tested.ts';
 import type { Tested } from './tested.ts';
 
 /** `right` and `main_right` are shares. `files`: what both were tried on, where we tested them. */
@@ -25,13 +25,23 @@ export function isBetter(main: KindScore, other: KindScore): boolean {
   return lead >= LEAD[main.basis] && (main.basis === 'tested_by_us' || lead >= APART * Math.hypot(error(main), error(other)));
 }
 
-/** The best one for each kind of step, among the models that are here. */
-export function better(main: { model: string; scores: KindScore[] }, others: { model: string; scores: KindScore[] }[], tested: readonly Tested[] = TESTED): Better[] {
+/** One of the few pairs we suggest from our short check alone. */
+const early = (kind: WorkKind, main: string, can: (model: string, s: typeof SHORT[number]) => boolean): Better[] =>
+  SHORT.filter(s => s.kind === kind && s.main === bare(main) && can(s.model, s)).map(s => ({ kind, model: s.model, right: s.right / s.of, main_right: s.main_right / s.of, tasks: s.of, basis: 'short_check', note: s.note }));
+const bare = (name: string) => name.replace(/:latest$/, '');
+
+/** The best one for each kind of step, among the models that are here. `made`: as Halfdoor made it, so what we measured is about it. */
+export function better(main: { model: string; scores: KindScore[] }, others: { model: string; scores: KindScore[]; made?: true }[], tested: readonly Tested[] = TESTED): Better[] {
   const on = (model: string, kind: WorkKind) => tested.find(t => t.model === model.replace(/:latest$/, '') && t.kind === kind)?.on;
   return WORK_KINDS.flatMap(kind => {
     const mine = main.scores.find(s => s.kind === kind);
     const best = mine && others.flatMap(o => { const s = o.scores.find(x => x.kind === kind); return s && isBetter(mine, s) && (s.basis !== 'tested_by_us' || on(o.model, kind) === on(main.model, kind)) ? [{ model: o.model, s }] : [] }).sort((a, b) => b.s.right - a.s.right)[0];
-    return best ? [{ kind, model: best.model, right: best.s.right, main_right: mine!.right, tasks: best.s.tasks, basis: best.s.basis, ...(best.s.note && { note: best.s.note }) }] : [];
+    return best ? [{ kind, model: best.model, right: best.s.right, main_right: mine!.right, tasks: best.s.tasks, basis: best.s.basis, ...(best.s.note && { note: best.s.note }) }] : mine?.basis === 'own_files' ? [] : early(kind, main.model, (model, short) => others.some(o => {
+      if (bare(o.model) !== model || !o.made) return false;
+      // What was found on this computer goes before our own short check.
+      const s = o.scores.find(x => x.kind === kind);
+      return !s || s.basis === 'guess' || (s.basis === 'short_check' && s.right - short.main_right / short.of >= LEAD.short_check);
+    }));
   });
 }
 
@@ -40,8 +50,7 @@ export function worthGetting(main: string, can: (m: Model) => boolean, tested: r
   const name = main.replace(/:latest$/, ''), share = (t: Tested) => t.share ?? t.right / t.of;
   return WORK_KINDS.flatMap(kind => {
     const mine = tested.find(t => t.model === name && t.kind === kind);
-    if (!mine) return [];
-    const best = tested.filter(t => t.kind === kind && t.on === mine.on && t.model !== name && share(t) - share(mine) >= LEAD.tested_by_us && MODELS.some(m => m.name === t.model && can(m))).sort((a, b) => share(b) - share(a))[0];
-    return best ? [{ kind, model: best.model, right: share(best), main_right: share(mine), tasks: best.of, basis: 'tested_by_us' as const, files: mine.on, ...(best.note && { note: best.note }) }] : [];
+    const best = mine && tested.filter(t => t.kind === kind && t.on === mine.on && t.model !== name && share(t) - share(mine) >= LEAD.tested_by_us && MODELS.some(m => m.name === t.model && can(m))).sort((a, b) => share(b) - share(a))[0];
+    return best ? [{ kind, model: best.model, right: share(best), main_right: share(mine), tasks: best.of, basis: 'tested_by_us' as const, files: mine!.on, ...(best.note && { note: best.note }) }] : early(kind, main, n => MODELS.some(m => m.name === n && can(m)));
   });
 }
