@@ -38,7 +38,7 @@ export type ActWarning =
   /** It was read on another site. */ | 'from_other_site'
   /** The form says it sends to another site. */ | 'goes_elsewhere'
   /** What the button does is not certain. */ | 'unclear' | 'unread_part' | 'address';
-export interface ActField { label: string; value: string; /** Parts that look private. */ private: string[]; warnings: ActWarning[] }
+export interface ActField { label: string; value: string; /** Parts that look private. */ private: string[]; warnings: ActWarning[]; /** The page had filled it in. It goes along, and can't be changed here. */ by_page?: true }
 /** Something that waits for the person. */
 export interface ActAsk {
   id: string; task_id: string; kind: 'form' | 'message' | 'address' | 'sign_in' | 'hand_over';

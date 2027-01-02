@@ -208,9 +208,13 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       if (!modelIsHere()) throw new LwError('private_mode_unavailable', 'The settings point to a model on another computer, so this is off. Nothing was sent to it.');
       return { model, context: (await model.probe()).context_tokens };
     },
-    async check(words, task, signal) {
+    own() {
+      const at = new URL(cfg.model.base_url), port = Number(at.port) || (at.protocol === 'https:' ? 443 : 80), mine = own.port?.(), host = at.hostname.replace(/^\[|\]$/g, '');
+      return [{ port }, { port, address: host }, { port: 11434 }, ...(mine ? [{ port: mine }] : [])];
+    },
+    async check(words, task, signal, source) {
       const found = await desk.find({ source_text: task, answer: { text: words }, model, context: (await model.probe()).context_tokens, signal });
-      const { warnings, private: hidden } = lookAt('search', words, task, STANDARD, found);
+      const { warnings, private: hidden } = lookAt('search', words, task, source ? gate.privacy(source) : { ...STANDARD, words: gate.everywhere() }, found);
       return { private: hidden, warnings: warnings.filter(w => w === 'private_detail' || w === 'long_code' || w === 'not_checked') };
     },
   });

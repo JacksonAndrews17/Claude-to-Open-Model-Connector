@@ -230,6 +230,7 @@ async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions[
     work: core.work, online: core.online, acts: core.acts, saver: core.saver, ...(core.kept && { kept: core.kept }), ...(openBrowser && { openBrowser }),
     also: (req, res) => guide.handle(req, res) || floor(req, res),
   });
+  core.acts.closePort(page.port);
   let look: NodeJS.Timeout | undefined;
   /** Looks again while something waits, and stops once nothing does. */
   const count = () => { clearTimeout(look); const n = page.waiting(); tray.show(readChoices(home).waiting === 'nothing' ? 0 : n); if (n) look = setTimeout(count, 2000).unref() };

@@ -6,9 +6,10 @@ export interface SeenThing {
   n: number; role: 'link' | 'button' | 'field'; /** What it says. */ label: string; /** All its words, also hidden ones. */ labels: string[];
   /** For a link: the whole address. Never shown to the model. */ href?: string;
   /** For a field. */ type?: string; value?: string; options?: string[]; required?: boolean; checked?: boolean;
+  /** For a button: where pressing it really sends to, and if that only asks for a page. */ action?: string; asks?: boolean;
   /** Which form it belongs to. */ form: number;
 }
-export interface SeenForm { /** Where it says it sends to. */ action: string; /** It only asks for a page. */ asks: boolean; near: string; /** Labels of secret fields in it. */ secrets: string[]; /** A file can be added here. */ files: string[]; unread: boolean }
+export interface SeenForm { /** Where it says it sends to. */ action: string; /** It only asks for a page. */ asks: boolean; /** A form of the page, not just a part of it. */ real: boolean; near: string; /** Labels of secret fields in it. */ secrets: string[]; /** A file can be added here. */ files: string[]; unread: boolean }
 export interface Seen { /** Another one for each page. */ doc: string; url: string; title: string; /** Text with [3] in front of what has a number. */ text: string; things: SeenThing[]; forms: SeenForm[]; password: boolean; pays: boolean; /** Parts from other sites that could not be read. */ frames: string[] }
 
 const SCRIPT = () => {
@@ -37,12 +38,19 @@ const SCRIPT = () => {
   };
   const formOf = (el: any) => {
     const r = region(el); let i = formEls.indexOf(r);
-    if (i < 0) { i = formEls.push(r) - 1; let action = location.href; if (r.tagName === 'FORM') try { action = new URL(r.getAttribute('action') || location.href, location.href).href } catch { action = 'unknown:' } forms.push({ action, asks: r.tagName === 'FORM' && r.method === 'get', near: tidy(r.innerText).slice(0, 6000), secrets: [], files: [], unread: false }) }
+    if (i < 0) { i = formEls.push(r) - 1; let action = location.href; if (r.tagName === 'FORM') try { action = new URL(r.getAttribute('action') || location.href, location.href).href } catch { action = 'unknown:' } forms.push({ action, asks: r.tagName === 'FORM' && r.method !== 'post', real: r.tagName === 'FORM', near: tidy(r.innerText).slice(0, 6000), secrets: [], files: [], unread: false }) }
     return i;
   };
   const named = (el: any) => tidy(el.getAttribute('aria-label') || byIds(el, 'aria-labelledby') || [...el.labels ?? []].map((l: any) => l.innerText).join(' ') || el.getAttribute('placeholder') || el.getAttribute('title') || el.getAttribute('name') || '').slice(0, 300);
   const words = (el: any) => [el.tagName === 'INPUT' ? el.value || el.alt || el.type : el.innerText, el.getAttribute('aria-label'), byIds(el, 'aria-labelledby'), el.getAttribute('title'), ...[...el.querySelectorAll?.('img[alt],svg[aria-label],svg title') ?? []].map((i: any) => i.getAttribute?.('alt') || i.getAttribute?.('aria-label') || i.textContent)].map(tidy).filter(Boolean).map(s => s.slice(0, 200));
   const add = (el: any, role: string, label: string, more: object) => { const n = idOf(el); things.push({ n, role, label, labels: [label], form: formOf(el), ...more }); return n };
+  /** A button can send its form to another place, and in another way, than the form says. */
+  const sends = (el: any) => {
+    const f = el.form;
+    if (!f || !/^(?:submit|image)$/.test(el.type)) return {};
+    let action: string | undefined; if (el.hasAttribute('formaction')) try { action = new URL(el.getAttribute('formaction') || location.href, location.href).href } catch { action = 'unknown:' }
+    return { ...(action !== undefined && { action }), ...(el.hasAttribute('formmethod') && { asks: el.formMethod !== 'post' }) };
+  };
   const BLOCK = /^(?:P|DIV|LI|TR|H[1-6]|SECTION|ARTICLE|HEADER|FOOTER|NAV|MAIN|FORM|TABLE|UL|OL|BR|HR|FIELDSET|DT|DD|LABEL|ASIDE|BLOCKQUOTE|PRE)$/;
   function walk(node: any): void {
     if (out.length > 200_000 || things.length > 1500) return;
@@ -78,7 +86,7 @@ const SCRIPT = () => {
       }
       return;
     }
-    if (isButton) { if (shown(el)) { const all = words(el), n = add(el, 'button', all[0] ?? '', { labels: all.length ? all : [''], ...(el.disabled && { type: 'off' }) }); out += ` [${n}] button "${all[0] ?? 'no words on it'}"${el.disabled ? ' (off)' : ''} ` } return }
+    if (isButton) { if (shown(el)) { const all = words(el), n = add(el, 'button', all[0] ?? '', { labels: all.length ? all : [''], ...sends(el), ...(el.disabled && { type: 'off' }) }); out += ` [${n}] button "${all[0] ?? 'no words on it'}"${el.disabled ? ' (off)' : ''} ` } return }
     if (tag === 'A') { if (shown(el) || [...el.children].some(shown)) { const all = words(el), n = add(el, 'link', (all[0] ?? '').slice(0, 200), { href: el.href }); out += ` [${n}] link "${(all[0] ?? 'picture').slice(0, 200)}" ` } return }
     if (tag === 'IMG') { const alt = tidy(el.alt); if (alt && shown(el)) out += ` (picture: ${alt.slice(0, 200)}) `; return }
     for (const c of (el.shadowRoot ?? el).childNodes) walk(c);

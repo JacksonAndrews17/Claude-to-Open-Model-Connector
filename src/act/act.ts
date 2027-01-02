@@ -20,16 +20,16 @@ import type { BrowserDeps, Page } from './browser.ts';
 import { nextMove } from './drive.ts';
 import type { Move } from './drive.ts';
 import { openGate } from './gate.ts';
-import type { Gate, Resolve } from './gate.ts';
+import type { Gate, Own, Resolve } from './gate.ts';
 import type { Seen, SeenThing } from './look.ts';
-import { isTerms, linkDoes, senseOf } from './signs.ts';
+import { isTerms, linkSense, senseOf } from './signs.ts';
 import type { Sense } from './signs.ts';
 
 export interface ActDeps {
   home: string; now: () => Date;
   /** The person's model, and how much it can read at once. */ model(): Promise<{ model: ModelClient; context: number }>;
-  /** Looks for private details in words that may go out. */ check(words: string, task: string, signal: AbortSignal): Promise<{ warnings: ActWarning[]; private: string[] }>;
-  onWaiting(): void; /** The person paused all work. Nothing new is begun until they go on. */ paused?(): boolean; browser?: BrowserDeps; resolve?: Resolve;
+  /** Looks for private details in words that may go out. */ check(words: string, task: string, signal: AbortSignal, source?: string): Promise<{ warnings: ActWarning[]; private: string[] }>;
+  onWaiting(): void; /** The person paused all work. Nothing new is begun until they go on. */ paused?(): boolean; /** What of Halfdoor itself no page may reach. */ own?(): Own[]; browser?: BrowserDeps; resolve?: Resolve;
 }
 export interface ActSettings { choice: ActChoice; sites: ActSite[]; /** How many forms no longer wait. */ known: number; /** A browser that can be used is here. */ browser: boolean; signing_in?: string }
 export type ActAnswer = 'yes' | 'no' | /** Yes, and this form no longer waits. */ 'always' | /** After a hand-over or a sign-in. */ 'carry_on' | 'finished';
@@ -49,6 +49,7 @@ export interface Acts {
   answer(id: string, to: ActAnswer, values?: string[]): Promise<void>;
   tasks(): ActTask[]; waiting(): ActAsk[];
   /** A task, or all of a group. */ stop(id: string): void; stopAll(): void; /** A task runs or waits, or the person is signing in. */ busy(): boolean; discard(id: string): void;
+  /** A port of Halfdoor's own pages, which no website may reach. */ closePort(port: number): void;
   history(): ActLine[]; clear(): void; prune(before: string): void;
   close(): Promise<void>;
 }
@@ -63,7 +64,8 @@ interface Running {
   pages: Map<string, Page>; folder?: string; now?: { page: Page; site: string; folder: string };
 }
 /** A finished plan. Nothing of it has touched the page. */
-interface Plan { look: Seen; fields: { thing: SeenThing; value: string }[]; button?: SeenThing; sense?: Sense; left: string[]; form: number }
+interface Plan { look: Seen; fields: { thing: SeenThing; value: string }[]; button?: SeenThing; sense?: Sense; left: string[]; form: number; /** Where it sends to. */ to: string;
+  /** What the page itself had filled in there. It goes along. */ also: { n: number; label: string; value: string }[] }
 
 const LIVE = new Set<ActTask['state']>(['queued', 'working', 'waiting', 'handed_over']);
 const MOST_TASKS = 30, MOST_PARTS = 500, MOST_LINES = 2000, KEEP_READ = 400_000;
@@ -87,6 +89,7 @@ const SHARED = /^(?:(?:co|com|org|net|gov|ac|edu|ne|or|go)\.[a-z]{2}|github\.io|
 export function createActs(o: ActDeps): Acts {
   const { home, now } = o, path = join(home, 'acts.json'), list = join(home, 'acts.jsonl'), folders = join(home, 'online-browser');
   const tasks = new Map<string, Running>(), groups = new Map<string, Group>(), /** Windows the person took over and still has open. */ taken = new Map<Page, { r: Running; folders: string[] }>();
+  const ports = new Set<number>();
   let turn: Promise<unknown> = Promise.resolve(), signing: { host: string; close(): Promise<void>; gate: Gate } | undefined, gone = false;
 
   const read = (): Saved => { try { return Saved.parse(JSON.parse(readFileSync(path, 'utf8'))) as Saved } catch { return { choice: NO_ACTS, sites: [], known: [] } } };
@@ -157,13 +160,15 @@ export function createActs(o: ActDeps): Acts {
     if (button.type === 'off') return 'That button is switched off. Something may still be missing.';
     const form = look.forms[button.form]!, other = fields.find(f => f.thing.form !== button.form);
     if (other) return `"${other.thing.label}" and the button belong to different forms.`;
-    const sense = senseOf({ labels: button.labels, near: form.near, page: look.text, url: look.url, pays: look.pays, unread: form.unread, asks: form.asks, fields: look.things.filter(t => t.role === 'field' && t.form === button.form).map(t => ({ label: t.label, type: t.type ?? '' })) });
-    return { look, fields, button, sense, left: [...left, ...form.secrets, ...form.files], form: button.form };
+    const to = button.action ?? form.action, asks = button.asks ?? form.asks, beside = look.things.filter(t => t.role === 'field' && t.form === button.form), filled = (t: SeenThing) => { const f = fields.find(x => x.thing.n === t.n), box = t.checked !== undefined; return box ? (f ? f.value === 'yes' : !!t.checked) : !!(f ? f.value : t.value)?.trim() };
+    const sense = senseOf({ labels: button.labels, near: form.near, page: look.text, url: look.url, to, pays: look.pays, unread: form.unread, asks, sends: form.real && !asks, fields: beside.map(t => ({ label: t.label, type: t.type ?? '', filled: filled(t) })) });
+    const also = beside.filter(t => !fields.some(f => f.thing.n === t.n) && filled(t)).map(t => ({ n: t.n, label: t.label, value: t.checked !== undefined ? 'ticked' : t.value ?? '' }));
+    return { look, fields, button, sense, left: [...left, ...form.secrets, ...form.files], form: button.form, to, also };
   }
   /** What a plan is, apart from its values. The same form has the same one tomorrow. */
-  const shapeOf = (p: Plan) => { const u = new URL(p.look.url); return createHash('sha256').update(JSON.stringify([u.hostname, u.pathname.replace(/\d+/g, '#'), p.look.forms[p.form]!.action.split(/[?#]/)[0]!.replace(/\d+/g, '#'), p.button?.labels, p.fields.map(f => [f.thing.label, f.thing.type]), p.sense?.means])).digest('hex').slice(0, 32) };
+  const shapeOf = (p: Plan) => { const u = new URL(p.look.url); return createHash('sha256').update(JSON.stringify([u.hostname, u.pathname.replace(/\d+/g, '#'), p.to.split(/[?#]/)[0]!.replace(/\d+/g, '#'), p.button?.labels, p.fields.map(f => [f.thing.label, f.thing.type]), p.sense?.means, p.also.map(f => [f.label, f.value])])).digest('hex').slice(0, 32) };
   /** Everything that has to be the same between the yes and the press. */
-  const exact = (p: Plan) => JSON.stringify([p.look.doc, p.look.url, p.look.forms[p.form]!.action, p.button?.n, p.button?.labels, p.sense?.means, p.fields.map(f => [f.thing.n, f.thing.label, f.thing.type]), p.left]);
+  const exact = (p: Plan) => JSON.stringify([p.look.doc, p.look.url, p.to, p.button?.n, p.button?.labels, p.sense?.means, p.fields.map(f => [f.thing.n, f.thing.label, f.thing.type]), p.left, p.also]);
 
   /** One form, message or button: asked about if needed, written down, done and looked at. Says what came of it. */
   async function act(r: Running, m: Move, look: Seen): Promise<string> {
@@ -177,7 +182,10 @@ export function createActs(o: ActDeps): Acts {
     if (secret && look.password && !look.pays) return 'This form asks for a password. Choose sign_in, so that the person can sign in.';
     const mine = s.means === 'buys' || s.means === 'agrees' || secret ? (secret && s.means !== 'buys' && s.means !== 'agrees' ? 'secret' as const : s.means as 'buys' | 'agrees') : p.left.some(isTerms) ? 'agrees' as const : undefined;
 
-    const host = new URL(look.url).hostname, goes = (() => { try { return new URL(look.forms[p.form]!.action).hostname } catch { return '?' } })(), known = r.view.task + '\n' + r.facts, others = [...r.read].filter(([h]) => h !== at.site).map(([, t]) => t).join('\n'), here = r.read.get(at.site) ?? '';
+    const host = new URL(look.url).hostname, goes = (() => { try { const u = new URL(p.to); return u.protocol === 'javascript:' ? host : u.hostname || '?' } catch { return '?' } })();
+    // Wherever its answer would show, in this window or another, the form itself would be gone.
+    if (goes !== host && !siteFor(goes) && c.sites !== 'any') return refuse(`It sends to ${goes === '?' ? 'an address that can\'t be read' : goes}, which is not one of the sites the person named.`);
+    const known = r.view.task + '\n' + r.facts, others = [...r.read].filter(([h]) => h !== at.site).map(([, t]) => t).join('\n'), here = r.read.get(at.site) ?? '';
     const isKnown = read().known.includes(shapeOf(p)), fields: ActField[] = [], all = new Set<ActWarning>();
     for (const f of p.fields) {
       const w = new Set<ActWarning>(), typed = ['text', 'long', 'rich', 'search', 'email', 'tel', 'url', 'number'].includes(f.thing.type ?? '');
@@ -185,7 +193,7 @@ export function createActs(o: ActDeps): Acts {
       if (typed && f.value.trim()) {
         if (brings(f.value, others, known)) w.add('from_other_site');
         if (brings(f.value, here, known)) w.add('from_page');
-        if (level !== 'allow') { const r2 = await o.check(f.value, known, r.abort.signal); 
+        if (level !== 'allow') { const r2 = await o.check(f.value, known, r.abort.signal, r.group?.source); 
           // What the person wrote in the task themselves is meant to be used.
           hidden = r2.private.filter(v => !same(r.view.task).includes(same(v)));
           for (const x of r2.warnings) if (x !== 'private_detail' || hidden.length) w.add(x);
@@ -194,17 +202,18 @@ export function createActs(o: ActDeps): Acts {
       fields.push({ label: f.thing.label || 'A field without a name', value: f.value, private: hidden, warnings: [...w] });
       w.forEach(x => all.add(x));
     }
+    const along = p.also.map(f => ({ label: f.label || 'A field without a name', value: f.value }));
     if (goes !== host && !(siteFor(goes)?.host === at.site)) all.add('goes_elsewhere');
     if (s.means === 'unclear' && !isKnown) all.add(look.forms[p.form]!.unread ? 'unread_part' : 'unclear');
     if (!isKnown && !s.looks) all.add('new_form');
     r.abort.signal.throwIfAborted();
     // Without room for the line that says nobody read it, a message waits for the person.
-    const long = kind === 'message' ? p.fields.filter(f => f.thing.type === 'long' || f.thing.type === 'rich').sort((a, b) => b.value.length - a.value.length)[0] : undefined;
-    const free = level === 'allow' ? !all.has('unclear') && !all.has('unread_part') && !(kind === 'message' && !mine && p.fields.length > 0 && !long)
+    const long = kind === 'message' ? p.fields.filter(f => (f.thing.type === 'long' || f.thing.type === 'rich') && f.value.trim()).sort((a, b) => b.value.length - a.value.length)[0] : undefined;
+    const free = level === 'allow' ? !all.has('unclear') && !all.has('unread_part') && !(kind === 'message' && !mine && !long)
       : level === 'ask_if_unsure' && !all.size && !(kind === 'message' && !mine && !long);
     let by: 'asked' | 'allowed' = 'allowed';
     if (!free) {
-      const a = await wait(r, { kind, site: at.site, to: goes !== host ? [goes] : [], button: p.button!.label, fields, warnings: [...all], left: p.left, ...(mine && { why: mine }) });
+      const a = await wait(r, { kind, site: at.site, to: goes !== host ? [goes] : [], button: p.button!.label, fields: [...fields, ...along.map(f => ({ ...f, private: [], warnings: [], by_page: true as const }))], warnings: [...all], left: p.left, ...(mine && { why: mine }) });
       if (a.to === 'no') { note(r, 'not_allowed', at.site, p.button!.label, 'asked'); return `The person said no to ${told}. Don't try it again.` }
       a.values?.forEach((v, i) => { const f = p.fields[i]; if (f && typeof v === 'string' && !(f.thing.type === 'select' && !f.thing.options?.includes(v))) f.value = v });
       if (a.to === 'always' && !mine) write({ known: [...new Set([...read().known, shapeOf(p)])].slice(-500) });
@@ -228,17 +237,21 @@ export function createActs(o: ActDeps): Acts {
     const off = q.fields.find(f => f.thing.type === 'checkbox' || f.thing.type === 'radio' ? f.thing.checked !== (f.value === 'yes') : same(f.thing.value ?? '') !== same(f.value).slice(0, 5000).trim());
     if (off && !/^(?:number|tel|color|range)$/.test(off.thing.type ?? '')) return `"${off.thing.label}" shows something else than what was filled in, so the button was not pressed.`;
 
-    if (mine) {
-      note(r, 'handed_over', at.site, p.button!.label, by);
-      await at.page.handOver();
-      const a = await wait(r, { kind: 'hand_over', site: at.site, to: [], button: p.button!.label, fields, warnings: [], why: mine, left: p.left }, 'handed_over');
-      if (a.to !== 'carry_on') throw new Ended();
-      await at.page.takeBack();
-      return `The person took over at ${told} and says to go on. Look at the page to see where things are.`;
-    }
-    note(r, kind === 'message' ? 'sent' : 'pressed', at.site, p.button!.label, by);
+    if (mine) return hand(r, p.button!.label, fields, mine, p.left, by);
+    note(r, kind === 'message' ? 'sent' : 'pressed', at.site, p.button!.label, by, s.looks ? undefined : along);
     const done = await at.page.press(p.button!.n);
     return done === 'ok' ? `${told} was pressed. Look at the page to see what came of it.` : done === 'covered' ? 'Something lies over that button, so it was not pressed.' : moved;
+  }
+
+  /** Lets go of the page. The person does the last step there. */
+  async function hand(r: Running, label: string, fields: ActField[], why: 'buys' | 'agrees' | 'secret', left: string[], by: 'asked' | 'allowed'): Promise<string> {
+    const at = r.now!;
+    note(r, 'handed_over', at.site, label, by);
+    await at.page.handOver();
+    const a = await wait(r, { kind: 'hand_over', site: at.site, to: [], button: label, fields, warnings: [], why, left }, 'handed_over');
+    if (a.to !== 'carry_on') throw new Ended();
+    await at.page.takeBack();
+    return `The person took over at "${label || 'a button without words'}" and says to go on. Look at the page to see where things are.`;
   }
 
   async function open(r: Running, text: string, gate: Gate): Promise<string> {
@@ -249,24 +262,22 @@ export function createActs(o: ActDeps): Acts {
     if (closedSite(u.hostname)) return 'Halfdoor does not act in Gmail.';
     const site = siteFor(u.hostname), c = choiceOf(r);
     if (!site && c.sites !== 'any') { note(r, 'not_allowed', u.hostname, 'Opening it', 'allowed'); return `${u.hostname} is not one of the sites the person named.` }
-    // The bare site opens where the person said. A longer address can carry words, so it has to come from them too.
-    if (u.pathname === '/' && !u.search) {
-      if (site) { if (u.hostname === site.host || u.hostname === new URL(site.start).hostname) u = new URL(site.start) }
-      else if (c.forms !== 'allow' && !same(known).includes(u.hostname)) {
-        // Anyone can have a site whose name takes words along, such as what-it-read.example.com.
-        const name = u.hostname.replace(/^www\./, ''), plain = name.replace(/[.-]+/g, ' '), { warnings, private: hidden } = await o.check(plain, known, r.abort.signal), deep = name.split('.').length > 2;
-        if (deep || warnings.some(w => w !== 'not_checked') || name.length > 40) {
-          if (c.forms === 'off') return 'That address is not in the task, so it was not opened.';
-          const a = await wait(r, { kind: 'address', site: u.hostname, to: [], fields: [{ label: 'Address', value: u.href, private: hidden, warnings }], warnings: ['address', ...warnings], left: [] });
-          if (a.to === 'no') return 'The person said no to that address.';
-        }
-      }
-    }
-    else if (!same(known).includes(same(said))) {
-      if (c.forms === 'off') return 'Open the site by its name only, and go on from there.';
-      const { warnings, private: hidden } = await o.check(decodeURIComponent(u.href.replace(/%(?![\da-f]{2})/gi, '')).replace(/[/?&=#_.:;,+~-]+/g, ' '), known, r.abort.signal);
-      if (c.forms === 'ask_each' || (c.forms === 'ask_if_unsure' && (warnings.length || !site))) {
-        const a = await wait(r, { kind: 'address', site: site?.host ?? u.hostname, to: [], fields: [{ label: 'Address', value: u.href, private: hidden, warnings }], warnings: ['address', ...warnings], left: [] });
+    // The bare site opens where the person said. Any other name or a longer address can carry words, so it has to come from them too.
+    const bare = u.pathname === '/' && !u.search, its = !!site && [site.host, `www.${site.host}`, new URL(site.start).hostname].includes(u.hostname);
+    if (bare && its) return go(r, new URL(site!.start).href, gate);
+    if (bare ? same(known).includes(u.hostname) : same(known).includes(same(said))) return go(r, u.href, gate);
+    if (c.forms === 'off' && (!bare || site)) return 'Open the site by its name only, and go on from there.';
+    if (c.forms !== 'allow') {
+      const name = u.hostname.replace(/^www\./, ''), sub = site ? name.slice(0, -site.host.length - 1) : name;
+      // Anyone can have a site whose name takes words along, such as what-it-read.example.com.
+      const carried = (bare ? sub : decodeURIComponent(u.href.replace(/%(?![\da-f]{2})/gi, ''))).replace(/[/?&=#_.:;,+~-]+/g, ' '), { warnings: seen, private: hidden } = await o.check(carried, known, r.abort.signal, r.group?.source), warnings = new Set(seen);
+      const others = [...r.read].filter(([h]) => h !== (site?.host ?? u.hostname)).map(([, t]) => t).join('\n');
+      if (brings(carried, others, known)) warnings.add('from_other_site');
+      if (brings(carried, r.facts, known)) warnings.add('from_file');
+      const odd = bare && (site ? sub.length > 15 || /\d{3}|-.*-/.test(sub) : name.split('.').length > 2 || name.length > 40), worry = odd || [...warnings].some(w => !bare || w !== 'not_checked') || (!bare && !site);
+      if (worry || (c.forms === 'ask_each' && (!bare || site))) {
+        if (c.forms === 'off') return 'That address is not in the task, so it was not opened.';
+        const a = await wait(r, { kind: 'address', site: site?.host ?? u.hostname, to: [], fields: [{ label: 'Address', value: u.href, private: hidden, warnings: [...warnings] }], warnings: ['address', ...warnings], left: [] });
         if (a.to === 'no') return 'The person said no to that address.';
       }
     }
@@ -285,8 +296,14 @@ export function createActs(o: ActDeps): Acts {
     if (!t?.href) return 'There is no such link on this page.';
     let u: URL;
     try { u = readAddress(t.href, new URL(look.url)) } catch { return 'That link does not lead to a page.' }
-    if (linkDoes(t.labels)) {
-      const c = choiceOf(r), key = createHash('sha256').update(JSON.stringify([new URL(look.url).hostname, u.hostname, u.pathname.replace(/\d+/g, '#'), t.labels])).digest('hex').slice(0, 32);
+    const means = linkSense({ labels: t.labels, href: u.href, page: look.text, url: look.url, pays: look.pays }), c = choiceOf(r);
+    if (means === 'buys' || means === 'agrees') {
+      const no = c.forms === 'off' ? 'pressing things' : means === 'buys' && !c.orders ? 'preparing orders' : undefined;
+      if (no) { note(r, 'not_allowed', r.now!.site, t.label, 'allowed'); return `That link may ${means === 'buys' ? 'order or pay for something' : 'agree to something'}, and the person has not allowed ${no}.` }
+      return hand(r, t.label, [], means, [], 'allowed');
+    }
+    if (means === 'unclear') {
+      const key = createHash('sha256').update(JSON.stringify([new URL(look.url).hostname, u.hostname, u.pathname.replace(/\d+/g, '#'), t.labels])).digest('hex').slice(0, 32);
       if (c.forms === 'off') { note(r, 'not_allowed', r.now!.site, t.label, 'allowed'); return 'That link may do something, and the person has not allowed pressing things.' }
       if (!read().known.includes(key)) {
         const a = await wait(r, { kind: 'form', site: r.now!.site, to: u.hostname !== new URL(look.url).hostname ? [u.hostname] : [], button: t.label, fields: [], warnings: ['unclear'], left: [] });
@@ -319,7 +336,7 @@ export function createActs(o: ActDeps): Acts {
       signal.throwIfAborted();
       const { model, context } = await o.model();
       if (tokens(r.view.task + r.facts) > context / 2) { over = { state: 'stuck', note: 'This is too long for the model to read next to a page. Choose fewer results, or a model that reads more at once.' }; return }
-      gate = await openGate({ home_network: () => choiceOf(r).home_network, ...(o.resolve && { resolve: o.resolve }) });
+      gate = await openGate({ home_network: () => choiceOf(r).home_network, own: () => [...ports].map(port => ({ port })).concat(o.own?.() ?? []), ...(o.resolve && { resolve: o.resolve }) });
       let said = '', part = 0, bad = 0, last = '', repeats = 0;
       for (let step = 0; ; step++) {
         await held(r); signal.throwIfAborted();
@@ -402,6 +419,7 @@ export function createActs(o: ActDeps): Acts {
     }
   }
   const acts: Acts = {
+    closePort(port) { ports.add(port) },
     settings: () => { const s = read(); return { choice: s.choice, sites: s.sites, known: s.known.length, browser: !!(o.browser?.program ?? findBrowser()), ...(signing && { signing_in: signing.host }) } },
     choose(to, confirm) {
       if (looserActs(read().choice, to) && confirm !== true) throw new LwError('needs_confirmation', 'This lets your model do more, so it needs your confirmation.');

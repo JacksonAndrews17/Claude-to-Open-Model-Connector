@@ -96,20 +96,45 @@ export async function openPage(o: OpenBrowser, may: (url: string) => boolean, d:
   });
   const quiet = (p: Promise<unknown>) => { p.catch(() => { /* the page is gone */ }) };
 
+  /** New windows that wait for their first address, by their connection. */
+  const windows = new Map<string, string>();
+  let holding = false;
+  const blocked = (url: string) => { try { stopped.push(new URL(url).hostname || url.slice(0, 80)) } catch { stopped.push('an address') } };
+  /** What a form sent to a new window came to, shown in this one. */
+  async function bring(s: string, id: string) {
+    if (!windows.delete(s)) return;
+    const { targetInfo } = await send('Target.getTargetInfo', { targetId: id }, '');
+    await send('Target.closeTarget', { targetId: id }, '');
+    if (session && /^https?:/.test(targetInfo.url)) await send('Page.navigate', { url: targetInfo.url });
+  }
+  const holdWindows = async (on: boolean) => { holding = on; await send('Target.setAutoAttach', { autoAttach: on, waitForDebuggerOnStart: on, flatten: true, ...(on && { filter: [{ type: 'page' }, { exclude: true }] }) }, '') };
+
   function heard(m: Msg) {
     if (m.id !== undefined) { const w = waits.get(m.id); waits.delete(m.id); if (m.error) w?.no(new Error(m.error.message)); else w?.ok(m.result); return }
     const p = m.params;
-    if (m.method === 'Target.targetCreated' && p.targetInfo.type === 'page' && p.targetInfo.openerId === target && session) quiet((async () => {
-      // A page that opens another window goes on in this one.
-      await later(200);
-      const { targetInfo } = await send('Target.getTargetInfo', { targetId: p.targetInfo.targetId }, '');
-      await send('Target.closeTarget', { targetId: p.targetInfo.targetId }, '');
-      if (/^https?:/.test(targetInfo.url)) await send('Page.navigate', { url: targetInfo.url });
-    })());
+    // A page that opens another window goes on in this one. The new window is held before its first request.
+    if (m.method === 'Target.attachedToTarget' && p.sessionId !== session) {
+      const s = p.sessionId as string, id = p.targetInfo.targetId as string;
+      if (!p.waitingForDebugger || id === target || !holding) { if (id !== target || session) quiet(send('Runtime.runIfWaitingForDebugger', {}, s).finally(() => send('Target.detachFromTarget', { sessionId: s }, ''))); return }
+      windows.set(s, id);
+      quiet(send('Fetch.enable', { patterns: [{ resourceType: 'Document', requestStage: 'Request' }] }, s).then(() => send('Runtime.runIfWaitingForDebugger', {}, s)));
+      setTimeout(() => { if (windows.delete(s)) quiet(send('Target.closeTarget', { targetId: id }, '')) }, 15_000).unref();
+      return;
+    }
+    const window = m.sessionId && windows.get(m.sessionId);
+    if (window && m.method === 'Fetch.requestPaused') {
+      const s = m.sessionId!, url = p.request.url as string, own = p.frameId === window, get = p.request.method === 'GET';
+      if (!own || (may(url) && !get)) { quiet(send('Fetch.continueRequest', { requestId: p.requestId }, s)); if (own) quiet(later(1500).then(() => bring(s, window))); return }
+      if (!may(url)) blocked(url);
+      quiet(send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'BlockedByClient' }, s));
+      windows.delete(s);
+      quiet(send('Target.closeTarget', { targetId: window }, '').then(() => may(url) && session ? send('Page.navigate', { url }) : undefined));
+      return;
+    }
     if (!session || m.sessionId !== session) return;
     if (m.method === 'Fetch.requestPaused') {
       const main = p.frameId === target, ok = !main || may(p.request.url);
-      if (!ok) { try { stopped.push(new URL(p.request.url).hostname || p.request.url.slice(0, 80)) } catch { stopped.push('an address') } }
+      if (!ok) blocked(p.request.url);
       quiet(ok ? send('Fetch.continueRequest', { requestId: p.requestId }) : send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'BlockedByClient' }));
     }
     // A question from the page is never answered with yes.
@@ -124,6 +149,7 @@ export async function openPage(o: OpenBrowser, may: (url: string) => boolean, d:
   async function hold() {
     const s = (await send('Target.attachToTarget', { targetId: target, flatten: true }, '')).sessionId as string;
     session = s;
+    await holdWindows(true);
     await send('Page.enable');
     await send('Fetch.enable', { patterns: [{ resourceType: 'Document', requestStage: 'Request' }] });
   }
@@ -170,7 +196,9 @@ export async function openPage(o: OpenBrowser, may: (url: string) => boolean, d:
       const s = session;
       await send('Page.bringToFront').catch(() => {});
       session = '';
-      await send('Target.detachFromTarget', { sessionId: s }, '');
+      // Windows that open from now on are the person's.
+      await holdWindows(false).catch(() => {});
+      await send('Target.detachFromTarget', { sessionId: s }, '').catch(() => {});
     },
     async takeBack() { await hold(); await settle() },
     async close() { if (!over) { quiet(send('Browser.close', {}, '')); await end(c) } },

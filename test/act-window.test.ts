@@ -38,6 +38,8 @@ for (const mode of ['private', 'open'] as const) test(`a job's results on a webs
   assert.equal((await s.post('/api/acts-site-add', { site: 'http://portal.test' })).status, 200);
 
   const { job_id } = await m.core.startJob(me, TOOLS.start_job.input.parse({ source: 'docs', label: 'Bills', results_to: 'person', steps: [{ id: 'n', title: 'Number', kind: 'copy', instruction: 'Copy the number.', output_schema: { type: 'object', properties: { number: { type: 'string' } } } }] }) as never);
+  // A word to hide everywhere is pointed out here too, in an open folder as well.
+  m.core.levels.changeEverywhere(['B-2002']);
   const body = { job_id, together: false, task: 'Enter the number at portal.test' };
   assert.equal((await s.post('/api/acts-from-job', { ...body, confirm: true })).json.error.code, 'bad_input', 'not before it is done');
   await s.post('/api/work-start', { job_id });
@@ -49,7 +51,7 @@ for (const mode of ['private', 'open'] as const) test(`a job's results on a webs
   for (let k = 0; k < 2; k++) {
     for (let w = 0; w < 800 && !(m.core.acts.waiting().length && got.length === k); w++) await later(20);
     const a = (await acts()).tasks.find((x: any) => x.asks.length).asks[0];
-    assert.equal(got.length, k); assert.match(a.fields[0].value, /^[AB]-\d{4}$/);
+    assert.equal(got.length, k); assert.match(a.fields[0].value, /^[AB]-\d{4}$/); if (a.fields[0].value === 'B-2002') assert.deepEqual(a.fields[0].private, ['B-2002']);
     assert.equal(o.page.due(), 'tab:online');
     assert.equal((await s.post('/api/acts-answer', { id: a.id, to: 'yes' })).status, 200);
   }

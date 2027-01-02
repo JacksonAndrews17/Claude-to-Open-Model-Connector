@@ -15,10 +15,12 @@ Looking things up is safe because of its order: every search is sent before the 
 5. **The person presses anything that binds them.** Buying, paying, accepting terms, signing, opening an account. Halfdoor fills in the rest, brings the browser to the front, lets go of the page and waits. No code path presses such a button.
 6. **If Halfdoor can't tell what a button does, it asks.** At every level. It goes ahead by itself only with buttons whose whole label is on a list of plain words, on a page without signs of payment or terms.
 7. **Each site has its own sign-in folder.** A page on one site can't use the sign-in of another.
-8. **The browser goes out through Halfdoor's own gate.** It can't reach this computer or the home network unless the person allowed it.
+8. **The browser goes out through Halfdoor's own gate.** It can't reach this computer or the home network unless the person allowed it. Halfdoor's own pages and the model app stay closed even then.
 9. **Everything is written down before it happens.**
-10. **A page with a price counts as an order.** A total, a payment field or a price beside the button hands over to the person, whatever the button says. A page that only mentions a price somewhere makes an ordinary button wait.
-11. **One file can't give away another.** With a job's results, each file is a task of its own and sees only its own results.
+10. **A page with a price counts as an order.** A total, a payment field or a price beside the button hands over to the person, whatever the button or link says. "Checkout" is the person's too, once the page takes payment. A page that only mentions a price somewhere makes an ordinary button wait.
+11. **The question shows all that goes.** Also what the page had filled in itself, and the site the button really sends to.
+12. **Looking is only looking.** With forms off, a button that sends a form is never pressed, whatever it says. Text in a long box is a message, whatever its button says.
+13. **One file can't give away another.** With a job's results, each file is a task of its own and sees only its own results.
 
 ## What the person chooses
 
@@ -40,6 +42,7 @@ A message nobody looked at ends with a line that says it was sent automatically.
 
 - At "go ahead", a planted instruction can make the model send something from the task to an allowed site. With "any site", to any site. The warning says so.
 - Telling a binding button from another is a judgment. Unknown words wait, but a site that calls its buy button "Search" would get past it, if the person is signed in there with a saved card and the page shows no price. Card saving is switched off in this browser.
+- A field that the page keeps hidden is not shown. Nearly every form has some, with codes that mean nothing to a person.
 - A page can learn a little from which of its links the model follows.
 - Small models lose their way on busy pages.
 - Attachments, sites drawn as one picture, and sites that refuse automated browsers need the person.
