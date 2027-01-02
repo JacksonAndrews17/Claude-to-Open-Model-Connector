@@ -324,6 +324,16 @@ The fixed rules hide every capitalised word that could be a name. Our model has 
 
 ### Tried and left out
 
+- **A third, larger model**, from the Ettin encoder of 150M: about 150 MB, and about five times as slow as Standard. We trained it for 150 minutes of processor time, which was too short for its size. Figures as above, but all three worked out in Python and not through the page, which is why Standard differs a little:
+
+  | | Readable, no help | After good answers | Hidden, but on no list | Health readable |
+  |---|---|---|---|---|
+  | Standard | 34 (1.2%) | 28 (1.0%) | 1,366 | 173 |
+  | The larger model | 50 (1.8%) | 40 (1.5%) | 1,238 | 163 |
+  | Both together | 27 (1.0%) | 22 (0.8%) | 1,424 | 154 |
+
+  That is not worth 150 MB more. Trained for longer on a graphics card it may well be.
+
 - **Our model and GLiNER Edge together.** No better than ours alone, and 84 MB more.
 - **An Ettin reranker of 17M for choosing the lines.** Everything needed was picked for 169 of 180 questions, and for 171 with today's MiniLM, which is smaller.
 - **Model files from Hugging Face.** It limits downloads for each internet address, and blocked our own test machine after a few files. It would also see the visitor's address. Our own website takes files up to 100 MB, and larger ones are split.

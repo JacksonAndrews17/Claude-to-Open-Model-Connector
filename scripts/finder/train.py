@@ -1,4 +1,3 @@
-"""train.py --init enc/32m --out small --minutes 60 --qwen data/texts.jsonl : writes small.pt. On a processor, no graphics card needed."""
 import json,random,sys,time,math,argparse,torch,torch.nn as nn
 from transformers import AutoConfig,AutoModel,AutoTokenizer,PreTrainedTokenizerFast
 import prep
@@ -62,7 +61,7 @@ def main():
             with torch.autocast('cpu',torch.bfloat16): l=m(ids,mk)
             bce=nn.functional.binary_cross_entropy_with_logits(l.float(),y,reduction='none')*(1+y)  # a miss costs twice what a false alarm does
             loss=(bce*w).sum()/w[...,0].sum().clamp(min=1); loss.backward(); torch.nn.utils.clip_grad_norm_(m.parameters(),1.); o.step(); o.zero_grad(); step+=1; run+=loss.item(); seen+=len(b)
-            if step%500==0: torch.save(m.state_dict(),a.out+'-part.pt')
+            if step%200==0: torch.save(m.state_dict(),a.out+'-part.pt')
             if step%50==0: print(f'{step} {time.time()-t0:.0f}s texts {seen} loss {run/50:.4f}',flush=True); run=0
     torch.save(m.state_dict(),a.out+'.pt'); print('done',step,seen)
 if __name__=='__main__': main()

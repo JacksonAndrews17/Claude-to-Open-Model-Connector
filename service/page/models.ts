@@ -2,7 +2,6 @@
 import { Tokenizer } from '@huggingface/tokenizers';
 import * as ort from 'onnxruntime-web/wasm';
 import type { Mark } from '../../src/private/specialist.ts';
-import { SURE } from '../../src/private/specialist.ts';
 import { loadTagger } from '../../src/private/tagger-model.ts';
 import { FLOOR } from '../src/doubts.ts';
 import { ALL, LEVELS, RANKER, START, WORDS } from '../src/files.ts';
@@ -54,17 +53,10 @@ const start = {
   ranker: async () => { const [r, rw] = await Promise.all([get(RANKER.ranker), get(RANKER.rankerWords)]); return loadRanker(ort, r, words(rw)) },
   details: async () => {
     await ranker();
-    const { finder, graphics, sure } = LEVELS[level], [dw, ...parts] = await Promise.all([get(WORDS), ...finder.map(get)]), d = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+    const { finder, sure } = LEVELS[level], [dw, ...parts] = await Promise.all([get(WORDS), ...finder.map(get)]), d = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
     let at = 0; for (const p of parts) { d.set(p, at); at += p.length }
     void tidy();
-    if (!graphics) return loadTagger(ort, d, words(dw!), { least: FLOOR, sure });
-    // Only this level loads the larger runtime that can use a graphics chip.
-    const chip = await import('onnxruntime-web/webgpu');
-    chip.env.wasm.wasmPaths = ort.env.wasm.wasmPaths!; chip.env.logLevel = 'error';
-    const mark = await loadTagger(chip, d, words(dw!), { least: FLOOR, sure }, 'webgpu');
-    // Some chips work out wrong numbers without saying so. One that misses this name isn't used.
-    if (!(await mark('Please call Priya Raman on Monday about the boiler.')).some(m => m.label === 'name' && m.start <= 12 && m.end >= 23 && m.score >= SURE.usual)) throw new Error('graphics');
-    return mark;
+    return loadTagger(ort, d, words(dw!), { least: FLOOR, sure });
   },
 };
 /** Loads once. After a failure the next ask tries again. */

@@ -4,7 +4,6 @@ import { ALL, LEVELS, SLOW, filesOf, lighter, totalOf } from '../service/src/fil
 import type { Level } from '../service/src/files.ts';
 
 test('a slow computer is offered the next lighter level, and then the app', () => {
-  assert.equal(lighter('strong', SLOW + 1), 'standard');
   assert.equal(lighter('standard', SLOW + 1), 'light');
   assert.equal(lighter('light', SLOW + 1), 'app');
   assert.equal(lighter('standard', SLOW), undefined);
