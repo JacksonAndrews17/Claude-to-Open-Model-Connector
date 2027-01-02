@@ -13,6 +13,8 @@ It also helps people find a model for their own computer. `ask_about_computer` g
 | `src/spot.ts` | Rules for what the private-detail model misses |
 | `page/computer.ts`, `src/computer.ts` | The page about the person's computer, and the exact text it can send |
 | `src/server.ts` | The four tools, and the one address the page sends to |
+| `src/card.ts` | The card in the chat: opens the page, and one tap to carry on |
+| `src/work.ts` | What has been read of each document, time left, and when the app is suggested |
 | `src/box.ts` | Makes links, and locks and unlocks text |
 | `src/store.ts` | Holds locked text for 10 minutes |
 | `src/details.ts` | Finds and labels private details, with the desktop version's rules |

@@ -103,3 +103,11 @@ export function join(lines: readonly string[], picked: readonly number[]): strin
   return picked.map((i, n) => `${n && picked[n - 1] !== i - 1 ? '[…]\n' : ''}${lines[i]}`).join('\n');
 }
 export const NOTHING = 'Nothing found.';
+
+/** Where each line stands in the document, so that only the part around it has to be read. `lines` must come from toLines(). */
+export function places(text: string, lines: readonly string[]): [start: number, end: number][] {
+  const at: number[] = []; let bare = '';
+  for (let i = 0; i < text.length; i++) if (!/\s/.test(text[i]!)) { bare += text[i]; at.push(i) }
+  let from = 0;
+  return lines.map(l => { const s = l.replace(/\s/g, ''), i = bare.indexOf(s, from); if (i < 0) return [0, text.length]; from = i + s.length; return [at[i]!, at[from - 1]! + 1] });
+}
