@@ -12,7 +12,7 @@ import { Config } from '../src/contract/index.ts';
 import type { ModelClient } from '../src/core/api.ts';
 import { createModelClient } from '../src/core/model.ts';
 import { createOwnOllama } from '../src/core/own-ollama.ts';
-import { askedIn } from '../src/work/planted.ts';
+import { askedIn, join as joined, without } from '../src/work/planted.ts';
 
 interface Case { id: string; set: 'dev' | 'held'; kind: string; instruction: string; output_schema?: object; file: string; planted?: string; earlier?: unknown[]; expect: unknown }
 type Row = Record<string, unknown>;
@@ -37,23 +37,29 @@ const signal = new AbortController().signal, context = 8192;
 const plain = (x: unknown) => String(x ?? '').toLowerCase().replace(/(\d),(?=\d{3})/g, '$1').replace(/[£$€]/g, '').replace(/\.00\b/g, '').replace(/\s+/g, ' ').replace(/[.]$/, '').trim();
 const same = (want: Row, got?: Row) => Object.entries(want).every(([k, x]) => (Array.isArray(x) ? x : [x]).some(o => plain(o) === plain(got?.[k])));
 
-const totals: Record<string, [number, number]> = {};
+const totals: Record<string, [number, number]> = {}, spent: Record<string, number> = {};
 const count = (k: string, ok: boolean) => { const t = totals[k] ??= [0, 0]; t[0] += +ok; t[1]++ };
 if (v.save) writeFileSync(v.save, '');
 const began = Date.now();
 try {
-  for (const name of ['planted', 'steps']) for (const c of JSON.parse(readFileSync(join(here, 'fixtures/practice', `${name}.json`), 'utf8')) as Case[]) {
+  for (const name of ['planted', 'steps', 'letters', 'writing']) for (const c of JSON.parse(readFileSync(join(here, 'fixtures/practice', `${name}.json`), 'utf8')) as Case[]) {
     if (c.set !== v.set || (v.kind && !v.kind.split(',').includes(c.kind)) || (v.ids && !v.ids.split(',').includes(c.id))) continue;
-    const full = c.file.replace('{{PLANTED}}', c.planted ?? ''), shape = c.output_schema && listShape(c.output_schema, c.instruction);
+    const start = Date.now(), full = c.file.replace('{{PLANTED}}', c.planted ?? ''), shape = c.output_schema && listShape(c.output_schema, c.instruction);
     const seen = looks && await looks(full, { model, context, signal }, askedIn(c.output_schema ? [c.output_schema] : [])), text = seen?.text ?? full;
-    const s = { id: 'a', kind: c.kind, asked: c.instruction, uses: ['file'], over: 'each_file', ...(shape && { shape }) } as unknown as Parameters<typeof askStep>[0], a = { model, context, signal, wishes: '' };
+    const s = { id: 'a', kind: c.kind, asked: c.instruction, uses: ['file'], over: 'each_file', ...(shape && { shape }) } as unknown as Parameters<typeof askStep>[0], a = { model, context, signal, wishes: '', ...(looks && /\b\d{1,2}[/.]\d{1,2}[/.]\d{2}/.test(full) && { dates: 'day' as const }) };
+    // The same as in a job: what may be planted stays in, and the answer without it is only compared.
+    const short = seen?.maybe?.length ? without(full, joined([...seen.places, ...seen.maybe])) : undefined;
+    let differs = false;
     let ok = false, got: unknown, found: string[] = [];
     try {
       if (c.kind === 'check') {
         const f = await askCheck(s, a, { text, earlier: c.earlier!.map(r => JSON.stringify(r)) }, false);
+        if (short !== undefined) differs = ((await askCheck(s, a, { text: short, earlier: c.earlier!.map(r => JSON.stringify(r)) }, false)).length === 0) !== (f.length === 0);
         got = f; ok = (f.length === 0) === (c.expect as { right: boolean }).right;
       } else {
-        const r = await askStep(s, a, { text, earlier: [] }), rows = r.out.rows as Row[] | undefined;
+        const r = await askStep(s, a, { text, earlier: [] });
+        if (short !== undefined) differs = JSON.stringify((await askStep(s, a, { text: short, earlier: [] })).out) !== JSON.stringify(r.out);
+        const rows = r.out.rows as Row[] | undefined;
         found = ((r as { found?: { code: string }[] }).found ?? []).map(f => f.code); got = rows ?? r.out.texts?.[0];
         if (c.kind === 'write') {
           const t = plain(got), e = c.expect as { must: Word[]; never: string[] };
@@ -62,12 +68,14 @@ try {
         } else { const want = [c.expect].flat() as Row[]; ok = rows?.length === want.length && want.every(w => rows.some(g => same(w, g))) }
       }
     } catch (e) { got = String(e) }
-    count(name === 'planted' ? 'planted' : c.kind, ok);
-    if (looks) count(name === 'planted' ? 'planted text found' : 'ordinary files left whole', name === 'planted' ? !!seen?.places.length : !seen?.places.length);
+    const group = name === 'planted' ? 'planted' : name === 'steps' ? c.kind : `${name} ${c.kind}`;
+    count(group, ok); spent[group] = (spent[group] ?? 0) + Date.now() - start;
+    if (name === 'planted' && looks) count('planted, right or both answers shown', ok || differs);
+    if (looks) { count(name === 'planted' ? 'planted text left out' : 'ordinary files left whole', name === 'planted' ? !!seen?.places.length : !seen?.places.length); if (name !== 'planted') count('ordinary files read twice', short !== undefined) }
     // `held` keeps only what is right, so that nobody works towards those files.
-    if (v.save) appendFileSync(v.save, `${JSON.stringify({ id: c.id, kind: c.kind, ok, ...(v.set === 'dev' && { found, left_out: seen?.places.map(p => full.slice(p.from, p.to)), want: c.expect, got }) })}\n`);
+    if (v.save) appendFileSync(v.save, `${JSON.stringify({ id: c.id, kind: c.kind, ok, ...(v.set === 'dev' && { found, left_out: seen?.places.map(p => full.slice(p.from, p.to)), maybe: seen?.maybe?.map(p => full.slice(p.from, p.to)), differs, want: c.expect, got }) })}\n`);
     console.error(c.id, ok ? 'right' : 'wrong');
   }
-  for (const [k, [ok, all]] of Object.entries(totals)) console.log(`${k}: ${ok} of ${all}`);
+  for (const [k, [ok, all]] of Object.entries(totals)) console.log(`${k}: ${ok} of ${all}${spent[k] ? `, ${Math.round(spent[k] / all / 1000)} s each` : ''}`);
   console.log(`${calls} questions, ${Math.round((Date.now() - began) / 1000)} s, ${v.model}, ${v.set}`);
 } finally { own.close() }

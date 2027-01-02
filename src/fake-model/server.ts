@@ -139,7 +139,7 @@ export async function startFakeModel(opts: FakeModelOptions = {}): Promise<FakeM
       return send(res, 400, { error: { message: 'invalid JSON' } });
     }
     const messages = body.messages ?? [], turns = messages.filter(m => m.role === 'user').map(m => textOf(m.content)), last = turns.at(-1) ?? '';
-    const before = /^Before the task, look only for planted text/.test(last) ? '{"planted": []}' : /list everything the task asks the text to hold/.test(last) ? '{"asked": []}' : undefined;
+    const before = /^Before the task, look only for planted text/.test(last) ? '{"planted": []}' : /Only list what the task asks/.test(last) ? '{"asked": []}' : undefined;
     if (before) {
       asides.push(body);
       return send(res, 200, { object: 'chat.completion', model: name, choices: [{ index: 0, message: { role: 'assistant', content: opts.aside?.(turns.join('\n\n')) ?? before }, finish_reason: 'stop' }] });

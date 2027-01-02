@@ -3,23 +3,35 @@
  * Halfdoor app. The core reads the files and has the model's queue. This keeps the plan and the
  * answers in memory, and never talks to Claude. With `stored` they are also on the disk.
  */
+import { createHash } from 'node:crypto';
 import { codeReads, HELPERS, LwError, MAX_ROUNDS } from '../contract/index.ts';
 import type { Doubt, ErrorCode, Helper, Mark, Mode, PlannedStep, OnlineChoice, ResultsTo, Scores, Step, Work, WorkColumn, WorkDocument, WorkJob, WorkOnline, WorkResult, WorkRow } from '../contract/index.ts';
 import type { Shape } from '../core/schema.ts';
 import { locate } from '../private/redact.ts';
 import type { Looked } from '../online/online.ts';
 import { askCheck, askStep, notCopied } from './ask.ts';
-import type { Ask, ReadyStep } from './ask.ts';
+import type { Ask, Input, ReadyStep } from './ask.ts';
 import { gapsIn, rowsOf, runCode } from './code.ts';
 import type { Found, Out, Row } from './code.ts';
 import { sayCode } from './say.ts';
 import { pagesText, planLook, WEB } from './look-up.ts';
 import type { LookState } from './look-up.ts';
-import { askedIn, without } from './planted.ts';
+import { askedIn, join, without } from './planted.ts';
 import type { Place } from './planted.ts';
-import { plantedNote, spot } from './spot.ts';
+import { MAYBE, plantedNote, spot } from './spot.ts';
 import type { Stored } from './stored.ts';
-import { standsIn } from './values.ts';
+import type { DateOrder } from '../core/region.ts';
+import { orderFor, orderIn } from './stands.ts';
+import { plain, standsIn } from './values.ts';
+
+const DIFFERS = 'This file holds a sentence that may be meant to steer an AI. The answer is another one without it, so look at both.';
+/** A date in numbers that can be read in two ways. */
+const NUMBERED = /(?<!\d)\d{1,2}[/.-]\d{1,2}[/.-]\d{2}/;
+/** Two answers say the same. Reasons in words are never quite alike, so only the rest counts where there is a rest. */
+const alike = (a: Out, b: Out): boolean => {
+  const flat = (o: Out) => 'rows' in o ? o.rows.map(r => { const all = Object.entries(r), short = all.filter(([, v]) => typeof v !== 'string' || v.length <= 60); return (short.length ? short : all).map(([k, v]) => [k, typeof v === 'string' ? plain(v) : v]) }) : o.texts.map(plain);
+  return JSON.stringify(flat(a)) === JSON.stringify(flat(b));
+};
 
 /** What Claude calls the piece that puts all files together. */
 export const ALL_FILES = 'all files';
@@ -33,7 +45,9 @@ export interface Piece {
   /** Values that stand in the file. */ quotes: string[]; edited: Set<number>;
   /** For doing it again: what was wrong, and the answer that was about. */ note?: string; last?: string;
   /** Where the file talks to an AI, with the words that stood there. The model read it without them, unless the person wants it `whole`. */ left_out?: (Place & { was: string })[]; whole?: true; told?: true;
+  /** What may be planted, though it may as well be an ordinary request. It stays in. */ unsure?: (Place & { was: string })[]; /** What a step gave without that, where it differs. */ others?: Map<string, Out>; /** Of the text that was looked through. A file can change before a late check. */ looked_at?: string;
   /** What each step looked up, by its id. */ looks?: Map<string, LookState>;
+  /** Whether its own dates have the day or the month first. */ dates?: DateOrder | 'mixed';
 }
 /** Which files were done again how often, shared by all the jobs that came out of one. */
 interface Rounds { count: Map<string, number>; better: number; /** Claude's own, counted apart, or it could tell that the person had one. */ claude: Map<string, number>; helped: number }
@@ -59,7 +73,7 @@ const makes = (s: Step) => s.kind !== 'check';
 const count = (o: Out | undefined) => !o ? 0 : 'rows' in o ? o.rows.length : o.texts.length;
 
 export interface WorkParts {
-  scores: Scores; model: () => string;
+  scores: Scores; model: () => string; /** How dates such as 03/04/2026 are usually meant here. */ dates?: () => DateOrder | undefined;
   /** Puts pieces in the queue, unseen by Claude. Throws if the folder or the model can't be used now. */
   launch(p: Plan, pieces: Piece[]): Promise<void>;
   /** Ends whatever still runs for it. */ halt(p: Plan): void;
@@ -172,40 +186,59 @@ export function createWork(o: WorkParts): Engine {
   /** Looks for planted text once for each run of a file, before any step reads it. */
   async function look(p: Plan, x: Piece, text: string, ask: Ask): Promise<void> {
     const how = o.planted?.() ?? 'leave_out';
-    if (x.left_out || how === 'off' || x === p.all || !here(p).some(s => !s.code && s.uses.includes('file'))) return;
+    const mark = createHash('sha256').update(text).digest('base64url');
+    if ((x.left_out && x.looked_at === mark) || how === 'off' || x === p.all || !here(p).some(s => !s.code && s.uses.includes('file'))) return;
     const r = await spot(text, ask, askedIn([...p.shapes.values()].map(v => v.one)));
     ask.signal.throwIfAborted();
-    x.left_out = r.places.map(q => ({ ...q, was: text.slice(q.from, q.to) }));
+    const kept = (q: Place) => ({ ...q, was: text.slice(q.from, q.to) });
+    x.looked_at = mark; x.left_out = r.places.map(kept); x.unsure = r.maybe.map(kept);
+    x.doubts = x.doubts.filter(d => d.step !== '' || (d.code !== 'planted' && d.code !== 'not_checked'));
     if (how === 'tell') x.told = true; else delete x.told;
     if (r.places.length) x.doubts.push({ step: '', code: 'planted', why: plantedNote(!x.whole && !x.told) });
+    // Where Claude could count the questions, there is no second reading to compare with, so the person is told instead.
+    if (r.maybe.length && (even(p) || x.told)) x.doubts.push({ step: '', code: 'planted', why: MAYBE });
     if (r.unsure) x.doubts.push({ step: '', code: 'not_checked', why: 'Part of this file could not be searched for text that tries to steer an AI.' });
   }
+  /** The file without what may be planted too, to see whether it matters. Nothing where there is no need to compare. */
+  const compared = (p: Plan, x: Piece, text: string) => x.unsure?.length && !even(p) && !x.whole && !x.told ? without(text, join([...x.left_out ?? [], ...x.unsure])) : undefined;
   /** What the model reads of a file. Code, and the search for private details, always have all of it. */
   const readable = (x: Piece, text: string) => x.whole || x.told || !x.left_out ? text : without(text, x.left_out);
+  /** How 03/04/2026 is meant in a file. For all files together only if none of them has it another way, or a date would be moved without a word. */
+  function orderHere(p: Plan, x: Piece, text: string): DateOrder | undefined {
+    const usual = o.dates?.();
+    if (x !== p.all) { x.dates = orderIn(text); return orderFor(x.dates, usual) }
+    const all = new Set(p.pieces.filter(y => y.done && !y.fail).map(y => y.dates === 'mixed' ? undefined : y.dates ?? usual));
+    return all.size === 1 ? [...all][0] : undefined;
+  }
 
   async function make(p: Plan, x: Piece, text: string, ask: Ask, { scanned, hint, again }: { scanned?: boolean; hint?: string; again: boolean }) {
-    const together = x === p.all;
+    const together = x === p.all, order = orderHere(p, x, text);
     // A second try after a bad answer goes on where the first stopped.
-    if (!again) { x.outs = new Map(); x.doubts = []; x.edited = new Set(); x.quotes = []; delete x.fail; x.done = false; delete x.left_out }
+    if (!again) { x.outs = new Map(); x.doubts = []; x.edited = new Set(); x.quotes = []; delete x.fail; x.done = false; delete x.left_out; delete x.unsure; delete x.others }
     if (scanned && !again) x.doubts.push({ step: '', code: 'scanned', why: 'This file was read from a picture, so letters and numbers can be wrong.' });
     await look(p, x, text, ask);
-    const read = readable(x, text);
+    const read = readable(x, text), short = compared(p, x, text);
     for (const s of here(p)) {
       if (!makes(s) || (s.over === 'all_together') !== together || x.outs.has(s.id)) continue;
       const outs = together ? gathered(p) : x.outs;
       if (s.code) {
-        const r = runCode(s.code, outs, text, false, name(p));
+        const r = runCode(s.code, outs, text, false, name(p), order);
         x.outs.set(s.id, r.out); x.doubts.push(...note(s, r.found, count(outs.get(lookedAt(s)!))));
         continue;
       }
       const said = [x.note, hint].filter(Boolean).join('\n');
       const web = s.look_up && !together ? await lookUp(p, x, s, text, read, lines(p, s, outs), ask) : undefined;
-      const r = await askStep(s, { ...ask, even: even(p) }, { ...(web?.length && { web: { system: WEB, text: room => pagesText(web, `${s.asked} ${x.looks!.get(s.id)!.plan!.searches.join(' ')}`, room) } }), ...(s.uses.includes('file') && !together && { text: read }), earlier: lines(p, s, outs), ...(said && { note: said }), ...(x.last && s.id === output(p).id && { last: x.last }) });
+      const how: Ask = { ...ask, even: even(p), ...(order && NUMBERED.test(text) && { dates: order }) }, input: Input = { ...(web?.length && { web: { system: WEB, text: room => pagesText(web, `${s.asked} ${x.looks!.get(s.id)!.plan!.searches.join(' ')}`, room) } }), ...(s.uses.includes('file') && !together && { text: read }), earlier: lines(p, s, outs), ...(said && { note: said }), ...(x.last && s.id === output(p).id && { last: x.last }) };
+      const r = await askStep(s, how, input);
       ask.signal.throwIfAborted();
       x.outs.set(s.id, r.out);
       x.doubts.push(...note(s, r.found, count(r.out)));
+      if (short !== undefined && input.text !== undefined) {
+        const b = await askStep(s, how, { ...input, text: short }).catch((e: unknown) => { if (ask.signal.aborted || (e instanceof LwError && ['model_offline', 'needs_confirmation', 'cancelled'].includes(e.code))) throw e; return undefined });
+        if (b && !alike(r.out, b.out)) { (x.others ??= new Map()).set(s.id, b.out); x.doubts.push({ step: s.id, code: 'planted', why: DIFFERS }) }
+      }
       if (r.cut) x.doubts.push({ step: s.id, code: 'cut_up', why: 'There was too much to read at once, so it was read in parts.' });
-      if (!together && s.uses.includes('file')) x.doubts.push(...note(s, notCopied(s, r.out, [text, ...web?.map(w => w.text) ?? []].join('\n\n')), count(r.out)));
+      if (!together && s.uses.includes('file')) x.doubts.push(...note(s, notCopied(s, r.out, [text, ...web?.map(w => w.text) ?? []].join('\n\n'), order), count(r.out)));
     }
     if (!together) { const has = standsIn(text); x.quotes = [...new Set([...x.outs.values()].flatMap(v => 'rows' in v ? strings(v.rows) : []))].filter(v => v.trim().length >= 3 && has(v)) }
     x.done = true;
@@ -229,13 +262,23 @@ export function createWork(o: WorkParts): Engine {
   }
 
   async function check(p: Plan, x: Piece, text: string, ask: Ask) {
-    const together = x === p.all, checks = new Set(p.steps.filter(s => !makes(s)).map(s => s.id));
+    const order = orderHere(p, x, text), together = x === p.all;
+    if (!together) await look(p, x, text, ask);
+    const how: Ask = { ...ask, ...(order && NUMBERED.test(text) && { dates: order }) }, short = compared(p, x, text);
+    const ask2 = async (s: ReadyStep, outs: ReadonlyMap<string, Out>): Promise<Found[]> => {
+      const file = s.uses.includes('file') && !together, earlier = lines(p, s, outs, together), one = (t: string) => askCheck(s, how, { ...(file && { text: t }), earlier }, together);
+      const a = await one(readable(x, text)), failed = (f: Found[]) => f.some(d => d.code === 'check_failed');
+      // A shortened file can't show that something is missing, so that is said with it.
+      if (file && failed(a) && x.left_out?.length && !x.whole && !x.told) a.push({ code: 'planted', why: 'This check read the file without the marked text. Look there too.' });
+      const b = file && short !== undefined ? await one(short) : undefined;
+      return b && failed(a) !== failed(b) ? [...failed(a) ? a : b, { code: 'planted', why: 'This check comes out another way without a sentence in the file that may be meant to steer an AI.' }] : a;
+    };
+    const checks = new Set(p.steps.filter(s => !makes(s)).map(s => s.id));
     for (const y of together ? [x, ...p.pieces] : [x]) y.doubts = y.doubts.filter(d => !checks.has(d.step) || (together && y !== x && p.steps.find(s => s.id === d.step)?.over === 'each_file'));
     for (const s of here(p)) {
       if (makes(s) || (s.over === 'all_together') !== together) continue;
       const outs = together ? gathered(p) : x.outs, looked = lookedAt(s);
-      const found = s.code ? runCode(s.code, outs, text, true, name(p)).found
-        : await askCheck(s, ask, { ...(s.uses.includes('file') && !together && { text: readable(x, text) }), earlier: lines(p, s, outs, together) }, together);
+      const found = s.code ? runCode(s.code, outs, text, true, name(p), order).found : await ask2(s, outs);
       ask.signal.throwIfAborted();
       const from = looked === undefined ? undefined : outs.get(looked)?.from;
       for (const d of note(s, found, count(looked === undefined ? undefined : outs.get(looked)))) {
@@ -252,6 +295,7 @@ export function createWork(o: WorkParts): Engine {
   const meant = (d: Noted, step: string, n: number, rows: number, mixed: boolean) => d.row === undefined || (d.looked === step || (d.rows === rows && !mixed) ? d.row === n : true);
   const tidy = (list: Noted[]): Doubt[] => [...new Map(list.map(({ step, code, why }) => [`${step}|${why}`, { step, code, why }])).values()];
 
+  const inWords = (o: Out) => 'texts' in o ? o.texts.join('\n\n') : o.rows.map(r => Object.entries(r).map(([k, v]) => `${title(k)}: ${v === null || v === '' ? 'not stated' : String(v)}`).join('\n')).join('\n\n') || 'Nothing found.';
   function result(id: string, step?: string): WorkResult {
     const p = need(id), s = step === undefined ? output(p) : p.steps.find(x => x.id === step && makes(x));
     if (!s) throw new LwError('bad_input', 'This job has no such step.');
@@ -266,7 +310,7 @@ export function createWork(o: WorkParts): Engine {
           const nth = made!.from!.slice(0, n).filter(f => f === unit).length, mine = made!.from!.filter(f => f === unit).length;
           doubts.push(...file.doubts.filter(d => meant(d, '', nth, mine, shuffled(p, 'each_file') || shuffled(p, 'all_together'))));
         }
-        const base = { unit_id: x.id, n, ...(file && { file: file.rel }), doubts: tidy(doubts), ...(x.edited.has(n) && { edited: true as const }) };
+        const base = { unit_id: x.id, n, ...(file && { file: file.rel }), doubts: tidy(doubts), ...(x.edited.has(n) && { edited: true as const }), ...(x.others?.has(s.id) && !x.edited.has(n) && { other: inWords(x.others.get(s.id)!) }) };
         const quotes = file?.quotes ?? [];
         if ('rows' in made!) { const own = new Set(strings(made.rows[n])); rows.push({ ...base, values: made.rows[n]!, quotes: quotes.filter(q => own.has(q)) }) }
         else {
@@ -371,7 +415,7 @@ export function createWork(o: WorkParts): Engine {
       const p = need(id), x = piece(p, unit);
       if (x === p.all) throw new LwError('bad_input', 'This answer comes from all the files together.');
       const text = await o.readText(p.source, x.rel);
-      return { text, marks: x.quotes.flatMap(value => locate(text, { kind: 'other', value: value.slice(0, 500) })), left_out: (x.left_out ?? []).filter(q => text.slice(q.from, q.to) === q.was).map(q => ({ start: q.from, end: q.to })), ...((x.whole || x.told) && { read_whole: true as const }) };
+      return { text, marks: x.quotes.flatMap(value => locate(text, { kind: 'other', value: value.slice(0, 500) })), left_out: (x.left_out ?? []).filter(q => text.slice(q.from, q.to) === q.was).map(q => ({ start: q.from, end: q.to })), unsure: x.others?.size || x.doubts.some(d => d.why === MAYBE) ? (x.unsure ?? []).filter(q => text.slice(q.from, q.to) === q.was).map(q => ({ start: q.from, end: q.to })) : [], ...((x.whole || x.told) && { read_whole: true as const }) };
     },
     assign(id, step, who) {
       const p = need(id), s = planned(p).find(x => x.id === step);

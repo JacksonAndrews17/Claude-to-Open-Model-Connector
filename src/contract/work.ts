@@ -78,7 +78,7 @@ export const CodeStep = z.discriminatedUnion('do', [
     into: Into.default('change'),
   }).describe('Says same, different, missing or new for each row, and what changed in a second field that ends in _note.'),
   z.strictObject({ do: z.literal('duplicates'), of: StepId, fields: z.array(Field).min(1).max(10).describe('Rows that agree in all of these are duplicates.'), into: Into.default('duplicate') }),
-  z.strictObject({ do: z.literal('in_file'), of: StepId, fields: z.array(Field).min(1).max(20).describe('Each of these has to stand in the file, word for word.'), into: Into.default('in_file') }),
+  z.strictObject({ do: z.literal('in_file'), of: StepId, fields: z.array(Field).min(1).max(20).describe('Each of these has to stand in the file, word for word. Dates, times and amounts count however they are written, and one the file leaves unclear is marked.'), into: Into.default('in_file') }),
   z.strictObject({ do: z.literal('sort_rows'), of: StepId, by: Field, order: z.enum(['up', 'down']).default('up') }),
   z.strictObject({ do: z.literal('join'), left: StepId, right: StepId, on: Field.describe('A field both steps have. Within one file, leave it out to put single rows side by side.').optional() }),
   z.strictObject({ do: z.literal('fill_template'), of: StepId, template: z.string().min(1).max(20_000).describe('Text with gaps such as {{name}}, filled from the fields of each row. A gap that can\'t be filled stays visible.') }),
@@ -101,6 +101,8 @@ export const codeReads = (c: CodeStep): string[] => {
 
 /** What is wrong with the settings of a code step, beyond their form. */
 function codeProblem(c: CodeStep, over: 'each_file' | 'all_together'): string | undefined {
+  const two = /"((\d{1,2})[./-](\d{1,2})[./-]\d{4})"/.exec(JSON.stringify(c));
+  if (two && Number(two[2]) <= 12 && Number(two[3]) <= 12 && two[2] !== two[3]) return `"${two[1]}" could be two dates. Write it as 2026-04-03.`;
   if (c.do === 'shift_date' && !codeReads(c).length) return 'it works out a date from two fixed values.';
   if (c.do === 'conditions') for (const x of c.of) {
     const asks = ['yes', 'no', 'stated', 'not_stated'].includes(x.is);
@@ -230,6 +232,7 @@ export type KeptJob = z.infer<typeof KeptJob>;
 export interface Doubt { step: string; code: 'check_failed' | 'not_checked' | 'not_in_file' | 'unreadable_value' | 'gap' | 'scanned' | 'cut_up' | 'not_looked_up' | 'planted' | 'wrong_kind' | 'left_out'; why: string }
 export interface WorkColumn { key: string; title: string; /** From the step's schema, where that says. */ type?: 'text' | 'number' | 'date' | 'yes_no' }
 interface Made {
+  /** What came out without a sentence that may be meant to steer an AI. Only where that differs. */ other?: string;
   /** The file's piece of the job. One file can give several answers, such as a letter for each row in it. */ unit_id: string; /** Which of them, from 0. */ n: number;
   /** Real name. Missing when it comes from all files together. */ file?: string;
   /** Words that stand in the file, to mark there. */ quotes: string[];
@@ -307,7 +310,7 @@ export interface Work {
   /** `step` shows what another step made, such as totals beside letters. Those can't be edited. */
   result(job_id: string, step?: string): WorkResult;
   /** The file behind an answer, with its quotes marked. */
-  source(job_id: string, unit_id: string): Promise<{ text: string; marks: { start: number; end: number }[]; /** Text that looks like an instruction to an AI. The model read the file without it, unless `read_whole`. */ left_out: { start: number; end: number }[]; read_whole?: true }>;
+  source(job_id: string, unit_id: string): Promise<{ text: string; marks: { start: number; end: number }[]; /** Text that looks like an instruction to an AI. The model read the file without it, unless `read_whole`. */ left_out: { start: number; end: number }[]; /** Perhaps meant to steer an AI. The model read the file with and without it, and the answers differ. */ unsure: { start: number; end: number }[]; read_whole?: true }>;
   /** Before the job starts. Beats Claude's choice and the suggestion. */
   assign(job_id: string, step: string, who: Helper): void;
   /** What this job may do on the web. `undefined` goes back to the folder's setting. */

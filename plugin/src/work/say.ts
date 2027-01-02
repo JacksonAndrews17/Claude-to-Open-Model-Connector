@@ -18,7 +18,7 @@ export function sayCode(c: CodeStep): string {
       return `Compares ${list((c.fields.length ? c.fields : c.match).map(field))}${c.fields.length && c.match.length ? `, for the same ${list(c.match.map(field))},` : ''} with ${to}, and says what is the same, different, missing or new.`;
     }
     case 'duplicates': return `Finds rows with the same ${list(c.fields.map(field))}.`;
-    case 'in_file': return `Looks whether ${list(c.fields.map(field))} ${c.fields.length > 1 ? 'stand' : 'stands'} in the file, word for word.`;
+    case 'in_file': return `Looks whether ${list(c.fields.map(field))} ${c.fields.length > 1 ? 'stand' : 'stands'} in the file, word for word. Dates, times and amounts may be written another way.`;
     case 'sort_rows': return `Sorts by ${field(c.by)}, ${c.order === 'up' ? 'lowest' : 'highest'} first.`;
     case 'join': return `Puts two lists side by side${c.on ? `, matched by ${field(c.on)}` : ''}.`;
     case 'fill_template': return 'Fills the gaps in a fixed text.';

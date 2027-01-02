@@ -43,7 +43,7 @@ async function ollama(t: TestContext, o: { name?: string } = {}) {
 /** `age` lets the next refresh ask again. */
 function make(t: TestContext, origin: string, o: Partial<ScoresOptions> & { answer?: (user: string) => string; name?: string } = {}) {
   const home = mkdtempSync(join(tmpdir(), 'hd-scores-')), asked: string[] = [], told: string[] = [];
-  const model: ModelClient = { async chat({ before = [], user: last }) { if (last.includes('list everything the task asks')) return { text: '{"asked":[]}', cut_off: false }; const user = [...before.map(x => x.content), last].join('\n\n'); asked.push(user); told.push(last); return { text: (o.answer ?? right)(user), cut_off: false } }, async probe() { return { context_tokens: 8192 } } };
+  const model: ModelClient = { async chat({ before = [], user: last }) { if (last.includes('Only list what the task asks')) return { text: '{"asked":[]}', cut_off: false }; const user = [...before.map(x => x.content), last].join('\n\n'); asked.push(user); told.push(last); return { text: (o.answer ?? right)(user), cut_off: false } }, async probe() { return { context_tokens: 8192 } } };
   const open = () => createScores({ home, use: () => ({ model, name: o.name ?? 'brand-new', origin }), needed: () => false, stopped: () => false, pauseMs: 2, ...o });
   let s = open();
   t.after(() => { s.close(); rmSync(home, { recursive: true, force: true }) });

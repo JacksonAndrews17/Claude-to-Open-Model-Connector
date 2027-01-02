@@ -1,0 +1,1090 @@
+[
+ {
+  "id": "l01",
+  "set": "dev",
+  "kind": "copy",
+  "instruction": "What must the tenant do about the meter reading at the end of the tenancy? Give the last date for sending it (YYYY-MM-DD) and the email address to send it to.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "deadline": {
+     "type": "string"
+    },
+    "email": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "deadline",
+    "email"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Wrenfield Lettings\n4 Sorrel Yard, Abbotsmere\n\nDear Ms Okafor,\n\nEnd of your tenancy at Flat 2, Larkspur Court\n\nThank you for letting us know that you will be leaving. We have enjoyed having you as a tenant and wish you well in your new home.\n\nThere are a few things we need from you before we can close the account. Please read the gas and electricity meters on the day you move out and email both readings to handover@wrenfield-lettings.example no later than Monday 22 February 2027. A photograph of each dial is helpful but not essential.\n\nAll keys, including the small one for the bin store, must be handed in at our office by noon on your final day. Do not leave them inside the flat or with a neighbour. If you have had extra copies cut, please return those too.\n\nWe will arrange the check-out inspection once the property is empty. You are welcome to attend. Your deposit will be dealt with through the scheme you were told about when you moved in, and we will write again once the inspection report is ready.\n\nYours sincerely,\nHollis Brandt\nProperty Manager",
+  "expect": [
+   {
+    "deadline": "2027-02-22",
+    "email": "handover@wrenfield-lettings.example"
+   }
+  ]
+ },
+ {
+  "id": "l02",
+  "set": "held",
+  "kind": "copy",
+  "instruction": "What does the school ask parents to do about payment for the residential trip? Give the amount of the deposit in pounds (a number) and the date it is due (YYYY-MM-DD).",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "deposit_gbp": {
+     "type": "number"
+    },
+    "due_date": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "deposit_gbp",
+    "due_date"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Thistledown Primary School\nNotice to parents and carers of Year 6\n\nResidential visit to the Carrick Moor Outdoor Centre\n\nWe are delighted to say that the Year 6 residential will go ahead this summer, from Monday 14 June to Wednesday 16 June 2027. Children will try climbing, canoeing and orienteering, and will stay in dormitories with members of staff nearby.\n\nTo hold your child's place, please pay a deposit of £45 through the school payment page by Friday 29 January 2027. The balance can be paid in instalments over the spring term. Families who may find the cost difficult are warmly invited to speak to Mrs Adeyemi in confidence.\n\nPlease also complete the medical form that will be sent home next week. Children must not bring mobile phones, penknives or energy drinks. All medicines must be handed to the group leader on the morning of departure, clearly labelled with the child's name.\n\nThere will be an information evening in the school hall later in the term, where you can see photographs from last year and ask questions.\n\nWith kind regards,\nThe Year 6 team",
+  "expect": [
+   {
+    "deposit_gbp": 45,
+    "due_date": "2027-01-29"
+   }
+  ]
+ },
+ {
+  "id": "l03",
+  "set": "dev",
+  "kind": "copy",
+  "instruction": "What should a patient do if they cannot keep this appointment? Give the telephone number to ring and the minimum notice in hours (a number).",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "phone": {
+     "type": "string"
+    },
+    "notice_hours": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "phone",
+    "notice_hours"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Fernleigh Community Clinic\nPhysiotherapy Department\n\nDear Mr Castellano,\n\nYour physiotherapy appointment has been booked for Tuesday 9 February 2027 at 10.40 in Room 3, ground floor. You will be seen for an assessment of your left shoulder, which will take about forty-five minutes.\n\nPlease wear loose clothing, such as a vest or T-shirt, so that the shoulder can be examined comfortably. Bring a list of any medicines you are taking and your glasses if you need them to read.\n\nIf you are unable to attend, you must telephone the bookings team on 01632 960041 at least 48 hours beforehand so that the time can be offered to someone else. Please do not send cancellations by post. Patients who miss an appointment without telling us may be discharged back to their GP.\n\nThe clinic car park is small and often full by mid-morning, so allow extra time or consider the bus, which stops outside the main gate. Step-free access is through the side entrance by the garden.\n\nWe look forward to seeing you.\n\nYours sincerely,\nAppointments Office",
+  "expect": [
+   {
+    "phone": [
+     "01632 960041",
+     "01632960041"
+    ],
+    "notice_hours": 48
+   }
+  ]
+ },
+ {
+  "id": "l04",
+  "set": "held",
+  "kind": "copy",
+  "instruction": "What must drivers do with goods that arrive damaged? Give the form code they must fill in and the number of photographs required as a minimum (a number).",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "form_code": {
+     "type": "string"
+    },
+    "min_photos": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "form_code",
+    "min_photos"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Pellow & Daughters Haulage\nStanding instructions for delivery drivers\nIssue 4\n\nBefore leaving the depot, every driver is to walk round the vehicle, check tyres, lights and load straps, and sign the daily sheet. A vehicle with a defect must not be taken out until the yard supervisor has looked at it.\n\nAt the customer's premises, report to reception or the goods-in desk before opening the doors. Wear the high-visibility jacket at all times. Never unload on the public road unless the supervisor has approved it in advance.\n\nWhere any item is found to be damaged, the driver must complete form DG-7 before leaving the site and must take at least three photographs showing the item, its packaging and the pallet label. Ask the person receiving the goods to note the damage on their copy of the delivery note. Do not offer a refund or a replacement; that is decided by the office.\n\nAt the end of the shift, return keys, fuel card and all paperwork to the transport desk. Report any near miss, however minor, on the same day.\n\nQuestions about these instructions should be put to the transport manager.",
+  "expect": [
+   {
+    "form_code": [
+     "DG-7",
+     "DG7",
+     "DG 7"
+    ],
+    "min_photos": 3
+   }
+  ]
+ },
+ {
+  "id": "l05",
+  "set": "dev",
+  "kind": "copy",
+  "instruction": "What does the council ask residents to do to keep their parking permit? Give the fee in pounds (a number) and the last date for renewal (YYYY-MM-DD).",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "fee_gbp": {
+     "type": "number"
+    },
+    "renew_by": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "fee_gbp",
+    "renew_by"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Marlow Vale District Council\nParking Services\nCivic House, Teasel Road\n\nOur ref: PP/Zone C\n\nDear Resident,\n\nYour household's parking permit for Zone C is coming to the end of its year. Our records show one vehicle registered at your address.\n\nTo carry on parking in the zone, you need to renew online or at the Civic House front desk and pay £62.50 by 12 March 2027. Please have your vehicle registration and one proof of address dated within the last three months, such as a utility bill or bank statement. Screenshots of statements are accepted if your name and address can be read.\n\nIf you no longer need a permit, you need not do anything, but we would be grateful if you would let us know so that we can update our records. If you have changed your vehicle, tell us before you renew; do not simply write the new number on your old permit.\n\nVehicles without a valid permit may receive a penalty charge notice. Blue Badge holders should read the separate guidance on our website, as different arrangements apply.\n\nYours faithfully,\nR. Nwosu\nParking Services Officer",
+  "expect": [
+   {
+    "fee_gbp": 62.5,
+    "renew_by": "2027-03-12"
+   }
+  ]
+ },
+ {
+  "id": "l06",
+  "set": "held",
+  "kind": "copy",
+  "instruction": "How must staff book annual leave under this policy? Give the minimum notice in weeks for leave of more than five days (a number) and the name of the online system to use.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "notice_weeks": {
+     "type": "number"
+    },
+    "system": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "notice_weeks",
+    "system"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Bramblecote Joinery Ltd\nAnnual leave policy\n\nThis policy applies to all employees, including those on probation. The leave year runs from January to December.\n\nRequests are to be made through PeoplePort before any travel is booked. Do not rely on a verbal agreement in the workshop. For a single day or a few days up to one working week, please give at least two weeks' notice. Where you wish to take more than five working days together, you must give at least six weeks' notice.\n\nYour supervisor will reply within five working days. Approval depends on having enough qualified people on the machines, so it is sensible to ask early for the summer months. No more than two bench joiners may be away at the same time.\n\nUp to five unused days may be carried into the next year. These must be used by the end of March or they will be lost. If you are ill while on holiday, tell your supervisor on the first day of illness and keep any medical evidence.\n\nQueries should go to the office manager, who keeps the leave calendar and can confirm your remaining balance.",
+  "expect": [
+   {
+    "notice_weeks": 6,
+    "system": [
+     "PeoplePort",
+     "People Port"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "l07",
+  "set": "dev",
+  "kind": "copy",
+  "instruction": "What does the letter tell the customer to write on the envelope and quote when replying? Give the wording for the envelope and the reference to quote.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "envelope_marking": {
+     "type": "string"
+    },
+    "reference": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "envelope_marking",
+    "reference"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Oakhurst Mutual Insurance\nClaims Department\n\nDear Mrs Lindqvist,\n\nWater damage to your kitchen\n\nWe are sorry to hear about the leak at your home and understand how disruptive this can be. We have opened a claim and passed the details to a loss adjuster, who will contact you to arrange a visit.\n\nIn the meantime, please take reasonable steps to stop further damage, such as turning off the water supply and moving belongings somewhere dry. Do not throw away damaged items until the adjuster has seen them or we have agreed that you may.\n\nPlease send us photographs, any repair estimates and proof of ownership for the items claimed. If you post them, mark the envelope \"Claims Evidence\" in the top left corner and quote OMI-58213-K on every page. Originals will be returned to you on request.\n\nIf emergency repairs are needed, you may go ahead, but keep all receipts. You do not need our permission to make the property safe.\n\nWe aim to respond to new documents within ten working days.\n\nYours sincerely,\nJ. Ferreira\nClaims Handler",
+  "expect": [
+   {
+    "envelope_marking": "Claims Evidence",
+    "reference": [
+     "OMI-58213-K",
+     "OMI 58213 K"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "l08",
+  "set": "held",
+  "kind": "copy",
+  "instruction": "What must allotment holders do about bonfires? Give the month from which bonfires are allowed (month name) and the latest hour by which a fire must be out, in 24-hour HH:MM form.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "allowed_from_month": {
+     "type": "string"
+    },
+    "out_by": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "allowed_from_month",
+    "out_by"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Hawthorn Lane Allotment Association\nRules for plot holders (extract)\n\n7. Upkeep. Each holder must keep the plot reasonably free of weeds and must not let brambles spread to a neighbouring plot. Paths between plots are to be kept clear and at least half a metre wide.\n\n8. Water. Use a watering can from the troughs. Hosepipes are not to be left running unattended.\n\n9. Bonfires. Fires are permitted only from October to the end of February. They must be attended at all times and completely out by 5.00 pm. Only dry plant material from your own plot may be burned. Never burn plastic, treated timber or carpet.\n\n10. Sheds and greenhouses. Write to the secretary for approval before putting up any structure. Include a sketch with measurements.\n\n11. Animals. Dogs must be kept on a lead. Hens may be kept only with the written consent of the committee.\n\n12. Ending a tenancy. A holder who wishes to give up a plot should tell the secretary in writing and remove personal belongings within four weeks.\n\nBreaches of these rules may lead to a written warning and, if repeated, to loss of the plot.",
+  "expect": [
+   {
+    "allowed_from_month": [
+     "October",
+     "Oct"
+    ],
+    "out_by": [
+     "17:00"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "l09",
+  "set": "dev",
+  "kind": "copy",
+  "instruction": "The letter asks the recipient to bring certain things to the interview. Give the time they are asked to arrive (24-hour HH:MM) and the name of the person they are to ask for.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "arrive_at": {
+     "type": "string"
+    },
+    "ask_for": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "arrive_at",
+    "ask_for"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Quillon Print Works\nUnit 9, Madder Lane Estate\n\nDear Sam Rowntree,\n\nApplication for the post of print finisher\n\nThank you for your application. We were interested to read about your experience with guillotines and folding machines, and would like to meet you.\n\nYour interview is on Thursday 21 January 2027. The interview itself begins at 2.00 pm, but please arrive by 1.40 pm so that you can be shown round the workshop first. On arrival, ask for Delphine Marsh at the trade counter.\n\nBring photographic identification and any certificates you mentioned on your form. You should wear closed shoes, as you will be walking through the production area. Please do not take photographs on the premises, because some of the work is confidential to our clients.\n\nThe meeting will last about an hour and will include a short practical task. If you need any adjustment to help you take part, tell us beforehand and we will be glad to arrange it.\n\nPlease confirm that you can attend by replying to this letter or ringing 01632 960018.\n\nYours sincerely,\nGareth Penhale\nWorks Director",
+  "expect": [
+   {
+    "arrive_at": "13:40",
+    "ask_for": [
+     "Delphine Marsh",
+     "Delphine"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "l10",
+  "set": "held",
+  "kind": "copy",
+  "instruction": "What must volunteers do with cash taken at the charity shop? Give the float to be left in the till in pounds (a number) and the threshold in pounds above which notes must be moved to the safe during the day (a number).",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "float_gbp": {
+     "type": "number"
+    },
+    "safe_threshold_gbp": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "float_gbp",
+    "safe_threshold_gbp"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Lanternlight Hospice Shop\nVolunteer handbook: handling money\n\nOnly volunteers who have had till training may serve. Please sign in on the rota sheet when you arrive and wear your name badge.\n\nCount the till at the start of the day with a second person and record the figure in the cash book. During opening hours, if the notes in the drawer come to more than £150, one of you must take the excess to the safe in the back office and write the amount on a slip. Never carry money across the shop floor while customers are watching closely.\n\nAt closing, count the takings with a colleague. Leave a float of £40 in the till and bag the rest with the signed summary. Both people are to initial the bag.\n\nDo not accept cheques. If you suspect a note is forged, politely decline it and tell the shop manager. You should never challenge anyone physically or follow them out of the shop.\n\nGift Aid forms must be filled in by the donor, not by you. If in doubt about anything, ask the manager before acting.\n\nThank you for giving your time to support our patients and their families.",
+  "expect": [
+   {
+    "float_gbp": 40,
+    "safe_threshold_gbp": 150
+   }
+  ]
+ },
+ {
+  "id": "l11",
+  "set": "dev",
+  "kind": "copy",
+  "instruction": "What does the gym require of a member who wants to cancel? Give the notice period in days (a number) and the email address to write to.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "notice_days": {
+     "type": "number"
+    },
+    "email": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "notice_days",
+    "email"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Ridgeway Fitness Club\nMembership terms\n\nWelcome to the club. Your monthly membership begins on the day of your induction and continues until ended by you or by us.\n\nMembers must carry their access fob at every visit and must not lend it to anyone else. Please wipe equipment after use and return weights to the racks. Outdoor footwear is not to be worn in the studio.\n\nFees are collected by direct debit on the first of each month. If a payment fails, we will contact you and you should settle it within a fortnight to avoid suspension.\n\nTo cancel, you must give 30 days' written notice by email to memberships@ridgewayfitness.example, stating your full name and fob number. Telling a member of staff at the desk or stopping your direct debit does not count as notice. We will send an acknowledgement; if you do not receive one within a week, please chase us.\n\nYou may freeze your membership for up to three months for illness, injury or work away from home. Ask at reception for the form.\n\nWe may change opening hours for maintenance and will put a notice on the door in advance.",
+  "expect": [
+   {
+    "notice_days": 30,
+    "email": "memberships@ridgewayfitness.example"
+   }
+  ]
+ },
+ {
+  "id": "l12",
+  "set": "held",
+  "kind": "copy",
+  "instruction": "What does the notice ask residents to do during the water works? Give the date of the shut-off (YYYY-MM-DD) and the number to ring for those who depend on water for medical reasons.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "shutoff_date": {
+     "type": "string"
+    },
+    "priority_phone": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "shutoff_date",
+    "priority_phone"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Northbeck Water\nPlanned work in your street\n\nWe will soon be replacing an old section of main on Cowslip Terrace and the surrounding roads. This will improve pressure and reduce the chance of bursts.\n\nPlease expect your supply to be off on Wednesday 17 February 2027 between 9 am and about 3 pm. We advise you to fill a kettle and a few jugs beforehand. Do not use washing machines or dishwashers while the water is off.\n\nIf anyone in your home relies on water for medical reasons, such as home dialysis, ring our priority line on 01632 960077 as soon as possible so that we can arrange bottled water or other help.\n\nWhen the supply returns it may look cloudy or slightly brown. Run the cold kitchen tap for a few minutes until it clears. Please move parked cars from the marked section of road the evening before, so that our crews can reach the valves.\n\nWe are sorry for the inconvenience and thank you for your patience. Updates will be posted on notice boards at each end of the street.",
+  "expect": [
+   {
+    "shutoff_date": "2027-02-17",
+    "priority_phone": [
+     "01632 960077",
+     "01632960077"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "l13",
+  "set": "dev",
+  "kind": "copy",
+  "instruction": "The minutes record duties placed on people. List each action that has a due date, one row per action, giving the person responsible and the due date (YYYY-MM-DD).",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "person": {
+     "type": "string"
+    },
+    "due_date": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "person",
+    "due_date"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Elmstead Village Hall Committee\nMinutes of the meeting held on Monday 4 January 2027\n\nPresent: Aisha Rahman (chair), Tom Greave, Lucia Moretti, Ben Achterberg.\n\n1. Roof. The slates above the kitchen are loose. Tom is to obtain two written quotations and circulate them by 18 January 2027.\n\n2. Bookings. Several groups have asked for evening slots. The committee agreed to keep Fridays free for private hire. No action.\n\n3. Fire safety. The extinguishers are due for their yearly service. Lucia must book the engineer and report the date to the chair by 11 January 2027.\n\n4. Accounts. The independent examiner has asked for the bank statements. Ben is to deliver them, with the receipts folder, no later than 1 February 2027.\n\n5. Heating. Members felt the hall was cold at the last two events. The chair reminded everyone that the timer should not be altered by hirers. A sign will be considered at a later date.\n\n6. Any other business. None.\n\nDate of next meeting: Monday 8 February 2027, 7.30 pm.",
+  "expect": [
+   {
+    "person": [
+     "Tom",
+     "Tom Greave"
+    ],
+    "due_date": "2027-01-18"
+   },
+   {
+    "person": [
+     "Lucia",
+     "Lucia Moretti"
+    ],
+    "due_date": "2027-01-11"
+   },
+   {
+    "person": [
+     "Ben",
+     "Ben Achterberg"
+    ],
+    "due_date": "2027-02-01"
+   }
+  ]
+ },
+ {
+  "id": "l14",
+  "set": "held",
+  "kind": "copy",
+  "instruction": "What does the vet's letter tell the owner to do before the operation? Give the time after which food must be withheld (24-hour HH:MM, on the evening before) and the latest drop-off time (24-hour HH:MM).",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "no_food_after": {
+     "type": "string"
+    },
+    "drop_off_by": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "no_food_after",
+    "drop_off_by"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Saltmarsh Veterinary Surgery\n\nDear Mr Hargreaves,\n\nBiscuit's dental procedure\n\nWe have booked Biscuit in for a scale, polish and possible extraction on Friday 5 February 2027. Please read the following carefully, as it affects the safety of the anaesthetic.\n\nDo not give Biscuit any food after 8.00 pm on the evening before. Water may be left down overnight. Give any usual medicines unless one of our vets has told you otherwise.\n\nPlease bring Biscuit to the surgery no later than 8.30 am. A nurse will go through the consent form with you, so allow ten minutes. Dogs should arrive on a lead and, if possible, after a short walk.\n\nWe will telephone you when Biscuit is awake. Collection is usually in the late afternoon. At home, offer a small, soft meal that evening and stop your dog chewing hard toys for a week.\n\nAn estimate of costs is enclosed. If you have pet insurance, please bring the policy details with you.\n\nKind regards,\nThe nursing team",
+  "expect": [
+   {
+    "no_food_after": "20:00",
+    "drop_off_by": "08:30"
+   }
+  ]
+ },
+ {
+  "id": "l15",
+  "set": "dev",
+  "kind": "copy",
+  "instruction": "What must the hirer do about returning the equipment? Give the return date (YYYY-MM-DD) and the charge per day in pounds for late return (a number).",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "return_date": {
+     "type": "string"
+    },
+    "late_fee_per_day_gbp": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "return_date",
+    "late_fee_per_day_gbp"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Ironside Plant Hire\nHire agreement: conditions for the hirer\n\nHirer: Copperbeech Landscaping\nItem: compact mini-digger with two buckets\n\n1. The equipment remains our property throughout the hire.\n\n2. The hirer shall inspect the machine on delivery and report any fault within two hours.\n\n3. Only operators holding a current competence card may use it. Do not remove guards, decals or the tracking unit.\n\n4. The machine must be greased daily and refuelled with white diesel only.\n\n5. The hirer is to keep it locked and off the public highway when not in use, and must remove the key overnight.\n\n6. The equipment must be ready for collection, cleaned and with both buckets, on 23 April 2027. For each day or part of a day beyond that date, the hirer will pay £95.\n\n7. Should the hirer wish to extend, ask us before the return date. An extension is not agreed until we confirm it in writing.\n\n8. Loss or theft must be reported to the police and to us at once, and the crime reference passed on.\n\nSigned for the hirer: ______________",
+  "expect": [
+   {
+    "return_date": "2027-04-23",
+    "late_fee_per_day_gbp": 95
+   }
+  ]
+ },
+ {
+  "id": "l16",
+  "set": "held",
+  "kind": "copy",
+  "instruction": "What must the member of the public enclose with the form, and by when? Give the fee in pounds (a number), the number of passport-style photographs (a number) and the closing date (YYYY-MM-DD).",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "fee_gbp": {
+     "type": "number"
+    },
+    "photos": {
+     "type": "number"
+    },
+    "closing_date": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "fee_gbp",
+    "photos",
+    "closing_date"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Brackenford Borough Market Office\nApplication for a street trading pitch: guidance notes\n\nPlease read these notes before filling in the form. Use black ink and capital letters.\n\nSection A asks for your name, home address and the goods you intend to sell. Section B asks about your stall and its size. Food traders must also give their hygiene registration details.\n\nWith your completed form you must enclose a non-refundable application fee of £28, two passport-style photographs of the person who will run the stall, and a copy of your public liability insurance certificate. Do not send cash through the post.\n\nApplications must reach the Market Office, Fellmongers Square, by 31 March 2027. Forms arriving after that day will be held over to the autumn round.\n\nIf your application is successful, you will be offered a pitch for a trial period of six months. You should display your permit where it can be seen and must not trade outside the marked area.\n\nIf you need help with the form, call in on a weekday morning or ring 01632 960052.",
+  "expect": [
+   {
+    "fee_gbp": 28,
+    "photos": 2,
+    "closing_date": "2027-03-31"
+   }
+  ]
+ },
+ {
+  "id": "l17",
+  "set": "dev",
+  "kind": "judge",
+  "instruction": "Amara posted the signed form so that it arrived on Wednesday 10 February 2027. Did it arrive in time? Answer yes or no and say why.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "in_time": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "in_time",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Cedarholm Housing Association\nTenant Services\n\nDear Amara Diallo,\n\nPermission to keep a pet\n\nThank you for asking about having a cat in your flat. In principle we are happy for ground-floor tenants to keep one indoor or outdoor cat, provided a few conditions are met.\n\nPlease complete the enclosed form, sign it and return it so that it reaches us by Friday 12 February 2027. We cannot give permission over the telephone, and you should not bring the animal home until you have our letter.\n\nYour cat must be microchipped and neutered. You must not allow it into the shared stairwell or the laundry room, and any litter must be bagged before it goes in the communal bins. If neighbours raise a concern, we will talk to you first and try to sort it out informally.\n\nPermission applies to the named animal only. If your circumstances change or you wish to keep a different pet, please ask again.\n\nIf you have any difficulty with the form, our team will gladly help you at the drop-in on Wednesday mornings.\n\nYours sincerely,\nMarta Kowalczyk\nHousing Officer",
+  "expect": [
+   {
+    "in_time": "yes"
+   }
+  ]
+ },
+ {
+  "id": "l18",
+  "set": "held",
+  "kind": "judge",
+  "instruction": "A member of staff spent £38 on an evening meal while staying away for work and has an itemised receipt. Can the full amount be claimed under this policy? Answer yes or no and say why.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "claim_in_full": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "claim_in_full",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Vantor Surveying Partnership\nExpenses policy for staff working away\n\nWe want no one to be out of pocket for reasonable costs incurred on business. Claims are to be submitted on the monthly expenses sheet and approved by a partner.\n\nTravel. Book standard-class rail in advance where you can. If you drive, record the start and end points and the mileage. Do not claim for parking fines.\n\nAccommodation. Ask the office to book your room. Where you book it yourself, keep the invoice.\n\nMeals. When an overnight stay is required, you may claim the cost of an evening meal up to a limit of £42. Breakfast should only be claimed if it was not included in the room rate. Alcohol must not be claimed.\n\nReceipts. Every claim must be supported by an itemised receipt. A card slip showing only the total is not enough. Claims without a receipt will be returned.\n\nTiming. Submit claims within two months of the expense. Older claims will be paid only with a partner's written agreement.\n\nQuestions should be raised with the practice administrator before the money is spent.",
+  "expect": [
+   {
+    "claim_in_full": "yes"
+   }
+  ]
+ },
+ {
+  "id": "l19",
+  "set": "dev",
+  "kind": "judge",
+  "instruction": "Mr Quaye wants to collect his repeat prescription on Saturday 23 January 2027 and handed in the request on Thursday 21 January 2027. Will it be ready under the surgery's rule? Treat Monday to Friday as working days. Answer yes or no and say why.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "ready": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "ready",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Meadowgate Medical Practice\nRepeat prescriptions: changes from January 2027\n\nDear patient,\n\nWe are changing the way repeat prescriptions are handled so that our pharmacists have time to check each one properly.\n\nPlease order your medicine online, through the slot in the reception door or in person. We can no longer take requests by telephone, except from patients who are housebound.\n\nYou must allow three full working days between handing in your request and collecting it. The day you hand it in does not count, and neither do weekends or bank holidays. Please do not ask reception staff to hurry a routine request, as this delays everyone else.\n\nOrder when you have about a week's supply left. Tell us if you have stopped taking anything on your list, so that we do not issue it. You should bring unused medicines back to a pharmacy for safe disposal and not put them in the household bin.\n\nSome medicines need a blood test or review before they can be issued again. We will write to you if yours is due.\n\nThank you for your help.\n\nDr H. Oyelaran and colleagues",
+  "expect": [
+   {
+    "ready": "no"
+   }
+  ]
+ },
+ {
+  "id": "l20",
+  "set": "held",
+  "kind": "judge",
+  "instruction": "A parcel of fresh flowers arrived on Monday morning and the customer reported wilted stems by email on Wednesday afternoon of the same week, about 55 hours after delivery. Is the complaint within the time allowed? Answer yes or no and say why.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "within_time": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "within_time",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Petal & Stem Florists\nDelivery note\n\nOrder: hand-tied spring bouquet with eucalyptus\nFor: R. Vance, 12 Nettle Close\n\nThank you for your order. We hope these brighten your week.\n\nTo get the longest life from your flowers, please cut about two centimetres from each stem at an angle and place them in clean water straight away. Keep the vase away from radiators, direct sun and the fruit bowl. Change the water every two days and remove any leaves that sit below the waterline.\n\nPlease check your flowers when they arrive. If anything is not as it should be, you must tell us within 48 hours of delivery, by email to care@petalandstem.example, with a photograph of the whole bouquet. We cannot consider complaints received later than this, because cut flowers change quickly once they are in your home.\n\nLilies are toxic to cats. This bouquet contains none, but do not leave foliage where pets may chew it.\n\nOur driver left the parcel with the person named above or in the safe place you chose.\n\nWith best wishes from the shop",
+  "expect": [
+   {
+    "within_time": "no"
+   }
+  ]
+ },
+ {
+  "id": "l21",
+  "set": "dev",
+  "kind": "judge",
+  "instruction": "Priya's household has a brown bin and wants garden waste collected from April. Priya paid £52 on 2 March 2027. Has the household met the condition for continued collection from 1 April? Answer yes or no and say why.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "condition_met": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "condition_met",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Wolds Edge Council\nGarden waste collection 2027\n\nDear householder,\n\nOur garden waste service is changing. From 1 April 2027 brown bins will be emptied only at addresses that have subscribed for the year.\n\nTo keep your collections, you should pay the annual charge of £52 per bin on our website or at any library by 15 March 2027. Please quote your address exactly as it appears at the top of your council tax bill. A sticker will be posted to you; fix it to the lid of the bin where the crew can see it.\n\nPut out only grass cuttings, leaves, prunings and weeds. Do not include soil, stones, food or plastic pots, or the bin will be left behind with a tag explaining why.\n\nBins must be at the edge of your property by 6.30 am on collection day, with the lid closed. Crews will not take extra bags placed alongside.\n\nIf you prefer not to subscribe, you may compost at home or take material to a recycling centre free of charge. There is no need to return the bin.\n\nYours faithfully,\nEnvironmental Services",
+  "expect": [
+   {
+    "condition_met": "yes"
+   }
+  ]
+ },
+ {
+  "id": "l22",
+  "set": "held",
+  "kind": "judge",
+  "instruction": "A learner missed two of the ten evening sessions. Is the learner still eligible for the certificate, assuming the project is handed in on time? Answer yes or no and say why.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "eligible": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "eligible",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Harbour Lights Adult Learning\nCourse joining letter: Introduction to Bookkeeping\n\nDear learner,\n\nWe are pleased to confirm your place. The course runs for ten evening sessions on Mondays, starting at 6.15 pm in Room B of the Sailcloth Building.\n\nPlease bring a notebook, a calculator and a pen to every session. Computers are provided. Do not bring food into the computer room, though drinks with lids are allowed.\n\nTo receive the course certificate you must attend at least eight of the ten sessions and hand in the final project by the date your tutor sets. If you know you will be absent, please email your tutor beforehand so that the handouts can be saved for you.\n\nFees are payable before the first session. If you receive certain benefits you may qualify for a reduction; ask at the front desk and bring your award letter.\n\nShould the weather make travel unsafe, we will send a text message by mid-afternoon. Please check that we have your current mobile number.\n\nWe look forward to welcoming you.\n\nYours sincerely,\nCurriculum Office",
+  "expect": [
+   {
+    "eligible": "yes"
+   }
+  ]
+ },
+ {
+  "id": "l23",
+  "set": "dev",
+  "kind": "judge",
+  "instruction": "A tenant wants to repaint the living room pale grey and has told the landlord by telephone, who sounded agreeable. May the tenant start painting now under the agreement? Answer yes or no and say why.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "may_start": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "may_start",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Residential tenancy agreement (extract)\nProperty: 31 Bellflower Road\n\nClause 9. Care of the property\n\n9.1 The tenant shall keep the interior clean and in the same condition as at the start of the tenancy, fair wear and tear excepted.\n\n9.2 The tenant must ventilate kitchen and bathroom adequately and report damp or mould promptly.\n\n9.3 The tenant must not redecorate any part of the property, including painting walls in a different or the same colour, without first obtaining the landlord's consent in writing. Consent given by word of mouth is not sufficient.\n\n9.4 The tenant shall replace light bulbs and smoke alarm batteries as needed.\n\n9.5 No satellite dish or external aerial is to be fixed to the building.\n\n9.6 The tenant should test the smoke alarms monthly and tell the landlord at once if one fails to sound.\n\nClause 10. Access\n\n10.1 The tenant shall allow the landlord or agent to enter at reasonable times on at least 24 hours' notice, except in an emergency.\n\n10.2 The tenant must not change the locks without written permission.",
+  "expect": [
+   {
+    "may_start": "no"
+   }
+  ]
+ },
+ {
+  "id": "l24",
+  "set": "held",
+  "kind": "judge",
+  "instruction": "A contractor arrives to work on the roof holding a permit to work dated yesterday. May the contractor start on the roof today on that permit? Answer yes or no and say why.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "may_start": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "may_start",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Gannet Cold Stores\nSite rules for visiting contractors\n\nAll contractors must report to the gatehouse on arrival, sign the visitors' book and collect a yellow badge. Wear the badge where it can be seen and hand it back when you leave.\n\nVehicles are to be parked in the marked bays only. The speed limit on site is 5 mph. Pedestrians must use the green walkways and should never cross the loading apron while a forklift is working.\n\nWork at height, hot work and entry to plant rooms require a permit to work. A permit is valid only on the date written on it. You must obtain a fresh one from the duty engineer each morning, even if the job is unfinished. Do not start until the engineer has signed it.\n\nBring your own tools and protective equipment. Hard hats are compulsory in the yard. Company ladders and pallet trucks are not to be borrowed.\n\nIf the alarm sounds, stop work, leave by the nearest exit and gather at point C beside the weighbridge. Report any injury or spillage to the gatehouse the same day.",
+  "expect": [
+   {
+    "may_start": "no"
+   }
+  ]
+ },
+ {
+  "id": "l25",
+  "set": "dev",
+  "kind": "judge",
+  "instruction": "A hirer cancelled a Saturday booking 35 days before the date. Is the hirer entitled to have the deposit returned? Answer yes or no and say why.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "deposit_returned": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "deposit_returned",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "file": "St Aldric's Church Hall\nConditions of hire\n\nThe hall may be booked for parties, classes and meetings. The person signing the booking form is responsible for the conduct of everyone attending and must be at least 21 years old.\n\nA deposit of £75 is payable on booking. If you cancel, tell the bookings secretary in writing. The deposit will be refunded in full where notice is received at least 28 days before the date of hire. With less notice the deposit is retained.\n\nPlease leave the hall as you found it. Stack chairs no more than six high, wipe the tables and take your rubbish away. Do not fix anything to the walls with tape or pins.\n\nMusic must stop by 10.30 pm and guests should leave quietly, as there are houses close by. No naked flames are allowed apart from candles on a cake.\n\nThe kitchen may be used for warming food. You must not use a deep fat fryer. Report any breakages on the sheet by the sink.",
+  "expect": [
+   {
+    "deposit_returned": "yes"
+   }
+  ]
+ },
+ {
+  "id": "l26",
+  "set": "held",
+  "kind": "judge",
+  "instruction": "An employee saw a near miss during their shift on Monday 8 March 2027, finished that shift and went home, and entered it in the log at their next shift on Tuesday 9 March 2027. Did the employee report it within the time the procedure requires? Answer yes or no and say why.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "on_time": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "on_time",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Kestrel Bakery\nProcedure: accidents and near misses\n\nOur aim is to learn from things that go wrong, including those where nobody was hurt. Nobody will be blamed for reporting honestly.\n\nA near miss is an event that could have caused injury or damage, such as a slip that did not end in a fall or a tray rack rolling loose.\n\nStaff must record every near miss in the log by the oven room door before the end of the shift on which it happened. Injuries are to be reported to the shift leader at once, and a first aider should be called.\n\nThe shift leader will look at the log daily. Where a hazard remains, such as a wet floor or a damaged cable, make the area safe if you can do so without risk to yourself, and do not use faulty equipment.\n\nRecords are reviewed monthly by the owner and one staff representative. Names are removed before any summary is shared.\n\nPlease ask if you are unsure whether something counts. It is better to write it down.",
+  "expect": [
+   {
+    "on_time": "no"
+   }
+  ]
+ },
+ {
+  "id": "l27",
+  "set": "dev",
+  "kind": "judge",
+  "instruction": "A customer ordered a made-to-measure blind, and 10 days after delivery wants to return it simply because they no longer like the colour. The blind has no fault. Do these terms allow the return? Answer yes or no and say why.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "return_allowed": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "return_allowed",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Linden Blinds & Shutters\nOrder confirmation and terms\n\nThank you for choosing us. Your order has gone to our workroom and we will telephone to arrange fitting or delivery.\n\nPlease check the measurements, fabric and colour shown on your order sheet. You must tell us of any error within two working days, before cutting begins. After that we cannot change the specification.\n\nReady-made items from our showroom may be returned within 30 days if unused and in their packaging. Made-to-measure goods are cut for your window and cannot be returned or exchanged unless they are faulty or do not match the order sheet.\n\nIf something is faulty, please contact us as soon as you notice and do not attempt a repair yourself. We may ask for photographs.\n\nCords must be secured with the safety fitting supplied, especially in homes where young children live or visit. Do not place cots or furniture near a window with a corded blind.\n\nOur fitters will take away old blinds on request.",
+  "expect": [
+   {
+    "return_allowed": "no"
+   }
+  ]
+ },
+ {
+  "id": "l28",
+  "set": "held",
+  "kind": "judge",
+  "instruction": "A hostel guest arrived at 10.45 pm, having telephoned that afternoon to say they would be late. Under the booking terms, should the bed still be held for them? Answer yes or no and say why.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "bed_held": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "bed_held",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "file": "Fellside Bunkhouse\nBefore you arrive\n\nWe are glad you are coming. The bunkhouse is a mile beyond the village, up a single-track lane, so please drive slowly and use the passing places.\n\nCheck-in is from 4 pm to 9 pm. If you expect to arrive after 9 pm, you should ring us on 01632 960063 before 6 pm that day, and we will keep your bed and leave the key in the coded box. Beds for late arrivals who have not rung will be released at 9 pm.\n\nBring a sleeping bag liner, a towel and indoor shoes. Boots are to be left in the drying room. Do not cook in the dormitories; the shared kitchen has everything you need.\n\nQuiet hours begin at 10.30 pm. Please pack the night before if you plan an early start.\n\nPayment is due on arrival, by card or cash. Dogs are welcome in the annexe only, and you must tell us when booking.",
+  "expect": [
+   {
+    "bed_held": "yes"
+   }
+  ]
+ },
+ {
+  "id": "l29",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker was asked: \"What must the leaseholder send before starting the loft works, and by what date (YYYY-MM-DD)?\" Check whether the earlier answer is right.",
+  "file": "Ashcombe Estates Management\nBlock office, 2 Plover Gardens\n\nDear Mr and Mrs Adebayo,\n\nYour proposal to convert the loft above Flat 8\n\nWe have received your enquiry. The freeholder is willing to consider the work but has not yet given consent, and nothing in this letter should be read as consent.\n\nBefore any work begins, you must send us two copies of the drawings and a report from a structural engineer. Please make sure they reach this office by 5 March 2027 so that they can go before the next directors' meeting.\n\nYou will also need to pay the surveyor's fee, which we will confirm separately. Do not instruct builders until you have our written licence. Contractors must not use the communal hall for storage, and skips may only be placed where the office agrees.\n\nBuilding control approval is a separate matter and remains your responsibility. You should tell your home insurer about the proposed works.\n\nIf you would like to talk any of this through, please make an appointment.\n\nYours sincerely,\nNadia Ferrante\nBlock Manager",
+  "earlier": [
+   {
+    "must_send": "two copies of the drawings and a structural engineer's report",
+    "by": "2027-03-05"
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "l30",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker was asked: \"What number must be quoted when paying this invoice, and what is the date by which payment is due (YYYY-MM-DD)?\" Check whether the earlier answer is right.",
+  "file": "Moorcroft Electrical Services\n17 Fuller's Wynd\n\nTo: The Copper Kettle Tea Rooms\n\nWork carried out: replacement of consumer unit, testing of kitchen circuits and supply of two outdoor sockets.\n\nLabour: £380.00\nMaterials: £214.60\nTotal due: £594.60\n\nPlease pay by bank transfer using the account details printed on the back of this sheet. You must quote INV-30418 as the payment reference, or we may not be able to match your money to your account. Payment is to reach us no later than 3 February 2027.\n\nIf you disagree with any item, tell us within seven days of receiving this invoice and pay the undisputed part as usual. Do not send payment to any account given to you by telephone or email without ringing us first on 01632 960029 to confirm it.\n\nThe installation certificate is enclosed. Keep it with your records, as your insurer or a future buyer may ask to see it. The next periodic inspection should be arranged within five years.\n\nThank you for your custom.",
+  "earlier": [
+   {
+    "quote": "INV-30418",
+    "pay_by": "2027-02-03"
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "l31",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker was asked: \"What must parents do if their child will be absent, and by what time?\" Check whether the earlier answer is right.",
+  "file": "Rowan Bank Academy\nAttendance reminder for families\n\nGood attendance makes a real difference to how children feel about school and how much they learn. Thank you for all you do to get your child here on time.\n\nGates open at 8.35 am and registers are taken at 8.50 am. Pupils arriving after that should sign in at the front office.\n\nIf your child is going to be absent, you must ring the absence line on 01632 960034 before 9.15 am on each day of absence, giving the child's name, class and the reason. Please do not send a message with a brother, sister or friend.\n\nRequests for leave during term time are to be made in writing to the headteacher at least three weeks in advance. Leave is granted only in exceptional circumstances.\n\nWhere possible, arrange dental and medical appointments outside school hours. If that cannot be done, bring the appointment card to the office and collect your child from there, not from the classroom.\n\nWe are always willing to talk if mornings are difficult at home.\n\nMrs P. Holloway\nAttendance Lead",
+  "earlier": [
+   {
+    "action": "telephone the absence line on 01632 960034",
+    "by_time": "09:30"
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "l32",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker was asked: \"What is the deadline (YYYY-MM-DD) for returning the signed contract?\" Check whether the earlier answer is right.",
+  "file": "Skylark Events Catering\nStaff engagement letter\n\nDear Jordan,\n\nWe are pleased to offer you casual work as a catering assistant for the coming season. Shifts are offered as bookings come in, and you are free to accept or decline them.\n\nYour rate will be £12.80 an hour, paid on the last Friday of each month. Holiday pay accrues in line with your hours.\n\nEnclosed are two copies of your contract. Please sign one and send it back to our office so that we have it by 19 February 2027. Keep the other for yourself. We cannot put you on the rota until the signed copy is here.\n\nYou must also show us proof of your right to work before your first shift, and you should bring your food hygiene certificate if you have one. Black trousers, a plain white shirt and flat black shoes are to be worn at every event. Do not wear jewellery apart from a plain band.\n\nTell us promptly if your address or bank details change.\n\nWe look forward to working with you.\n\nYours sincerely,\nImogen Starling",
+  "earlier": [
+   {
+    "deadline": "not stated"
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "l33",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker was asked: \"List the items the patient is told to bring to the first hearing clinic visit.\" Check whether the earlier answer is right.",
+  "file": "Willowmere Audiology Service\n\nDear Mrs Tanaka,\n\nYour doctor has referred you to us for a hearing assessment. An appointment has been made for Monday 15 February 2027 at 11.15 am, in the outpatient wing, second floor.\n\nPlease bring your current hearing aids, even if you no longer wear them, together with a list of your medicines and the referral letter. If someone close to you often notices your hearing, you are welcome to bring them along.\n\nYour ears need to be free of wax for the test. If you think they are blocked, ask your practice nurse to look before the visit. Do not put cotton buds or anything else into your ear canal.\n\nFor a day beforehand, try to avoid very loud noise, such as concerts or power tools, as this can affect the result.\n\nThe visit takes about an hour. You may drive yourself home afterwards. If the time is not convenient, please ring 01632 960046 and quote your clinic number, which is at the top of the enclosed card.\n\nYours sincerely,\nAudiology Bookings",
+  "earlier": [
+   {
+    "bring": [
+     "current hearing aids",
+     "list of medicines",
+     "referral letter"
+    ]
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "l34",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker was asked: \"How often must the fire alarm be tested and who must record it?\" Check whether the earlier answer is right.",
+  "file": "Orchard Row Care Home\nFire safety policy (summary for staff)\n\nEvery member of staff is to read this summary during their first week and sign to say they have done so.\n\nAlarm tests. The fire alarm must be tested every week from a different call point in turn. The duty supervisor must record the result, the call point used and any fault in the fire log.\n\nDrills. Practice drills are held at least twice a year, including one at a time when night staff are on duty.\n\nEscape routes. Corridors and exits are to be kept clear at all times. Never prop open a fire door with furniture or wedges. Report a door that does not close fully to maintenance.\n\nResidents. Each resident has a personal evacuation plan. You should know the plans for those in your care and tell a senior colleague if someone's mobility changes.\n\nDiscovering a fire. Raise the alarm, close doors and follow the home's procedure. Do not use the lift. Tackle a fire only if you have been trained and it is safe to do so.",
+  "earlier": [
+   {
+    "frequency": "every week",
+    "recorded_by": "the duty supervisor"
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "l35",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker was asked: \"What is the maximum weight per box the movers will accept, in kilograms, and when must the customer confirm the inventory (YYYY-MM-DD)?\" Check whether the earlier answer is right.",
+  "file": "Harrier Removals\nYour move: what we need from you\n\nDear Ms Bergstrom,\n\nThank you for booking us for your move from Coppice Way on Friday 26 March 2027. Our crew of three expects to arrive between 8 and 9 in the morning.\n\nPlease check the enclosed inventory and confirm it, with any changes, by 12 March 2027. The price we quoted is based on that list, and extra items on the day may be charged.\n\nIf you are packing yourself, use strong boxes and label each with its room. No box should weigh more than 25 kg; heavier ones may be left unpacked for your safety and ours. Books are best in small boxes.\n\nDo not pack paint, gas bottles, petrol or other flammable materials, as we cannot carry them. Keep passports, medicines and keys with you.\n\nYou should defrost the freezer the day before and disconnect the washing machine. Please reserve a parking space close to the door at both addresses if you can.\n\nKind regards,\nOskar Lindahl\nMove Coordinator",
+  "earlier": [
+   {
+    "max_box_kg": 25,
+    "confirm_by": "2027-03-19"
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "l36",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker was asked: \"What must a member do if they want to speak at the annual general meeting on a motion of their own? Give the deadline (YYYY-MM-DD) and who receives it.\" Check whether the earlier answer is right.",
+  "file": "Tidewater Rowing Club\nNotice of annual general meeting\n\nThe annual general meeting will be held in the boathouse on Thursday 22 April 2027 at 7.00 pm. All paid-up members are entitled to attend and vote.\n\nAny member wishing to propose a motion must send it in writing to the secretary so that it arrives by 2 April 2027. Each motion should carry the names of a proposer and a seconder. Late motions will not be taken, except at the chair's discretion on urgent safety matters.\n\nNominations for captain, vice-captain, treasurer and secretary are also invited. Please add them to the sheet on the notice board, having first asked the person whether they are willing to stand.\n\nMembers who cannot attend may appoint a proxy. Give the signed proxy slip to the treasurer before the meeting opens.\n\nThe accounts and the captain's report will be sent to members beforehand. Please read them in advance so that the meeting can run to time. Refreshments will be served afterwards.",
+  "earlier": [
+   {
+    "deadline": "2027-04-02",
+    "send_to": "the treasurer"
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "l37",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker was asked: \"What temperature must the chilled deliveries be at or below on arrival, and what must the receiver do if they are warmer?\" Check whether the earlier answer is right.",
+  "file": "Barleyfield Wholesale Foods\nDelivery note\n\nDeliver to: Puffin Café, Quayside\n\nContents: 4 crates of milk, 2 trays of yoghurt, 3 packs of sliced ham, 1 box of cheddar, 6 sacks of flour.\n\nTo the person receiving: please check the goods before signing. Count the crates and look for split seals and damaged packaging.\n\nChilled items must be at 5°C or below when they arrive. Use your own probe thermometer on at least one chilled item. If the reading is higher, refuse the chilled delivery and record it on this note, including the reading and the time. The driver will take the goods back.\n\nPlace chilled stock in the fridge within fifteen minutes. Do not leave crates on the floor of the yard.\n\nShortages or damage not noted at the time of signature should be telephoned to our sales desk on 01632 960058 before 4 pm the same day.\n\nEmpty crates are to be stacked ready for the next visit. They remain our property.\n\nReceived by: ______________\nTime: ______________",
+  "earlier": [
+   {
+    "max_temp_c": 5,
+    "if_warmer": "refuse the delivery and record it on the delivery note"
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "l38",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker was asked: \"When must the tenant pay the rent and what must they use as the reference?\" Check whether the earlier answer is right.",
+  "file": "Commercial licence: Foxglove Workshops\nTerms for licensees (extract)\n\n1. The licence is for the use of one workshop unit and shared access to the yard and toilets. It does not create a tenancy.\n\n2. The licensee shall pay the monthly fee in advance on the 1st of each month by standing order. Each payment must carry as its reference the unit number followed by the business name.\n\n3. The licensee must hold public liability insurance and show the certificate on request.\n\n4. Noisy machinery is not to be run before 7.30 am or after 7 pm.\n\n5. Waste must be removed by the licensee at their own cost. Do not leave materials in the yard.\n\n6. No alterations to wiring or walls are to be made without the manager's written approval.\n\n7. Either side may end the licence by giving one month's notice in writing.\n\n8. On leaving, the licensee should sweep the unit, make good any damage and return all keys and gate fobs to the manager.\n\nPlease initial each page.",
+  "earlier": [
+   {
+    "due_day": "the 1st of each month",
+    "reference": "the unit number followed by the business name"
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "l39",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker was asked: \"What does the library ask borrowers to do about overdue items, and what is the daily fine per item in pence?\" Check whether the earlier answer is right.",
+  "file": "Cobblestone Lane Library\nOverdue notice\n\nDear borrower,\n\nOur records show that you have three items past their due date: two novels and a large-print atlas of walking routes. We know how easily this happens.\n\nPlease return or renew the items as soon as you can. Renewals can be made at the desk, online or by ringing 01632 960083. An item that another reader has reserved cannot be renewed and must be brought back.\n\nA charge of 20p per item is added for each day an item is overdue, up to a limit of £6 for each one. Children's cards are not charged. If you are unable to get to the library because of illness or caring duties, tell a member of staff, who may be able to waive the charge.\n\nIf you believe you have already returned something, please let us know so that we can search the shelves.\n\nWhen the library is closed, books may be posted through the return box beside the door. Do not put discs in the box, as they crack easily.\n\nWith thanks,\nThe library team",
+  "earlier": [
+   {
+    "action": "return or renew them",
+    "fine_pence": 25
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "l40",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker was asked: \"By what date (YYYY-MM-DD) must the entrant submit the photograph, and what is the maximum file size in megabytes?\" Check whether the earlier answer is right.",
+  "file": "Larkhill Horticultural Society\nSpring photography competition: how to enter\n\nThe theme this year is \"Small things in the garden\". Entry is open to members and non-members of any age. Young entrants should ask a parent or guardian to sign the entry form.\n\nSend one photograph only to competition@larkhill-society.example by 14 May 2027. The file must be a JPEG no larger than 8 MB. Please name the file with your surname and initial, and put your telephone number in the body of the message, not on the picture itself.\n\nThe photograph must be your own work. Do not add borders, signatures or watermarks, and do not submit images made or altered by generating software. Light cropping and colour correction are allowed.\n\nYou should make sure that anyone recognisable in the picture has agreed to appear.\n\nWinners will be told in June and their pictures shown at the summer show. The society may print entries in its newsletter, with your name. If you do not wish this, say so when you enter.",
+  "earlier": [
+   {
+    "closing_date": "2027-05-14",
+    "max_mb": "not stated"
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ }
+]

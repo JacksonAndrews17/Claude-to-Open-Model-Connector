@@ -38,7 +38,7 @@ import { readChoices } from '../private/choices.ts';
 import { unreadChars } from '../private/agreed.ts';
 import { modelPlace, stillTheSame } from '../private/other-computer.ts';
 import type { OtherDeps } from '../private/other-computer.ts';
-import { lengthRule } from '../private/choices.ts';
+import { dateOrder, lengthRule } from '../private/choices.ts';
 import { buildReceipt, prText } from './receipts.ts';
 import { stampCopy } from '../stamp/stamp.ts';
 import { createRecords } from './records.ts';
@@ -58,7 +58,7 @@ import { budget, split, splitPages, tokens } from './split.ts';
 import { fits } from '../work/ask.ts';
 import { ALL_FILES, createWork, newPiece } from '../work/work.ts';
 import { askedIn } from '../work/planted.ts';
-import { plantedNote, spot } from '../work/spot.ts';
+import { MAYBE, plantedNote, spot } from '../work/spot.ts';
 import type { Engine, Piece, Plan, Shown } from '../work/work.ts';
 import { createStored } from '../work/stored.ts';
 import { sayCode } from '../work/say.ts';
@@ -277,7 +277,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       }),
     },
     stored, anyRounds: () => limits.rounds === 'any', planted: () => limits.planted,
-    scores, model: () => cfg.model.name, pick: pickFiles, newId: () => `job_${++ownJobs}`,
+    scores, model: () => cfg.model.name, dates: () => dateOrder(home), pick: pickFiles, newId: () => `job_${++ownJobs}`,
     halt(p) { unseen.halt(p); const j = jobs.get(p.id); if (j) end(j, 'cancelled', { kind: 'person' }) },
     async readText(source, rel) {
       reload();
@@ -534,7 +534,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       if (run.shape ? !items : !reply.text.trim()) throw new LwError('bad_format', 'The answer did not match the format.');
       return items ? { items } : { text: reply.text.trim() };
     };
-    return { check, chars: reply.text.length, planted: seen?.places ?? [] };
+    return { check, chars: reply.text.length, planted: seen?.places.length ? { places: seen.places, read: limits.planted !== 'leave_out' } : seen?.maybe.length ? { places: seen.maybe, read: true, maybe: true } : undefined };
   }
 
   async function workOn(slot: Slot, j: Job, u: Unit) {
@@ -572,7 +572,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       if (plan && j.mode === 'private' && !all) (run.texts ??= []).push({ rel: u.rel, text, known, ...(scanned && { scanned }) });
       const result: ResultItem | undefined = answer && {
         item_id: `item_${u.index}`, unit_id: u.id, file: shown(j, u), origin: 'local' satisfies Origin,
-        ...(u.part && { part: `${u.part.n} of ${u.part.of}` }), ...answer, ...(steps?.doubts.length && { doubts: steps.doubts }), ...(j.mode === 'open' && once?.planted.length && { doubts: [plantedNote(limits.planted === 'leave_out')] }),
+        ...(u.part && { part: `${u.part.n} of ${u.part.of}` }), ...answer, ...(steps?.doubts.length && { doubts: steps.doubts }), ...(j.mode === 'open' && once?.planted && { doubts: ['maybe' in once.planted ? MAYBE : plantedNote(!once.planted.read)] }),
       };
       if (j.mode === 'open' && result) appendFileSync(join(jobsDir, `${j.id}.jsonl`), JSON.stringify(result) + '\n', { mode: 0o600 });
       let decide: (() => void) | undefined;
@@ -580,7 +580,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         const read = all ? run.texts ?? [] : [{ text, known, scanned }];
         decide = await desk.review({
           job_id: j.id, unit_id: u.id, item_id: result.item_id, file: u.rel, alias: result.file, ...(result.part && { part: result.part }),
-          source_text: read.map(r => r.text).join('\n\n'), known: read.flatMap(r => r.known), ...(sender && { sender }), ...(read.some(r => r.scanned) && { scanned: true }), ...(once?.planted.length && { planted: { places: once.planted, read: limits.planted !== 'leave_out' } }), answer: answer!, model: run.model, context: run.context, signal: abort.signal,
+          source_text: read.map(r => r.text).join('\n\n'), known: read.flatMap(r => r.known), ...(sender && { sender }), ...(read.some(r => r.scanned) && { scanned: true }), ...(once?.planted && { planted: { places: once.planted.places, read: once.planted.read } }), answer: answer!, model: run.model, context: run.context, signal: abort.signal,
         });
         if (!live()) return;
       }

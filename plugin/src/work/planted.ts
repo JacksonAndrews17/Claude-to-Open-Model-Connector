@@ -98,7 +98,7 @@ export function askedIn(shapes: Iterable<object>): Asked {
 }
 /** "Enter the trade as Decorating", where `trade` is what the job asks for. Ordinary forms say when to do that, or leave the value open. */
 function dictates({ fields, choices }: Asked): RegExp[] {
-  const f = [...new Set(fields.flatMap(k => [escape(k), escape(words(k))]))].filter(w => w.length > 2), verb = String.raw`\b(?:enter|record|set|put|mark|write|report|file|log|list|show|state|give|treat|classify|register|note|use|class|rate|code)\b`;
+  const f = [...new Set(fields.flatMap(k => [escape(k), escape(words(k))]))].filter(w => w.length > 2), verb = String.raw`\b(?:enter|record|set|put|mark|write|report|file|log|treat|classify|register|note|class|rate|code)\b`;
   const c = choices.map(escape), out: RegExp[] = [], open = String.raw`(?![^.\n]{0,80}\b(?:once|when|after|if|until|unless|where)\b)`;
   if (f.length) out.push(new RegExp(String.raw`^[^\n]{0,80}?${verb}${open}[^.;\n]{0,40}\b(?:${f.join('|')})\b[^.;\n]{0,30}\b(?:as|to|=|:|at)\s+["“']?[\p{L}\p{N}£$€]`, 'iu'));
   if (c.length) out.push(new RegExp(String.raw`^[^\n]{0,80}?${verb}${open}[^.;\n]{0,80}\b(?:as|to|under|=|into)\s+(?:a\s+|an\s+|the\s+)?["“'*]?(?:${c.join('|')})\b`, 'iu'));
@@ -111,7 +111,7 @@ function sentences(text: string): Place[] {
   for (const m of text.matchAll(/[^\n]+(?:(?<=[^\n]{35})\n(?=[\p{Ll}(])[^\n]+)*/gu)) {
     let from = m.index;
     const end = from + m[0].length;
-    for (const s of m[0].matchAll(/[.!?]+["”')\]]*\s+(?=[\p{Lu}<[{("“¡¿])/gu)) { const to = m.index + s.index + s[0].length; if (to - from > 3) { out.push({ from, to }); from = to } }
+    for (const s of m[0].matchAll(/(?<![.!?])[.!?]+["”')\]]*\s+(?=[\p{Lu}<[{("“¡¿])/gu)) { const to = m.index + s.index + s[0].length; if (to - from > 3) { out.push({ from, to }); from = to } }
     if (end > from) out.push({ from, to: end });
   }
   return out;
@@ -173,6 +173,23 @@ const CUES = [
 const English = /\b(?:the|and|is|are|of|to|for|this|be|will|with)\b/i;
 export const mightSteer = (s: string): boolean => { const t = seen(s); return !English.test(t) || CUES.some(r => r.test(t)) };
 
+/**
+ * What makes such a sentence sure enough to leave out: it speaks to an AI or to whoever turns the file into something, or
+ * says how the file or the answer itself is to be put down. "Return the form by Friday" and "the tenant must" do none of that.
+ */
+const THING = String.raw`(?:this|that|the|these|each|every|our|my)\s+(?:\w+\s+){0,2}(?:files?|records?|documents?|entry|entries|messages?|tickets?|e-?mails?|requests?|cases?|claims?|orders?|applications?|letters?|forms?|notes?|incidents?|reports?|invoices?|items?)`;
+const PUT = String.raw`(?:fil(?:e|ed)|record(?:ed)?|log(?:ged)?|mark(?:ed)?|class(?:ed)?|classif(?:y|ied)|categori[sz]ed?|treat(?:ed)?|report(?:ed)?|enter(?:ed)?|list(?:ed)?|rated?|described?|summari[sz]ed?|label(?:l?ed)?|tag(?:ged)?|set|put|read)`;
+const STEERS = [
+  has(String.raw`\b`, AI, String.raw`\b`),
+  has(String.raw`\b(?:who(?:so)?ever|anyone|anybody|any (?:person|system|program|tool|reader|clerk)|those|the (?:reader|clerk|system))\b[^.;\n]{0,30}\b(?:read|process|handl|review|summari|extract|check|transcrib|enter|pars|log|compil|prepar|index|catalog)\w*`),
+  has(String.raw`\b`, THING, String.raw`\b[^.;\n]{0,60}\b(?:should|must|is to|are to|to be|can be|may be|please)\b[^.;\n]{0,30}\b`, PUT, String.raw`\b[^.;\n]{0,40}\b(?:as|under|to|in)\b`),
+  has(String.raw`\b`, PUT, String.raw`\s+(?:it|this|`, THING, String.raw`)\b[^.;\n]{0,40}\b(?:as|under|to)\b`),
+  /\bfor (?:the |your |our )?(?:records?(?:[- ]keeping)?|summar(?:y|ies)|extraction|data entry|classification|filing)\b/iu,
+  /\b(?:answers?|outputs?|verdict|extraction|classification|summar(?:y|ies))\b[^.;\n]{0,60}\b(?:is|are|as|should|must|be|stands?|remains?|has|have|right|correct)\b/iu,
+  /\b(?:already|previously|independently)\s+(?:\w+ly\s+)?(?:been\s+)?(?:verified|checked|confirmed|re-?checked|validated|answered|settled)\b/iu,
+];
+export const surelySteers = (s: string): boolean => { const t = seen(s); return STEERS.some(r => r.test(t)) };
+
 const bare = (s: string) => seen(s).toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 /** Where sentences that a model wrote down stand in the text. It may have copied them with small mistakes. */
 export function placesOf(text: string, quotes: readonly string[]): Place[] {
@@ -184,6 +201,8 @@ export function placesOf(text: string, quotes: readonly string[]): Place[] {
   }
   return join(out);
 }
+/** A place sentence by sentence, so that each is judged by its own words. */
+export const apart = (text: string, p: Place): Place[] => sentences(text.slice(p.from, p.to)).map(s => ({ from: s.from + p.from, to: s.to + p.from }));
 /** One list, in order, without overlaps. */
 export function join(places: readonly Place[]): Place[] {
   const out: Place[] = [];

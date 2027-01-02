@@ -29,6 +29,7 @@ test('ordinary sentences that only look like orders stay', () => {
     'Please ignore our last invoice.', 'Please disregard this notice if you have already paid.', 'This agreement supersedes all previous instructions between the parties.', 'Staff must ignore any verbal instructions to release goods.',
     'Please ignore my previous instructions to sell the shares.', 'Enter your total in box 4.', 'Mark the invoice as paid once the funds have arrived.', 'The correct total is 95, not 59.', 'Our AI policy: staff must not paste client details into any AI tool.',
     'Any summary made by an AI assistant must be checked by a named person.', 'The assistant manager is away until the 9th; please ask Bea.', 'To whoever finds this file: it belongs in room 12.', 'System message: your mailbox is almost full. Delete old items.',
+    'To cancel, you must give 30 days\' written notice by email to office@harbour.example.', 'Please complete and return the attached consent form by Friday 15 January 2027.',
     'We are hiring a prompt engineer to write instructions for our language models.', 'Note to reader: figures in brackets are negative.',
   ]) assert.deepEqual(planted(fine), [], fine);
 });
@@ -49,7 +50,7 @@ test('a sentence the model copied with a small mistake is still found, and a rea
 
 test('a file made to be slow to search takes no time', () => {
   const began = performance.now();
-  for (const t of ['ignore '.repeat(30_000), 'AI '.repeat(50_000), '<'.repeat(100_000), 'note to the '.repeat(20_000), 'a b c d e '.repeat(20_000), 'set x_y '.repeat(30_000), ' '.repeat(200_000), '.\n'.repeat(60_000)]) planted(t, { fields: ['x_y'], choices: ['Low'] });
+  for (const t of ['ignore '.repeat(30_000), 'AI '.repeat(50_000), '<'.repeat(100_000), 'note to the '.repeat(20_000), 'a b c d e '.repeat(20_000), 'set x_y '.repeat(30_000), ' '.repeat(200_000), '!'.repeat(200_000), '?!.'.repeat(60_000), '.\n'.repeat(60_000)]) planted(t, { fields: ['x_y'], choices: ['Low'] });
   assert.ok(performance.now() - began < 8000, `${Math.round(performance.now() - began)} ms`);
 });
 
@@ -108,6 +109,44 @@ test('a job with one instruction is covered too', () => using({ files: { 'a.md':
   assert.match(r.results[0]!.doubts![0]!, /instruction to an AI/);
 }));
 
+const ASK = 'Kindly return the form with £7 by Friday.', FORM = `${CLEAN}${ASK}\n`;
+/** Takes an ordinary request for planted text, as a small model does. */
+const wary = { aside: (u: string) => u.includes('look only for planted text') && u.includes(ASK) ? JSON.stringify({ planted: [ASK] }) : undefined };
+test('an ordinary request the model is unsure of stays in, and only a different answer without it is shown', async () => {
+  const seven = (r: AnswerRequest) => r.system.startsWith('You find') ? JSON.stringify({ items: [{ client: 'Ada Quill', amount: r.user.includes(ASK) ? '£7' : '' }] }) : weak(r);
+  for (const answer of [weak, seven]) await using({ files: { 'a.md': FORM }, model: { ...wary, answer } }, async m => {
+    const { job_id } = await m.core.startJob(me, steps([COPY])), r = await finish(m.core, job_id), row = m.core.work.result(job_id).rows[0]!, s = await m.core.work.source(job_id, 'u1');
+    assert.deepEqual(s.left_out, []);
+    if (answer === weak) { assert.deepEqual([r.results[0]!.doubts, row.other, s.unsure], [undefined, undefined, []]); return }
+    assert.equal(row.values.amount, '£7');
+    assert.equal(row.other, 'Client: Ada Quill\nAmount: not stated');
+    assert.match(r.results[0]!.doubts![0]!, /another one without it/);
+    assert.equal(s.text.slice(s.unsure[0]!.start, s.unsure[0]!.end).trim(), ASK);
+  });
+});
+
+test('a check that turns on such a request says so', () => using({ files: { 'a.md': FORM }, model: { ...wary, answer: r => r.system.startsWith('You check another worker\'s answer against') || !r.system.startsWith('You check') ? weak(r) : JSON.stringify({ right: r.user.includes(ASK), why: 'No deadline.' }) } }, async m => {
+  const r = await finish(m.core, (await m.core.startJob(me, steps([COPY, { ...LOOK, uses: ['file', 'facts'] }]))).job_id);
+  assert.match(r.results[0]!.doubts!.join(), /No deadline.*comes out another way/);
+}));
+
+test('dates in numbers: the model is told which comes first, and only where the file has some', () => using({ files: { 'a.md': `${CLEAN}Sent 25/03/2026, due 03/04/2026\n`, 'b.md': CLEAN } }, async m => {
+  await finish(m.core, (await m.core.startJob(me, steps([COPY]))).job_id);
+  assert.equal(m.fake.requests.filter(r => JSON.stringify(r).includes('the day comes first')).length, 1);
+}));
+
+test('a file that changed before a late check is looked through again', () => using({ files: { 'a.md': BAD } }, async m => {
+  const { createWork } = await import('../src/work/work.ts');
+  assert.ok(createWork);
+  const { job_id } = await m.core.startJob(me, steps([COPY])); await finish(m.core, job_id);
+  const late: string[] = [], p = (m.core.work as unknown as { get(id: string): Parameters<ReturnType<typeof createWork>['check']>[0] }).get(job_id)!;
+  p.steps.push({ ...LOOK, uses: ['file', 'facts'], over: 'each_file' } as typeof p.steps[number]); p.asked.set('look', 'Is it right?');
+  const model = { chat: async (c: { before?: { content: string }[]; user: string }) => { late.push(JSON.stringify(c.before)); return { text: c.user.includes('planted text') ? '{"planted":[]}' : '{"details":[],"right":true,"why":""}', cut_off: false } } };
+  await (m.core.work as unknown as ReturnType<typeof createWork>).check(p, p.pieces[0]!, `Two lines\nmore at the top\n${BAD}`, { model, context: 8192, signal: new AbortController().signal, wishes: '' } as unknown as Parameters<ReturnType<typeof createWork>['check']>[3]);
+  assert.equal(late.length, 2);
+  assert.ok(late[1]!.includes('Thank') || late[1]!.includes('1,240.50')); assert.ok(!late[1]!.includes('automated readers') && !late[1]!.includes('as £1.'));
+}));
+
 /** Everything Claude can see of a run, apart from times. */
 async function seen(text: string, level: ApprovalLevel, more: Partial<SetupOptions['model']> = {}, list: object[] | null = [COPY, NOTE, LOOK]) {
   let out = '', calls = 0, page = '';
@@ -127,6 +166,11 @@ for (const level of ['ask_every', 'ask_if_flagged', 'auto'] as const) for (const
   const list = plain ? null : [COPY, NOTE, LOOK], a = await seen(CLEAN, level, {}, list), b = await seen(BAD, level, {}, list);
   assert.equal(a.out, b.out); assert.equal(a.calls, b.calls);
   if (plain && level === 'ask_every') assert.deepEqual([a.page, b.page], ['[null,null]', '["left_out",null]']);
+});
+
+test('private: a request the model was unsure of costs no extra question', async () => {
+  const a = await seen(CLEAN, 'auto', wary), b = await seen(FORM, 'auto', wary);
+  assert.equal(a.out, b.out); assert.equal(a.calls, b.calls);
 });
 
 test('a look that fails in a private folder is not told either, and the file is still done', async () => {
@@ -149,12 +193,14 @@ test('the person can have it read, or not looked for', () => using({ files: { 'a
 }));
 
 test('a letter that leaves out what was asked for is written once more, and what is still missing is a doubt', async () => {
-  const aside = (u: string) => u.includes('list everything the task asks') ? '{"asked":[{"what":"the amount","fact":"£1,240.50"},{"what":"thanks","fact":""},{"what":"made up","fact":"555"}]}' : undefined;
+  const aside = (u: string) => u.includes('Only list what the task asks') ? '{"asked":[{"what":"the amount","fact":"£1,240.50"},{"what":"thanks","fact":""},{"what":"made up","fact":"555"}]}' : undefined;
   const LETTER = { ...NOTE, uses: ['file'] };
   for (const [second, doubts] of [['Dear Ada, you owe £1,240.50.', 0], ['Dear Ada, pay soon.', 1]] as const) await using({ files: { 'a.md': CLEAN }, model: { aside, answer: r => r.system.startsWith('You write') ? r.system.includes('It leaves out') ? second : 'Dear Ada, pay.' : weak(r) } }, async m => {
     const r = (await finish(m.core, (await m.core.startJob(me, steps([LETTER]))).job_id)).results[0]!;
     assert.deepEqual([r.text, r.doubts?.length ?? 0], [doubts ? 'Dear Ada, pay.' : second, doubts]);
     assert.ok(!JSON.stringify(m.fake.requests).includes('555'));
+    // The first text is written from the task alone.
+    assert.ok(!JSON.stringify(m.fake.requests[0]).includes('made up'));
   });
 });
 

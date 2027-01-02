@@ -104,7 +104,7 @@ async function ollama(format?: string) {
     q.on('data', d => { body += d }).on('end', () => {
       const path = q.url!;
       // Questions that come before the real one go to the same place, and are counted apart.
-      const look = /look only for planted text|list everything the task asks/.test(body);
+      const look = /look only for planted text|Only list what the task asks/.test(body);
       if (path === '/v1/chat/completions') { (look ? looks : texts).push(body); loaded.now = true }
       if (path === '/api/generate') { freed.push(body); loaded.now = false }
       r.end(JSON.stringify(path === '/api/version' ? { version: '9' } : path === '/api/show' ? { details: { ...(format && { format }) } } : path === '/v1/models' ? { data: [] } : path === '/api/ps' ? { models: loaded.now ? [{ name: 'tiny:latest' }] : [] }

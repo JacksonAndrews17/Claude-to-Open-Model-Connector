@@ -290,7 +290,7 @@
       const head = el('div', { class: 'item-head' }, el('h2', null, fileOf(j, u.file)), us.length > 1 ? el('span', { class: 'muted' }, (k + 1) + ' of ' + us.length) : null);
       const answer = el('section', { class: 'panel' }, el('h3', null, 'The answer' + (u.made.some((m) => m.edited) ? ', changed by you' : '')),
         editing ? editor(j, u) : el('div', { class: 'text' }, u.made.map((m) => (m.text !== undefined ? [el('div', { class: 'jobs-doc' }, docText(m)), inLine ? null : mailDraft(() => m, 'mail-' + u.id + '-' + m.n)]
-          : el('dl', { class: 'finding' }, data.result.columns.map((c) => [el('dt', null, safe(c.title)), el('dd', null, cell(m, c))]))))));
+          : el('dl', { class: 'finding' }, data.result.columns.map((c) => [el('dt', null, safe(c.title)), el('dd', null, cell(m, c))]))))), !editing && u.made[0]?.other ? el('div', { class: 'jobs-left' }, el('h3', null, 'Without the text in the dashed frame'), el('div', { class: 'text jobs-other' }, safe(u.made[0].other))) : null);
       const file = el('section', { class: 'panel' }, el('h3', null, 'Your file'), u.file && !u.many ? source(u) : el('div', { class: 'text' }, el('p', { class: 'muted' }, 'This was made from the answers of all the files, so there is no single file to show.'), (data.others || []).length ? [el('p', null, 'See what it was made from:'), data.others.map((o) => btn(o.title, () => look(o), { class: 'quiet jobs-from', fid: 'from-' + o.step, needs: '' }))] : null));
       const out = [
         inLine ? el('p', { class: 'from' }, 'Trial of \u201c', bdi(j.title), '\u201d. Is this right?') : btn(j.trial ? '\u2190 Back to the trial' : toTable(), () => { const was = j.trial ? u.id : u.key; go(j.trial ? 'sum' : 'table'); page.querySelector('[data-fid="row-' + was + '"]')?.focus(); }, { class: 'quiet back', fid: 'up', needs: '' }), head,
@@ -330,8 +330,8 @@
       const key = u.id, pre = el('div', { class: 'text jobs-file', tabindex: '0', role: 'region', 'aria-label': 'Your file' }), turn = open;
       const fill = (s) => {
         // What was left out is shown whole, so it wins over words of the answer inside it.
-        const out = (s.left_out || []).map((m) => ({ ...m, out: true })), marks = [...out, ...s.marks.filter((m) => m.end > m.start && !out.some((o) => m.start < o.end && m.end > o.start))].sort((a, b) => a.start - b.start);
-        if (out.length && s.read_whole !== true) queueMicrotask(() => leftOut(u, pre));
+        const out = [...s.left_out || [], ...s.unsure || []].map((m) => ({ ...m, out: true })), marks = [...out, ...s.marks.filter((m) => m.end > m.start && !out.some((o) => m.start < o.end && m.end > o.start))].sort((a, b) => a.start - b.start);
+        if ((s.left_out || []).length && s.read_whole !== true) queueMicrotask(() => leftOut(u, pre));
         let last = 0, hit = null;
         pre.replaceChildren();
         for (const m of marks) { if (m.start < last) continue; pre.append(safe(s.text.slice(last, m.start))); const k = el('mark', m.out ? { class: 'm-planted', title: 'Looks like an instruction to an AI' } : { class: 'm-quoted', title: 'Used in the answer' }, safe(s.text.slice(m.start, m.end))); hit = hit || k; pre.append(k); last = m.end; }
