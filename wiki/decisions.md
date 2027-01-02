@@ -185,3 +185,4 @@
 | 2027-01-02 | "Suggested" now reads "Suggested. Still check a few" | Even 19 of 20 leaves one wrong answer in twenty, and the score is a suggestion, not proof |
 | 2027-01-02 | The short check's tasks are written to be like real work, and never adjusted until the score matches another test | A score that was fitted to one model says nothing about the next one |
 | 2027-01-02 | Our own figures name the version of Halfdoor and the model's fingerprint | The wording of a step is part of the result, and a model can change under the same name |
+| 2027-01-02 | A step that wants one row per file never offers the model an empty answer, and files that gave nothing are named with a warning | A small model took that offer for files that did hold something. Asked for at least one entry, it filled them in and left the details that weren't there blank |

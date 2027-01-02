@@ -38,7 +38,14 @@ If the work is a few short files, planning and trying it can cost more of your t
 - `result` is one step. To get everything in one table, `join` the steps first. Name `result` if it isn't the last step that makes something.
 - There is no setting for files in `start_job`. The user saves a result as a spreadsheet or documents in the Halfdoor app.
 
-Write each instruction for a reader who sees only the file and that text. Name the kind of file the step is for ("From each invoice, copy ..."). The model then also says whether a file is of that kind. If it thinks not, what it copied stays, with a warning. In a `write` step, list everything the text must hold. Halfdoor can check that each fact is in it, and marks what is missing, if the user has turned that check on. Say what to do when the file is something else ("return an empty list") and when a detail is missing ("leave it out"), or the model will fill the gap. Leave such fields out of `required`. In `sort`, name every group and add `other`.
+Write each instruction for a reader who sees only the file and that text. Name the kind of file the step is for ("From each invoice, copy ..."). The model then also says whether a file is of that kind. If it thinks not, what it copied stays, with a warning. In a `write` step, list everything the text must hold. Halfdoor can check that each fact is in it, and marks what is missing, if the user has turned that check on. Say what to do when a detail is missing ("leave it out"), or the model will fill the gap. Leave such fields out of `required`. In `sort`, name every group and add `other`.
+
+**Set `rows` on each step with an `output_schema`.** Small models that may answer with nothing do so for files that do hold something.
+
+- `rows: "one"` when every file should be in the result, such as one line for each booking or visit note. The file then always gives a row, with blanks for what it doesn't say. Don't write "return an empty list" in that instruction.
+- `rows: "any"` when a file can hold many or none, such as payments in a statement, or when other kinds of files should be left out. Then say so: "If the file is not a bill, return an empty list."
+
+Files that gave nothing are listed by name. Tell the user to open them, because the model may have missed something.
 
 ## 3. Say what you plan, then try it
 

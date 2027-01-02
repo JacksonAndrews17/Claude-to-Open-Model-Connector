@@ -60,6 +60,7 @@ import { budget, split, splitPages, tokens } from './split.ts';
 import { fits } from '../work/ask.ts';
 import { ALL_FILES, createWork, newPiece } from '../work/work.ts';
 import { askedIn } from '../work/planted.ts';
+import { oneRow } from '../work/rows.ts';
 import { HINT, MAYBE, plantedNote, spot } from '../work/spot.ts';
 import type { Engine, Piece, Plan, Shown } from '../work/work.ts';
 import { createStored } from '../work/stored.ts';
@@ -524,18 +525,19 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     return { answer, doubts, chars: answer ? JSON.stringify('items' in answer ? answer.items : answer.text).length : 0 };
   }
   async function askOnce(run: Run, u: Unit, text: string, signal: AbortSignal) {
+    const single = !u.part && run.shape && oneRow(undefined, run.instruction) ? run.shape.single : undefined;
     const room = budget(run.context, fixedPart(run.role, run.instruction, run.shape?.one, run.wishes));
     if (tokens(text) > room.text) throw new LwError('too_large', 'The file is too long for this model.');
     // The same questions for every file, so the time and the number of them say nothing about what is in it.
     const seen = limits.planted === 'off' ? undefined : await spot(text, { model: run.model, context: run.context, signal, steering: limits.steering === 'always', second: steer }, askedIn(run.shape ? [run.shape.one] : []));
-    const p = prompts(run.role, run.instruction, seen && limits.planted === 'leave_out' ? seen.text : text, run.shape?.one, run.wishes);
+    const p = prompts(run.role, run.instruction, seen && limits.planted === 'leave_out' ? seen.text : text, run.shape?.one, run.wishes, !!single);
     const reply = await run.model.chat({
       system: p.system, before: p.before, user: u.hint ? `${p.user}\n\n${u.hint}` : p.user,
-      ...(run.shape && { schema: run.shape.schema }), max_tokens: room.answer, signal,
+      ...(run.shape && { schema: (single ?? run.shape).schema }), max_tokens: room.answer, signal,
     });
     const check = () => {
       if (reply.cut_off) throw new LwError('too_large', 'The answer was too long.');
-      const items = run.shape?.parse(reply.text);
+      const items = (single ?? run.shape)?.parse(reply.text);
       if (run.shape ? !items : !reply.text.trim()) throw new LwError('bad_format', 'The answer did not match the format.');
       return items ? { items } : { text: reply.text.trim() };
     };
