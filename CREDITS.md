@@ -26,6 +26,7 @@ Projects that shaped this one, and the rule for reusing code from them.
 |---|---|---|
 | [GLiNER PII Edge v1.0](https://huggingface.co/knowledgator/gliner-pii-edge-v1.0) by Knowledgator, built on [GLiNER](https://github.com/urchade/GLiNER) by Urchade Zaratiana and contributors and the [Ettin encoder](https://huggingface.co/jhu-clsp/ettin-encoder-32m) by Johns Hopkins University | Apache 2.0 (the encoder: MIT) | The extra check for private details. Changed: its last step is reordered and trimmed, and its weights are stored as 16-bit numbers. [`scripts/specialist-model.py`](scripts/specialist-model.py) makes every change |
 | [Ettin encoders](https://huggingface.co/jhu-clsp) (17M and 32M) by Johns Hopkins University | MIT | The start of the finding models in the browser version. Changed: trained further and stored in 8 bits. [`scripts/finder/`](scripts/finder/) makes every change. The standard one starts from the encoder inside GLiNER PII Edge, which also marked health words in the training texts |
+| [Gemma 4 E2B](https://ai.google.dev/gemma/docs) by Google, in the [form for LiteRT-LM](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) | Apache 2.0 | Answers a question in the browser version, if the person asks for it. Downloaded from Hugging Face by their browser, and not part of our files. Used as published |
 | [ms-marco-MiniLM-L6-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) by the Sentence Transformers authors, in the [browser form by Xenova](https://huggingface.co/Xenova/ms-marco-MiniLM-L-6-v2) | Apache 2.0 | Finds the lines that answer a question in the browser version. Used as published |
 | [Nemotron-PII](https://huggingface.co/datasets/nvidia/Nemotron-PII) by NVIDIA | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Invented texts for training the finding models. Changed: private details are swapped for other invented ones. The texts themselves are not in this repository |
 | [gretel-pii-masking-en-v1](https://huggingface.co/datasets/gretelai/gretel-pii-masking-en-v1) by Gretel | Apache 2.0 | The same |
@@ -44,6 +45,7 @@ Installed from npm, unchanged.
 | Project | License | What it does |
 |---|---|---|
 | [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) by Microsoft | MIT | Runs the model in WebAssembly |
+| [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) by Google | Apache 2.0 | Runs Gemma on the graphics chip, in the browser version |
 | [Tokenizers.js](https://github.com/huggingface/tokenizers.js) by Hugging Face | Apache 2.0 | Splits text into the pieces the model knows |
 
 ## A model the person can add

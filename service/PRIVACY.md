@@ -4,7 +4,7 @@ This page is about the website you open from a link in your chat, and the connec
 
 ## What stays on your computer
 
-Your document. Your browser opens it, and small models running in your browser read it. Neither the document nor its name is sent to us, to Claude or to anyone else. On the page about your computer, what your browser says about it stays there too, and only the lines shown to you can be sent. The page is set up so that your browser refuses to send data anywhere except to Halfdoor's own addresses.
+Your document. Your browser opens it, and small models running in your browser read it. Neither the document nor its name is sent to us, to Claude or to anyone else. On the page about your computer, what your browser says about it stays there too, and only the lines shown to you can be sent. The page is set up so that your browser refuses to send data anywhere except to Halfdoor's own addresses and the one the larger model is downloaded from. If you answer on your own computer, the question and the answer stay in your browser too, and nothing is sent to Claude unless you press Send.
 
 ## What passes through our server
 
@@ -27,6 +27,7 @@ Your browser locks the text before it leaves. We store it locked, without the ke
 ## Others involved
 
 - **Claude** receives the text you send, and your chat. [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy) covers both.
+- **Hugging Face**, only if you choose to answer on your own computer. Your browser downloads that model from it, so it sees your internet address and which file you fetched, as with any download. It never gets your document, question or answer. [Hugging Face's privacy policy](https://huggingface.co/privacy) covers that.
 - **Our hosts**: Vercel runs the server and the page, Upstash holds the locked text for its 10 minutes, and GitHub holds the models your browser downloads. Like any host, they handle internet addresses to deliver pages and stop abuse.
 
 ## On your own device

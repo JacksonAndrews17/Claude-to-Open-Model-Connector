@@ -40,6 +40,11 @@ export async function buildSite({ out = OUT, models = true, bench = false, from 
   mkdirSync(join(out, 'scan'));
   copyFileSync(here('../node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm'), join(out, 'scan', 'reader.wasm'));
   copyFileSync(here('../node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz'), join(out, 'scan', 'english.gz'));
+  // Runs the larger model. Only fetched after a yes. A worker that isn't a module, because the package would otherwise need a rule that lets text run as a program.
+  await build({ entryPoints: [here('page/chat.ts')], outfile: join(out, 'chat.js'), bundle: true, external: ['fs', 'path', 'crypto'], format: 'iife', minify: true, target: 'es2022', platform: 'browser', legalComments: 'none', logLevel: 'error' });
+  // The package has copies for browsers that the page doesn't offer it in.
+  mkdirSync(join(out, 'chat'));
+  for (const f of ['litertlm_wasm_internal.js', 'litertlm_wasm_internal.wasm']) copyFileSync(here(`../node_modules/@litert-lm/core/wasm/${f}`), join(out, 'chat', f));
   if (models) { mkdirSync(join(out, 'models')); for (const f of ALL) { if (!existsSync(join(FILES, f.name))) throw new Error(`${f.name} is missing. Run npm run models first.`); copyFileSync(join(FILES, f.name), join(out, 'models', f.name)) } }
   if (bench) copyFileSync(here('bench/browser.html'), join(out, 'bench.html'));
 }
@@ -53,7 +58,7 @@ export async function buildVercel(site = MODEL_SITE): Promise<string> {
   writeFileSync(join(fn, '.vc-config.json'), JSON.stringify({ runtime: 'nodejs24.x', handler: 'index.mjs', launcherType: 'Nodejs', shouldAddHelpers: false, maxDuration: 15 }));
   writeFileSync(join(out, 'config.json'), JSON.stringify({ version: 3, routes: [
     { src: '/(.*)', headers: { ...HEADERS, ...policy(site) }, continue: true },
-    { src: '/(ort/.*|scan/.*|part-.*)', headers: { 'cache-control': 'public, max-age=86400' }, continue: true },
+    { src: '/(ort/.*|scan/.*|chat/.*|part-.*)', headers: { 'cache-control': 'public, max-age=86400' }, continue: true },
     { src: '/(mcp|api/.*)', dest: '/server' }, { handle: 'filesystem' }, { src: '/(computer|how|privacy|security)', dest: '/$1.html' }, { src: '/.*', status: 404 },
   ] }, null, 2));
   return out;

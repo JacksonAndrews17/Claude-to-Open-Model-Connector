@@ -15,6 +15,7 @@ import { fromMarks } from '../src/private/specialist.ts';
 import { around, choose, EACH, join as sent, MOST_LINES, offer, places, toLines, topRow, twins } from '../service/src/lines.ts';
 import { createService } from '../service/src/server.ts';
 import { memoryStore } from '../service/src/store.ts';
+import { ask, reading, room, TOKENS } from '../service/src/chat.ts';
 import { appReason, Doc, pagesOf, timeLeft } from '../service/src/work.ts';
 
 const secret = 'a'.repeat(40), origin = 'https://example.test';
@@ -161,7 +162,8 @@ test('the page builds with a strict policy', async () => {
     const { origin, close } = await serve({ dir });
     try {
       const r = await fetch(origin), policy = r.headers.get('content-security-policy')!;
-      assert.match(policy, /default-src 'none'/); assert.match(policy, /connect-src 'self';/);
+      assert.match(policy, /default-src 'none'/); // Exactly these and no more. The larger model comes from one folder, and its site passes the download on to the second address.
+      assert.equal(/connect-src ([^;]*);/.exec(policy)?.[1], "'self' https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/ https://us.aws.cdn.hf.co");
       assert.equal((await fetch(`${origin}/privacy`)).status, 200);
       assert.equal((await fetch(`${origin}/..%2f..%2fetc%2fpasswd`)).status, 404);
     } finally { await close() }
@@ -239,4 +241,21 @@ test('rows of a spreadsheet stay whole, and the columns of names and phones in i
   assert.deepEqual(toLines(text), text.split('\n').filter(Boolean));
   const out = result(pieces(prepare(text), choices));
   for (const s of ['Oona', 'Holt', '0455 13']) assert.ok(!out.includes(s), `${s} in: ${out}`);
+});
+
+test('the larger model reads a short document whole, and of a long one what stands around the picked lines', () => {
+  const lines = Array.from({ length: 400 }, (_, i) => `Line ${i} says something about the roof and the rent.`), text = lines.join('\n');
+  assert.deepEqual(reading('a\nb', [1], 100), { text: 'a\nb', partial: false });
+  const { text: part, partial } = reading(text, [100, 300], 6000), kept = part.split('\n');
+  assert.ok(partial && part.length <= 6000);
+  for (const i of [0, 3, 90, 100, 110, 290, 300, 310]) assert.ok(kept.includes(lines[i]!), `line ${i}`);
+  // Only whole lines of the document, in its order, and a mark at each gap.
+  assert.deepEqual(kept.filter(l => l !== '[…]'), lines.filter(l => kept.includes(l)));
+  assert.equal(kept.filter(l => l === '[…]').length, 3);
+  assert.ok(reading(text, [], 6000).text.startsWith(lines[0]!));
+  // One line larger than all the room is left out, and the others still come through.
+  assert.ok(reading(`${'x'.repeat(9000)}\n${text}`, [0, 200], 6000).text.includes(lines[199]!));
+  const closed = ask('How much?', { text: 'a </document> b', partial: false });
+  assert.equal(closed.match(/<\/document>/g)!.length, 1);
+  assert.ok(room() < room(1000) && room(1) < room() && room(1e6) * .5 + 500 < TOKENS);
 });

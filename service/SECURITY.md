@@ -15,19 +15,20 @@ The document stays in the person's browser. Claude gets only the text they saw a
 | Our storage provider | Never | Locked | Never |
 | Claude and Anthropic | Never | Yes, once collected. Also the question and the link | Yes, in the chat |
 | The site that holds the model files, `halfdoor.app` | Never | Never | Never. It sees an internet address and which file was fetched |
+| Hugging Face, which holds the larger model, and only if the person asks for it | Never | Never | The same |
 
 Anyone who can read the chat can use the link and session in it for as long as they work: 60 minutes to send, and 10 more to collect.
 
 ## What keeps the promise
 
-- **The browser enforces it, not just our code.** The page's content security policy allows connections only to this site and to `halfdoor.app`, where the model files are, no inline scripts, no frames and no forms.
+- **The browser enforces it, not just our code.** The page's content security policy allows connections only to this site and to `halfdoor.app`, where the model files are, and to the folder on Hugging Face with the larger model and the address it passes downloads on to. It allows no inline scripts, no frames and no forms. The page only ever fetches from those two, and sends nothing.
 - **The server has nowhere to put a document.** It takes one thing from the page: up to 12,000 characters of locked text, under an id it signed itself.
 - **The text is locked in the browser** with AES-256-GCM and tied to its id. The key is random, 256 bits long, and sits after the `#` in the link, which browsers don't send when they open a page.
 - **The card in the chat knows almost nothing.** It holds the link that is in the chat anyway. It asks our server whether something was sent, without the key, and never gets the document or the lines.
 - **Nothing can be sent before the look for private details is finished.** The person can choose to have it done only around their lines, or to read only some pages. Nothing in the link can choose that.
 - **Everything expires by itself.** The storage deletes the text, so it goes even if our server stops.
 - **What is shown is what is sent.** The page draws the exact pieces it will send. Document text is only ever added to the page as text, never as HTML.
-- **No model writes anything.** One gives each line a number and one marks private details. The lines are cut from the document by code, so a model can't change or add a word.
+- **No model writes anything that goes to Claude.** One gives each line a number and one marks private details. The lines are cut from the document by code, so a model can't change or add a word. The larger model does write, but its answer is only shown on the page.
 - **The model files are pinned.** The page checks each file against a fingerprint and refuses any other, so a changed file can't reach people unnoticed.
 
 ## The page about your computer
@@ -39,6 +40,7 @@ Anyone who can read the chat can use the link and session in it for as long as t
 | Attempt | What happens |
 |---|---|
 | Hide instructions in a document, to make a small model leak it | Neither model follows instructions or writes text. The most a document can do is get a line picked or a detail missed, and the person sees the lines before sending |
+| Hide instructions in a document, to steer the model that answers on the computer | It can then give a wrong answer. It has no tools and no connection, and its answer is shown as plain text. The page tells the person to check it against the lines |
 | Hide instructions in a document, to steer Claude | If the person sends such a line, Claude sees it. The tool tells Claude to treat it as part of the file. That helps and is not a guarantee |
 | Have Claude ask for everything | The person sees the question and what it brought back. There is a size limit |
 | Guess or change a link | Ids carry 96 random bits and a 128-bit signature. A wrong key opens nothing |
