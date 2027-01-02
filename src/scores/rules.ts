@@ -2,8 +2,10 @@
 import { WORK_KINDS } from '../contract/index.ts';
 import type { KindScore, WorkKind } from '../contract/index.ts';
 
-/** `good` needs this many right, and even the low end of the range at this. 18 of 20 passes, 17 of 20 does not. */
-const GOOD = { right: 0.9, low: 0.69 };
+/** `good` needs this many right. Never below our own pass mark for that kind, so nothing is suggested that we would fail ourselves. Of 20 tasks that is 18, and 19 for copying: a wrong amount or date looks just like a right one. */
+const GOOD: Readonly<Record<WorkKind, number>> = { copy: 0.95, sort: 0.9, judge: 0.9, write: 0.9, check: 0.9 };
+/** And the low end of the range has to be here, so a few lucky answers are not enough. */
+const GOOD_LOW = 0.69;
 /** Below this, somebody else is likely to do it better. */
 const WEAK = 0.6;
 /** So many answers the person marked before they count for more than a check or a test. */
@@ -37,7 +39,7 @@ export function range(right: number, of: number): { low: number; high: number } 
 export interface Tally { right: number; of: number; /** Day of the last one. */ when?: string }
 export function measured(kind: WorkKind, basis: Exclude<KindScore['basis'], 'guess'>, t: Tally): KindScore {
   const right = round(t.right / t.of), r = range(t.right, t.of);
-  return { kind, right, ...r, basis, tasks: t.of, ...(t.when && { when: t.when }), suggestion: right < WEAK ? 'better_elsewhere' : right >= GOOD.right && r.low >= GOOD.low ? 'good' : 'check_more' };
+  return { kind, right, ...r, basis, tasks: t.of, ...(t.when && { when: t.when }), suggestion: right < WEAK ? 'better_elsewhere' : right >= GOOD[kind] && r.low >= GOOD_LOW ? 'good' : 'check_more' };
 }
 /** Always `not_tried`: a size alone is no reason to keep work away from a model. */
 export function guess(kind: WorkKind, billions: number | undefined): KindScore {
