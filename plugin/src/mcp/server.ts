@@ -4,7 +4,8 @@ import type { ServerContext } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
-import { LwError, SERVED_TOOLS, TOOLS } from '../contract/index.ts';
+import { randomBytes } from 'node:crypto';
+import { LwError, SERVED_TOOLS, TOOLS, VIEW_TOOLS } from '../contract/index.ts';
 import type { ToolOutput } from '../contract/index.ts';
 import type { Caller } from '../core/api.ts';
 import type { Client } from '../daemon/client.ts';
@@ -39,8 +40,27 @@ async function listTasks(core: Client, id?: string): Promise<ToolOutput<'list_ta
 }
 
 /** MCP Apps: a page the Claude app can draw inside the chat. It shows the whole floor, or one job after start_job. */
-const UI = 'io.modelcontextprotocol/ui', FLOOR_URI = 'ui://halfdoor/floor', UI_MIME = 'text/html;profile=mcp-app';
+const UI = 'io.modelcontextprotocol/ui', FLOOR_URI = 'ui://halfdoor/floor', ROOM_URI = 'ui://halfdoor/room', UI_MIME = 'text/html;profile=mcp-app';
 const FLOOR_PAGES = ['halfdoor-floor-chat.html', 'halfdoor-floor.html'].map(f => new URL(`../../dashboard/${f}`, import.meta.url));
+
+/**
+ * Written into the page each time it is handed out, and needed for the two tools behind its buttons. It keeps out callers
+ * that never had the page. Some apps let Claude read the page too, so it is no proof of a person: src/core/view.ts
+ * lets the buttons do only what is harmless whoever presses.
+ */
+const KEY = randomBytes(24).toString('base64url');
+
+/** The live view in a few sentences, for an app that shows no picture. */
+export function inWords(s: ToolOutput<'floor_status'>): string {
+  const n = (k: number, one: string, more = `${one}s`) => `${k.toLocaleString('en-US')} ${k === 1 ? one : more}`;
+  const on = s.jobs.filter(j => ['queued', 'running', 'waiting_approval'].includes(j.status)), sum = (k: 'units' | 'done' | 'failed' | 'waiting_approval') => on.reduce((t, j) => t + j.progress[k], 0), waits = sum('waiting_approval');
+  return [
+    s.stopped ? 'Everything is stopped. Only the person can let work start again.' : s.paused ? 'Work is paused. It goes on once the person says so.' : on.length ? `${n(on.length, 'job is', 'jobs are')} under way, with ${sum('done') + sum('failed')} of ${n(sum('units'), 'file')} read.` : 'No job is running.',
+    waits ? `${n(waits, 'answer waits', 'answers wait')} for the person in the review window.` : '',
+    s.chars_to_claude ? `Claude has received ${n(s.chars_to_claude, 'character')} so far.` : 'Claude has received nothing so far.',
+    'To see more, or to go on, open the Halfdoor app on this computer, or ask Claude to open it.',
+  ].filter(Boolean).join(' ');
+}
 
 const run: Record<Tool, (core: Client, c: Caller, i: any, signal: AbortSignal, drawsPages: boolean) => Promise<object>> = {
   setup_status: (core, _c, i) => core.setupStatus(i),
@@ -48,7 +68,7 @@ const run: Record<Tool, (core: Client, c: Caller, i: any, signal: AbortSignal, d
   show_floor: async (core, _c, _i, _signal, drawsPages) => {
     const status = await core.floorStatus();
     if (!drawsPages) await core.openFloor();
-    return { ...status, shown: drawsPages ? 'chat' : 'browser' };
+    return { ...status, shown: drawsPages ? 'chat' : 'browser', say: inWords(status) };
   },
   list_sources: (core, c) => core.listSources(c),
   list_tasks: (core, _c, i) => listTasks(core, i.task),
@@ -84,6 +104,28 @@ function drawsPages(server: McpServer, ctx: ServerContext): boolean {
   return can?.extensions?.[UI] !== undefined;
 }
 
+const failed = (e: unknown) => {
+  if (!(e instanceof LwError)) console.error(e);
+  const error = e instanceof LwError ? { code: e.code, message: e.message } : { code: 'internal', message: 'Something went wrong inside Halfdoor.' };
+  return { isError: true, content: [{ type: 'text' as const, text: JSON.stringify({ error }) }] };
+};
+
+/** The tools behind the live view. Listed only for apps that draw it, and marked as not for the model. */
+function viewTools(server: McpServer, core: Client) {
+  const tools = Object.entries(VIEW_TOOLS).map(([name, { title, description, annotations, input, output }]) => {
+    const handler = async (args: any, ctx: ServerContext) => {
+      try {
+        if (!drawsPages(server, ctx) || args.key !== KEY) throw new LwError('bad_input', 'Only the live view can use this. The person can open the Halfdoor app instead.');
+        const { key: _, ...rest } = args, result = name === 'view_state' ? await core.viewState() : await core.viewPress(rest);
+        return { structuredContent: result, content: [{ type: 'text' as const, text: JSON.stringify(result) }] };
+      } catch (e) { return failed(e) }
+    };
+    return server.registerTool(name, { title, description, annotations, inputSchema: input as any, outputSchema: output as any, _meta: { ui: { resourceUri: FLOOR_URI, visibility: ['app'] } } }, handler as any);
+  });
+  for (const t of tools) t.enabled = false;
+  return (tell: boolean) => { for (const t of tools) if (!t.enabled) { if (tell) t.enable(); else t.enabled = true } };
+}
+
 function build(core: Client): McpServer {
   const server = new McpServer({ name: 'halfdoor', version: VERSION }, { instructions: INSTRUCTIONS });
   for (const name of SERVED_TOOLS) {
@@ -92,17 +134,21 @@ function build(core: Client): McpServer {
       try {
         const result = await run[name](core, { app: appName(server, ctx) }, args, ctx.mcpReq.signal, drawsPages(server, ctx));
         return { structuredContent: result, content: [{ type: 'text' as const, text: JSON.stringify(result) }] };
-      } catch (e) {
-        if (!(e instanceof LwError)) console.error(e);
-        const error = e instanceof LwError ? { code: e.code, message: e.message } : { code: 'internal', message: 'Something went wrong inside Halfdoor.' };
-        return { isError: true, content: [{ type: 'text' as const, text: JSON.stringify({ error }) }] };
-      }
+      } catch (e) { return failed(e) }
     };
-    server.registerTool(name, { title, description, annotations, inputSchema: input as any, outputSchema: output as any, ...((name === 'show_floor' || name === 'start_job') && { _meta: { ui: { resourceUri: FLOOR_URI } } }) }, handler as any);
+    server.registerTool(name, { title, description, annotations, inputSchema: input as any, outputSchema: output as any, ...((name === 'show_floor' || name === 'start_job') && { _meta: { ui: { resourceUri: name === 'show_floor' ? ROOM_URI : FLOOR_URI } } }) }, handler as any);
   }
-  server.registerResource('floor', FLOOR_URI, { title: 'Live floor', mimeType: UI_MIME }, async () => ({
-    contents: [{ uri: FLOOR_URI, mimeType: UI_MIME, text: await readFile(FLOOR_PAGES[0]!, 'utf8').catch(() => readFile(FLOOR_PAGES[1]!, 'utf8')), _meta: { ui: { prefersBorder: true } } }],
-  }));
+  const forView = viewTools(server, core);
+  // Older apps say once, at the start, what they can draw. Newer ones say it with each request, and ask for the page before they draw it.
+  server.server.oninitialized = () => { if (server.server.getClientCapabilities()?.extensions?.[UI] !== undefined) forView(false) };
+  // Asked to show Halfdoor, it opens beside the chat where the app can do that. A job's card stays in the chat.
+  for (const [name, uri, title, ui] of [['floor', FLOOR_URI, 'Live floor', {}], ['room', ROOM_URI, 'Halfdoor', { preferredDisplayMode: 'fullscreen' }]] as const) {
+    server.registerResource(name, uri, { title, mimeType: UI_MIME }, async (_uri, ctx) => {
+      const page = await readFile(FLOOR_PAGES[0]!, 'utf8').catch(() => readFile(FLOOR_PAGES[1]!, 'utf8'));
+      if (drawsPages(server, ctx)) forView(true);
+      return { contents: [{ uri, mimeType: UI_MIME, text: page.replace('%HALFDOOR_KEY%', KEY), _meta: { ui: { prefersBorder: true, ...ui } } }] };
+    });
+  }
   server.registerPrompt('set-up', { title: 'Set up Halfdoor', description: 'Get ready to work with private files, step by step, here in the chat.' },
     () => ({ messages: [{ role: 'user', content: { type: 'text', text: 'Help me set up Halfdoor, one step at a time. I may not be technical.' } }] }));
   for (const { t, say } of [...TASKS.map(t => ({ t, say: (folder?: string) => taskPrompt(t, folder) })), ...JOBS.map(t => ({ t, say: (folder?: string) => jobPrompt(t, folder) }))]) {

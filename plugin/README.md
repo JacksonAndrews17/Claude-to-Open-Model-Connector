@@ -80,7 +80,7 @@ You can keep a job and ask for it again next month. Halfdoor keeps the steps, an
 - "What ready-made tasks are there for bills?" There are 13 simple ones, for legal, accounting, health and household paperwork. Each tells you what to check afterwards.
 - "Write a thank-you letter to each donor in my private folder. Use the same wording for everyone."
 - "Do the bills job we kept, on my open folder."
-- "Show me the live view." You see who is working on what.
+- "Show me what Halfdoor is doing." You see your jobs in the chat, and can pause or stop them there.
 
 ## Install
 
@@ -155,6 +155,7 @@ Don't use Claude Code on Windows with a private folder. The protection that keep
 - **Looking things up online.** Some jobs need more than your files, such as today's tax rate. Your model stays offline until you say otherwise, for a folder or for one job: see the words each time, be asked only when they look private, or let it look freely. It can search and read pages, and nothing else. History lists everything that went out. [What leaves your computer](https://github.com/JacksonAndrews17/Halfdoor/blob/main/PRIVACY.md#looking-things-up-online).
 - **From letter to mail.** A finished letter can open in your own mail app as a new message. You add who it is for and press Send there. Your mail app may save it online as soon as it opens.
 - **Private chat.** A bar at the bottom of the app lets you talk to the model that reads your files. Ask about your own files, have an answer changed before Claude gets it, or say how you want answers written. Claude can't see the chat, and nothing in it is sent unless you send it.
+- **Pause.** Files being read are finished and no others are started, until you press **Go on**.
 - **Stop everything.** One button in the app stops every job. Answers that were waiting for you are dropped, not sent.
 - **How often it checks with you.** You read every answer until you choose otherwise, for one folder or all of them. Only you can change it, also for folders you add later. Answers from scans wait for you until you change that too. [What each choice does](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#how-often-halfdoor-checks-with-you).
 - **Every limit is yours.** The careful choice is where you start, not a lock. Halfdoor says once what could go wrong, and then does what you chose. Claude can't change any of it. [Every limit you can change](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#change-any-limit).

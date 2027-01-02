@@ -18,6 +18,7 @@ import type { KeptStore } from '../tasks/kept.ts';
 import type { Online } from '../online/online.ts';
 import type { Preview } from '../private/preview.ts';
 import type { LocalScores } from '../scores/scores.ts';
+import type { View } from './view.ts';
 
 /** Which Claude app is calling, from the MCP handshake. Such as "claude-code". */
 export interface Caller { app: string; /** Started by the person on the setup page, and logged as theirs. Only code in the helper can set it. */ person?: true }
@@ -70,6 +71,12 @@ export interface LocalCore extends Core {
   askModelAgain(): Promise<void>;
   /** The person cancels one job from the local dashboard. Logged as theirs, not Claude's. */
   cancelForPerson(jobId: string): void;
+  /** No new file is begun while this is true. Work of another kind has to look here itself before each step. */
+  readonly paused: boolean;
+  pause(): void;
+  goOn(): void;
+  /** The live view inside Claude. */
+  view: View;
   /** Called when something needs the person. Set by whoever can show it. */
   onWaiting?: () => void;
 }

@@ -27,6 +27,7 @@ export interface Unseen {
   add(j: UnseenJob): void;
   /** Ends what runs for this job. Answers that are finished stay. */
   halt(p: Plan): void; stop(): void; close(): void;
+  /** After a pause, which doesn't count as time without the model. */ wentOn(): void;
   /** Something could start now. */ readonly ready: boolean;
   /** Places taken at the model. */ readonly running: number;
   readonly active: boolean;
@@ -118,6 +119,7 @@ export function createUnseen(o: {
     halt(p) { for (const g of going) if (g.plan === p) end(g, 'cancelled'); o.onFree() },
     stop() { for (const g of going) end(g, 'cancelled') },
     close() { for (const g of going) end(g, 'cancelled') },
+    wentOn() { for (const g of going) delete g.since },
     get ready() { return ready().length > 0 },
     get running() { return [...going].reduce((n, g) => n + g.running.size, 0) },
     get active() { return going.size > 0 },

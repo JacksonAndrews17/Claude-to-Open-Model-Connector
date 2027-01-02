@@ -238,6 +238,18 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 - **The summary after a job** holds counts only. It comes from the event log and from text that Claude may already have.
 - **Do this again** copies a sentence for the chat with the job's name and the folder's id, both of which Claude already has. Nothing starts by itself.
 
+### The live view inside Claude, and pause
+
+The view is a page that the Claude app draws in the chat ([`chat-page.js`](../dashboard/chat-page.js)). It talks to Halfdoor through two tools, `view_state` and `view_press` ([`contract/view.ts`](../src/contract/view.ts), [`core/view.ts`](../src/core/view.ts)). They are marked as not for the model, listed only for apps that say they can draw the page, and need a key that is written into the page each time it is handed out.
+
+- **None of that proves that a person pressed.** An app may let Claude read the page, and the press passes through the app. So a button does only what is harmless if Claude had pressed it: stop a job, stop everything, pause, or open one of Halfdoor's own screens.
+- **Starting a private job, going on and allowing work again** open the right screen in Halfdoor instead, unless the person chose `in_chat: start`.
+- **It shows only what Claude can get another way.** Labels, counts and titles of kept jobs. A job the person began is called "A private job". No file name, no answer, no reason. Nothing can be approved, edited or loosened there.
+- **A job that stays with the person** looks the same whatever becomes of it, and every press on it gets the same answer at the same speed, also when the job is gone. Its progress shows only where `follow` is `progress` or more.
+- **The log** marks these presses with `from: "view"`.
+
+**Pause** (`floor.paused`, `floor.went_on`) holds every job, seen and unseen. Files being read are finished, no other is begun, and nothing is lost. It outlasts a restart. Time spent paused doesn't count as time without the model app. Stop everything ends a pause. The private chat, previews and the short check go on. Claude is told that work is paused, and nothing about what was under way out of its sight.
+
 ### Limits the person can lift
 
 Every protection is a starting point. The person can change it, and Claude, a file, a web page and a connected terminal can't. The careful value comes first and is in force until they choose.
@@ -251,6 +263,7 @@ Every protection is a starting point. The person can change it, and Claude, a fi
 | `same_name` when saving | `both`, `replace` | `/api/limits` |
 | `keep_results` not saved yet | `memory`, `disk` | `/api/limits` |
 | `rounds` Claude may ask for | `few`, `any` | `/api/limits` |
+| `in_chat`: what buttons in the view inside Claude may do | `stop`, `start` | `/api/limits` |
 | What Claude gets from a full job with steps | `nothing`, `progress`, `answers`, `doubts` | `/api/follow`, for each private folder |
 
 - **A looser value needs `confirm: true`,** after one warning that says what could happen. A stricter one applies at once. They are kept in `agreed.json`, and damage there counts as never chosen. The settings file can't set them. A new limit is a line in `LIMITS` in [`agreed.ts`](../src/private/agreed.ts) and a row in `63-settings.js`.
@@ -267,7 +280,7 @@ Every protection is a starting point. The person can change it, and Claude, a fi
 
 These stay as they are, because lifting them would not give the person anything they can't have another way, or would hurt someone who never chose it:
 
-- Only the person changes settings, and only they start work again after Stop everything.
+- Only the person changes settings. Only they start work again after Stop everything, unless they let buttons inside Claude do that too (`in_chat`).
 - No tool changes or deletes the person's own files, and a label can't be used in a code step.
 - System places and other people's accounts are not read.
 - Mail is read only, on this computer.
