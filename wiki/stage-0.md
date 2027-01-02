@@ -141,6 +141,27 @@ The short check's 20 writing tasks, one run each, on Linux. This is not the test
 - The larger version was weak elsewhere: 16 of 20 at copying, 10 at sorting and 9 at judging. So it is suggested for writing only.
 - How well it finds private details hasn't been measured. The main model does that.
 
+### A whole job with one model and with two
+
+A small comparison from 2 January 2027, on a Mac laptop with the build of commit `4a111b9`. One job with five steps read the 26 invented repair messages in [`fixtures/work/repairs`](../fixtures/work/README.md): copy the home and the times, sort by trade, judge the speed and who does the repair, write a reply, check the reply. It ran once with `qwen3.5:4b` for everything, and once with NVIDIA's model for judging and checking and `qwen3.5:4b` for the rest.
+
+| Right answers | `qwen3.5:4b` alone | The two together |
+|---|---|---|
+| Judge: how quick it has to be | 13 of 26 | 19 of 26 |
+| Judge: whether the co-op does it | 17 of 26 | 24 of 26 |
+| Sort: trade | 24 of 26 | 24 of 26 |
+| Copy: home | 23 of 26 | 23 of 26 |
+| Copy: when someone can come | 17 of 26 | 17 of 26 |
+| Write: replies without a fault | 9 of 26 | 8 of 26 |
+| Check: faulty replies it doubted | 16 of 17 | 17 of 18 |
+| Check: good replies it doubted | 8 of 9 | 5 of 8 |
+
+- **Better at the judging steps, and only there.** For three messages the one model gave no answer about speed or who does it. The two together always gave one.
+- **Most replies had a fault both times,** so a person has to read every one.
+- **Two models took about as long as one.** Each model does its step for every file before the next one starts, so the job changes model only three times.
+- **Too little to promise more.** It is one run each, on one kind of job, from the set that was already used to find out what to improve. The replies were marked by looking for set words, which is strict and can be wrong.
+- **Memory:** that build could keep both models open at once, which this laptop had no room for. It was fixed afterwards. With 16 GB or less, only one of Halfdoor's models is open at a time. A short job with both models was repeated after the fix and stayed within that.
+
 ## What gets past redaction
 
 All files, people and details are invented. The worker is assumed to copy out the whole file, which is the hardest case.
