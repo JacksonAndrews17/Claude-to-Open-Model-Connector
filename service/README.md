@@ -67,5 +67,4 @@ The exact files for Vercel have been run on one computer, with a stand-in for Up
 
 ## Credits
 
-- [ms-marco-MiniLM-L6-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) by the Sentence Transformers authors, Apache 2.0, in the [browser form by Xenova](https://huggingface.co/Xenova/ms-marco-MiniLM-L-6-v2). Used as published.
-- The private-detail model, its runtime and its word list are in [CREDITS.md](../CREDITS.md).
+The models, the runtime and the word lists are in [CREDITS.md](../CREDITS.md).
