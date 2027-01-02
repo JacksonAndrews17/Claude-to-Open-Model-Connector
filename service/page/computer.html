@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your computer · Halfdoor</title>
+<meta name="description" content="Tell Claude a few facts about your computer, so it can suggest AI models that run on it.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/computer.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="https://halfdoor.app"><img src="/icon.svg" alt="" width="28" height="28">Halfdoor</a>
+  <p class="code" id="code" hidden>Code <b></b></p>
+</header>
+<main>
+  <p class="notice" id="notice" role="alert" hidden></p>
+
+  <section id="ask">
+    <h1>Which AI models suit your computer?</h1>
+    <p class="lead" id="lead"></p>
+    <p class="small" id="belongs" hidden>This page belongs to the chat that shows code <b></b>. If you didn't get the link from your own chat with Claude, close this page.</p>
+    <div class="card facts">
+      <div><label for="system">Kind of computer</label><select id="system"></select></div>
+      <div id="chip-row" hidden><label for="chip">Chip</label><select id="chip" aria-describedby="chip-help"></select><p class="small" id="chip-help">Apple menu, then About This Mac.</p></div>
+      <div><label for="memory">Memory</label><select id="memory" aria-describedby="memory-help"></select><p class="small" id="memory-help"></p></div>
+      <div id="card-row" hidden><label for="card">Memory of a separate graphics card</label><select id="card" aria-describedby="card-help"></select><p class="small" id="card-help"></p></div>
+      <div><label for="free">Free disk space (optional)</label><select id="free"></select></div>
+      <p class="small" id="found" hidden></p>
+    </div>
+    <div class="card sheet" id="sheet" hidden>
+      <h2>Claude will receive exactly this</h2>
+      <p id="out" class="facts-out" role="status"></p>
+      <p class="small">Nothing else about your browser or computer is sent.</p>
+    </div>
+    <div class="row actions"><button class="main wide" id="send" type="button" disabled></button></div>
+    <p class="small" id="no" hidden>Don't want to? Close this page. You can also just tell Claude what you have.</p>
+  </section>
+
+  <section id="done" hidden>
+    <div class="card center">
+      <svg class="tick" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M15 25l6.5 6.5L34 18"/></svg>
+      <h1 id="done-title" tabindex="-1">Done. Go back to Claude and say it's sent.</h1>
+      <p>Claude can collect it for 10 minutes. After that our copy is deleted.</p>
+      <div class="row middle"><button id="undo" type="button">Take it back</button></div>
+    </div>
+  </section>
+
+  <section id="list" hidden>
+    <h1 id="list-title" tabindex="-1">Models that suit this computer</h1>
+    <p class="lead">None is the default, so take the one you like. Speeds are estimates. This list was made on this page, and nothing was sent.</p>
+    <div class="card"><ul class="models" id="models"></ul></div>
+    <div class="row"><a class="button main" href="https://halfdoor.app">Get Halfdoor for this computer</a><button id="back" type="button">Change the details</button></div>
+    <p class="small">The app looks at the computer itself and downloads a model only after you choose one. It takes any other model too.</p>
+  </section>
+</main>
+<footer><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="/security">Security</a><a href="https://github.com/JacksonAndrews17/Halfdoor">Source code</a></footer>
+</body>
+</html>

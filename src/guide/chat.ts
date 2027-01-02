@@ -4,7 +4,8 @@
  * It adds folders only as private, only those the person picks in their own folder chooser, and can't approve, open or loosen anything.
  */
 import { LwError } from '../contract/index.ts';
-import { HIDING_TESTED, isFallback } from './models.ts';
+import { known } from './catalog.ts';
+import { canDownload } from './fit.ts';
 import type { ToolInput, ToolOutput } from '../contract/index.ts';
 import type { Found } from '../setup.ts';
 import { DOWNLOAD_PAGE } from './apps.ts';
@@ -31,6 +32,8 @@ export interface ChatParts {
   /** Removes the made-up letters once they have done their job. */
   tidyPractice: () => Promise<void>;
   addFolders: (paths: string[]) => number;
+  /** Opens Halfdoor at the choice of model, which only the person can make there. */
+  openModels: () => void;
   openSite: (url: string) => void;
   /** The small model that only finds private details. */
   privacyCheck: PrivacyCheck;
@@ -47,7 +50,7 @@ const OPEN_WAIT = 20, PICK_WAIT = 40;
 const SAY: Record<Status['next'], string> = {
   get_app: 'The local model needs a free app called Ollama. If they agree, call set_up with step "model_app" to open its download page. They install and open it, then tell you.',
   open_app: 'The model app is installed but not answering. If they agree, call set_up with step "model_app" to open it.',
-  get_model: 'Tell them the suggested model. If it is installed already, say that a suitable model is there. If not, say its size and that it downloads once. If they agree, call set_up with step "model".',
+  get_model: 'Show them every model in suggested_models in a few plain words: who makes it, why it suits this computer, its size, its expected speed, its license, and whether Halfdoor tested it. Pass on a note if there is one. Say which are on the computer already. Halfdoor has no default, so let them pick. You may say which you would take and why. They can also name any other model from ollama.com/library, and change it later in the Halfdoor window. When they have picked, call set_up with step "model" and that name.',
   wait: 'The model is downloading. They can keep using the computer. Call setup_status with wait_seconds to follow it, and say how far it is now and then.',
   practice: 'Offer a practice run on three made-up letters. If they agree, call set_up with step "practice". If they would rather skip it, go on to step "folder".',
   finish_practice: 'The practice is under way. Don\'t offer it again. Call check_job for it. If answers are waiting, say: "I\'ve opened the review window. Check what I\'ll receive, then come back here." If they can\'t find the window, open_page with "approval" brings it up.',
@@ -77,8 +80,10 @@ export function createChat(p: ChatParts): Chat {
   const pause = () => new Promise<void>(ok => { setTimeout(ok, pollMs) });
 
   async function look(): Promise<Status> {
-    const s = await p.state(), best = s.offers.find(o => o.suggested)!;
-    const found = s.apps.flatMap(a => a.models).find(m => !isFallback(m, s.memory_gb)), d = s.download;
+    const s = await p.state();
+    /** One that is here already and isn't on our list. Only the first, because a name the person gave a model can say anything. */
+    const found = s.apps.flatMap(a => a.models).find(m => !known(m)), d = s.download;
+    const offers = s.offers.filter(o => o.suggested || o.installed).slice(0, found ? 5 : 6);
     const mine = s.folders.length;
     const app: Status['app'] = s.apps[0] ? { state: 'open', name: s.apps[0].app as 'Ollama' | 'LM Studio' }
       : (i => i ? { state: 'closed' as const, name: i.name } : { state: 'missing' as const })(p.system.installed());
@@ -89,16 +94,16 @@ export function createChat(p: ChatParts): Chat {
     if (picking) folder = 'choosing';
     const its = p.halfdoorApp?.(), own = its && (its.installed() ? 'installed' as const : 'not_installed' as const);
     const check = p.privacyCheck.state(), offerCheck = !offeredCheck && (check === 'missing' || check === 'failed') && ['practice', 'add_folder', 'ready'].includes(next);
-    const note = next === 'get_model' && !best.installed && !found ? best.note : undefined;
-    if (note) warned.add(best.name);
+    if (next === 'get_model') for (const o of offers) if (o.note) warned.add(o.name);
     return {
-      ready: next === 'ready', next, say: folder === 'added' ? `${FOLDER.added} ${SAY[next]}` : folder ? FOLDER[folder] : offerCheck ? `${CHECK} ${SAY[next]}` : own === 'not_installed' && next === 'practice' && !offered ? `${OWN_APP} ${SAY[next]}` : next === 'get_model' && agreed === best.name && best.installed ? 'The download is finished, and they agreed to this model already. Call set_up with step "model" to start using it.' : note ? `Before they decide, tell them: "${note}" It is advice, and they can go on. ${SAY[next]}` : SAY[next],
+      ready: next === 'ready', next, say: folder === 'added' ? `${FOLDER.added} ${SAY[next]}` : folder ? FOLDER[folder] : offerCheck ? `${CHECK} ${SAY[next]}` : own === 'not_installed' && next === 'practice' && !offered ? `${OWN_APP} ${SAY[next]}` : next === 'get_model' && agreed && s.apps.some(a => a.models.includes(agreed!) || a.models.includes(`${agreed}:latest`)) ? 'The download is finished, and they agreed to this model already. Call set_up with step "model" to start using it.' : SAY[next],
       computer: { system: s.platform, memory_gb: s.memory_gb, ...(s.free_gb !== undefined && { free_gb: s.free_gb }) },
       app,
       ...(s.model && { model: { name: s.model.name, ready: s.model.ready } }),
-      ...(next === 'get_model' && { suggested_model: found && !best.installed
-        ? { name: found, installed: true, about: 'Already on this computer. We have not tested every model, so check its answers.' }
-        : { name: best.name, installed: best.installed, about: `${best.tier}. ${best.about}${HIDING_TESTED.includes(best.name) ? '' : ' We have not tested how well it finds private details.'}`, ...(!best.installed && { download_gb: best.gb }) } }),
+      ...(next === 'get_model' && { suggested_models: [
+        ...offers.map(({ name, title, maker, gb, about, speed, license, installed, room, note }) => ({ name, title, maker, installed, ...(!installed && { download_gb: gb }), about, speed, license, ...((note || (!room && !installed)) && { note: [note, !room && !installed && 'There isn\'t enough free disk space for it now.'].filter(Boolean).join(' ') }) })),
+        ...(found ? [{ name: found, title: found, installed: true, about: 'Already on this computer, and not on our list. We haven\'t tested it, so check its answers.' }] : []),
+      ] }),
       ...(d && { download: { name: d.name, state: d.state, percent: d.total ? Math.floor(d.done / d.total * 100) : 0, ...(d.message && { message: d.message }) } }),
       ...(own && { halfdoor_app: own }),
       privacy_check: check,
@@ -167,20 +172,28 @@ export function createChat(p: ChatParts): Chat {
           const apps = await p.apps(true);
           if (!apps.length) throw new LwError('model_offline', 'The model app is not open. Use the step "model_app" first.');
           if (s.download?.state === 'running') return s;
-          const name = model ?? s.suggested_model?.name ?? s.model?.name;
-          const has = name ? apps.find(a => a.models.includes(name) || a.models.includes(`${name}:latest`)) : undefined;
-          if (has) { await p.choose(has.app, name!); return look() }
+          const name = model ?? agreed;
+          if (!name) throw new LwError('bad_input', 'Halfdoor has no default model. Show them the ones in suggested_models, let them pick, and pass the name as model.');
+          const has = apps.find(a => a.models.includes(name) || a.models.includes(`${name}:latest`));
+          if (has) { await p.choose(has.app, name); return look() }
           const offer = (await p.state()).offers.find(o => o.name === name);
-          if (!offer) throw new LwError('bad_input', 'That model is not on this computer, and it is not one Halfdoor can download. Leave model out to use the suggested one.');
-          if (!apps.some(a => a.app === 'Ollama')) throw new LwError('model_offline', 'LM Studio is open but has no model. They can download one inside LM Studio, or open Ollama so that Halfdoor can do it.');
-          if (offer.note && !warned.has(offer.name)) {
-            warned.add(offer.name);
-            return { ...s, say: `Nothing is downloading yet. Tell them: "${offer.note}" It is advice. If they still want it, call set_up again with the same model.` };
+          // Names with a slash are other people's uploads, so the person types those in the Halfdoor window.
+          if (!offer && (name.includes('/') || !canDownload(name))) throw new LwError('bad_input', 'That model is not on this computer, and Halfdoor can\'t download it from here. Pick one from suggested_models or another name from ollama.com/library. For a model somebody uploaded themselves, the person can type its name in the Halfdoor window, in Settings, under the model.');
+          // The model also looks for private details, so once one is in use, a model we know nothing about can't take its place without the person seeing it.
+          if (!offer && s.model) {
+            p.openModels();
+            return { ...s, say: `Nothing changed, and ${s.model.name} is still the model in use. Halfdoor knows nothing about ${name}, so only they can switch to it. Halfdoor should now be open on their screen at the choice of model. They type the name under "Use any other model". Mention that the model also helps to find private details, so a weak one can miss more.` };
           }
+          if (!apps.some(a => a.app === 'Ollama')) throw new LwError('model_offline', 'LM Studio is open but has no such model. They can download one inside LM Studio, or open Ollama so that Halfdoor can do it.');
           const free = s.computer.free_gb;
-          if (free !== undefined && free < offer.gb + SPARE_GB) throw new LwError('too_large', `The model needs ${offer.gb} GB and some room to spare, and only ${free} GB is free. They need to free up space first.`);
-          await p.download(offer.name);
-          agreed = offer.name;
+          if (offer && free !== undefined && free < offer.gb + SPARE_GB) throw new LwError('too_large', `The model needs ${offer.gb} GB and some room to spare, and only ${free} GB is free. They need to free up space first.`);
+          const note = offer ? offer.note : `${name} is not on Halfdoor's list, so its size, its license and how well it works here are not known to us. Its page on ollama.com/library has them.`;
+          if (note && !warned.has(name)) {
+            warned.add(name);
+            return { ...s, say: `Nothing is downloading yet. Tell them: "${note}" It is advice. If they still want it, call set_up again with the same model.` };
+          }
+          await p.download(name);
+          agreed = name;
           return look();
         }
         case 'stop_download': {

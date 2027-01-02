@@ -10,7 +10,6 @@ import type { TestContext } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { START_ERROR_FILE } from '../src/daemon/client.ts';
-import { memoryNote, OFFERS } from '../src/guide/models.ts';
 import { LETTERS, practicePath, writeLetters } from '../src/guide/practice.ts';
 import { createCare } from '../src/private/care.ts';
 import type { CareOptions } from '../src/private/care.ts';
@@ -96,17 +95,6 @@ test('a strange or missing answer from GitHub is an ordinary message, and change
     await n.news.tick();
     assert.ok(!existsSync(join(n.home, 'news.json')));
   }
-});
-
-/* ---------- memory ---------- */
-
-test('a computer with little memory gets advice before the download, and a large one gets none', () => {
-  const [light, standard, stronger] = OFFERS as [typeof OFFERS[0], typeof OFFERS[0], typeof OFFERS[0]];
-  assert.match(memoryNote(standard!, 7.7)!, /8 GB of memory.*8\.4 GB.*too little.*Light is the better choice/);
-  assert.match(memoryNote(light!, 7.7)!, /can be slow/);
-  assert.match(memoryNote(light!, 3.8)!, /too little for any model/);
-  assert.match(memoryNote(stronger!, 15.6)!, /Standard is the better choice/);
-  assert.deepEqual([memoryNote(standard!, 15.6), memoryNote(stronger!, 32), memoryNote(light!, 32)], [undefined, undefined, undefined]);
 });
 
 /* ---------- details for support ---------- */

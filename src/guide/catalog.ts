@@ -1,0 +1,66 @@
+/**
+ * The models Halfdoor suggests, as plain data. The desktop app and Halfdoor online use this same list, so nothing here may need Node.
+ * To update it: change a line, set CHECKED to today, and check the size on the model's page in Ollama's library and the license
+ * on the page in `license.page`. Never write that we tested a model here. That comes from src/scores/tested.ts alone.
+ */
+import { TESTED } from '../scores/tested.ts';
+
+export const CHECKED = '2027-01-02';
+/** Where the figures below come from. */
+export const SOURCES = {
+  sizes: 'https://ollama.com/library', // Each model's own page. Where a page gives two sizes, the larger one is here.
+  index: 'https://artificialanalysis.ai/leaderboards/models?weights=open', // Read on 2027-01-01.
+} as const;
+
+export interface License { name: string; /** Free for any use, companies included, without conditions most people would meet. */ open: boolean; note?: string; page: string }
+export interface Model {
+  /** The exact name in Ollama. */
+  name: string; maker: string; title: string;
+  /** Download size in GB. */
+  gb: number;
+  /** The most memory it took in our own runs, in GB, mostly with the extra privacy check. LIMITATIONS.md, "Memory". Left out where we haven't measured it. */
+  used?: number;
+  /** Billions of parameters, all of them and those used for each word, for models that use only a part at a time. */
+  part?: readonly [active: number, all: number];
+  /**
+   * Our order from small to strong, for choosing only. Where Artificial Analysis publishes a score, `index` has it and the order follows it.
+   * The small ones have no score there, so they go by size. It is not a test result, and nobody is shown the number.
+   */
+  level: number; index?: number;
+  good: string; license: License;
+}
+
+const hf = (id: string) => `https://huggingface.co/${id}`;
+const apache = (id: string): License => ({ name: 'Apache 2.0', open: true, page: hf(id) });
+const mistral5 = (page: string): License => ({ name: 'Mistral 5 license', open: false, note: 'Free to use, except for companies with over $1 billion in yearly sales and for selling it as an online service.', page });
+
+export const MODELS: readonly Model[] = [
+  { name: 'granite4.2:3b', maker: 'IBM', title: 'Granite 4.2 3B', gb: 2.2, level: 1, good: 'Very small. Made for summaries, sorting and pulling facts out of text.', license: apache('ibm-granite/granite-4.2-3b') },
+  { name: 'ministral-3:3b', maker: 'Mistral', title: 'Ministral 3 3B', gb: 3.0, level: 1, good: 'Small, and made to run on ordinary computers.', license: apache('mistralai/Ministral-3-3B-Instruct-2512') },
+  { name: 'qwen3.5:2b', maker: 'Alibaba', title: 'Qwen3.5 2B', gb: 3.1, used: 6, level: 1, good: 'Small. In our test it missed a few more private details than the 4B.', license: apache('Qwen/Qwen3.5-2B') },
+  { name: 'nemotron-3-nano:4b', maker: 'NVIDIA', title: 'Nemotron 3 Nano 4B', gb: 2.9, level: 2, good: 'Small and light on memory.', license: { name: 'NVIDIA Nemotron Open Model License', open: false, note: 'NVIDIA\'s own license. Read it before business use.', page: hf('nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16') } },
+  { name: 'qwen3.5:4b', maker: 'Alibaba', title: 'Qwen3.5 4B', gb: 4.0, used: 8.4, level: 3, good: 'A good all-rounder for its size.', license: apache('Qwen/Qwen3.5-4B') },
+  { name: 'granite4.2:8b', maker: 'IBM', title: 'Granite 4.2 8B', gb: 5.3, level: 3, good: 'Made for office work: summaries, sorting and pulling facts out of text.', license: apache('ibm-granite/granite-4.2-8b') },
+  { name: 'ministral-3:8b', maker: 'Mistral', title: 'Ministral 3 8B', gb: 6.0, level: 4, good: 'A middle size that is made to run on ordinary computers.', license: apache('mistralai/Ministral-3-8B-Instruct-2512') },
+  { name: 'qwen3.5:9b', maker: 'Alibaba', title: 'Qwen3.5 9B', gb: 7.6, used: 10, level: 5, good: 'Makes fewer mistakes than the 4B and takes about twice as long.', license: apache('Qwen/Qwen3.5-9B') },
+  { name: 'gemma4:12b', maker: 'Google', title: 'Gemma 4 12B', gb: 8.0, level: 5, good: 'A strong middle size for reading and writing.', license: apache('google/gemma-4-12B-it') },
+  { name: 'ministral-3:14b', maker: 'Mistral', title: 'Ministral 3 14B', gb: 9.1, level: 5, good: 'The largest of Mistral\'s models for ordinary computers.', license: apache('mistralai/Ministral-3-14B-Instruct-2512') },
+  { name: 'gpt-oss:20b', maker: 'OpenAI', title: 'gpt-oss 20B', gb: 14, part: [3.6, 21], level: 6, good: 'Quick for its size. It thinks before it answers, which adds time.', license: apache('openai/gpt-oss-20b') },
+  { name: 'gemma4:26b', maker: 'Google', title: 'Gemma 4 26B', gb: 19, part: [4, 26], level: 7, good: 'Large, and quick for its size because it uses a part of itself at a time.', license: apache('google/gemma-4-26B-A4B-it') },
+  { name: 'inkling-2-mini', maker: 'Thinking Machines', title: 'Inkling 2 Mini', gb: 20, part: [5.4, 26], level: 7, index: 19, good: 'Quick for its size, and made for reading documents.', license: apache('unsloth/Inkling-2-Mini-GGUF') },
+  { name: 'qwen3.8:27b', maker: 'Alibaba', title: 'Qwen3.8 27B', gb: 19, level: 8, good: 'Strong at careful work, and slower than others of this size.', license: apache('Qwen/Qwen3.8-27B') },
+  { name: 'qwen4:35b-a3b', maker: 'Alibaba', title: 'Qwen4 35B', gb: 37, part: [3, 35], level: 8, index: 24, good: 'New and quick for its size.', license: apache('Qwen/Qwen4-35B-A3B') },
+  { name: 'muse-glimmer-1.5:30b', maker: 'Meta', title: 'Muse Glimmer 1.5', gb: 19, level: 9, index: 31, good: 'One of the strongest that still fits one graphics card.', license: apache('meta-models/Muse-Glimmer-1.5-30B-GGUF') },
+  { name: 'gpt-oss:120b', maker: 'OpenAI', title: 'gpt-oss 120B', gb: 65, part: [5.1, 117], level: 9, good: 'Very large and quick for its size. It thinks before it answers, which adds time.', license: apache('openai/gpt-oss-120b') },
+  { name: 'qwen3.5:122b', maker: 'Alibaba', title: 'Qwen3.5 122B', gb: 81, part: [10, 122], level: 9, good: 'Very large, for careful work on a very strong computer.', license: apache('Qwen/Qwen3.5-122B-A10B') },
+  { name: 'mistral-5-nano', maker: 'Mistral', title: 'Mistral 5 Nano', gb: 54, part: [6.7, 95], level: 10, index: 34, good: 'Among the strongest that one desktop computer can run.', license: mistral5('https://ollama.com/library/mistral-5-nano') },
+  { name: 'mistral-5-flash', maker: 'Mistral', title: 'Mistral 5 Flash', gb: 234, part: [24.1, 422], level: 11, index: 37, good: 'For the few computers with 300 GB of memory or more.', license: mistral5('https://ollama.com/library/mistral-5-flash') },
+];
+
+const bare = (name: string) => name.replace(/:latest$/, '');
+export const known = (name: string): Model | undefined => MODELS.find(m => bare(m.name) === bare(name));
+/** What our own test found, or that there was none. The only place that says so. */
+export function tested(name: string): string | undefined {
+  const t = TESTED.filter(x => x.model === bare(name));
+  return t.length ? t.map(x => `Our test: ${x.right} of ${x.of} right (${x.on}).`).join(' ') : undefined;
+}

@@ -59,3 +59,6 @@ footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 24px;
 dialog { background: var(--card); color: var(--text); border: 0; border-radius: 14px; padding: 20px; max-width: 620px; width: calc(100% - 32px); box-shadow: 0 8px 40px #0005 } dialog::backdrop { background: #0b171e80 } dialog .row { flex-wrap: wrap; margin-top: 16px } #skip-words { overflow-wrap: anywhere; font-weight: 600 }
 .care { background: var(--care); border-color: var(--on-care); color: var(--on-care) } .care:hover { background: var(--care); text-decoration: underline } .care::before { content: '\26A0\FE0E\00A0' }
 @media (max-width: 820px) { dialog button { flex: 1 1 100% } }
+.facts { display: grid; gap: 16px } .facts .small { margin: 4px 0 0 } .facts-out { white-space: pre-line; font-weight: 600 }
+select { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--edge); border-radius: 10px; padding: 8px 12px; min-height: 44px; margin-top: 4px }
+.models { list-style: none; margin: 0 0 16px; padding: 0 } .models li { padding: 14px 0; border-top: 1px solid var(--line) } .models li:first-child { border-top: 0; padding-top: 0 } .models p { margin: 4px 0 0 }

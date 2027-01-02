@@ -21,7 +21,7 @@
       data.models.length ? el('fieldset', null, el('legend', null, 'Delete these models from Ollama too? Other programs may use them.'), data.models.map((m) => {
         const t = el('input', { type: 'checkbox', 'data-fid': 'k-' + m.name, on: { change: () => { if (t.checked) ticked.add(m.name); else ticked.delete(m.name); } } });
         t.checked = ticked.has(m.name);
-        return el('label', { class: 'check' }, t, el('span', null, m.tier + ' (', bdi(m.name), '), about ' + m.gb + ' GB'));
+        return el('label', { class: 'check' }, t, el('span', null, m.title + ' (', bdi(m.name), '), about ' + m.gb + ' GB'));
       })) : null,
       el('div', { class: 'row' }, button(erasing ? 'Deleting\u2026' : 'Yes, delete everything', erase, { class: 'erase', fid: 'k-yes' }), button('Keep it as it is', () => { sure = false; draw('k-all'); }, { needs: '', fid: 'k-no' })));
 
@@ -35,7 +35,7 @@
 
     /** The last screen. The program behind it is closing, so nothing on it asks for anything. */
     function gone(r) {
-      const names = new Map(data.models.map((m) => [m.name, m.tier])), apps = MAC ? 'Applications folder' : 'apps', status = el('p', { class: 'muted', role: 'status' }), h = el('h2', { tabindex: '-1' }, 'Everything is deleted');
+      const names = new Map(data.models.map((m) => [m.name, m.title])), apps = MAC ? 'Applications folder' : 'apps', status = el('p', { class: 'muted', role: 'status' }), h = el('h2', { tabindex: '-1' }, 'Everything is deleted');
       const left = [
         r.files ? 'Some of it could not be deleted, because another program was using it. Restart this computer, then open Halfdoor and delete everything again.' : '',
         r.linked ? 'Part of what Halfdoor kept is in another place, because someone moved it there and left a link. Halfdoor did not delete it. You can delete it where it is.' : '',

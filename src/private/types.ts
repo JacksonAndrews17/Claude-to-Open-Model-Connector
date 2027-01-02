@@ -1,4 +1,5 @@
 /** What the approval page and the private-mode code agree on. Everything here stays on this computer. */
+import type { Offer } from '../guide/offers.ts';
 import type { Follow, Limits, StartLevel } from './agreed.ts';
 import type { Choices, WorkChoices } from './choices.ts';
 import type { Preset } from './presets.ts';
@@ -170,7 +171,7 @@ export interface PageKeeps {
   /** Things in the data folder that Halfdoor did not make. They stay. */ others: number; /** Part of it is somewhere else, through a link the person made. */ linked: boolean;
   folders: number; mailboxes: number; /** Halfdoor is in the person's apps. */ app: boolean; /** The made-up letters are in the home folder. */ practice: boolean;
   /** Claude Code was told to stay out of private folders. Those lines stay. */ blocked: boolean;
-  /** In Ollama, and of the kinds Halfdoor downloads. Each is only deleted if ticked. */ models: { name: string; tier: string; gb: number }[];
+  /** In Ollama, and of the kinds Halfdoor downloads. Each is only deleted if ticked. */ models: { name: string; title: string; gb: number }[];
 }
 /** What was left after deleting everything. */
 export interface PageErased { ok: true; /** Something could not be deleted. */ files: boolean; /** What is behind a link stays. */ linked: boolean; /** The window's own files go once it is closed. */ window: boolean; models: string[]; /** Has to be withdrawn at Microsoft. */ outlook: boolean; /** The mailbox could not be signed out. */ mail: boolean; app: boolean }
@@ -240,7 +241,8 @@ export interface PageSettings {
 export interface PageModels {
   chosen?: { name: string; app?: string; ready: boolean }; memory_gb: number;
   apps: { app: string; models: string[] }[];
-  offers: { name: string; tier: string; gb: number; about: string; suggested: boolean; fits: boolean; installed: boolean; /** About this computer's memory, to read before a download. */ note?: string }[];
+  /** Memory of a separate graphics card. */ card_gb?: number;
+  /** Halfdoor's whole list, the two to four that suit this computer first. */ offers: Offer[];
   /** Exact names, in Ollama, of the models we tested for finding private details. */ hiding_tested: string[];
   download?: { name: string; state: 'running' | 'done' | 'failed' | 'cancelled'; done: number; total: number; message?: string };
 }

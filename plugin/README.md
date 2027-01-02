@@ -112,11 +112,11 @@ If nothing happens on Windows, open Settings in the Claude app, then Extensions,
 Type it to Claude. Claude checks what your computer has, asks before each step, and helps you:
 
 1. Get a free app that runs AI models, called [Ollama](https://ollama.com). If you already use [LM Studio](https://lmstudio.ai), that works too, but you download the model there yourself.
-2. Download a model that suits your computer. It is a few GB. You can use another one later.
+2. Pick a model that suits your computer. Halfdoor looks at its memory, chip, graphics card and free space, and suggests two to four from several makers. Most are a few GB. None is chosen for you, any other model works too, and you can change later.
 3. Try it on three made-up letters. You check what Claude would get, then see exactly what it got.
 4. Pick your first folder, in your computer's own folder window. Claude isn't told its name or where it is.
 
-With less than 16 GB of memory, setup says what to expect before it downloads anything. With 8 GB it suggests the smallest model, which makes more mistakes.
+With less than 16 GB of memory, setup says what to expect before it downloads anything. With 8 GB it suggests small models, which make more mistakes. Each suggestion says whether we tested it. Speeds are estimates.
 
 The privacy checks were made and tested in English. In other languages they are likely to miss more.
 
