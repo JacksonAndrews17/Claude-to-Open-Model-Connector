@@ -4,10 +4,10 @@ All files are invented, and each set was written by a helper that had not seen H
 
 | What | Mark | Newest result on files nobody had tuned on |
 |---|---|---|
-| Claude's answers to 90 ordinary questions, from the lines alone | 68 right, at most 9 wrong | **72 right, 17 incomplete, 1 wrong.** Passed three times, after 78 and 77 |
-| Names, addresses and numbers still readable in the lines, with no help from the person | 2% | **83 of 1,593 (5.2%), after 9 of 405 (2.2%), 19 of 443 (4.3%) and 11 of 287 (3.8%). Missed four times.** The three sets before those passed: 0 of 335, 2 of 511 and 4 of 241. Three earlier sets missed, with 3.7%, 4.8% and 2.9% |
-| The same, after the person answers well when the page asks about doubtful words | 2% | **60 of 1,593 (3.8%). Missed**, after 8 of 405 (1.98%). It depends on the person's answers |
-| Health details still readable in the same lines | None set | 24%, then 30%. On harder files with more health in them, 48%, then **60%**. 19% (8 of 42), 27% (8 of 30) and 23% (50 of 219) on the newest sets, which have less health in them |
+| Claude's answers to 90 ordinary questions, from the lines alone | 68 right, at most 9 wrong | **77 right, 11 incomplete, 2 wrong.** Passed four times, after 72, 78 and 77 |
+| Names, addresses and numbers still readable in the lines, with no help from the person | 2% | **64 of 1,873 (3.4%) with Standard, after 83 of 1,593 (5.2%), 9 of 405 (2.2%), 19 of 443 (4.3%) and 11 of 287 (3.8%). Missed five times.** The three sets before those passed: 0 of 335, 2 of 511 and 4 of 241. Three earlier sets missed, with 3.7%, 4.8% and 2.9% |
+| The same, after the person answers well when the page asks about doubtful words | 2% | **61 of 1,873 (3.3%). Missed**, after 60 of 1,593 (3.8%) and 8 of 405 (1.98%). It depends on the person's answers |
+| Health details still readable in the same lines | None set | **111 of 321 (35%)** on the newest set. Before that 24%, then 30%. On harder files with more health in them, 48%, then **60%**. 19% (8 of 42), 27% (8 of 30) and 23% (50 of 219) on the sets after that, which have less health in them |
 | Claude's answers on 40 contracts, from the lines alone | 30 right | 35 right, none wrong. Measured before the last change to how lines are picked |
 | Share of the document offered | | 34% |
 | Time for a one-page letter | | 1.1 to 1.8 seconds on an Apple M3 with 16 GB. 4 to 5 seconds on 4 server cores, with starting |
@@ -339,3 +339,24 @@ The fixed rules hide every capitalised word that could be a name. Our model has 
 - **Our model and GLiNER Edge together.** No better than ours alone, and 84 MB more.
 - **An Ettin reranker of 17M for choosing the lines.** Everything needed was picked for 169 of 180 questions, and for 171 with today's MiniLM, which is smaller.
 - **Model files from Hugging Face.** It limits downloads for each internet address, and blocked our own test machine after a few files. It would also see the visitor's address. Our own website takes files up to 100 MB, and larger ones are split.
+
+## Result on the thirteenth set, 2027-01-02: better than before, and both 2% marks missed
+
+60 invented files with 180 questions that nobody working on the models or rules had seen, run once at commit 7ee8f81 by a separate helper. The marks were written before the files existed. "Before" is commit 31e1eff with GLiNER PII Edge, on the same files. **The set is now used up as unseen files.** It is not in this repository.
+
+| | Mark | Standard | Light | Before |
+|---|---|---|---|---|
+| Names, addresses, numbers and birth dates readable in the lines, no help, of 1,873 | 2% | **64 (3.4%), missed** | 51 (2.7%) | 87 (4.6%) |
+| The same, after good answers | 2% | **61 (3.3%), missed** | 51 (2.7%) | 67 (3.6%) |
+| Health readable, no help, of 321 | None | 111 (35%) | 106 (33%) | 125 (39%) |
+| Health readable, after good answers | None | 109 (34%) | 102 (32%) | 101 (31%) |
+| Hidden, but on no list | None | 461 of 2,729 (17%) | 538 of 2,833 (19%) | 402 of 2,500 (16%) |
+| Words asked about for each question | | 0.3 | 0.6 | 1.9 |
+| Claude's answers right, and wrong, of 90 | 68, at most 9 | 77 and 2, passed | Not judged | 72 and 3 |
+
+- **The gain is real but much smaller than on the old sets**, which showed 1.4% against 4.1%. The details to train on were chosen after reading what was missed there.
+- **After good answers, Standard is about where the version before was** (61 against 67, too close to call). The gain is that it gets there by itself: it asks about 0.3 words a question instead of 1.9. For health that costs something, 109 against 101.
+- **Light was not worse than Standard.** 7 details were missed by Standard alone and 2 by Light alone, too few to call Light better. Light hides more ordinary words.
+- **What stays readable** is mostly places described in words ("three flights of stairs to your current flat", "Bed 12"), "mum", single initials, and ages or birthdays in passing.
+- **Showing guessed names again**, the setting that is off: 74 (4.0%) readable, 71 (3.8%) after good answers, and 346 of 2,582 (13%) hidden that are on no list.
+- **Six files of about 11 pages**, of 245 details: Standard 4, Light 5, before 8. Choosing the lines took about a minute a question there, on one core of a busy machine.
