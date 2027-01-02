@@ -109,6 +109,9 @@ function run() {
 
   const config = $.WKWebViewConfiguration.alloc.init;
   config.setWebsiteDataStore($.WKWebsiteDataStore.nonPersistentDataStore);
+  // 2 is "none": without it macOS stops the page seconds after the window is hidden or the screen is locked. Halfdoor
+  // then takes the window for closed and opens another.
+  try { config.preferences.inactiveSchedulingPolicy = 2; } catch (e) { /* before macOS 14 */ }
   config.userContentController.addScriptMessageHandlerName(helper, 'halfdoor');
   // A WebKit view ignores window.print(), so the page's call is passed on to the window. 0: before the page's scripts.
   config.userContentController.addUserScript($.WKUserScript.alloc.initWithSourceInjectionTimeForMainFrameOnly(

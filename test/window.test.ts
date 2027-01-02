@@ -115,6 +115,11 @@ test('the Mac window of its own gives way to osascript when it does not work, an
   assert.equal(m.shell.open(URL_, () => {}), false);
 });
 
+test('a hidden window goes on looking, so it is not taken for closed and opened a second time', () => {
+  // macOS stops a page that can't be seen after a few seconds unless it is told not to. A real run needs a locked or covered screen.
+  assert.match(readFileSync(new URL('../pages/window/mac.js', import.meta.url), 'utf8'), /config\.preferences\.inactiveSchedulingPolicy = 2;/);
+});
+
 test('the Mac window app is made once for each version of its script', async t => {
   const home = folder(t), script = join(home, 'mac.js'), ran: string[] = [];
   writeFileSync(script, 'one');
