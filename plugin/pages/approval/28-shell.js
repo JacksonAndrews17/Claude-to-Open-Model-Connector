@@ -6,6 +6,12 @@
     const BIG = [1180, 820];
     let big = null;
     const tell = (what) => { if (mac) mac.postMessage(what); else if (what === 'front') window.focus(); };
+    // Words typed in an answer are only here until they are sent, so closing the window asks first.
+    let typed = false;
+    const typing = (on) => { if (on !== typed) { typed = on; if (mac) mac.postMessage('text ' + (on ? 1 : 0)); } };
+    root.addEventListener('input', (e) => { if (e.target.closest('.editor')) typing(true); });
+    setInterval(() => { if (typed && !root.querySelector('.editor')) typing(false); }, 300);
+    window.addEventListener('beforeunload', (e) => { if (typed && !mac) e.preventDefault(); });
     return {
       tell,
       /** True when this window can come to the front when asked. */

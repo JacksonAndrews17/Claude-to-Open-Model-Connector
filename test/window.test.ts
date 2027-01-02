@@ -130,6 +130,13 @@ test('a window put away with Hide does not count as in use, so it comes back whe
   assert.match(page('25-frame.js'), /state\.show_from_claude && \(inUse\(\)/);
 });
 
+test('closing the window asks first when someone typed something that is not sent', () => {
+  const page = (name: string) => readFileSync(new URL(`../pages/${name}`, import.meta.url), 'utf8');
+  assert.match(page('approval/28-shell.js'), /addEventListener\('input', .*closest\('\.editor'\)\) typing\(true\)/);
+  assert.match(page('window/mac.js'), /'windowShouldClose:'[\s\S]*?if \(!typed\) return true;[\s\S]*?runModal\) === 1001/);
+  assert.match(page('window/mac.js'), /what === 'text'\) typed = w === '1';/);
+});
+
 test('the Mac window app is made once for each version of its script', async t => {
   const home = folder(t), script = join(home, 'mac.js'), ran: string[] = [];
   writeFileSync(script, 'one');
