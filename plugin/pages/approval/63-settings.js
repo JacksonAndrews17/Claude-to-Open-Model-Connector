@@ -304,8 +304,14 @@
       trouble = '';
       const r = await ask('GET', '/api/settings?models=1');
       if (gen !== generation || mine !== seq) return;
+      const before = models && models.download;
       if (r.data) { models = r.data.models || null; if (!models) trouble = 'Models can\u2019t be chosen here.'; } else trouble = r.error || 'The models could not be listed.';
-      if (page === 'models' && tab === 'settings') { paint(); if (models && models.download && models.download.state === 'running') timer = setTimeout(loadModels, 2000); }
+      if (page !== 'models' || tab !== 'settings') return;
+      paint();
+      const d = models && models.download;
+      if (d && d.state === 'running') timer = setTimeout(loadModels, 2000);
+      // A finished download can change which model does what, so those parts are asked for again.
+      else if (d && before && before.state === 'running') { loadScores(); loadTeam(); }
     }
 
     /* Pausing is in each folder, so this only leads there. */
@@ -336,7 +342,7 @@
         return;
       }
       view.list.dataset.v = '';
-      if (page === 'models') { const sig = JSON.stringify([models, scores, trouble, state.other_computer || null]); if (fid || view.list.dataset.m !== sig || !view.list.childElementCount) { view.list.dataset.m = sig; swap(view.list, modelsPage(), fid); } return; }
+      if (page === 'models') { const sig = JSON.stringify([models, scores, team, trouble, state.other_computer || null]); if (fid || view.list.dataset.m !== sig || !view.list.childElementCount) { view.list.dataset.m = sig; swap(view.list, modelsPage(), fid); } return; }
       delete view.list.dataset.m;
       if (page === 'pause') { const sig = JSON.stringify(secret().map((f) => [f.source, f.level])); if (view.list.dataset.p !== sig) { view.list.dataset.p = sig; swap(view.list, pausePage()); } return; }
       view.list.replaceChildren();
