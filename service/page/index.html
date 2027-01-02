@@ -21,6 +21,7 @@
   <section id="start">
     <h1>Work with Claude privately</h1>
     <p class="lead">Your document stays in this browser. Halfdoor finds the lines Claude needs and hides private details. You check them, and Claude only gets what you send.</p>
+    <p class="caution" id="risk"><b>Hiding isn't perfect. Use this at your own risk.</b> In our newest test, about 3 in 100 names, addresses and numbers stayed readable, and about 1 in 3 health details. Read the lines before you send them. For a document about health, use <a href="https://halfdoor.app">Halfdoor for your computer</a>. It missed fewer in our tests.</p>
     <p class="small" id="belongs" hidden>This page belongs to the chat that shows code <b></b>. If you didn't get the link from your own chat with Claude, close this page.</p>
     <div class="card">
       <label for="question">What Claude would like to know</label>
@@ -95,6 +96,7 @@
           <p id="slow-app" hidden>This computer is slow at this in a browser. Halfdoor for your computer does it in the background. <a href="/computer" target="_blank" rel="noopener">See if it suits your computer</a></p>
         </div>
         <p class="ask" id="quickly" role="status" hidden><span>Halfdoor looked for private details only around these lines, as you chose.</span><button id="thorough" type="button">Check the whole document</button></p>
+        <p class="caution" id="about-health" hidden><b>This looks like it's about health.</b> This page misses about 1 in 3 health details, so read every line below. <a href="https://halfdoor.app">Halfdoor for your computer</a> missed fewer in our tests.</p>
         <p class="ask" id="scanned" hidden><span>This was read from a picture, so some letters and numbers can be wrong. Hiding can also miss a misread name.</span></p>
         <div class="card" id="doubts" hidden>
           <h2>Could any of these be private?</h2>
@@ -150,7 +152,7 @@
   <dialog id="skipping" aria-labelledby="skip-title">
     <h2 id="skip-title"></h2>
     <p id="skip-words" hidden></p>
-    <p>Halfdoor hides most private details by itself, but it can miss some. In our newest test, about 1 in 30 names, addresses and numbers stayed readable, and about 1 in 3 health details. You can still hide any word yourself.</p>
+    <p>Halfdoor hides most private details by itself, but it can miss some. In our newest test, about 3 in 100 names, addresses and numbers stayed readable, and about 1 in 3 health details. You can still hide any word yourself.</p>
     <div class="row"><button id="skip-back" type="button">Go back</button><button class="care" id="skip-once" type="button">Yes, skip them this time</button><button class="care" id="skip-off" type="button">Yes, stop asking me</button></div>
   </dialog>
 

@@ -5,6 +5,7 @@
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { ID, KEEP_MINUTES, LINK_MINUTES, matchCode, MAX_CHARS, MAX_LOOK, MAX_QUESTION, MAX_THING, newSession, parts, SESSION, toLink, unlock, validId } from './box.ts';
+import { aboutHealth } from './details.ts';
 import { TOTAL } from './files.ts';
 import { card, CARD_MIME, CARD_URI } from './card.ts';
 import { APPLE_CHIPS } from '../../src/guide/fit.ts';
@@ -20,7 +21,7 @@ const NOTE = 'These lines were picked out of the file in the user\'s browser, wo
 export const TOOLS = {
   ask_private_document: {
     title: 'Ask about a private document',
-    description: 'Asks a question about a document the user wants to keep private. Returns a link to a page where they open the document. The page picks out the few lines that bear on the question and hides names and other private details, all in their own browser. The document is not uploaded. The user checks the lines and decides whether to send them. Use when the user wants help with a file they do not want to upload or show, such as a contract, letter or statement. Reads Word, PDF and text files, scans and photos of pages.',
+    description: 'Asks a question about a document the user wants to keep private. Returns a link to a page where they open the document. The page picks out the few lines that bear on the question and hides names and other private details, all in their own browser. The document is not uploaded. The user checks the lines and decides whether to send them. Use when the user wants help with a file they do not want to upload or show, such as a contract, letter or statement. Reads Word, PDF and text files, scans and photos of pages. Hiding can miss details, most often about health.',
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     input: z.strictObject({ question: z.string().trim().min(3).max(MAX_QUESTION).describe('What to find out, as one clear request the user will see. Ask for particular facts, such as "Which clauses let a party end the agreement with less than 30 days notice?" Do not ask for the whole text.'),
       look_for: z.array(z.string().trim().min(3).max(MAX_THING)).min(1).max(MAX_LOOK).describe('The separate things to find, each one short fact in words the document itself probably uses. For "Can I leave my tenancy early, and what would it cost?": "how the tenant can end the tenancy early", "notice the tenant must give", "fee for ending early".') }),
@@ -69,7 +70,7 @@ export function connector({ origin, secret, store, now = Date.now, trial = false
   server.registerTool('ask_private_document', { title: a.title, description: a.description, annotations: a.annotations, inputSchema: a.input, outputSchema: a.output, _meta: { ui: { resourceUri: CARD_URI } } }, async ({ question, look_for }: { question: string; look_for: string[] }) => {
     const session = await newSession(secret, now()), code = await matchCode(session), link = `${origin}/${toLink(session, question, look_for)}`;
     return done({ link, code, session, works_for_minutes: LINK_MINUTES,
-      tell_user: `Press Open Halfdoor on the card, or open this page: ${link} (it should show the code ${code}). Your document stays in your browser. The first time, the page downloads about ${Math.round(TOTAL / 1e6)} MB and keeps it. Check what it picked out and press Send to Claude. Then come back here and press Continue on the card, or say it's sent.` });
+      tell_user: `Press Open Halfdoor on the card, or open this page: ${link} (it should show the code ${code}). Your document stays in your browser. The first time, the page downloads about ${Math.round(TOTAL / 1e6)} MB and keeps it. Hiding can miss things, so read what it picked out before you press Send to Claude. Then come back here and press Continue on the card, or say it's sent.${aboutHealth([question, ...look_for]) ? ' This page misses about 1 in 3 health details. Halfdoor for your computer, at https://halfdoor.app, missed fewer in our tests.' : ''}` });
   });
   server.registerTool('page_status', { title: STATUS.title, description: STATUS.description, annotations: STATUS.annotations, inputSchema: STATUS.input, outputSchema: STATUS.output, _meta: { ui: { visibility: ['app'] } } }, async ({ id }: { id: string }) => {
     const ok = await validId(secret, id, now());

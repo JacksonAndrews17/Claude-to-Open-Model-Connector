@@ -1,6 +1,6 @@
 import { fromLink, lock, matchCode, MAX_CHARS, parts } from '../src/box.ts';
 import { aboutHealth, fillBack, gather, GROUPS, pieces, prepare, result } from '../src/details.ts';
-import { doubts, inPlace } from '../src/doubts.ts';
+import { doubts, healthy as healthText, inPlace } from '../src/doubts.ts';
 import type { Doubt } from '../src/doubts.ts';
 import { join, NOTHING, offer } from '../src/lines.ts';
 import { appReason, Doc, pagesOf, SLOW, timeLeft } from '../src/work.ts';
@@ -151,7 +151,7 @@ async function answer() {
     }
     docs = next; quick = false; pace = 0; spent = performance.now() - start; answers.clear(); skipped = false; healthy = aboutHealth(asks); shown = new Set(); counted = false;
     $('asked').textContent = question + (range ? ` (pages ${range.from} to ${range.to} of ${range.of})` : '');
-    $('scanned').hidden = !opened.some(d => d.scanned);
+    $('scanned').hidden = !opened.some(d => d.scanned); $('about-health').hidden = !(healthy || docs.some(d => healthText(d.text)));
     screen('review'); refresh(); choice(); draw(); void check();
   } catch (e) {
     if (!going() || e instanceof Stopped) return;

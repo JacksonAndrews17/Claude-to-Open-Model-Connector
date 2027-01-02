@@ -59,6 +59,9 @@ function worth(value: string, about: Doubt['about'], score: number, { health, lo
   return name || (about === 'place' && HOME.test(value) && words.length > 1 && (low || (/\p{Lu}|\p{N}/u.test(value) && /\p{Ll}/u.test(value))));
 }
 
+/** A document that is largely about somebody's health. The page then says that it is weak at that. */
+export const healthy = (text: string): boolean => 1000 * healthWords(text).length / Math.max(1000, text.length) >= OFTEN;
+
 /** `list` is what the page shows for the chosen lines, `marks` what the model said about the document `text`. What the person chose not to hide is not asked about. */
 export function doubts(list: readonly Piece[], text: string, marks: readonly Mark[], groups: ReadonlySet<Group>, most = MOST): Doubt[] {
   const seen = list.map(p => p.key ? '\u0000' : p.text).join(''), flat = ` ${seen.split('\u0000').map(fold).join(' \u0000 ')} `, all = new Map<string, Doubt>();
