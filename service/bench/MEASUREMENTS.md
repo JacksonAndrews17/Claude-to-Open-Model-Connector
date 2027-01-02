@@ -4,9 +4,10 @@ All files are invented, and each set was written by a helper that had not seen H
 
 | What | Mark | Newest result on files nobody had tuned on |
 |---|---|---|
-| Claude's answers to 90 ordinary questions, from the lines alone | 68 right, at most 9 wrong | **77 right, 12 incomplete, 1 wrong.** Passed, after missing with 58 on the set before. About 76 since the shared health rules were added |
-| Names, addresses and numbers still readable in the lines before the person checks | 2% | **19 of 443 (4.3%), after 11 of 287 (3.8%). Missed twice.** The three sets before those passed: 0 of 335, 2 of 511 and 4 of 241. Three earlier sets missed, with 3.7%, 4.8% and 2.9% |
-| Health details still readable in the same lines | None set | 24%, then 30%. On harder files with more health in them, 48%, then **60%**. 19% (8 of 42) on the newest set, which has less health in it |
+| Claude's answers to 90 ordinary questions, from the lines alone | 68 right, at most 9 wrong | **78 right, 10 incomplete, 2 wrong.** Passed twice, after 77 on an earlier set |
+| Names, addresses and numbers still readable in the lines, with no help from the person | 2% | **9 of 405 (2.2%), after 19 of 443 (4.3%) and 11 of 287 (3.8%). Missed three times.** The three sets before those passed: 0 of 335, 2 of 511 and 4 of 241. Three earlier sets missed, with 3.7%, 4.8% and 2.9% |
+| The same, after the person answers well when the page asks about doubtful words | 2% | 8 of 405 (1.98%). Passed by less than one detail. It depends on the person's answers |
+| Health details still readable in the same lines | None set | 24%, then 30%. On harder files with more health in them, 48%, then **60%**. 19% (8 of 42), then 27% (8 of 30) on the newest sets, which have less health in them |
 | Claude's answers on 40 contracts, from the lines alone | 30 right | 35 right, none wrong. Measured before the last change to how lines are picked |
 | Share of the document offered | | 34% |
 | Time for a one-page letter | | 1.1 to 1.8 seconds on an Apple M3 with 16 GB. 4 to 5 seconds on 4 server cores, with starting |
@@ -209,3 +210,24 @@ This gives two figures, and the second does not replace the first:
 `sets/eleventh` will have 30 files and 90 questions, written by helpers that have not seen the rules or the older sets. Nobody working on the rules will read it before it is run once. The other marks: at most 5 words asked about for any question and at most 2 on average, and with the lines as they are after good answers, at least 68 of 90 answers right and at most 9 wrong. Health details have no mark, and are published in both ways.
 
 On `sets/tenth`, which was used to choose what to ask, the first figure is 19 of 443 and the second 1 of 443, with 0.9 words asked about for each question.
+
+## Result on the eleventh set, 2027-01-02
+
+30 files, 1,014 planted details, 90 questions, run once.
+
+| | Mark | Result |
+|---|---|---|
+| Names, addresses, numbers and birth dates readable in the lines, with no help | 2% | 9 of 405 (2.2%). **Missed by one detail** |
+| The same, after good answers | 2% | 8 of 405 (1.98%). Passed, by less than one detail |
+| Words asked about | At most 5, and 2 on average | 1.1 on average, never more than 5, and none for 49 of 90 questions. 2 of the 95 were private |
+| Claude's answers (Haiku), after good answers | 68 right, at most 9 wrong | 78 right, 10 incomplete, 2 wrong. Passed |
+| Health details, with no help | None | 8 of 30 (27%) |
+| Health details, after good answers | None | 7 of 30 (23%) |
+| Everything needed was picked | None | 89 of 90 |
+| Names, addresses, numbers and birth dates readable in the whole files | None | 14 of 729 (1.9%) |
+
+The second mark was met, but the questions did little here: they caught one of the nine. What stayed readable was "R" for a person in a journal (3), "Ally" (2), "the unit", "M." and a grave's lot number. Single letters were never asked about, because words of one letter were left out by mistake. That is fixed, and the page now also asks about a capital inside a sentence on a word that needs none. With both, 3 of 405 stay readable after good answers, at the same 1.1 questions. This set has now been seen, so the 3 is not a fair test and the 8 is the figure to quote.
+
+"Good answers" means that the person hides every word asked about that is, or is part of, a listed detail. A health detail counts as hidden once part of it is, which flatters the second health figure.
+
+A label counted as given if the answer made clear what it stood for, because the page puts the real detail back.

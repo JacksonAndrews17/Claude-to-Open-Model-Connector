@@ -38,6 +38,10 @@ const EVERYDAY = /(?:ings?|ed|ers?|ors?|ies|[^s]s|tion|ment|ness|ly|able|ful|['�
 /** Short capitals that are nobody's initials. */
 const SHORT = /^(?:OK|PM|AM|HR|IT|TV|ID|DJ|TBC|TBA|GST|VAT|PIN|PDF|ETA|FYI|ASAP|DIY|RE|REF|NB|PO|QTY|CO|LTD|INC|UK|US|USA|EU|NHS|NDIS|BBQ|CCTV|LED|PAT|MOT|PAYE|PTO|AGM|EGM|CEO|CFO|FAQ|RSVP|DOB|TO|NO|YES|THE|AND|FOR|NOT|ALL|ANY|DUE|NEW|OLD|OUT|OFF|PER|WIFI|USB|MON|TUE|WED|THU|FRI|SAT|SUN|[IVX]+)$/;
 
+/** One capital letter can be a person, as in "R would want me to". I and A are words. */
+const LETTER = /^[B-HJ-Z]$/;
+/** A capital inside a sentence on a word that needs none, as in "yes, Ally says no". */
+const INSIDE = /(?<=\p{Ll}[,;]? )\p{Lu}\p{Ll}{2,9}(?= (?:is|was|has|had|says?|said|will|would|wants?|can|could|did|does|does ?n['’]t|asked|told|thinks?|knows?|went|came|and \p{Lu}))/gu;
 const CHAT = /^(?:btw|lol|haha+|omg|idk|tbh|imo|thx|ty|pls|plz|u|ur|r|k|ive|dont|cant|wont|didnt|doesnt|isnt|wasnt|im|ill|youre|theyre|thats|whats|gonna|wanna|gotta|yeah|yep|yup|nah|nope|hmm+|ugh|ffs|wtf|xx+|xo+)$/i;
 
 /** Whether a low score is worth a question. Without this, people would be asked about boilers and padlocks. */
@@ -62,7 +66,7 @@ export function doubts(list: readonly Piece[], text: string, marks: readonly Mar
   const often = 1000 * healthWords(text).length / Math.max(1000, text.length), doc = { health: often >= OFTEN ? .15 : often >= OFTEN / 2 ? .4 : 1, low: raised(text) !== undefined };
   const add = (value: string, about: Doubt['about'], weight: number) => {
     const key = fold(value), words = key.split(' ');
-    if (!key || value.length < 2 || value.length > 80 || !flat.includes(` ${key} `) || words.every(w => DULL.has(w))) return;
+    if (!key || (value.length < 2 && !LETTER.test(value)) || value.length > 80 || !flat.includes(` ${key} `) || words.every(w => DULL.has(w))) return;
     if (weight > (all.get(key)?.weight ?? 0)) all.set(key, { text: value, about, weight });
   };
   for (const m of marks) {
@@ -72,6 +76,10 @@ export function doubts(list: readonly Piece[], text: string, marks: readonly Mar
     const about = !kind ? undefined : /^\p{Lu}{2,3}$/u.test(value) ? 'person' : ABOUT[kind as keyof typeof ABOUT];
     // A health detail can wait behind a name, because many more of them are doubtful.
     if (about && groups.has(GROUP[about]) && worth(value, about, m.score, doc)) add(value, about, m.score + (about === 'health' ? 0 : .2));
+  }
+  if (groups.has('names')) {
+    for (const m of seen.matchAll(/(?<![\p{L}\p{N}'’.&/+-])[B-HJ-Z](?= (?:is|was|has|had|says?|said|would|will|wants?|about|and|to|for|at|on)(?!\p{L}))/gu)) add(m[0], 'person', .6);
+    for (const m of seen.matchAll(INSIDE)) if (!WHEN.test(m[0])) add(m[0], 'person', .45);
   }
   if (groups.has('contact')) for (const re of HOMES) for (const m of seen.matchAll(re)) add(m[0], 'place', .5);
   if (groups.has('contact') && FLATS.test(text)) for (const m of seen.matchAll(FLAT)) add(m[0], 'place', .5);
