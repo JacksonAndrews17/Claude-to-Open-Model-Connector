@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { CodeStep } from '../src/contract/index.ts';
 import type { ModelClient } from '../src/core/api.ts';
 import { listShape } from '../src/core/schema.ts';
-import { askCheck, askStep, notCopied } from '../src/work/ask.ts';
+import { askCheck, askStep, forCheck, notCopied } from '../src/work/ask.ts';
 import type { ReadyStep } from '../src/work/ask.ts';
 import { gapsIn, runCode } from '../src/work/code.ts';
 import type { Out } from '../src/work/code.ts';
@@ -153,6 +153,15 @@ test('a check that gives no clear answer is a doubt, never a pass', async () => 
   for (const say of ['yes', '{"right":"true"}', '{}', '']) assert.equal((await askCheck(s, with_(model(() => say)), i, false))[0]!.code, 'not_checked', say);
   assert.equal((await askCheck(s, with_(model(() => { throw new Error('x') })), i, false))[0]!.code, 'not_checked');
   assert.deepEqual((await askCheck(s, with_(model(() => '{"wrong":[{"row":2,"why":"Bad."},{"row":"x"}]}')), i, true)).map(f => f.row), [1]);
+});
+
+test('a check reads an earlier answer as a person would write it', async () => {
+  assert.equal(forCheck({ claim: 'The tap "works".' }), 'The tap "works".');
+  assert.equal(forCheck({ due_date: '1 May', items: ['a', 'b'], paid: null, note: 'two\nlines', ok: false }), 'Due date: 1 May\nItems: a, b\nPaid: not given\nNote: two lines\nOk: false');
+  assert.equal(forCheck({ total: 5 }), 'Total: 5'); assert.equal(forCheck({ name: '' }), 'Name: not given');
+  let saw = '';
+  await askCheck(step({ kind: 'check' }), with_(model(u => { saw = u; return '{"right":true,"why":""}' })), { text: 'The file.', earlier: ['One.', 'Two.'] }, false);
+  assert.ok(saw.startsWith('Task:')); assert.ok(saw.endsWith('<file>\nThe file.\n</file>\n\n<earlier>\nOne.\n\nTwo.\n</earlier>'));
 });
 
 test('copied words that are not in the file are noticed', () => {

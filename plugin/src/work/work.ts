@@ -9,7 +9,7 @@ import type { Doubt, ErrorCode, Helper, Mark, Mode, PlannedStep, OnlineChoice, R
 import type { Shape } from '../core/schema.ts';
 import { locate } from '../private/redact.ts';
 import type { Looked } from '../online/online.ts';
-import { askCheck, askStep, notCopied } from './ask.ts';
+import { askCheck, askStep, forCheck, notCopied } from './ask.ts';
 import type { Ask, Input, ReadyStep } from './ask.ts';
 import { gapsIn, rowsOf, runCode } from './code.ts';
 import type { Found, Out, Row } from './code.ts';
@@ -197,12 +197,12 @@ export function createWork(o: WorkParts): Engine {
     return left;
   }
   /** Earlier results as lines of JSON. The model is told which file a row came from, by the name Claude may see. */
-  const lines = (p: Plan, s: Step, outs: ReadonlyMap<string, Out>, numbered = false): string[] => {
+  const lines = (p: Plan, s: Step, outs: ReadonlyMap<string, Out>, numbered = false, say: (row: Row) => string = r => JSON.stringify(r)): string[] => {
     const ids = s.uses.filter(u => u !== 'file');
     return ids.flatMap(id => rowsOf(outs.get(id), id).map(r => { const from = outs.get(id)?.from?.at(0) === undefined ? undefined : id; return { id, r, from } }))
       .map(({ id, r }, k, all) => {
         const at = k - all.findIndex(x => x.id === id), from = outs.get(id)?.from?.[at];
-        return JSON.stringify({ ...(numbered && { row: k + 1 }), ...(ids.length > 1 && { step: id }), ...(from !== undefined && { file: name(p)(from) }), ...r });
+        return say({ ...(numbered && { row: k + 1 }), ...(ids.length > 1 && { step: id }), ...(from !== undefined && { file: name(p)(from) }), ...r });
       });
   };
   const note = (s: Step, found: Found[], rows: number): Noted[] => {
@@ -307,7 +307,7 @@ export function createWork(o: WorkParts): Engine {
     if (!together) await look(p, x, text, ask);
     const how: Ask = { ...ask, ...(order && NUMBERED.test(text) && { dates: order }) }, short = compared(p, x, text);
     const ask2 = async (s: ReadyStep, outs: ReadonlyMap<string, Out>): Promise<Found[]> => {
-      const file = s.uses.includes('file') && !together, earlier = lines(p, s, outs, together), one = (t: string) => askCheck(s, how, { ...(file && { text: t }), earlier }, together);
+      const file = s.uses.includes('file') && !together, earlier = lines(p, s, outs, together, together ? undefined : forCheck), one = (t: string) => askCheck(s, how, { ...(file && { text: t }), earlier }, together);
       const a = await one(readable(x, text)), failed = (f: Found[]) => f.some(d => d.code === 'check_failed');
       // A shortened file can't show that something is missing, so that is said with it.
       if (file && failed(a) && x.left_out?.length && !x.whole && !x.told) a.push({ code: 'planted', why: 'This check read the file without the marked text. Look there too.' });
