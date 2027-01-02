@@ -236,7 +236,7 @@ test('a file that the model takes for another kind keeps what was copied, with t
   assert.match(JSON.stringify(r.results), /another kind of file/);
   const row = m.core.work.result(job_id, 'facts').rows[0]!, total = m.core.work.result(job_id).rows[0]!;
   assert.deepEqual(row.values, ADA); assert.match(row.doubts.map(d => d.why).join(), /What it copied is kept/);
-  assert.equal(total.values.total, 1240.5); assert.match(total.doubts.map(d => d.why).join(), /one file behind this .*a\.md/);
+  assert.equal(total.values.total, 0); assert.match(total.doubts.map(d => d.why).join(), /Left out of the total.* one file .*a\.md/);
 }));
 
 test('a file where nothing was found still shows why that may be wrong', () => using({ files: { 'a.md': CLEAN }, model: { answer: doubter([]) } }, async m => {
