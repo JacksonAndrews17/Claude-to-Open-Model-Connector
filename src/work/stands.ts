@@ -4,7 +4,9 @@
  */
 import type { Found as Doubtful } from './code.ts';
 import type { DateOrder } from '../core/region.ts';
-import { ONES, TENS, around, coin, plain, standsIn, toNumber } from './values.ts';
+import { fitsMoney, moneyIn, someMoney } from './money.ts';
+import type { Money } from './money.ts';
+import { ONES, TENS, around, plain, standsIn, toNumber } from './values.ts';
 
 /** `why` is a sentence for the person, when it is unclear. */
 export type Stands = { is: 'yes' | 'no' } | { is: 'unclear'; why: string };
@@ -14,7 +16,7 @@ interface Day { y?: number; /** The year has two digits. */ short?: boolean; m: 
 /** One date, time or amount in a text, with every way to read it. */
 interface Found<T> { at: number; end: number; as: string; reads: T[]; /** A second guess at the same words. */ guess?: true }
 interface Time { /** Minutes since midnight. */ min: number; /** Twelve hours later or earlier, when nothing says which half of the day. */ other?: number }
-interface Amount { n: number; /** "1.200" is 1.2 in one country and 1200 in another. */ other?: number; sign: string; money: string }
+interface Amount { n: number; /** "1.200" is 1.2 in one country and 1200 in another. */ other?: number; money: Money }
 
 /** Month names as people write them in the languages Halfdoor is likely to meet. A name that means two months is left out. */
 const MONTHS = (() => {
@@ -80,19 +82,20 @@ function times(s: string): Found<Time>[] {
   return out;
 }
 
+const NONE: Money = { named: new Set(), open: [], rest: '' };
 const NUMBER = /\d(?:[\d.,'’]*\d)?/g, SPACED = /(?<![\d.,])\d{1,3}(?: \d{3})+(?:[.,]\d{1,2})?(?![\d.,]*\d)/g;
 const WORDS = new RegExp(`(?<!\\p{L})(?:(${TENS.join('|')})(?:[- ](${ONES.slice(1, 10).join('|')}))?|(${ONES.join('|')}))(?!\\p{L})`, 'giu');
 const TIMES: Record<string, number> = { k: 1e3, thousand: 1e3, m: 1e6, mn: 1e6, million: 1e6, bn: 1e9, billion: 1e9 };
 
 function amounts(s: string): Found<Amount>[] {
-  const out: Found<Amount>[] = [];
+  const out: Found<Amount>[] = [], known = new Map<string, Money>([['', NONE]]), beside = (w: string) => { let m = known.get(w); if (!m) known.set(w, m = moneyIn(w)); return m };
   for (const m of [...s.matchAll(NUMBER), ...s.matchAll(SPACED)]) {
     const n = toNumber(m[0]); if (n === undefined) continue;
-    const at = m.index!, before = /(\p{Sc}|(?<!\p{L})\p{L}{3})\s?$/u.exec(s.slice(Math.max(0, at - 5), at))?.[1] ?? '', rest = s.slice(at + m[0].length, at + m[0].length + 24);
+    const at = m.index!, before = /((?:(?<!\p{L})\p{L}{1,3})?\p{Sc}|(?<!\p{L})\p{L}{1,3}\.?)\s?$/u.exec(s.slice(Math.max(0, at - 6), at))?.[1] ?? '', rest = s.slice(at + m[0].length, at + m[0].length + 24);
     const more = /^\s?(thousand|million|billion|k|mn?|bn)(?!\p{L})/iu.exec(rest), by = more && (more[1]!.length > 3 || /\p{Sc}/u.test(before)) ? TIMES[more[1]!.toLowerCase()]! : 1;
-    const after = /^\s?(\p{Sc}|\p{L}+)/u.exec(by === 1 ? rest : rest.slice(more![0].length))?.[1] ?? '', sign = [before, after].find(w => coin(around(w))) ?? '';
+    const after = /^\s?(\p{Sc}|\p{L}+(?: \p{L}+)?)/u.exec(by === 1 ? rest : rest.slice(more![0].length))?.[1] ?? '', money = [before, /^R$/.test(before) ? `${before} 1` : '', after].map(beside).find(someMoney) ?? NONE;
     const other = /^[1-9]\d{0,2}[.,]\d{3}$/.test(m[0]) ? (m[0].includes('.') ? n * 1000 : n / 1000) : undefined, end = at + m[0].length + (by === 1 ? 0 : more![0].length);
-    const put = (k: number, two?: number) => out.push({ at, end, as: s.slice(at, end), reads: [{ n: k, ...(two !== undefined && { other: two }), sign, money: around(sign) }] });
+    const put = (k: number, two?: number) => out.push({ at, end, as: s.slice(at, end), reads: [{ n: k, ...(two !== undefined && { other: two }), money }] });
     put(Number((n * by).toPrecision(15)), by === 1 ? other : undefined);
     if (/^\s?%/.test(rest)) put(Number((n / 100).toPrecision(15)));
   }
@@ -125,7 +128,7 @@ export const orderFor = (own: DateOrder | 'mixed' | undefined, usual: DateOrder 
 /** Reads a text once, for many values. `order` settles dates such as 03/04/2026. */
 export function standing(text: string, order?: DateOrder): (v: unknown) => Stands {
   const s = text.normalize('NFKC'), literal = standsIn(text), once = <T>(make: () => T) => { let x: T | undefined; return () => x ??= make() };
-  const allDays = once(() => days(s)), allTimes = once(() => times(s)), allAmounts = once(() => amounts(s)), flat = once(() => level(s)), monies = once(() => new Set((s.match(/\p{Sc}|\p{L}+/gu) ?? []).map(around)));
+  const allDays = once(() => days(s)), allTimes = once(() => times(s)), allAmounts = once(() => amounts(s)), flat = once(() => level(s)), money = once(() => moneyIn(s));
   const counts = once(() => new Set([...[...s.matchAll(WORDS)].map(counted), ...allDays().flatMap(d => d.reads.flatMap(r => r.y !== undefined && !r.short ? [r.y] : []))]));
   const years = once(() => new Set((s.match(/(?<!\d)(?:19|20)\d\d(?!\d)/g) ?? []).map(Number)));
 
@@ -165,8 +168,8 @@ export function standing(text: string, order?: DateOrder): (v: unknown) => Stand
     let best = NO; const n = Math.abs(a.n);
     for (const o of allAmounts()) {
       const b = o.reads[0]!;
-      // A bare $ can be Canadian. Money the file never names was made up.
-      if (a.money && (b.money ? a.money !== b.money && !(b.sign === '$' && monies().has(a.money)) : !monies().has(a.money))) continue;
+      // Without money beside it, the file has to name it somewhere. Money it never names was made up.
+      if (someMoney(a.money) && !fitsMoney(a.money, someMoney(b.money) ? b.money : money(), money())) continue;
       if (Math.abs(n - b.n) < 1e-9) return YES;
       if (b.other !== undefined && Math.abs(n - b.other) < 1e-9 || (a.other !== undefined && Math.abs(a.other - b.n) < 1e-9)) best = { is: 'unclear', why: `The file says "${o.as}", and the answer reads that as another amount than it may be.` };
     }
@@ -174,9 +177,13 @@ export function standing(text: string, order?: DateOrder): (v: unknown) => Stand
   }
 
   return v => {
-    if (literal(v)) return YES;
-    if (typeof v === 'number') return counts().has(Math.abs(v)) ? YES : amount({ n: v, sign: '', money: '' });
-    if (typeof v !== 'string' || v.length > 500 || !/\d|noon|midday|midnight/i.test(v)) return NO;
+    if (literal(v) && !(typeof v === 'string' && /\p{Sc}/u.test(v) && !plain(v))) return YES;
+    if (typeof v === 'number') return counts().has(Math.abs(v)) ? YES : amount({ n: v, money: NONE });
+    if (typeof v !== 'string' || v.length > 500) return NO;
+    // Only a currency, such as GBP where the file has £.
+    const m = v.length <= 40 && !/\d/.test(v) ? moneyIn(v) : NONE;
+    if (someMoney(m) && !plain(m.rest)) return fitsMoney(m, money(), money()) ? YES : NO;
+    if (!/\d|noon|midday|midnight/i.test(v)) return NO;
     if (flat().includes(level(v))) return YES;
     const t = v.normalize('NFKC').trim();
     if (t.length > 120) return NO;
@@ -198,8 +205,9 @@ export function standing(text: string, order?: DateOrder): (v: unknown) => Stand
       }
     }
     const its = amounts(t), one = its[0];
+    const beside = one ? `${t.slice(0, one.at)} ${t.slice(one.end)}` : '';
     // Only an amount, with nothing but its money beside it.
-    if (one && its.every(x => x.at === one.at) && plain(t.slice(0, one.at) + ' ' + t.slice(one.end)).split(' ').every(w => !w || coin(around(w)))) return amount(one.reads[0]!);
+    if (one && its.every(x => x.at === one.at) && /^[\s\p{P}]*$/u.test(moneyIn(beside).rest.replace(/%/g, ''))) return amount({ ...one.reads[0]!, money: moneyIn(beside) });
     return NO;
   };
 }
