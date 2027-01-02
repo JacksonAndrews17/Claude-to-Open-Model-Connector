@@ -478,7 +478,7 @@
         }, { class: 'primary', fid: 'doit', needs: ready.length ? 'release' : 'never' })));
     }
 
-    const names = (j, list) => el('ul', { class: 'plain' }, list.slice(0, 50).map((f) => el('li', null, fileOf(j, f.file), f.why ? ': ' + (FAILED[f.why] || 'something went wrong') : '')), list.length > 50 ? el('li', null, 'and ' + number(list.length - 50) + ' more') : null);
+    const names = (j, list) => el('ul', { class: 'plain' }, list.slice(0, 50).map((f) => el('li', null, fileOf(j, f.file), f.why ? ': ' + (FAILED[f.why] || 'something went wrong') : '', f.doubts && f.doubts.length ? ': ' + [...new Set(f.doubts.map((d) => d.why))].join(' ') : '')), list.length > 50 ? el('li', null, 'and ' + number(list.length - 50) + ' more') : null);
     function failures(j, redo) {
       const list = data.result ? data.result.failures : [];
       if (!list.length) return null;
@@ -488,7 +488,7 @@
     }
     function empty(j) {
       const list = data.result.empty;
-      return list.length ? el('details', { class: 'card' }, el('summary', { 'data-fid': 'empty' }, 'Nothing was found in ' + count(list.length, 'file', 'files')), names(j, list)) : null;
+      return list.length ? el('details', { class: 'card', open: list.some((f) => f.doubts && f.doubts.length) || null }, el('summary', { 'data-fid': 'empty' }, 'Nothing was found in ' + count(list.length, 'file', 'files')), names(j, list)) : null;
     }
 
     /* ----- using results on websites ----- */

@@ -6,7 +6,9 @@ import type { ApprovalLevel, LwError, ToolInput } from '../src/contract/index.ts
 import { TOOLS } from '../src/contract/index.ts';
 import type { AnswerRequest } from '../src/fake-model/server.ts';
 import { leftOut } from '../src/work/asked-for.ts';
+import { kindsIn, kindsInTitle } from '../src/work/kind.ts';
 import { spot } from '../src/work/spot.ts';
+import { asTable } from '../src/files/saver.ts';
 import { askedIn, mightSteer, placesOf, planted, without } from '../src/work/planted.ts';
 import { changeLimit } from '../src/private/agreed.ts';
 import { finish, job, me, setup } from './helpers.ts';
@@ -226,7 +228,41 @@ test('a letter that leaves out what was asked for is written once more, and what
   });
 });
 
-test('a file of another kind gives nothing, with a reason', () => using({ files: { 'a.md': CLEAN }, model: { answer: r => r.system.startsWith('You find') ? '{"file_is":"a quote","right_kind":false,"items":[{"client":"Ada Quill","amount":"£1,240.50"}]}' : weak(r) } }, async m => {
-  const { job_id } = await m.core.startJob(me, steps([COPY])), r = await finish(m.core, job_id);
-  assert.deepEqual(r.results[0]!.items, []); assert.match(r.results[0]!.doubts![0]!, /another kind of file/);
+/** Calls every file a quote, and copies what the task asks for. */
+const doubter = (items: object[]) => (r: AnswerRequest) => r.system.startsWith('You find') ? JSON.stringify({ ...(r.system.includes('right_kind') && { file_is: 'a quote', right_kind: false }), items }) : weak(r);
+const FROM_BILLS = { ...COPY, instruction: 'From each invoice, copy the client and the amount.' }, ADA = { client: 'Ada Quill', amount: '£1,240.50' };
+test('a file that the model takes for another kind keeps what was copied, with the doubt beside it', () => using({ files: { 'a.md': CLEAN }, model: { answer: doubter([ADA]) } }, async m => {
+  const { job_id } = await m.core.startJob(me, steps([FROM_BILLS, { id: 'total', title: 'Add up', kind: 'copy', over: 'all_together', uses: ['facts'], code: { do: 'sum', of: 'facts', field: 'amount', into: 'total' } }], { result: 'total' })), r = await finish(m.core, job_id);
+  assert.match(JSON.stringify(r.results), /another kind of file/);
+  const row = m.core.work.result(job_id, 'facts').rows[0]!, total = m.core.work.result(job_id).rows[0]!;
+  assert.deepEqual(row.values, ADA); assert.match(row.doubts.map(d => d.why).join(), /What it copied is kept/);
+  assert.equal(total.values.total, 1240.5); assert.match(total.doubts.map(d => d.why).join(), /one file behind this .*a\.md/);
 }));
+
+test('a file where nothing was found still shows why that may be wrong', () => using({ files: { 'a.md': CLEAN }, model: { answer: doubter([]) } }, async m => {
+  const { job_id } = await m.core.startJob(me, steps([FROM_BILLS])); await finish(m.core, job_id);
+  const r = m.core.work.result(job_id);
+  assert.match(r.empty[0]!.doubts![0]!.why, /another kind of file.*copied nothing/);
+  assert.match(String(asTable(r).rows[0]!.cells.at(-1)), /Nothing was found.*another kind/);
+}));
+
+test('the kind of file is asked about only where the task or the name of the job has one', async () => {
+  for (const [step, label, asked] of [[COPY, 'Papers', false], [COPY, 'Invoices from March', true], [FROM_BILLS, 'Papers', true], [{ ...COPY, instruction: 'From each customer message, copy the client and the invoice amount.' }, 'Papers', false]] as const) await using({ files: { 'a.md': CLEAN }, model: { answer: doubter([ADA]) } }, async m => {
+    const r = await finish(m.core, (await m.core.startJob(me, steps([step], { label }))).job_id);
+    assert.deepEqual([JSON.stringify(m.fake.requests).includes('right_kind'), r.results[0]!.doubts?.length ?? 0, r.results[0]!.items], [asked, asked ? 1 : 0, [ADA]], `${step.instruction} ${label}`);
+  });
+});
+
+test('kinds of file in a task', () => {
+  for (const [task, kinds] of [
+    ['If this file is a bill, invoice or receipt, write down its details.', ['bill', 'invoice', 'receipt']], ['Copy the end date of the contract.', ['contract']], ['Copy the names from every signed tenancy agreement.', ['tenancy agreement']], ['From each cover letter, copy the name.', ['cover letter']],
+    ['Copy the invoice number and the date.', []], ['Find the invoice mentioned in this message.', []], ['Copy the number of the invoice this e-mail is about.', []], ['Copy the delivery note number in this file.', []], ['Say what this letter asks for.', []],
+  ] as [string, string[]][]) assert.deepEqual(kindsIn(task), kinds, task);
+  assert.deepEqual([kindsInTitle('Sort this year\'s bills'), kindsInTitle('Customer emails about invoices'), kindsInTitle('Invoice numbers')], [['bill'], [], []]);
+});
+
+for (const level of ['ask_every', 'auto'] as const) test(`private, ${level}: Claude can't tell that the model doubted the kind of file`, async () => {
+  const sure = (r: AnswerRequest) => r.system.startsWith('You find') ? JSON.stringify({ file_is: 'an invoice', right_kind: true, items: [ADA] }) : weak(r);
+  const a = await seen(CLEAN, level, { answer: sure }, [FROM_BILLS, NOTE]), b = await seen(CLEAN, level, { answer: doubter([ADA]) }, [FROM_BILLS, NOTE]);
+  assert.equal(a.out, b.out); assert.equal(a.calls, b.calls);
+});

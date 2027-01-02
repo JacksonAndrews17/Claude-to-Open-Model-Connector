@@ -248,7 +248,7 @@ export interface WorkResult {
   /** One of the two is empty, depending on the step that made the result. */
   columns: WorkColumn[]; rows: WorkRow[]; documents: WorkDocument[];
   /** Files with no answer, and files where nothing was found. Saving must name both. */
-  failures: { unit_id: string; file: string; why: ErrorCode }[]; empty: { unit_id: string; file: string }[];
+  failures: { unit_id: string; file: string; why: ErrorCode }[]; empty: { unit_id: string; file: string; /** Why that may be wrong. */ doubts?: Doubt[] }[];
 }
 
 /** Scores for each kind of work (src/scores). */

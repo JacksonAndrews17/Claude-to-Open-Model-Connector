@@ -38,7 +38,7 @@ If the work is a few short files, planning and trying it can cost more of your t
 - `result` is one step. To get everything in one table, `join` the steps first. Name `result` if it isn't the last step that makes something.
 - There is no setting for files in `start_job`. The user saves a result as a spreadsheet or documents in the Halfdoor app.
 
-Write each instruction for a reader who sees only the file and that text. Name the kind of file the step is for ("From each invoice, copy ..."). The model first says what it has in front of it, and copies nothing from another kind. In a `write` step, list everything the text must hold. Halfdoor can check that each fact is in it, and marks what is missing, if the user has turned that check on. Say what to do when the file is something else ("return an empty list") and when a detail is missing ("leave it out"), or the model will fill the gap. Leave such fields out of `required`. In `sort`, name every group and add `other`.
+Write each instruction for a reader who sees only the file and that text. Name the kind of file the step is for ("From each invoice, copy ..."). The model then also says whether a file is of that kind. If it thinks not, what it copied stays, with a warning. In a `write` step, list everything the text must hold. Halfdoor can check that each fact is in it, and marks what is missing, if the user has turned that check on. Say what to do when the file is something else ("return an empty list") and when a detail is missing ("leave it out"), or the model will fill the gap. Leave such fields out of `required`. In `sort`, name every group and add `other`.
 
 ## 3. Say what you plan, then try it
 
