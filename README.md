@@ -195,9 +195,9 @@ One run through the steps of a job, with `qwen3.5:4b` on a Mac laptop. It used o
 
 Writing is marked strictly: one missing fact or one made-up number counts as a fault. When it checks, it doubts too much: it caught 35 of 36 wrong claims, and also doubted 25 of 36 that were true. So a warning is a reason to look, not proof of a mistake. [All results](wiki/stage-0.md#kinds-of-work-through-steps).
 
-**A second model** did the same test once: NVIDIA's Nemotron 3.5 Bolt E4B. It did better at judging (89.6%) and checking (61 of 72), and worse at writing (21 of 68). It let 3 of 36 wrong claims through. That is one run for each model. In one comparison of whole jobs, on invented messages, `qwen3.5:4b` with that model beside it got the judging steps right more often, wrote no better and took about as long. One comparison is too little to promise the same for your work. [Its results](wiki/stage-0.md#nvidias-nemotron-35-bolt-e4b-on-the-same-set).
+**A second model** did the same test once: NVIDIA's Nemotron 3.5 Bolt E4B. It did better at judging (89.6%) and checking (61 of 72), and worse at writing (21 of 68). It let 3 of 36 wrong claims through. That is one run for each model. In one comparison of whole jobs, on invented messages, `qwen3.5:4b` with NVIDIA's model beside it got the judging steps right more often, wrote no better and took about as long. One comparison is too little to promise the same for your work. [Its results](wiki/stage-0.md#nvidias-nemotron-35-bolt-e4b-on-the-same-set).
 
-**For writing, Halfdoor suggests MiniCPM5 15B** beside `qwen3.5:4b`, if your computer has the memory. That rests on a short test: 17 of 20 small made-up writing tasks without a fault, against 12 of 20, one run each. It hasn't done the larger test above yet, where results can be worse. Read every text before you use it.
+**For writing, Halfdoor suggests MiniCPM5 15B** beside `qwen3.5:4b`, if your computer has the memory. That rests on a short test: 17 of 20 small made-up writing tasks without a fault, against 12 of 20, one run each. It hasn't done the larger test above yet, where results can be worse. [Its results](wiki/stage-0.md). Read every text before you use it.
 
 **An older test**, with version 0.2.0 on a laptop with an M-series chip, asked one question without steps. The times are rough. It wanted every short-notice clause in 40 invented contracts:
 
