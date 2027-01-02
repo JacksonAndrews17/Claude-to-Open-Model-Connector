@@ -66,9 +66,11 @@ A message nobody looked at ends with a line that says it was sent automatically.
 
 | Task | What happened |
 |---|---|
-| Find the opening hours, asked in two ways | Right both times |
-| Prepare an order | Filled in right, and the last button left to the person |
-| Sign up through a form | Failed. Nothing was sent |
+| Read a page and answer, 5 tasks | Right in all 5 |
+| Prepare an order, 5 tasks | Filled in right in 4. The last button was left to the person each time |
+| Sign up through a form, 1 task | Failed |
+
+Nothing was sent to the site. These are 11 tasks on one homemade page, so they aren't a success rate.
 
 One contact form worked on Linux and one sign-up form failed on the Mac. So reading is usable with this model, and forms are unreliable.
 

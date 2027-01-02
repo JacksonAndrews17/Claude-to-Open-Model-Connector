@@ -27,7 +27,8 @@ Both are needed because the Claude app ignores a plugin's local server in ordina
 6. Make the small model for finding private details: `pip install onnx==1.24.0 numpy`, then `python scripts/specialist-model.py`. The next step stops if its files aren't exactly the expected ones.
 7. Run `npm run build:mcpb`. It downloads Node.js and refuses a copy that doesn't match its published checksum.
 8. If the address in `src/private/specialist-files.ts` names a model release that isn't public yet, publish that one first, as described below.
-9. Create a GitHub release named after the version and attach `Halfdoor-Mac.mcpb` and `Halfdoor-Windows.mcpb`. Keep those names, because the README and website link to the newest release by file name. Mark the release as the latest. Paste the checksums the build printed. Halfdoor tells people about it, so if it fixes a security problem, give the notes a heading that starts with "Security", such as `## Security fixes`. The notice is then marked. Don't use such a heading otherwise. The tag has to be `v` and the version, such as `v1.0.0`.
+9. Check the Mac file of this last build once more on a Mac: its checksum, and that it starts. A new build has new checksums, so an earlier check doesn't count for it.
+10. Create a GitHub release named after the version and attach `Halfdoor-Mac.mcpb` and `Halfdoor-Windows.mcpb`. Keep those names, because the README and website link to the newest release by file name. Mark the release as the latest. Paste the checksums the build printed. Halfdoor tells people about it, so if it fixes a security problem, give the notes a heading that starts with "Security", such as `## Security fixes`. The notice is then marked. Don't use such a heading otherwise. The tag has to be `v` and the version, such as `v1.0.0`.
 
 ### The model release
 
