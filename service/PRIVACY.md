@@ -27,11 +27,11 @@ Your browser locks the text before it leaves. We store it locked, without the ke
 ## Others involved
 
 - **Claude** receives the text you send, and your chat. [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy) covers both.
-- **Our hosts** run the server and hold the files your browser downloads. Like any host, they handle internet addresses to deliver pages and stop abuse.
+- **Our hosts**: Vercel runs the server and the page, Upstash holds the locked text for its 10 minutes, and GitHub holds the models your browser downloads. Like any host, they handle internet addresses to deliver pages and stop abuse.
 
 ## On your own device
 
-The models stay in your browser's storage so they don't have to be downloaded again, with a note that they are there. If you turn off the questions about doubtful words, your browser keeps that choice too. It also counts your first few documents and notes which suggestions about the app you have seen, so the page doesn't repeat them. None of this is sent anywhere. Clearing this site's data in your browser removes all of it. Your link stays in your browser's history. It stops working after an hour.
+The models stay in your browser's storage so they don't have to be downloaded again, with a note that they are there. Your browser also keeps how carefully you chose to look, and whether you turned off the questions about doubtful words. It also counts your first few documents and notes which suggestions about the app you have seen, so the page doesn't repeat them. None of this is sent anywhere. Clearing this site's data in your browser removes all of it. Your link stays in your browser's history. It stops working after an hour.
 
 ## Your choices
 
