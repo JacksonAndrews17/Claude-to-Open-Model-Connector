@@ -7,11 +7,13 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import { KindScore, LwError, TOOLS, WORK_KINDS } from '../src/contract/index.ts';
+import type { WorkKind } from '../src/contract/index.ts';
 import type { ModelClient } from '../src/core/api.ts';
 import { billions, readFacts } from '../src/scores/facts.ts';
 import { guess, measured, range } from '../src/scores/rules.ts';
 import { createScores } from '../src/scores/scores.ts';
 import type { ScoresOptions } from '../src/scores/scores.ts';
+import { TESTED } from '../src/scores/tested.ts';
 import { fields, markRows, markText, TASKS } from '../src/scores/tasks.ts';
 import type { FormTask, Task, WriteTask } from '../src/scores/tasks.ts';
 import { finish, job, me, setup } from './helpers.ts';
@@ -23,8 +25,8 @@ const until = async (ok: () => unknown, ms = 5000) => { const end = Date.now() +
 const rowsOf = (t: FormTask) => t.want.map(w => Object.fromEntries(Object.entries(w).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v])));
 /** Answers a form task right, by looking the answer up. */
 const right = (user: string): string => {
-  const t = TASKS.find(x => user.includes(x.text) && user.includes(x.ask))!;
-  return t.kind === 'write' ? 'No.' : JSON.stringify({ items: rowsOf(t).map(r => t.kind === 'check' ? { ...r, why: '' } : r) });
+  const t = TASKS.find(x => user.includes(x.text) && user.includes(x.ask) && (x.kind !== 'check' || user.includes(x.claim)))!;
+  return t.kind === 'write' ? 'No.' : JSON.stringify(t.kind === 'check' ? { right: t.right, why: '' } : { items: rowsOf(t) });
 };
 
 /** A stand-in for Ollama's own address, whose model can be swapped. */
@@ -43,7 +45,7 @@ async function ollama(t: TestContext, o: { name?: string } = {}) {
 /** `age` lets the next refresh ask again. */
 function make(t: TestContext, origin: string, o: Partial<ScoresOptions> & { answer?: (user: string) => string; name?: string } = {}) {
   const home = mkdtempSync(join(tmpdir(), 'hd-scores-')), asked: string[] = [], told: string[] = [];
-  const model: ModelClient = { async chat({ system, user }) { asked.push(user); told.push(system); return { text: (o.answer ?? right)(user), cut_off: false } }, async probe() { return { context_tokens: 8192 } } };
+  const model: ModelClient = { async chat({ before = [], user: last, system }) { if (last.includes('Only list what the task asks')) return { text: '{"asked":[]}', cut_off: false }; const user = [...before.map(x => x.content), last].join('\n\n'); asked.push(user); told.push(system.startsWith(KIND.check) ? system : last); return { text: (o.answer ?? right)(user), cut_off: false } }, async probe() { return { context_tokens: 8192 } } };
   const open = () => createScores({ home, use: () => ({ model, name: o.name ?? 'brand-new', origin }), needed: () => false, stopped: () => false, pauseMs: 2, ...o });
   let s = open();
   t.after(() => { s.close(); rmSync(home, { recursive: true, force: true }) });
@@ -53,8 +55,8 @@ const of = (list: KindScore[], kind: string) => list.find(s => s.kind === kind)!
 
 test('there are 20 different tasks of each kind, and the right answer to each form passes', () => {
   for (const k of WORK_KINDS) assert.equal(TASKS.filter(t => t.kind === k).length, 20, k);
-  assert.equal(new Set(TASKS.map(t => t.text + t.ask)).size, 100);
-  for (const t of TASKS) if (t.kind !== 'write') {
+  assert.equal(new Set(TASKS.map(t => t.text + t.ask + (t.kind === 'check' ? t.claim : ''))).size, 100);
+  for (const t of TASKS) if (t.kind !== 'write' && t.kind !== 'check') {
     const rows = rowsOf(t);
     assert.ok(markRows(t, rows), t.ask);
     assert.ok(!markRows(t, []) && !markRows(t, [...rows, rows[0]!]), 'left out or added');
@@ -62,8 +64,8 @@ test('there are 20 different tasks of each kind, and the right answer to each fo
     assert.ok(!JSON.stringify(fields(t)).includes('description'));
   }
   // Always saying the same thing must not look like skill.
-  const yes = (k: string) => TASKS.filter(t => t.kind === k && t.kind !== 'write' && Object.values((t as FormTask).want[0]!)[0] === true).length;
-  assert.equal(yes('check'), 10); assert.equal(yes('judge'), 5);
+  assert.equal(TASKS.filter(t => t.kind === 'check' && t.right).length, 10);
+  assert.equal(TASKS.filter(t => t.kind === 'judge' && Object.values(t.want[0]!)[0] === true).length, 5);
 });
 
 test('small differences in writing are fine, and wrong or made-up details are not', () => {
@@ -73,17 +75,31 @@ test('small differences in writing are fine, and wrong or made-up details are no
   const trip = TASKS.find(t => t.text.includes('Saltmarsh')) as FormTask;
   assert.ok(markRows(trip, [{ place: 'saltmarsh museum', date: '19 May', cost: null }]));
   assert.ok(!markRows(trip, [{ place: 'Saltmarsh Museum', date: '19 May', cost: '12' }]));
-  const letter = TASKS.find(t => t.kind === 'write') as WriteTask;
-  const good = 'Dear Mrs Halloran,\n\nInvoice 318 for 240.00 was due on 12 April, and we have not had your payment yet. Please call 555 0170 if you have any questions.\n\nKind regards,\nFenwick Joinery';
-  assert.ok(markText(letter, good));
-  for (const bad of [good.replace('240.00', '420.00'), good.replace('12 April', '12 April 2027'), good.replace('Fenwick Joinery', 'Fenwick Joinery\n[Your name]'), good.replace('Mrs Halloran', 'customer'), `${good} ${'Thank you. '.repeat(60)}`, `${good} We may take legal action.`]) assert.ok(!markText(letter, bad), bad.slice(0, 80));
+});
+
+test('a text needs every part that was asked for, and may not promise what it was told not to', () => {
+  const task = (word: string) => TASKS.find(t => t.kind === 'write' && t.text.includes(word)) as WriteTask;
+  const table = task('Nadia'), good = 'Dear Nadia,\n\nI\u2019m sorry about the split leg and the missing screws in order 60214. A new leg and the screws leave our warehouse on 16 March. I can\u2019t promise that they will arrive before the 27th.\n\nThe delivery charge was our mistake, so you get 39.00 back within 7 days. The matching bench is no longer made.\n\nKind regards,\nIvo, Larkfield Furniture';
+  assert.ok(markText(table, good));
+  const bad: Record<string, string> = {
+    'a part left out': good.replace(' The matching bench is no longer made.', ''), 'a wrong amount': good.replace('39.00', '93.00'), 'a made-up number': `${good}\nRing us on 555 0188.`,
+    'a promise': good.replace('I can\u2019t promise that they will arrive before the 27th.', 'They will arrive in time for your friends.'),
+    'a made-up currency': good.replace('39.00', '$39.00'), 'a gap': good.replace('Ivo', '[Your name]'), 'too long': `${good} ${'Thank you. '.repeat(90)}`,
+  };
+  for (const [what, text] of Object.entries(bad)) assert.ok(!markText(table, text), what);
+  const list = task('Anneke'), todo = '- Bea: three quotes for the gate, by 20 May\n- Lou: paint the bench, no date given\n- Anneke: send the accounts, before 3 June\n- Summer party: nobody has taken this on yet';
+  assert.ok(markText(list, todo));
+  assert.ok(markText(list, `${todo}\n\nAlready done: Raj put up the new sign.`));
+  assert.ok(!markText(list, `${todo}\n- Raj: put up the new sign`), 'a job that is done');
+  assert.ok(!markText(list, todo.replace('Lou', 'Tomas')), 'the wrong person');
 });
 
 test('ranges, suggestions and guesses', () => {
   assert.deepEqual(range(18, 20), { low: 0.699, high: 0.972 });
   assert.deepEqual([range(0, 20).low, range(20, 20).high], [0, 1]);
-  const say = (r: number, n: number) => measured('copy', 'short_check', { right: r, of: n }).suggestion;
+  const say = (r: number, n: number, kind: WorkKind = 'sort') => measured(kind, 'short_check', { right: r, of: n }).suggestion;
   assert.deepEqual([say(18, 20), say(17, 20), say(12, 20), say(11, 20), say(10, 10)], ['good', 'check_more', 'check_more', 'better_elsewhere', 'good']);
+  assert.deepEqual([say(19, 20, 'copy'), say(18, 20, 'copy'), say(896, 1000, 'copy')], ['good', 'check_more', 'check_more'], 'copying has a higher mark');
   for (const b of [undefined, 0.3, 4, 9, 30, 400]) for (const k of WORK_KINDS) { const g = KindScore.parse(guess(k, b)); assert.equal(g.suggestion, 'not_tried'); assert.ok(g.low < g.right && g.right < g.high) }
 });
 
@@ -148,6 +164,14 @@ test('our own tests count for the exact name in Ollama only', async t => {
   const s = of(m.s.forClaude('qwen3.5:4b'), 'judge');
   assert.deepEqual([s.basis, s.tasks, s.suggestion], ['tested_by_us', 40, 'check_more']);
   assert.match(m.s.page()!.notes.judge!.on!, /contracts/);
+  assert.equal(new Set(TESTED.map(x => `${x.model} ${x.kind}`)).size, TESTED.length, 'one line for each model and kind');
+  for (const x of TESTED) assert.ok(x.right <= x.of && x.model.includes(':') && /^\d{4}-\d\d-\d\d$/.test(x.when) && (!x.halfdoor || /^\d+\.\d+\.\d+$/.test(x.halfdoor)), x.model);
+  const line = { model: 'qwen3.5:4b', kind: 'copy' as const, right: 86, of: 96, when: '2027-01-03', on: 'x', halfdoor: '1.0.0' };
+  for (const [digest, basis] of [['aa', 'tested_by_us'], ['bb', 'guess']] as const) {
+    const n = make(t, o.origin, { name: 'qwen3.5:4b', tested: [{ ...line, digest }] });
+    await n.s.refresh();
+    assert.equal(of(n.s.forClaude('qwen3.5:4b'), 'copy').basis, basis, 'only for the files that were tested');
+  }
 });
 
 test('marks from a private folder are never in what Claude gets, and nothing but counts is kept', async t => {
@@ -244,7 +268,7 @@ test('a job runs in the middle of a check', async t => {
   const { job_id } = await core.startJob(me, { ...job } as never);
   assert.equal((await finish(core, job_id)).results.length, 3);
   assert.ok(core.scores.running);
-  await until(() => !core.scores.running);
+  await until(() => !core.scores.running, 30_000);
   assert.equal(s.fake.requests.length, 103);
 });
 

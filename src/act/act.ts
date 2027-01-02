@@ -17,6 +17,9 @@ import { clean } from '../private/redact.ts';
 import { readAddress } from '../online/address.ts';
 import { findBrowser, openForPerson, openPage } from './browser.ts';
 import type { BrowserDeps, Page } from './browser.ts';
+import { planted, without } from '../work/planted.ts';
+import type { Place } from '../work/planted.ts';
+import { spot } from '../work/spot.ts';
 import { nextMove } from './drive.ts';
 import type { Move } from './drive.ts';
 import { openGate } from './gate.ts';
@@ -30,6 +33,7 @@ export interface ActDeps {
   /** The person's model, and how much it can read at once. */ model(): Promise<{ model: ModelClient; context: number }>;
   /** Looks for private details in words that may go out. */ check(words: string, task: string, signal: AbortSignal, source?: string): Promise<{ warnings: ActWarning[]; private: string[] }>;
   onWaiting(): void; /** The person paused all work. Nothing new is begun until they go on. */ paused?(): boolean; /** What of Halfdoor itself no page may reach. */ own?(): Own[]; browser?: BrowserDeps; resolve?: Resolve; /** When a start counts as slow. */ slowMs?: number;
+  /** What to do with text on a page that talks to an AI, and whether the model is asked to look for it too. */ planted?(): 'leave_out' | 'tell' | 'off'; steering?(): boolean;
 }
 export interface ActSettings { choice: ActChoice; sites: ActSite[]; /** How many forms no longer wait. */ known: number; /** A browser that can be used is here. */ browser: boolean; signing_in?: string }
 export type ActAnswer = 'yes' | 'no' | /** Yes, and this form no longer waits. */ 'always' | /** After a hand-over or a sign-in. */ 'carry_on' | 'finished';
@@ -94,6 +98,28 @@ const SHARED = /^(?:(?:co|com|org|net|gov|ac|edu|ne|or|go)\.[a-z]{2}|github\.io|
 
 /** A site is named too by an address on it. */
 const hostNamed = (task: string, host: string) => { const bare = host.replace(/^www\./, ''); return (same(task).match(/[\p{L}\p{N}.-]+\.[\p{L}\p{N}-]+/gu) ?? []).some(h => h.replace(/^www\./, '') === bare) };
+
+/**
+ * The places to cut, without the things in them that can be pressed or filled. Only what look.ts wrote for such a thing
+ * counts as one, so a page can't keep its text by writing "[9]" in it. What a thing holds, such as its choices, stays
+ * unless that is planted text itself.
+ */
+export function around(page: Pick<Seen, 'text' | 'things'>, places: readonly Place[]): Place[] {
+  if (!places.length) return [];
+  const by = new Map(page.things.map(t => [t.n, t])), keep: Place[] = [], out: Place[] = [];
+  for (const m of page.text.matchAll(/\[(\d+)\] /g)) {
+    const t = by.get(Number(m[1])), [head, holds] = t?.wrote ?? ['', ''];
+    if (!head || m.index < (keep.at(-1)?.to ?? 0) || !page.text.startsWith(head, m.index)) continue;
+    const to = m.index + head.length;
+    keep.push({ from: m.index, to: holds && page.text.startsWith(holds, to) && !planted(holds).length ? to + holds.length : to });
+  }
+  for (const p of places) {
+    let at = p.from;
+    for (const k of keep) if (k.to > at && k.from < p.to) { if (k.from > at) out.push({ from: at, to: k.from }); at = k.to }
+    if (at < p.to) out.push({ from: at, to: p.to });
+  }
+  return out;
+}
 
 export function createActs(o: ActDeps): Acts {
   const { home, now } = o, path = join(home, 'acts.json'), list = join(home, 'acts.jsonl'), folders = join(home, 'online-browser');
@@ -341,11 +367,21 @@ export function createActs(o: ActDeps): Acts {
 
   /** Waits while all work is paused. */
   async function held(r: Running) { while (o.paused?.() && !r.abort.signal.aborted) await new Promise(ok => setTimeout(ok, 200)) }
+  /** What the model reads of a page. What can be pressed or filled always stays, or the model could not do that. It never replaces the rules on what may be pressed. */
+  async function readable(r: Running, page: Seen, seen: Map<string, string>, model: ModelClient, context: number): Promise<string> {
+    const how = o.planted?.() ?? 'off', had = seen.get(page.text);
+    if (how === 'off' || had !== undefined) return had ?? page.text;
+    const { places } = await spot(page.text, { model, context, signal: r.abort.signal, steering: !!o.steering?.() });
+    if (places.length && page.url.startsWith('http')) change(r, { steered: [...new Set([...r.view.steered ?? [], new URL(page.url).hostname])] });
+    const text = how === 'tell' ? page.text : without(page.text, around(page, places));
+    seen.set(page.text, text);
+    return text;
+  }
   class Ended extends Error {}
   const TOOK_OVER = 'You took over from here.';
   async function run(r: Running) {
     let gate: Gate | undefined, over: Partial<ActTask> = { state: 'failed' };
-    const signal = r.abort.signal, notes: string[] = [];
+    const signal = r.abort.signal, notes: string[] = [], seen = new Map<string, string>();
     try {
       signal.throwIfAborted();
       const { model, context } = await o.model();
@@ -364,7 +400,8 @@ export function createActs(o: ActDeps): Acts {
           if (n.asked.length) said += ` The page asked "${n.asked[0]}", and Halfdoor answered no. Only the person can say yes to that.`;
         }
         const c = choiceOf(r), sites = read().sites.map(s => s.host);
-        const m = await nextMove(model, context, { task: r.view.task, facts: r.facts, sites, any: c.sites === 'any', done: r.view.did.filter(d => d.did !== 'not_allowed').map(d => `${d.did} "${d.words.slice(0, 80)}" on ${d.site}`), notes, ...(look?.url.startsWith('http') && { page: look }), part, said }, signal);
+        const shown = look?.url.startsWith('http') ? { ...look, text: await readable(r, look, seen, model, context) } : undefined;
+        const m = await nextMove(model, context, { task: r.view.task, facts: r.facts, sites, any: c.sites === 'any', done: r.view.did.filter(d => d.did !== 'not_allowed').map(d => `${d.did} "${d.words.slice(0, 80)}" on ${d.site}`), notes, ...(shown && { page: shown }), part, said }, signal);
         await held(r); signal.throwIfAborted();
         if (!m) { if (++bad >= 3) { over = { state: 'stuck', note: 'The model did not give usable answers. Another model may do better.' }; return } said = 'Your answer could not be used. Answer with the JSON asked for.'; continue }
         bad = 0;

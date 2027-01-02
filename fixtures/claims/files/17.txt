@@ -1,0 +1,13 @@
+month,branch,members_start,joined,left,classes_run,avg_attendance,revenue_eur
+2026-01,Northgate,820,145,38,96,14,41200
+2026-01,Quayside,610,90,22,72,11,29850
+2026-01,Elm Park,455,61,19,60,9,21100
+2026-02,Northgate,927,74,41,88,15,42900
+2026-02,Quayside,678,52,30,68,12,30400
+2026-02,Elm Park,497,33,25,56,9,21650
+2026-03,Northgate,960,66,58,94,13,43100
+2026-03,Quayside,700,48,45,76,11,30100
+2026-03,Elm Park,505,40,51,58,8,20900
+
+Notes from the area manager (Siobhán Keane):
+Figures are for the three sites of Pulse Yard Fitness in the first quarter of 2026. "members_start" is the headcount on the first day of the month. Quayside's pool was closed for retiling from 9 to 20 March, which we think explains some of the leavers there. Elm Park lost its only evening yoga teacher at the end of February and has not yet replaced her. Northgate raised its monthly fee by 2 euros on 1 March; the other two sites did not change their fees. Attendance is the mean number of people per class, rounded to the nearest whole number. Revenue includes personal training but not café sales.

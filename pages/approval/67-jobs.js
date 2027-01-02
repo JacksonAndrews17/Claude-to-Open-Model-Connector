@@ -290,12 +290,12 @@
       const head = el('div', { class: 'item-head' }, el('h2', null, fileOf(j, u.file)), us.length > 1 ? el('span', { class: 'muted' }, (k + 1) + ' of ' + us.length) : null);
       const answer = el('section', { class: 'panel' }, el('h3', null, 'The answer' + (u.made.some((m) => m.edited) ? ', changed by you' : '')),
         editing ? editor(j, u) : el('div', { class: 'text' }, u.made.map((m) => (m.text !== undefined ? [el('div', { class: 'jobs-doc' }, docText(m)), inLine ? null : mailDraft(() => m, 'mail-' + u.id + '-' + m.n)]
-          : el('dl', { class: 'finding' }, data.result.columns.map((c) => [el('dt', null, safe(c.title)), el('dd', null, cell(m, c))]))))));
+          : el('dl', { class: 'finding' }, data.result.columns.map((c) => [el('dt', null, safe(c.title)), el('dd', null, cell(m, c))]))))), !editing && u.made[0]?.other ? el('div', { class: 'jobs-left' }, el('h3', null, 'Without the text in the dashed frame'), el('div', { class: 'text jobs-other' }, safe(u.made[0].other))) : null);
       const file = el('section', { class: 'panel' }, el('h3', null, 'Your file'), u.file && !u.many ? source(u) : el('div', { class: 'text' }, el('p', { class: 'muted' }, 'This was made from the answers of all the files, so there is no single file to show.'), (data.others || []).length ? [el('p', null, 'See what it was made from:'), data.others.map((o) => btn(o.title, () => look(o), { class: 'quiet jobs-from', fid: 'from-' + o.step, needs: '' }))] : null));
       const out = [
         inLine ? el('p', { class: 'from' }, 'Trial of \u201c', bdi(j.title), '\u201d. Is this right?') : btn(j.trial ? '\u2190 Back to the trial' : toTable(), () => { const was = j.trial ? u.id : u.key; go(j.trial ? 'sum' : 'table'); page.querySelector('[data-fid="row-' + was + '"]')?.focus(); }, { class: 'quiet back', fid: 'up', needs: '' }), head,
         u.doubts.length ? el('ul', { class: 'reasons' }, whys(u).map((w) => el('li', null, safe(w)))) : null,
-        behind(), el('div', { class: 'panels' }, answer, file)];
+        others1(j), behind(), el('div', { class: 'panels' }, answer, file)];
       if (editing) return out;
       if (asking === 'redo') return [...out, redoForm(j, [u.id])];
       const mark = (m) => async () => {
@@ -317,14 +317,24 @@
       return out;
     }
 
+    /** Says what the frame in the file means, with a way to have that text read after all. */
+    function leftOut(u, pre) {
+      const box = pre.parentElement, j = list().find((x) => x.job_id === open), busy = !j || j.state === 'running';
+      if (!box || box.querySelector('.jobs-left')) return;
+      box.append(el('div', { class: 'jobs-left' }, el('p', { class: 'muted small' }, 'The text in the dashed frame looks like an instruction to an AI. The model read the file without it. If it is an ordinary part of your file, have it read too.'),
+        btn('Do it again with that text', async () => { if (await tell('/api/work-redo', { units: [u.id], note: 'Read the file again, all of it.', whole: true }, 'Doing it again.', 60000)) { sources.delete(u.id); again(); } }, { class: 'quiet', fid: 'whole', needs: busy ? 'never' : 'release' })));
+    }
+
     /** The file with the quoted words marked. Read once, and kept only while this job is open. */
     function source(u) {
       const key = u.id, pre = el('div', { class: 'text jobs-file', tabindex: '0', role: 'region', 'aria-label': 'Your file' }), turn = open;
       const fill = (s) => {
-        const marks = s.marks.filter((m) => m.end > m.start).sort((a, b) => a.start - b.start);
+        // What was left out is shown whole, so it wins over words of the answer inside it.
+        const out = [...s.left_out || [], ...s.unsure || []].map((m) => ({ ...m, out: true })), marks = [...out, ...s.marks.filter((m) => m.end > m.start && !out.some((o) => m.start < o.end && m.end > o.start))].sort((a, b) => a.start - b.start);
+        if ((s.left_out || []).length && s.read_whole !== true) queueMicrotask(() => leftOut(u, pre));
         let last = 0, hit = null;
         pre.replaceChildren();
-        for (const m of marks) { if (m.start < last) continue; pre.append(safe(s.text.slice(last, m.start))); const k = el('mark', { class: 'm-quoted', title: 'Used in the answer' }, safe(s.text.slice(m.start, m.end))); hit = hit || k; pre.append(k); last = m.end; }
+        for (const m of marks) { if (m.start < last) continue; pre.append(safe(s.text.slice(last, m.start))); const k = el('mark', m.out ? { class: 'm-planted', title: 'Looks like an instruction to an AI' } : { class: 'm-quoted', title: 'Used in the answer' }, safe(s.text.slice(m.start, m.end))); hit = hit || k; pre.append(k); last = m.end; }
         pre.append(safe(s.text.slice(last)));
         if (hit) requestAnimationFrame(() => { pre.scrollTop = Math.max(0, hit.offsetTop - pre.clientHeight / 3); });
       };
@@ -382,7 +392,7 @@
         wait ? el('div', { class: 'box jobs-again' }, el('strong', null, count(wait, 'answer waits', 'answers wait') + ' for your yes.'), ' Claude uses them to improve its instructions, and gets none until you send them. ', btn('Open Review', () => { showTab('waiting'); flow.go('job', j.job_id); }, { class: 'quiet', fid: 'review', needs: '' })) : null,
         el('div', { class: 'card lines' }, us.map((u) => el('button', { type: 'button', class: 'line', 'data-fid': 'row-' + u.id, on: { click: () => go('one', u.id) } }, el('span', { class: 'grow' }, el('strong', null, fileOf(j, u.file)), u.doubts.length ? el('span', { class: 'muted' }, '\u26a0 ', safe(whys(u)[0])) : null),
           j.marked[u.id] === 'right' ? el('span', { class: 'muted' }, '\u2713 Looks right') : j.marked[u.id] ? el('span', { class: 'pill' }, MARKS[j.marked[u.id]].replace(' that isn\u2019t in the file', '')) : el('span', { class: 'muted' }, 'Not checked'), icon(CHEVRON)))),
-        failures(j, true),
+        others1(j), failures(j, true), empty(j, true),
         j.online && j.online.own && j.online.choice.level !== 'off' ? el('p', { class: 'muted small' }, 'What you allowed for this trial also counts when you read all the files: ' + onlinePart.line(j).replace(/^./, (c) => c.toLowerCase()) + '.') : null,
         el('div', { class: 'decide jobs-go' }, bad ? go1('') : btn('Write Claude a note', () => go('note'), { fid: 'note', needs: '' }), btn('Try ' + TRIAL + ' other files', () => runAgain(TRIAL), { fid: 'more', needs: 'release' }), bad ? btn('Write Claude a note', () => go('note'), { class: 'primary', fid: 'note', needs: '' }) : go1('primary')),
         el('div', { class: 'row' }, open1 && said.length ? btn('Check the other ' + (open1 === 1 ? 'one' : open1), () => go('one', nextOpen(j)), { class: 'quiet', fid: 'rest', needs: '' }) : null, btn('See it as a table', () => go('table'), { class: 'quiet', fid: 'table', needs: '' })), asking === 'remove' ? removing(j) : removeRow(j)];
@@ -422,16 +432,25 @@
         el('h2', null, title), el('p', { class: 'lead' }, '\u201c', bdi(j.title), '\u201d. ' + lead),
         picking ? [redoForm(j, [...picked]), el('div', { class: 'row' }, bad ? btn('Choose the ones with a warning', () => tickAll(us.filter((u) => u.doubts.length && !spent(j, u.id)).map((u) => u.id), true), { class: 'quiet', needs: '' }) : null, picked.size ? btn('Clear', () => tickAll([...picked], false), { class: 'quiet', needs: '' }) : null, el('span', { class: 'muted' }, 'Tick the ones to do again.'))] : null,
         !picking && mine2.length && !j.trial ? el('div', { class: 'card' }, el('h3', null, 'Still to do'), el('ul', { class: 'plain' }, mine2.map((s) => el('li', null, bdi(s.title), el('span', { class: 'muted' }, s.who === 'person' ? ' \u00b7 you' : j.mode === 'private' ? ' \u00b7 Claude, from what you choose to send' : ' \u00b7 Claude'))))) : null,
-        picking ? null : [behind(), parts2(j)],
+        picking ? null : [others1(j), behind(), parts2(j)],
         part && docs ? r.documents.map((d) => el('section', { class: 'card' }, el('h3', null, bdi(d.title)), el('div', { class: 'text jobs-doc' }, docText(d)), mailDraft(() => d, 'mail-' + d.unit_id + '-' + d.n))) : us.length ? el('div', { class: 'card jobs-table' }, el('table', null, el('thead', null, el('tr', null, picking ? el('th', { scope: 'col' }, el('span', { class: 'sr' }, 'Do again')) : null, el('th', { scope: 'col' }, docs ? 'Document' : 'File'), cols.map((c) => el('th', { scope: 'col', class: c.type === 'number' ? 'num' : null }, safe(c.title))), el('th', { scope: 'col' }, 'Halfdoor\u2019s checks'))), el('tbody', null, body))) : null,
         us.length > all ? el('div', { class: 'row' }, btn('Show ' + Math.min(AT_ONCE, us.length - all) + ' more', () => { all += AT_ONCE; again('more'); }, { fid: 'more', needs: '' }), el('span', { class: 'muted' }, all + ' of ' + number(us.length) + ' are shown.')) : null,
-        picking ? null : failures(j, true), empty(j),
+        picking ? null : failures(j, true), empty(j, !picking),
         picking ? null
           : [el('div', { class: 'decide jobs-save' + (part ? ' only' : '') }, us.length && !part ? btn('Do some again\u2026', () => { picked = new Set(us.filter((u) => u.doubts.length && !spent(j, u.id)).map((u) => u.id)); asking = 'pick'; again('why'); }, { fid: 'pick', needs: busy ? 'never' : 'release' }) : el('span'),
             btn(fixed(part ? 'Save this part as a new file' : j.unsaved || !ended(j) ? 'Save as a new file' : 'Save again'), () => go('save'), { class: 'primary', fid: 'save', needs: busy || !us.length || !data.save?.length ? 'never' : 'live' })),
           el('p', { class: 'muted small' }, 'Your own files aren\u2019t changed.' + (j.unsaved && quiet(j) && fleeting(j) ? ' These results are only in memory until you save them.' : '')), asking === 'remove' ? removing(j) : el('div', { class: 'row' }, us.length ? btn('Keep this job for next time', () => go('keep'), { class: 'quiet', fid: 'keep' }) : null, us.length && ended(j) && canAct(j) ? btn('Use these on a website\u2026', () => go('act'), { class: 'quiet', fid: 'act', needs: '' }) : null, removeRow(j))]];
     }
     const look = (o) => { part = o.step; all = AT_ONCE; dataSig = ''; go('table'); load(now()); };
+    /** Papers that the model took for another kind, such as a quote among the bills. The person decides whether a total counts them. */
+    function others1(j) {
+      const o = data.result.other_kind, n = o && o.files.length;
+      if (!n) return null;
+      const press = () => tell('/api/work-count', { counted: !o.counted }, o.counted ? 'Leaving them out.' : 'Counting them.', 60000).then((ok) => { if (ok) again('count'); });
+      return el('div', { class: 'box warn' }, el('strong', null, '\u26a0 ' + count(n, 'file is', 'files are') + (o.counted ? ' counted that may not belong in the total' : ' left out of the total')),
+        el('p', null, 'The model took ' + (n === 1 ? 'it' : 'them') + ' for another kind of file than this job is about.'), names(j, o.files.map((file) => ({ file }))),
+        ended(j) ? el('div', { class: 'row' }, btn(o.counted ? 'Leave ' + (n === 1 ? 'it' : 'them') + ' out' : 'Count ' + (n === 1 ? 'it' : 'them') + ' too', press, { fid: 'count', needs: 'release' })) : null);
+    }
     /** A total can look fine while a file behind it has a warning, such as a bill that was counted twice. */
     function behind() {
       const all2 = [...data.result.rows, ...data.result.documents], o = (data.others || []).filter((x) => x.doubtful).sort((a, b) => b.doubtful - a.doubtful)[0];
@@ -468,7 +487,7 @@
         }, { class: 'primary', fid: 'doit', needs: ready.length ? 'release' : 'never' })));
     }
 
-    const names = (j, list) => el('ul', { class: 'plain' }, list.slice(0, 50).map((f) => el('li', null, fileOf(j, f.file), f.why ? ': ' + (FAILED[f.why] || 'something went wrong') : '')), list.length > 50 ? el('li', null, 'and ' + number(list.length - 50) + ' more') : null);
+    const names = (j, list) => el('ul', { class: 'plain' }, list.slice(0, 50).map((f) => el('li', null, fileOf(j, f.file), f.why ? ': ' + (FAILED[f.why] || 'something went wrong') : '', f.doubts && f.doubts.length ? ': ' + [...new Set(f.doubts.map((d) => d.why))].join(' ') : '')), list.length > 50 ? el('li', null, 'and ' + number(list.length - 50) + ' more') : null);
     function failures(j, redo) {
       const list = data.result ? data.result.failures : [];
       if (!list.length) return null;
@@ -476,9 +495,15 @@
       return el('details', { class: 'card', open: list.length < 4 || null }, el('summary', { 'data-fid': 'failed' }, count(list.length, 'file', 'files') + ' gave no answer'), names(j, list),
         redo && ended(j) && can.length ? el('div', { class: 'row' }, btn(can.length === 1 ? 'Try it again' : 'Try these again', async () => { if (await tell('/api/work-redo', { units: can.map((f) => f.unit_id), note: 'Read the file again.' }, 'Trying again.', 60000)) again(); }, { fid: 'refail', needs: 'release' })) : null);
     }
-    function empty(j) {
+    function empty(j, redo) {
       const list = data.result.empty;
-      return list.length ? el('details', { class: 'card' }, el('summary', { 'data-fid': 'empty' }, 'Nothing was found in ' + count(list.length, 'file', 'files')), names(j, list)) : null;
+      if (!list.length) return null;
+      const can = list.filter((f) => !spent(j, f.unit_id));
+      // Said once above the list, so not again beside each name.
+      const own = list.map((f) => Object.assign({}, f, { doubts: (f.doubts || []).filter((d) => d.code !== 'nothing_found') }));
+      return el('details', { class: 'card', open: list.length < 4 || list.some((f) => f.doubts && f.doubts.length) || null }, el('summary', { 'data-fid': 'empty' }, '\u26a0 Nothing was found in ' + count(list.length, 'file', 'files')),
+        el('p', { class: 'muted' }, 'A model can miss things. Look whether ' + (list.length === 1 ? 'this file really has' : 'these files really have') + ' nothing for this job.'), names(j, own),
+        redo && ended(j) && can.length ? el('div', { class: 'row' }, btn(can.length === 1 ? 'Try it again' : 'Try these again', async () => { if (await tell('/api/work-redo', { units: can.map((f) => f.unit_id), note: 'Read the file again. Nothing was found the first time.' }, 'Trying again.', 60000)) again(); }, { fid: 'reempty', needs: 'release' })) : null);
     }
 
     /* ----- using results on websites ----- */

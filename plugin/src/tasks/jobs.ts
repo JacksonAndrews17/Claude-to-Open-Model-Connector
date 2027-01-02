@@ -163,6 +163,7 @@ export const JOBS: readonly ReadyJob[] = [
     steps: steps([
       {
         id: 'about', title: 'Say what each message is about and how soon it needs an answer', kind: 'sort',
+        rows: 'one',
         instruction: `Say what this message is about and how soon it needs an answer. ${ONCE}`,
         output_schema: row({ kind: one('The closest kind.', 'question', 'complaint', 'booking_or_order', 'payment', 'thanks', 'advert', 'other'), answer: one('How soon.', 'today', 'this_week', 'no_answer_needed') }),
       },

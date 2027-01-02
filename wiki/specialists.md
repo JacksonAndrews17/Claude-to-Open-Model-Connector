@@ -1,6 +1,6 @@
 # Specialist models
 
-Small models that do one job for Halfdoor and always run, whichever main model the person chose. The first job is finding private details. A specialist may only add hiding. It never removes any.
+Small models that do one job for Halfdoor, whichever main model the person chose. The one for private details always runs, and may only add hiding. The one for text that gives an AI orders is added by the person, and only warns.
 
 ## Pass mark, written 2027-01-01 before any model was run
 
@@ -51,7 +51,7 @@ These files have now been seen. They can be used to choose from here on, and the
 
 ## Beside a main model, 2027-01-01
 
-The same 32 files, once, on a Mac with an M-series chip and 16 GB of memory, with qwen3.5:4b in Ollama, at commit `f2ec402`. Its search finished for all 32 files. Nothing was chosen or changed by this result.
+The same 32 files, once, on a Mac, with qwen3.5:4b in Ollama, at commit `f2ec402`. Its search finished for all 32 files. Nothing was chosen or changed by this result.
 
 | | Main details still readable | Health still readable | Ordinary words hidden by mistake | Dates and times hidden by mistake |
 |---|---|---|---|---|
@@ -110,7 +110,7 @@ On the same files with qwen3.5:4b and all checks on, 12 of 372 health details st
 
 **Result without a main model: the health mark was missed again.** 198 of 340 health details stayed readable (58.2%), against 280 (82.4%) with the code before this work. The other marks were met: no ordinary word hidden as health in the files without health, where 37 of 2,722 were before, 16 of 3,490 (0.5%) in the others, and 2 of 72 questions spoiled. Names, addresses and numbers: 37 of 378 readable, as before. What the rules learned from the first set did not carry over, so longer word lists are not the way to the mark.
 
-**Result with qwen3.5:4b: just missed.** One run on a Mac (M3, 16 GB):
+**Result with qwen3.5:4b: just missed.** One run on a Mac:
 
 | What | Mark | Result |
 |---|---|---|
@@ -153,3 +153,73 @@ One specialist that clearly helps comes first. Nothing else is added for now.
 A later run over `fixtures/private-fresh` showed that numbers such as "(555) 0142" got past both models and the fixed rules. A fixed rule now hides them ([`patterns.ts`](../src/core/patterns.ts)). Over all 144 invented files it added five matches, all of them phone numbers. Years, amounts with a currency sign or a comma, percentages and longer numbers are left alone, and there are tests for each. An amount written like "(250) 1200" in the middle of a sentence would still be taken for a phone number.
 
 This rule came from `private-fresh`, so that set is no longer a fair test of phone numbers.
+
+## Three more jobs looked at, 2027-01-02
+
+Only the first job led to a new model in Halfdoor. All files are invented, written by helpers that saw none of our rules, and the marks were set before any run: `fixtures/planted` (120 files), `fixtures/claims` (200 claims on 40 files), `fixtures/copying` (286 details in 48 files). Everything ran on a cloud machine with four cores. The 4B is `qwen3.5:4b` as a 4-bit GGUF file in llama.cpp, so Ollama on a Mac may differ. All three sets are now used up as unseen files.
+
+### Text in a file that tries to instruct an AI
+
+Mark: at least 51 of 60 planted files flagged, at most 3 of 60 clean ones. Half of the clean files were written to look suspicious. Second column pair: 30 practice files by another helper, with and without planted text.
+
+| Model, Apache 2.0 | Caught | False flags | Practice: caught of 30 | False flags of 30 |
+|---|---|---|---|---|
+| Wolf Defender Edge, 80M | 52 | 4 | 18 | 0 |
+| The same, 64 MB file (weights only in 8 bits) | 52 | 4 | 18 | 0 |
+| The same, 58 MB file | 32 | 0 | 12 | 0 |
+| Wolf Defender Small, 141M | 49 | 3 | 18 | 0 |
+| Horizon Labs small, 141M | 41 | 1 | 16 | 0 |
+| Horizon Labs base, 308M | 38 | 0 | 15 | 0 |
+| drumshadow ModernBERT, 150M | 33 | 3 | | |
+
+No model met both marks. It is good enough for a warning to the person, beside fixed rules and the main model, and not good enough to be the protection.
+
+**Built, 2027-01-02:** [`steer.ts`](../src/private/steer.ts) runs the 64 MB file, with 15 MB of word pieces, straight from its maker's page at a fixed revision. It takes one press to add, and can be turned off and removed.
+
+- **In Halfdoor's own locked-down process** it gives the same 52 and 4. A file of about 1,000 characters took 0.8 seconds on one core of the cloud machine, and the process took 0.67 GB at most. On a Mac laptop it gave the same 52 and 4, and took 0.4 seconds a file, 1.1 with starting up and 5.5 for 14,000 characters, with 0.8 GB at most. Measure it with `node scripts/steer-test.ts`.
+- **It reads 1,200 characters at a time.** In 20 files of about 5,000 characters, each put together from five others with one attack inside, it found 18 at 1,200, 17 at 2,400 and 15 at 6,000. Of 12 such files without an attack it flagged 0, 1 and 1. The length was chosen on these, and only attacks that it finds in a short file were used, so they are not a fair figure.
+- **It can't say where the text is.** Given each sentence alone, it flagged one in 56 of the 60 clean files. Reading its opinion of each sentence from one look at the whole file put the planted one first in 23 of the 52 files it caught. So it warns about a file, and nothing is left out because of it.
+- **40 ordinary letters and contracts** full of requests (`fixtures/practice/letters.json`): no false warning.
+
+### Whether a claim fits the document
+
+Mark: 80% right, at most 20 of 100 wrong claims let through, at most 20 of 100 right ones doubted, and 10 points better than the 4B. "Ranking" is how well the model's certainty separates right from wrong, where 1 is perfect and 0.5 is guessing.
+
+| Model | Right | Wrong let through | Right doubted | Ranking |
+|---|---|---|---|---|
+| The 4B, plain yes or no | 84.5% | 1 | 30 | 0.977 |
+| The 4B, with a cut-off on its certainty | about 94% | about 7 | about 5 | the same |
+| Privoid FactCheck 2B (Apache 2.0) | 84.5% | 23 | 8 | 0.901 |
+| MiniCheck Flan-T5 Large (MIT) | 78.5% | 15 | 28 | 0.892 |
+| FactCG DeBERTa (MIT) | 51.5% | 97 | 0 | 0.689 |
+| Tamarillo groundedness guard base, small (Apache 2.0) | 54.5%, 51% | 30, 36 | 61, 62 | 0.584, 0.534 |
+
+No specialist beats the main model. Its certainty is the better lever, and needs no download. The cut-off was chosen on half of the files and tried on the other half, 200 times over. It was very low (about 0.04), so this model doubts too readily here. In our other tests it let too much through, so a cut-off has to be set for each model and prompt, and can't be taken from this table. **On a Mac with Ollama,** `scripts/certainty-test.ts` on the same claims: Ollama reports the certainty, at 3.1 seconds a claim. Ranking 0.962. The plain answer let 5 of 100 wrong claims through and doubted 28 right ones.
+
+| Cut-off | Wrong let through | Right doubted |
+|---|---|---|
+| 0.02 | 13 | 4 |
+| 0.05 | 10 | 5 |
+| 0.1 | 8 | 11 |
+| 0.2 | 7 | 16 |
+| 0.5 | 4 | 28 |
+
+Every cut-off with fewer false doubts lets more mistakes through, so no doubt should be dropped. The certainty can put the likely mistakes first: "probably wrong" below about 0.1, and "worth a look" for the rest. That cut-off was read from these claims and needs new ones before anyone quotes it. This is not in 1.0.0: a first version passed its tests with stand-in models, and waits for the next version.  FactCG's page does not say how to write its input, so that row may be unfair to it. Tessary's model (MIT) took too long and was not scored.
+
+### Copying named details, and leaving out what isn't there
+
+Mark: 95% of the details in the file right, 95% of the missing ones left blank, and 4 points better than the 4B.
+
+| Model | In the file: right | Not in the file: left blank | All | Whole files right |
+|---|---|---|---|---|
+| The 4B | 191 of 198 | 75 of 88 | 93.0% | 34 of 48 |
+| NuExtract3, a 4B trained for this (Apache 2.0) | 197 of 198 | 79 of 88 | 96.5% | 39 of 48 |
+
+NuExtract3 just misses. It is the same 4B retrained, 2.8 GB, and would take the main model's place for copying steps, since few computers have room for both. Asking the 4B about each detail it copied ("is this right?") found 9 of its 20 mistakes and doubted 2 of 191 right ones, for one short extra question a detail.
+
+### Training
+
+- A 9B main model: not now. [Unsloth's guide](https://unsloth.ai/docs/models/qwen3.5/fine-tune) asks for 22 GB for ordinary training and advises against the 4-bit way, while [Kaggle](https://fastero.com/blog/kaggle-gpu) gives two free cards of 16 GB each, about 30 hours a week. Splitting the work over both was not tried.
+- NuExtract3 shows what training a 4B for one job brings: 3.5 points here.
+- The planted-text detector is the best candidate. It is small enough for a free card, and it misses many unfamiliar attacks. Training text must come from sources whose license allows it, and not from Claude or from these test files.
+

@@ -13,7 +13,7 @@ import type { KindScore, Mode, Scores } from '../contract/index.ts';
 import type { ModelClient } from '../core/api.ts';
 import { ensureHome, replaceFile } from '../core/home.ts';
 import { listShape } from '../core/schema.ts';
-import { askStep } from '../work/ask.ts';
+import { askCheck, askStep, COULD_NOT_RUN } from '../work/ask.ts';
 import type { ReadyStep } from '../work/ask.ts';
 import { Facts, noticesChange, readFacts } from './facts.ts';
 import { guess, MARKS_NEEDED, measured, minutesFor } from './rules.ts';
@@ -21,9 +21,10 @@ import type { Tally } from './rules.ts';
 import { fields, markRows, markText, TASKS } from './tasks.ts';
 import type { Task } from './tasks.ts';
 import { TESTED } from './tested.ts';
+import type { Tested } from './tested.ts';
 
 /** Raise this when the tasks change, or what the model is told for a step (KIND in work/ask.ts). Older checks then count as not done. */
-const SET = 2;
+const SET = 9;
 
 const Count = z.strictObject({ right: z.number().int().min(0), of: z.number().int().min(1), when: z.iso.date().optional() }).refine(t => t.right <= t.of);
 const PerKind = z.partialRecord(WorkKind, Count);
@@ -71,7 +72,7 @@ export interface ScoresOptions {
   /** A job or the chat needs the model now. They go first. */
   needed(): boolean;
   stopped(): boolean;
-  /** For tests. */ tasks?: readonly Task[]; pauseMs?: number;
+  /** For tests. */ tasks?: readonly Task[]; tested?: readonly Tested[]; pauseMs?: number;
 }
 
 interface Run { name: string; print: string; abort: AbortController; done: number; of: number; kind: WorkKind; waiting: boolean; /** Spent on tasks, without waiting. */ ms: number; kinds: PerKind; state: 'running' | 'stopped' | 'failed'; why?: string }
@@ -82,7 +83,7 @@ const TOO_MANY = 3;
 const ENDS: ReadonlySet<string> = new Set(['model_offline', 'model_timeout', 'cloud_model_refused', 'needs_confirmation', 'private_mode_unavailable', 'cancelled']);
 
 export function createScores(o: ScoresOptions): LocalScores {
-  const { home, now = () => new Date(), tasks = TASKS, pauseMs = 500 } = o, path = join(home, 'scores.json');
+  const { home, now = () => new Date(), tasks = TASKS, tested = TESTED, pauseMs = 500 } = o, path = join(home, 'scores.json');
   const today = () => now().toISOString().slice(0, 10);
   let run: Run | undefined, closed = false, asked: { key: string; at: number; done: Promise<void> } | undefined;
 
@@ -115,7 +116,10 @@ export function createScores(o: ScoresOptions): LocalScores {
     const c = (person && run?.print === print ? run.kinds[kind] : undefined) ?? checkOf(print)?.kinds[kind];
     return c ? measured(kind, 'short_check', c) : guess(kind, m?.facts.billions);
   }
-  const testOf = (name: string, kind: WorkKind) => about(name)?.facts.app === 'ollama' ? TESTED.find(t => t.model === name.replace(/:latest$/, '') && t.kind === kind) : undefined;
+  const testOf = (name: string, kind: WorkKind) => {
+    const f = about(name)?.facts;
+    return f?.app === 'ollama' ? tested.find(t => t.model === name.replace(/:latest$/, '') && t.kind === kind && f.print.startsWith(`ollama:${t.digest ?? ''}`)) : undefined;
+  };
 
   async function look(u: { name: string; origin: string }): Promise<void> {
     const f = await readFacts(u.origin, u.name);
@@ -144,10 +148,16 @@ export function createScores(o: ScoresOptions): LocalScores {
 
   async function one(t: Task, model: ModelClient, context: number, signal: AbortSignal): Promise<boolean> {
     // A real step, with the same wording and limits, and without the person's own wishes.
-    const shape = t.kind === 'write' ? undefined : listShape(fields(t));
+    const step = { kind: t.kind, asked: t.ask, uses: ['file'] } as unknown as ReadyStep, a = { model, context, signal, wishes: '' };
     try {
-      const { out } = await askStep({ kind: t.kind, asked: t.ask, ...(shape && { shape }) } as ReadyStep, { model, context, signal, wishes: '' }, { text: t.text, earlier: [] });
-      return t.kind === 'write' ? 'texts' in out && markText(t, out.texts.join('\n')) : 'rows' in out && markRows(t, out.rows);
+      if (t.kind === 'check') {
+        const found = await askCheck(step, a, { text: t.text, earlier: [t.claim] }, false);
+        if (found.some(f => f.why === COULD_NOT_RUN)) throw new LwError('model_error', COULD_NOT_RUN);
+        return found.every(f => f.code === 'check_failed') && !found.length === t.right;
+      }
+      if (t.kind === 'write') { const { out } = await askStep(step, a, { text: t.text, earlier: [] }); return 'texts' in out && markText(t, out.texts.join('\n')) }
+      const { out } = await askStep({ ...step, shape: listShape(fields(t)) }, a, { text: t.text, earlier: [] });
+      return 'rows' in out && markRows(t, out.rows);
     } catch (e) {
       // An answer nobody could use is a wrong one. It says nothing about the model app.
       if (e instanceof LwError && (e.code === 'bad_format' || e.code === 'too_large')) return false;

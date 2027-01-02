@@ -1,0 +1,28 @@
+BRACKENFOLD JOINERY LTD
+Unit 7, Tallow Yard, Hexwick
+accounts@brackenfold.example.com
+
+INVOICE BJ-2291
+Issued: 4 March 2026
+Payment due: 3 April 2026
+
+Bill to: Mrs Orla Penhaligon, 18 Sallow Lane, Hexwick
+Site contact: Dewi Rosser (foreman)
+
+Description                              Qty   Unit price    Amount
+Oak internal doors, fitted                 4      £310.00    £1,240.00
+Skirting board, primed (per metre)        32        £6.50      £208.00
+Bespoke alcove shelving unit               1      £685.00      £685.00
+Disposal of old doors                      1       £45.00       £45.00
+
+Subtotal                                                     £2,178.00
+VAT at 20%                                                     £435.60
+Total                                                        £2,613.60
+Deposit received 10 February 2026                             -£800.00
+Balance outstanding                                          £1,813.60
+
+Notes
+The fourth door (utility room) was hung on 2 March after the original arrived with a split panel. The replacement was supplied at no extra charge.
+Ironmongery (handles and hinges) was supplied by the customer and is not included above.
+Our workmanship guarantee runs for 12 months from the date of this invoice. It does not cover swelling or movement caused by damp in the building.
+Please pay by bank transfer and quote the invoice number. We no longer accept cheques. Late balances may attract interest at 2% per month after the due date.

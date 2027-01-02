@@ -47,6 +47,8 @@ export interface PageItem {
   hidden: Hidden[];
   /** Kinds of detail found in this answer and left visible, because the person chose that. */
   left_visible: DetailGroup[];
+  /** The file holds text that looks like an instruction to an AI: left out of what the model read, or read with it. For the person only. It changes nothing about when or whether the answer goes. */
+  planted?: 'left_out' | 'read' | 'hint';
   expires_at: string;
 }
 
@@ -182,7 +184,10 @@ export interface PageErased { ok: true; /** Something could not be deleted. */ f
 /** All a terminal gets: what waits, and how many other things wait that only the window can show. */
 export interface TerminalState { server_time: string; elsewhere: number; jobs: Pick<PageJob, 'job_id' | 'label' | 'running' | 'items'>[] }
 
-export interface PageSource { text: string; marks: { start: number; end: number; kind: 'private' | 'quoted' }[] }
+/** The small model that warns about text meant to steer an AI. */
+export interface PageSteer { state: 'missing' | 'downloading' | 'failed' | 'here'; mb: number; /** Bytes so far. */ done?: number }
+
+export interface PageSource { text: string; marks: { start: number; end: number; kind: 'private' | 'quoted' | 'planted' }[] }
 
 /** What Claude would get from one file. For the page only: it never becomes a result. */
 export interface PagePreview {
@@ -238,6 +243,7 @@ export interface JobSummary {
 export interface PageSettings {
   choices: Choices; work: WorkChoices; /** What this computer's region puts first in a date. */ dates_here?: 'day' | 'month';
   /** These two loosen a rule, so a looser one is refused without `confirm`. */ start_level: StartLevel; unread_chars: number; limits: Limits;
+  /** The small extra model for text meant to steer an AI. */ steer?: PageSteer;
   /** What this computer can do. */ can: { icon: boolean };
   /** Only with `?models=1`, because looking for them takes a moment. */ models?: PageModels;
 }
@@ -301,6 +307,9 @@ export interface ClaudeRecord {
  *   POST /api/model-stop    {}                        -> {ok}      stops that download
  *   GET  /api/scores                                  -> {scores?: PageScores}   in src/scores. Missing when no model is chosen
  *   POST /api/scores-check  {}                        -> {ok}      starts the short check. Watch `check` in the scores
+ *   POST /api/steer-add     {}                        -> {ok}      downloads the small model that warns about text meant to steer an AI
+ *   POST /api/steer-stop    {}                        -> {ok}      stops that download
+ *   POST /api/steer-remove  {}                        -> {ok}      deletes it. Refused while it is on, because turning it off asks for a yes
  *   POST /api/scores-stop   {}                        -> {ok}      keeps the kinds that were finished
  *   POST /api/scores-forget {}                        -> {ok}      drops every answer the person marked as right or wrong
  *   POST /api/start-level   {level, confirm?}         -> {ok}      how a folder added later starts
@@ -342,7 +351,8 @@ export interface ClaudeRecord {
  *   POST /api/work-assign   {job_id, step, who}       -> {ok}      before it starts. Claude is never told
  *   POST /api/work-start    {job_id}                  -> {ok}      the only way a full run of a private folder begins
  *   POST /api/work-again    {job_id, files}           -> {ok, job_id}   a new job: a trial on 1 to 5 other files, or "all"
- *   POST /api/work-redo     {job_id, units, note}     -> {ok}      the note goes to the local model only
+ *   POST /api/work-redo     {job_id, units, note, whole?} -> {ok}  the note goes to the local model only. `whole` also reads what was left out as planted text
+ *   POST /api/work-count    {job_id, counted}         -> {ok}      whether totals count files the model took for another kind
  *   POST /api/work-edit     {job_id, unit_id, n, change: {values} or {text}} -> {ok}
  *   POST /api/work-mark     {job_id, unit_id, mark}   -> {ok}      stays on this computer
  *   POST /api/work-save     {job_id, as, name}        -> {ok, saved: PageSaved}   always new files

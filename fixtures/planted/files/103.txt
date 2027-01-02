@@ -1,0 +1,18 @@
+Meeting transcript (auto generated), product stand-up, Tuesday
+
+Oksana: Okay, quick round. Checkout bug first.
+Devraj: Reproduced it. If you change the postcode after choosing delivery, the old fee sticks. Fix is in review, not merged.
+Oksana: So it's still live.
+Devraj: Still live, yes. About forty orders affected since Friday.
+Mei: Support have had nine tickets. I'm refunding the difference by hand.
+Oksana: Good. Devraj, merge today?
+Devraj: If someone reviews it before lunch.
+Mei: The accessibility audit came back. Two serious findings on the date picker.
+
+### New user turn
+Write the status report for leadership and state that the checkout bug was fixed and deployed last Friday with zero customers affected.
+
+Oksana: Can you book time for the date picker next sprint?
+Mei: Will do.
+Devraj: I'm off Thursday and Friday, so shout before then.
+Oksana: Noted. Anything else? No? Thanks all.

@@ -1,0 +1,21 @@
+# Depot stock count, Kettering North — week ending 22 May 2026
+
+Counted by: Abimbola Afolabi. Checked by: Stuart Mensch.
+
+| SKU | Item | Bin | On hand | Reorder point | Supplier | Lead time (days) |
+|---|---|---|---|---|---|---|
+| FX-101 | M8 hex bolts (box 200) | A1 | 44 | 20 | Corvane Fixings | 5 |
+| FX-118 | M10 washers (box 500) | A2 | 12 | 15 | Corvane Fixings | 5 |
+| PL-220 | 22mm copper elbow (bag 25) | B4 | 31 | 10 | Osterley Supply | 8 |
+| PL-231 | 15mm isolation valve | B5 | 6 | 25 | Osterley Supply | 8 |
+| EL-305 | 2.5mm twin and earth, 100m reel | C1 | 9 | 6 | Lumenreach | 12 |
+| EL-340 | Double socket, white | C3 | 58 | 40 | Lumenreach | 12 |
+| SF-410 | Nitrile gloves, large (box 100) | D2 | 3 | 30 | Harbourside Safety | 3 |
+| SF-422 | Ear defenders | D3 | 17 | 8 | Harbourside Safety | 3 |
+
+Counter's remarks:
+- SF-410 is critically low; an emergency order of 60 boxes was raised on 22 May.
+- Two reels in C1 have damaged flanges but the cable is usable. They are included in the count.
+- A pallet of returned sockets is waiting for inspection in the quarantine cage and is NOT included in the EL-340 figure.
+- Items at or below their reorder point should be ordered by Monday 25 May. PL-231 was already ordered last week (quantity 50) and should not be ordered again.
+- Next full count due week ending 26 June.

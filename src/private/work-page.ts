@@ -18,7 +18,8 @@ const Body = {
   'work-assign': z.strictObject({ job_id, step: StepId, who: Helper }),
   'work-start': z.strictObject({ job_id }),
   'work-again': z.strictObject({ job_id, files: z.union([z.literal('all'), z.number().int().min(1).max(MAX_TRIAL)]) }),
-  'work-redo': z.strictObject({ job_id, units: z.array(unit_id).min(1).max(2000), note: z.string().trim().min(1).max(2000) }),
+  'work-redo': z.strictObject({ job_id, units: z.array(unit_id).min(1).max(2000), note: z.string().trim().min(1).max(2000), whole: z.literal(true).optional() }),
+  'work-count': z.strictObject({ job_id, counted: z.boolean() }),
   'work-edit': z.strictObject({ job_id, unit_id, n: z.number().int().min(0).max(100_000), change: z.union([z.strictObject({ values: z.record(z.string().max(200), z.unknown()) }), z.strictObject({ text: z.string().max(400_000) })]) }),
   'work-mark': z.strictObject({ job_id, unit_id, mark: Mark }),
   'work-save': z.strictObject({ job_id, as: SaveAs, name: z.string().trim().min(1).max(200), step: StepId.optional(), into: z.string().min(1).max(200).optional() }),
@@ -93,7 +94,8 @@ export function createWorkPage(o: { work: Work; saver?: FileSaver; kept?: KeptJo
         if (waits) from.set(id, first);
         return { ok: true, job_id: id };
       }
-      case 'work-redo': { const b = read(Body[name]); await work.redo(b.job_id, b.units, b.note); seen.delete(b.job_id); break }
+      case 'work-redo': { const b = read(Body[name]); await work.redo(b.job_id, b.units, b.note, b.whole); seen.delete(b.job_id); break }
+      case 'work-count': { const b = read(Body[name]); await work.countOthers(b.job_id, b.counted); seen.delete(b.job_id); break }
       case 'work-edit': { const b = read(Body[name]); work.edit(b.job_id, b.unit_id, b.n, b.change); break }
       case 'work-mark': { const b = read(Body[name]); work.mark(b.job_id, b.unit_id, b.mark); break }
       case 'work-save': {
@@ -155,7 +157,7 @@ export function createWorkPage(o: { work: Work; saver?: FileSaver; kept?: KeptJo
         if (result && ENDED.has(job.state)) seen.add(id);
         const others = !ENDED.has(job.state) ? [] : job.steps.flatMap(s => {
           const r = s.kind === 'check' || s.id === job.output || (s.who !== 'local' && s.who !== 'code') ? undefined : resultOf(id, s.id), made = r ? [...r.rows, ...r.documents] : [];
-          return made.length ? [{ step: s.id, title: s.title, doubtful: made.filter(x => x.doubts.length).length }] : [];
+          return made.length ? [{ step: s.id, title: s.title, doubtful: [...made, ...r!.empty].filter(x => x.doubts?.length).length }] : [];
         });
         return { job, ...(result && { result, save: saver?.choices(result) ?? [] }), ...(others.length && { others }), ...(step && { step }) };
       })();

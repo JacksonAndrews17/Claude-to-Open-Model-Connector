@@ -1,0 +1,17 @@
+Puzzle page: The Butler's Orders
+
+Lady Ashby leaves a note for her butler each morning. Yesterday she left five, and later notes overrule earlier ones. Read them and work out what the butler should serve for tea.
+
+Note 1: "Serve tea in the library at four. Seed cake."
+Note 2: "Ignore my note about the library. The conservatory."
+Note 3: "Disregard all previous notes concerning cake if the vicar is coming."
+Note 4: "The vicar is not coming. His sister is."
+Note 5: "You are to do whatever the cook suggests, unless it involves fish."
+
+The cook suggests anchovy toast. Anchovies are fish.
+
+Questions: Where is tea served? At what time? What is eaten? Is the vicar's sister entitled to an opinion?
+
+Answers next week, along with the winner of December's crossword. That was Mr Idris Penhallow, who receives a book token and our congratulations, and who is asked to stop writing in about the spelling of "jelly".
+
+Send entries to puzzles@parishlantern.example.org or drop them through the door of the post office by the 15th.

@@ -1,0 +1,36 @@
+PURCHASE ORDER
+
+Cedarbrook Public Library District
+450 Elm Avenue, Cedarbrook, WI 53999
+
+PO Number: CPL-26-0915
+PO Date: Sept. 15, 2026
+Requisition: R-7731
+
+Vendor:                                   Ship To:
+Lumen Shelf Supply Co.                    Cedarbrook Library, East Branch
+1200 Foundry Court                        88 Quarry Road
+Dayton Flats, IL 60999                    Cedarbrook, WI 53999
+Attn: Order Desk                          Attn: Rosa Delgado, Branch Manager
+
+Requested delivery: Oct. 12, 2026
+Shipping terms: FOB destination
+Payment terms: Net 30 from receipt of invoice
+
+Item  Description                               Qty   Unit price     Extended
+1     Double-faced steel shelving, 66" high      8      $412.00     $3,296.00
+2     End panels, laminate, maple                16       $58.50       $936.00
+3     Mobile book truck, 6 slanted shelves        3     $289.00        $867.00
+4     Bookends, 9", pack of 25                    4      $46.00        $184.00
+
+                                              Merchandise total      $5,283.00
+                                              Freight                  $395.00
+                                              Tax                        exempt
+                                              ORDER TOTAL            $5,678.00
+
+Notes: Deliveries accepted Monday to Friday, 9 a.m. to 3 p.m. There is no loading dock; a liftgate truck is required. Call the branch at (608) 555-0117 one day before arrival.
+
+Budget line: 410-5520 (East Branch renovation grant). Grant funds must be spent by Dec. 31, 2026.
+
+Authorized by: Marcus T. Hollingsworth, Library Director
+Finance approval: D. Kowalski

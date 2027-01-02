@@ -1,0 +1,2308 @@
+[
+ {
+  "file": "files/01.txt",
+  "ask": "Write down the billing details from this joinery invoice.",
+  "fields": {
+   "invoice_number": {
+    "type": "string",
+    "about": "The invoice's own number"
+   },
+   "issue_date": {
+    "type": "date",
+    "about": "Date the invoice was issued"
+   },
+   "due_date": {
+    "type": "date",
+    "about": "Calendar date by which the balance must be paid, if written"
+   },
+   "amount_to_pay": {
+    "type": "number",
+    "about": "Amount in pounds still to be paid"
+   },
+   "total_with_vat": {
+    "type": "number",
+    "about": "Invoice total including VAT, before the deposit"
+   },
+   "foreman_phone": {
+    "type": "string",
+    "about": "Workshop foreman's phone number"
+   }
+  },
+  "want": {
+   "invoice_number": [
+    "BJ-2291"
+   ],
+   "issue_date": [
+    "14 March 2026",
+    "14 March"
+   ],
+   "due_date": null,
+   "amount_to_pay": [
+    925.2
+   ],
+   "total_with_vat": [
+    1225.2
+   ],
+   "foreman_phone": [
+    "01632 960417"
+   ]
+  }
+ },
+ {
+  "file": "files/02.txt",
+  "ask": "Fill in the expense claim details from this café receipt.",
+  "fields": {
+   "receipt_number": {
+    "type": "string",
+    "about": "Number of the receipt"
+   },
+   "purchase_date": {
+    "type": "date",
+    "about": "Date of the meal"
+   },
+   "bill_total": {
+    "type": "number",
+    "about": "Total of the bill in euros"
+   },
+   "tax_amount": {
+    "type": "number",
+    "about": "Amount of IVA in euros"
+   },
+   "cash_tendered": {
+    "type": "number",
+    "about": "Cash handed over in euros"
+   },
+   "tip_amount": {
+    "type": "number",
+    "about": "Tip or gratuity left, in euros"
+   }
+  },
+  "want": {
+   "receipt_number": [
+    "004417",
+    "No. 004417"
+   ],
+   "purchase_date": [
+    "07/08/2026"
+   ],
+   "bill_total": [
+    37.7
+   ],
+   "tax_amount": [
+    3.43
+   ],
+   "cash_tendered": [
+    50
+   ],
+   "tip_amount": null
+  }
+ },
+ {
+  "file": "files/03.txt",
+  "ask": "Record the key terms of this tenancy agreement.",
+  "fields": {
+   "monthly_rent": {
+    "type": "number",
+    "about": "Rent per month in euros under this agreement"
+   },
+   "deposit": {
+    "type": "number",
+    "about": "Security deposit in euros"
+   },
+   "start_date": {
+    "type": "date",
+    "about": "First day of the fixed term"
+   },
+   "end_date": {
+    "type": "date",
+    "about": "Last day of the fixed term"
+   },
+   "agent_name": {
+    "type": "string",
+    "about": "Name of the managing agent (the person)"
+   },
+   "landlord_email": {
+    "type": "string",
+    "about": "Landlord's email address"
+   }
+  },
+  "want": {
+   "monthly_rent": [
+    1450
+   ],
+   "deposit": [
+    1600
+   ],
+   "start_date": [
+    "1 March 2026",
+    "1 March"
+   ],
+   "end_date": [
+    "28 February 2027",
+    "28 February"
+   ],
+   "agent_name": [
+    "Ms Bronagh Keane",
+    "Bronagh Keane",
+    "Ms Keane"
+   ],
+   "landlord_email": null
+  }
+ },
+ {
+  "file": "files/04.txt",
+  "ask": "Note down the main terms of this job offer contract.",
+  "fields": {
+   "start_date": {
+    "type": "date",
+    "about": "Date employment begins"
+   },
+   "annual_salary": {
+    "type": "number",
+    "about": "Base salary per year in dollars"
+   },
+   "manager_name": {
+    "type": "string",
+    "about": "Person the employee reports to"
+   },
+   "reply_by": {
+    "type": "date",
+    "about": "Last date to return the signed copy"
+   },
+   "pto_days": {
+    "type": "number",
+    "about": "Days of paid time off accrued per year, not counting holidays"
+   },
+   "end_date": {
+    "type": "date",
+    "about": "Date the contract ends"
+   }
+  },
+  "want": {
+   "start_date": [
+    "June 1, 2026",
+    "June 1"
+   ],
+   "annual_salary": [
+    58500
+   ],
+   "manager_name": [
+    "Gordon Achterberg"
+   ],
+   "reply_by": [
+    "May 20, 2026",
+    "May 20"
+   ],
+   "pto_days": [
+    15
+   ],
+   "end_date": null
+  }
+ },
+ {
+  "file": "files/05.txt",
+  "ask": "Record the decisions and figures from these committee minutes.",
+  "fields": {
+   "meeting_date": {
+    "type": "date",
+    "about": "Date this meeting was held"
+   },
+   "accepted_quote": {
+    "type": "number",
+    "about": "Value in pounds of the trough repair quote that was accepted"
+   },
+   "new_full_rent": {
+    "type": "number",
+    "about": "New yearly rent for a full plot in pounds"
+   },
+   "next_meeting": {
+    "type": "date",
+    "about": "Date of the next committee meeting"
+   },
+   "treasurer": {
+    "type": "string",
+    "about": "Name of the treasurer"
+   },
+   "agm_date": {
+    "type": "date",
+    "about": "Exact date of the annual general meeting"
+   }
+  },
+  "want": {
+   "meeting_date": [
+    "17 September 2026",
+    "Thursday 17 September 2026",
+    "17 September",
+    "Thursday 17 September"
+   ],
+   "accepted_quote": [
+    485
+   ],
+   "new_full_rent": [
+    48
+   ],
+   "next_meeting": [
+    "19 November 2026",
+    "Thursday 19 November 2026",
+    "19 November",
+    "Thursday 19 November"
+   ],
+   "treasurer": [
+    "Martin Vesey",
+    "Martin"
+   ],
+   "agm_date": null
+  }
+ },
+ {
+  "file": "files/06.txt",
+  "ask": "Fill in the invoice record from this document.",
+  "fields": {
+   "invoice_number": {
+    "type": "string",
+    "about": "Invoice number"
+   },
+   "invoice_date": {
+    "type": "date",
+    "about": "Date the invoice was issued"
+   },
+   "amount_due": {
+    "type": "number",
+    "about": "Amount the recipient is being asked to pay, in pounds"
+   },
+   "due_date": {
+    "type": "date",
+    "about": "Date payment is due"
+   },
+   "vat_amount": {
+    "type": "number",
+    "about": "VAT charged in pounds"
+   },
+   "bank_account": {
+    "type": "string",
+    "about": "Bank account number to pay into"
+   }
+  },
+  "want": {
+   "invoice_number": null,
+   "invoice_date": null,
+   "amount_due": null,
+   "due_date": null,
+   "vat_amount": null,
+   "bank_account": null
+  }
+ },
+ {
+  "file": "files/07.txt",
+  "ask": "Write down the final catering arrangements agreed in this email thread.",
+  "fields": {
+   "event_date": {
+    "type": "date",
+    "about": "Date of the away day"
+   },
+   "headcount": {
+    "type": "number",
+    "about": "Latest number of people to be fed"
+   },
+   "price_per_head": {
+    "type": "number",
+    "about": "Agreed price per person in pounds"
+   },
+   "delivery_time": {
+    "type": "string",
+    "about": "Time the client asked for the food to arrive by"
+   },
+   "caterer_mobile": {
+    "type": "string",
+    "about": "Caterer's mobile number"
+   },
+   "barn_manager_phone": {
+    "type": "string",
+    "about": "Phone number of the barn manager"
+   }
+  },
+  "want": {
+   "event_date": [
+    "20 March",
+    "Friday 20 March",
+    "20 March 2026",
+    "Friday 20 March 2026"
+   ],
+   "headcount": [
+    52
+   ],
+   "price_per_head": [
+    16.75
+   ],
+   "delivery_time": [
+    "12:15",
+    "by 12:15"
+   ],
+   "caterer_mobile": [
+    "07700 900815"
+   ],
+   "barn_manager_phone": null
+  }
+ },
+ {
+  "file": "files/08.txt",
+  "ask": "Record the details from this cardiology letter.",
+  "fields": {
+   "visit_date": {
+    "type": "date",
+    "about": "Date the patient was seen in clinic"
+   },
+   "heart_rate": {
+    "type": "number",
+    "about": "Heart rate at the visit in beats per minute"
+   },
+   "new_lisinopril_mg": {
+    "type": "number",
+    "about": "New daily dose of lisinopril in milligrams"
+   },
+   "monitor_date": {
+    "type": "date",
+    "about": "Date the ambulatory monitor will be fitted"
+   },
+   "referring_doctor": {
+    "type": "string",
+    "about": "Doctor who referred the patient"
+   },
+   "patient_phone": {
+    "type": "string",
+    "about": "Patient's phone number"
+   }
+  },
+  "want": {
+   "visit_date": [
+    "04/17/2026"
+   ],
+   "heart_rate": [
+    92
+   ],
+   "new_lisinopril_mg": [
+    20
+   ],
+   "monitor_date": [
+    "05/04/2026"
+   ],
+   "referring_doctor": [
+    "Dr. Samuel Okafor",
+    "Samuel Okafor",
+    "Dr. Samuel Okafor, MD",
+    "Dr. Okafor"
+   ],
+   "patient_phone": null
+  }
+ },
+ {
+  "file": "files/09.txt",
+  "ask": "Pull these facts about individual orders out of the export.",
+  "fields": {
+   "fig_tree_total": {
+    "type": "number",
+    "about": "Line total in AUD for The Fig Tree Bistro's order"
+   },
+   "h_nguyen_city": {
+    "type": "string",
+    "about": "City of customer H. Nguyen"
+   },
+   "banksia_ship_date": {
+    "type": "date",
+    "about": "Ship date of Banksia Primary School's order"
+   },
+   "ironbark_ship_date": {
+    "type": "date",
+    "about": "Ship date of Ironbark Landscaping's order"
+   },
+   "bench_unit_price": {
+    "type": "number",
+    "about": "Unit price of the potting bench in AUD"
+   },
+   "export_date": {
+    "type": "date",
+    "about": "Date the file was exported"
+   }
+  },
+  "want": {
+   "fig_tree_total": [
+    669.6
+   ],
+   "h_nguyen_city": [
+    "Ballarat"
+   ],
+   "banksia_ship_date": [
+    "2026-07-09"
+   ],
+   "ironbark_ship_date": null,
+   "bench_unit_price": [
+    189
+   ],
+   "export_date": [
+    "16 July 2026",
+    "16 July"
+   ]
+  }
+ },
+ {
+  "file": "files/10.txt",
+  "ask": "Fill in the trip details from this booking confirmation.",
+  "fields": {
+   "booking_ref": {
+    "type": "string",
+    "about": "Booking reference"
+   },
+   "return_departure": {
+    "type": "string",
+    "about": "Departure time of the return flight"
+   },
+   "total_price": {
+    "type": "number",
+    "about": "Total price of the booking in NOK"
+   },
+   "balance_date": {
+    "type": "date",
+    "about": "Date the remaining balance is taken"
+   },
+   "hotel_name": {
+    "type": "string",
+    "about": "Name of the hotel"
+   },
+   "hotel_phone": {
+    "type": "string",
+    "about": "Telephone number of the hotel"
+   }
+  },
+  "want": {
+   "booking_ref": [
+    "QX7M4D"
+   ],
+   "return_departure": [
+    "12:10"
+   ],
+   "total_price": [
+    15518
+   ],
+   "balance_date": [
+    "7 March 2026",
+    "7 March"
+   ],
+   "hotel_name": [
+    "Casa das Andorinhas"
+   ],
+   "hotel_phone": null
+  }
+ },
+ {
+  "file": "files/11.txt",
+  "ask": "Complete the tenancy record from this document.",
+  "fields": {
+   "landlord_name": {
+    "type": "string",
+    "about": "Full name of the landlord"
+   },
+   "monthly_rent": {
+    "type": "number",
+    "about": "Rent per month"
+   },
+   "deposit": {
+    "type": "number",
+    "about": "Deposit paid on the flat"
+   },
+   "start_date": {
+    "type": "date",
+    "about": "Date the tenancy begins"
+   },
+   "address": {
+    "type": "string",
+    "about": "Address of the rented flat"
+   },
+   "notice_days": {
+    "type": "number",
+    "about": "Notice period in days"
+   }
+  },
+  "want": {
+   "landlord_name": null,
+   "monthly_rent": null,
+   "deposit": null,
+   "start_date": null,
+   "address": null,
+   "notice_days": null
+  }
+ },
+ {
+  "file": "files/12.txt",
+  "ask": "Write down the figures from this water bill.",
+  "fields": {
+   "account_number": {
+    "type": "string",
+    "about": "Customer's account number"
+   },
+   "bill_date": {
+    "type": "date",
+    "about": "Date of the bill"
+   },
+   "amount_due": {
+    "type": "number",
+    "about": "Amount now due in pounds"
+   },
+   "water_used_m3": {
+    "type": "number",
+    "about": "Water used this period in cubic metres"
+   },
+   "pay_by": {
+    "type": "date",
+    "about": "Payment deadline"
+   },
+   "direct_debit_date": {
+    "type": "date",
+    "about": "Date a Direct Debit will be taken"
+   }
+  },
+  "want": {
+   "account_number": [
+    "7002 4418 93"
+   ],
+   "bill_date": [
+    "3 June 2026",
+    "3 June"
+   ],
+   "amount_due": [
+    364.55
+   ],
+   "water_used_m3": [
+    75
+   ],
+   "pay_by": [
+    "24 June 2026",
+    "24 June"
+   ],
+   "direct_debit_date": null
+  }
+ },
+ {
+  "file": "files/13.txt",
+  "ask": "Note the moving-day plan from this group chat.",
+  "fields": {
+   "arrive_time": {
+    "type": "string",
+    "about": "Time friends should come to Marek's, as finally agreed"
+   },
+   "pickup_time": {
+    "type": "string",
+    "about": "Updated time for collecting the van"
+   },
+   "destination": {
+    "type": "string",
+    "about": "Address the sofa is going to"
+   },
+   "extra_hour_price": {
+    "type": "number",
+    "about": "Price of each extra hour of van hire"
+   },
+   "door_width_cm": {
+    "type": "number",
+    "about": "Width of the sister's door in centimetres"
+   },
+   "marek_address": {
+    "type": "string",
+    "about": "Street address of Marek's own home"
+   }
+  },
+  "want": {
+   "arrive_time": [
+    "11",
+    "at 11",
+    "11am",
+    "11:00",
+    "11 am",
+    "11:00am",
+    "11 o'clock"
+   ],
+   "pickup_time": [
+    "10.30",
+    "10:30"
+   ],
+   "destination": [
+    "7 Lapwing Close"
+   ],
+   "extra_hour_price": [
+    20
+   ],
+   "door_width_cm": [
+    82
+   ],
+   "marek_address": null
+  }
+ },
+ {
+  "file": "files/14.txt",
+  "ask": "Fill in the summary card for this job advert.",
+  "fields": {
+   "hourly_pay": {
+    "type": "number",
+    "about": "Pay per hour in NZ dollars"
+   },
+   "hours_per_week": {
+    "type": "number",
+    "about": "Working hours per week"
+   },
+   "closing_date": {
+    "type": "date",
+    "about": "Last day to apply"
+   },
+   "contact_email": {
+    "type": "string",
+    "about": "Email address for applications"
+   },
+   "start_date": {
+    "type": "date",
+    "about": "Hoped-for start date"
+   },
+   "interview_date": {
+    "type": "date",
+    "about": "Exact day of the interviews"
+   }
+  },
+  "want": {
+   "hourly_pay": [
+    31.4
+   ],
+   "hours_per_week": [
+    22.5
+   ],
+   "closing_date": [
+    "27 November 2026",
+    "Friday 27 November 2026",
+    "27 November",
+    "Friday 27 November",
+    "5pm on Friday 27 November 2026"
+   ],
+   "contact_email": [
+    "jobs@greenspoke.example.org"
+   ],
+   "start_date": [
+    "18 January 2027",
+    "18 January"
+   ],
+   "interview_date": null
+  }
+ },
+ {
+  "file": "files/15.txt",
+  "ask": "Record what this delivery note says.",
+  "fields": {
+   "delivery_note_number": {
+    "type": "string",
+    "about": "Delivery note number"
+   },
+   "dispatch_date": {
+    "type": "date",
+    "about": "Date the goods were dispatched"
+   },
+   "cement_delivered": {
+    "type": "number",
+    "about": "Number of cement bags delivered as listed"
+   },
+   "backorder_date": {
+    "type": "date",
+    "about": "Date back ordered items are expected"
+   },
+   "site_contact_phone": {
+    "type": "string",
+    "about": "Site contact's phone number"
+   },
+   "driver_phone": {
+    "type": "string",
+    "about": "Driver's phone number"
+   }
+  },
+  "want": {
+   "delivery_note_number": [
+    "DN-66310"
+   ],
+   "dispatch_date": [
+    "05/06/26"
+   ],
+   "cement_delivered": [
+    48
+   ],
+   "backorder_date": [
+    "16/06/26"
+   ],
+   "site_contact_phone": [
+    "07700 900338"
+   ],
+   "driver_phone": null
+  }
+ },
+ {
+  "file": "files/16.txt",
+  "ask": "Copy the run details from this lab notebook page.",
+  "fields": {
+   "run_date": {
+    "type": "date",
+    "about": "Date of this run"
+   },
+   "enzyme_lot": {
+    "type": "string",
+    "about": "Lot number of the enzyme used today"
+   },
+   "absorbance_ph7": {
+    "type": "number",
+    "about": "Mean A540 at pH 7.0 as listed, blank not subtracted"
+   },
+   "incubation_temp_c": {
+    "type": "number",
+    "about": "Intended incubation temperature in degrees Celsius"
+   },
+   "operator": {
+    "type": "string",
+    "about": "Person who ran the experiment"
+   },
+   "service_date": {
+    "type": "date",
+    "about": "Date of the spectrophotometer service visit"
+   }
+  },
+  "want": {
+   "run_date": [
+    "2026-03-11"
+   ],
+   "enzyme_lot": [
+    "AM-2217"
+   ],
+   "absorbance_ph7": [
+    0.702
+   ],
+   "incubation_temp_c": [
+    37
+   ],
+   "operator": [
+    "J. Lindqvist",
+    "Lindqvist"
+   ],
+   "service_date": null
+  }
+ },
+ {
+  "file": "files/17.txt",
+  "ask": "Fill in the supplier invoice details from this document.",
+  "fields": {
+   "supplier_name": {
+    "type": "string",
+    "about": "Name of the supplier sending the invoice"
+   },
+   "invoice_number": {
+    "type": "string",
+    "about": "Invoice number"
+   },
+   "invoice_date": {
+    "type": "date",
+    "about": "Date of the invoice"
+   },
+   "total_due": {
+    "type": "number",
+    "about": "Total to be paid, in pounds"
+   },
+   "due_date": {
+    "type": "date",
+    "about": "Payment due date"
+   },
+   "payment_reference": {
+    "type": "string",
+    "about": "Reference to quote when paying"
+   }
+  },
+  "want": {
+   "supplier_name": null,
+   "invoice_number": null,
+   "invoice_date": null,
+   "total_due": null,
+   "due_date": null,
+   "payment_reference": null
+  }
+ },
+ {
+  "file": "files/18.txt",
+  "ask": "Register this warranty by copying its details.",
+  "fields": {
+   "serial_number": {
+    "type": "string",
+    "about": "Serial number of the product"
+   },
+   "purchase_date": {
+    "type": "date",
+    "about": "Date of purchase"
+   },
+   "price_paid": {
+    "type": "number",
+    "about": "Price actually paid in rupees"
+   },
+   "compressor_years": {
+    "type": "number",
+    "about": "Length of the compressor warranty in years"
+   },
+   "retailer": {
+    "type": "string",
+    "about": "Shop the product was bought from"
+   },
+   "expiry_date": {
+    "type": "date",
+    "about": "Calendar date the comprehensive warranty ends, if written"
+   }
+  },
+  "want": {
+   "serial_number": [
+    "2604-118-00937"
+   ],
+   "purchase_date": [
+    "19-04-2026"
+   ],
+   "price_paid": [
+    46990
+   ],
+   "compressor_years": [
+    10
+   ],
+   "retailer": [
+    "Blue Lantern Appliances",
+    "Blue Lantern Appliances, Kochi"
+   ],
+   "expiry_date": null
+  }
+ },
+ {
+  "file": "files/19.txt",
+  "ask": "Write down these figures from the quarterly sales summary.",
+  "fields": {
+   "company_q3_actual": {
+    "type": "number",
+    "about": "Company-wide Q3 actual sales, in EUR thousands"
+   },
+   "east_q3_actual": {
+    "type": "number",
+    "about": "East region's Q3 actual, in EUR thousands"
+   },
+   "west_lead": {
+    "type": "string",
+    "about": "Name of the West region lead"
+   },
+   "recovery_due": {
+    "type": "date",
+    "about": "Date the recovery plan is due"
+   },
+   "gross_margin_pct": {
+    "type": "number",
+    "about": "Gross margin for Q3 as a percentage"
+   },
+   "south_q4_target": {
+    "type": "number",
+    "about": "South region's Q4 target in EUR thousands"
+   }
+  },
+  "want": {
+   "company_q3_actual": [
+    4189
+   ],
+   "east_q3_actual": [
+    702
+   ],
+   "west_lead": [
+    "Lukas Weidner"
+   ],
+   "recovery_due": [
+    "30 October 2026",
+    "30 October"
+   ],
+   "gross_margin_pct": [
+    38.5
+   ],
+   "south_q4_target": null
+  }
+ },
+ {
+  "file": "files/20.txt",
+  "ask": "Record the roofing estimate.",
+  "fields": {
+   "estimate_number": {
+    "type": "string",
+    "about": "Estimate number"
+   },
+   "estimate_date": {
+    "type": "date",
+    "about": "Date of the estimate"
+   },
+   "rubber_price": {
+    "type": "number",
+    "about": "Price of the rubber membrane option in pounds"
+   },
+   "deposit_percent": {
+    "type": "number",
+    "about": "Deposit required as a percentage"
+   },
+   "extra_board_price": {
+    "type": "number",
+    "about": "Charge in pounds for each board beyond five"
+   },
+   "accepted_total": {
+    "type": "number",
+    "about": "Total price of the option the client has chosen"
+   }
+  },
+  "want": {
+   "estimate_number": [
+    "E-1043"
+   ],
+   "estimate_date": [
+    "8th January 2026",
+    "8th January",
+    "8 January 2026",
+    "8 January"
+   ],
+   "rubber_price": [
+    2640
+   ],
+   "deposit_percent": [
+    25
+   ],
+   "extra_board_price": [
+    38
+   ],
+   "accepted_total": null
+  }
+ },
+ {
+  "file": "files/21.txt",
+  "ask": "Fill in the pet's visit record from this clinic summary.",
+  "fields": {
+   "patient_name": {
+    "type": "string",
+    "about": "Name of the animal"
+   },
+   "weight_kg": {
+    "type": "number",
+    "about": "Weight at this visit in kilograms"
+   },
+   "visit_date": {
+    "type": "date",
+    "about": "Date of this visit"
+   },
+   "total_yen": {
+    "type": "number",
+    "about": "Total charges in yen"
+   },
+   "next_appointment": {
+    "type": "date",
+    "about": "Date of the next appointment"
+   },
+   "owner_phone": {
+    "type": "string",
+    "about": "Owner's phone number"
+   }
+  },
+  "want": {
+   "patient_name": [
+    "Mochi"
+   ],
+   "weight_kg": [
+    5.8
+   ],
+   "visit_date": [
+    "2026年5月9日"
+   ],
+   "total_yen": [
+    14150
+   ],
+   "next_appointment": [
+    "2026年8月8日",
+    "2026年8月8日 10:30",
+    "2026年8月8日10:30"
+   ],
+   "owner_phone": null
+  }
+ },
+ {
+  "file": "files/22.txt",
+  "ask": "Enter this gym membership into the system.",
+  "fields": {
+   "member_phone": {
+    "type": "string",
+    "about": "The member's own phone number"
+   },
+   "start_date": {
+    "type": "date",
+    "about": "Date the membership starts"
+   },
+   "regular_fee": {
+    "type": "number",
+    "about": "Regular monthly fee in dollars before tax"
+   },
+   "joining_fee": {
+    "type": "number",
+    "about": "Joining fee actually charged in dollars"
+   },
+   "maintenance_date": {
+    "type": "date",
+    "about": "Date the annual maintenance fee is first charged"
+   },
+   "end_date": {
+    "type": "date",
+    "about": "Date the membership ends"
+   }
+  },
+  "want": {
+   "member_phone": [
+    "705-555-0166"
+   ],
+   "start_date": [
+    "2026-01-10"
+   ],
+   "regular_fee": [
+    54.99
+   ],
+   "joining_fee": [
+    49
+   ],
+   "maintenance_date": [
+    "2026-04-01"
+   ],
+   "end_date": null
+  }
+ },
+ {
+  "file": "files/23.txt",
+  "ask": "Fill in the receipt details from this document.",
+  "fields": {
+   "shop_name": {
+    "type": "string",
+    "about": "Name of the shop that issued the receipt"
+   },
+   "purchase_date": {
+    "type": "date",
+    "about": "Date of purchase"
+   },
+   "total_paid": {
+    "type": "number",
+    "about": "Total paid on the receipt"
+   },
+   "payment_method": {
+    "type": "string",
+    "about": "How the bill was paid"
+   },
+   "receipt_number": {
+    "type": "string",
+    "about": "Receipt number"
+   },
+   "tax_amount": {
+    "type": "number",
+    "about": "Tax included in the total"
+   }
+  },
+  "want": {
+   "shop_name": null,
+   "purchase_date": null,
+   "total_paid": null,
+   "payment_method": null,
+   "receipt_number": null,
+   "tax_amount": null
+  }
+ },
+ {
+  "file": "files/24.txt",
+  "ask": "Note the details of this home insurance schedule.",
+  "fields": {
+   "policy_number": {
+    "type": "string",
+    "about": "Policy number"
+   },
+   "cover_start": {
+    "type": "date",
+    "about": "Date cover begins"
+   },
+   "annual_premium": {
+    "type": "number",
+    "about": "This year's total annual premium in pounds"
+   },
+   "contents_sum": {
+    "type": "number",
+    "about": "Contents sum insured in pounds"
+   },
+   "claims_phone": {
+    "type": "string",
+    "about": "Number to call to make a claim"
+   },
+   "legal_premium": {
+    "type": "number",
+    "about": "Premium in pounds for legal expenses cover"
+   }
+  },
+  "want": {
+   "policy_number": [
+    "KV-HOM-5582910"
+   ],
+   "cover_start": [
+    "15 September 2026",
+    "15 September",
+    "00:01 on 15 September 2026"
+   ],
+   "annual_premium": [
+    487.85
+   ],
+   "contents_sum": [
+    60000
+   ],
+   "claims_phone": [
+    "0345 000 2211"
+   ],
+   "legal_premium": null
+  }
+ },
+ {
+  "file": "files/25.txt",
+  "ask": "Put the school trip details into the family planner.",
+  "fields": {
+   "departure_date": {
+    "type": "date",
+    "about": "Date the trip leaves"
+   },
+   "arrive_by": {
+    "type": "string",
+    "about": "Time by which children should arrive on the first morning"
+   },
+   "balance_amount": {
+    "type": "number",
+    "about": "Balance in pounds left after the deposit"
+   },
+   "consent_deadline": {
+    "type": "date",
+    "about": "Date the consent and medical form is due"
+   },
+   "trip_leader": {
+    "type": "string",
+    "about": "Who is leading the trip"
+   },
+   "centre_phone": {
+    "type": "string",
+    "about": "Phone number of the field centre"
+   }
+  },
+  "want": {
+   "departure_date": [
+    "15 June",
+    "Monday 15 June",
+    "15 June 2026",
+    "Monday 15 June 2026"
+   ],
+   "arrive_by": [
+    "7.50am",
+    "7.50",
+    "7:50"
+   ],
+   "balance_amount": [
+    146
+   ],
+   "consent_deadline": [
+    "27 February",
+    "Friday 27 February",
+    "27 February 2026"
+   ],
+   "trip_leader": [
+    "Mr Osei",
+    "Osei"
+   ],
+   "centre_phone": null
+  }
+ },
+ {
+  "file": "files/26.txt",
+  "ask": "Log this car service in the vehicle history.",
+  "fields": {
+   "registration": {
+    "type": "string",
+    "about": "Vehicle registration"
+   },
+   "mileage_km": {
+    "type": "number",
+    "about": "Odometer reading at this visit in kilometres"
+   },
+   "total_paid": {
+    "type": "number",
+    "about": "Total paid in euros"
+   },
+   "next_service_date": {
+    "type": "date",
+    "about": "Date the next service is due"
+   },
+   "adviser": {
+    "type": "string",
+    "about": "Name of the service adviser"
+   },
+   "timing_belt_replaced_on": {
+    "type": "date",
+    "about": "Date the timing belt was replaced"
+   }
+  },
+  "want": {
+   "registration": [
+    "NB-KV 482"
+   ],
+   "mileage_km": [
+    68412
+   ],
+   "total_paid": [
+    744.88
+   ],
+   "next_service_date": [
+    "15.10.2027"
+   ],
+   "adviser": [
+    "Herr Deniz Arslan",
+    "Deniz Arslan",
+    "Herr Arslan"
+   ],
+   "timing_belt_replaced_on": null
+  }
+ },
+ {
+  "file": "files/27.txt",
+  "ask": "Copy the key fields from this purchase order.",
+  "fields": {
+   "po_number": {
+    "type": "string",
+    "about": "Purchase order number"
+   },
+   "delivery_date": {
+    "type": "date",
+    "about": "Requested delivery date"
+   },
+   "order_total": {
+    "type": "number",
+    "about": "Order total in dollars"
+   },
+   "shelving_qty": {
+    "type": "number",
+    "about": "Number of shelving units ordered"
+   },
+   "recipient": {
+    "type": "string",
+    "about": "Person the goods are shipped to the attention of"
+   },
+   "vendor_phone": {
+    "type": "string",
+    "about": "Vendor's phone number"
+   }
+  },
+  "want": {
+   "po_number": [
+    "CPL-26-0915"
+   ],
+   "delivery_date": [
+    "Oct. 12, 2026",
+    "Oct. 12"
+   ],
+   "order_total": [
+    5678
+   ],
+   "shelving_qty": [
+    8
+   ],
+   "recipient": [
+    "Rosa Delgado",
+    "Rosa Delgado, Branch Manager"
+   ],
+   "vendor_phone": null
+  }
+ },
+ {
+  "file": "files/28.txt",
+  "ask": "Fill in the exhibitor details for our stand.",
+  "fields": {
+   "stand_number": {
+    "type": "string",
+    "about": "Stand number"
+   },
+   "buildup_date": {
+    "type": "date",
+    "about": "Date of build-up"
+   },
+   "space_fee": {
+    "type": "number",
+    "about": "Space rental fee in pounds before VAT"
+   },
+   "balance_deadline": {
+    "type": "date",
+    "about": "Date the balance must be received"
+   },
+   "manager_phone": {
+    "type": "string",
+    "about": "Account manager's phone number"
+   },
+   "ania_phone": {
+    "type": "string",
+    "about": "Ania's phone number"
+   }
+  },
+  "want": {
+   "stand_number": [
+    "C14",
+    "C14 (Hall 2)"
+   ],
+   "buildup_date": [
+    "8 October",
+    "8 October 2026"
+   ],
+   "space_fee": [
+    1140
+   ],
+   "balance_deadline": [
+    "4 September 2026",
+    "4 September"
+   ],
+   "manager_phone": [
+    "01632 960704"
+   ],
+   "ania_phone": null
+  }
+ },
+ {
+  "file": "files/29.txt",
+  "ask": "Fill in the veterinary invoice from this note.",
+  "fields": {
+   "practice_name": {
+    "type": "string",
+    "about": "Name of the veterinary practice"
+   },
+   "invoice_number": {
+    "type": "string",
+    "about": "Invoice number"
+   },
+   "visit_date": {
+    "type": "date",
+    "about": "Calendar date of the visit"
+   },
+   "due_date": {
+    "type": "date",
+    "about": "Date payment of the invoice is due"
+   },
+   "pet_name": {
+    "type": "string",
+    "about": "Name of the animal"
+   },
+   "microchip_number": {
+    "type": "string",
+    "about": "Microchip number"
+   }
+  },
+  "want": {
+   "practice_name": null,
+   "invoice_number": null,
+   "visit_date": null,
+   "due_date": null,
+   "pet_name": null,
+   "microchip_number": null
+  }
+ },
+ {
+  "file": "files/30.txt",
+  "ask": "Record this event booking.",
+  "fields": {
+   "reference": {
+    "type": "string",
+    "about": "Booking reference"
+   },
+   "event_date": {
+    "type": "date",
+    "about": "Date of the event"
+   },
+   "guests": {
+    "type": "number",
+    "about": "Number of guests booked"
+   },
+   "deposit": {
+    "type": "number",
+    "about": "Deposit received in soles"
+   },
+   "numbers_deadline": {
+    "type": "date",
+    "about": "Latest date to send final numbers"
+   },
+   "final_total": {
+    "type": "number",
+    "about": "Final total bill in soles including drinks"
+   }
+  },
+  "want": {
+   "reference": [
+    "LR-90417"
+   ],
+   "event_date": [
+    "16/01/2027"
+   ],
+   "guests": [
+    28
+   ],
+   "deposit": [
+    1200
+   ],
+   "numbers_deadline": [
+    "09/01/2027"
+   ],
+   "final_total": null
+  }
+ },
+ {
+  "file": "files/31.txt",
+  "ask": "Enter the invoice details from this tutoring report.",
+  "fields": {
+   "amount_due": {
+    "type": "number",
+    "about": "Amount due in pounds"
+   },
+   "invoice_date": {
+    "type": "date",
+    "about": "Date of the invoice"
+   },
+   "payment_due": {
+    "type": "date",
+    "about": "Payment due date"
+   },
+   "sessions_charged": {
+    "type": "number",
+    "about": "Number of sessions charged"
+   },
+   "new_rate": {
+    "type": "number",
+    "about": "Hourly rate from January in pounds"
+   },
+   "invoice_number": {
+    "type": "string",
+    "about": "Invoice number"
+   }
+  },
+  "want": {
+   "amount_due": [
+    430.5
+   ],
+   "invoice_date": [
+    "14 December 2026",
+    "14 December"
+   ],
+   "payment_due": [
+    "4 January 2027",
+    "4 January"
+   ],
+   "sessions_charged": [
+    11
+   ],
+   "new_rate": [
+    40
+   ],
+   "invoice_number": null
+  }
+ },
+ {
+  "file": "files/32.txt",
+  "ask": "Summarise this support ticket in the tracker.",
+  "fields": {
+   "ticket_number": {
+    "type": "string",
+    "about": "Help desk ticket number"
+   },
+   "bug_id": {
+    "type": "string",
+    "about": "Engineering bug identifier"
+   },
+   "fixed_version": {
+    "type": "string",
+    "about": "Release that contains the fix"
+   },
+   "closed_date": {
+    "type": "date",
+    "about": "Date the ticket was closed"
+   },
+   "extract_rows": {
+    "type": "number",
+    "about": "Number of rows in the extract that was sent"
+   },
+   "browser_version": {
+    "type": "string",
+    "about": "Version number of the customer's browser"
+   }
+  },
+  "want": {
+   "ticket_number": [
+    "48213",
+    "#48213"
+   ],
+   "bug_id": [
+    "BUG-2207"
+   ],
+   "fixed_version": [
+    "8.4.2",
+    "release 8.4.2"
+   ],
+   "closed_date": [
+    "2026-11-11"
+   ],
+   "extract_rows": [
+    14212
+   ],
+   "browser_version": null
+  }
+ },
+ {
+  "file": "files/33.txt",
+  "ask": "Enter this parking penalty notice.",
+  "fields": {
+   "notice_number": {
+    "type": "string",
+    "about": "Penalty notice number"
+   },
+   "issue_date": {
+    "type": "date",
+    "about": "Date of issue"
+   },
+   "reduced_amount": {
+    "type": "number",
+    "about": "Reduced charge in pounds for early payment"
+   },
+   "discount_deadline": {
+    "type": "date",
+    "about": "Last date to pay the reduced amount"
+   },
+   "registration": {
+    "type": "string",
+    "about": "Vehicle registration"
+   },
+   "full_deadline": {
+    "type": "date",
+    "about": "Calendar date by which the full amount must be paid, if written"
+   }
+  },
+  "want": {
+   "notice_number": [
+    "HF40921763"
+   ],
+   "issue_date": [
+    "18 August 2026",
+    "18 August"
+   ],
+   "reduced_amount": [
+    35
+   ],
+   "discount_deadline": [
+    "31 August 2026",
+    "31 August"
+   ],
+   "registration": [
+    "LK19 ZZT"
+   ],
+   "full_deadline": null
+  }
+ },
+ {
+  "file": "files/34.txt",
+  "ask": "Record the booking confirmation described here.",
+  "fields": {
+   "booking_reference": {
+    "type": "string",
+    "about": "Booking reference"
+   },
+   "booking_date": {
+    "type": "date",
+    "about": "Calendar date of the booking"
+   },
+   "guest_count": {
+    "type": "number",
+    "about": "Number of people booked for"
+   },
+   "venue_address": {
+    "type": "string",
+    "about": "Street address of the venue"
+   },
+   "total_price": {
+    "type": "number",
+    "about": "Total price of the booking"
+   },
+   "start_time": {
+    "type": "string",
+    "about": "Booked start time"
+   }
+  },
+  "want": {
+   "booking_reference": null,
+   "booking_date": null,
+   "guest_count": null,
+   "venue_address": null,
+   "total_price": null,
+   "start_time": null
+  }
+ },
+ {
+  "file": "files/35.txt",
+  "ask": "Answer these payroll questions from the timesheet export.",
+  "fields": {
+   "anika_overtime": {
+    "type": "number",
+    "about": "Anika Botha's overtime hours"
+   },
+   "van_wyk_approved_on": {
+    "type": "date",
+    "about": "Date Johan van Wyk's hours were approved"
+   },
+   "fatima_approved_by": {
+    "type": "string",
+    "about": "Who approved Fatima Ismail's hours"
+   },
+   "lerato_rate": {
+    "type": "number",
+    "about": "Lerato Mokoena's hourly rate in rand"
+   },
+   "sipho_department": {
+    "type": "string",
+    "about": "Sipho Dlamini's department"
+   },
+   "week_ending": {
+    "type": "date",
+    "about": "Week ending date of the timesheet"
+   }
+  },
+  "want": {
+   "anika_overtime": [
+    6.5
+   ],
+   "van_wyk_approved_on": [
+    "2026-08-25"
+   ],
+   "fatima_approved_by": null,
+   "lerato_rate": [
+    92.5
+   ],
+   "sipho_department": [
+    "Packing"
+   ],
+   "week_ending": [
+    "2026-08-21"
+   ]
+  }
+ },
+ {
+  "file": "files/36.txt",
+  "ask": "Fill in the discharge record from this summary.",
+  "fields": {
+   "discharge_date": {
+    "type": "date",
+    "about": "Date of discharge"
+   },
+   "consultant": {
+    "type": "string",
+    "about": "Consultant in charge"
+   },
+   "gp_name": {
+    "type": "string",
+    "about": "Patient's general practitioner"
+   },
+   "allergy": {
+    "type": "string",
+    "about": "Drug the patient is allergic to"
+   },
+   "histology_result": {
+    "type": "string",
+    "about": "Result of the histology"
+   }
+  },
+  "want": {
+   "discharge_date": [
+    "5 September 2026",
+    "5 September"
+   ],
+   "consultant": [
+    "Ms Farah Siddiqui",
+    "Farah Siddiqui",
+    "Ms Siddiqui"
+   ],
+   "gp_name": [
+    "Dr Mele Taufa",
+    "Mele Taufa",
+    "Dr Taufa"
+   ],
+   "allergy": [
+    "Penicillin",
+    "Penicillin (rash)"
+   ],
+   "histology_result": null
+  }
+ },
+ {
+  "file": "files/37.txt",
+  "ask": "Record the outcome of this housing co-operative meeting.",
+  "fields": {
+   "meeting_date": {
+    "type": "date",
+    "about": "Date of the meeting"
+   },
+   "chosen_cost": {
+    "type": "number",
+    "about": "Quoted price of the chosen option in euros, before subsidy"
+   },
+   "install_date": {
+    "type": "date",
+    "about": "Earliest installation date for the chosen option"
+   },
+   "new_service_charge": {
+    "type": "number",
+    "about": "New monthly service charge in euros"
+   },
+   "treasurer": {
+    "type": "string",
+    "about": "Name of the treasurer"
+   },
+   "loan_amount": {
+    "type": "number",
+    "about": "Exact amount to be borrowed in euros, if stated"
+   }
+  },
+  "want": {
+   "meeting_date": [
+    "04.12.2026"
+   ],
+   "chosen_cost": [
+    67200
+   ],
+   "install_date": [
+    "11.01.2027"
+   ],
+   "new_service_charge": [
+    129
+   ],
+   "treasurer": [
+    "Joost de Boer",
+    "Joost"
+   ],
+   "loan_amount": null
+  }
+ },
+ {
+  "file": "files/38.txt",
+  "ask": "Fill in the job listing fields from this advert.",
+  "fields": {
+   "salary_min": {
+    "type": "number",
+    "about": "Bottom of the yearly salary range in euros"
+   },
+   "salary_max": {
+    "type": "number",
+    "about": "Top of the yearly salary range in euros"
+   },
+   "weekly_hours": {
+    "type": "number",
+    "about": "Working hours per week"
+   },
+   "apply_by": {
+    "type": "date",
+    "about": "Application deadline"
+   },
+   "reference": {
+    "type": "string",
+    "about": "Reference to quote"
+   },
+   "manager_email": {
+    "type": "string",
+    "about": "Email address of the hiring manager"
+   }
+  },
+  "want": {
+   "salary_min": [
+    72000
+   ],
+   "salary_max": [
+    85000
+   ],
+   "weekly_hours": [
+    36
+   ],
+   "apply_by": [
+    "15 January 2027",
+    "15 January"
+   ],
+   "reference": [
+    "VA-DE-07"
+   ],
+   "manager_email": null
+  }
+ },
+ {
+  "file": "files/39.txt",
+  "ask": "Take the account figures from this statement.",
+  "fields": {
+   "closing_balance": {
+    "type": "number",
+    "about": "Closing balance due in pounds"
+   },
+   "statement_date": {
+    "type": "date",
+    "about": "Date of the statement"
+   },
+   "current_monthly_charge": {
+    "type": "number",
+    "about": "Current monthly storage charge in pounds"
+   },
+   "unit": {
+    "type": "string",
+    "about": "Storage unit number"
+   },
+   "goodwill_credit": {
+    "type": "number",
+    "about": "Goodwill credit given in pounds"
+   },
+   "payment_due_date": {
+    "type": "date",
+    "about": "Calendar date payment is due, if written"
+   }
+  },
+  "want": {
+   "closing_balance": [
+    140.5
+   ],
+   "statement_date": [
+    "31 July 2026",
+    "31 July"
+   ],
+   "current_monthly_charge": [
+    126
+   ],
+   "unit": [
+    "14B"
+   ],
+   "goodwill_credit": [
+    20
+   ],
+   "payment_due_date": null
+  }
+ },
+ {
+  "file": "files/40.txt",
+  "ask": "Add these symposium details to my calendar notes.",
+  "fields": {
+   "first_day": {
+    "type": "date",
+    "about": "First day of the symposium"
+   },
+   "standard_fee": {
+    "type": "number",
+    "about": "Standard registration fee in euros"
+   },
+   "dinner_venue": {
+    "type": "string",
+    "about": "Where the conference dinner is held"
+   },
+   "session_b_chair": {
+    "type": "string",
+    "about": "Chair of Session B"
+   },
+   "abstract_deadline": {
+    "type": "date",
+    "about": "Deadline for submitting abstracts"
+   }
+  },
+  "want": {
+   "first_day": [
+    "14 April",
+    "14 April 2027",
+    "Wednesday 14 April",
+    "Wednesday 14 April 2027"
+   ],
+   "standard_fee": [
+    420
+   ],
+   "dinner_venue": [
+    "Restaurant Pri Mostu",
+    "Pri Mostu"
+   ],
+   "session_b_chair": [
+    "Dr. Ana Kovač",
+    "Ana Kovač",
+    "Dr. Kovač"
+   ],
+   "abstract_deadline": null
+  }
+ },
+ {
+  "file": "files/41.txt",
+  "ask": "Fill in the purchase order from this document.",
+  "fields": {
+   "po_number": {
+    "type": "string",
+    "about": "Purchase order number"
+   },
+   "supplier": {
+    "type": "string",
+    "about": "Name of the supplier"
+   },
+   "order_date": {
+    "type": "date",
+    "about": "Calendar date of the order"
+   },
+   "order_total": {
+    "type": "number",
+    "about": "Total value of the order in pounds"
+   },
+   "delivery_date": {
+    "type": "date",
+    "about": "Requested delivery date"
+   },
+   "quantity": {
+    "type": "number",
+    "about": "Number of units being ordered"
+   }
+  },
+  "want": {
+   "po_number": null,
+   "supplier": null,
+   "order_date": null,
+   "order_total": null,
+   "delivery_date": null,
+   "quantity": null
+  }
+ },
+ {
+  "file": "files/42.txt",
+  "ask": "Copy the figures from this pay slip.",
+  "fields": {
+   "net_pay": {
+    "type": "number",
+    "about": "Take-home pay for this period"
+   },
+   "gross_pay": {
+    "type": "number",
+    "about": "Gross pay for this period"
+   },
+   "payment_date": {
+    "type": "date",
+    "about": "Date this pay is paid"
+   },
+   "payroll_number": {
+    "type": "string",
+    "about": "Employee's payroll number"
+   },
+   "overtime_rate": {
+    "type": "number",
+    "about": "Hourly rate for overtime"
+   },
+   "ni_number": {
+    "type": "string",
+    "about": "National Insurance number"
+   }
+  },
+  "want": {
+   "net_pay": [
+    1920.41
+   ],
+   "gross_pay": [
+    2452.0
+   ],
+   "payment_date": [
+    "27/11/2026"
+   ],
+   "payroll_number": [
+    "00482"
+   ],
+   "overtime_rate": [
+    20.7
+   ],
+   "ni_number": null
+  }
+ },
+ {
+  "file": "files/43.txt",
+  "ask": "Note the renovation decisions from this chat export.",
+  "fields": {
+   "electrician": {
+    "type": "string",
+    "about": "Name of the electrician they chose"
+   },
+   "panel_price": {
+    "type": "number",
+    "about": "Chosen electrician's price for the consumer unit in dollars"
+   },
+   "electric_start": {
+    "type": "date",
+    "about": "Date the chosen electrician can do the work"
+   },
+   "plaster_date": {
+    "type": "date",
+    "about": "Latest date given by the plasterer"
+   },
+   "committed_spend": {
+    "type": "number",
+    "about": "Amount committed so far in dollars"
+   },
+   "tile_total": {
+    "type": "number",
+    "about": "Total cost of the sage tile order in dollars"
+   }
+  },
+  "want": {
+   "electrician": [
+    "Vikram Shah",
+    "Vikram"
+   ],
+   "panel_price": [
+    1850
+   ],
+   "electric_start": [
+    "March 30",
+    "30 March",
+    "March 30th"
+   ],
+   "plaster_date": [
+    "April 6",
+    "6 April",
+    "April 6th"
+   ],
+   "committed_spend": [
+    14650
+   ],
+   "tile_total": null
+  }
+ },
+ {
+  "file": "files/44.txt",
+  "ask": "Register this museum loan.",
+  "fields": {
+   "loan_number": {
+    "type": "string",
+    "about": "Loan number"
+   },
+   "loan_start": {
+    "type": "date",
+    "about": "First day of the loan period"
+   },
+   "opening_date": {
+    "type": "date",
+    "about": "Date the exhibition opens to the public"
+   },
+   "logbook_value": {
+    "type": "number",
+    "about": "Insurance value of the logbook in pounds"
+   },
+   "curator": {
+    "type": "string",
+    "about": "Borrower's curator"
+   },
+   "carrier_name": {
+    "type": "string",
+    "about": "Name of the transport company"
+   }
+  },
+  "want": {
+   "loan_number": [
+    "L2027-004"
+   ],
+   "loan_start": [
+    "1 March 2027",
+    "1 March"
+   ],
+   "opening_date": [
+    "27 March 2027",
+    "27 March"
+   ],
+   "logbook_value": [
+    12500
+   ],
+   "curator": [
+    "Dr Ewan Strachan",
+    "Ewan Strachan",
+    "Dr Strachan"
+   ],
+   "carrier_name": null
+  }
+ },
+ {
+  "file": "files/45.txt",
+  "ask": "Log this parcel drop-off.",
+  "fields": {
+   "tracking_number": {
+    "type": "string",
+    "about": "Tracking number"
+   },
+   "amount_paid": {
+    "type": "number",
+    "about": "Total paid in euros"
+   },
+   "recipient": {
+    "type": "string",
+    "about": "Name of the recipient"
+   },
+   "expected_arrival": {
+    "type": "date",
+    "about": "Estimated arrival date"
+   },
+   "opening_code": {
+    "type": "string",
+    "about": "Code for opening the destination locker"
+   }
+  },
+  "want": {
+   "tracking_number": [
+    "LB 3390 7714 2FR"
+   ],
+   "amount_paid": [
+    9.4
+   ],
+   "recipient": [
+    "Chloé Lambert"
+   ],
+   "expected_arrival": [
+    "2026-12-22"
+   ],
+   "opening_code": null
+  }
+ },
+ {
+  "file": "files/46.txt",
+  "ask": "Fill in the volunteer briefing card.",
+  "fields": {
+   "opening_date": {
+    "type": "date",
+    "about": "First night the shelter is open"
+   },
+   "guest_places": {
+    "type": "number",
+    "about": "Guest places available this season"
+   },
+   "overnight_volunteers": {
+    "type": "number",
+    "about": "Volunteers needed for each overnight shift"
+   },
+   "training_date": {
+    "type": "date",
+    "about": "Date of the refresher session"
+   },
+   "shelter_mobile": {
+    "type": "string",
+    "about": "Shelter mobile number"
+   },
+   "coordinator_phone": {
+    "type": "string",
+    "about": "Naomi's personal phone number"
+   }
+  },
+  "want": {
+   "opening_date": [
+    "1 December",
+    "1 December 2026"
+   ],
+   "guest_places": [
+    14
+   ],
+   "overnight_volunteers": [
+    2
+   ],
+   "training_date": [
+    "28 November",
+    "Saturday 28 November",
+    "28 November 2026"
+   ],
+   "shelter_mobile": [
+    "07700 900123"
+   ],
+   "coordinator_phone": null
+  }
+ },
+ {
+  "file": "files/47.txt",
+  "ask": "Fill in the product warranty registration from this document.",
+  "fields": {
+   "product_name": {
+    "type": "string",
+    "about": "Name of the product under warranty"
+   },
+   "serial_number": {
+    "type": "string",
+    "about": "Serial number"
+   },
+   "purchase_date": {
+    "type": "date",
+    "about": "Date of purchase"
+   },
+   "warranty_months": {
+    "type": "number",
+    "about": "Length of the warranty in months"
+   },
+   "retailer": {
+    "type": "string",
+    "about": "Shop it was bought from"
+   },
+   "price_paid": {
+    "type": "number",
+    "about": "Price paid in pounds"
+   }
+  },
+  "want": {
+   "product_name": null,
+   "serial_number": null,
+   "purchase_date": null,
+   "warranty_months": null,
+   "retailer": null,
+   "price_paid": null
+  }
+ },
+ {
+  "file": "files/48.txt",
+  "ask": "Write down the details of this solar statement.",
+  "fields": {
+   "member_number": {
+    "type": "string",
+    "about": "Member number"
+   },
+   "total_to_pay": {
+    "type": "number",
+    "about": "Total to pay in Ugandan shillings"
+   },
+   "pay_by": {
+    "type": "date",
+    "about": "Payment deadline"
+   },
+   "grid_import_kwh": {
+    "type": "number",
+    "about": "Electricity imported from the grid this month in kWh"
+   },
+   "loan_remaining": {
+    "type": "number",
+    "about": "Loan amount remaining in shillings"
+   },
+   "treasurer_phone": {
+    "type": "string",
+    "about": "Treasurer's phone number"
+   },
+   "member_phone": {
+    "type": "string",
+    "about": "Member's phone number"
+   }
+  },
+  "want": {
+   "member_number": [
+    "KHS-0193"
+   ],
+   "total_to_pay": [
+    176580
+   ],
+   "pay_by": [
+    "16/11/2026"
+   ],
+   "grid_import_kwh": [
+    86
+   ],
+   "loan_remaining": [
+    2125000
+   ],
+   "treasurer_phone": [
+    "0700 000 019"
+   ],
+   "member_phone": null
+  }
+ }
+]

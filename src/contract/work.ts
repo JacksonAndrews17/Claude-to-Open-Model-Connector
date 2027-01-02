@@ -133,6 +133,7 @@ export const Step = z.strictObject({
   uses: z.array(z.union([z.literal('file'), StepId])).min(1).max(MAX_STEPS).default(['file']).describe('What the step gets to read: the file, earlier steps, or both.'),
   instruction: z.string().trim().min(1).max(8_000).optional().describe('For a model. It sees only what `uses` names and this text.'),
   output_schema: z.record(z.string(), z.unknown()).optional().describe('JSON Schema with type "object" for one row, as in start_job. Not for a check, which has its own form.'),
+  rows: z.enum(['one', 'any']).optional().describe('one: each file gives one row, blank where the file does not say. Set it whenever every file should be in the result, because a small model that may answer with nothing does so for files that do hold something. any: none, one or many, such as every payment in a statement. Left out, Halfdoor goes by the words of the instruction.'),
   code: CodeStep.optional().describe('Instead of an instruction, for work that Halfdoor\'s own code does exactly.'),
   look_up: z.literal(true).optional().describe('Set it when the step needs something that is not in the files, such as a current rate or what a term means. It only suggests: nothing goes online unless the person turned that on in Halfdoor. Only for a step with an instruction for each file.'),
 });
@@ -153,6 +154,7 @@ export function stepsProblem(steps: readonly Step[]): string | undefined {
     if (s.code && s.helper && s.helper !== 'code') return say('it has `code`, so its helper can only be code.');
     if (!s.code && !s.instruction) return say('it needs an instruction or `code`.');
     if (s.kind === 'check' && s.output_schema) return say('a check has its own form, so leave output_schema out.');
+    if (s.rows && (!s.output_schema || s.over === 'all_together')) return say('`rows` is for a step with an output_schema that runs for each file.');
     if (s.code && HAS_LABEL.test(JSON.stringify(s.code))) return say('labels such as [amount 2] can\'t be used in code.');
     if (together && s.over === 'each_file') return say('steps for each file come before steps over all of them together.');
     together ||= s.over === 'all_together';
@@ -229,9 +231,10 @@ export type KeptJob = z.infer<typeof KeptJob>;
 // ---------- Inside the background process ----------
 
 /** One reason to look at an answer. `why` is a plain sentence. Person only for a private folder. */
-export interface Doubt { step: string; code: 'check_failed' | 'not_checked' | 'not_in_file' | 'unreadable_value' | 'gap' | 'scanned' | 'cut_up' | 'not_looked_up'; why: string }
+export interface Doubt { step: string; code: 'check_failed' | 'not_checked' | 'not_in_file' | 'unreadable_value' | 'gap' | 'scanned' | 'cut_up' | 'not_looked_up' | 'planted' | 'wrong_kind' | 'nothing_found' | 'left_out'; why: string }
 export interface WorkColumn { key: string; title: string; /** From the step's schema, where that says. */ type?: 'text' | 'number' | 'date' | 'yes_no' }
 interface Made {
+  /** What came out without a sentence that may be meant to steer an AI. Only where that differs. */ other?: string;
   /** The file's piece of the job. One file can give several answers, such as a letter for each row in it. */ unit_id: string; /** Which of them, from 0. */ n: number;
   /** Real name. Missing when it comes from all files together. */ file?: string;
   /** Words that stand in the file, to mark there. */ quotes: string[];
@@ -247,7 +250,8 @@ export interface WorkResult {
   /** One of the two is empty, depending on the step that made the result. */
   columns: WorkColumn[]; rows: WorkRow[]; documents: WorkDocument[];
   /** Files with no answer, and files where nothing was found. Saving must name both. */
-  failures: { unit_id: string; file: string; why: ErrorCode }[]; empty: { unit_id: string; file: string }[];
+  failures: { unit_id: string; file: string; why: ErrorCode }[]; empty: { unit_id: string; file: string; /** Why that may be wrong. */ doubts?: Doubt[] }[];
+  /** Files the model took for another kind than the job asks about, where this is or rests on a total. They are left out of it until the person counts them. */ other_kind?: { files: string[]; counted: boolean };
 }
 
 /** Scores for each kind of work (src/scores). */
@@ -309,7 +313,7 @@ export interface Work {
   /** `step` shows what another step made, such as totals beside letters. Those can't be edited. */
   result(job_id: string, step?: string): WorkResult;
   /** The file behind an answer, with its quotes marked. */
-  source(job_id: string, unit_id: string): Promise<{ text: string; marks: { start: number; end: number }[] }>;
+  source(job_id: string, unit_id: string): Promise<{ text: string; marks: { start: number; end: number }[]; /** Text that looks like an instruction to an AI. The model read the file without it, unless `read_whole`. */ left_out: { start: number; end: number }[]; /** Perhaps meant to steer an AI. The model read the file with and without it, and the answers differ. */ unsure: { start: number; end: number }[]; read_whole?: true }>;
   /** Before the job starts. Beats Claude's choice and the suggestion. */
   assign(job_id: string, step: string, who: Helper): void;
   /** What this job may do on the web. `undefined` goes back to the folder's setting. */
@@ -318,7 +322,9 @@ export interface Work {
   start(job_id: string): Promise<void>;
   /** A new job with the same steps: a trial on other files, or every file. */
   runAgain(job_id: string, files: number | 'all'): Promise<string>;
-  redo(job_id: string, units: string[], note: string): Promise<void>;
+  redo(job_id: string, units: string[], note: string, /** Also what was left out as planted text. */ whole?: boolean): Promise<void>;
+  /** Whether totals also count files that the model took for another kind. What is made from all files is made again. */
+  countOthers(job_id: string, counted: boolean): Promise<void>;
   edit(job_id: string, unit_id: string, n: number, change: { values: Record<string, unknown> } | { text: string }): void;
   mark(job_id: string, unit_id: string, mark: Mark): void;
   /** After saving, so that the window stops warning. */

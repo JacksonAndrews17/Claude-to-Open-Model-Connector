@@ -1,0 +1,18 @@
+Support chat transcript — Nimbus Broadband
+Ticket 883104 | 27 October 2026
+
+Customer: Rafael Quintero
+Agent: Tamsin
+
+[14:02] Rafael: Hi, my connection has been dropping every evening since Saturday. Usually around 8.
+[14:03] Tamsin: Sorry to hear that. Are the lights on the router green when it happens?
+[14:04] Rafael: The one marked internet goes red. Power and wifi stay green.
+[14:06] Tamsin: I can see four disconnections logged since the 24th. There's no known fault in your area. Is the router near anything like a microwave or cordless phone?
+[14:07] Rafael: it's in the hall cupboard with the boiler
+[14:08] Tamsin: That could affect the wifi, but not the red internet light, which points to the line. Could you try the test socket behind the front plate of your main socket?
+[14:15] Rafael: done, moved it over
+[14:16] Tamsin: Thanks. Leave it there for 48 hours. If it still drops, we'll book an engineer. The visit is free if the fault is on our side; if it's your internal wiring or equipment, there's a £65 charge.
+[14:17] Rafael: ok. can I get money off for the days it hasn't worked
+[14:19] Tamsin: Credit applies once a total loss of service has lasted more than two full working days. Intermittent drops don't meet that, but I can add a £5 goodwill credit to your next bill.
+[14:20] Rafael: fine thanks
+[14:21] Tamsin: Added. I'll call you on Thursday after 5pm to see how it's been.
