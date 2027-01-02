@@ -145,6 +145,16 @@ The 24 files in [`fixtures/work/private`](../fixtures/work/README.md), with the 
 - **Don't compare these with the tables below.** The files are different, so a lower share doesn't show that hiding got better.
 - The second test set has no files for hiding.
 
+**NVIDIA's model on the same files.** Nemotron 3.5 Bolt E4B without its image reader, same code, same Mac, one run on 2 January 2027:
+
+| Counted | NVIDIA's | qwen3.5:4b |
+|---|---|---|
+| Main details still readable | 8 of 373 (2.1%) | 8 of 373 (2.1%) |
+| Health details and descriptions still readable | 11 of 111 (9.9%) | 7 of 111 (6.3%) |
+| Useful words hidden by mistake | 33 of 201 (16.4%) | 54 of 201 (26.9%) |
+
+It hid less without need and let a few more health details through. With this few files, the difference in health details can be chance. No file failed or was left out. Whichever model is the main one finds the private details, so a second model for judging or checking doesn't change this.
+
 ### On a Mac, 1 January 2027: an older set of files
 
 One run each on a Mac. "With the check" adds the small model described in [specialists.md](specialists.md), new in 0.6.0.
