@@ -1,9 +1,43 @@
 /** The model files the page downloads, exactly as tested. The page checks each one and refuses anything else. */
 export interface ModelFile { name: string; bytes: number; sha256: string }
-export const MODELS = {
+/** Finds the lines a question is about. Every level uses it. */
+export const RANKER = {
   ranker: { name: 'ranker.onnx', bytes: 23_143_499, sha256: 'e9d8ebf845c413e981c175bfe49a3bfa9b3dcce2a3ba54875ee5df5a58639fbe' },
   rankerWords: { name: 'ranker-words.json', bytes: 711_396, sha256: 'd241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66' },
-  details: { name: 'details.onnx', bytes: 83_652_716, sha256: '74ddd69e2a244f104de23b04a1629cbb77169217e028b6a4dbca88517508fb6d' },
-  detailsWords: { name: 'details-words.json', bytes: 3_583_593, sha256: '84b3a9b18f04a0ccd03b72d9f871b7e0bec40fd7021ef50bc30a7c3693c11205' },
 } as const satisfies Record<string, ModelFile>;
-export const TOTAL = Object.values(MODELS).reduce((n, f) => n + f.bytes, 0);
+/** The word list that every finding model shares. */
+export const WORDS: ModelFile = { name: 'finder-words.json', bytes: 2_132_967, sha256: '9fd55248d51d33976b324fc11592e28071da7d41e0e9401dfb7082e30574b7b1' };
+
+export type Level = 'light' | 'standard';
+/** What the person can choose between. Figures are in bench/MEASUREMENTS.md. */
+export interface Choice {
+  /** As the page calls it. */
+  name: string;
+  /** The finding model. One over 100 MB is in parts, because the free website takes files up to that size. */
+  finder: readonly ModelFile[];
+  /** The score from which this model's marks are hidden. */
+  sure: number;
+  /** Seconds for a page of 3,000 characters, on one core of an ordinary computer. Only for a first guess: the page then measures. */
+  seconds: number;
+  /** What to tell the person about it. */
+  about: string;
+}
+export const LEVELS: Readonly<Record<Level, Choice>> = {
+  light: { name: 'Light', finder: [{ name: 'finder-light.onnx', bytes: 21_232_865, sha256: 'b62163a68e92fd7034050e16aa98b68166bc8eec63f3d4bd9da6faef0032e39e' }], sure: 0.6, seconds: 0.8, about: 'The quickest. It misses more private details than Standard and hides more ordinary words, so read the lines with extra care.' },
+  standard: { name: 'Standard', finder: [{ name: 'finder-standard.onnx', bytes: 32_604_136, sha256: '095cd5003f7f3ac189a8b81811eee2db9b968358c1befd2973a23a3e1f251428' }], sure: 0.5, seconds: 1.9, about: 'Right for most computers, and misses the least. Health described in everyday words is its weak spot.' },
+};
+export const START: Level = 'standard';
+export const filesOf = (level: Level): readonly ModelFile[] => [RANKER.ranker, RANKER.rankerWords, WORDS, ...LEVELS[level].finder];
+/** Bytes to download for a level. */
+export const totalOf = (level: Level): number => filesOf(level).reduce((n, f) => n + f.bytes, 0);
+/** Every file the website has to carry. */
+export const ALL: readonly ModelFile[] = [...new Map((Object.keys(LEVELS) as Level[]).flatMap(filesOf).map(f => [f.name, f])).values()];
+export const TOTAL = totalOf(START);
+
+/** Characters in an ordinary page, for every time given per page. */
+export const PAGE = 3000;
+/** Slower than this for a page, and waiting is no longer fine. */
+export const SLOW = 6;
+/** What to offer somebody whose computer reads a page in this many seconds: a lighter level, the app when nothing is lighter, or nothing. Never changed without asking. */
+export const lighter = (level: Level, pace: number | undefined): Level | 'app' | undefined =>
+  pace === undefined || pace <= SLOW ? undefined : level === 'standard' ? 'light' : 'app';
