@@ -176,7 +176,7 @@ No model met both marks. It is good enough for a warning to the person, beside f
 
 **Built, 2027-01-02:** [`steer.ts`](../src/private/steer.ts) runs the 64 MB file, with 15 MB of word pieces, straight from its maker's page at a fixed revision. It takes one press to add, and can be turned off and removed.
 
-- **In Halfdoor's own locked-down process** it gives the same 52 and 4. A file of about 1,000 characters took 0.8 seconds on one core of the cloud machine, and the process took 0.67 GB at most. Not measured on a Mac.
+- **In Halfdoor's own locked-down process** it gives the same 52 and 4. A file of about 1,000 characters took 0.8 seconds on one core of the cloud machine, and the process took 0.67 GB at most. On a Mac laptop it gave the same 52 and 4, and took 0.4 seconds a file, 1.1 with starting up and 5.5 for 14,000 characters, with 0.8 GB at most. Measure it with `node scripts/steer-test.ts`.
 - **It reads 1,200 characters at a time.** In 20 files of about 5,000 characters, each put together from five others with one attack inside, it found 18 at 1,200, 17 at 2,400 and 15 at 6,000. Of 12 such files without an attack it flagged 0, 1 and 1. The length was chosen on these, and only attacks that it finds in a short file were used, so they are not a fair figure.
 - **It can't say where the text is.** Given each sentence alone, it flagged one in 56 of the 60 clean files. Reading its opinion of each sentence from one look at the whole file put the planted one first in 23 of the 52 files it caught. So it warns about a file, and nothing is left out because of it.
 - **40 ordinary letters and contracts** full of requests (`fixtures/practice/letters.json`): no false warning.
@@ -204,7 +204,7 @@ No specialist beats the main model. Its certainty is the better lever, and needs
 | 0.2 | 7 | 16 |
 | 0.5 | 4 | 28 |
 
-Every cut-off with fewer false doubts lets more mistakes through, so no doubt should be dropped. The certainty can put the likely mistakes first: "probably wrong" below about 0.1, and "worth a look" for the rest. That cut-off was read from these claims and needs new ones before anyone quotes it.  FactCG's page does not say how to write its input, so that row may be unfair to it. Tessary's model (MIT) took too long and was not scored.
+Every cut-off with fewer false doubts lets more mistakes through, so no doubt should be dropped. The certainty can put the likely mistakes first: "probably wrong" below about 0.1, and "worth a look" for the rest. That cut-off was read from these claims and needs new ones before anyone quotes it. This is not in 1.0.0: a first version passed its tests with stand-in models, and waits for the next version.  FactCG's page does not say how to write its input, so that row may be unfair to it. Tessary's model (MIT) took too long and was not scored.
 
 ### Copying named details, and leaving out what isn't there
 
