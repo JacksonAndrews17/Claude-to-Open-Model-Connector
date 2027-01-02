@@ -1,11 +1,12 @@
 # How the finding models are made
 
-The browser version has its own small models for finding names, places, numbers and birth dates. These scripts make them from open texts, on an ordinary processor. Work in a folder of your own with `data/` and `enc/` in it.
+The browser version has its own small models for finding names, places, numbers, birth dates and health details. These scripts make them from open texts, on an ordinary processor. Work in a folder of your own with `data/` and `enc/` in it.
 
 | Script | What it does |
 |---|---|
 | `cast.py`, `health.py` | Invent private details: people, nicknames, family words, homes described in words, flats, birthdays, references, illnesses |
 | `write.py` | An open model, Qwen3-4B, writes everyday texts around those details, and texts with nobody in them |
+| `write_health.py` | The same model writes texts with health in everyday words, and marks those words itself |
 | `prep.py` | Turns all texts into training rows. Private details are swapped for other invented ones each time, and so are ordinary dates, times and jobs |
 | `label.py` | The published GLiNER PII Edge marks health words in the training texts |
 | `tagger.py`, `train.py` | The model and its training |

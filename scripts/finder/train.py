@@ -5,7 +5,7 @@ import prep
 from prep import C,swap,rough,lines
 from tagger import Tagger,tok
 p=argparse.ArgumentParser(); p.add_argument('--init',default='enc/32m'); p.add_argument('--out'); p.add_argument('--minutes',type=float,default=10); p.add_argument('--lr',type=float,default=5e-5)
-p.add_argument('--tokens',type=int,default=4096); p.add_argument('--mix',default='nemo:20000,gretel:10000'); p.add_argument('--qwen',default=''); p.add_argument('--qshare',type=float,default=.4); p.add_argument('--seed',type=int,default=0); p.add_argument('--from_',default='')
+p.add_argument('--tokens',type=int,default=4096); p.add_argument('--mix',default='nemo:20000,gretel:10000'); p.add_argument('--qwen',default=''); p.add_argument('--health',default=''); p.add_argument('--qshare',type=float,default=.4); p.add_argument('--seed',type=int,default=0); p.add_argument('--from_',default='')
 a=p.parse_args(); torch.set_num_threads(4); torch.manual_seed(a.seed); r=random.Random(a.seed)
 def rows():
     want=dict(x.split(':') for x in a.mix.split(',')); out=[]
@@ -24,6 +24,7 @@ def enc(row):
         for s,t,c,_ in sp:
             if b<t and s<e_ and b<e_:
                 if c==-2: pass
+                elif c==-4: w[i+1,[1,1+len(C)]]=0
                 elif c==-3: w[i+1,[8,8+len(C)]]=0
                 elif c<0: w[i+1]=0
                 else:
@@ -34,7 +35,7 @@ def enc(row):
     w[0]=w[-1]=0
     return [50281]+ids+[50282],y,w
 def main():
-    groups=rows(); q=[prep.health(x) for x in prep.qwen(a.qwen)] if a.qwen else []; base=[x for g in groups for x in g]
+    groups=rows(); q=[prep.health(x) for x in prep.qwen(a.qwen)] if a.qwen else []; q+=list(prep.qhealth(a.health)) if a.health else []; base=[x for g in groups for x in g]
     print('texts',[len(g) for g in groups],len(q),flush=True)
     m=Tagger(a.init)
     if a.from_: m.load_state_dict(torch.load(a.from_))
@@ -61,6 +62,7 @@ def main():
             with torch.autocast('cpu',torch.bfloat16): l=m(ids,mk)
             bce=nn.functional.binary_cross_entropy_with_logits(l.float(),y,reduction='none')*(1+y)  # a miss costs twice what a false alarm does
             loss=(bce*w).sum()/w[...,0].sum().clamp(min=1); loss.backward(); torch.nn.utils.clip_grad_norm_(m.parameters(),1.); o.step(); o.zero_grad(); step+=1; run+=loss.item(); seen+=len(b)
+            if step%500==0: torch.save(m.state_dict(),a.out+'-part.pt')
             if step%50==0: print(f'{step} {time.time()-t0:.0f}s texts {seen} loss {run/50:.4f}',flush=True); run=0
     torch.save(m.state_dict(),a.out+'.pt'); print('done',step,seen)
 if __name__=='__main__': main()

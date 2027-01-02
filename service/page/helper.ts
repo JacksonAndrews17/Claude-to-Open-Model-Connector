@@ -1,13 +1,21 @@
 /** Looks after the worker that runs the small models. Everything runs in this browser. */
 import { around } from '../src/lines.ts';
-import { START, totalOf } from '../src/files.ts';
+import { PAGE, START, totalOf } from '../src/files.ts';
 import type { Level } from '../src/files.ts';
 import type { Mark } from '../../src/private/specialist.ts';
 
-type Note = { id?: number; loaded?: number; done?: number; error?: string; scores?: number[][]; marks?: Mark[][] };
+type Note = { id?: number; loaded?: number; done?: number; error?: string; scores?: number[][]; marks?: Mark[][]; ms?: number };
 export class Stopped extends Error {}
 /** Lines read at a time. After each lot the page can change its mind, and what was read is kept. */
 const LOT = 160;
+
+/** Whether this browser can use a real graphics chip with room for the strong level. Asks the browser only, and downloads nothing. */
+export async function graphicsChip(): Promise<boolean> {
+  type Chip = { isFallbackAdapter?: boolean; info?: { isFallbackAdapter?: boolean }; limits: { maxBufferSize: number; maxStorageBufferBindingSize: number } };
+  const gpu = (navigator as { gpu?: { requestAdapter(o: object): Promise<Chip | null> } }).gpu;
+  const chip = await gpu?.requestAdapter({ powerPreference: 'high-performance' }).catch(() => null);
+  return !!chip && !chip.isFallbackAdapter && !chip.info?.isFallbackAdapter && Math.min(chip.limits.maxBufferSize, chip.limits.maxStorageBufferBindingSize) >= 2 ** 27;
+}
 
 export class Helper {
   /** How far the download has got, from 0 to 1. */
@@ -15,10 +23,12 @@ export class Helper {
   /** This browser has not finished the download before. */
   first = true;
   #worker: Worker | undefined; #waits = new Map<number, { yes: (n: Note) => void; no: (e: Error) => void; step?: (done: number) => void }>(); #n = 0;
-  #level: Level = START;
+  #level: Level = START; #read = { ms: 0, chars: 0 };
+  /** Seconds this computer takes to read a page of 3,000 characters at this level, or undefined before it has read enough to tell. */
+  get pace(): number | undefined { const { ms, chars } = this.#read; return chars < PAGE / 3 ? undefined : ms / chars * PAGE / 1000 }
   get level(): Level { return this.#level }
   /** Changes the finding model. Call start() again afterwards. What was downloaded and the lines' scores are kept. */
-  use(level: Level): void { if (level !== this.#level) { this.stop(); this.#level = level; this.first = true } }
+  use(level: Level): void { if (level !== this.#level) { this.stop(); this.#level = level; this.first = true; this.#read = { ms: 0, chars: 0 } } }
   /** Scores by question and line, so that choosing fewer pages or trying again costs nothing twice. */
   #scores = new Map<string, number>();
 
@@ -60,7 +70,11 @@ export class Helper {
     return asks.map(a => texts.map(t => this.#scores.get(key(a, t)) ?? -Infinity));
   }
   /** What the second small model thinks possible in a part of a document. */
-  async find(copies: readonly string[]): Promise<Mark[][]> { return (await this.#ask({ copies })).marks! }
+  async find(copies: readonly string[]): Promise<Mark[][]> {
+    const { marks, ms } = await this.#ask({ copies });
+    this.#read.ms += ms!; this.#read.chars += copies[0]?.length ?? 0;
+    return marks!;
+  }
   forget(): void { this.#scores.clear() }
   stop(): void { this.#fail(new Stopped()) }
 }

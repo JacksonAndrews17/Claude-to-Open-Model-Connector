@@ -36,3 +36,11 @@ export const totalOf = (level: Level): number => filesOf(level).reduce((n, f) =>
 /** Every file the website has to carry. */
 export const ALL: readonly ModelFile[] = [...new Map((Object.keys(LEVELS) as Level[]).flatMap(filesOf).map(f => [f.name, f])).values()];
 export const TOTAL = totalOf(START);
+
+/** Characters in an ordinary page, for every time given per page. */
+export const PAGE = 3000;
+/** Slower than this for a page, and waiting is no longer fine. */
+export const SLOW = 6;
+/** What to offer somebody whose computer reads a page in this many seconds: a lighter level, the app when nothing is lighter, or nothing. Never changed without asking. */
+export const lighter = (level: Level, pace: number | undefined): Level | 'app' | undefined =>
+  pace === undefined || pace <= SLOW ? undefined : level === 'strong' ? 'standard' : level === 'standard' ? 'light' : 'app';

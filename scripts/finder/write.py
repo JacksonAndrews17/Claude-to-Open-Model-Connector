@@ -34,4 +34,4 @@ async def main(seed,minutes,out,par):
                 with open(out,'a') as f: f.write(json.dumps(j,ensure_ascii=False)+'\n')
         await asyncio.gather(*[w() for _ in range(par)])
     print(n,'texts',t,'tokens',t/(time.time()-t0),'tok/s')
-asyncio.run(main(int(sys.argv[1]),float(sys.argv[2]),sys.argv[3],int(sys.argv[4])))
+if __name__=="__main__": asyncio.run(main(int(sys.argv[1]),float(sys.argv[2]),sys.argv[3],int(sys.argv[4])))

@@ -73,8 +73,8 @@ addEventListener('message', async ({ data }: MessageEvent<Ask>) => {
   try {
     if ('asks' in data) return postMessage({ id, scores: await (await ranker())(data.asks, data.texts, done => postMessage({ id, done })) });
     if ('start' in data) { level = data.level; await (data.start === 'ranker' ? ranker() : details()); return postMessage({ id }) }
-    const mark = await details(), marks: Mark[][] = [];
+    const mark = await details(), marks: Mark[][] = [], from = performance.now();
     for (const c of data.copies) marks.push(await mark(c));
-    postMessage({ id, marks });
+    postMessage({ id, marks, ms: performance.now() - from });
   } catch (e) { postMessage({ id, error: String((e as Error)?.message ?? e).slice(0, 300) }) }
 });

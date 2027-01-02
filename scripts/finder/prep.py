@@ -26,11 +26,15 @@ def repeats(t,sp):
         for m in re.finditer(r'(?<!\w)'+re.escape(v)+r'(?!\w)',t):
             if not any(a<m.end() and m.start()<b for a,b in have): add.append((m.start(),m.end(),c,None)); have.append((m.start(),m.end()))
     return sp+add
+BODY=re.compile(r"(?<![\w])(?:the )?(?:[A-Z][\w'’.-]+ (?:& |and |of )?){1,4}(?:Insurance|Bank|Inn|Hotel|Ltd|Limited|Inc|LLC|LLP|Corp|Corporation|Company|Group|Hospital|Clinic|Surgery|School|College|University|Academy|Heating|Plumbing|Motors|Garage|Coaches|Travel|Foods|Farms?|Bakery|Cafe|Café|Restaurant|Church|Trust|Foundation|Association|Society|Club|Partners|Solutions|Services|Systems|Technologies|Industries|Logistics|Energy|Pharmacy|Pharmaceuticals|Labs?|Laboratories|Consulting|Associates|Agency|Authority|Council|Union|Institute|Cent(?:re|er)|Shop|Store|Supplies|Builders|Construction|Properties|Lettings)\.?(?!\w)")
+def unsaid(t,sp):
+    """Businesses the makers left unmarked. They may be private, so nothing about businesses is learned from them."""
+    return sp+[(m.start(),m.end(),-4,None) for m in BODY.finditer(t) if not any(a<m.end() and m.start()<b for a,b,*_ in sp)]
 L=lambda s: ast.literal_eval(s) if isinstance(s,str) else s
 def nemo():
     for r in pq.read_table('data/nemo.parquet').to_pylist():
         sp=[(s['start'],s['end'],K.get(MAP.get(s['label']),-1 if s['label'] in SKIP else -2 if s['label'] in DECOY else None),DECOY.get(s['label'])) for s in L(r['spans'])]
-        sp=[s for s in sp if s[2] is not None]; yield dict(t=r['text'],s=merge(r['text'],repeats(r['text'],sp)),m=[],src='nemo')
+        sp=[s for s in sp if s[2] is not None]; yield dict(t=r['text'],s=merge(r['text'],unsaid(r['text'],repeats(r['text'],sp))),m=[],src='nemo')
 def gretel():
     for r in pq.read_table('data/gretel.parquet').to_pylist():
         sp=[]
@@ -38,7 +42,7 @@ def gretel():
             ks=[MAP.get(x) for x in e['types']]; k=next((x for x in ks if x),None); c=K[k] if k else -1 if set(e['types'])&SKIP else None
             if c is None or not e['entity'].strip(): continue
             for m in re.finditer(r'(?<!\w)'+re.escape(e['entity'])+r'(?!\w)',r['text']): sp.append((m.start(),m.end(),c,None))
-        yield dict(t=r['text'],s=merge(r['text'],sp),m=[K['organisation'],K['address'],K['dob']],src='gretel')  # these are often left unlabelled there
+        yield dict(t=r['text'],s=merge(r['text'],sp),m=[K['organisation'],K['address'],K['dob']],src='gretel')  # these two are often left unlabelled there
 WD='Mon Tue Wed Thu Fri Sat Sun Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split()
 JOBS='plumber electrician manager supervisor teacher nurse driver cleaner engineer accountant director secretary treasurer caretaker receptionist consultant officer technician paralegal chef coach builder carer solicitor landlord tenant'.split()
 def plain(r,k):
@@ -95,7 +99,8 @@ def health(row):
     if l is None: return dict(row,m=row['m']+([] if given else [K['health']]))
     sp=list(row['s'])
     for a,b,p in sorted(l,key=lambda x:-x[2]):
-        if not any(a<y and x<b for x,y,*_ in sp): sp.append((a,b,K['health'] if p>=.6 else -3,None))
+        if p<.3: continue
+        if not any(a<y and x<b for x,y,*_ in sp): sp.append((a,b,K['health'] if p>=.7 else -3,None))
     return dict(row,s=clean(sp))
 def qwen(path):
     """Texts an open model wrote around a given cast. What it was given is found again letter for letter."""
@@ -123,3 +128,30 @@ def qwen(path):
         got=[(a,b,-1,None) if re.search(r"(?i)\b(my|your|his|her|our|their) $",t[:a]) and k in('family','job') else (a,b,c,k) for a,b,c,k in got]
         yield dict(t=t,s=merge(t,got),m=[],src='qwen')
     print('left out',bad,file=sys.stderr)
+def qhealth(path):
+    """Texts in which the open model marked the health details itself."""
+    for l in open(path):
+        d=json.loads(l); t=d['text']
+        if d['end']!='stop' or t.count('[[')!=t.count(']]') or '[[' not in t: continue
+        out=''; sp=[]; at=0
+        for m in re.finditer(r'\[\[(.+?)\]\]',t,re.S): out+=t[at:m.start()]; sp.append((len(out),len(out)+len(m[1]),K['health'],None)); out+=m[1]; at=m.end()
+        t=out+t[at:]
+        if '[[' in t or sum(b-a for a,b,*_ in sp)>.6*len(t): continue
+        sp=[x for x in sp if x[1]-x[0]<90]
+        for k,v in d['cast']:
+            for m in re.finditer(r'(?<![\w@])'+re.escape(v)+r'(?!\w)',t,re.I): sp.insert(0,(m.start(),m.end(),0,k))
+        def trim(a,b):
+            m=re.match(r"(?i)(?:(?:i|he|she|it|they|we|you|who|that|and|but|who|still|just|also|has|have|had|is|am|are|was|were|been|being|having|get|got|gets|takes?|taking|needs?|feels?|feeling|on|with|my|his|her|their|a|an|the|some)(?:['’](?:ve|m|s|re|d|ll))?\s+)+",t[a:b]); return (a+m.end(),b) if m and b-a-m.end()>4 else (a,b)
+        sp=[(*trim(x[0],x[1]),*x[2:]) if x[2]==K['health'] else x for x in sp]
+        h=[x for x in sp if x[2]==K['health']]; n=[x for x in sp if x[2]==0]
+        # a name inside a health detail splits it
+        out=list(n)
+        for a,b,c,k in h:
+            for x,y,*_ in sorted(n):
+                if a<y and x<b:
+                    if x>a: out.append((a,x,c,k))
+                    a=y
+            if b>a: out.append((a,b,c,k))
+        for m in re.finditer(r"(?<=[a-z,;] )(?!(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|(?:%s)\b|I['’])[A-Z][a-z]+(?: [A-Z][a-z]+)*|(?:Mr|Mrs|Ms|Miss|Dr)\.? [A-Z][a-z]+|(?<!\w)(?:%s)(?!\w)"%('|'.join(M),'|'.join(FAM+JOB)),t):
+            if not any(m.start()<y and x<m.end() for x,y,*_ in out): out.append((m.start(),m.end(),-1,None))
+        yield dict(t=t,s=clean(out),m=[],src='qwen')
