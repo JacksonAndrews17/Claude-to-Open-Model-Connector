@@ -1,6 +1,6 @@
 # Try larger models on a borrowed machine
 
-Most home computers can't hold the larger models. These steps try them on someone else's machine, with the [invented test files](../fixtures/work/README.md) only. Never put your own files there.
+Most home computers can't hold the larger models. These steps try them on someone else's machine, with [invented test files](../fixtures/work-2/README.md) only, which none of these models has seen. Never put your own files there.
 
 | Where | Models | Cost | Time |
 | --- | --- | --- | --- |
@@ -12,16 +12,22 @@ Costs are estimates from prices listed in October 2026. None of the three has be
 
 ## Kaggle
 
-1. Sign in at [kaggle.com](https://www.kaggle.com). In your account's Settings, check your phone number. Without that there is no graphics card and no internet.
-2. Download [kaggle-test.ipynb](https://raw.githubusercontent.com/JacksonAndrews17/Halfdoor/main/scripts/kaggle-test.ipynb). If it opens as text, save the page under that name.
-3. On Kaggle, press **Create**, **New Notebook**, then **File**, **Import Notebook**, and pick the file. It is private. Leave it so.
-4. Open **Settings**. Under **Accelerator** pick **GPU T4 x2**, and turn **Internet** on.
-5. Press **Save Version**, pick **Save & Run All (Commit)**, and press **Save**. You can close the tab.
-6. Later, open the notebook, then **Output**, and download `results.zip`.
+You need a web browser and a phone that gets text messages. Kaggle moves its buttons now and then, so a name may differ a little.
+
+1. Go to [kaggle.com](https://www.kaggle.com) and press **Register**, or sign in.
+2. Click your picture at the top right, then **Settings**. Under **Phone Verification**, enter your number and the code you get. Without that there is no graphics card and no internet.
+3. Download [kaggle-test.ipynb](https://raw.githubusercontent.com/JacksonAndrews17/Halfdoor/main/scripts/kaggle-test.ipynb). If it opens as text, save the page under that name, ending in `.ipynb`.
+4. On Kaggle, press **Create**, then **New Notebook**. In the new notebook, open **File**, then **Import Notebook** (or **Upload Notebook**), and pick the file.
+5. Open the panel on the right, or the **Settings** menu. Set **Accelerator** to **GPU T4 x2** and turn **Internet** on. Leave the notebook private.
+6. Press **Save Version** at the top right, pick **Save & Run All (Commit)**, and press **Save**. Don't press the play buttons as well: that would use your free hours twice.
+7. After two or three minutes, look at the version's log. If it says "Waiting for qwen3.5:35b to download", all is well and you can close the tab.
+8. Hours later, open the notebook from **Your Work**, then **Output**, and download `results.zip`.
+
+It tries qwen3.5 35b first and 27b after it. If time runs out, the first is done and the results so far are kept. A run stops itself after 10.5 hours.
 
 If it ends within a minute, open the log. It says what is missing.
 
-The notebook tests a fixed version of Halfdoor, so that models can be compared fairly. The results say which one, and how the work was asked for: on Kaggle as [plain jobs](../fixtures/work/README.md#two-routes-two-figures), on the other two machines through steps, so don't compare those figures with each other. The speed in the results is that of two T4 cards. It says nothing about a home computer. The results also say how much of each model ran on the cards: "100% GPU" is what you want to see. There is nothing to delete afterward.
+All three places test the same fixed version of Halfdoor on the same files, [through steps](../fixtures/work/README.md#two-routes-two-figures), so their figures can be compared with each other and with the [small model's](../fixtures/work-2/README.md#results). The results name the version. The speed in the results is that of two T4 cards. It says nothing about a home computer. The results also say how much of each model ran on the cards: "100% GPU" is what you want to see. There is nothing to delete afterward.
 
 ## Google Cloud
 

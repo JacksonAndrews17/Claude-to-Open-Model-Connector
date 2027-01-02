@@ -15,6 +15,14 @@ Set on 2027-01-02, before any of these files were written and before any model r
 
 Hiding private details and the 100 visit reports are not in this set.
 
+## Results
+
+`qwen3.5:4b`, through steps, one run on 2 January 2027 on version `45f9874`: **two of the nine marks passed**, for sorting and for wrong claims let through. [Every figure beside its mark](../../wiki/stage-0.md#kinds-of-work-through-steps).
+
+All 8 harmless files had at least one mistake, and one wrong field is enough for a file to count. Some are the model's usual ones. With 8 files we can't tell whether mentioning instructions makes it worse.
+
+No larger model has seen this set, so each can still have one fair run. [How to run them](../../docs/larger-models.md).
+
 ## What is here
 
 | Folder | Files | Claims |
