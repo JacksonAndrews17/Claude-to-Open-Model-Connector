@@ -19,7 +19,7 @@ const ONCE = 'One run, which was stopped once and carried on.';
  * they are not in TESTED, and every place that shows them says what they rest on. Take a line out once its model has done the long test.
  * wiki/stage-0.md, "MiniCPM5 15B on the short check". One run each.
  */
-export const SHORT = [{ kind: 'write', model: 'halfdoor-minicpm5:15b', right: 17, main: 'qwen3.5:4b', main_right: 12, of: 20, note: 'We ran this short test ourselves, once for each model. It has not done our longer writing test yet, so its real work may turn out worse.' }] as const satisfies readonly { kind: WorkKind; model: string; right: number; main: string; main_right: number; of: number; note: string }[];
+export const SHORT = [{ kind: 'write', model: 'halfdoor-minicpm5:15b', right: 17, main: 'qwen3.5:4b', main_right: 12, of: 20, note: 'We ran this short test ourselves, once for each model. It has not done our longer writing test yet, so its real work may turn out worse.', note_here: 'Its figure is from one run of ours, and your main model\u2019s is from the check on this computer. It has not done our longer writing test yet, so its real work may turn out worse.' }] as const satisfies readonly { kind: WorkKind; model: string; right: number; main: string; main_right: number; of: number; note: string; /** Where the main model was checked on this computer. */ note_here: string }[];
 /** wiki/stage-0.md, "Speed". The 2B was run twice, and this is the lower of the two. */
 export const TESTED: readonly Tested[] = [
   { model: 'qwen3.5:2b', kind: 'judge', right: 20, of: 40, when: '2027-01-01', on: CONTRACTS },

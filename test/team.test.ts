@@ -233,6 +233,13 @@ test('the writer is suggested from our short check alone, says so, and never cou
   assert.deepEqual(offered([]), ['write']); assert.deepEqual(offered([{ ...s('short_check', 1)[0]!, basis: 'guess' }]), ['write']); assert.deepEqual(offered(s('short_check', 17)), ['write']);
   assert.deepEqual(offered(s('short_check', 13)), []); assert.deepEqual(offered(s('own_files', 20)), []); assert.deepEqual(offered([], {}), [], 'another file under the same name');
   assert.deepEqual(offered([], { made: true }, { model: MAIN, scores: s('own_files', 9) }), []);
+  // Another build of the main model, so our figure for it doesn't count and its check here does.
+  const here = (right: number) => ({ model: MAIN, scores: s('short_check', right) });
+  assert.deepEqual(offered(s('short_check', 16), { made: true }, here(18)), []); assert.deepEqual(offered(s('short_check', 17), { made: true }, here(13)), [], 'both were checked here, so the usual rule decides');
+  assert.deepEqual(offered([], { made: true }, here(18)), []); assert.deepEqual(offered([], { made: true }, here(12)), ['write']);
+  const worth = (scores: KindScore[]) => worthGetting(MAIN, m => m.name === W, undefined, scores);
+  assert.deepEqual(worth(here(18).scores), []); assert.deepEqual(worth(s('own_files', 9)), []); assert.deepEqual(worth(main.scores).map(b => b.main_right), [0.6]);
+  const [b] = worth(here(10).scores); assert.equal(b!.main_right, 0.5); assert.match(b!.note!, /your main model.s is from the check on this computer/);
 });
 
 test('a pinned file goes straight into Ollama, and only if it is exactly that file', async () => {
