@@ -93,15 +93,15 @@ The shapes are in [`work.ts`](../src/contract/work.ts). The engine is in [`src/w
 |---|---|---|
 | One instruction | `claude` | `claude` |
 | Steps, with `trial` | `claude` | `claude`, through the approval desk |
-| Steps, over every file | `claude` | `person`, and `claude` is refused |
+| Steps, over every file | `claude` | `person`, and `claude` is refused unless the person [chose otherwise](#limits-the-person-can-lift) |
 
-- **A job with `results_to: person` tells Claude one fixed thing.** Its status is always `with_person`, its counts never change, and the log has one event, `job.with_person`. Nothing says whether it started, failed, was doubtful, was done again, ended or was saved. Claude writes the instructions and the checks, so any of those would answer a question it chose.
-- **Only the person starts** a full run of a private folder, in the app.
-- **`redo` and `view: to_check`** are for open folders only. A piece is done again once, and up to three times while that keeps removing doubts.
+- **A job with `results_to: person` tells Claude one fixed thing.** Its status is always `with_person`, its counts never change, and the log has one event, `job.with_person`. Nothing says whether it started, failed, was doubtful, was done again, ended or was saved. Claude writes the instructions and the checks, so any of those would answer a question it chose. That is the rule until the person lets Claude follow such jobs in that folder.
+- **Only the person starts** a full run of a private folder, in the app, unless they let Claude follow such jobs.
+- **`redo` and `view: to_check`** are for open folders, and for a private one only at `doubts` below. Claude may have a piece done again once, and up to three times while that keeps removing doubts, unless the person lifts that. The person has no limit.
 - **Checks run on every file.** In an open folder what they find is in `doubts`. In a private folder only the person sees it. The checks on a private trial run after everything Claude could notice, so they can't change a retry, an order or an event.
 - **All files together** is one more unit, called `all files`, after the others. It reads what earlier steps made, never the files. A file or a list that is too long is read in parts, and the answer says so to the person.
 - **Work Claude can't see** has its own queue ([`unseen.ts`](../src/work/unseen.ts)). It writes no event, is not in `floor_status` and doesn't report the model app as gone. Jobs the person starts have numbers from 900,000,001, and Claude gets `unknown_job` for them.
-- **A private job with steps keeps Halfdoor running for a day**, because its answers are only in memory. The time is fixed, so it doesn't show whether the person saved them.
+- **A private job with steps keeps Halfdoor running for a day**, because its answers are usually only in memory. The time is fixed, so it doesn't show whether the person saved them.
 - **Scores** are a suggestion, never a lock. `list_scores` leaves out anything that rests on a private folder. It does not say so, but this page does.
 
 ### Scores
@@ -134,7 +134,7 @@ The Jobs screen ([`67-jobs.js`](../pages/approval/67-jobs.js), with its calls in
 - **Claude is told nothing of what happens there.** Not who the person chose for a step, which answers were marked, changed or done again, or whether the results were saved. A note to Claude is text the person reads, copies and pastes. Halfdoor sends none.
 - **Marks** (`right`, `missed_something`, `added_something`, `wrong_detail`, `wrong_format`) stay on this computer. A trial in a private folder waits under Review as before, and can be marked there too.
 - **When results stay with the person** the screens say that Claude gets none of them, in an open folder too, where they also add that Claude can still ask about those files in another job.
-- **Unsaved results** are in memory only. Removing a job that has some needs `confirm: true`, and the screen says what is lost.
+- **Unsaved results** are in memory only, unless the person has them kept on the disk. Removing a job that has some needs `confirm: true`, and the screen says what is lost.
 - **The page never sends a path.** It can ask to show only the folder that this job was last saved in. That folder is checked again at that moment, and opened in Finder, Explorer or the like. Saved files are never opened.
 - **Results from a mailbox** go to a private folder the person picks.
 - **What earlier steps made** can be looked at and saved, such as each bill beside the totals, but not changed. If one of those has a warning and the result has none, the result says so.
@@ -146,9 +146,9 @@ The Jobs screen ([`67-jobs.js`](../pages/approval/67-jobs.js), with its calls in
 [`src/files`](../src/files) turns a finished job into new files, when the person asks for it in the app. `createSaver` is the `Saver` of `work.ts`.
 
 - **What it makes:** a table (`.xlsx`, `.csv`), a document for each file or one document with everything (`.docx`, `.md`, `.txt`). Rows can also be written out as documents, and documents listed in a table.
-- **Where:** in `Halfdoor finished copies` inside the folder the job read, open or private. Jobs skip any folder with that name. More than one file gets a folder of its own inside it. In a whole home folder, drive or computer it goes in Documents, or at the top if Claude reads Documents.
+- **Where:** in `Halfdoor finished copies` inside the folder the job read, open or private. Jobs skip any folder with that name, unless the person chose otherwise. More than one file gets a folder of its own inside it. In a whole home folder, drive or computer it goes in Documents, or at the top if Claude reads Documents.
 - **A mailbox** has no folder, so `save` takes the id of a private folder as its last argument.
-- **Refused:** private results in a folder that is open now, a place Claude reads, and shortcuts. Nothing is overwritten: a taken name becomes `name (2)`.
+- **Refused:** private results in a folder that is open now, a place Claude reads, and shortcuts. A taken name becomes `name (2)`. If the person chose to replace, a single file there is replaced in one step. A set of documents always gets a new folder.
 - **All or nothing.** If one file can't be written, for example because the disk is full, the ones before it are removed again.
 - **Nothing goes missing quietly.** A table has the columns File and To check, and a row for each file that failed or gave nothing. Several documents come with one called `Files to check`, and one document starts with that list. A single document with no failed or empty file is saved as it is, without a list.
 - **Gaps** that a template could not fill stay as `{{name}}`, are marked yellow in Word, and are counted in `gaps`.
@@ -202,7 +202,7 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
   - Jobs, the privacy check, previews and the private chat all use it.
   - If it can't be used, `start_job` fails with `needs_confirmation` and a running job waits, without a time limit. `model_saves` in the page's state is then `ask`. Only the person can agree, in the app. Claude can't.
 - **The model** must be on this computer, or on [the one other computer](#a-model-on-another-computer) the person agreed to.
-- **Anything read from a picture** (a photo, or a PDF page that pictures cover by half or more) is flagged `scanned` and waits for the person at every level, `bypass` and "send the rest" included. Code that could send file text to Claude must use `readAll()` in [`sources.ts`](../src/core/sources.ts) and honor `scanned`.
+- **Anything read from a picture** (a photo, or a PDF page that pictures cover by half or more) is flagged `scanned` and waits for the person at every level, `bypass` and "send the rest" included, unless they chose that scans follow the level. Code that could send file text to Claude must use `readAll()` in [`sources.ts`](../src/core/sources.ts) and honor `scanned`.
 
 - **The window** ([`window.ts`](../src/private/window.ts)) is Halfdoor's own, and the normal browser is the fallback, with a new code. One that opens by itself doesn't take the keyboard on a Mac. An open window is reused, and is never replaced while the person is typing.
 - **History** may show the person their own name for a file Claude knows as `file_012`. That name comes from memory, so it is gone after a restart. It is never written to `received.jsonl`.
@@ -218,10 +218,47 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 - **When an answer waits** the app can open, show only the icon at the top of a Mac's screen, or do nothing. The icon gets a number and nothing else. Where there is no icon, that choice counts as opening the window.
 - **Put every setting back** never loosens: each private folder is read answer by answer again, its names are hidden, and the usual kinds of detail are added to what it hides. Folders, own words, preferences, mail, records and the model stay.
 - **The model** can be any that an app on this computer has now. One that would run elsewhere is refused, as in setup. Another computer at home has [its own rules](#a-model-on-another-computer).
-- **Two choices loosen a rule for everything,** so they have calls of their own, and a looser pick is refused without `confirm`. `/api/start-level` is how a folder added in the app starts, `ask_every` unless changed. It never applies to a whole home folder or drive, a mailbox, the install form or a folder written into the settings file, and can't be a pause. `/api/unread-chars` is the longest answer that may go to Claude unread where the level allows that: 4,000 characters unless changed, 16,000 at most.
+- **Some choices loosen a rule for everything,** so they have calls of their own, and a looser pick is refused without `confirm`. `/api/start-level` is how a folder added in the app starts, `ask_every` unless changed. It never applies to a whole home folder or drive, a mailbox, the install form or a folder written into the settings file, and can't be a pause. `/api/unread-chars` is the longest answer that may go to Claude unread where the level allows that: 4,000 characters unless changed, 60,000 at most. The rest are [limits the person can lift](#limits-the-person-can-lift).
 - **What the person agreed to** is in `agreed.json` ([`agreed.ts`](../src/private/agreed.ts)). The settings file alone can make these stricter, never looser. Putting every setting back clears it.
 - **The summary after a job** holds counts only. It comes from the event log and from text that Claude may already have.
 - **Do this again** copies a sentence for the chat with the job's name and the folder's id, both of which Claude already has. Nothing starts by itself.
+
+### Limits the person can lift
+
+Every protection is a starting point. The person can change it, and Claude, a file, a web page and a connected terminal can't. The careful value comes first and is in force until they choose.
+
+| Limit | Values, strictest first | Where |
+|---|---|---|
+| `scans` | `wait`, `level` | `/api/limits` |
+| `unfinished`: a check that did not finish, or an answer that repeats a preference | `wait`, `level` | `/api/limits` |
+| `picking`: who picks files for a search, or in a broad or very large private folder | `person`, `claude` | `/api/limits` |
+| `files` that are left out | `usual`, `copies`, `all` | `/api/limits` |
+| `same_name` when saving | `both`, `replace` | `/api/limits` |
+| `keep_results` not saved yet | `memory`, `disk` | `/api/limits` |
+| `rounds` Claude may ask for | `few`, `any` | `/api/limits` |
+| What Claude gets from a full job with steps | `nothing`, `progress`, `answers`, `doubts` | `/api/follow`, for each private folder |
+
+- **A looser value needs `confirm: true`,** after one warning that says what could happen. A stricter one applies at once. They are kept in `agreed.json`, and damage there counts as never chosen. The settings file can't set them. A new limit is a line in `LIMITS` in [`agreed.ts`](../src/private/agreed.ts) and a row in `63-settings.js`.
+- **`level` is not "send it".** The answer then follows the folder's approval level, and is still flagged, so only `auto` and a pause let it go unread.
+- **`files: all`** reads hidden files and files named like passwords. `.git` and `node_modules` stay out, and so do hidden and system places in a broad folder.
+- **`keep_results: disk`** puts jobs in `kept-results` in the data folder, readable only by this account. A file goes with its job, its folder, "delete old records", or this choice. The log doesn't say that such a file was deleted, because Claude can read it. It never changes how long Halfdoor keeps running, because that would show.
+- **`follow` is fixed when a job starts** and tied to the folder's place on the disk. Loosening never opens a job that began closed. Tightening stops progress and doubts at once, and every answer that is still to come then waits for the person. It ends when the folder opens, moves or is removed.
+  - `progress`: Claude can start the job and gets the counts.
+  - `answers`: they go through the approval desk like any other. An answer made from all files is searched against all of them, up to 4,000,000 characters.
+  - `doubts`: the same, with one fixed sentence on a doubtful answer and never the reason, and `redo` works.
+  - What the person does after the first run is theirs. The counts and doubts Claude gets, and the answers its own `redo` starts from, are those of the moment that run ended, and the person's rounds are counted apart.
+- **A label in a search** is looked for in the text only, and only where Claude may pick. A match with a name that Claude can see would say who the label stands for.
+- **Mail is apart.** The person always picks the messages, results are never on the disk, and there is no `doubts`. The privacy page promises that.
+
+These stay as they are, because lifting them would not give the person anything they can't have another way, or would hurt someone who never chose it:
+
+- Only the person changes settings, and only they start work again after Stop everything.
+- No tool changes or deletes the person's own files, and a label can't be used in a code step.
+- System places and other people's accounts are not read.
+- Mail is read only, on this computer.
+- A pause ends by itself. An open folder does the same without an end.
+- A cell in a table never runs as a formula.
+- Sizes that keep a job working, such as steps in a job and pieces in a run.
 
 ### A model on another computer
 
@@ -259,7 +296,7 @@ An update of the Claude app can empty the form where a folder was chosen. Halfdo
 - **A private folder that vanishes from the settings file** stays closed, even inside another, until the person includes it on the page. Otherwise an edit could put its files under looser rules.
 - **A broad folder** is a whole home folder, drive or computer. It is always private, never `bypass`, and only documents count: txt, md, csv, tsv, tex, pdf, docx, xlsx, xlsm, eml and msg. Pictures are left out, because nearly all would be photos. System folders, app data and other accounts are left out ([`protected.ts`](../src/core/protected.ts)).
 - **Never read, in any folder:** hidden files, `node_modules`, and files or folders named like a store of passwords or keys. Only names are checked. Program code is exempt, because `login.ts` holds no password.
-- **The person picks the files** for a job in a broad folder, for a `find` where names are hidden, and when a private folder has more than 2,000 files. `start_job` waits up to 40 seconds for them, then says `needs_confirmation`. That answer and its wait are the same whether or not anything matched. Calling again with the same `source` and `find` uses what they picked. A request lasts an hour, in memory.
+- **The person picks the files,** unless they let Claude, for a job in a broad folder, for a `find` where names are hidden, and when a private folder has more than 2,000 files. `start_job` waits up to 40 seconds for them, then says `needs_confirmation`. That answer and its wait are the same whether or not anything matched. Calling again with the same `source` and `find` uses what they picked. A request lasts an hour, in memory.
 - **Listing** runs in the background and stops at 200,000 files. A list that took more than two seconds to make is kept for five minutes or longer, so a new file may take that long to appear. Every file is checked again when it is read.
 
 ### Labels
@@ -282,7 +319,7 @@ Claude can write a letter with labels in it. The person gets it with the real de
 - **Only labels Claude was sent** from that folder are accepted. Any other is refused with one message, whether it exists or not.
 - **The person checks it** in the Drafts tab, where every filled detail is marked and can be changed. Nothing is saved until they press Save. If a label could mean two people, such as two with one surname, it stays empty until they choose.
 - **Where it is saved:** in `Halfdoor finished copies` inside the same private folder, or another folder in it that the person types. In a whole home folder, drive or computer it goes in Documents. It therefore has the same protection from Claude as the original files, and no more. Shortcuts, folders outside, and any part that is an open folder or the output folder are refused. Nothing is overwritten.
-- **Not read back:** jobs skip any folder called `Halfdoor finished copies`. Another folder the person chose is read like any other.
+- **Not read back:** jobs skip any folder called `Halfdoor finished copies`, unless the person chose otherwise. Another folder the person chose is read like any other.
 - **Kept in memory only:** waiting drafts go after 24 hours, when the helper ends, or on Stop everything. "Forget real details now" drops them and everything the labels stand for.
 - **Note about AI help:** follows `attribution.documents`. `visible` adds a last line, and `properties` adds a property to a Word file and nothing to the other two.
 - **Events:** `copy.waiting`, `copy.saved` and `copy.discarded` hold `source_id` and `copy_id`. Claude can read them, so it can tell whether a draft was saved.
@@ -292,7 +329,7 @@ Claude can write a letter with labels in it. The person gets it with the real de
 Each private source has `privacy`: `folder_name` and `file_names` (`hidden` or `shown`), `hide` (kinds of detail) and `words` (the person's own words).
 
 - **In force** is the strictest combination of `privacy` in the settings file and what the person confirmed in the Halfdoor app: a name is shown only if both say so, and the hidden kinds and words of both are added together. The file can only make things stricter. A source with no `privacy` in the file counts as the defaults.
-- **Defaults:** both names hidden. `people`, `organisations`, `contact`, `numbers` (which covers dates of birth) and `health` hidden. `dates` and `amounts` shown, with the exceptions below. Codes such as passwords, and finds with no clear kind, are always hidden.
+- **Defaults:** both names hidden. `people`, `organisations`, `contact`, `numbers` (which covers dates of birth) and `health` hidden. `dates` and `amounts` shown, with the exceptions below. Codes such as passwords, and finds with no clear kind, are hidden too (`codes`). The person can show them. Their own words are always hidden.
 - **Dates and amounts the model files as something else.** The model sometimes calls a due date an address, or a price an account number. With `dates` and `amounts` shown, such a find shows again only in these cases:
   - a price, if it follows £, $ or € everywhere in the file;
   - a date from last year or later, if it is still to come or the words before it explain it, such as "invoice date" or "pay by", and its line does not mention a baby. A past date on a line that mentions a child or an age needs "by", "before" or "until" just before it;

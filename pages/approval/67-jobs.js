@@ -120,7 +120,7 @@
     function drawJob(j) {
       // Nothing moves while the person types. It is drawn as soon as they leave the box.
       const typing = page.contains(document.activeElement) && /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox' && document.activeElement.type !== 'radio';
-      const sig = JSON.stringify([j, view, at, change, all, asking, problem, [...picked], saved, state.stopped, !!state.other_computer, !!state.model_off, state.model_saves || null, waitingIn(j), isMail(j) && state.folders.map((f) => [f.source, f.mode]), dataSig, left0(j)]);
+      const sig = JSON.stringify([j, view, at, change, all, asking, problem, [...picked], saved, state.stopped, !!state.other_computer, !!state.model_off, state.model_saves || null, waitingIn(j), isMail(j) && state.folders.map((f) => [f.source, f.mode]), dataSig, left0(j), state.limits, followed(j)]);
       if (sig === pageSig || (pageSig && typing)) return;
       // The state is a step ahead of the answers for a moment. They are on their way.
       if (data.job.state !== j.state) return;
@@ -153,7 +153,12 @@
       const s = data.job.steps.find((x) => x.id === j.output), text = s && ((s.code && s.code.do === 'fill_template') || (!s.code && !s.output_schema && s.kind === 'write'));
       return text ? (s.over === 'all_together' ? 'A document' : 'A document for each file') : 'A table';
     }
-    const sees = (j) => (quiet(j) ? (j.mode === 'private' ? 'Nothing from ' + (isMail(j) ? 'your mail' : 'these files') + '. It isn\u2019t told how it goes either.' : 'None of the answers from this job. The folder is open, so Claude can still ask about these files in another job.') : j.mode === 'private' ? 'Only the answers you send' : 'The answers, because this is an open folder');
+    /** Claude sees how far this one is: allowed when it began, and still. */
+    const followed = (j) => !!j.shows_progress && state.folders.some((f) => f.source === j.source && f.mode === 'private' && f.follow !== 'nothing');
+    /** What is not saved yet would be gone after a restart. */
+    const fleeting = (j) => limit('keep_results') !== 'disk' || isMail(j);
+    const read1st = (j) => state.folders.some((f) => f.source === j.source && (f.level === 'ask_every' || f.level === 'ask_per_job'));
+    const sees = (j) => (quiet(j) ? (followed(j) ? 'How many files are done, and none of the answers' : j.mode === 'private' ? 'Nothing from ' + (isMail(j) ? 'your mail' : 'these files') + '. It isn\u2019t told how it goes either.' : 'None of the answers from this job. The folder is open, so Claude can still ask about these files in another job.') : j.mode === 'private' ? (read1st(j) ? 'Only the answers you send' : 'Answers, checked the way you chose for this folder') : 'The answers, because this is an open folder');
 
     function plan(j) {
       const steps = data.job.steps, can = steps.some((s) => s.can.length > 1);
@@ -163,7 +168,7 @@
         el('section', { class: 'card' },
           el('dl', { class: 'facts jobs-facts' }, el('dt', null, 'Reads'), el('dd', null, things(j, j.files) + ' in ', bdi(folder(j))),
             el('dt', null, 'You get'), el('dd', null, gives(j) + ', to check and save as new files'), el('dt', null, 'Claude sees'), el('dd', null, sees(j)),
-            quiet(j) ? [el('dt', null, 'Remember'), el('dd', null, 'Save the results when it is done. Restarting the computer before that loses them.')] : null)),
+            quiet(j) && fleeting(j) ? [el('dt', null, 'Remember'), el('dd', null, 'Save the results when it is done. Restarting the computer before that loses them.')] : null)),
         el('section', { class: 'card' }, el('div', { class: 'item-head' }, el('h3', null, steps.length === 1 ? 'The work' : 'The steps'),
           can ? btn(change ? 'Done' : 'Change who does what', () => { change = !change; again('change'); }, { class: 'quiet', fid: 'change', needs: '' }) : null),
         el('ol', { class: 'jobs-steps' }, steps.map((s) => step(j, s)))),
@@ -221,9 +226,9 @@
         el('h2', null, bdi(j.title)),
         el('p', { class: 'lead' }, state.model_saves === 'ask' ? 'On hold. Nothing is read until you answer the first note above.' : state.model_off ? (state.other_computer ? 'On hold, because the model on your other computer is not answering. Check that it is on.' : 'On hold, because your model is not answering. Open Ollama or LM Studio, and it goes on by itself.') : ModelWhere() + ' is reading ' + (j.trial ? 'a few files as a trial.' : 'your files.')),
         el('section', { class: 'card' }, bar(j), el('div', { class: 'item-head' }, el('strong', null, number(j.done + j.failed) + ' of ' + number(j.files) + (j.files === 1 ? ' file' : ' files')), el('span', { class: 'muted' }, left0(j))),
-          el('p', { class: 'muted' }, quiet(j) ? (j.mode === 'private' ? 'Claude can\u2019t see any of this.' : 'Claude gets none of these answers.') : j.mode === 'private' ? 'Each answer waits for you before Claude can have it.' : 'Claude gets the answers, because this is an open folder.')),
+          el('p', { class: 'muted' }, quiet(j) ? (followed(j) ? 'Claude sees how many files are done, and nothing else.' : j.mode === 'private' ? 'Claude can\u2019t see any of this.' : 'Claude gets none of these answers.') : j.mode === 'private' ? (read1st(j) ? 'Each answer waits for you before Claude can have it.' : 'Claude gets the answers that pass what you chose for this folder.') : 'Claude gets the answers, because this is an open folder.')),
         failures(j, false),
-        quiet(j) ? el('p', { class: 'box warn' }, '\u26a0 You can close this window. Don\u2019t restart the computer before you have saved, because the results are only in its memory until then.') : null,
+        quiet(j) && fleeting(j) ? el('p', { class: 'box warn' }, '\u26a0 You can close this window. Don\u2019t restart the computer before you have saved, because the results are only in its memory until then.') : null,
         asking === 'stop' ? el('div', { class: 'box warn', role: 'group', 'aria-label': 'Confirm stopping' }, el('p', null, el('strong', null, 'Stop this job?')), el('p', null, 'You keep what is done so far. The other files are not read.'),
           el('div', { class: 'row' }, btn('Yes, stop', async () => { asking = ''; await tell('/api/work-stop', {}, 'Stopped.'); }, { fid: 'yes' }), btn('Keep going', () => { asking = ''; again('stop'); }, { needs: '', fid: 'back' })))
           : el('div', { class: 'row' }, btn('Stop this job', () => { asking = 'stop'; again('back'); }, { class: 'quiet stop', fid: 'stop' }))];
@@ -251,6 +256,7 @@
       return [...list.filter((u) => u.doubts.length), ...list.filter((u) => !u.doubts.length)];
     }
     const nextOpen = (j) => (units().find((u) => !j.marked[u.id]) || {}).id;
+    /** Another try is not likely to help. It stays up to the person. */
     const spent = (j, id) => (j.rounds[id] || 0) >= j.most_rounds;
     const fileOf = (j, file) => (file ? bdi(fileShown(j.source, file)) : 'All files together');
     const whys = (u) => [...new Set(u.doubts.map((d) => d.why))];
@@ -295,7 +301,7 @@
       };
       const gaps = u.made.some((m) => m.gaps && m.gaps.length);
       const tools = el('div', { class: 'row' }, btn(gaps ? 'Fill it in' : 'Change it', () => { asking = 'edit'; again(); page.querySelector('.editor textarea, .editor input, .editor select')?.focus(); }, { class: gaps && !j.trial ? 'primary' : 'quiet', fid: 'edit', needs: busy ? 'never' : 'live' }),
-        btn('Do it again\u2026', () => { asking = 'redo'; again('why'); }, { class: 'quiet', fid: 'redo', needs: busy || spent(j, u.id) ? 'never' : 'release' }), spent(j, u.id) ? el('span', { class: 'muted small' }, 'Done again already. Another try seldom helps.') : null);
+        btn('Do it again\u2026', () => { asking = 'redo'; again('why'); }, { class: 'quiet', fid: 'redo', needs: busy ? 'never' : 'release' }), spent(j, u.id) ? el('span', { class: 'muted small' }, 'Done again already. Another try seldom helps, and you can still do it.') : null);
       if (asking === 'wrong') out.push(el('div', { class: 'card', role: 'group', 'aria-label': 'What is wrong?' }, el('h3', null, 'What is wrong?'), el('div', { class: 'jobs-wrong' }, WRONG.map((m, i) => btn(MARKS[m], mark(m), { fid: i ? 'w' + i : 'w0' }))), btn('Go back', () => { asking = ''; again('wrong'); }, { class: 'quiet', needs: '' })));
       else if (marked) out.push(el('p', { class: 'jobs-said' }, el('span', { class: 'muted' }, 'You said: '), el('strong', null, MARKS[marked]), ' ', btn('Say something else', () => { asking = 'mark'; again('right'); }, { class: 'quiet', fid: 'mark' })));
       if (asking === 'mark' || (!marked && asking !== 'wrong' && (inLine || !u.many))) {
@@ -416,9 +422,9 @@
         us.length > all ? el('div', { class: 'row' }, btn('Show ' + Math.min(AT_ONCE, us.length - all) + ' more', () => { all += AT_ONCE; again('more'); }, { fid: 'more', needs: '' }), el('span', { class: 'muted' }, all + ' of ' + number(us.length) + ' are shown.')) : null,
         picking ? null : failures(j, true), empty(j),
         picking ? null
-          : [el('div', { class: 'decide jobs-save' + (part ? ' only' : '') }, us.length && !part ? btn('Do some again\u2026', () => { picked = new Set(us.filter((u) => u.doubts.length && !spent(j, u.id)).map((u) => u.id)); asking = 'pick'; again('why'); }, { fid: 'pick', needs: busy || us.every((u) => spent(j, u.id)) ? 'never' : 'release' }) : el('span'),
+          : [el('div', { class: 'decide jobs-save' + (part ? ' only' : '') }, us.length && !part ? btn('Do some again\u2026', () => { picked = new Set(us.filter((u) => u.doubts.length && !spent(j, u.id)).map((u) => u.id)); asking = 'pick'; again('why'); }, { fid: 'pick', needs: busy ? 'never' : 'release' }) : el('span'),
             btn(fixed(part ? 'Save this part as a new file' : j.unsaved || !ended(j) ? 'Save as a new file' : 'Save again'), () => go('save'), { class: 'primary', fid: 'save', needs: busy || !us.length || !data.save?.length ? 'never' : 'live' })),
-          el('p', { class: 'muted small' }, 'Your own files aren\u2019t changed.' + (j.unsaved && quiet(j) ? ' These results are only in memory until you save them.' : '')), asking === 'remove' ? removing(j) : el('div', { class: 'row' }, us.length ? btn('Keep this job for next time', () => go('keep'), { class: 'quiet', fid: 'keep' }) : null, removeRow(j))]];
+          el('p', { class: 'muted small' }, 'Your own files aren\u2019t changed.' + (j.unsaved && quiet(j) && fleeting(j) ? ' These results are only in memory until you save them.' : '')), asking === 'remove' ? removing(j) : el('div', { class: 'row' }, us.length ? btn('Keep this job for next time', () => go('keep'), { class: 'quiet', fid: 'keep' }) : null, removeRow(j))]];
     }
     const look = (o) => { part = o.step; all = AT_ONCE; dataSig = ''; go('table'); load(now()); };
     /** A total can look fine while a file behind it has a warning, such as a bill that was counted twice. */
@@ -437,13 +443,13 @@
       return el('div', { class: 'jobs-compare' }, el('label', { for: 'job-part' }, 'Show'), s, part ? el('span', { class: 'muted small' }, 'This is a step on the way. Corrections are made in the result.') : null);
     }
     function box1(j, u) {
-      const off = spent(j, u.id), b = el('input', { type: 'checkbox', 'data-fid': 'tick-' + u.key, disabled: off, title: off ? 'Done again already' : null, 'aria-label': 'Do again: ' + plain(u.file || 'all files together'), on: { change: () => { if (b.checked) picked.add(u.id); else picked.delete(u.id); again('tick-' + u.key); } } });
+      const off = spent(j, u.id) ? 'Done again already. Another try seldom helps.' : null, b = el('input', { type: 'checkbox', 'data-fid': 'tick-' + u.key, title: off, 'aria-label': 'Do again: ' + plain(u.file || 'all files together'), on: { change: () => { if (b.checked) picked.add(u.id); else picked.delete(u.id); again('tick-' + u.key); } } });
       b.checked = picked.has(u.id);
       return el('label', null, b);
     }
 
     function redoForm(j, ids) {
-      const ready = ids.filter((id) => !spent(j, id)), area = el('textarea', { id: 'redo-note', rows: '3', 'data-fid': 'why', placeholder: 'Such as: use the total with tax, not the one without', on: { input: () => { form.redo = area.value; } } });
+      const ready = ids, area = el('textarea', { id: 'redo-note', rows: '3', 'data-fid': 'why', placeholder: 'Such as: use the total with tax, not the one without', on: { input: () => { form.redo = area.value; } } });
       area.value = form.redo || '';
       const shut = () => { const from = asking === 'pick' ? 'pick' : 'redo'; asking = ''; form.redo = ''; area.blur(); again(from); };
       return el('section', { class: 'card jobs-redo' }, el('div', { class: 'field' }, el('label', { for: 'redo-note' }, 'What was wrong, and what should it do instead?'), area),
@@ -461,7 +467,7 @@
     function failures(j, redo) {
       const list = data.result ? data.result.failures : [];
       if (!list.length) return null;
-      const can = list.filter((f) => !spent(j, f.unit_id));
+      const can = list;
       return el('details', { class: 'card', open: list.length < 4 || null }, el('summary', { 'data-fid': 'failed' }, count(list.length, 'file', 'files') + ' gave no answer'), names(j, list),
         redo && ended(j) && can.length ? el('div', { class: 'row' }, btn(can.length === 1 ? 'Try it again' : 'Try these again', async () => { if (await tell('/api/work-redo', { units: can.map((f) => f.unit_id), note: 'Read the file again.' }, 'Trying again.', 60000)) again(); }, { fid: 'refail', needs: 'release' })) : null);
     }
@@ -486,12 +492,12 @@
       const into = mail && places2.length ? el('select', { id: 'job-into', 'data-fid': 'into', on: { change: () => { form.into = into.value; } } }, places2.map((f) => el('option', { value: f.source }, plain(nameOf(f.source))))) : null;
       if (into) into.value = form.into;
       return [btn(toTable(), () => go('table'), { class: 'quiet back', fid: 'up', needs: '' }), el('h2', null, 'Save as a new file'), el('p', { class: 'lead' }, mail ? 'It goes in a folder of yours. Your mail isn\u2019t changed.' : ['It goes inside \u201c', bdi(folder(j)), '\u201d, in a folder called \u201cHalfdoor finished copies\u201d. Your own files aren\u2019t changed.']),
-        mail && !into ? el('p', { class: 'box warn' }, 'Mail has no folder to save in. Add a folder first, then come back here. Your results stay until Halfdoor closes. ', btn('Add a folder', () => showTab('folders'), { needs: '' })) : null,
+        mail && !into ? el('p', { class: 'box warn' }, 'Mail has no folder to save in. Add a folder first, then come back here. ' + (fleeting(j) ? 'Your results stay until Halfdoor closes. ' : ''), btn('Add a folder', () => showTab('folders'), { needs: '' })) : null,
         el('section', { class: 'card' }, el('fieldset', null, el('legend', { class: 'sr' }, 'What to make'), el('div', { class: 'choices' }, ways.map((w) => {
           const id = style(w), b = el('input', { type: 'radio', name: 'save-as', 'data-fid': id, on: { change: () => { form.as = id; again(id); } } });
           b.checked = form.as === id;
           return el('label', { class: 'choice' + (b.checked ? ' on' : '') }, b, el('span', null, el('strong', null, STYLE[id][0]), el('span', { class: 'muted' }, STYLE[id][1])));
-        }))), named ? el('div', { class: 'field' }, el('label', { for: 'job-name' }, 'Name'), name) : null,
+        }))), named ? el('div', { class: 'field' }, el('label', { for: 'job-name' }, 'Name'), name, limit('same_name') === 'replace' ? el('p', { class: 'muted small' }, 'A file you saved under this name before is replaced, as you chose in Settings.') : null) : null,
           into ? el('div', { class: 'field' }, el('label', { for: 'job-into' }, 'Save in'), into) : null),
         bad || r.failures.length || gaps ? el('p', { class: 'box warn' }, '\u26a0 ' + [bad ? count(bad, 'answer still needs', 'answers still need') + ' a look, and the file marks ' + (bad === 1 ? 'it' : 'them') + '.' : '', r.failures.length ? things(j, r.failures.length) + ' gave no answer, and the file names ' + (r.failures.length === 1 ? 'it' : 'them') + '.' : '', gaps ? count(gaps, 'gap is', 'gaps are') + ' left for you to fill in.' : ''].filter(Boolean).join(' ')) : null,
         el('div', { class: 'decide' }, btn('Cancel', () => go('table'), { needs: '' }), el('span'), btn('Save', async () => {

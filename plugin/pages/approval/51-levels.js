@@ -19,7 +19,7 @@
   const overall = { asking: null };
   function renderOverall(fid) {
     const list = state.folders.filter((f) => f.mode === 'private'), levels = new Set(list.map((f) => f.level)), v = overall;
-    const sig = JSON.stringify([list.map((f) => [f.source, f.level]), v.asking, startNow()]);
+    const sig = JSON.stringify([list.map((f) => [f.source, f.level]), v.asking, startNow(), state.limits]);
     if (!fid && ui.overall.dataset.v === sig) return;
     ui.overall.dataset.v = sig;
     if (!list.length) return swap(ui.overall, [el('p', { class: 'muted' }, 'You choose this once you have added a folder. It starts with \u201c' + LEVEL_NAME[startNow()] + '\u201d.')]);

@@ -1,7 +1,7 @@
 /**
  * Saves what a job made as new files: a table, a document for each file, or one document. They go in
- * the folder the job read from, in the part that later jobs skip. Nothing is ever written over, and
- * nothing here tells Claude anything: there is no event, and errors go to the person's screen.
+ * the folder the job read from, in the part that later jobs skip. Nothing is written over unless the
+ * person chose that, and then only an earlier result in that same place. Nothing here tells Claude anything: there is no event, and errors go to the person's screen.
  */
 import { lstatSync, mkdirSync, rmdirSync, unlinkSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -9,7 +9,7 @@ import { LwError, SaveAs } from '../contract/index.ts';
 import type { Config, ErrorCode, Saved, Saver, WorkDocument, WorkResult } from '../contract/index.ts';
 import type { ReadySource } from '../core/api.ts';
 import { COPIES_FOLDER } from '../core/sources.ts';
-import { claudeReads, copiesFolder, LINE, makeFolder, safeStem, write } from '../private/copies.ts';
+import { claudeReads, copiesFolder, LINE, makeFolder, replace, safeStem, write } from '../private/copies.ts';
 import type { Put } from '../private/copies.ts';
 import { docx } from '../private/docx.ts';
 import { csv, plain, xlsx } from './table.ts';
@@ -105,6 +105,8 @@ export function createSaver(o: {
   source(id: string): ReadySource;
   config(): Config;
   put?: Put;
+  /** A single file takes the place of an earlier one with its name. A set of documents always gets a folder of its own. */
+  replaces?: () => boolean;
 }): FileSaver {
   /** Where files go, checked and made at this moment. */
   function place(r: WorkResult, into?: string): string {
@@ -171,8 +173,9 @@ export function createSaver(o: {
       if (!r.rows.length && !r.documents.length && !r.failures.length && !r.empty.length) throw new LwError('bad_input', 'There is nothing to save yet.');
       // Made before anything is put on the disk, so that a problem here leaves nothing behind.
       const made = build(r, SaveAs.parse(as), name.trim() || r.title), dir = place(r, into);
-      const own = made.length > 1 ? ownFolder(dir, name.trim() || r.title) : undefined, saved: string[] = [];
-      try { for (const f of made) saved.push(write(own ?? dir, f.file, f.bytes, o.put)) } catch (e) {
+      const own = made.length > 1 ? ownFolder(dir, name.trim() || r.title) : undefined, saved: string[] = [], [only] = made;
+      if (!own && only && o.replaces?.()) saved.push(replace(dir, only.file, only.bytes, o.put));
+      else       try { for (const f of made) saved.push(write(own ?? dir, f.file, f.bytes, o.put)) } catch (e) {
         // All or nothing: half a set of letters is easy to take for a whole one.
         for (const p of saved) try { unlinkSync(p) } catch { /* the reason matters more */ }
         if (own) try { rmdirSync(own) } catch { /* the same */ }

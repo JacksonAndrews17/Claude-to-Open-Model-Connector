@@ -16,15 +16,15 @@ const GROUP: Partial<Record<Kind, DetailGroup>> = {
   name: 'people', organisation: 'organisations', address: 'contact', email: 'contact', phone: 'contact', link: 'contact',
   account: 'numbers', id: 'numbers', number: 'numbers', health: 'health', date: 'dates', amount: 'amounts',
 };
-/** Undefined for a kind that is always hidden. */
+/** Undefined for a kind that `codes` decides about, and for the person's own words, which are always hidden. */
 export const groupOf = (k: Kind): DetailGroup | undefined => GROUP[k];
-export const hides = (p: Privacy, k: Kind): boolean => { const g = GROUP[k]; return !g || p.hide.includes(g) };
+export const hides = (p: Privacy, k: Kind): boolean => { const g = GROUP[k]; return g ? p.hide.includes(g) : k === 'hidden' || p.codes !== 'shown' };
 
 const wordKey = (w: string) => clean(w).toLowerCase();
 /** One order and no repeats, so two equal choices compare as equal. */
 export function tidy(p: Privacy): Privacy {
   const words = new Map(p.words.map(w => [wordKey(w), clean(w).trim()]));
-  return { folder_name: p.folder_name, file_names: p.file_names, hide: DETAIL_GROUPS.filter(g => p.hide.includes(g)), words: [...words.values()] };
+  return { folder_name: p.folder_name, file_names: p.file_names, hide: DETAIL_GROUPS.filter(g => p.hide.includes(g)), words: [...words.values()], codes: p.codes };
 }
 export const samePrivacy = (a: Privacy, b: Privacy): boolean => JSON.stringify(tidy(a)) === JSON.stringify(tidy(b));
 
@@ -32,7 +32,7 @@ export const samePrivacy = (a: Privacy, b: Privacy): boolean => JSON.stringify(t
 export const strictest = (a: Privacy, b: Privacy): Privacy => tidy({
   folder_name: a.folder_name === 'shown' && b.folder_name === 'shown' ? 'shown' : 'hidden',
   file_names: a.file_names === 'shown' && b.file_names === 'shown' ? 'shown' : 'hidden',
-  hide: [...a.hide, ...b.hide], words: [...b.words, ...a.words],
+  hide: [...a.hide, ...b.hide], words: [...b.words, ...a.words], codes: a.codes === 'shown' && b.codes === 'shown' ? 'shown' : 'hidden',
 });
 /** True when `to` shows Claude anything that `from` hides. */
 export const looser = (from: Privacy, to: Privacy): boolean => !samePrivacy(strictest(from, to), to);
