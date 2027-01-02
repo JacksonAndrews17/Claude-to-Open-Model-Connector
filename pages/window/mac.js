@@ -80,6 +80,8 @@ function run() {
         ask.addButtonWithTitle('Close');
         return Number(ask.runModal) === 1001; // The second button.
       } },
+      // Quit from the Dock, and logging out. Without this the window ignored both.
+      'quit:with:': { types: ['void', ['id', 'id']], implementation: () => { win.performClose(null); } },
       'windowWillClose:': { types: ['void', ['id']], implementation: () => {
         if (!before.isNil()) before.activateWithOptions(0);
         app.terminate(null); // Ends with success.
@@ -89,7 +91,7 @@ function run() {
         const [what, w, h] = String(ObjC.unwrap(message.body)).split(' ');
         if (what === 'size' && w >= 300 && w <= 2000 && h >= 300 && h <= 2000) size(Number(w), Number(h));
         else if (what === 'show') win.orderFrontRegardless;
-        else if (what === 'front') { app.activateIgnoringOtherApps(true); win.makeKeyAndOrderFront(null); }
+        else if (what === 'front') { win.orderFrontRegardless; app.activateIgnoringOtherApps(true); win.makeKeyAndOrderFront(null); }
         else if (what === 'pin') win.setLevel(w === '1' ? $.NSFloatingWindowLevel : $.NSNormalWindowLevel);
         else if (what === 'look') win.setAppearance(w === 'dark' || w === 'light' ? $.NSAppearance.appearanceNamed(w === 'dark' ? 'NSAppearanceNameDarkAqua' : 'NSAppearanceNameAqua') : $());
         else if (what === 'text') typed = w === '1';
@@ -117,6 +119,7 @@ function run() {
   });
   const helper = $.HalfdoorWindow.alloc.init;
   win.setDelegate(helper);
+  $.NSAppleEventManager.sharedAppleEventManager.setEventHandlerAndSelectorForEventClassAndEventID(helper, 'quit:with:', 0x61657674, 0x71756974); // 'aevt', 'quit'
 
   const config = $.WKWebViewConfiguration.alloc.init;
   config.setWebsiteDataStore($.WKWebsiteDataStore.nonPersistentDataStore);
@@ -139,5 +142,8 @@ function run() {
   // It opened by itself, so the person may be typing somewhere else: it is seen, but the keys stay where they were.
   if (given.quiet) win.orderFrontRegardless;
   else { win.makeKeyAndOrderFront(null); app.activateIgnoringOtherApps(true); }
-  app.run;
+  // In its own app macOS holds back every request, such as Quit from the Dock, until this function ends. The app then
+  // stays open by itself (OSAAppletStayOpen), and needs these kept. Under osascript the loop has to run here.
+  if (String($.NSBundle.mainBundle.bundlePath.js).endsWith('.app')) globalThis.kept = [win, view, helper, config, before, bar];
+  else app.run;
 }
