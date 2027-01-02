@@ -16,7 +16,7 @@
       el('p', null, el('strong', null, 'Delete everything Halfdoor keeps? This can\u2019t be undone.')),
       el('ul', { class: 'plain' },
         el('li', null, 'Jobs stop. Answers waiting for you, and results you haven\u2019t saved, are lost and not sent.'),
-        el('li', null, 'Your history, folder list, choices and words to hide are deleted' + (data.mailboxes ? ', and your mailboxes are disconnected.' : '.')),
+        el('li', null, 'Your history, folder list, choices, words to hide and website sign-ins are deleted' + (data.mailboxes ? ', and your mailboxes are disconnected.' : '.')),
         el('li', null, 'Your own files stay, and so does everything you saved with Halfdoor.')),
       data.models.length ? el('fieldset', null, el('legend', null, 'Delete these models from Ollama too? Other programs may use them.'), data.models.map((m) => {
         const t = el('input', { type: 'checkbox', 'data-fid': 'k-' + m.name, on: { change: () => { if (t.checked) ticked.add(m.name); else ticked.delete(m.name); } } });
@@ -63,8 +63,8 @@
       const b = data.bytes;
       swap(ui.keeps, [
         el('div', { class: 'card lines' },
-          line('Your history', 'What Claude received, results, receipts, what was looked up online and a log of what was done', bytes(b.history)),
-          line('Your folders and choices', (!data.folders ? 'No folders yet' : data.folders === 1 ? '1 folder' : number(data.folders) + ' folders') + (data.mailboxes ? ', ' + (data.mailboxes === 1 ? '1 mailbox' : number(data.mailboxes) + ' mailboxes') : '') + ', your settings and your words to hide. Only the list, not the files.', bytes(b.choices)),
+          line('Your history', 'What Claude received, results, receipts, what was looked up and done online, and a log of what was done', bytes(b.history)),
+          line('Your folders and choices', (!data.folders ? 'No folders yet' : data.folders === 1 ? '1 folder' : number(data.folders) + ' folders') + (data.mailboxes ? ', ' + (data.mailboxes === 1 ? '1 mailbox' : number(data.mailboxes) + ' mailboxes') : '') + ', your settings, your words to hide, and websites with your sign-ins there. Only the list of folders, not the files.', bytes(b.choices)),
           b.results ? line('Results you chose to keep', 'From jobs you haven\u2019t saved as files', bytes(b.results)) : null,
           b.jobs ? line('Jobs you kept for next time', 'Their steps, without files or answers', bytes(b.jobs)) : null,
           b.mail ? line('Your mailbox sign-in', 'Encrypted, so you stay signed in', bytes(b.mail)) : null,

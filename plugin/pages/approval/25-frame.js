@@ -3,6 +3,7 @@
   // One window. It opens on Home, or straight on Review when something waits.
   const SCREENS = [['home', 'Home', 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1z'], ['waiting', 'Review', 'M4 12.5l5 5L20 6.5'], ['work', 'Jobs', 'M9 6h11M9 12h11M9 18h11M4 6h.010M4 12h.010M4 18h.010'], ['folders', 'Folders', 'M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],
     ['mail', 'Mail', 'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3.5 7.5L12 13l8.500-5.500'],
+    ['online', 'Online', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.500 2.600 3.800 5.600 3.800 9s-1.300 6.400-3.800 9c-2.500-2.600-3.800-5.600-3.800-9S9.500 5.600 12 3z'],
     ['received', 'History', 'M12 7v5.200l3.300 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z'],
     ['settings', 'Settings', 'M4 7h9M18 7h2M4 17h2M11 17h9M15.500 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM8.500 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z']];
 
@@ -17,9 +18,9 @@
   function frame(opening) {
     const u = ui = {};
     u.tabs = {}; u.panels = {};
-    u.count = el('span', { class: 'count', hidden: true }); u.workCount = el('span', { class: 'count', hidden: true });
+    u.count = el('span', { class: 'count', hidden: true }); u.workCount = el('span', { class: 'count', hidden: true }); u.actsCount = el('span', { class: 'count', hidden: true });
     for (const [id, label, d] of SCREENS) {
-      u.tabs[id] = el('button', { type: 'button', on: { click: () => { places.folders.open = places.mail.open = null; if (id === 'settings') settings.go('main', true); if (id === 'work') jobsPart.list(); showTab(id); } } }, icon(d), el('span', null, label), id === 'waiting' ? u.count : id === 'work' ? u.workCount : null);
+      u.tabs[id] = el('button', { type: 'button', on: { click: () => { places.folders.open = places.mail.open = null; if (id === 'settings') settings.go('main', true); if (id === 'work') jobsPart.list(); showTab(id); } } }, icon(d), el('span', null, label), id === 'waiting' ? u.count : id === 'work' ? u.workCount : id === 'online' ? u.actsCount : null);
       u.panels[id] = el('section', { id: 'view-' + id, 'aria-label': label });
     }
     u.panels.app = el('section', { id: 'view-app', 'aria-label': 'Halfdoor in your apps' });
@@ -50,6 +51,7 @@
     u.panels.folders.append(u.folderList, u.adder);
     u.mailList = el('div');
     u.panels.mail.append(u.mailList);
+    actsPart.build(u);
     historyScreen(u);
     settings.build(u); helpPart.build(u);
 
@@ -87,7 +89,7 @@
     if (id === 'received') loadHistory();
     if (id === 'settings') settings.shown();
     if (id === 'help') helpPart.shown();
-    if (state) { newsPart.draw(); renderFolders(); flow.draw(); jobsPart.draw(); applyEnabled(); }
+    if (state) { newsPart.draw(); renderFolders(); flow.draw(); jobsPart.draw(); actsPart.draw(); applyEnabled(); }
     shell.fit((review && !flow.wide()) || id === 'app' ? 'small' : 'big');
     window.scrollTo(0, 0);
   }
@@ -111,10 +113,14 @@
     settings.draw();
     flow.draw();
     jobsPart.draw();
+    actsPart.draw();
     home.draw();
     terminalPart.draw();
     chatPart.draw();
-    const count = flow.left(), ready = jobsPart.waiting(), total = count + ready;
+    const count = flow.left(), ready = jobsPart.waiting(), acting = actsPart.waiting(), total = count + ready + acting;
+    ui.actsCount.hidden = !acting; setText(ui.actsCount, String(acting));
+    ui.tabs.online.hidden = !state.acts;
+    ui.tabs.online.setAttribute('aria-label', acting ? 'Online, ' + acting + ' waiting for you' : 'Online');
     ui.workCount.hidden = !ready;
     setText(ui.workCount, String(ready));
     ui.tabs.work.setAttribute('aria-label', ready ? 'Jobs, ' + ready + ' waiting for you' : 'Jobs');
@@ -127,7 +133,7 @@
     if (total !== lastCount) {
       const more = total > lastCount;
       if (more && lastCount === 0) {
-        if (tab === 'app') showTab(count ? 'waiting' : 'work'); // Setup left that screen up, and it has nothing more to say.
+        if (tab === 'app') showTab(count ? 'waiting' : ready ? 'work' : 'online'); // Setup left that screen up, and it has nothing more to say.
         shell.tell('show');
       }
       lastCount = total;

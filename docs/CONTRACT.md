@@ -84,7 +84,11 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 The shapes are in [`work.ts`](../src/contract/work.ts). The engine is in [`src/work`](../src/work), and [stand-ins](../src/fake-model/work.ts) give fixed answers in the same shapes.
 
 - **A step** names a kind of work (`copy`, `sort`, `judge`, `write` or `check`) and never a model. Who does it is the most local helper likely to do it well: the local model, Halfdoor's own code, Claude, then the person. Claude's choice beats that suggestion, and the person's choice beats both.
-- **Code** is a closed list with settings: `sum`, `compare`, `date_difference`, `duplicates`, `in_file`, `sort_rows`, `join` and `fill_template`. There is no way to give it a formula or a program. Labels such as `[amount 2]` are refused in it, because comparing a hidden amount with a number would reveal it.
+- **Code** is a closed list with settings: `sum`, `compare`, `date_difference`, `shift_date`, `conditions`, `changes`, `duplicates`, `in_file`, `sort_rows`, `join` and `fill_template`. There is no way to give it a formula or a program. Labels such as `[amount 2]` are refused in it, because comparing a hidden amount with a number would reveal it.
+- **`shift_date`** moves a date by calendar days, weeks, months or years. A month that is too short ends on its last day, or goes on to the first of the next, as the step says. A length of time copied from a file keeps its own unit. Working days are not read, because holidays differ by place.
+- **`conditions`** gives yes or no from several conditions: all, any or none of them. One that settles it is enough. Otherwise, if something is not stated, the answer stays empty with a doubt that names it.
+- **`changes`** compares rows with values the person gave, another step, or the row before it about the same thing. It says `same`, `different`, `missing` or `new`, and what changed in a field that ends in `_note`. That note never holds a file's name, because Claude may get it. The doubt of a check does, and is for the person.
+- **Two values are the same** if they match as numbers, dates or text. 12 EUR is not 12 USD, and "Flat 12" is not "House 12". The plan screen says what each code step does in a sentence ([`say.ts`](../src/work/say.ts)).
 - **Checks feed nothing.** No other step can use one, so a check can never change an answer.
 - **Steps for Claude or the person come last.** In a private folder, one for Claude can only mean work from text that was released. Nothing is sent for it.
 - **`results_to`.** `claude` is what every job did before: answers go to Claude, in a private folder through the approval desk. `person` keeps them in the Halfdoor app. Left out, it is:
@@ -155,6 +159,20 @@ The Jobs screen ([`67-jobs.js`](../pages/approval/67-jobs.js), with its calls in
 - **Pages** are fetched with GET, without cookies or sign-ins, up to 2 MB, 15 seconds and five redirects. Each name is turned into a number once and checked before the connection. Only public addresses on ports 80 and 443 are opened. With `home_network` the first address may be on the home network, but no page can redirect there. This computer itself is never opened.
 - **Who searches** is the person's pick, in [`services.ts`](../src/online/services.ts): `parallel`, `brave` with their own key, or `own`, a SearXNG address. Nothing is picked at first, and no choice but `off` is taken until something is. It is kept as `search` in `agreed.json`. The key is kept like a mailbox sign-in, in `search-key.json`, or only in memory. It never comes back out to the window, the log or Claude. Their own server may be on this computer or the home network, because the person typed the address. Redirects are refused.
 - **Gmail is left out.** Google and the person were told that those messages are only read on this computer. Outlook has the same choices as a folder.
+
+### Acting on websites
+
+[`src/act`](../src/act) and [`act.ts`](../src/contract/act.ts) in the contract. The design and its reasons are in [`wiki/acting-online.md`](../wiki/acting-online.md). No tool, event, status or receipt mentions it, so Claude learns nothing of it, for an open folder too.
+
+- **The choice** (`ActChoice`) starts at `NO_ACTS` and is in `acts.json`. It holds for everything, or for the tasks of one job. Anything looser needs `confirm: true`. Anything stricter counts at once.
+- **The model names one next step,** and code decides. It gives a whole form as a plan. Nothing is typed before the plan may go out, and the page is checked again just before the press.
+- **`senseOf`** in [`signs.ts`](../src/act/signs.ts) says what a button means: `plain`, `unclear`, `buys` or `agrees`. Only whole labels on a list are plain. Fields for a card, a total, or a price beside the button make it `buys`, and so does "Checkout" on a page that takes payment. `linkSense` judges links beside a total or a payment field the same way. Text in a long box makes a form a message, whatever its button says. No code presses `buys` or `agrees`: Halfdoor disconnects from the page and the person goes on. `unclear` waits at every level.
+- **Signing in** happens in a browser started without any connection. Each named site has its own profile folder. All traffic goes through a gate on this computer that refuses the home network unless it is allowed. Halfdoor's own pages and the model app stay closed even then (`closePort`, `own`). A new window is held before its first request and its address is checked like any other.
+- **What the page filled in itself** is in the question too (`by_page`), and the press is called off if it changes. Where a form sends is read from the button as well. A site the person did not name is refused.
+- **An address can carry words.** A longer address, or an unusual name under a named site, waits at `ask_each`, and at `ask_if_unsure` when it holds private details, or words from a file or another site.
+- **Results of a job** go in with `acts-from-job`. Each file becomes a task with only its own results, as data. It always needs `confirm: true`. Claude can suggest it as a last step with `helper: person`. Its words fill the box, and the person can change them and has to start it.
+- **Each thing is written in `acts.jsonl` before it happens.** If that fails, it doesn't happen.
+- **Gmail is left out,** its website and results from a Gmail mailbox, as above.
 
 ### Saving results
 

@@ -7,7 +7,8 @@ import { askCheck, askStep, notCopied } from '../src/work/ask.ts';
 import type { ReadyStep } from '../src/work/ask.ts';
 import { gapsIn, runCode } from '../src/work/code.ts';
 import type { Out } from '../src/work/code.ts';
-import { between, standsIn, toDay, toNumber } from '../src/work/values.ts';
+import { sayCode } from '../src/work/say.ts';
+import { asDate, between, keyOf, same, shift, standsIn, toDay, toNumber, toSpan } from '../src/work/values.ts';
 
 test('numbers are read as people write them, and never guessed', () => {
   for (const [v, n] of [['£1,240.50', 1240.5], ['1.240,50 EUR', 1240.5], ['(45)', -45], ['-£3', -3], ['12 %', 12], ["1'000", 1000], ['GBP 12', 12], [7, 7], ['1,5', 1.5], ['0,050', 50]] as const) assert.equal(toNumber(v), n, String(v));
@@ -53,6 +54,77 @@ test('what stands in a file is found in any way it can be written', () => {
   const has = standsIn('Total: £1,240.50, for Zoë O\u2019Neill of Acme-Works');
   for (const v of [1240.5, 'zoe o neill', 'Acme Works', '£1,240.50']) assert.ok(has(v), String(v));
   for (const v of [124, 'Zoe Neil', 'Acme Ltd']) assert.ok(!has(v), String(v));
+});
+
+test('lengths of time are read with their own unit, and never guessed', () => {
+  for (const [v, n, unit] of [[30, 30, 'days'], ['30', 30, 'days'], ['three (3) months', 3, 'months'], ['a year', 1, 'years'], ['twenty-eight days', 28, 'days'], ['at least 6 weeks', 6, 'weeks'], ['3-month', 3, 'months']] as const) assert.deepEqual(toSpan(v, 'days'), { n, unit }, String(v));
+  for (const v of ['', 'soon', '5 working days', '1-3 months', '1.5 months', 'two (3) months', '1 year and 2 months', 'half a year', '-3 days', '3 sheep', '£90', '5%', '01/02', 2.5, -1, null]) assert.equal(toSpan(v, 'days'), undefined, String(v));
+});
+
+test('a date moves by clear rules at the end of a month', () => {
+  const at = (d: string, n: number, unit: Parameters<typeof shift>[2], over: 'last_day' | 'next_day' = 'last_day') => asDate(shift(toDay(d)!, n, unit, over)!);
+  assert.equal(at('2027-01-31', 1, 'months'), '2027-02-28'); assert.equal(at('2027-01-31', 1, 'months', 'next_day'), '2027-03-01');
+  assert.equal(at('2028-02-29', 1, 'years'), '2029-02-28'); assert.equal(at('2028-02-29', 1, 'years', 'next_day'), '2029-03-01');
+  assert.equal(at('2027-03-31', -1, 'months'), '2027-02-28'); assert.equal(at('2027-01-15', -3, 'months', 'next_day'), '2026-10-15');
+  assert.equal(at('2027-12-30', 2, 'weeks'), '2028-01-13'); assert.equal(at('2027-01-02', -5, 'days'), '2026-12-28');
+});
+
+test('shift_date: the last day to give notice, and a doubt where it can\'t be worked out', () => {
+  const a: Out = { rows: [{ ends: '31 May 2027', notice: 'three (3) months' }, { ends: '03/04/2027', notice: '30 days' }, { ends: '31 May 2027', notice: '10 working days' }, { ends: '31 May 2027' }] };
+  const r = run({ do: 'shift_date', from: { step: 'a', field: 'ends' }, by: { step: 'a', field: 'notice' }, direction: 'earlier', into: 'notice_by' }, { a });
+  assert.deepEqual(rows(r.out).map(x => (x as { notice_by: string }).notice_by), ['2027-02-28', null, null, null]);
+  assert.deepEqual(r.found.map(f => [f.row, f.code]), [[1, 'unreadable_value'], [2, 'unreadable_value'], [3, 'unreadable_value']]);
+});
+
+test('conditions: what settles it counts, and a gap that matters stays open', () => {
+  const a: Out = { rows: [{ signed: 'Yes', rent: '£900' }, { signed: 'no' }, { signed: true }, { signed: 'perhaps', rent: 'not stated' }] };
+  const of = [{ value: { step: 'a', field: 'signed' }, is: 'yes' }, { value: { step: 'a', field: 'rent' }, is: '<', to: { value: 1000 } }];
+  const got = (need: string, check = false) => { const r = run({ do: 'conditions', need, of }, { a }, { check }); return check ? r.found.map(f => [f.row, f.code]) : rows(r.out).map(x => (x as { holds: boolean | null }).holds) };
+  assert.deepEqual(got('all'), [true, false, null, null]); assert.deepEqual(got('any'), [true, null, true, null]); assert.deepEqual(got('none'), [false, null, false, null]);
+  assert.deepEqual(got('all', true), [[1, 'check_failed'], [2, 'unreadable_value'], [3, 'unreadable_value']]);
+  assert.match(run({ do: 'conditions', need: 'all', of }, { a }).found[0]!.why, /rent is not stated/);
+  const gone = [{ value: { step: 'a', field: 'rent' }, is: 'not_stated' }];
+  assert.deepEqual(rows(run({ do: 'conditions', need: 'all', of: gone }, { a }).out).map(x => (x as { holds: boolean }).holds), [false, true, true, true]);
+});
+
+test('changes: with a list, with fixed values and with another step', () => {
+  const a: Out = { rows: [{ who: 'Alder Ltd.', iban: '12 34' }, { who: 'Brook', iban: '99' }, { who: 'Cedar', iban: '5' }, { who: '', iban: '5' }, { who: 'Dale' }], from: ['u1', 'u2', 'u3', 'u4', 'u5'] };
+  const list = { rows: [{ who: 'alder ltd', iban: '1234' }, { who: 'Brook', iban: '98' }, { who: 'Dale', iban: 7 }, { who: 'Elm', iban: '1' }] };
+  const r = run({ do: 'changes', of: 'a', match: ['who'], fields: ['iban'], against: list, all_expected: true }, { a });
+  assert.deepEqual(rows(r.out).map(x => (x as { change: string }).change), ['same', 'different', 'new', null, 'missing', 'missing']);
+  assert.equal((rows(r.out)[1] as { change_note: string }).change_note, 'iban is "99", and was "98".');
+  assert.deepEqual((r.out as { from: string[] }).from.at(-1), ''); assert.equal(r.found.length, 1);
+  const c = run({ do: 'changes', of: 'a', match: ['who'], fields: ['iban'], against: list, all_expected: true }, { a }, { check: true });
+  assert.deepEqual(c.found.map(f => f.row), [3, 1, 2, 4, undefined]); assert.deepEqual(rows(c.out), a.rows);
+  assert.deepEqual(rows(run({ do: 'changes', of: 'b', fields: ['currency'], against: { rows: [{ currency: 'GBP' }] } }, { b: { rows: [{ currency: 'gbp' }, { currency: 'EUR' }, {}] } }).out).map(x => (x as { change: string }).change), ['same', 'different', 'missing']);
+  const two = run({ do: 'changes', of: 'b', fields: ['x'], against: { step: 'a' } }, { a, b: { rows: [{ x: 1 }] } });
+  assert.match(two.found[0]!.why, /more than one/);
+});
+
+test('changes: what is different since the last time', () => {
+  const a: Out = { rows: [{ flat: 'Flat 2', day: '1 March 2027', rent: '£950' }, { flat: 'flat 2', day: '1 March 2026', rent: '900' }, { flat: 'House 2', day: '1 May 2027', rent: '950' }, { flat: 'Flat 2', day: '1 March 2028', rent: '950.00' }, { flat: 'Flat 2', day: '01/02/2028', rent: '1' }], from: ['u1', 'u2', 'u3', 'u4', 'u5'] };
+  const c = { do: 'changes', of: 'a', match: ['flat'], fields: ['rent'], against: 'earlier', order_by: 'day' };
+  const r = run(c, { a });
+  assert.deepEqual(rows(r.out).map(x => (x as { change: string }).change), ['different', 'new', 'new', 'same', null]);
+  const k = runCode(CodeStep.parse(c), new Map([['a', a]]), undefined, true, id => `${id}.pdf`);
+  assert.deepEqual(k.found.map(f => f.row), [4, 0]); assert.match(k.found[1]!.why, /compared with u2\.pdf/);
+  assert.ok(!JSON.stringify(runCode(CodeStep.parse(c), new Map([['a', a]]), undefined, false, id => `${id}.pdf`).out).includes('.pdf'), 'Claude may get these rows');
+  const tie = run({ ...c, order_by: 'day' }, { a: { rows: [{ flat: 'A', day: '2027-01-01', rent: 1 }, { flat: 'A', day: '2027-01-01', rent: 2 }] } });
+  assert.match(tie.found[0]!.why, /which came first/);
+});
+
+test('what counts as the same', () => {
+  for (const [a, b] of [['£12', '12.00 GBP'], ['12', '12 EUR'], ['1 March 2027', '2027-03-01'], ['Zoë', 'zoe']] as const) assert.ok(same(a, b), `${a} ${b}`);
+  for (const [a, b] of [['12 EUR', '12 USD'], ['Flat 12', 'House 12'], ['INV-7', 'PO-7'], ['', '']] as const) assert.ok(!same(a, b), `${a} ${b}`);
+  assert.notEqual(keyOf('Flat 12'), keyOf('House 12')); assert.equal(keyOf('£1,200'), keyOf('1200'));
+  assert.deepEqual(run({ do: 'compare', left: { step: 'a', field: 'x' }, is: '<', right: { value: '13 USD' } }, { a: { rows: [{ x: '12 EUR' }] } }).found.map(f => f.code), ['unreadable_value']);
+});
+
+test('a code step is explained in a sentence', () => {
+  const say = (c: object) => sayCode(CodeStep.parse(c));
+  assert.equal(say({ do: 'shift_date', from: { step: 'a', field: 'end_date' }, by: { value: 3 }, unit: 'months', direction: 'earlier' }), 'Works out the date 3 months before “end date”. If a month is too short, its last day counts.');
+  assert.equal(say({ do: 'conditions', need: 'any', of: [{ value: { step: 'a', field: 'late' }, is: 'yes' }, { value: { step: 'a', field: 'rent' }, is: '>', to: { value: 900 } }] }), 'Looks whether at least one of these holds: “late” is yes and “rent” is more than 900. What is not stated is left open.');
+  assert.equal(say({ do: 'changes', of: 'a', match: ['flat'], fields: ['rent', 'term'], against: 'earlier', order_by: 'day' }), 'Compares “rent” and “term”, for the same “flat”, with the one before it, in order of “day”, and says what is the same, different, missing or new.');
 });
 
 const step = (s: Partial<ReadyStep>): ReadyStep => ({ id: 's', title: 'S', kind: 'copy', over: 'each_file', uses: ['file'], asked: 'Do it.', ...s });

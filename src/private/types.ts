@@ -1,4 +1,5 @@
 /** What the approval page and the private-mode code agree on. Everything here stays on this computer. */
+import type { PageActs } from '../act/page.ts';
 import type { Offer } from '../guide/offers.ts';
 import type { Follow, Limits, StartLevel } from './agreed.ts';
 import type { Choices, WorkChoices } from './choices.ts';
@@ -144,6 +145,7 @@ export interface PageState {
   form_gone?: string[];
   /** The real details behind stand-ins Claude was given are still in memory. */
   names_kept: boolean;
+  /** Acting on websites: the choices, the sites and the tasks. */ acts?: PageActs;
   /** Jobs with steps, newest first. */ work?: PageWork[]; /** And those kept for next time. */ kept?: PageKept[];
   /** Mailboxes, which are in `folders` too. */
   mail?: MailState;
@@ -357,6 +359,7 @@ export interface ClaudeRecord {
  *   POST /api/online-folder {source, choice, confirm} -> {ok}      what the model may do on the web. Anything looser needs confirm: true
  *   POST /api/online-job    {job_id, choice, confirm} -> {ok}      the same for one job. null goes back to the folder's setting
  *   POST /api/online-answer {id, send, words?}        -> {ok}      words that wait to go out. `words` are the person's own version
+ *   POST /api/acts-*: acting on websites. Each body is in src/act/page.ts. GET /api/acts-history -> {lines: ActLine[]}
  *   GET  /api/online                                  -> {lines: OnlineLine[]}   everything that went out, newest first
  *   POST /api/online-clear  {confirm}                 -> {ok}      deletes that list. Always needs confirm: true
  *   POST /api/terminal-allow {id}                     -> {ok}      lets the terminal that is asking show what waits

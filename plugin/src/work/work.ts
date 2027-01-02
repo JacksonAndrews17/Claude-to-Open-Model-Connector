@@ -12,6 +12,7 @@ import { askCheck, askStep, notCopied } from './ask.ts';
 import type { Ask, ReadyStep } from './ask.ts';
 import { gapsIn, rowsOf, runCode } from './code.ts';
 import type { Found, Out, Row } from './code.ts';
+import { sayCode } from './say.ts';
 import { pagesText, planLook, WEB } from './look-up.ts';
 import type { LookState } from './look-up.ts';
 import { askedIn, without } from './planted.ts';
@@ -120,7 +121,7 @@ export function createWork(o: WorkParts): Engine {
       const asked = choice?.who ?? (s.helper && { who: s.helper }.who), who = asked === undefined ? suggested : asked === 'claude' && !away.includes('claude') ? 'person' : asked;
       return {
         ...s, who, suggested, chosen_by: choice?.by === 'person' ? 'person' : asked ? 'claude' : 'halfdoor',
-        ...(score && !s.code && { score }), can: s.code ? ['code'] : HELPERS.filter(h => h === 'local' || (free && away.includes(h))),
+        ...(score && !s.code && { score }), ...(s.code && { says: sayCode(s.code) }), can: s.code ? ['code'] : HELPERS.filter(h => h === 'local' || (free && away.includes(h))),
       };
     });
     // Suggestions alone never leave this computer without a part in the result.

@@ -227,9 +227,10 @@ async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions[
   const page: Page = await startPage({
     care,
     home, desk: core.desk, levels: core.levels, copies: core.copies, mail: core.mail, preview: core.preview, chat: core.chat, scores: core.scores, records: core.records, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, askModelAgain: core.askModelAgain, stop: core.stopEverything, resume: core.resume, hold: core, guard: guide.guard, models: guide.models, icon: tray.can,
-    work: core.work, online: core.online, saver: core.saver, ...(core.kept && { kept: core.kept }), ...(openBrowser && { openBrowser }),
+    work: core.work, online: core.online, acts: core.acts, saver: core.saver, ...(core.kept && { kept: core.kept }), ...(openBrowser && { openBrowser }),
     also: (req, res) => guide.handle(req, res) || floor(req, res),
   });
+  core.acts.closePort(page.port);
   let look: NodeJS.Timeout | undefined;
   /** Looks again while something waits, and stops once nothing does. */
   const count = () => { clearTimeout(look); const n = page.waiting(); tray.show(readChoices(home).waiting === 'nothing' ? 0 : n); if (n) look = setTimeout(count, 2000).unref() };

@@ -61,7 +61,10 @@ import { askedIn } from '../work/planted.ts';
 import { plantedNote, spot } from '../work/spot.ts';
 import type { Engine, Piece, Plan, Shown } from '../work/work.ts';
 import { createStored } from '../work/stored.ts';
+import { sayCode } from '../work/say.ts';
 import { createUnseen } from '../work/unseen.ts';
+import { createActs } from '../act/act.ts';
+import type { ActDeps } from '../act/act.ts';
 import { createOnline, Paused } from '../online/online.ts';
 import type { PageReader } from '../online/page.ts';
 import type { SearchService } from '../online/search.ts';
@@ -127,6 +130,8 @@ export interface CoreOptions {
   scores?: Scores;
   /** For tests: a stand-in for the web. */
   online?: { search?: SearchService | SearchDesk; read?: PageReader };
+  /** For tests: a browser without a window, and made-up sites. */
+  acts?: Pick<ActDeps, 'browser' | 'resolve'>;
 }
 
 export async function createCore(o: CoreOptions): Promise<LocalCore> {
@@ -198,10 +203,29 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       return { sources, model };
     },
   });
+  const acts = createActs({
+    home, now, onWaiting: () => core.onWaiting?.(), paused: () => paused, ...o.acts,
+    async model() {
+      reload();
+      if (stopped || closed) throw new LwError('floor_stopped', 'Everything is stopped. Press Start again first.');
+      if (cfg.model.name === UNCHOSEN) throw new LwError('model_offline', 'No model is chosen yet. Finish setting up Halfdoor first.');
+      if (!modelIsHere()) throw new LwError('private_mode_unavailable', 'The settings point to a model on another computer, so this is off. Nothing was sent to it.');
+      return { model, context: (await model.probe()).context_tokens };
+    },
+    own() {
+      const at = new URL(cfg.model.base_url), port = Number(at.port) || (at.protocol === 'https:' ? 443 : 80), mine = own.port?.(), host = at.hostname.replace(/^\[|\]$/g, '');
+      return [{ port }, { port, address: host }, { port: 11434 }, ...(mine ? [{ port: mine }] : [])];
+    },
+    async check(words, task, signal, source) {
+      const found = await desk.find({ source_text: task, answer: { text: words }, model, context: (await model.probe()).context_tokens, signal });
+      const { warnings, private: hidden } = lookAt('search', words, task, source ? gate.privacy(source) : { ...STANDARD, words: gate.everywhere() }, found);
+      return { private: hidden, warnings: warnings.filter(w => w === 'private_detail' || w === 'long_code' || w === 'not_checked') };
+    },
+  });
   const scores = Object.assign(createScores({
     home, now, stopped: () => stopped || closed,
     use() { reload(); return cfg.model.name === UNCHOSEN ? undefined : { model, name: cfg.model.name, origin: new URL(cfg.model.base_url).origin } },
-    needed: () => unseen.active || preview.running || chat.running || [...jobs.values()].some(j => !ENDED.has(j.status) && (j.queue.length > 0 || j.running.size > 0)),
+    needed: () => unseen.active || acts.busy() || preview.running || chat.running || [...jobs.values()].some(j => !ENDED.has(j.status) && (j.queue.length > 0 || j.running.size > 0)),
   }), o.scores);
   /** Files already used in a trial of each folder, so that the next one takes others. */
   const tried = new Map<string, Set<string>>();
@@ -308,7 +332,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   /** Nothing about a source that is gone stays in memory. Its id may be used again. */
   function removed(source: string) {
     for (const j of jobs.values()) if (j.source === source) { end(j, 'cancelled', { kind: 'person' }); delete j.again; delete j.then }
-    work.dropSource(source); web.forgetSource(source); tried.delete(source); asks.drop(source); for (const k of searches.keys()) if (JSON.parse(k)[0] === source) forget(k);
+    work.dropSource(source); acts.dropSource(source); web.forgetSource(source); tried.delete(source); asks.drop(source); for (const k of searches.keys()) if (JSON.parse(k)[0] === source) forget(k);
     desk.forgetNames(source); copies.clear(source); preview.forget(); chat.clear();
   }
   const folders = createFolders({
@@ -753,7 +777,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
 
   // Made before the first job, so an automatic deletion never meets one that is starting.
   const records = createRecords({
-    home, log, now, onOld: before => web.prune(before),
+    home, log, now, onOld: before => { web.prune(before); acts.prune(before) },
     onDeleted({ jobs: gone, names }) {
       if (names) lastNames = '';
       // What is still in memory goes too, or Claude could fetch it again.
@@ -777,7 +801,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   type By = { from?: 'view' };
   const byPerson = (by: By = {}) => ({ kind: 'person' as const, ...by });
   async function stopAll(by?: By) {
-    preview.forget(); chat.stop(); scores.stop(); paused = false;
+    preview.forget(); chat.stop(); scores.stop(); acts.stopAll(); paused = false;
     if (!stopped) { stopped = true; copies.clear(); desk.stop(); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); log.append({ type: 'floor.stopped', actor: byPerson(by) }) }
     for (const j of jobs.values()) end(j, 'cancelled', byPerson(by));
     unseen.stop();
@@ -810,7 +834,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const stopLooking = () => { for (const s of scans.values()) s.cancelled = true; scans.clear() };
 
   const core: LocalCore = {
-    work, online: web, saver, kept: createKeptJobs({ home, names: () => work.names() }), desk, levels: gate, preview, chat, scores, copies, records, asks, folders, mail,
+    work, online: web, acts, saver, kept: createKeptJobs({ home, names: () => work.names() }), desk, levels: gate, preview, chat, scores, copies, records, asks, folders, mail,
     get holding() { return numbers.inUse || copies.size > 0 || mail.holding() },
     about(id) { const s = sources.all().find(x => x.id === id), size = s && sources.peek(s); return { broad: s?.broad ?? false, left_out: s?.left_out ?? [], ...(size && { size }) } },
     settings: () => (again(), { model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: unreadChars(home, cfg), ...(online === false && !mustChoose() && { model_off: true }), ...(saves && { model_saves: mustChoose() ? 'ask' as const : 'agreed' as const }), ...(!readChoices(home).saved_seen && savedAt() && { saved_at: savedAt()! }) }),
@@ -878,7 +902,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         const to = i.results_to ?? (held && !atLeast(follow, 'answers') ? 'person' : 'claude');
         if (held && to === 'claude' && !atLeast(follow, 'answers')) throw new LwError('bad_input', full ? 'A job with steps over all files of a private folder keeps its results with the person. Leave results_to out, or try it on a few files with trial.' : 'In a private folder, a job with a look_up step keeps its results with the person, also in a trial. Leave results_to out.');
         /** What the person is shown. */
-        const instruction = steps && i.steps ? steps.map((x, k) => `${k + 1}. ${x.instruction ?? `${x.kind === 'check' ? 'Check' : 'Work out'} with Halfdoor's own code (${x.code!.do.replaceAll('_', ' ')})`}`).join('\n') : i.instruction!;
+        const instruction = steps && i.steps ? steps.map((x, k) => `${k + 1}. ${x.instruction ?? `${x.kind === 'check' ? 'Check' : 'Work out'} with Halfdoor's own code. ${sayCode(x.code!)}`}`).join('\n') : i.instruction!;
         const base = loadRoles(home).get(i.role);
         if (!base) throw new LwError('unknown_role', `There is no role called ${i.role}. Roles: ${[...loadRoles(home).keys()].join(', ')}.`);
         const shape = steps || !i.output_schema ? undefined : listShape(i.output_schema, instruction);
@@ -1114,11 +1138,11 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     async resume() { allow() },
     get paused() { return paused },
     pause: () => pause(), goOn: () => goOn(), view,
-    busy: () => Date.now() < keepUntil || unseen.active || preview.running || chat.running || scores.running || [...jobs.values()].some(j => !ENDED.has(j.status)) || asks.waiting().length > 0 || (sweepSearches(), searches.size > 0),
+    busy: () => Date.now() < keepUntil || acts.busy() || unseen.active || preview.running || chat.running || scores.running || [...jobs.values()].some(j => !ENDED.has(j.status)) || asks.waiting().length > 0 || (sweepSearches(), searches.size > 0),
     async close() {
       if (closed) return;
       for (const j of jobs.values()) end(j, 'failed', server, 'server_restarted');
-      closed = true; scores.close(); unseen.close(); stored.flush(); work.clear(); preview.forget(); chat.clear(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); specialist.close(); own.close(); gate.close(); records.close(); mail.close(); log.close();
+      closed = true; await acts.close(); scores.close(); unseen.close(); stored.flush(); work.clear(); preview.forget(); chat.clear(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); specialist.close(); own.close(); gate.close(); records.close(); mail.close(); log.close();
     },
   };
   return core;

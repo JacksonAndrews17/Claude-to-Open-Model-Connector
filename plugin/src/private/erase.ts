@@ -47,6 +47,7 @@ const modelFiles = new Set<string>(FILES.flatMap(f => [f.name, `${f.name}.part`]
 /** Everything Halfdoor puts in its data folder. A new file there needs a line here, and test/everyday.test.ts checks that. */
 const KINDS: readonly Kind[] = [
   { group: 'history', name: /^(events|received|online)\.jsonl$/, looks: v => has('v', 'seq', 'type')(v) || has('ts', 'chars', 'results')(v) || has('ts', 'job_id', 'words')(v) },
+  { group: 'history', name: /^acts\.jsonl$/, looks: has('ts', 'task_id', 'did') },
   { group: 'history', name: /^jobs$/, inside: fits(/^job_\d+\.jsonl$/) },
   { group: 'history', name: /^receipts$/, inside: fits(/^rcpt_\d+\.json$/) },
   { group: 'history', name: /^daemon\.log$/ },
@@ -66,6 +67,9 @@ const KINDS: readonly Kind[] = [
   { group: 'choices', name: /^news\.json$/, looks: has('looked_at', 'newer') },
   { group: 'choices', name: /^form-[a-z]{1,20}\.json$/, looks: has('folders', 'added') },
   { group: 'choices', name: /^search-key\.json$/, looks: has('id', 'kept') },
+  { group: 'choices', name: /^acts\.json$/, looks: has('choice', 'sites', 'known') },
+  // One browser profile for each site the person signed in to, and one for a task that runs.
+  { group: 'choices', name: /^online-browser$/, inside: fits(/^[\da-f]{20}$/, /^task-[\da-f-]{36}$/) },
   { group: 'mail', name: /^mail-signin\.json$/, looks: has('id', 'kept') },
   { group: 'programs', name: /^models$/, inside: n => modelFiles.has(n) },
   { group: 'programs', name: /^runtime$/, inside: fits(/^node-v[\d.]+\.exe(\.\d+\.tmp)?$/) },
