@@ -211,7 +211,7 @@ export async function askCheck(s: ReadyStep, a: Ask, i: Pick<Input, 'text' | 'ea
       for (const g of groups(i.earlier, room - 40)) {
         const v = await ask(`<earlier>\n${g.join('\n')}\n</earlier>`, WRONG, 'Each line has a row number. Answer with JSON: {"wrong": [{"row": 3, "why": "..."}]}, with only the rows that are wrong, or {"wrong": []}.');
         if (!Array.isArray(v?.wrong)) { found.push(...missed('This check gave no usable answer.')); continue }
-        for (const w of v.wrong as { row?: unknown; why?: unknown }[]) if (Number.isInteger(w?.row) && (w.row as number) >= 1) found.push({ row: w.row as number - 1, code: 'check_failed', why: String(w.why || 'The check says this is wrong.').slice(0, 200) });
+        for (const w of v.wrong as { row?: unknown; why?: unknown }[]) if (Number.isInteger(w?.row) && (w.row as number) >= 1) found.push({ row: w.row as number - 1, code: 'check_failed', why: String(w.why || 'It gave none.').slice(0, 200) });
       }
       return found;
     }
@@ -219,7 +219,7 @@ export async function askCheck(s: ReadyStep, a: Ask, i: Pick<Input, 'text' | 'ea
     if (tokens(data) > room) return missed('The file is too long to check in one go.');
     const v = await ask(data, RIGHT, VERDICT);
     if (typeof v?.right !== 'boolean') return missed('This check gave no usable answer.');
-    return v.right ? [] : [{ code: 'check_failed', why: String(v.why || 'The check says this is wrong.').slice(0, 200) }];
+    return v.right ? [] : [{ code: 'check_failed', why: String(v.why || 'It gave none.').slice(0, 200) }];
   } catch (e) {
     if (a.signal.aborted || (e instanceof LwError && ['model_offline', 'needs_confirmation'].includes(e.code))) throw e;
     return missed(COULD_NOT_RUN);

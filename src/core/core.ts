@@ -521,7 +521,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     else if (x.fail) { u.tries = 1; throw new LwError(x.fail, 'This file could not be done.') }
     delete u.resumed;
     if (j.mode === 'open' || j.doubts) await work.check(plan, x, text, ask);
-    const answer = work.answer(plan, x), doubts = j.mode === 'open' ? work.doubts(plan, x).slice(0, 20).map(d => d.slice(0, 300)) : [];
+    const answer = work.answer(plan, x), doubts = j.mode === 'open' ? work.doubts(plan, x).slice(0, 20).map(d => d.slice(0, 500)) : [];
     return { answer, doubts, chars: answer ? JSON.stringify('items' in answer ? answer.items : answer.text).length : 0 };
   }
   async function askOnce(run: Run, u: Unit, text: string, signal: AbortSignal) {
@@ -682,7 +682,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   function lateDoubts(j: Job, p: Plan) {
     let changed = false;
     j.results = j.results.map(r => {
-      const x = [...p.pieces, p.all].find(y => y.id === r.unit_id), found = x && work.doubts(p, x).slice(0, 20).map(d => d.slice(0, 300));
+      const x = [...p.pieces, p.all].find(y => y.id === r.unit_id), found = x && work.doubts(p, x).slice(0, 20).map(d => d.slice(0, 500));
       if (!found?.length || found.length === r.doubts?.length) return r;
       changed = true;
       return { ...r, doubts: found };

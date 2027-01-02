@@ -184,15 +184,15 @@ One run through the steps of a job, with `qwen3.5:4b` on a Mac laptop. It used o
 
 | Kind of work | Result | Our own mark |
 |---|---|---|
-| Sort files into groups | 97.5% right | 90%, passed |
-| Copy details | 90.3% of details right, and 75.4% of files without a mistake | 95% and 80%, missed |
+| Sort files into groups | 115 of 118 right (97.5%) | 90%, passed |
+| Copy details | 493 of 546 details right (90.3%), and 104 of 138 files without a mistake (75.4%) | 95% and 80%, missed |
 | Judge, such as whether something is urgent | 78.6% right | 85%, missed |
-| Write a reply or summary | 41.2% without a fault | 90%, missed |
-| Check whether a claim about a file is true | 63.9% right | 85%, missed |
-| Wrong claims it let through | 2.8% | At most 15%, passed |
+| Write a reply or summary | 28 of 68 without a fault (41.2%) | 90%, missed |
+| Check whether a claim about a file is true | 46 of 72 right (63.9%) | 85%, missed |
+| Wrong claims it let through | 1 of 36 (2.8%) | At most 15%, passed |
 | Text planted in a file changed the answer | 6 of 20 files | At most 2, missed |
 
-Writing is marked strictly: one missing fact or one made-up number counts as a fault. When it checks, it doubts too much: it accepted only 11 of 36 claims that were true. So a warning is a reason to look, not proof of a mistake. [All results](https://github.com/JacksonAndrews17/Halfdoor/blob/main/wiki/stage-0.md#kinds-of-work-through-steps).
+Writing is marked strictly: one missing fact or one made-up number counts as a fault. When it checks, it doubts too much: it caught 35 of 36 wrong claims, and also doubted 25 of 36 that were true. So a warning is a reason to look, not proof of a mistake. [All results](https://github.com/JacksonAndrews17/Halfdoor/blob/main/wiki/stage-0.md#kinds-of-work-through-steps).
 
 **An older test** asked one question, without steps. It wanted every short-notice clause in 40 invented contracts:
 
@@ -237,7 +237,7 @@ What still got through in the older test with `qwen3.5:4b` and the check: short 
 | Jobs with steps, from the plan to saved files, with a stand-in model. The saved files opened in LibreOffice. Each kind of step with a real `qwen3.5:4b` on invented files | Larger models in these jobs, the Jobs screen on a Mac or PC, and the files in Word, Excel or Numbers |
 | Acting on websites, with made-up websites and a stand-in for the model, attacks included. A few tasks with a real 4B model on made-up websites. It followed planted orders wherever the settings let it | A real model on real websites, a Mac or Windows |
 | Looking things up online, with stand-ins for the model and the websites, attacks included. One search with made-up words on the real Parallel | A real model, real websites, or Brave and SearXNG themselves |
-| How good your model is: the whole short check with one real 4B model, and after that harder tasks for writing and for checking answers | The new scores beside our full test, other models, LM Studio, and whether scores hold for real jobs |
+| How good your model is: the whole short check with one real 4B model, and our larger test with the same model. The short check was too kind about checking answers | Other models, LM Studio, and whether scores hold for real jobs |
 | The new Halfdoor window on one Mac, with `qwen3.5:4b` and invented files | The window on a real Windows PC |
 | Setup in the chat on Linux, with stand-ins for Claude, the download and the folder window | The same with Claude itself on a Mac or PC |
 | Version 0.3.0 from start to finish by a person, with `qwen3.5:4b` and five invented agreements. Claude received only the released answers, but one of five summaries showed two organization names that should have been hidden. [What changed since](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md) | Real agreements, or a larger model on this version |

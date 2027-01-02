@@ -132,6 +132,7 @@ test('a model nobody listed gets a guess, then a check, then suggestions, which 
   assert.equal(m.asked.length, 100);
   for (const list of [m.s.forPerson('brand-new'), m.s.forClaude('brand-new')]) {
     assert.deepEqual([of(list, 'copy').basis, of(list, 'copy').right, of(list, 'copy').suggestion], ['short_check', 1, 'good']);
+    assert.match(of(list, 'check').note!, /can be too high/); assert.equal(of(list, 'copy').note, undefined);
     assert.deepEqual([of(list, 'write').right, of(list, 'write').suggestion], [0, 'better_elsewhere']);
   }
   m.restart();
@@ -158,20 +159,28 @@ test('a changed model loses its score and is checked again by itself, unless the
 });
 
 test('our own tests count for the exact name in Ollama only', async t => {
-  const o = await ollama(t, { name: 'qwen3.5:4b' }), m = make(t, o.origin, { name: 'qwen3.5:4b' });
-  assert.equal(of(m.s.forClaude('qwen3.5:4b'), 'judge').basis, 'guess', 'not known yet which app it is in');
+  const o = await ollama(t, { name: 'qwen3.5:4b' }), nine = await ollama(t, { name: 'qwen3.5:9b' }), m = make(t, nine.origin, { name: 'qwen3.5:9b' });
+  assert.equal(of(m.s.forClaude('qwen3.5:9b'), 'judge').basis, 'guess', 'not known yet which app it is in');
   await m.s.refresh();
-  const s = of(m.s.forClaude('qwen3.5:4b'), 'judge');
-  assert.deepEqual([s.basis, s.tasks, s.suggestion], ['tested_by_us', 40, 'check_more']);
+  const s = of(m.s.forClaude('qwen3.5:9b'), 'judge');
+  assert.deepEqual([s.basis, s.tasks, s.suggestion], ['tested_by_us', 40, 'good']);
   assert.match(m.s.page()!.notes.judge!.on!, /contracts/);
   assert.equal(new Set(TESTED.map(x => `${x.model} ${x.kind}`)).size, TESTED.length, 'one line for each model and kind');
-  for (const x of TESTED) assert.ok(x.right <= x.of && x.model.includes(':') && /^\d{4}-\d\d-\d\d$/.test(x.when) && (!x.halfdoor || /^\d+\.\d+\.\d+$/.test(x.halfdoor)), x.model);
+  for (const x of TESTED) assert.ok(x.right <= x.of && x.model.includes(':') && /^\d{4}-\d\d-\d\d$/.test(x.when) && (!x.halfdoor || /^(\d+\.\d+\.\d+|[0-9a-f]{7})$/.test(x.halfdoor)), x.model);
   const line = { model: 'qwen3.5:4b', kind: 'copy' as const, right: 86, of: 96, when: '2027-01-03', on: 'x', halfdoor: '1.0.0' };
   for (const [digest, basis] of [['aa', 'tested_by_us'], ['bb', 'guess']] as const) {
     const n = make(t, o.origin, { name: 'qwen3.5:4b', tested: [{ ...line, digest }] });
     await n.s.refresh();
     assert.equal(of(n.s.forClaude('qwen3.5:4b'), 'copy').basis, basis, 'only for the files that were tested');
   }
+  // The final run: its own figures, and both sides of a check, for the person and for Claude.
+  o.digest = '7f3251fa6878aa';
+  const f = make(t, o.origin, { name: 'qwen3.5:4b' });
+  await f.s.refresh();
+  assert.deepEqual(f.s.forClaude('qwen3.5:4b').map(s => [s.kind, s.right, s.suggestion]), [['copy', 0.903, 'check_more'], ['sort', 0.975, 'good'], ['judge', 0.786, 'check_more'], ['write', 0.412, 'better_elsewhere'], ['check', 0.639, 'check_more']]);
+  assert.match(of(f.s.forPerson('qwen3.5:4b'), 'check').note!, /35 of 36 wrong answers.*25 of 36 right ones/);
+  const judge = of(f.s.forClaude('qwen3.5:4b'), 'judge');
+  assert.ok(judge.low < 0.6 && judge.high > 0.9, 'as unsure as 22 questions, not 468 answers');
 });
 
 test('marks from a private folder are never in what Claude gets, and nothing but counts is kept', async t => {
@@ -285,4 +294,16 @@ test('only the signed-in page can read or run it', async t => {
   assert.equal((await call(page.port, 'GET', '/api/scores', undefined, h)).json.scores.check.state, 'running');
   assert.equal((await call(page.port, 'POST', '/api/scores-stop', {}, h)).status, 200);
   assert.equal(core.scores.running, false);
+});
+
+test('how often right answers are doubted comes from our own full test only, whatever else the score rests on', async t => {
+  const o = await ollama(t, { name: 'qwen3.5:4b' }), line = { model: 'qwen3.5:4b', kind: 'check' as const, right: 46, of: 72, when: '2027-01-02', on: 'x', digest: 'aa', doubted_right: { doubted: 25, of: 36 } };
+  const m = make(t, o.origin, { name: 'qwen3.5:4b', tested: [line] }), none = make(t, o.origin, { name: 'qwen3.5:4b', tested: [], tasks: TASKS.filter(x => x.kind === 'check') });
+  await m.s.refresh(); await none.s.refresh();
+  for (let i = 0; i < 12; i++) m.s.mark({ model: 'qwen3.5:4b', kind: 'check', mode: 'private', right: true });
+  const person = of(m.s.forPerson('qwen3.5:4b'), 'check');
+  assert.deepEqual([person.basis, person.doubted_right], ['own_files', { doubted: 25, of: 36 }]); KindScore.parse(person);
+  assert.deepEqual(of(m.s.forClaude('qwen3.5:4b'), 'check').doubted_right, { doubted: 25, of: 36 });
+  none.s.start(); await until(() => !none.s.running);
+  const s = of(none.s.forClaude('qwen3.5:4b'), 'check'); assert.deepEqual([s.basis, s.doubted_right], ['short_check', undefined]);
 });

@@ -6,6 +6,7 @@ import { finder } from '../../src/private/extras.ts';
 import { healthWords } from '../../src/private/health.ts';
 import { clean, locate, patternSecrets, shownKind } from '../../src/private/redact.ts';
 import type { Secret } from '../../src/private/redact.ts';
+import type { Mark } from '../../src/private/specialist.ts';
 import { initials, inSmallLetters, loose, spot, unusual } from './spot.ts';
 import { labelWord } from '../../src/private/types.ts';
 import type { Kind } from '../../src/private/types.ts';
@@ -19,7 +20,7 @@ const GROUP: Partial<Record<Kind, Group>> = {
 
 /** A piece of the text. With `key` it is one private detail. The same detail has the same key and label everywhere. `maybe` is a word to point out, left as it is. */
 export interface Piece { text: string; key?: string; label?: string; hidden?: boolean; maybe?: boolean }
-export interface Choices { groups: ReadonlySet<Group>; /** Words the person asked to hide. */ words: readonly string[]; /** Keys the person chose to show. */ shown: ReadonlySet<string>; /** What the model in the browser found. */ found?: readonly Secret[] }
+export interface Choices { groups: ReadonlySet<Group>; /** Words the person asked to hide. */ words: readonly string[]; /** Keys the person chose to show. */ shown: ReadonlySet<string>; /** What the model in the browser found. */ found?: readonly Secret[]; /** Guessed names that the model looked at in the whole document and is sure are ordinary words, from calm(). */ calm?: ReadonlySet<string> }
 
 const CAP = "\\p{Lu}[\\p{L}\\p{M}]*(?:['’-][\\p{L}\\p{M}]+)*";
 const RUN = new RegExp(`(?<![\\p{L}\\p{N}])${CAP}(?:[ \\t]+(?:(?:de|del|de la|van|van der|von|bin|al|of|and|&)[ \\t]+)?${CAP}){0,4}(?![\\p{L}\\p{N}])`, 'gu');
@@ -94,9 +95,25 @@ function ordinaryDate(text: string, value: string): boolean {
   for (let at = text.indexOf(value); at >= 0; at = text.indexOf(value, at + 1)) if (BIRTH.test(text.slice(Math.max(0, at - 40), at + value.length + 12))) return false;
   return true;
 }
+/**
+ * Whether calm() is used. It shows words that are hidden today, so it stays off until the person who owns Halfdoor has decided.
+ */
+export const CALM_ON = false;
+/** A guess at a name is dropped when the model trained for Halfdoor read every place it stands in and gave it less than this. */
+const CALM = 0.1;
+/** The guessed names of a whole document that are ordinary words, by the marks of that model. `read` is which parts it read, if not all: a name that also stands elsewhere stays hidden. */
+export function calm(text: string, marks: readonly Mark[], read?: readonly (readonly [number, number])[]): Set<string> {
+  const own = marks.filter(m => m.own && m.score >= CALM), out = new Set<string>();
+  for (const { value } of guessNames(text).names) {
+    let clear = true;
+    for (let at = text.indexOf(value); clear && at >= 0; at = text.indexOf(value, at + 1)) clear = (!read || read.some(([s, e]) => at >= s && at + value.length <= e)) && !own.some(m => m.start < at + value.length && at < m.end);
+    if (clear) out.add(value);
+  }
+  return out;
+}
 /** What the rules find in a whole file. The file says more about a name than a few lines do, so this is then looked for in the lines. */
-export function gather(text: string): Secret[] {
-  const names = guessNames(text).names;
+export function gather(text: string, calm?: ReadonlySet<string>): Secret[] {
+  const names = guessNames(text).names.filter(n => !calm?.has(n.value));
   const ours = spot(text);
   // A date in a birth date column stays hidden, so what our own rules found isn't weighed again.
   return [...ours, ...initials(text, [...names, ...ours]), ...[...patternSecrets(text), ...[...text.matchAll(MORE_PHONES)].map(m => ({ kind: 'phone' as const, value: m[0] })), ...names, ...inSmallLetters(names)]
@@ -106,27 +123,54 @@ export function gather(text: string): Secret[] {
 /** The small model sometimes runs from the end of one line into the name that starts the next, as in "by the 12th / mark h". Each line then counts alone. */
 const oneLine = (d: Secret): Secret[] => d.kind !== 'name' || !d.value.includes('\n') ? [d] : d.value.split('\n').map(v => v.trim()).filter(v => /\p{L}{2}/u.test(v) && !/^(?:the |on |by )?\d{1,2}(?:st|nd|rd|th)$/iu.test(v)).map(value => ({ kind: d.kind, value }));
 
+/** One capital letter that stands for a person, where it is a word of its own. */
+const letter = (text: string, value: string) => /^\p{Lu}$/u.test(value) ? [...text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}'’&/+-])${value}(?![\\p{L}\\p{N}&/+-])`, 'gu'))].map(m => ({ start: m.index, end: m.index + 1 })) : [];
+
+/** The places of an ordinary word that the model marked, known by what stands around them. */
+function marked(text: string, { value, near: [before, after] = ['', ''] }: Secret): { start: number; end: number }[] {
+  const out = [], whole = before + value + after;
+  for (let at = text.indexOf(whole); at >= 0; at = text.indexOf(whole, at + 1)) {
+    const start = at + before.length, end = start + value.length, edge = (n: number) => n < 0 || n >= text.length || text[n] === '\n';
+    // Less than 16 characters means that the line starts or ends there.
+    if ((before.length === 16 || edge(at - 1)) && (after.length === 16 || edge(at + whole.length))) out.push({ start, end });
+  }
+  return out;
+}
+
+/** "Oct" in "finished chemo in Oct" says nothing by itself, and hiding it takes the month out of every date. */
+const CALENDAR = /^(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?)$/iu;
+
 /** Splits text into plain pieces and private details. `text` must come from prepare(). */
-export function pieces(text: string, { groups, words: own, shown, found = [] }: Choices): Piece[] {
-  const secrets = new Map<string, Secret>();
+export function pieces(text: string, { groups, words: own, shown, found = [], calm }: Choices): Piece[] {
+  const secrets = new Map<string, Secret>(), worth = (d: Secret) => !((d.kind === 'name' || d.kind === 'organisation' || d.kind === 'address') && !d.sure && noDetail(d.value)) && !(d.kind === 'health' && CALENDAR.test(d.value)), here = found.filter(s => s.near && worth(s));
   const guess = guessNames(text);
-  for (const s of [...found, ...gather(text)].flatMap(oneLine).filter(d => !((d.kind === 'name' || d.kind === 'organisation' || d.kind === 'address') && noDetail(d.value))).map(d => d.kind === 'name' ? { ...d, value: d.value.replace(/['’]s$/, '') } : d).sort((a, b) => b.value.length - a.value.length)) {
+  if (calm) guess.maybe.push(...guess.names.filter(n => calm.has(n.value)).map(n => n.value));
+  for (const s of [...found.filter(s => !s.near), ...gather(text, calm)].flatMap(oneLine).filter(worth).map(d => d.kind === 'name' ? { ...d, value: d.value.replace(/['’]s$/, '') } : d).sort((a, b) => b.value.length - a.value.length)) {
     const key = words(s.value).join(' ');
-    if (key && !secrets.has(key)) secrets.set(key, s);
+    // "Anand" and "anand" are one name. Looking for the small letters finds both.
+    if (key && (!secrets.has(key) || (/^\p{Lu}/u.test(secrets.get(key)!.value) && /^\p{Ll}/u.test(s.value)))) secrets.set(key, s);
   }
   // "Ms Abara" and "Hana Abara" are one person, unless two longer names could both be meant.
-  const home = new Map<string, string>();
+  const home = new Map<string, string>(), holding = new Map<string, { key: string; words: Set<string>; length: number }[]>();
+  // Every name under each of its words, because comparing all names with each other took minutes in a long document.
+  for (const [key, s] of secrets) if (s.kind === 'name') {
+    const all = key.split(' '), name = { key, words: new Set(all), length: all.length };
+    for (const w of name.words) { const list = holding.get(w); if (list) list.push(name); else holding.set(w, [name]) }
+  }
   for (const [key, s] of secrets) {
     if (s.kind !== 'name') continue;
-    const mine = key.split(' ').filter(w => !NOT_NAMES.has(w)), fits = [...secrets].filter(([k, o]) => o.kind === 'name' && k !== key && !home.has(k) && mine.length > 0 && k.split(' ').length > mine.length && mine.every(w => k.split(' ').includes(w)));
-    if (fits.length === 1) home.set(key, fits[0]![0]);
+    const mine = key.split(' ').filter(w => !NOT_NAMES.has(w));
+    if (!mine.length) continue;
+    const fits = holding.get(mine[0]!)!.filter(o => o.key !== key && !home.has(o.key) && o.length > mine.length && mine.every(w => o.words.has(w)));
+    if (fits.length === 1) home.set(key, fits[0]!.key);
   }
   const spans: { start: number; end: number; kind: Kind; key: string }[] = [];
   for (const [key, s] of secrets) {
     const group = GROUP[s.kind];
     if (group && !groups.has(group)) continue;
-    for (const p of locate(text, s)) spans.push({ ...p, kind: shownKind(s), key: home.get(key) ?? key });
+    for (const p of s.value.length === 1 ? letter(text, s.value) : locate(text, s)) spans.push({ ...p, kind: shownKind(s), key: home.get(key) ?? key });
   }
+  for (const s of here) if (!GROUP[s.kind] || groups.has(GROUP[s.kind]!)) for (const p of marked(text, s)) spans.push({ ...p, kind: s.kind, key: home.get(words(s.value).join(' ')) ?? words(s.value).join(' ') });
   for (const e of finder({ dates: groups.has('dates'), amounts: groups.has('amounts'), words: [...own], source: text })(text)) spans.push({ start: e.start, end: e.end, kind: e.kind, key: `${e.kind}:${e.key}` });
   for (const p of loose(text)) if (groups.has(GROUP[p.kind]!)) spans.push({ ...p, key: `${p.kind}:${words(text.slice(p.start, p.end)).join(' ')}` });
   // The person's own words win over a guess. After that the longest wins, as in the desktop version.

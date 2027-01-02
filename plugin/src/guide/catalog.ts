@@ -59,8 +59,10 @@ export const MODELS: readonly Model[] = [
 
 const bare = (name: string) => name.replace(/:latest$/, '');
 export const known = (name: string): Model | undefined => MODELS.find(m => bare(m.name) === bare(name));
+const SHARE = { copy: 'of copied details right', sort: 'of sorting', judge: 'of questions that take thought', write: 'of texts without a fault', check: 'of checks on answers' };
 /** What our own test found, or that there was none. The only place that says so. */
 export function tested(name: string): string | undefined {
   const t = TESTED.filter(x => x.model === bare(name));
+  if (t.length > 1) return `Our tests on invented files: ${t.map(x => `${Math.round((x.share ?? x.right / x.of) * 100)}% ${SHARE[x.kind]}`).join(', ')}. ${t.find(x => x.kind === 'check')?.note ?? ''}`.trim();
   return t.length ? t.map(x => `Our test: ${x.right} of ${x.of} right (${x.on}).`).join(' ') : undefined;
 }

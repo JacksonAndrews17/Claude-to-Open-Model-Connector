@@ -79,6 +79,8 @@ interface Run { name: string; print: string; abort: AbortController; done: numbe
 const FRESH_MS = 10_000;
 /** So many failures in a row mean the model app has a problem, and say nothing about the model. */
 const TOO_MANY = 3;
+/** Measured with one model only: wiki/status.md. */
+const CHECK_TOO_KIND = 'This score can be too high. The one model we compared got 19 of 20 here, but 46 of 72 in our larger test, where it doubted many right answers.';
 /** These end the check. The rest count as a wrong answer, as they would spoil a real one. */
 const ENDS: ReadonlySet<string> = new Set(['model_offline', 'model_timeout', 'cloud_model_refused', 'needs_confirmation', 'private_mode_unavailable', 'cancelled']);
 
@@ -106,7 +108,12 @@ export function createScores(o: ScoresOptions): LocalScores {
   const checkOf = (print: string) => { const c = own(saved.checks, print); return c?.set === SET ? c : undefined };
   const add = (a: Tally | undefined, b: Tally | undefined): Tally | undefined => !a ? b : !b ? a : { right: a.right + b.right, of: a.of + b.of, when: [a.when ?? '', b.when ?? ''].sort()[1]! };
 
-  function score(name: string, kind: WorkKind, person: boolean): KindScore {
+  /** What a doubt is worth comes from our own full test alone. The short check has too few right answers in it to say. */
+  const score = (name: string, kind: WorkKind, person: boolean): KindScore => {
+    const d = kind === 'check' ? testOf(name, kind)?.doubted_right : undefined;
+    return { ...scoreOf(name, kind, person), ...(d && { doubted_right: d }) };
+  };
+  function scoreOf(name: string, kind: WorkKind, person: boolean): KindScore {
     const m = about(name), print = printOf(name), marks = own(saved.marks, print);
     const mine = person ? add(marks?.open[kind], marks?.private[kind]) : marks?.open[kind];
     if (mine && mine.of >= MARKS_NEEDED) return measured(kind, 'own_files', mine);
@@ -114,7 +121,7 @@ export function createScores(o: ScoresOptions): LocalScores {
     if (t) return measured(kind, 'tested_by_us', t);
     // Claude gets a check once it has ended. Its pace would show when the model is busy with something else.
     const c = (person && run?.print === print ? run.kinds[kind] : undefined) ?? checkOf(print)?.kinds[kind];
-    return c ? measured(kind, 'short_check', c) : guess(kind, m?.facts.billions);
+    return c ? measured(kind, 'short_check', { ...c, ...(kind === 'check' && { note: CHECK_TOO_KIND }) }) : guess(kind, m?.facts.billions);
   }
   const testOf = (name: string, kind: WorkKind) => {
     const f = about(name)?.facts;

@@ -194,7 +194,9 @@ export const KindScore = z.strictObject({
   basis: z.enum(['guess', 'short_check', 'tested_by_us', 'own_files']).describe('guess: only from the model\'s size. short_check: small made-up tasks on this computer. tested_by_us: measured before release. own_files: answers the person marked.'),
   tasks: Count.describe('How many answers it rests on. 0 for a guess.'),
   when: z.iso.date().optional(),
+  note: z.string().max(300).optional().describe('What the share alone does not show. Take it into account.'),
   suggestion: z.enum(['good', 'check_more', 'better_elsewhere', 'not_tried']),
+  doubted_right: z.strictObject({ doubted: Count, of: Count }).optional().describe('For check only: how many right answers the model did not accept in our own test. Missing if that was never measured. Many means that a doubt says little.'),
 });
 export type KindScore = z.infer<typeof KindScore>;
 
@@ -231,7 +233,7 @@ export type KeptJob = z.infer<typeof KeptJob>;
 // ---------- Inside the background process ----------
 
 /** One reason to look at an answer. `why` is a plain sentence. Person only for a private folder. */
-export interface Doubt { step: string; code: 'check_failed' | 'not_checked' | 'not_in_file' | 'unreadable_value' | 'gap' | 'scanned' | 'cut_up' | 'not_looked_up' | 'planted' | 'wrong_kind' | 'nothing_found' | 'left_out'; why: string }
+export interface Doubt { step: string; code: 'check_failed' | 'not_checked' | 'not_in_file' | 'unreadable_value' | 'gap' | 'scanned' | 'cut_up' | 'not_looked_up' | 'planted' | 'wrong_kind' | 'nothing_found' | 'left_out'; why: string; /** The model's own check. It can doubt what is right, so this is never shown as a mistake. */ by_model?: true }
 export interface WorkColumn { key: string; title: string; /** From the step's schema, where that says. */ type?: 'text' | 'number' | 'date' | 'yes_no' }
 interface Made {
   /** What came out without a sentence that may be meant to steer an AI. Only where that differs. */ other?: string;
@@ -252,6 +254,9 @@ export interface WorkResult {
   /** Files with no answer, and files where nothing was found. Saving must name both. */
   failures: { unit_id: string; file: string; why: ErrorCode }[]; empty: { unit_id: string; file: string; /** Why that may be wrong. */ doubts?: Doubt[] }[];
   /** Files the model took for another kind than the job asks about, where this is or rests on a total. They are left out of it until the person counts them. */ other_kind?: { files: string[]; counted: boolean };
+  /** Files behind one answer about all files that gave nothing to it, or may not belong in it. `step` is where the person can fill them in. */
+  aside?: { unit_id: string; file: string; step: string; why: 'wrong_kind' | 'nothing_found'; /** What became of it in a total. */ total?: 'left_out' | 'counted' }[];
+  /** What a doubt of the model's own check is worth. Only where there is one. */ about_checks?: string;
 }
 
 /** Scores for each kind of work (src/scores). */
@@ -326,6 +331,11 @@ export interface Work {
   /** Whether totals also count files that the model took for another kind. What is made from all files is made again. */
   countOthers(job_id: string, counted: boolean): Promise<void>;
   edit(job_id: string, unit_id: string, n: number, change: { values: Record<string, unknown> } | { text: string }): void;
+  /**
+   * The person fills in what an earlier step should have found in a file, or says that the file belongs here as it is (no values).
+   * What rests on it is made again.
+   */
+  fill(job_id: string, step: string, unit_id: string, n: number, values: Record<string, unknown>): Promise<void>;
   mark(job_id: string, unit_id: string, mark: Mark): void;
   /** After saving, so that the window stops warning. */
   saved(job_id: string): void;

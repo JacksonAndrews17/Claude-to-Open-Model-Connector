@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import type { Plugin } from 'esbuild';
-import { MODELS } from './src/files.ts';
+import { ALL } from './src/files.ts';
 import { HEADERS, policy } from './src/headers.ts';
 import { markdown } from '../scripts/build-dashboard.ts';
 
@@ -35,12 +35,12 @@ export async function buildSite({ out = OUT, models = true, bench = false, from 
   for (const f of ['index.html', 'computer.html', 'style.css']) copyFileSync(here(`page/${f}`), join(out, f));
   copyFileSync(here('../dashboard/logo/halfdoor-icon.svg'), join(out, 'icon.svg'));
   for (const [f, title] of [['how', 'How it works'], ['privacy', 'Privacy'], ['security', 'Security']] as const) writeFileSync(join(out, `${f}.html`), page(title, readFileSync(here(`${f.toUpperCase()}.md`), 'utf8')));
-  for (const f of ['mjs', 'wasm']) copyFileSync(here(`../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.${f}`), join(out, 'ort', `ort-wasm-simd-threaded.${f}`));
+  for (const f of ['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm']) copyFileSync(here(`../node_modules/onnxruntime-web/dist/${f}`), join(out, 'ort', f));
   // Reads scans. Fetched only when someone opens one.
   mkdirSync(join(out, 'scan'));
   copyFileSync(here('../node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm'), join(out, 'scan', 'reader.wasm'));
   copyFileSync(here('../node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz'), join(out, 'scan', 'english.gz'));
-  if (models) { mkdirSync(join(out, 'models')); for (const f of Object.values(MODELS)) { if (!existsSync(join(FILES, f.name))) throw new Error(`${f.name} is missing. Run npm run models first.`); copyFileSync(join(FILES, f.name), join(out, 'models', f.name)) } }
+  if (models) { mkdirSync(join(out, 'models')); for (const f of ALL) { if (!existsSync(join(FILES, f.name))) throw new Error(`${f.name} is missing. Run npm run models first.`); copyFileSync(join(FILES, f.name), join(out, 'models', f.name)) } }
   if (bench) copyFileSync(here('bench/browser.html'), join(out, 'bench.html'));
 }
 /** The same site and function in the form Vercel takes as already built. */

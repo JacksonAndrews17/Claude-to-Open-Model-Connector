@@ -11,7 +11,7 @@ All files are invented, and each set was written by a helper that had not seen H
 | Claude's answers on 40 contracts, from the lines alone | 30 right | 35 right, none wrong. Measured before the last change to how lines are picked |
 | Share of the document offered | | 34% |
 | Time for a one-page letter | | 1.1 to 1.8 seconds on an Apple M3 with 16 GB. 4 to 5 seconds on 4 server cores, with starting |
-| First download | | 111 MB, and about 15 MB of page |
+| First download | | 59 MB (Light: 47 MB), and about 15 MB of page |
 
 Claude's answers were written by Claude Haiku and judged by another Claude against an answer key.
 
@@ -166,7 +166,7 @@ Apple M3, 16 GB, Chrome 159 without a window, five one-page files from `sets/fir
 | Models ready, with the files served from the same computer | 1.2 s | 0.6 s |
 | Each file | 1.1 to 1.5 s | 1.0 to 1.8 s |
 
-A real first visit also downloads 111 MB. Safari and Firefox have not been measured.
+A real first visit also downloads 59 MB (111 MB when this was measured). Safari and Firefox have not been measured.
 
 ## One list of health words for both versions, 2027-01-01
 
@@ -284,3 +284,58 @@ The page shows the lines first and then looks for private details, in parts of 2
 On the other seven sets nearly every part holds a chosen line, and nothing changed. After good answers to the questions there was no difference on any set. **These files have three parts at most.** In a long document far more is skipped, and that has not been measured.
 
 One file of 110,000 characters (about 37 pages) in headless Chrome on a 4-core cloud machine: 35 seconds until the lines showed, then about 50 more for private details in all of it, or 6 seconds for only the parts with a chosen line. A photo of a page took 5 seconds until the lines showed, and a three-page scan 13.
+
+The same file with our own models, through the page on the same kind of machine: 26 seconds until the lines showed, then 33 more with Standard or 16 with Light. Before the page stopped weighing every mark again after each part, Standard took 125.
+
+## Our own finding models, 2027-01-02
+
+Until now the page used GLiNER PII Edge, a published model of 84 MB. It misses homes described in words, family words, initials and birthdays in passing, and it hides many ordinary words. So we trained our own on open and invented texts. How: [`scripts/finder/`](../../scripts/finder/).
+
+Measured on `sets/tenth`, `sets/eleventh`, `sets/twelfth` and the desktop's `health-fresh-2` together: 172 files, 2,728 names, addresses, numbers and birth dates in the picked lines, through the page's own loader. **All of these files were seen before, and the details to train on were chosen after reading what was missed in them. So these figures flatter, and only compare the models.**
+
+| Model | Download | Readable, no help | Readable, after good answers | Hidden, but on no list | Health readable |
+|---|---|---|---|---|---|
+| GLiNER PII Edge, until now | 84 MB | 112 (4.1%) | 65 (2.4%) | 1,331 | 169 of 462 |
+| Light | 21 MB | 53 (1.9%) | 35 (1.3%) | 1,425 | 160 |
+| Standard | 33 MB | 37 (1.4%) | 29 (1.1%) | 1,306 | 176 |
+
+- **Hidden, but on no list** counts words hidden that the writers of the files did not list. Some are private all the same. It is the best sign of hiding too much, so always give it beside what stays readable.
+- **Health did not improve.** 397 more texts with health in everyday words made no difference (174 readable before and 167 after, which is within chance). What is missed needs understanding: "can't manage steps", "seat at front", "left one whistling".
+- An ordinary word in small letters or a short number is hidden only where the model marked it. Hidden everywhere, one wrong mark took "the" out of a document of 110,000 characters. It costs a little: 33 (1.2%) instead of 37 stayed readable with Standard before this rule, and 50 instead of 53 with Light.
+- Weights are stored in 8 bits, which costs nothing for Standard. For Light only the word list is, because 8 bits for everything let 7 more through. 4 bits ruins both.
+
+### Time and memory
+
+Headless Chrome 159 on a cloud machine with 4 cores and nothing else running, for a page of 3,000 characters, without choosing the lines:
+
+| Level | Chrome, 4 threads | One core | Ready, from files on the same computer |
+|---|---|---|---|
+| Light | 0.4 s | 0.8 s | 1.5 s |
+| Standard | 0.7 s | 1.9 s | 1.0 s, after Light |
+
+Chrome's processes used about 840 MB together after both. Choosing the lines takes about 2 seconds a question and page on the same machine, at every level.
+
+### Showing guessed names again
+
+The fixed rules hide every capitalised word that could be a name. Our model has read the same words in their place. One setting shows a guessed name again, underlined as "maybe", where the model gives it under 1 in 10. It is `CALM_ON` in `src/details.ts`, and it is **off**, because it loosens a privacy rule.
+
+| Standard | Readable, no help | After good answers | Hidden, but on no list |
+|---|---|---|---|
+| Off, as shipped | 37 (1.4%) | 29 (1.1%) | 1,306 |
+| On | 66 (2.4%) | 54 (2.0%) | 901 |
+
+### Tried and left out
+
+- **A third, larger model**, from the Ettin encoder of 150M: about 150 MB, and about five times as slow as Standard. We trained it for 150 minutes of processor time, which was too short for its size. Figures as above, but all three worked out in Python and not through the page, which is why Standard differs a little:
+
+  | | Readable, no help | After good answers | Hidden, but on no list | Health readable |
+  |---|---|---|---|---|
+  | Standard | 34 (1.2%) | 28 (1.0%) | 1,366 | 173 |
+  | The larger model | 50 (1.8%) | 40 (1.5%) | 1,238 | 163 |
+  | Both together | 27 (1.0%) | 22 (0.8%) | 1,424 | 154 |
+
+  That is not worth 150 MB more. Trained for longer on a graphics card it may well be.
+
+- **Our model and GLiNER Edge together.** No better than ours alone, and 84 MB more.
+- **An Ettin reranker of 17M for choosing the lines.** Everything needed was picked for 169 of 180 questions, and for 171 with today's MiniLM, which is smaller.
+- **Model files from Hugging Face.** It limits downloads for each internet address, and blocked our own test machine after a few files. It would also see the visitor's address. Our own website takes files up to 100 MB, and larger ones are split.

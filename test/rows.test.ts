@@ -133,3 +133,57 @@ test('a paper of another kind may leave an amount blank, and is told to', () => 
   assert.deepEqual(m.core.work.result(job_id).rows.find(r => r.file === 'quote.md')!.values, { from: 'Pell', total: null });
   assert.match(JSON.stringify(m.fake.requests), /right_kind is false, fill in only who and what the file is about/);
 }));
+
+/** Takes a real bill for a quote, and leaves its amount blank. */
+const unsure = (r: AnswerRequest) => pushy(r).replace(/"total":410/, '"total":null');
+test('a bill taken for a quote is named beside the total and in the saved table, and the person fills it in there', () => using({ files: PAPERS, model: { answer: unsure } }, async m => {
+  const { job_id } = await m.core.startJob(me, steps(BILLS)), w = m.core.work; await finish(m.core, job_id);
+  const f = w.result(job_id).aside![0]!;
+  assert.deepEqual(w.result(job_id).aside!.map(x => [x.file, x.step, x.why, x.total]), [['quote.md', 'bill', 'wrong_kind', 'left_out']]);
+  assert.match(String(asTable(w.result(job_id)).rows.find(r => r.cells[0] === 'quote.md')!.cells.at(-1)), /^Left out of the total\. The model took this for another kind/);
+  await assert.rejects(w.fill(job_id, 'total', f.unit_id, 0, { total: 1 }), /not here any more/);
+  const asked = m.fake.requests.length;
+  await w.fill(job_id, f.step, f.unit_id, 0, { total: 58 }); await ended(m, job_id);
+  const r = w.result(job_id), row = w.result(job_id, 'bill').rows.find(x => x.file === 'quote.md')!;
+  assert.equal(r.rows[0]!.values.total, 100); assert.equal(r.aside, undefined); assert.equal(r.other_kind, undefined);
+  assert.deepEqual([row.values, row.edited, row.doubts], [{ from: 'Pell', total: 58 }, true, []]);
+  assert.equal(m.fake.requests.length, asked, 'no model is asked for a sum');
+}));
+
+test('the person can say that a file belongs as it is', () => using({ files: PAPERS, model: { answer: pushy } }, async m => {
+  const { job_id } = await m.core.startJob(me, steps(BILLS)), w = m.core.work; await finish(m.core, job_id);
+  await w.fill(job_id, 'bill', w.result(job_id).aside![0]!.unit_id, 0, {}); await ended(m, job_id);
+  assert.equal(w.result(job_id).rows[0]!.values.total, 452); assert.equal(w.result(job_id, 'bill').rows.find(x => x.file === 'quote.md')!.edited, undefined);
+}));
+
+test('a file that gave no row gets one from the person, and what the same file\'s next step makes of it is made again', () => using({ files: PAPERS, model: { answer: r => JSON.stringify(r.schema ?? {}).includes('right_kind') && r.user.includes('Quote') ? JSON.stringify({ file_is: 'Quote', right_kind: false, items: [] }) : pushy(r) } }, async m => {
+  const { rows: _, ...any } = BILLS[0]!, due = { id: 'due', title: 'Is it large', kind: 'judge', uses: ['bill'], code: { do: 'compare', left: { step: 'bill', field: 'total' }, is: '>', right: { value: 50 }, into: 'large' } };
+  const { job_id } = await m.core.startJob(me, steps([{ ...any, instruction: `${any.instruction} If it has none, return an empty list.` }, due, { ...BILLS[2]!, uses: ['bill'], code: { do: 'sum', of: 'bill', field: 'total' } }])), w = m.core.work; await finish(m.core, job_id);
+  const f = w.result(job_id).aside![0]!; assert.equal(f.file, 'quote.md');
+  await w.fill(job_id, 'bill', f.unit_id, 0, { from: 'Pell', total: 58 }); await ended(m, job_id);
+  assert.equal(w.result(job_id).rows[0]!.values.total, 100);
+  const made = w.result(job_id, 'due').rows.find(x => x.file === 'quote.md')!;
+  assert.equal(made.values.large, true); assert.equal(w.result(job_id, 'bill').rows.find(x => x.file === 'quote.md')!.edited, true);
+}));
+
+test('a list without a total: a file that gave nothing can be filled in too', () => using({}, async m => {
+  const { job_id } = await m.core.startJob(me, steps([COPY])), w = m.core.work; await finish(m.core, job_id);
+  const key = w.result(job_id).columns[0]!.key, f = w.result(job_id).empty[0]!;
+  w.edit(job_id, f.unit_id, 0, { values: { [key]: 'Ada' } });
+  const r = w.result(job_id); assert.equal(r.empty.length, 0); assert.equal(r.rows.find(x => x.file === f.file)!.values[key], 'Ada');
+}));
+
+const CHECKED = [BILLS[0]!, { id: 'sure', title: 'Look again', kind: 'check', uses: ['file', 'bill'], instruction: 'Is the amount the one in the file?' }];
+test('what the model\'s own check doubts reads as something to look at, and says what that is worth', async () => {
+  const check = (r: AnswerRequest) => JSON.stringify(r.schema ?? {}).includes('"right"') && !JSON.stringify(r.schema).includes('items') ? JSON.stringify({ right: !r.user.includes('Birk'), why: 'The amount is 3.' }) : pushy(r);
+  const scores = (doubted_right?: { doubted: number; of: number }) => { const f = () => [{ kind: 'check' as const, right: 0.6, low: 0.5, high: 0.7, basis: 'tested_by_us' as const, tasks: 72, suggestion: 'check_more' as const, ...(doubted_right && { doubted_right }) }]; return { forPerson: f, forClaude: f, mark() {} } };
+  for (const [d, says] of [[{ doubted: 25, of: 36 }, /it also doubted 25 of 36 right answers, so a doubt is no proof/], [undefined, /its doubt can be mistaken/]] as const) await using({ files: { 'bill-a.md': PAPERS['bill-a.md'], 'bill-b.md': PAPERS['bill-b.md'] }, model: { answer: check }, core: { scores: scores(d) } }, async m => {
+    const { job_id } = await m.core.startJob(me, steps(CHECKED, { result: 'bill' })), seen = await finish(m.core, job_id), r = m.core.work.result(job_id);
+    assert.deepEqual(r.rows.map(x => x.doubts.map(y => [y.why, y.by_model])), [[], [['Look at this. The reason the check gave: The amount is 3.', true]]]);
+    assert.match(r.about_checks!, says);
+    const cell = String(asTable(r).rows.find(x => x.cells[0] === 'bill-b.md')!.cells.at(-1));
+    assert.match(cell, /^Look at this\./); assert.match(cell, says);
+    const told = seen.results.flatMap(x => x.doubts ?? []); assert.equal(told.length, 1); assert.match(told[0]!, /^Look at this\./); assert.match(told[0]!, says);
+    for (const t of [cell, told[0]!, r.about_checks!]) assert.ok(!/\bwrong\b/i.test(t));
+  });
+});
