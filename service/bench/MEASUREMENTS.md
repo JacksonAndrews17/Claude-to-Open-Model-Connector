@@ -196,3 +196,16 @@ After the miss above, three more rules were added: words for relatives used as a
 - One team name and one "Mum" in a table.
 
 The rules added after each set fixed what those sets showed, and new files showed something else. Over the last five unseen sets together, 36 of 1,817 stayed readable (2.0%), but the harder two are well above the mark. No more rules are added until it is decided whether the method changes.
+
+## Asking the person, and the marks for the eleventh set, written 2027-01-02 before the set exists
+
+The small model gave a low score to all 20 names, addresses and numbers that stayed readable on `sets/tenth`, such as "grace" and "PS". The page now asks about such words before anything can be sent: "Could any of these be private?", with "Hide it" and "Claude can see it" for each, and neither chosen in advance. At most five are asked. Some come from rules for flat numbers and homes described in words.
+
+This gives two figures, and the second does not replace the first:
+
+1. **With no help:** what is readable in the lines if the person changes nothing. The mark stays at 2%. It was missed with 3.8% and 4.3%, and asking can't improve it.
+2. **With good answers:** what is still readable after the person hides every word asked about that is private. It is only as good as the person's answers. The mark is 2%.
+
+`sets/eleventh` will have 30 files and 90 questions, written by helpers that have not seen the rules or the older sets. Nobody working on the rules will read it before it is run once. The other marks: at most 5 words asked about for any question and at most 2 on average, and with the lines as they are after good answers, at least 68 of 90 answers right and at most 9 wrong. Health details have no mark, and are published in both ways.
+
+On `sets/tenth`, which was used to choose what to ask, the first figure is 19 of 443 and the second 1 of 443, with 0.9 words asked about for each question.

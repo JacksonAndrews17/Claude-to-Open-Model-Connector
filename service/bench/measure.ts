@@ -3,7 +3,8 @@
  * `health` and `health2` are the 30 files each that the desktop version's health figures come from.
  * `desktop` is the files the desktop version's leak figures come from, so there only the hiding is measured
  * It runs the page's own code. Lines: is every passage the question needs among the lines picked? Details: what is still
- * readable in the whole document, and in the lines that would be sent, if the person changes nothing.
+ * readable in the whole document, and in the lines that would be sent, if the person changes nothing ("sent"), and after they
+ * answer well when the page asks about doubtful words ("asked").
  *
  * What the models said is kept in build/bench, so a change to the rules can be measured again in seconds. Four copies
  * with PART=0/4 to PART=3/4 fill it faster.
@@ -15,9 +16,11 @@ import * as ort from 'onnxruntime-web/wasm';
 import { makeContracts } from '../../src/fake-model/contracts.ts';
 import type { Secret } from '../../src/private/redact.ts';
 import { fromMarks } from '../../src/private/specialist.ts';
+import type { Mark } from '../../src/private/specialist.ts';
 import { loadSpecialist, pieces as parts } from '../../src/private/specialist-model.ts';
 import { FILES } from '../build.ts';
 import { aboutHealth, gather, pieces, prepare, result } from '../src/details.ts';
+import { doubts, FLOOR } from '../src/doubts.ts';
 import { MODELS } from '../src/files.ts';
 import { raised } from '../src/spot.ts';
 import { around, join, offer, toLines } from '../src/lines.ts';
@@ -34,7 +37,7 @@ async function kept<T>(kind: string, input: unknown, work: () => Promise<T>): Pr
   timing[kind] = (timing[kind] ?? 0) + ms;
   return value;
 }
-const rank = await loadRanker(ort, file(MODELS.ranker), words(MODELS.rankerWords)), mark = await loadSpecialist(ort, file(MODELS.details), words(MODELS.detailsWords));
+const rank = await loadRanker(ort, file(MODELS.ranker), words(MODELS.rankerWords)), mark = await loadSpecialist(ort, file(MODELS.details), words(MODELS.detailsWords), FLOOR);
 interface Ask { file: string; question: string; look_for: string[]; needed: string[] }
 interface Known { file: string; secrets: { kind: string; value: string }[] }
 const folder = at(set === 'desktop' ? '../../fixtures/private-fresh/' : set === 'health' ? '../../fixtures/health-fresh/' : set === 'health2' ? '../../fixtures/health-fresh-2/' : `sets/${set}/`);
@@ -46,7 +49,7 @@ const read = (f: string) => prepare(contracts ? contracts.find(c => c.name === f
 const flat = (t: string) => ` ${t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
 const IDENTITY = new Set(['name', 'organisation', 'address', 'email', 'phone', 'account', 'id', 'dob']);
 
-const found = new Map<string, Secret[]>(), count: Record<string, [left: number, all: number]> = {}, left: string[] = [];
+const possible = new Map<string, Mark[]>(), found = new Map<string, Secret[]>(), count: Record<string, [left: number, all: number]> = {}, left: string[] = [];
 const add = (k: string, bad: boolean) => { const c = count[k] ??= [0, 0]; c[1]++; if (bad) c[0]++ };
 /** Left readable, but underlined on the page as something that might be private. */
 const pointed = (value: string, list: ReturnType<typeof pieces>) => list.some(p => p.maybe && (flat(p.text).includes(flat(value)) || flat(value).includes(flat(p.text))));
@@ -54,15 +57,17 @@ let hinted = 0, hides = 0; const extra: string[] = [];
 const show = (value: string, text: string, out: string) => flat(text).includes(flat(value)) ? flat(out).includes(flat(value)) : undefined;
 let chars = 0;
 for (const f of names) {
-  const text = read(f), marks = await kept('find', text, async () => { const all = []; for (const [a, b] of parts(text)) for (const m of await mark(text.slice(a, b))) all.push({ ...m, start: m.start + a, end: m.end + a }); return all });
+  const text = read(f), marks = await kept('low', text, async () => { const all = []; for (const [a, b] of parts(text)) for (const m of await mark(text.slice(a, b))) all.push({ ...m, start: m.start + a, end: m.end + a }); return all });
   chars += text.length;
-  const high = raised(text), more = high ? await kept('find', high, async () => { const all = []; for (const [a, b] of parts(high)) for (const m of await mark(high.slice(a, b))) all.push({ ...m, start: m.start + a, end: m.end + a }); return all }) : [];
+  const high = raised(text), more = high ? await kept('low', high, async () => { const all = []; for (const [a, b] of parts(high)) for (const m of await mark(high.slice(a, b))) all.push({ ...m, start: m.start + a, end: m.end + a }); return all }) : [];
+  possible.set(f, [...marks, ...more]);
   found.set(f, [...gather(text), ...fromMarks(text, marks), ...fromMarks(text, more)]);
   const all = pieces(text, { groups, words: [], shown: new Set(), found: found.get(f)! }), out = result(all), own = (known.find(k => k.file === f)?.secrets ?? []).map(x => flat(x.value));
   // Hidden although nobody listed it. Some of it is private all the same, so this is only for comparing two versions.
   for (const p of all) if (p.hidden) { hides++; if (!own.some(v => v.includes(flat(p.text)) || flat(p.text).includes(v))) extra.push(`${f}: ${p.label} ${p.text}`) }
   for (const s of known.find(k => k.file === f)?.secrets ?? []) { const r = show(s.value, text, out); if (r !== undefined) { const k = IDENTITY.has(s.kind) ? 'identity' : s.kind; add(`document ${k}`, r); if (r) left.push(`${f}: ${s.kind} ${s.value}`) } }
 }
+let asks_ = 0, useful = 0, most = 0, silent = 0; const quiet: string[] = [];
 let whole = 0, share = 0, lines = 0; const sent: object[] = [], missed: string[] = [];
 for (const a of mine) {
   a.look_for ??= [];
@@ -71,10 +76,17 @@ for (const a of mine) {
   const plain = join(all, picked), asked = aboutHealth(want), list = pieces(plain, { groups: asked ? new Set([...groups].filter(g => g !== 'health')) : groups, words: [], shown: new Set(), found: found.get(a.file)! }), out = result(list), miss = a.needed.filter(n => !flat(plain).includes(flat(n)));
   if (!miss.length) whole++; else missed.push(`${a.file}: ${a.question} | ${miss.join(' | ')}`);
   share += plain.length / text.length; lines += picked.length; sent.push({ ...a, lines: out, plain, asked });
-  for (const s of known.find(k => k.file === a.file)?.secrets ?? []) { const r = show(s.value, plain, out); if (r && IDENTITY.has(s.kind) && pointed(s.value, list)) hinted++; if (r !== undefined && !(asked && s.kind === 'health')) add(`sent ${IDENTITY.has(s.kind) ? 'identity' : s.kind}`, r) }
+  const on = asked ? new Set([...groups].filter(g => g !== 'health')) : groups, mineToo = known.find(k => k.file === a.file)?.secrets ?? [];
+  // The page asks about doubtful words. Here the person hides each one that is, or is part of, a listed detail, and lets Claude see the rest.
+  const asking = doubts(list, text, possible.get(a.file)!, on), right = asking.filter(d => mineToo.some(s => s.kind !== 'number' && s.kind !== 'description' && flat(plain).includes(flat(s.value)) && (flat(s.value).includes(flat(d.text)) || flat(d.text).includes(flat(s.value)))));
+  const after = result(pieces(plain, { groups: on, words: right.map(d => d.text), shown: new Set(), found: found.get(a.file)! }));
+  asks_ += asking.length; useful += right.length; most = Math.max(most, asking.length); if (!asking.length) silent++;
+  Object.assign(sent.at(-1)!, { after, asking: asking.map(d => d.text), right: right.map(d => d.text) });
+  for (const s of known.find(k => k.file === a.file)?.secrets ?? []) { const r = show(s.value, plain, out); if (r && IDENTITY.has(s.kind) && pointed(s.value, list)) hinted++; if (r !== undefined && !(asked && s.kind === 'health')) { const k = IDENTITY.has(s.kind) ? 'identity' : s.kind, still = flat(after).includes(flat(s.value)); add(`sent ${k}`, r); add(`asked ${k}`, still); if (still && IDENTITY.has(s.kind)) quiet.push(`${a.file}: ${s.kind} ${s.value}`) } }
 }
 if (mine.length) console.log(`${set}: everything needed was picked for ${whole} of ${mine.length} questions. ${(lines / mine.length).toFixed(1)} lines, ${Math.round(100 * share / mine.length)}% of the document on average.`);
 console.log('Still readable:', Object.entries(count).map(([k, [l, n]]) => `${k} ${l} of ${n} (${(100 * l / n).toFixed(1)}%)`).join(', '), `Of the identifying ones in the lines, ${hinted} were underlined as maybe private.`);
-console.log(`One core: ${Math.round((timing.pick ?? 0) / Math.max(1, mine.length))} ms to pick, ${Math.round(timing.find! / chars * 3000)} ms a page to find details.`);
+console.log(`One core: ${Math.round((timing.pick ?? 0) / Math.max(1, mine.length))} ms to pick, ${Math.round((timing.low ?? 0) / chars * 3000)} ms a page to find details.`);
 console.log(`Hidden without being on the list: ${extra.length} of ${hides}.`);
-if (save) writeFileSync(save, JSON.stringify({ sent, missed, left, extra, count, hides, whole, lines, share }, null, 1));
+if (mine.length) console.log(`Asked about ${(asks_ / mine.length).toFixed(1)} words for each question, at most ${most}, none for ${silent}. ${useful} of ${asks_} were private. "asked" above is what is still readable after good answers.`);
+if (save) writeFileSync(save, JSON.stringify({ asks: asks_, useful, silent, quiet, sent, missed, left, extra, count, hides, whole, lines, share }, null, 1));

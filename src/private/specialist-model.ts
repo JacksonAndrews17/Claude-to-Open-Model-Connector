@@ -38,7 +38,8 @@ export function pieces(text: string, size = PIECE_CHARS): [start: number, end: n
   return out;
 }
 
-export async function loadSpecialist<T>(runtime: Runtime<T>, model: Uint8Array, words: Words): Promise<(piece: string) => Promise<Mark[]>> {
+/** `least` is the lowest score that is kept. Lower ones are only for asking the person: fromMarks() in specialist.ts still drops everything below its own limit. */
+export async function loadSpecialist<T>(runtime: Runtime<T>, model: Uint8Array, words: Words, least: number = SURE.usual): Promise<(piece: string) => Promise<Mark[]>> {
   const session = await runtime.InferenceSession.create(model, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
   const encode = (w: string) => words.encode(w, { add_special_tokens: false }).ids;
   const labels = Object.keys(LABELS), head = [CLS, ...labels.flatMap(l => [ENT, ...l.split(' ').flatMap(encode)]), SEP];
@@ -60,9 +61,9 @@ export async function loadSpecialist<T>(runtime: Runtime<T>, model: Uint8Array, 
       let sure = at(i, c, 0);
       for (let e = i; e < found.length && e < i + MOST_WORDS; e++) {
         sure = Math.min(sure, at(e, c, 2));
-        if (!(sure >= SURE.usual)) break;
+        if (!(sure >= least)) break;
         const score = Math.min(sure, at(e, c, 1)), key = `${i}:${e}`;
-        if (score >= SURE.usual && score > (best.get(key)?.score ?? 0)) best.set(key, { start: found[i]!.at, end: found[e]!.end, label: labels[c]!, score });
+        if (score >= least && score > (best.get(key)?.score ?? 0)) best.set(key, { start: found[i]!.at, end: found[e]!.end, label: labels[c]!, score });
       }
     }
     return [...best.values()];
