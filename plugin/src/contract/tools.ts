@@ -19,9 +19,9 @@ export const WITH_PERSON_NOTE = 'This job and its results are in the Halfdoor ap
 /** For a job Claude follows, while the person holds everything. */
 export const PAUSED_NOTE = 'The person paused all jobs. This one goes on once they press "Go on" in the Halfdoor app. Tell them, and don\'t keep checking until they say they have.';
 
-/** The same, where the person chose that Claude may know how far such a job is. */
-/** Rests on the settings alone, never on what is in a file. */
+/** For open jobs and private trials. Rests on the settings alone, never on what is in a file. */
 export const TURNS_NOTE = 'Several local models take turns on this job, each for all the files, so the first results come late and then close together. It is working. Check again in a few minutes.';
+/** The same, where the person chose that Claude may know how far such a job is. */
 export const WITH_PERSON_PROGRESS_NOTE = 'This job\'s results are in the Halfdoor app on the person\'s computer. They chose to let you see how far it is, and nothing else. You get no answers from it.';
 
 export const Progress = z.strictObject({

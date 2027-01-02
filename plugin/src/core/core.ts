@@ -152,7 +152,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
 
   const scans: Scans = new Map(), numbers = createNumbers(home);
   let limits!: Limits;
-  let cfg!: Config, sources!: Sources, model!: ModelClient, client!: (name: string) => ModelClient, levels: Levels | undefined, stamp = '';
+  let cfg!: Config, sources!: Sources, model!: ModelClient, client!: (name: string, /** Only to see how good it is, so the person has nothing to choose about saved text yet. */ trying?: boolean) => ModelClient, levels: Levels | undefined, stamp = '';
   const own = o.own ?? createOwnOllama({ atOnce: () => cfg.model.max_parallel }), savedAt = o.savedAt ?? savedByOllama;
   let engine: Engine | undefined;
   const stored = createStored({ home, on: () => limits.keep_results === 'disk' });
@@ -172,8 +172,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     cfg = next; sources = createSources(next, home, scans, mail);
     // An open folder can use a computer that only the settings file names, as it always could. A private one is refused then.
     const place = modelPlace(home, next);
-    client = name => createModelClient(name === next.model.name ? next : { ...next, model: { ...(({ context_tokens: _, ...m }) => m)(next.model), name } }, place === 'agreed' ? () => stillTheSame(home, next.model.base_url, o.other) : undefined,
-      place === 'here' ? { ollama: own, allowed: () => readAgreed(home).saved === true, told: x => { if (x) savers.add(name); else savers.delete(name); saves = savers.size > 0 } } : undefined, seat);
+    client = (name, trying) => createModelClient(name === next.model.name ? next : { ...next, model: { ...(({ context_tokens: _, ...m }) => m)(next.model), name } }, place === 'agreed' ? () => stillTheSame(home, next.model.base_url, o.other) : undefined,
+      place === 'here' ? { ollama: own, allowed: () => readAgreed(home).saved === true, told: x => { if (trying) return; if (x) savers.add(name); else savers.delete(name); saves = savers.size > 0 } } : undefined, seat);
     model = client(next.model.name); stamp = s;
     levels?.folders(); // Notes any setting that became stricter.
   };
@@ -237,7 +237,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   });
   const scores = Object.assign(createScores({
     home, now, stopped: () => stopped || closed,
-    use(name) { reload(); return cfg.model.name === UNCHOSEN || (name !== undefined && name !== cfg.model.name && modelPlace(home, cfg) !== 'here') ? undefined : { model: name === undefined || name === cfg.model.name ? model : client(name), name: name ?? cfg.model.name, origin: new URL(cfg.model.base_url).origin } },
+    use(name) { reload(); return cfg.model.name === UNCHOSEN || (name !== undefined && name !== cfg.model.name && modelPlace(home, cfg) !== 'here') ? undefined : { model: name === undefined || name === cfg.model.name ? model : client(name, !Object.values(teamNow()).includes(name)), name: name ?? cfg.model.name, origin: new URL(cfg.model.base_url).origin } },
     needed: () => unseen.active || acts.busy() || preview.running || chat.running || [...jobs.values()].some(j => !ENDED.has(j.status) && (j.queue.length > 0 || j.running.size > 0)),
   }), o.scores);
   /** Files already used in a trial of each folder, so that the next one takes others. */
@@ -329,7 +329,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     for (const [kind, name] of Object.entries(work.used(p)) as [WorkKind, string][]) {
       let one = made.get(name);
       if (!one) {
-        const use = client(name), { context_tokens, installed } = await use.probe();
+        const use = client(name), { context_tokens, installed } = await use.probe().catch((e: unknown) => { if (mustChoose()) core.onWaiting?.(); throw e });
         if (installed === false) throw new LwError('model_offline', `The model chosen for some steps, ${name}, is not on this computer any more. The person can choose another one, or go back to one model, in the Halfdoor app under Settings, The model that reads your files.`);
         made.set(name, one = { name, model: use, context: context_tokens });
       }

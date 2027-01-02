@@ -197,7 +197,7 @@ export function createScores(o: ScoresOptions): LocalScores {
       run = undefined;
     } catch (e) {
       if (!(e instanceof LwError)) console.error('the short check failed:', (e as Error).name);
-      end(r, r.abort.signal.aborted || (e instanceof LwError && e.code === 'cancelled') ? 'stopped' : 'failed', e instanceof LwError ? e.message : 'Something went wrong inside Halfdoor.');
+      end(r, r.abort.signal.aborted || (e instanceof LwError && e.code === 'cancelled') ? 'stopped' : 'failed', r.other && e instanceof LwError && e.code === 'needs_confirmation' ? 'Ollama would save a readable copy of what this model reads, and Halfdoor could not prevent that, so it was not asked. If you give it a kind of work, Halfdoor asks you first what to do.' : e instanceof LwError ? e.message : 'Something went wrong inside Halfdoor.');
     }
   }
   function keep(r: Run): void {
