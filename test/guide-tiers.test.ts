@@ -37,7 +37,8 @@ test('every computer from 4 to 512 GB gets two to four models from two makers or
 });
 
 test('the suggestions follow the parts, not the memory alone', () => {
-  assert.match(names(mac(16, 'm3'))[0]!, /Nemotron-3\.5-Bolt-E4B/);
+  assert.equal(names(mac(16, 'm3'))[0], 'qwen3.5:4b');
+  assert.ok(names(mac(16, 'm3')).includes('qwen3.5:9b'), 'offered as a tight fit, with a note');
   const level = (c: Computer) => suggest(c)[0]!.model.level;
   assert.ok(level(pc(32, 24)) > level(pc(32)), 'a graphics card allows a stronger one');
   assert.ok(level(mac(64, 'm4 pro')) > level(mac(16, 'm4')));
@@ -50,7 +51,7 @@ test('the suggestions follow the parts, not the memory alone', () => {
 test('advice on memory: none when it fits, and never a refusal', () => {
   const of = (c: Computer, name: string) => offersFor(c, () => false).find(o => o.name === name)!;
   assert.equal(of(mac(16, 'm3'), 'qwen3.5:4b').note, undefined);
-  assert.match(of(mac(16, 'm3'), 'qwen3.5:9b').note!, /16 GB of memory.*used up to 10 GB in our tests.*Nemotron 3\.5 Bolt E4B is the better choice/);
+  assert.match(of(mac(16, 'm3'), 'qwen3.5:9b').note!, /16 GB of memory.*used up to 10 GB in our tests.*Qwen3\.5 4B is the better choice/);
   assert.match(of(mac(16, 'm3'), 'gpt-oss:20b').note!, /by our estimate.*too little/);
   assert.match(of(pc(4), 'granite4.2:3b').note!, /too little.*another|too little.*16 GB works better/);
   assert.equal(offersFor(pc(4), () => false).length, MODELS.length, 'the whole list is there on any computer');

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { crc32, deflateRawSync } from 'node:zlib';
 import { xlsx } from '../src/core/excel.ts';
+import { workbook } from '../src/core/sheets.ts';
+import { unzip } from '../src/core/office.ts';
 import { extractAll } from '../src/core/extract.ts';
 
 function zip(files: Record<string, string | Buffer>, declared: Record<string, number> = {}): Buffer {
@@ -182,4 +184,13 @@ test('a large sheet is quick', () => {
 test('reads inside the locked-down process', async () => {
   assert.deepEqual(await extractAll(book([{ name: 'S', rows: row(str('Invented')) }]), { kind: 'xlsx' }), { text: '## Sheet: S\nInvented' });
   await assert.rejects(extractAll(book([{ name: 'S', rows: '' }]), { kind: 'xlsm' }), { code: 'unreadable_file' });
+});
+
+test('the browser version gets rows of equal length, titles apart and an empty row between tables', () => {
+  const at = (r: number, ...cells: string[]) => `<row r="${r}">${cells.join('')}</row>`;
+  const rows = at(1, str('Crew 2026', 'A1')) + at(2, str('Name', 'A2'), str('Phone', 'B2'), str('Van', 'C2')) + at(3, str('Oona Vey', 'A3'), str('a|b', 'B3')) + at(4, str('Bram Holt', 'A4'), str('C2', 'C4'))
+    + at(6, str('Item', 'B6'), str('Cost', 'C6')) + at(7, str('Rope', 'B7'), n(4, 0, 'C7'));
+  const file = book([{ name: 'S', rows }]);
+  assert.equal(workbook(unzip(file), true), '## Sheet: S\n\nCrew 2026\nName | Phone | Van\nOona Vey | a/b | \nBram Holt |  | C2\n\nItem | Cost\nRope | 4');
+  assert.match(xlsx(file), /Oona Vey \| a\|b\nBram Holt/);
 });

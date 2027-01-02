@@ -67,3 +67,6 @@ select { width: 100%; font: inherit; color: inherit; background: var(--bg); bord
 #levels { margin: 0 0 16px } #level-name { margin-left: .3em } #levels fieldset { border: 0; margin: 0; padding: 0 } #levels legend { padding: 0 0 8px }
 .level { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; margin: 0; padding: 10px 0; border-top: 1px solid var(--line); font-weight: 400 } .level input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--main) }
 #cannot-less { margin-top: 20px }
+.part { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px } .plain { border: 1px solid var(--edge); background: var(--card); color: var(--text) } .ask.app { margin: 24px 0 0 } #kept-chat { justify-content: space-between; border-top: 1px solid var(--line); padding-top: 10px } #kept-chat p { margin: 0 }
+#here { max-width: 680px; margin: 0 auto } #here-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.0625rem } #here-text:empty::before { content: 'The answer appears here.'; color: var(--soft) } #here-lines { padding-left: 20px; margin: 0; overflow-wrap: anywhere } #here-after .row { flex-wrap: wrap } #here-busy progress { max-width: none }
+#here-part { margin: 12px 0 0 }

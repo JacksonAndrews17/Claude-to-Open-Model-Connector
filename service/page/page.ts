@@ -7,8 +7,10 @@ import { appReason, Doc, pagesOf, SLOW, timeLeft } from '../src/work.ts';
 import type { Opened } from '../src/work.ts';
 import type { Group, Piece } from '../src/details.ts';
 import type { Secret } from '../../src/private/redact.ts';
-import { LEVELS, lighter, START, totalOf } from '../src/files.ts';
+import { choose, machine } from '../src/choose.ts';
+import { LEVELS, lighter, totalOf } from '../src/files.ts';
 import type { Level } from '../src/files.ts';
+import * as chat from './answer.ts';
 import { read, Say } from './files.ts';
 import { Helper, Stopped } from './helper.ts';
 
@@ -17,7 +19,7 @@ const button = (id: string) => $<HTMLButtonElement>(id), box = (id: string) => $
 function make<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]>, ...kids: (Node | string)[]): HTMLElementTagNameMap[K] { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
 const SEND = fromLink(location.hash) ? 'Send to Claude' : 'Copy these lines';
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const SCREENS = ['start', 'cannot', 'work', 'pages', 'review', 'done'] as const;
+const SCREENS = ['start', 'cannot', 'work', 'pages', 'review', 'here', 'done'] as const;
 
 /** From the link Claude gave. Without it the page still works, and the person copies the answer instead. */
 const link = fromLink(location.hash), session = link?.session;
@@ -70,22 +72,37 @@ let onload = () => {};
 const early = () => { if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) prepareModels().catch(() => {}) };
 
 // ---------- How carefully to look ----------
-/** Only the person changes the level, and the page says what each one is like. */
+/** Halfdoor picks for the computer and the document until the person chooses. The page always says which one it uses, and why. */
 const ORDER = Object.keys(LEVELS) as Level[];
-/** The level chosen last time in this browser. */
-try { helper.use(ORDER.find(l => l === localStorage.getItem('halfdoor-level')) ?? START) } catch { /* This browser keeps nothing. */ }
+/** The level the person chose in this browser. Undefined while Halfdoor picks. */
+let chose: Level | undefined, why = '';
+const recall = (key: string) => { try { return localStorage.getItem(key) ?? undefined } catch { return undefined } };
+const auto = (chars = 0) => choose(machine(navigator, Number(recall('halfdoor-pace')) || undefined), chars);
+chose = ORDER.find(l => l === recall('halfdoor-level'));
+{ const first = auto(); why = first.why; helper.use(chose ?? first.level) }
 function levels() {
+  const pick = (on: boolean, take: () => void, name: string, about: string) => make('label', { className: 'level' },
+    make('input', { type: 'radio', name: 'level', checked: on, onchange: () => { const going = !!ready; take(); if (going) early() } }), make('span', {}, make('b', {}, name), ` ${about}`));
   $('level-name').textContent = LEVELS[helper.level].name;
-  $('level-list').replaceChildren(...ORDER.map(l => make('label', { className: 'level' },
-    make('input', { type: 'radio', name: 'level', checked: l === helper.level, onchange: () => { const going = !!ready; setLevel(l); if (going) early() } }),
-    make('span', {}, make('b', {}, LEVELS[l].name), ` ${LEVELS[l].about} ${mb(totalOf(l))} MB.`))));
+  $('level-list').replaceChildren(pick(!chose, () => letPick(), 'Let Halfdoor choose.', 'It takes the quicker one on a light computer or for a long document, and always says which one it uses.'),
+    ...ORDER.map(l => pick(l === chose, () => setLevel(l), LEVELS[l].name, `${LEVELS[l].about} ${mb(totalOf(l))} MB.`)));
+  const other = ORDER.find(l => l !== helper.level)!;
+  for (const id of ['using', 'using-start']) $(id).querySelector('span')!.textContent = `Using ${LEVELS[helper.level].name}, ${chose ? 'as you chose' : why}.`;
+  const b = $('using').querySelector('button')!; b.textContent = `Use ${LEVELS[other].name}`; b.onclick = () => setLevel(other);
+}
+function letPick(chars = 0) {
+  chose = undefined; try { localStorage.removeItem('halfdoor-level') } catch { /* Nothing was kept. */ }
+  const now = auto(chars); why = now.why; change(now.level); levels();
 }
 /** What was read stays read. The browser keeps the choice for next time. */
 function setLevel(level: Level) {
-  try { localStorage.setItem('halfdoor-level', level) } catch { /* Then it lasts until this page is closed. */ }
+  chose = level; try { localStorage.setItem('halfdoor-level', level) } catch { /* Then it lasts until this page is closed. */ }
+  change(level); levels();
+}
+function change(level: Level) {
   if (level === helper.level) return;
   helper.use(level); ready = undefined; details = false; got = 0; pace = 0;
-  levels(); void helper.kept().then(yes => { $('first').hidden = yes; first() });
+  void helper.kept().then(yes => { $('first').hidden = yes; first() });
   if (!$('review').hidden) { refresh(); choice(); draw(); void check() }
 }
 /** A button for the next lighter level, with what it misses. */
@@ -129,7 +146,8 @@ async function answer() {
   const texts = wanted(), size = texts.reduce((n, d) => n + d.length, 0), mine = ++run, going = () => mine === run;
   // What Claude wants to find counts only while its question is unchanged.
   const asks = [question, ...(link && question === link.question ? link.look : [])];
-  $('slow').hidden = true; screen('work'); state('Getting ready', 'Starting in your browser.', 0);
+  leaveHere(); $('slow').hidden = true; screen('work'); state('Getting ready', 'Starting in your browser.', 0);
+  if (!chose) letPick(size);
   onload = () => { if (going()) state(helper.first ? 'Setting up your browser' : 'Getting ready', helper.first ? `${loading()}. Your browser keeps it, so this happens once. Your lines show before it is finished.` : 'Starting in your browser.', got * 100) };
   try {
     onload(); await prepareModels(); onload = () => {};
@@ -152,7 +170,7 @@ async function answer() {
     docs = next; quick = false; pace = 0; spent = performance.now() - start; answers.clear(); skipped = false; healthy = aboutHealth(asks); shown = new Set(); counted = false;
     $('asked').textContent = question + (range ? ` (pages ${range.from} to ${range.to} of ${range.of})` : '');
     $('scanned').hidden = !opened.some(d => d.scanned); $('about-health').hidden = !(healthy || docs.some(d => healthText(d.text)));
-    screen('review'); refresh(); choice(); draw(); void check();
+    screen('review'); refresh(); choice(); draw(); void check(); void offerHere(); tellApp('app-more');
   } catch (e) {
     if (!going() || e instanceof Stopped) return;
     console.warn(e); cannot(e instanceof Error ? e.message : '', () => void answer());
@@ -172,6 +190,7 @@ async function check() {
       if (mine !== run || !d || part === undefined) break;
       const start = performance.now(), marks = await helper.find(d.piece(part)), took = performance.now() - start;
       if (mine !== run) break;
+      if (helper.level === 'standard' && helper.pace) try { localStorage.setItem('halfdoor-pace', helper.pace.toFixed(1)) } catch { /* Then the page guesses again next time. */ }
       d.read(part, marks); pace = pace ? .7 * pace + .3 * took : took; spent += took;
       if (left() && performance.now() - drawn > 700) { refresh(); draw(); drawn = performance.now() } else progress();
     }
@@ -324,24 +343,56 @@ async function send() {
       $('done-title').textContent = 'Copied. Paste it into your chat with Claude.';
       $('done-text').textContent = 'Nothing was sent from this page.';
     }
-    sent = list; $('undo').hidden = !session; screen('done'); fill(); app();
+    sent = list; $('undo').hidden = !session; screen('done'); fill(); tellApp('app');
   } catch { notice(session ? "It couldn't be sent. Check your connection and try again." : "It couldn't be copied. Select the text and copy it yourself.") } finally { button('send').disabled = !text || open() > 0 || !checked() }
 }
-/** One line about the app, only when it would really have helped, and once for each reason in this browser. */
+/** What the app would do better with this document. One line in a quiet place on each screen, and never in the way. */
 let counted = false;
-function app() {
-  let times = 0, told: string[] = [];
-  try {
-    times = Number(localStorage.getItem('halfdoor-times') ?? 0) + (counted ? 0 : 1); told = (localStorage.getItem('halfdoor-told') ?? '').split(' ');
-    if (times < 4) localStorage.setItem('halfdoor-times', String(times));
-  } catch { /* Then a reason can come up again on the next visit. */ }
-  counted = true;
-  const reason = appReason({ files: opened.length, scanned: opened.some(d => d.scanned), seconds: spent / 1000, times });
-  $('app').hidden = !reason || told.includes(reason.why);
-  if (!reason || $('app').hidden) return;
-  $('app').querySelector('span')!.textContent = reason.text;
-  try { localStorage.setItem('halfdoor-told', [...told, reason.why].join(' ').trim()) } catch {}
+function tellApp(at: 'app' | 'app-more' | 'app-here') {
+  let times = Number(recall('halfdoor-times') ?? 0);
+  if (!counted) { counted = true; times++; try { if (times < 4) localStorage.setItem('halfdoor-times', String(times)) } catch { /* Then every visit counts as the first. */ } }
+  const reason = appReason({ files: opened.length, scanned: opened.some(d => d.scanned), health: !$('about-health').hidden, seconds: spent / 1000, times });
+  $(at).querySelector('span')!.textContent = reason.text;
 }
+
+// ---------- Answering on this computer ----------
+/** Nothing from this part goes anywhere. It starts only when the person asks, and a download only after they saw its size. */
+let able: ReturnType<typeof chat.canAnswer> | undefined, answering: AbortController | undefined;
+const gb = (chat.CHAT.bytes / 1e9).toFixed(1);
+async function offerHere() {
+  const mine = run, ok = (await (able ??= chat.canAnswer().catch(() => ({ ok: false as const, why: 'browser' as const })))).ok, has = ok && await chat.kept().catch(() => false);
+  $('kept-chat').hidden = !has;
+  if (mine !== run) return;
+  $('offer-here').hidden = !ok;
+  $('offer-size').textContent = has ? 'The model is already in your browser.' : `The first time, your browser downloads ${gb} GB and keeps it. That is ${chat.CHAT.name} by ${chat.CHAT.maker}, a free model.`;
+  button('answer-here').textContent = has ? 'Answer here' : `Download ${gb} GB and answer here`;
+}
+function leaveHere() { answering?.abort(); answering = undefined; $('offer-here').hidden = true }
+async function answerHere() {
+  answering?.abort();
+  const stop = answering = new AbortController(), going = () => answering === stop, question = $('asked').textContent!;
+  // One text for all documents, and the chosen lines counted through it.
+  let before = 0; const picks = docs.flatMap(d => { const p = [...d.picked].sort((a, b) => a - b).map(n => n + before); before += d.lines.length; return p });
+  const lines = docs.flatMap(d => d.lines), chosenLines = picks.map(n => lines[n]!);
+  $('here-question').textContent = question; $('here-text').textContent = ''; $('here-part').hidden = true; $('here-after').hidden = true; $('here-busy').hidden = false; $('here-title').textContent = 'Answering on this computer';
+  $('here-lines').replaceChildren(...chosenLines.map(l => make('li', {}, l))); $('here-from').hidden = !chosenLines.length;
+  const say = (words: string, value?: number) => { $('here-state').textContent = words; const bar = $<HTMLProgressElement>('here-bar'); if (value === undefined) bar.removeAttribute('value'); else bar.value = value };
+  screen('here'); say('Getting the model ready.');
+  try {
+    await chat.load((done, total) => { if (going()) say(done < total ? `Downloading: ${(done / 1e9).toFixed(1)} of ${(total / 1e9).toFixed(1)} GB. Your browser keeps it, so this happens once.` : 'Starting the model.', done < total ? 100 * done / total : undefined) }, stop.signal);
+    if (!going()) return;
+    say('Reading your document.');
+    const out = await chat.answer({ question, text: lines.join('\n'), picks }, t => { if (going()) { $('here-text').textContent = t; say('Writing the answer.') } }, stop.signal);
+    if (!going()) return;
+    $('here-text').textContent = out.text; $('here-part').hidden = !out.partial; $('here-busy').hidden = true; $('here-after').hidden = false; $('here-title').textContent = 'The answer, from this computer'; $('here-title').focus();
+    $('kept-chat').hidden = false; tellApp('app-here');
+  } catch (e) {
+    if (!going()) return;
+    console.warn(e); answering = undefined; screen('review');
+    notice((e as Error)?.message === 'download' ? "The model couldn't be downloaded. Check your connection, or send the lines to Claude instead." : "This computer couldn't answer by itself. You can still send the lines to Claude. Nothing was sent.");
+  }
+}
+
 async function undo() {
   try { const r = await fetch(api(), { method: 'DELETE' }); if (!r.ok) return notice(await problem(r)) } catch { return notice("It couldn't be taken back. Check your connection and try again.") }
   screen('review'); notice('Our copy is deleted. If Claude had already collected it, Claude still has it.');
@@ -351,7 +402,7 @@ function fill() {
   $('filled').hidden = !reply.trim(); $('filled-text').textContent = out;
   $('filled-note').textContent = missing.length ? `Not in your answer, so left as they are: ${missing.join(', ')}` : '';
 }
-function reset() { run++; docs = []; opened = []; range = undefined; helper.forget(); text = ''; list = []; found = []; words = []; asking = []; answers.clear(); skipped = false; shown = new Set(); box('paste').value = ''; button('use-paste').disabled = true; $('source').replaceChildren(); screen('start') }
+function reset() { leaveHere(); chat.unload(); run++; docs = []; opened = []; range = undefined; helper.forget(); text = ''; list = []; found = []; words = []; asking = []; answers.clear(); skipped = false; shown = new Set(); box('paste').value = ''; button('use-paste').disabled = true; $('source').replaceChildren(); screen('start') }
 
 // ---------- Wiring ----------
 button('choose').onclick = () => $('files').click();
@@ -372,6 +423,11 @@ button('quick').onclick = () => { quick = true; draw(); void check() };
 $('slower').querySelector('button')!.onclick = e => setLevel((e.currentTarget as HTMLElement).dataset.level as Level);
 $('cannot-less').querySelector('button')!.onclick = e => { setLevel((e.currentTarget as HTMLElement).dataset.level as Level); resume() };
 button('thorough').onclick = () => { quick = false; draw(); void check() };
+button('answer-here').onclick = () => void answerHere();
+button('here-stop').onclick = button('here-claude').onclick = () => { answering?.abort(); answering = undefined; screen('review') };
+button('here-again').onclick = reset;
+button('here-copy').onclick = async () => { await navigator.clipboard.writeText($('here-text').textContent ?? ''); button('here-copy').textContent = 'Copied'; setTimeout(() => { button('here-copy').textContent = 'Copy' }, 1500) };
+button('drop-chat').onclick = async () => { chat.unload(); await chat.forget(); $('kept-chat').hidden = true };
 button('retry').onclick = () => reset();
 $('add').onsubmit = e => { e.preventDefault(); hide($<HTMLInputElement>('word').value); $<HTMLInputElement>('word').value = '' };
 button('show-health').onclick = () => { groups.delete('health'); draw(); $('text').focus?.() };
@@ -407,6 +463,6 @@ else {
 $('review-title').textContent = 'Copy these lines for Claude?'; document.querySelector('label[for=question]')!.textContent = 'What do you want to know?';
   if (location.hash.length > 1) notice('This link is not complete. Ask Claude for a new one, or carry on here and copy the lines yourself.');
 }
-levels();
+levels(); void chat.kept().then(has => { $('kept-chat').hidden = !has }, () => {});
 void helper.kept().then(yes => { $('first').hidden = yes; first(); if (link || yes) early(); else box('question').addEventListener('input', early, { once: true }) });
 addEventListener('hashchange', () => location.reload());

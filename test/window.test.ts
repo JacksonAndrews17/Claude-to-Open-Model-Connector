@@ -137,6 +137,15 @@ test('closing the window asks first when someone typed something that is not sen
   assert.match(page('window/mac.js'), /what === 'text'\) typed = w === '1';/);
 });
 
+test('Quit from the Dock closes the window, and it shows on top when asked for', () => {
+  // A real run needs a Mac screen. macOS holds the request back while the app's own start goes on, so the script has to end.
+  const script = readFileSync(new URL('../pages/window/mac.js', import.meta.url), 'utf8');
+  assert.match(script, /'quit:with:'[\s\S]*?win\.performClose\(null\)/);
+  assert.match(script, /endsWith\('\.app'\)\) globalThis\.kept = [\s\S]*?else app\.run;/);
+  assert.match(script, /what === 'front'\) \{ win\.orderFrontRegardless;/);
+  assert.match(readFileSync(new URL('../src/private/macapp.ts', import.meta.url), 'utf8'), /name === 'mac'\) await set\('OSAAppletStayOpen'/);
+});
+
 test('the Mac window app is made once for each version of its script', async t => {
   const home = folder(t), script = join(home, 'mac.js'), ran: string[] = [];
   writeFileSync(script, 'one');

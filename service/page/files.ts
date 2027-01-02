@@ -1,26 +1,31 @@
+import { workbook } from '../../src/core/sheets.ts';
 import type { Opened } from '../src/work.ts';
 
 /** Turns a file into text, in the browser. What comes out is shown to the person before anything is sent. */
-const MAX_FILE = 20 * 1024 * 1024, MAX_PART = 50 * 1024 * 1024;
+const MAX_FILE = 20 * 1024 * 1024, MAX_PART = 50 * 1024 * 1024, MAX_BOOK = 100 * 1024 * 1024;
 /** A message the person can act on. */
 export class Say extends Error {}
 
-/** One part of a zip, such as the body of a Word file. */
-async function part(zip: DataView<ArrayBuffer>, want: RegExp): Promise<{ name: string; text: string }[]> {
+/** Parts of a zip, such as the body of a Word file. */
+async function part(zip: DataView<ArrayBuffer>, want: RegExp): Promise<{ name: string; data: Uint8Array<ArrayBuffer> }[]> {
   let end = zip.byteLength - 22;
   while (end >= 0 && zip.getUint32(end, true) !== 0x06054b50) end--;
-  if (end < 0) throw new Say("That Word file couldn't be read.");
-  const out: { name: string; text: string }[] = [], name8 = new TextDecoder();
+  if (end < 0) throw new Say("That file couldn't be read. It may be damaged or locked with a password.");
+  const out: { name: string; data: Uint8Array<ArrayBuffer> }[] = [], name8 = new TextDecoder();
+  let total = 0;
   let at = zip.getUint32(end + 16, true);
   for (let n = zip.getUint16(end + 10, true); n > 0; n--) {
     const method = zip.getUint16(at + 10, true), packed = zip.getUint32(at + 20, true), size = zip.getUint32(at + 24, true), nameLength = zip.getUint16(at + 28, true), local = zip.getUint32(at + 42, true);
     const name = name8.decode(new Uint8Array(zip.buffer, at + 46, nameLength));
     if (want.test(name)) {
-      if (size > MAX_PART) throw new Say('That file is too large for this page.');
+      if (size > MAX_PART || (total += size) > MAX_BOOK) throw new Say('That file is too large for this page.');
       const start = local + 30 + zip.getUint16(local + 26, true) + zip.getUint16(local + 28, true);
       const body = new Blob([new Uint8Array(zip.buffer, start, packed)]).stream();
-      const text = await new Response(method === 8 ? body.pipeThrough(new DecompressionStream('deflate-raw')) : body).text();
-      out.push({ name, text });
+      const reader = (method === 8 ? body.pipeThrough(new DecompressionStream('deflate-raw')) : body).getReader(), data = new Uint8Array(size);
+      // Never unpacks more than the file said it would.
+      let got = 0;
+      for (let r; !(r = await reader.read()).done; got += r.value.length) { if (got + r.value.length > size) throw new Say("That file couldn't be read. It may be damaged."); data.set(r.value, got) }
+      out.push({ name, data });
     }
     at += 46 + nameLength + zip.getUint16(at + 30, true) + zip.getUint16(at + 32, true);
   }
@@ -97,15 +102,23 @@ export async function read(file: File, step: (page: number, of: number) => void 
     return { text, scanned: true };
   }
   if (first === 0x504b0304) {
-    const parts = await part(view, /^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/);
-    if (!parts.some(p => p.name === 'word/document.xml')) throw new Say("This page reads Word, PDF, text and pictures of pages. For a spreadsheet, save it as CSV first.");
+    const parts = await part(view, /^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$|^_rels\/\.rels$|^xl\/(?:_rels\/)?[^/]+\.(?:xml|rels)$|^xl\/worksheets\/[^/]+\.xml$/);
+    if (parts.some(p => p.name.startsWith('xl/'))) {
+      const found = new Map(parts.map(p => [p.name, p.data]));
+      try { text = workbook(name => found.get(name), true) } catch (e) {
+        throw new Say((e as Error).message === 'too much text' ? 'That spreadsheet is too large for this page. Halfdoor for your computer can take it.' : "That spreadsheet couldn't be read. Saving it again as an Excel file or as CSV can help.");
+      }
+      if (!text) throw new Say('That spreadsheet has no cells with text in them.');
+      return { text };
+    }
+    if (!parts.some(p => p.name === 'word/document.xml')) throw new Say('This page reads Word, Excel, PDF, text and pictures of pages.');
     const order = (n: string) => n.includes('header') ? 0 : n.includes('document') ? 1 : 2;
-    text = parts.sort((a, b) => order(a.name) - order(b.name)).map(p => wordText(p.text)).filter(Boolean).join('\n\n');
+    text = parts.sort((a, b) => order(a.name) - order(b.name)).map(p => wordText(new TextDecoder().decode(p.data))).filter(Boolean).join('\n\n');
   } else {
     const wide = first >>> 16 === 0xfffe ? 'utf-16le' : first >>> 16 === 0xfeff ? 'utf-16be' : undefined;
     if (wide) text = new TextDecoder(wide).decode(bytes);
     else try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes) } catch { text = new TextDecoder('windows-1252').decode(bytes) }
-    if (text.includes('\0')) throw new Say('This page reads Word, PDF, text and pictures of pages.');
+    if (text.includes('\0')) throw new Say('This page reads Word, Excel, PDF, text and pictures of pages. An older .xls file has to be saved as .xlsx first.');
   }
   if (!text.trim()) throw new Say('That file has no text in it.');
   return { text };
