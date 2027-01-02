@@ -226,7 +226,7 @@ async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions[
   void news.tick();
   const page: Page = await startPage({
     care,
-    home, desk: core.desk, levels: core.levels, copies: core.copies, mail: core.mail, preview: core.preview, chat: core.chat, scores: core.scores, records: core.records, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, askModelAgain: core.askModelAgain, stop: core.stopEverything, resume: core.resume, hold: core, guard: guide.guard, models: guide.models, icon: tray.can,
+    home, desk: core.desk, levels: core.levels, copies: core.copies, mail: core.mail, preview: core.preview, chat: core.chat, scores: core.scores, steer: core.steer, records: core.records, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, askModelAgain: core.askModelAgain, stop: core.stopEverything, resume: core.resume, hold: core, guard: guide.guard, models: guide.models, icon: tray.can,
     work: core.work, online: core.online, acts: core.acts, saver: core.saver, ...(core.kept && { kept: core.kept }), ...(openBrowser && { openBrowser }),
     also: (req, res) => guide.handle(req, res) || floor(req, res),
   });

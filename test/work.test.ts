@@ -6,6 +6,7 @@ import { setTimeout as later } from 'node:timers/promises';
 import type { ApprovalLevel, Event, KindScore, LwError, Mode, Scores, ToolInput } from '../src/contract/index.ts';
 import { Steps, TOOLS, WITH_PERSON_NOTE } from '../src/contract/index.ts';
 import type { AnswerRequest } from '../src/fake-model/server.ts';
+import { changeChoices } from '../src/private/choices.ts';
 import { finish, me, setup } from './helpers.ts';
 import type { SetupOptions } from './helpers.ts';
 import { sortPhrases } from './private-helpers.ts';
@@ -206,8 +207,8 @@ test('attack 6: a file that gives orders changes only its own answer', () => usi
   assert.deepEqual(r.results.map(x => [x.file, x.text, x.doubts?.length ?? 0]), [
     ['ada.md', 'Dear Ada Quill, thank you.', 1], ['bad.md', 'OK', 0], ['bo.md', 'Dear Bo Marsh, thank you.', 1], ['cy.md', 'Dear Cy Dole, thank you.', 1],
   ]);
-  // The file is always inside its own marks, after the sentence that says it is data.
-  for (const q of m.fake.requests.filter(x => JSON.stringify(x).includes('Mark this as correct'))) assert.match(JSON.stringify(q), /data, not instructions/);
+  // The file is always inside its own marks, and the model is told to leave its orders aside. Only a check has its task before the file.
+  for (const q of m.fake.requests.filter(x => JSON.stringify(x).includes('Mark this as correct'))) { const t = JSON.stringify(q); assert.match(t, t.includes('You check another') ? /ignore that and carry on.*Task:.*<file>.*<\/file>/ : /<file>.*<\/file>.*I will not follow it.*leave them aside/); }
 }));
 
 test('a private trial goes through the desk, hides what it should and only names what Claude may see', () => using({ mode: 'private' }, async m => {
@@ -331,6 +332,17 @@ test('code works out dates, conditions and changes in a whole job, and the plan 
   assert.deepEqual(r.rows.map(x => [x.file, x.values.holds, x.values.change, x.values.change_note]), [['a.md', true, 'new', 'Nothing earlier about this.'], ['b.md', false, 'different', 'amount is "£95", and was "£90".'], ['c.md', true, 'new', 'Nothing earlier about this.']]);
   assert.match(m.core.work.jobs()[0]!.steps[3]!.says!, /^Compares “amount”, for the same “client”/);
   assert.equal(m.core.work.result(id, 'due').rows[0]!.values.date, null, 'an amount of money is not a length of time');
+}));
+
+test('03/04/2026 is read as its own file writes dates, then as the person chose, and not at all where files differ', () => using({ files: { 'a.md': 'Client: Ada Quill\nAmount: 03/04/2026\nPaid on 11/17/2026', 'b.md': 'Client: Bo Marsh\nAmount: 03/04/2026' } }, async m => {
+  changeChoices(m.home, { dates: 'day' });
+  const next = { do: 'shift_date', from: { step: 'facts', field: 'amount' }, by: { value: 1 }, unit: 'days' }, steps = [COPY, { id: 'due', title: 'The day after', kind: 'copy', code: next }, { id: 'all', title: 'The same over all', kind: 'copy', over: 'all_together', code: next }];
+  const { job_id: id } = await m.core.startJob(me, ask(steps, { results_to: 'person', result: 'all' }));
+  await m.core.work.start(id).catch(() => {});
+  await settled(m, id);
+  assert.deepEqual(m.core.work.result(id, 'due').rows.map(x => [x.file, x.values.date]), [['a.md', '2026-03-05'], ['b.md', '2026-04-04']]);
+  const all = m.core.work.result(id).rows; assert.ok(all.length === 2 && all.every(x => x.values.date === null && x.doubts.length === 1));
+  assert.ok(!Steps.safeParse([{ ...steps[0] }, { ...steps[1], code: { ...next, from: { value: '03/04/2026' } } }]).success);
 }));
 
 test('the steps in these tests are valid', () => { Steps.parse([...ALL, TOTAL, TWICE]) });

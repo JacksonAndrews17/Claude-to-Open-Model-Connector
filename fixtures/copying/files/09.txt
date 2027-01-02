@@ -1,0 +1,21 @@
+# Tallow & Fern Pottery Supplies: wholesale order export
+# Exported on 16 July 2026 by the warehouse system for the monthly stock meeting.
+# All prices are in Australian dollars and do not include GST or freight.
+# An empty ship_date means the order has not left the warehouse yet.
+# The status column is updated by hand each evening, so it can lag by a day.
+# Questions about a particular order go to Dee at orders@tallowfern.example.com,
+# not to the warehouse floor, please.
+# Trade discounts are applied per line and are already taken off line_total_aud.
+# This file is a snapshot only. Do not edit it and send it back; change the
+# order in the system instead, otherwise the next export will overwrite you.
+order_id,order_date,customer,city,item,qty,unit_price_aud,discount_pct,line_total_aud,ship_date,status
+TF-5001,2026-07-01,Wattle Lane Nursery,Bendigo,Terracotta pot 30cm,40,8.50,0,340.00,2026-07-03,delivered
+TF-5002,2026-07-01,Coral Bay Cafe,Geelong,Glazed planter large,6,62.00,5,353.40,2026-07-06,delivered
+TF-5003,2026-07-02,H. Nguyen,Ballarat,Saucer 30cm,10,3.20,0,32.00,2026-07-03,delivered
+TF-5004,2026-07-04,Banksia Primary School,Shepparton,Seed tray set,25,11.00,10,247.50,2026-07-09,delivered
+TF-5005,2026-07-07,Wattle Lane Nursery,Bendigo,Hanging basket 35cm,30,14.25,0,427.50,2026-07-10,delivered
+TF-5006,2026-07-08,M. Nguyen,Melbourne,Glazed planter small,4,38.00,0,152.00,,awaiting stock
+TF-5007,2026-07-09,The Fig Tree Bistro,Daylesford,Glazed planter large,12,62.00,10,669.60,2026-07-15,in transit
+TF-5008,2026-07-11,Coral Bay Cafe,Geelong,Terracotta pot 20cm,24,5.75,0,138.00,2026-07-14,in transit
+TF-5009,2026-07-12,Ironbark Landscaping,Castlemaine,Terracotta pot 45cm,18,19.90,5,340.29,,cancelled
+TF-5010,2026-07-14,Wattle Lane Nursery,Bendigo,Potting bench,2,189.00,0,378.00,2026-07-21,scheduled

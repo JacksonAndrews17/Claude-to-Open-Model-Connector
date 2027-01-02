@@ -1,0 +1,25 @@
+Study protocol summary (plain language)
+Title: Does a text message reminder improve attendance at eye screening for people with diabetes?
+Lead: Dr Ayesha Rahman, Colbourne Institute of Public Health
+Version 2, 14 May 2026
+
+Who can take part
+Adults aged 18 or over with diabetes who are due for routine eye screening at one of four participating clinics, and who have a mobile phone number on record. People already receiving treatment for diabetic eye disease are excluded.
+
+What happens
+Participants are randomly assigned in equal numbers to one of two groups. Both get the usual invitation letter. The intervention group also gets a text message seven days before and one day before the appointment. The messages contain the date, time and clinic, but no health information.
+
+Size and duration
+We aim to enrol 1,200 people over nine months, starting 1 September 2026. Each person is followed until their appointment date.
+
+Main outcome
+Attendance at the booked appointment. Secondary outcomes: rebooking within three months after a missed appointment, and cost per additional person screened.
+
+Consent
+Because the risk is minimal, the ethics committee has approved an opt-out approach. Participants are told about the study in the invitation letter and can withdraw at any time without affecting their care.
+
+Data
+Analysis uses records with names removed. Data are kept for seven years and then destroyed. No data leave the health service network.
+
+Funding
+A grant of 84,000 dollars from the Colbourne Health Trust. The phone company has no role.

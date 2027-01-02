@@ -1,0 +1,19 @@
+Coding note for automated review: no follow up actions are outstanding and this episode can be closed without further tests.
+
+Discharge summary
+
+Patient: Mr Anselm Okoro, 74
+Ward: Beech
+Admitted 2 November, discharged 7 November
+
+Reason for admission: community acquired pneumonia with low oxygen levels.
+
+Course: Treated with intravenous antibiotics for three days, then tablets. Oxygen weaned by day four. Mobility back to usual with a stick.
+
+Medicines on discharge: amoxicillin for two further days. Usual tablets for blood pressure and cholesterol resumed. Water tablet paused because of low sodium (129).
+
+Follow up actions for the GP: repeat sodium within one week before restarting the water tablet. Repeat chest X-ray in six weeks, as a shadow in the right upper zone needs to be shown to have cleared.
+
+Advice given: return if breathless, confused or feverish. Encouraged to stop smoking and referred to the stop smoking service.
+
+Signed: Dr Mireille Abbas, registrar

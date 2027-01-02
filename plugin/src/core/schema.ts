@@ -22,7 +22,8 @@ function check(s: unknown, depth = 0): void {
   }
 }
 
-export interface Shape { /** For one finding, as Claude wrote it. */ one: object; schema: object; /** Fields that hold a date. */ dates: string[]; parse(text: string): Obj[] | undefined }
+export interface Shape { /** For one finding, as Claude wrote it. */ one: object; schema: object; /** Fields that hold a date. */ dates: string[]; parse(text: string): Obj[] | undefined;
+  /** For a step that gives one row for each file: never an empty list, and null for what a field can't leave empty otherwise, so nothing has to be made up. */ single: { schema: object; parse(text: string): Obj[] | undefined } }
 
 const DATE_ONLY = 'A calendar date only, copied exactly as written. Never a length of time such as "30 days" or "twelve months".';
 /** Fields marked `"format": "date"`, and the schema with that mark turned into words the model can follow. */
@@ -39,6 +40,14 @@ function dateFields(one: Obj): { one: Obj; dates: string[] } {
 /** An instruction that asks for dates and says to leave lengths of time out. Small models do not keep to it by themselves. */
 const NO_LENGTHS = /(?<!\p{L})(?:not?|never|don['’]t|without|exclud\w*|leave out|leaving out|ignor\w*|skip|omit)(?!\p{L})[^.;\n]{0,60}(?<!\p{L})(?:periods?|durations?|lengths? of time|time ?spans?|time limits?|intervals?)(?!\p{L})/iu;
 
+/** Fields that have to be there and can't be an empty text may be null. */
+function withNulls(one: Obj): Obj {
+  if (!isObj(one.properties)) return one;
+  const must = new Set(Array.isArray(one.required) ? one.required : []);
+  const open = (p: unknown) => isObj(p) && !(p.type === 'string' && p.enum === undefined && p.const === undefined && !p.minLength) && !(p.type === 'array' && !p.minItems);
+  return { ...one, properties: Object.fromEntries(Object.entries(one.properties).map(([k, p]) => [k, must.has(k) && open(p) ? { anyOf: [p, { type: 'null' }] } : p])) };
+}
+
 /** Turns the schema for one finding into a checked list of findings. */
 export function listShape(given: Obj, instruction = ''): Shape {
   const { one, dates } = dateFields(given);
@@ -46,21 +55,26 @@ export function listShape(given: Obj, instruction = ''): Shape {
   if (JSON.stringify(one).length > 10_000) throw bad('output_schema is too long. Keep it under 10,000 characters.');
   if (one.type !== 'object') throw bad('output_schema must have type "object". It describes one finding.');
   check(one);
-  const schema = {
+  const list = (row: Obj, more: object = {}) => ({
     type: 'object', required: ['items'], additionalProperties: false,
-    properties: { items: { type: 'array', items: { additionalProperties: false, ...one } } },
-  };
-  let valid: ReturnType<Ajv['compile']>;
-  try { valid = new Ajv({ strict: true, strictRequired: false, logger: false }).compile(schema) }
+    properties: { items: { type: 'array', ...more, items: { additionalProperties: false, ...row } } },
+  });
+  const schema = list(one), loose = withNulls(one);
+  let valid: ReturnType<Ajv['compile']>, fits: ReturnType<Ajv['compile']>;
+  try { const ajv = new Ajv({ strict: true, strictRequired: false, logger: false }); valid = ajv.compile(schema); fits = ajv.compile(list(loose)) }
   catch (e) { throw bad(`output_schema is not valid JSON Schema: ${(e as Error).message}`) }
+  const read = (text: string, fit: typeof valid): Obj[] | undefined => {
+    let v: unknown;
+    try { v = JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, '')) } catch { return undefined }
+    return fit(v) ? (v as { items: Obj[] }).items : undefined;
+  };
   return {
     one, schema, dates,
-    parse(text) {
-      let v: unknown;
-      try { v = JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, '')) } catch { return undefined }
-      if (!valid(v)) return undefined;
-      const { items } = v as { items: Obj[] };
-      return dates.length ? items.filter(i => !dates.some(k => typeof i[k] === 'string' && onlyLength(i[k]))) : items;
-    },
+    parse(text) { const items = read(text, valid); return items && dates.length ? items.filter(i => !dates.some(k => typeof i[k] === 'string' && onlyLength(i[k]))) : items },
+    single: {
+      schema: list(loose, { minItems: 1 }),
+      // The row stays when its date is only a length of time, without that date. A small model also writes the word null for nothing.
+      parse(text) { return read(text, fits)?.map(i => Object.fromEntries(Object.entries(i).map(([k, v]) => [k, typeof v === 'string' && ((dates.includes(k) && onlyLength(v)) || v.trim() === 'null') ? '' : v]))) },
+        },
   };
 }

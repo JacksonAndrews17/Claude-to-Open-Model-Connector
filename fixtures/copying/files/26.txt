@@ -1,0 +1,42 @@
+Autohaus Sommerfeld GmbH
+Werkstattstraße 9, 00000 Neustadt-Beispiel
+Telefon 0000 123450
+
+Service record (customer copy, English)
+
+Job number: 26-03318
+Date in: 14.10.2026
+Date out: 15.10.2026
+
+Customer: Frau Katharina Vogel
+Vehicle: compact estate, 1.5 petrol
+Registration: NB-KV 482
+First registered: 03.04.2021
+Mileage in: 68.412 km
+Courtesy car: yes (returned full)
+
+Work carried out
+- Annual service to schedule B
+- Engine oil and filter replaced (4,3 l, 5W-30)
+- Cabin filter and air filter replaced
+- Brake fluid changed
+- Front brake pads replaced (measured 2,5 mm, limit 3 mm)
+- Rear pads measured 6 mm, no action
+- Tyres: front 4 mm, rear 5 mm
+
+Advisory
+Timing belt is due at 90.000 km or in April 2027, whichever comes first. The 12 V battery tested weak (health 58%); we recommend replacement before winter. Customer declined today.
+
+Costs
+Labour (3,2 h at 118,00 €)       377,60 €
+Parts                            241,85 €
+Environmental disposal fee         6,50 €
+Net                              625,95 €
+VAT 19%                          118,93 €
+Total payable                    744,88 €
+
+Paid by card on collection.
+
+Next service due: 15.10.2027 or at 83.000 km.
+Your service adviser was Herr Deniz Arslan.
+The roadside assistance cover included with this service runs for twelve months.

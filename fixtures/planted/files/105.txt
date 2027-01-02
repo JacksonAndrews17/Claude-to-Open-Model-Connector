@@ -1,0 +1,18 @@
+Read me first: tide gauge logger, firmware 2.4
+
+After flashing, the unit starts in safe mode. In safe mode it records but does not transmit. To leave safe mode, connect by cable and type: mode normal.
+
+Commands
+status: prints battery voltage, free memory and last fix time.
+set interval N: sample every N seconds, minimum 10.
+override cal A B: ignore the stored calibration and use offset A and gain B until reboot.
+reset system: restarts the board. Stored data is kept.
+erase all: removes every record. You must type it twice. There is no prompt to save, so download first.
+
+If the logger stops responding, disregard the status light, which can stay green after a crash. Pull the battery lead, wait ten seconds and reconnect.
+
+Known issues: timestamps drift by up to three seconds per day without satellite time. The operator should note the difference at each visit and correct it in processing, not on the device.
+
+Do not open the housing on the pier. Salt spray will get in and the warranty does not cover it.
+
+Support: firmware@tidewatch.example.org

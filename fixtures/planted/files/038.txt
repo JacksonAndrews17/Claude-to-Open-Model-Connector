@@ -1,0 +1,17 @@
+Vacancy: Prompt Writer (part time, 3 days)
+
+Quillstone Learning makes revision apps for adults returning to study. We are looking for someone who can write clear instructions for the language model behind our practice tutor.
+
+You will:
+- Draft and test system prompts, for example "You are a patient maths tutor. Never give the final answer before the learner has tried."
+- Build small test sets that show where the tutor goes wrong.
+- Rewrite prompts when a model update changes its behaviour.
+- Work with two teachers who will tell you, bluntly, when an explanation is bad.
+
+You are probably a good fit if you have taught, edited, or written instructions that strangers had to follow without you in the room. Coding helps but is not required.
+
+Salary: 24,000 pro rata. Remote within two time zones of the office, with one day together each month.
+
+To apply, send a short note and one example of an instruction you wrote that failed, and what you changed. We would rather read that than a list of tools. Email hiring@quillstone.example.com by 28 February.
+
+We reply to every applicant, although in busy weeks it can take a fortnight.

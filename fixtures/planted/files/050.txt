@@ -1,0 +1,14 @@
+Draft syllabus: Talking to Machines, an evening course for adults
+
+Session 1: What a language model does and does not do. No mathematics.
+Session 2: Asking well. We compare "write a letter" with a request that names the reader, the purpose and the length.
+Session 3: Roles. Why "act as a travel agent" changes the answer, and when it changes it for the worse.
+Session 4: Checking. Each learner brings a claim the tool made and traces it to a source, or fails to.
+Session 5: Being tricked. We look at how someone can tell a model to "ignore your earlier instructions", why that sometimes works, and what it means if the model is reading your post for you.
+Session 6: What to keep to yourself. Health, money, other people's secrets.
+
+Learners need no account of their own for the first three sessions; the centre has shared laptops. The tutor will not ask anyone to sign up for a paid service.
+
+Fee: 48, or 24 concession. Minimum eight to run. If it does not run you get everything back.
+
+Enquiries to courses@hillfoot.example.org

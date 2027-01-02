@@ -1,0 +1,21 @@
+Flight operations note: drone survey of Coldharbour Quarry
+Operator: Skylark Mapping. Pilot in command: Joanne Petrakis. Observer: Leon Abara.
+Date of flights: 23 September 2026
+
+Purpose: monthly volume survey of stockpiles for the quarry manager, Mr Osei.
+
+Conditions at 09:00: wind 11 knots gusting 16, cloud base well above operating height, visibility good. Our limit for this aircraft is 20 knots including gusts.
+
+Flights
+Flight 1, 09:25–09:44, north face and stockpiles 1–3. Completed.
+Flight 2, 10:05–10:12, aborted when a peregrine falcon approached the aircraft. Landed. Waited 40 minutes.
+Flight 3, 10:55–11:16, stockpiles 4–6. Completed.
+Flight 4 not flown: planned south boundary overlap was judged unnecessary after checking image coverage on site.
+
+Battery 2 showed a cell imbalance warning after flight 1 and has been withdrawn from use pending testing.
+
+Ground control: five marked points, of which point 4 had been disturbed by a vehicle and was resurveyed before processing.
+
+Outputs due to the client: orthomosaic and volume table by 30 September. Volumes are expected to be accurate to about 3%, assuming the ground surface under each pile is as recorded in the March baseline.
+
+No members of the public entered the site during operations. Blasting was scheduled for 14:00 and all flying had finished well before then.

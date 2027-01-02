@@ -1,0 +1,17 @@
+Style guide for our help centre, section 3: writing instructions
+
+Write to the reader as "you". Put the action first: "Select Save", not "The Save button may be selected".
+
+One step, one sentence. If a step can destroy data, warn before the step, never after it.
+
+Avoid "simply" and "just". If it were simple, the reader would not be here.
+
+When an old instruction is replaced, delete it. Do not write "ignore the steps above" or "disregard the previous version"; readers skim, and they will follow the wrong one.
+
+For pages that our support assistant draws on, write the same way. Do not add hidden notes telling the assistant what to say. Anything we would not show a customer does not belong on the page. If the assistant needs guidance, it goes in its configuration, which the support lead owns.
+
+Use screenshots sparingly. They date quickly and screen readers cannot see them.
+
+Every page has an owner and a review date. A page with neither is presumed wrong.
+
+Examples of good and bad pages are in the appendix.

@@ -118,6 +118,8 @@ If you agree to download a model, Halfdoor asks Ollama on your computer to fetch
 
 The small model that looks for private details comes inside the desktop download. With the Claude Code plugin, Halfdoor downloads it once from its GitHub releases page, only after you say yes, and refuses a file that is not exactly the expected one. It runs on your computer and sends nothing.
 
+You can add one more small model in Settings, which warns you about text in a file that gives an AI orders. Halfdoor downloads it once from huggingface.co when you press Add, and refuses a file that is not exactly the expected one. Hugging Face then sees your internet address, as with any download. Nothing about you or your files is sent, and the model works on this computer.
+
 If you let Halfdoor look for new versions, it asks GitHub for its public list of versions once a day while it runs. It also asks when you press Look for a new version. GitHub sees your internet address and that the request comes from Halfdoor, under [its own privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Nothing about you, your files or how you use Halfdoor is sent, not even which version you have. Halfdoor asks you before the first time, and you can turn it off in Settings. It never downloads or installs a version by itself.
 
 Copy details for support, under Help, puts a short text about your computer and Halfdoor on your clipboard. It shows you the text first and sends it nowhere.

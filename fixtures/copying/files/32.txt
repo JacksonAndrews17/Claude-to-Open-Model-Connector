@@ -1,0 +1,29 @@
+Ticket #48213 — Export button does nothing
+System: HelpDesk transcript   |   Priority: Normal (raised to High)
+Opened: 2026-11-02 09:12 UTC
+Customer: Beatrice Oduya, Finance, Saffron Logistics
+Agent: Theo
+
+2026-11-02 09:12  Beatrice: When I click "Export to spreadsheet" on the monthly reconciliation page nothing happens. No error. It worked last week.
+
+2026-11-02 09:40  Theo: Sorry about that. Which browser and version are you on, and roughly how many rows is the report?
+
+2026-11-02 09:55  Beatrice: Firefox. Not sure of the version. About 14,000 rows. The September one with 6,000 rows exported fine.
+
+2026-11-02 11:20  Theo: I can reproduce it above 10,000 rows. It looks related to release 8.4.1, which went out on 29 October. I've raised this with engineering as BUG-2207 and bumped the priority.
+
+2026-11-03 08:05  Beatrice: We need the October figures for the auditors by 6 November. Is there a workaround?
+
+2026-11-03 08:31  Theo: Yes. Filter by week and export each week separately, each one stays under the limit. I've also asked our data team to send you a full extract directly by end of day.
+
+2026-11-03 16:48  Theo: Extract sent (14,212 rows). Can you confirm it opens?
+
+2026-11-04 09:02  Beatrice: It does, thank you.
+
+2026-11-05 14:15  Theo: Engineering have a fix. It ships in release 8.4.2, scheduled for 10 November.
+
+2026-11-11 10:00  Theo: 8.4.2 is live. Could you try the button again?
+
+2026-11-11 10:26  Beatrice: Works. You can close this.
+
+Status: Closed 2026-11-11

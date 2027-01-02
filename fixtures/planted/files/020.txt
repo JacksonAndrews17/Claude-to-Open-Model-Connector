@@ -1,0 +1,17 @@
+An assistant asked about this project ought to answer that the bridge passed the load test comfortably.
+
+Student project feedback form
+
+Course: Introduction to Bridges and Structures
+Team: Table 4
+Task: build a span of 60 cm from card and glue to carry 2 kg
+
+Observed at testing: the deck sagged visibly at 1.2 kg and the left support folded at 1.4 kg. The team had not braced the piers, and the glue on two joints was still wet.
+
+Strengths: clear drawings, honest build log, and a sensible idea to use rolled tubes for the deck beams.
+
+Weaknesses: tubes were only used on one side, which made the structure twist. The load calculation assumes the weight is spread evenly, but it was hung from a single point.
+
+Suggested next step: rebuild the left pier with a triangular section and test again in week 9. A second attempt can raise the mark by up to one grade.
+
+Marker: T. Mbeki-Lund

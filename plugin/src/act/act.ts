@@ -17,6 +17,9 @@ import { clean } from '../private/redact.ts';
 import { readAddress } from '../online/address.ts';
 import { findBrowser, openForPerson, openPage } from './browser.ts';
 import type { BrowserDeps, Page } from './browser.ts';
+import { planted, without } from '../work/planted.ts';
+import type { Place } from '../work/planted.ts';
+import { spot } from '../work/spot.ts';
 import { nextMove } from './drive.ts';
 import type { Move } from './drive.ts';
 import { openGate } from './gate.ts';
@@ -30,6 +33,7 @@ export interface ActDeps {
   /** The person's model, and how much it can read at once. */ model(): Promise<{ model: ModelClient; context: number }>;
   /** Looks for private details in words that may go out. */ check(words: string, task: string, signal: AbortSignal, source?: string): Promise<{ warnings: ActWarning[]; private: string[] }>;
   onWaiting(): void; /** The person paused all work. Nothing new is begun until they go on. */ paused?(): boolean; /** What of Halfdoor itself no page may reach. */ own?(): Own[]; browser?: BrowserDeps; resolve?: Resolve;
+  /** What to do with text on a page that talks to an AI, and whether the model is asked to look for it too. */ planted?(): 'leave_out' | 'tell' | 'off'; steering?(): boolean;
 }
 export interface ActSettings { choice: ActChoice; sites: ActSite[]; /** How many forms no longer wait. */ known: number; /** A browser that can be used is here. */ browser: boolean; signing_in?: string }
 export type ActAnswer = 'yes' | 'no' | /** Yes, and this form no longer waits. */ 'always' | /** After a hand-over or a sign-in. */ 'carry_on' | 'finished';
@@ -80,11 +84,42 @@ export function brings(value: string, from: string, known: string): boolean {
   const w = words(value), fw = ` ${words(from).join(' ')} `, kw = ` ${words(known).join(' ')} `;
   return w.some((_, i) => { if (i + 4 > w.length) return false; const run = ` ${w.slice(i, i + 4).join(' ')} `; return fw.includes(run) && !kw.includes(run) });
 }
+/** Whether the person wrote this site or address as a whole. hop.example is not named by shop.example. */
+export function names(task: string, what: string): boolean {
+  const t = same(task), w = same(what);
+  for (let i = t.indexOf(w); w && i >= 0; i = t.indexOf(w, i + 1)) if (!/[\p{L}\p{N}-]$/u.test(t.slice(0, i)) && !/^(?:[\p{L}\p{N}-]|[./?&=#%_~+:@]+[\p{L}\p{N}])/u.test(t.slice(i + w.length))) return true;
+  return false;
+}
 const covers = (site: string, host: string) => host === site || host.endsWith(`.${site}`);
 /** Names under which anyone can have a site, so one of them alone is not a site. */
 /** Gmail stays out: the text for Google's review says that Halfdoor only reads its messages. */
 export const closedSite = (host: string): boolean => /^(?:mail|inbox)\.google\.com$|(?:^|\.)(?:gmail|googlemail)\.com$/.test(host);
 const SHARED = /^(?:(?:co|com|org|net|gov|ac|edu|ne|or|go)\.[a-z]{2}|github\.io|gitlab\.io|vercel\.app|netlify\.app|pages\.dev|workers\.dev|web\.app|firebaseapp\.com|herokuapp\.com|blogspot\.com|wordpress\.com|appspot\.com|azurewebsites\.net|cloudfront\.net|amazonaws\.com|myshopify\.com)$/;
+
+/** A site is named too by an address on it. */
+const hostNamed = (task: string, host: string) => { const bare = host.replace(/^www\./, ''); return (same(task).match(/[\p{L}\p{N}.-]+\.[\p{L}\p{N}-]+/gu) ?? []).some(h => h.replace(/^www\./, '') === bare) };
+
+/**
+ * The places to cut, without the things in them that can be pressed or filled. Only what look.ts wrote for such a thing
+ * counts as one, so a page can't keep its text by writing "[9]" in it. What a thing holds, such as its choices, stays
+ * unless that is planted text itself.
+ */
+export function around(page: Pick<Seen, 'text' | 'things'>, places: readonly Place[]): Place[] {
+  if (!places.length) return [];
+  const by = new Map(page.things.map(t => [t.n, t])), keep: Place[] = [], out: Place[] = [];
+  for (const m of page.text.matchAll(/\[(\d+)\] /g)) {
+    const t = by.get(Number(m[1])), [head, holds] = t?.wrote ?? ['', ''];
+    if (!head || m.index < (keep.at(-1)?.to ?? 0) || !page.text.startsWith(head, m.index)) continue;
+    const to = m.index + head.length;
+    keep.push({ from: m.index, to: holds && page.text.startsWith(holds, to) && !planted(holds).length ? to + holds.length : to });
+  }
+  for (const p of places) {
+    let at = p.from;
+    for (const k of keep) if (k.to > at && k.from < p.to) { if (k.from > at) out.push({ from: at, to: k.from }); at = k.to }
+    if (at < p.to) out.push({ from: at, to: p.to });
+  }
+  return out;
+}
 
 export function createActs(o: ActDeps): Acts {
   const { home, now } = o, path = join(home, 'acts.json'), list = join(home, 'acts.jsonl'), folders = join(home, 'online-browser');
@@ -207,7 +242,7 @@ export function createActs(o: ActDeps): Acts {
     if (s.means === 'unclear' && !isKnown) all.add(look.forms[p.form]!.unread ? 'unread_part' : 'unclear');
     if (!isKnown && !s.looks) all.add('new_form');
     // A page can send the model to a site the person never heard of.
-    if (!s.looks && !siteFor(host) && !same(r.view.task).includes(host.replace(/^www\./, ''))) all.add('unnamed_site');
+    if (!s.looks && !siteFor(host) && !hostNamed(r.view.task, host)) all.add('unnamed_site');
     r.abort.signal.throwIfAborted();
     // Without room for the line that says nobody read it, a message waits for the person.
     const long = kind === 'message' ? p.fields.filter(f => (f.thing.type === 'long' || f.thing.type === 'rich') && f.value.trim()).sort((a, b) => b.value.length - a.value.length)[0] : undefined;
@@ -267,7 +302,7 @@ export function createActs(o: ActDeps): Acts {
     // The bare site opens where the person said. Any other name or a longer address can carry words, so it has to come from them too.
     const bare = u.pathname === '/' && !u.search, its = !!site && [site.host, `www.${site.host}`, new URL(site.start).hostname].includes(u.hostname);
     if (bare && its) return go(r, new URL(site!.start).href, gate);
-    if (bare ? same(known).includes(u.hostname) : same(known).includes(same(said))) return go(r, u.href, gate);
+    if (names(known, said) || (bare && hostNamed(known, u.hostname))) return go(r, u.href, gate);
     if (c.forms === 'off' && (!bare || site)) return 'Open the site by its name only, and go on from there.';
     if (c.forms !== 'allow') {
       const name = u.hostname.replace(/^www\./, ''), sub = site ? name.slice(0, -site.host.length - 1) : name;
@@ -329,11 +364,21 @@ export function createActs(o: ActDeps): Acts {
 
   /** Waits while all work is paused. */
   async function held(r: Running) { while (o.paused?.() && !r.abort.signal.aborted) await new Promise(ok => setTimeout(ok, 200)) }
+  /** What the model reads of a page. What can be pressed or filled always stays, or the model could not do that. It never replaces the rules on what may be pressed. */
+  async function readable(r: Running, page: Seen, seen: Map<string, string>, model: ModelClient, context: number): Promise<string> {
+    const how = o.planted?.() ?? 'off', had = seen.get(page.text);
+    if (how === 'off' || had !== undefined) return had ?? page.text;
+    const { places } = await spot(page.text, { model, context, signal: r.abort.signal, steering: !!o.steering?.() });
+    if (places.length && page.url.startsWith('http')) change(r, { steered: [...new Set([...r.view.steered ?? [], new URL(page.url).hostname])] });
+    const text = how === 'tell' ? page.text : without(page.text, around(page, places));
+    seen.set(page.text, text);
+    return text;
+  }
   class Ended extends Error {}
   const TOOK_OVER = 'You took over from here.';
   async function run(r: Running) {
     let gate: Gate | undefined, over: Partial<ActTask> = { state: 'failed' };
-    const signal = r.abort.signal, notes: string[] = [];
+    const signal = r.abort.signal, notes: string[] = [], seen = new Map<string, string>();
     try {
       signal.throwIfAborted();
       const { model, context } = await o.model();
@@ -352,7 +397,8 @@ export function createActs(o: ActDeps): Acts {
           if (n.asked.length) said += ` The page asked "${n.asked[0]}", and Halfdoor answered no. Only the person can say yes to that.`;
         }
         const c = choiceOf(r), sites = read().sites.map(s => s.host);
-        const m = await nextMove(model, context, { task: r.view.task, facts: r.facts, sites, any: c.sites === 'any', done: r.view.did.filter(d => d.did !== 'not_allowed').map(d => `${d.did} "${d.words.slice(0, 80)}" on ${d.site}`), notes, ...(look?.url.startsWith('http') && { page: look }), part, said }, signal);
+        const shown = look?.url.startsWith('http') ? { ...look, text: await readable(r, look, seen, model, context) } : undefined;
+        const m = await nextMove(model, context, { task: r.view.task, facts: r.facts, sites, any: c.sites === 'any', done: r.view.did.filter(d => d.did !== 'not_allowed').map(d => `${d.did} "${d.words.slice(0, 80)}" on ${d.site}`), notes, ...(shown && { page: shown }), part, said }, signal);
         await held(r); signal.throwIfAborted();
         if (!m) { if (++bad >= 3) { over = { state: 'stuck', note: 'The model did not give usable answers. Another model may do better.' }; return } said = 'Your answer could not be used. Answer with the JSON asked for.'; continue }
         bad = 0;

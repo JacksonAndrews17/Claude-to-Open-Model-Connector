@@ -10,6 +10,7 @@ import { STORED } from '../work/stored.ts';
 import { AGREED_KEYS } from './agreed.ts';
 import { CHOICE_KEYS } from './choices.ts';
 import { FILES } from './specialist-files.ts';
+import { STEER_FILES } from './steer.ts';
 import type { PageKeeps } from './types.ts';
 
 type Group = keyof PageKeeps['bytes'];
@@ -42,7 +43,7 @@ function inUse(path: string): boolean {
   return false;
 }
 const fits = (...names: RegExp[]) => (name: string) => names.some(n => n.test(name));
-const modelFiles = new Set<string>(FILES.flatMap(f => [f.name, `${f.name}.part`]));
+const modelFiles = new Set<string>([...FILES, ...STEER_FILES].flatMap(f => [f.name, `${f.name}.part`]));
 
 /** Everything Halfdoor puts in its data folder. A new file there needs a line here, and test/everyday.test.ts checks that. */
 const KINDS: readonly Kind[] = [
