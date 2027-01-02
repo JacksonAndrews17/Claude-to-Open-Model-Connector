@@ -360,3 +360,14 @@ The fixed rules hide every capitalised word that could be a name. Our model has 
 - **What stays readable** is mostly places described in words ("three flights of stairs to your current flat", "Bed 12"), "mum", single initials, and ages or birthdays in passing.
 - **Showing guessed names again**, the setting that is off: 74 (4.0%) readable, 71 (3.8%) after good answers, and 346 of 2,582 (13%) hidden that are on no list.
 - **Six files of about 11 pages**, of 245 details: Standard 4, Light 5, before 8. Choosing the lines took about a minute a question there, on one core of a busy machine.
+
+### Rules for what was left, written after reading those misses
+
+The model gave most of the remaining details no score at all, so a lower limit wouldn't find them. Some have a shape that a rule can see: "bed 12", "rm 18", the room of a tenant in a table, "mum" with no "my" before it, a signature of one letter, and birthdays in passing ("my birthday is still 2nd February", a list headed "bday list"). With such rules in `src/spot.ts`, Standard:
+
+| Set, all seen | Readable before, no help | With the rules | Hidden, but on no list |
+|---|---|---|---|
+| Thirteenth, where the rules come from | 64 of 1,873 (3.4%) | 38 (2.0%) | 461, then 473 |
+| Tenth, eleventh, twelfth and `health-fresh-2` | 37 of 2,728 | 36 | 1,306, then 1,312 |
+
+**This is no new leak figure.** The rules were written from that set, and on the other four they found only one more. They cost next to nothing, but on new files expect a small gain. Four of the 38 are not leaks: the signature "T" is counted because "don't" ends in a t. What is left needs understanding: "three flights of stairs to your current flat", "40!!!!!" after "its my birthday", "The land by the stream".
