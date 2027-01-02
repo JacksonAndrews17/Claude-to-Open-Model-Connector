@@ -327,6 +327,20 @@ test('signing in happens without a connection, lasts, and stays with its own sit
   assert.equal(readdirSync(join(o.home, 'online-browser')).length, 0, 'the sign-in is gone from the disk');
 });
 
+test('a site that forgot the sign-in is said plainly, and asked about once', { skip }, async t => {
+  const o = await office({ 'shop.test': () => '<a href=/in>Log in</a>' }, [home, { do: 'stuck', text: 'No account.' }, home, { do: 'stuck', text: 'No account.' }], { sign_in: true });
+  t.after(o.done);
+  const signIn = async () => { const n = o.hits.length; await o.acts.signIn('shop.test'); for (let k = 0; k < 300 && o.hits.length === n; k++) await later(20); await o.acts.signedIn('shop.test') };
+  await signIn();
+  o.acts.start({ task: 'See my orders' });
+  const ask = (await o.rest()).asks[0]!;
+  assert.deepEqual([ask.kind, ask.again], ['sign_in', true]);
+  await signIn();
+  await o.acts.answer(ask.id, 'carry_on');
+  const s = await o.end();
+  assert.equal(s.state, 'stuck'); assert.match(s.note!, /forgot your sign-in .*Keep me signed in/);
+});
+
 test('stopping everything does not wait for a sign-in to be saved', { skip }, async t => {
   const o = await office({ 'shop.test': () => 'Please sign in' }, [], { sign_in: true }, ['shop.test']);
   t.after(o.done);

@@ -65,7 +65,7 @@ interface Group { id: string; title: string; source: string; ids: string[] }
 interface Running {
   view: ActTask; facts: string; group?: Group; own?: ActChoice; abort: AbortController; waits?: Waits;
   /** What each site showed, to notice text that moves from one to another. */ read: Map<string, string>;
-  pages: Map<string, Page>; folder?: string; now?: { page: Page; site: string; folder: string };
+  pages: Map<string, Page>; folder?: string; now?: { page: Page; site: string; folder: string }; /** Sites the person signed in to for this task. */ signed?: Set<string>;
 }
 /** A finished plan. Nothing of it has touched the page. */
 interface Plan { look: Seen; fields: { thing: SeenThing; value: string }[]; button?: SeenThing; sense?: Sense; left: string[]; form: number; /** Where it sends to. */ to: string;
@@ -358,15 +358,19 @@ export function createActs(o: ActDeps): Acts {
     }
     return go(r, u.href, gate);
   }
-  async function askSignIn(r: Running): Promise<string> {
+  /** A site the person signed in to shows its sign-in again. */
+  const signedOut = (r: Running, look?: Seen) => !!look && !!r.now && choiceOf(r).sign_in && !!siteFor(r.now.site)?.signed_in
+    && (look.password || (look.things.some(t => /^(sign|log) ?in\b/i.test(t.label)) && !look.things.some(t => /\b(sign|log) ?(out|off)\b/i.test(t.label))));
+  async function askSignIn(r: Running, again = false): Promise<string> {
     const at = r.now;
     if (!at) return 'Open the site first.';
     if (!choiceOf(r).sign_in) return 'The person has not allowed using sites they signed in to.';
     // Closed first: while the person signs in, nothing of Halfdoor is connected to this site.
     for (const [folder, p] of r.pages) if (p === at.page) { r.pages.delete(folder); await p.close() }
     delete r.now;
-    const a = await wait(r, { kind: 'sign_in', site: at.site, to: [], fields: [], warnings: [], left: [] });
+    const a = await wait(r, { kind: 'sign_in', site: at.site, ...(again && { again }), to: [], fields: [], warnings: [], left: [] });
     if (a.to === 'no' || !siteFor(at.site)?.signed_in) return 'The person did not sign in.';
+    (r.signed ??= new Set()).add(at.site);
     return `The person signed in to ${at.site}. Open it again.`;
   }
 
@@ -416,6 +420,14 @@ export function createActs(o: ActDeps): Acts {
         if (m.note) notes.push(m.note);
         // Giving up before looking at anything gets one more try.
         if (m.do === 'stuck' && !look && sites.length && !early) { early = true; said = 'No page was open yet. Open one of the sites and look at it first.'; continue }
+        if ((m.do === 'stuck' || m.do === 'sign_in') && r.now && signedOut(r, look)) {
+          const site = r.now.site;
+          // Signing in once more would end the same way.
+          if (r.signed?.has(site)) { over = { state: 'stuck', note: `${site} forgot your sign-in when its window closed. Sign in again and tick "Keep me signed in", if the site offers it. Without that, your model can't use this site signed in yet.` }; return }
+          said = await askSignIn(r, true); part = 0;
+          if (!r.signed?.has(site)) { over = { state: 'stuck', note: `You are no longer signed in to ${site}, so it stopped.` }; return }
+          continue;
+        }
         if (m.do === 'answer' || m.do === 'stuck') { over = { state: m.do === 'answer' ? 'done' : 'stuck', answer: clean(m.text) || 'It gave no answer.' }; return }
         const was = part; part = 0;
         if (m.end) { part = was; said = look ? 'That was all of this page. To read or use another site, choose open with its name.' : 'Open a site first.' }
