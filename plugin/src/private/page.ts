@@ -85,9 +85,9 @@ export interface PageOptions {
   /** Other pages on the same local server, such as the dashboard. Returns true if it answered. It gets no access to this page's token. */
   also?: (req: IncomingMessage, res: ServerResponse) => boolean;
 }
-/** What the page shows first: `tab:folders`, `folder:<source>`, `work:<job_id>` (a job with steps), `job:<job_id>` or `item:<job_id>/<item_id>`. The person's own floor sets it. Claude can't pick it: setup in the chat only opens fixed ones. */
+/** What the page shows first: `tab:folders`, `folder:<source>`, `work:<job_id>` (a job with steps), `job:<job_id>` or `item:<job_id>/<item_id>`. The person's own floor sets it. Buttons inside Claude can ask for a few of these, and then a window the person is using stays as it is. */
 export const SHOW = /^(?:tab:(?:home|online|waiting|drafts|work|folders|mail|privacy|settings|model|received|app)|folder:[a-z0-9][a-z0-9_-]{0,63}|(?:job|work):job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
-export interface Page { port: number; /** Opens the page in Halfdoor's window, or else the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Shows the open window, at `show` if given, or opens one. */ bring(show?: string): void; /** How much waits for the person. */ waiting(): number; /** Where that is, if anything waits. */ due(): string | undefined; /** Shows Home, where the floor is. */ openFloor(): void; /** Opens it unless one is already up. `front` then asks that one to come to the front. */ nudge(front?: boolean): void; /** What the socket may do about a terminal. None of it gives out private text. */ terminal: Pick<Pairing, 'ask' | 'claim' | 'cancel'>; close(): Promise<void> }
+export interface Page { port: number; /** Opens the page in Halfdoor's window, or else the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Shows the open window, at `show` if given, or opens one. */ bring(show?: string, o?: { /** Claude may be the one asking, so someone at work in the window keeps their screen. */ fromClaude?: boolean }): void; /** How much waits for the person. */ waiting(): number; /** Where that is, if anything waits. */ due(): string | undefined; /** Shows Home, where the floor is. */ openFloor(): void; /** Opens it unless one is already up. `front` then asks that one to come to the front. */ nudge(front?: boolean): void; /** What the socket may do about a terminal. None of it gives out private text. */ terminal: Pick<Pairing, 'ask' | 'claim' | 'cancel'>; close(): Promise<void> }
 
 const secret = () => randomBytes(32).toString('base64url');
 const same = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y) };
@@ -158,7 +158,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
   const acts = o.acts && createActsPage(o.acts, { ...(o.work && { work: o.work }), closed: source => levels.folders().some(f => f.source === source && f.path.startsWith('mail:google:')) });
   let signedIn = () => { /* nothing was opened yet */ };
   const html = approvalHtml();
-  let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, looks = 0, opened = 0, port = 0, show = 1, wish = '', canFront = false, editing = false;
+  let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, looks = 0, opened = 0, port = 0, show = 1, wish = '', canFront = false, editing = false, focused = false, fromClaude = false;
   const pairing = createPairing({ now, port: () => port, stops: () => desk.stops });
   const warned = new Map<string, { at: number; list: string[] }>();
 
@@ -185,10 +185,14 @@ export async function startPage(o: PageOptions): Promise<Page> {
   /** Where the window starts when it opens because something waits. Otherwise it starts on Home. */
   const due = () => desk.jobs().some(j => j.items.length) || elsewhere() > 0 ? 'tab:waiting' : acts?.waiting() ? 'tab:online' : work?.due() ?? (choosing() ? 'tab:home' : undefined);
   let started = false;
-  const bring = (first?: string) => {
+  const bring = (first?: string, o: { fromClaude?: boolean } = {}) => {
+    const there = now() - seen <= SEEN_MS;
+    // Claude could be the one asking, so the screen never changes under someone who is about to press something.
+    if (o.fromClaude && there && (focused || editing)) return;
+    fromClaude = o.fromClaude === true;
     // Only our own window can come forward when asked. A browser can't, so there a new window takes over,
     // unless the person is in the middle of typing something that would be lost.
-    if (now() - seen > SEEN_MS || (!canFront && !editing)) return open(first);
+    if (!there || (!canFront && !editing)) return open(first);
     wish = first && SHOW.test(first) ? first : ''; show++;
     orElse(() => true, () => first);
   };
@@ -213,7 +217,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     return {
       ...(terminal && { terminal }), ...(early && { ended_early: early }), ...(pairing.on && { terminal_on: true as const }),
       ...(due && { records_due: due }),
-      server_time: new Date(now()).toISOString(), show, started: started ||= records.events().some(e => e.type === 'job.queued'), ...(wish && { show_first: wish }), ...(s.model_off && { model_off: true as const }), ...(s.model_saves && { model_saves: s.model_saves }), ...(s.saved_at && { saved_at: s.saved_at }), stopped: desk.stopped, ...(o.hold?.paused && { paused: true as const }), model: s.model, ...(o.online && { search: o.online.company() }),
+      server_time: new Date(now()).toISOString(), show, started: started ||= records.events().some(e => e.type === 'job.queued'), ...(wish && { show_first: wish }), ...(fromClaude && { show_from_claude: true as const }), ...(s.model_off && { model_off: true as const }), ...(s.model_saves && { model_saves: s.model_saves }), ...(s.saved_at && { saved_at: s.saved_at }), stopped: desk.stopped, ...(o.hold?.paused && { paused: true as const }), model: s.model, ...(o.online && { search: o.online.company() }),
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
       limits: readLimits(o.home), start_level: startLevel(o.home), presets: PRESETS, preset_note: PRESET_NOTE,
       app: { installed: app.installed(), can_install: app.canInstall() },
@@ -327,7 +331,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       o.preview?.forget();
       token = secret(); // Any page opened earlier stops working.
       seen = now(); looks++;
-      canFront = given.data.front; wish = ''; editing = false;
+      canFront = given.data.front; wish = ''; editing = focused = false;
       return send(res, 200, { token });
     }
     if (post && name === 'reopen') {
@@ -343,7 +347,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     seen = now(); looks++;
     if (!post) {
       const query = Object.fromEntries(url.searchParams);
-      if (name === 'state') { editing = url.searchParams.has('editing'); return send(res, 200, await state()) }
+      if (name === 'state') { editing = url.searchParams.has('editing'); focused = url.searchParams.has('focused'); return send(res, 200, await state()) }
       if (name === 'source') return send(res, 200, desk.source(url.searchParams.get('item') ?? ''));
       if (name === 'mail-folders' && o.mail) return send(res, 200, { folders: await o.mail.folders(url.searchParams.get('source') ?? '') });
       const ask = (k: string) => url.searchParams.get(k) ?? '';
@@ -503,14 +507,15 @@ export async function startPage(o: PageOptions): Promise<Page> {
     port, open,
     waiting: () => desk.jobs().reduce((n, j) => n + j.items.length, 0) + inWindow(),
     due,
-    openFloor: () => bring('tab:home'),
+    openFloor: () => bring('tab:home', { fromClaude: true }),
     bring,
     nudge(front = false) {
       if (!front && pairing.here && !inWindow()) return; // The person is reviewing in a terminal, and the answer shows up there.
       if (now() - seen <= SEEN_MS) {
         if (!front) return orElse(() => !pairing.here ? !!due() : inWindow() > 0, due, true);
         if (!canFront && !editing) return open(due());
-        wish = ''; show++;
+        if (focused) return;
+        wish = ''; fromClaude = true; show++;
         return orElse(() => true, due);
       }
       // A window that is still starting has an unused code. Once it signed in, only whether it is still there counts.

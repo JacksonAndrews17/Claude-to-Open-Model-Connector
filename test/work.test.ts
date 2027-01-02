@@ -319,4 +319,18 @@ test('a file that is gone is a failure by name, for the person only', () => usin
   assert.deepEqual([r.rows.map(x => x.file), r.failures.map(x => x.file), r.empty.map(x => x.file)], [['ada.md'], ['bo.md'], ['cy.md']]);
 }));
 
+test('code works out dates, conditions and changes in a whole job, and the plan says how', () => using({ files: { 'a.md': 'Client: Ada Quill\nAmount: £90', 'b.md': 'Client: Ada Quill\nAmount: £95', 'c.md': 'Client: Bo Marsh\nAmount: £90' } }, async m => {
+  const steps = [COPY,
+    { id: 'due', title: 'Work out the day', kind: 'copy', code: { do: 'shift_date', from: { value: '2027-01-31' }, by: { step: 'facts', field: 'amount' }, unit: 'days' } },
+    { id: 'small', title: 'Small ones', kind: 'judge', code: { do: 'conditions', need: 'all', of: [{ value: { step: 'facts', field: 'amount' }, is: '<', to: { value: 92 } }, { value: { step: 'facts', field: 'client' }, is: 'stated' }] } },
+    { id: 'moved', title: 'What changed', kind: 'copy', over: 'all_together', uses: ['small'], code: { do: 'changes', of: 'small', match: ['client'], fields: ['amount'], against: 'earlier' } }];
+  const { job_id: id } = await m.core.startJob(me, ask(steps, { results_to: 'person', result: 'moved' }));
+  await m.core.work.start(id).catch(() => {});
+  await settled(m, id);
+  const r = m.core.work.result(id);
+  assert.deepEqual(r.rows.map(x => [x.file, x.values.holds, x.values.change, x.values.change_note]), [['a.md', true, 'new', 'Nothing earlier about this.'], ['b.md', false, 'different', 'amount is "£95", and was "£90".'], ['c.md', true, 'new', 'Nothing earlier about this.']]);
+  assert.match(m.core.work.jobs()[0]!.steps[3]!.says!, /^Compares “amount”, for the same “client”/);
+  assert.equal(m.core.work.result(id, 'due').rows[0]!.values.date, null, 'an amount of money is not a length of time');
+}));
+
 test('the steps in these tests are valid', () => { Steps.parse([...ALL, TOTAL, TWICE]) });

@@ -59,6 +59,7 @@ import { fits } from '../work/ask.ts';
 import { ALL_FILES, createWork, newPiece } from '../work/work.ts';
 import type { Engine, Piece, Plan, Shown } from '../work/work.ts';
 import { createStored } from '../work/stored.ts';
+import { sayCode } from '../work/say.ts';
 import { createUnseen } from '../work/unseen.ts';
 import { createActs } from '../act/act.ts';
 import type { ActDeps } from '../act/act.ts';
@@ -896,7 +897,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         const to = i.results_to ?? (held && !atLeast(follow, 'answers') ? 'person' : 'claude');
         if (held && to === 'claude' && !atLeast(follow, 'answers')) throw new LwError('bad_input', full ? 'A job with steps over all files of a private folder keeps its results with the person. Leave results_to out, or try it on a few files with trial.' : 'In a private folder, a job with a look_up step keeps its results with the person, also in a trial. Leave results_to out.');
         /** What the person is shown. */
-        const instruction = steps && i.steps ? steps.map((x, k) => `${k + 1}. ${x.instruction ?? `${x.kind === 'check' ? 'Check' : 'Work out'} with Halfdoor's own code (${x.code!.do.replaceAll('_', ' ')})`}`).join('\n') : i.instruction!;
+        const instruction = steps && i.steps ? steps.map((x, k) => `${k + 1}. ${x.instruction ?? `${x.kind === 'check' ? 'Check' : 'Work out'} with Halfdoor's own code. ${sayCode(x.code!)}`}`).join('\n') : i.instruction!;
         const base = loadRoles(home).get(i.role);
         if (!base) throw new LwError('unknown_role', `There is no role called ${i.role}. Roles: ${[...loadRoles(home).keys()].join(', ')}.`);
         const shape = steps || !i.output_schema ? undefined : listShape(i.output_schema, instruction);

@@ -118,6 +118,7 @@ export interface PageState {
   show: number;
   /** Where the floor asked the open window to go. Same values as SHOW in page.ts. */
   show_first?: string;
+  /** A button inside Claude asked for it. */ show_from_claude?: true;
   approval: { bypass_minutes: number; max_release_chars: number };
   /** Starting choices by kind of paperwork, and the sentence shown with them. */
   presets: readonly Preset[]; preset_note: string;
