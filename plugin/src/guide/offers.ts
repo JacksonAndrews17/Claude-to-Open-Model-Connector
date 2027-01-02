@@ -1,5 +1,5 @@
 /** The list as people see it: for the setup page, the app, the chat and Halfdoor online. Nothing here may need Node. */
-import { MODELS, tested } from './catalog.ts';
+import { MODELS, reported, tested } from './catalog.ts';
 import { judge, memoryNote, speedText, suggest } from './fit.ts';
 import type { Computer, Judged } from './fit.ts';
 
@@ -9,7 +9,7 @@ export const HIDING_TESTED: readonly string[] = ['qwen3.5:2b', 'qwen3.5:4b'];
 /** A model on Halfdoor's list, as the setup page, the app and the chat show it. */
 export interface Offer {
   name: string; title: string; maker: string; gb: number;
-  /** Why it is here, what it is good at and whether we tested it. */ about: string;
+  /** Why it is here, what it is good and weak at, what others report, and whether we tested it. */ about: string;
   speed: string; license: string; license_page: string;
   /** One of the two to four that suit this computer best. */ suggested: boolean;
   fits: boolean; installed: boolean; /** Room on the disk, as far as we know. */ room: boolean;
@@ -24,10 +24,10 @@ export function offersFor(c: Computer, installed: (name: string) => boolean): Of
   const picks = fitting.length ? fitting : suggest(roomy).map(p => ({ ...p, room: false })), best = picks[0]?.role === 'smallest' ? undefined : picks[0]?.model.name;
   const rest = MODELS.filter(m => !picks.some(p => p.model === m)).map(m => judge(m, c)).sort((a, b) => a.model.gb - b.model.gb);
   const offer = (j: Judged, why?: string): Offer => {
-    const { name, title, maker, gb, good, license } = j.model, note = memoryNote(j, c, best), own = tested(name);
+    const { name, title, maker, gb, good, weak, license } = j.model, note = memoryNote(j, c, best), own = tested(name);
     return {
       name, title, maker, gb, suggested: why !== undefined, fits: j.fit !== 'too_large', installed: installed(name), room: j.room,
-      about: [why, good, own ?? 'We haven\'t tested this one ourselves.', own && !HIDING_TESTED.includes(name) && 'We haven\'t tested how well it finds private details.'].filter(Boolean).join(' '),
+      about: [why, good, `Watch for: ${weak}`, reported(j.model), own ?? 'We haven\'t tested this one ourselves.', own && !HIDING_TESTED.includes(name) && 'We haven\'t tested how well it finds private details.'].filter(Boolean).join(' '),
       speed: j.fit === 'too_large' ? 'Likely to be very slow here, or to stop.' : speedText(j), license: license.note ? `${license.name}. ${license.note}` : `${license.name}, free for any use.`, license_page: license.page,
       ...(note && { note: note + (best || j.fit !== 'too_large' ? '' : ELSEWHERE) }),
     };
