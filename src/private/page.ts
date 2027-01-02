@@ -152,7 +152,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
   const { desk, levels, copies, records, now = Date.now, routes = otherRoutes, app = appFor(o.home) } = o;
   const shell = o.shell ?? (o.openBrowser ? browserOnly(o.openBrowser) : appShell);
   const work = o.work && createWorkPage({ work: o.work, ...(o.saver && { saver: o.saver }), ...(o.kept && { kept: o.kept }), ...(o.online && { online: o.online }), ...(o.showFolder && { show: o.showFolder }) });
-  const acts = o.acts && createActsPage(o.acts);
+  const acts = o.acts && createActsPage(o.acts, { ...(o.work && { work: o.work }), closed: source => levels.folders().some(f => f.source === source && f.path.startsWith('mail:google:')) });
   let signedIn = () => { /* nothing was opened yet */ };
   const html = approvalHtml();
   let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, looks = 0, opened = 0, port = 0, show = 1, wish = '', canFront = false, editing = false;

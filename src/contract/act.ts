@@ -49,9 +49,11 @@ export interface ActAsk {
 }
 export type ActDid = 'opened' | 'filled' | 'pressed' | 'sent' | 'handed_over' | 'signed_in' | 'not_allowed';
 /** One thing done. Written down before it is done. */
-export interface ActLine { ts: string; task_id: string; task: string; did: ActDid; site: string; words: string; fields?: { label: string; value: string }[]; /** asked: the person said yes to exactly this. */ by: 'asked' | 'allowed' }
-export type ActState = 'working' | 'waiting' | 'handed_over' | 'done' | 'stuck' | 'stopped' | 'failed';
+export interface ActLine { ts: string; task_id: string; task: string; /** The file it was for. */ about?: string; did: ActDid; site: string; words: string; fields?: { label: string; value: string }[]; /** asked: the person said yes to exactly this. */ by: 'asked' | 'allowed' }
+export type ActState = /** Others go first. */ 'queued' | 'working' | 'waiting' | 'handed_over' | 'done' | 'stuck' | 'stopped' | 'failed';
 export interface ActTask {
-  id: string; task: string; state: ActState; choice: ActChoice; /** Where the browser is. */ site?: string; asks: ActAsk[]; did: ActLine[];
+  id: string; task: string; /** For a task made from a job's results: which job, and which of its files. */ group?: string; about?: string; state: ActState; choice: ActChoice; /** Where the browser is. */ site?: string; asks: ActAsk[]; did: ActLine[];
   /** The model's own words, which may be wrong. What was done is in `did`. */ answer?: string; /** Why it ended, in a sentence. */ note?: string;
 }
+/** Tasks made from the results of one job, one for each file or one for all of them. */
+export interface ActGroup { id: string; title: string; total: number; queued: number; done: number; /** Files whose task did not come to an end. */ trouble: string[] }

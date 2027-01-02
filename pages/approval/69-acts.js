@@ -13,7 +13,7 @@
       from_page: 'Part of it comes from this page, not from you', from_other_site: 'Part of it was read on another site', goes_elsewhere: 'The form sends to another site', unclear: 'Halfdoor can\u2019t tell what this button does', unread_part: 'Part of this form can\u2019t be read', address: 'The address itself can carry words to the site'
     };
     const DID = { opened: 'Opened', filled: 'Filled in, for the button', pressed: 'Pressed', sent: 'Sent with', handed_over: 'Handed over to you at', signed_in: 'You signed in', not_allowed: 'Not done' };
-    const STATE = { working: 'Working', waiting: 'Waiting for you', handed_over: 'Your turn', done: 'Done', stuck: 'Stopped early', stopped: 'Stopped', failed: 'Didn\u2019t work' };
+    const STATE = { queued: 'Waits its turn', working: 'Working', waiting: 'Waiting for you', handed_over: 'Your turn', done: 'Done', stuck: 'Stopped early', stopped: 'Stopped', failed: 'Didn\u2019t work' };
     const WHY = { buys: 'This would order or pay for something', agrees: 'This would agree to something in your name', secret: 'This form asks for something only you should type' };
     const TRUST = 'A web page can hold hidden instructions that talk your model into something. ';
     const RISK = {
@@ -106,16 +106,25 @@
         el('div', { class: 'row' }, button('Don\u2019t', send('no', null, 'Not done.'), { fid: 'a-no' }), a.why || a.kind === 'address' ? null : button('Yes, and don\u2019t ask again for this form', send('always', values, 'Done. This form goes ahead from now on.'), { class: 'quiet', fid: 'a-always' }), button(yes, send('yes', values), { class: risky ? 'loosen' : 'primary', fid: 'a-yes' })));
     }
 
-    const line = (l) => el('li', null, el('span', { class: 'muted' }, DID[l.did] + ' '), el('strong', null, bdi(l.words)), l.fields ? el('ul', null, l.fields.map((f) => el('li', null, bdi(f.label), ': ', bdi(f.value)))) : null, el('span', { class: 'muted online-when' }, timeOf(l.ts) + ' \u00b7 ', bdi(l.site), l.did === 'filled' || l.did === 'pressed' || l.did === 'sent' ? (l.by === 'asked' ? ' \u00b7 you said yes' : ' \u00b7 without asking') : ''));
-    const live = (t) => ['working', 'waiting', 'handed_over'].includes(t.state);
+    const line = (l) => el('li', null, el('span', { class: 'muted' }, DID[l.did] + ' '), el('strong', null, bdi(l.words)), l.fields ? el('ul', null, l.fields.map((f) => el('li', null, bdi(f.label), ': ', bdi(f.value)))) : null, el('span', { class: 'muted online-when' }, timeOf(l.ts) + ' \u00b7 ', l.about ? [bdi(l.about), ' \u00b7 '] : null, bdi(l.site), l.did === 'filled' || l.did === 'pressed' || l.did === 'sent' ? (l.by === 'asked' ? ' \u00b7 you said yes' : ' \u00b7 without asking') : ''));
+    const live = (t) => ['queued', 'working', 'waiting', 'handed_over'].includes(t.state);
     function card(t) {
-      return el('section', { class: 'card' }, el('div', { class: 'item-head' }, el('h3', null, bdi(t.task.length > 160 ? t.task.slice(0, 160) + '\u2026' : t.task)), el('span', { class: 'pill' + (live(t) ? ' on' : '') }, STATE[t.state])),
+      return el('section', { class: 'card' }, el('div', { class: 'item-head' }, el('h3', null, t.about ? [bdi(t.about), ': '] : null, bdi(t.task.length > 160 ? t.task.slice(0, 160) + '\u2026' : t.task)), el('span', { class: 'pill' + (live(t) ? ' on' : '') }, STATE[t.state])),
         t.state === 'working' ? el('p', { class: 'muted' }, t.site ? ['On ', bdi(t.site), '. You can watch in the browser window.'] : 'Starting.') : null,
         t.asks.map((a) => waits(t, a)), t.note ? el('p', null, t.note) : null,
         t.answer ? [el('p', { class: 'acts-answer' }, bdi(t.answer)), el('p', { class: 'muted small' }, 'Your model wrote this, and it can be wrong. What was really done is in the list below.')] : null,
         t.did.length ? fold('did-' + t.id, 'What it did: ' + number(t.did.length), el('ul', { class: 'plain online-lines' }, t.did.slice().reverse().map(line))) : null,
         el('div', { class: 'row' }, live(t) ? button('Stop', () => act('acts-stop', '/api/acts-stop', { id: t.id }, 'Stopped.'), { class: 'quiet stop', fid: 'stop-' + t.id }) : button('Remove', () => act('acts-stop', '/api/acts-discard', { id: t.id }), { class: 'quiet', fid: 'gone-' + t.id })));
     }
+    /** Tasks made from one job's results, counted. Each that runs or waits for the person has its own card. */
+    function group(g) {
+      const on = a1().filter((t) => t.group === g.id && live(t)).length + g.queued > 0, sure2 = g.trouble.slice(0, 20);
+      return el('section', { class: 'card' }, el('div', { class: 'item-head' }, el('h3', null, 'With the results of \u201c', bdi(g.title), '\u201d'), el('span', { class: 'pill' + (on ? ' on' : '') }, on ? 'Working' : 'Ended')),
+        el('p', null, number(g.done) + ' of ' + number(g.total) + ' done.' + (g.queued ? ' ' + number(g.queued) + (g.queued === 1 ? ' waits its turn.' : ' wait their turn.') : '')),
+        g.trouble.length ? el('details', { class: 'acts-did' }, el('summary', { 'data-fid': 'tr-' + g.id }, 'Not finished: ' + number(g.trouble.length)), el('ul', null, sure2.map((x) => el('li', null, bdi(x)))), g.trouble.length > 20 ? el('p', { class: 'muted' }, 'And ' + number(g.trouble.length - 20) + ' more.') : null) : null,
+        el('div', { class: 'row' }, on ? button('Stop all of these', () => act('acts-stop', '/api/acts-stop', { id: g.id }, 'Stopped.'), { class: 'quiet stop', fid: 'stop-' + g.id }) : button('Remove', () => act('acts-stop', '/api/acts-discard', { id: g.id }), { class: 'quiet', fid: 'gone-' + g.id })));
+    }
+    const a1 = () => state.acts.tasks;
     function starter() {
       const a = state.acts, none = !a.sites.length && a.choice.sites !== 'any', t = el('textarea', { id: 'acts-task', maxlength: '4000', 'data-fid': 'acts-task', placeholder: 'For example: ask the village hall if the main room is free on 14 March. My name is Ada Quill.', on: { input: () => { task = t.value; } } });
       t.value = task;
@@ -132,7 +141,7 @@
       const at = document.activeElement, fid = at && ui.acts.contains(at) ? at.getAttribute('data-fid') : null, sel = fid && at.selectionStart !== undefined && at.type !== 'checkbox' ? [at.selectionStart, at.selectionEnd] : null;
       sig = now;
       const busyNow = a.tasks.filter((t) => t.asks.length), rest = a.tasks.filter((t) => !t.asks.length);
-      swap(ui.acts, [busyNow.map(card), starter(), rest.map(card), sites(), allowed()]);
+      swap(ui.acts, [busyNow.map(card), a.groups.map(group), starter(), rest.map(card), sites(), allowed()]);
       applyEnabled();
       if (fid) { const n = ui.acts.querySelector('[data-fid="' + CSS.escape(fid) + '"]'); if (n) { n.focus({ preventScroll: true }); if (sel) try { n.setSelectionRange(sel[0], sel[1]); } catch (e) { /* not a text field */ } } }
     }
@@ -153,5 +162,5 @@
       return d;
     }
 
-    return { draw, history, build(u) { u.acts = el('div'); u.panels.online.append(u.acts); sig = ''; }, waiting: () => (state.acts ? state.acts.tasks.filter((t) => t.asks.length).length : 0) };
+    return { LEVELS, RISK, BOTH, looser, draw, history, build(u) { u.acts = el('div'); u.panels.online.append(u.acts); sig = ''; }, waiting: () => (state.acts ? state.acts.tasks.filter((t) => t.asks.length).length : 0) };
   })();

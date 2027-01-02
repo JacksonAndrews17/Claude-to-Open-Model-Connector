@@ -9,9 +9,10 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { LwError } from '../contract/common.ts';
 import { ActChoice, looserActs, NO_ACTS } from '../contract/act.ts';
-import type { ActAsk, ActDid, ActField, ActLevel, ActLine, ActSite, ActTask, ActWarning } from '../contract/act.ts';
+import type { ActAsk, ActDid, ActField, ActGroup, ActLevel, ActLine, ActSite, ActTask, ActWarning } from '../contract/act.ts';
 import type { ModelClient } from '../core/api.ts';
 import { ensureHome, replaceFile } from '../core/home.ts';
+import { tokens } from '../core/split.ts';
 import { clean } from '../private/redact.ts';
 import { readAddress } from '../online/address.ts';
 import { findBrowser, openForPerson, openPage } from './browser.ts';
@@ -28,7 +29,7 @@ export interface ActDeps {
   home: string; now: () => Date;
   /** The person's model, and how much it can read at once. */ model(): Promise<{ model: ModelClient; context: number }>;
   /** Looks for private details in words that may go out. */ check(words: string, task: string, signal: AbortSignal): Promise<{ warnings: ActWarning[]; private: string[] }>;
-  onWaiting(): void; browser?: BrowserDeps; resolve?: Resolve;
+  onWaiting(): void; /** The person paused all work. Nothing new is begun until they go on. */ paused?(): boolean; browser?: BrowserDeps; resolve?: Resolve;
 }
 export interface ActSettings { choice: ActChoice; sites: ActSite[]; /** How many forms no longer wait. */ known: number; /** A browser that can be used is here. */ browser: boolean; signing_in?: string }
 export type ActAnswer = 'yes' | 'no' | /** Yes, and this form no longer waits. */ 'always' | /** After a hand-over or a sign-in. */ 'carry_on' | 'finished';
@@ -42,9 +43,12 @@ export interface Acts {
   signOut(host: string): Promise<void>;
   forgetForms(): void;
   start(o: { task: string; facts?: string; choice?: ActChoice; confirm?: boolean }): string;
+  /** The same task for each part of a job's results, one after another. Results of private files go out this way, so it always needs the person's yes. */
+  startAll(o: { task: string; title: string; source: string; parts: { about?: string; facts: string }[]; choice?: ActChoice; confirm?: boolean }): string;
+  groups(): ActGroup[]; /** The folder was removed: what was made from it stops. */ dropSource(source: string): void;
   answer(id: string, to: ActAnswer, values?: string[]): Promise<void>;
   tasks(): ActTask[]; waiting(): ActAsk[];
-  stop(id: string): void; stopAll(): void; /** A task runs or waits, or the person is signing in. */ busy(): boolean; discard(id: string): void;
+  /** A task, or all of a group. */ stop(id: string): void; stopAll(): void; /** A task runs or waits, or the person is signing in. */ busy(): boolean; discard(id: string): void;
   history(): ActLine[]; clear(): void; prune(before: string): void;
   close(): Promise<void>;
 }
@@ -52,16 +56,17 @@ export interface Acts {
 const Saved = z.object({ choice: ActChoice, sites: z.array(z.object({ host: z.string(), start: z.string(), signed_in: z.string().optional() })), known: z.array(z.string()) });
 interface Saved { choice: ActChoice; sites: ActSite[]; known: string[] }
 interface Waits { ask: ActAsk; done(a: { to: ActAnswer; values?: string[] }): void }
+interface Group { id: string; title: string; source: string; ids: string[] }
 interface Running {
-  view: ActTask; facts: string; own?: ActChoice; abort: AbortController; waits?: Waits;
+  view: ActTask; facts: string; group?: Group; own?: ActChoice; abort: AbortController; waits?: Waits;
   /** What each site showed, to notice text that moves from one to another. */ read: Map<string, string>;
   pages: Map<string, Page>; folder?: string; now?: { page: Page; site: string; folder: string };
 }
 /** A finished plan. Nothing of it has touched the page. */
 interface Plan { look: Seen; fields: { thing: SeenThing; value: string }[]; button?: SeenThing; sense?: Sense; left: string[]; form: number }
 
-const LIVE = new Set<ActTask['state']>(['working', 'waiting', 'handed_over']);
-const MOST_TASKS = 30, MOST_LINES = 2000, KEEP_READ = 400_000;
+const LIVE = new Set<ActTask['state']>(['queued', 'working', 'waiting', 'handed_over']);
+const MOST_TASKS = 30, MOST_PARTS = 500, MOST_LINES = 2000, KEEP_READ = 400_000;
 export const AUTOMATIC = 'Sent automatically by an assistant on my computer. I have not read this message myself.';
 const same = (s: string) => clean(s).toLowerCase().replace(/\s+/g, ' ').trim();
 const words = (s: string) => same(s).match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -81,7 +86,7 @@ const SHARED = /^(?:(?:co|com|org|net|gov|ac|edu|ne|or|go)\.[a-z]{2}|github\.io|
 
 export function createActs(o: ActDeps): Acts {
   const { home, now } = o, path = join(home, 'acts.json'), list = join(home, 'acts.jsonl'), folders = join(home, 'online-browser');
-  const tasks = new Map<string, Running>();
+  const tasks = new Map<string, Running>(), groups = new Map<string, Group>(), /** Windows the person took over and still has open. */ taken = new Map<Page, { r: Running; folders: string[] }>();
   let turn: Promise<unknown> = Promise.resolve(), signing: { host: string; close(): Promise<void>; gate: Gate } | undefined, gone = false;
 
   const read = (): Saved => { try { return Saved.parse(JSON.parse(readFileSync(path, 'utf8'))) as Saved } catch { return { choice: NO_ACTS, sites: [], known: [] } } };
@@ -98,7 +103,7 @@ export function createActs(o: ActDeps): Acts {
 
   /** Written down before it is done: if this fails, it doesn't happen. */
   function note(r: Running, did: ActDid, site: string, what: string, by: 'asked' | 'allowed', fields?: { label: string; value: string }[]) {
-    const line: ActLine = { ts: now().toISOString(), task_id: r.view.id, task: r.view.task.slice(0, 200), did, site, words: what.slice(0, 500), by, ...(fields?.length && { fields: fields.map(f => ({ label: f.label.slice(0, 200), value: f.value.slice(0, 2000) })) }) };
+    const line: ActLine = { ts: now().toISOString(), task_id: r.view.id, task: r.view.task.slice(0, 200), ...(r.view.about && { about: r.view.about }), did, site, words: what.slice(0, 500), by, ...(fields?.length && { fields: fields.map(f => ({ label: f.label.slice(0, 200), value: f.value.slice(0, 2000) })) }) };
     ensureHome(home);
     appendFileSync(list, JSON.stringify(line) + '\n', { mode: 0o600 });
     r.view.did.push(line);
@@ -207,6 +212,7 @@ export function createActs(o: ActDeps): Acts {
     } else if (kind === 'message' && !mine && long) long.value = `${long.value.trimEnd()}\n\n${AUTOMATIC}`;
 
     // The setting as it is now, and the page as it is now.
+    await held(r); r.abort.signal.throwIfAborted();
     const c2 = choiceOf(r);
     if ((kind === 'message' ? c2.messages : c2.forms) === 'off' && !(s.looks && !p.fields.length)) return refuse('The person has switched this off.');
     const again = async (): Promise<Plan | undefined> => { const l = await at.page.look(), q = plan(l, { ...m, n: p.button!.n, fields: [...p.fields.map(f => ({ n: f.thing.n, value: f.value })), ...m.fields.filter(f => p.left.includes(look.things.find(t => t.n === f.n)?.label ?? '\0'))] }); return typeof q === 'string' || exact(q) !== exact(p) ? undefined : q };
@@ -236,14 +242,26 @@ export function createActs(o: ActDeps): Acts {
   }
 
   async function open(r: Running, text: string, gate: Gate): Promise<string> {
-    const said = text.trim(), known = `${r.view.task}\n${r.facts}`;
+    // An address in a file is not one the person gave.
+    const said = text.trim(), known = r.view.task;
     let u: URL;
     try { u = readAddress(/^https?:\/\//i.test(said) ? said : `https://${said}`) } catch { return 'That is not a web address.' }
     if (closedSite(u.hostname)) return 'Halfdoor does not act in Gmail.';
     const site = siteFor(u.hostname), c = choiceOf(r);
     if (!site && c.sites !== 'any') { note(r, 'not_allowed', u.hostname, 'Opening it', 'allowed'); return `${u.hostname} is not one of the sites the person named.` }
     // The bare site opens where the person said. A longer address can carry words, so it has to come from them too.
-    if (u.pathname === '/' && !u.search) { if (site && (u.hostname === site.host || u.hostname === new URL(site.start).hostname)) u = new URL(site.start) }
+    if (u.pathname === '/' && !u.search) {
+      if (site) { if (u.hostname === site.host || u.hostname === new URL(site.start).hostname) u = new URL(site.start) }
+      else if (c.forms !== 'allow' && !same(known).includes(u.hostname)) {
+        // Anyone can have a site whose name takes words along, such as what-it-read.example.com.
+        const name = u.hostname.replace(/^www\./, ''), plain = name.replace(/[.-]+/g, ' '), { warnings, private: hidden } = await o.check(plain, known, r.abort.signal), deep = name.split('.').length > 2;
+        if (deep || warnings.some(w => w !== 'not_checked') || name.length > 40) {
+          if (c.forms === 'off') return 'That address is not in the task, so it was not opened.';
+          const a = await wait(r, { kind: 'address', site: u.hostname, to: [], fields: [{ label: 'Address', value: u.href, private: hidden, warnings }], warnings: ['address', ...warnings], left: [] });
+          if (a.to === 'no') return 'The person said no to that address.';
+        }
+      }
+    }
     else if (!same(known).includes(same(said))) {
       if (c.forms === 'off') return 'Open the site by its name only, and go on from there.';
       const { warnings, private: hidden } = await o.check(decodeURIComponent(u.href.replace(/%(?![\da-f]{2})/gi, '')).replace(/[/?&=#_.:;,+~-]+/g, ' '), known, r.abort.signal);
@@ -290,6 +308,8 @@ export function createActs(o: ActDeps): Acts {
     return `The person signed in to ${at.site}. Open it again.`;
   }
 
+  /** Waits while all work is paused. */
+  async function held(r: Running) { while (o.paused?.() && !r.abort.signal.aborted) await new Promise(ok => setTimeout(ok, 200)) }
   class Ended extends Error {}
   const TOOK_OVER = 'You took over from here.';
   async function run(r: Running) {
@@ -298,10 +318,11 @@ export function createActs(o: ActDeps): Acts {
     try {
       signal.throwIfAborted();
       const { model, context } = await o.model();
+      if (tokens(r.view.task + r.facts) > context / 2) { over = { state: 'stuck', note: 'This is too long for the model to read next to a page. Choose fewer results, or a model that reads more at once.' }; return }
       gate = await openGate({ home_network: () => choiceOf(r).home_network, ...(o.resolve && { resolve: o.resolve }) });
       let said = '', part = 0, bad = 0, last = '', repeats = 0;
       for (let step = 0; ; step++) {
-        signal.throwIfAborted();
+        await held(r); signal.throwIfAborted();
         if (step >= (choiceOf(r).long ? 200 : 40)) { over = { state: 'stuck', note: 'It took too many steps, so it stopped.' }; return }
         const look = r.now ? await r.now.page.look() : undefined;
         if (look && r.now) {
@@ -313,7 +334,7 @@ export function createActs(o: ActDeps): Acts {
         }
         const c = choiceOf(r), sites = read().sites.map(s => s.host);
         const m = await nextMove(model, context, { task: r.view.task, facts: r.facts, sites, any: c.sites === 'any', done: r.view.did.filter(d => d.did !== 'not_allowed').map(d => `${d.did} "${d.words.slice(0, 80)}" on ${d.site}`), notes, ...(look?.url.startsWith('http') && { page: look }), part, said }, signal);
-        signal.throwIfAborted();
+        await held(r); signal.throwIfAborted();
         if (!m) { if (++bad >= 3) { over = { state: 'stuck', note: 'The model did not give usable answers. Another model may do better.' }; return } said = 'Your answer could not be used. Answer with the JSON asked for.'; continue }
         bad = 0;
         const key = JSON.stringify([m.do, m.n, m.text, m.fields, look?.text.length, part]);
@@ -337,6 +358,7 @@ export function createActs(o: ActDeps): Acts {
       delete r.waits; change(r, { asks: [] });
       // The window the person took over stays theirs until they close it.
       const theirs = over.note === TOOK_OVER ? r.now?.page : undefined;
+      if (theirs && !signal.aborted) { taken.set(theirs, { r, folders: [...r.pages.keys()] }); void theirs.closed.then(() => taken.delete(theirs), () => taken.delete(theirs)) }
       for (const p of r.pages.values()) if (p !== theirs) await p.close();
       const tidy = () => { gate?.close(); if (r.folder) rmSync(r.folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }) };
       if (theirs && !signal.aborted) void theirs.closed.then(tidy, tidy); else { await theirs?.close(); tidy() }
@@ -348,6 +370,37 @@ export function createActs(o: ActDeps): Acts {
   const need = (host: string): ActSite => { const s = read().sites.find(x => x.host === host); if (!s) throw new LwError('bad_input', 'That site is not on your list.'); return s };
   const busy = () => { if ([...tasks.values()].some(r => LIVE.has(r.view.state) && !(r.view.asks[0]?.kind === 'sign_in'))) throw new LwError('bad_input', 'A task is using the browser. Wait for it, or stop it first.') };
   async function shut() { const s = signing; signing = undefined; if (s) { await s.close(); s.gate.close() } }
+  function ready(task: string, choice?: ActChoice, confirm?: boolean): string {
+    if (gone) throw new LwError('floor_stopped', 'Halfdoor is closing.');
+    const text = task.trim(), all = read();
+    if (!text) throw new LwError('bad_input', 'Say what your model should do.');
+    if (choice && looserActs(all.choice, choice) && confirm !== true) throw new LwError('needs_confirmation', 'This lets your model do more, so it needs your confirmation.');
+    if (!all.sites.length && (choice ?? all.choice).sites !== 'any') throw new LwError('bad_input', 'Name a site first, or allow any site.');
+    if (!(o.browser?.program ?? findBrowser())) throw new LwError('bad_input', 'This needs Chrome, Edge or Brave on this computer. Install one of them, then try again.');
+    return text;
+  }
+  function put(task: string, facts: string, choice?: ActChoice, group?: Group, about?: string): string {
+    const id = randomUUID(), first = ![...tasks.values()].some(x => LIVE.has(x.view.state));
+    const r: Running = { view: { id, task, ...(group && { group: group.id }), ...(about && { about }), state: first ? 'working' : 'queued', choice: choice ?? read().choice, asks: [], did: [] }, facts, ...(group && { group }), ...(choice && { own: choice }), abort: new AbortController(), read: new Map(), pages: new Map() };
+    tasks.set(id, r);
+    // The files of one job stay together, so that none that went wrong drops out of sight.
+    const old = [...tasks.values()].filter(x => !x.group && !LIVE.has(x.view.state));
+    for (const x of old.slice(0, Math.max(0, old.length - MOST_TASKS))) tasks.delete(x.view.id);
+    for (const g of [...groups.values()].slice(0, -5)) if (!g.ids.some(k => LIVE.has(tasks.get(k)?.view.state ?? 'done'))) { g.ids.forEach(k => tasks.delete(k)); groups.delete(g.id) }
+    turn = turn.then(async () => { if (r.abort.signal.aborted) return; await shut(); await free(r); change(r, { state: 'working' }); delete r.view.note; await run(r) }).catch(() => {});
+    return id;
+  }
+  /** A window the person took over is theirs until they close it. Another task of the same job, or one that needs the same sign-in, waits for that. */
+  async function free(r: Running) {
+    for (;;) {
+      const c = choiceOf(r), mine = c.sign_in ? read().sites.filter(s => s.signed_in).map(s => folderOf(s.host)) : [];
+      const w = [...taken].find(([, t]) => (r.group && t.r.group === r.group) || t.folders.some(f => mine.includes(f)))?.[0];
+      if (!w || r.abort.signal.aborted) return;
+      change(r, { state: 'queued', note: 'This goes on when you close the browser window you took over.' });
+      await Promise.race([w.closed.catch(() => {}), new Promise<void>(ok => r.abort.signal.addEventListener('abort', () => ok(), { once: true }))]);
+      if (!r.abort.signal.aborted) taken.delete(w);
+    }
+  }
   const acts: Acts = {
     settings: () => { const s = read(); return { choice: s.choice, sites: s.sites, known: s.known.length, browser: !!(o.browser?.program ?? findBrowser()), ...(signing && { signing_in: signing.host }) } },
     choose(to, confirm) {
@@ -392,18 +445,24 @@ export function createActs(o: ActDeps): Acts {
     },
     forgetForms() { write({ known: [] }) },
     start({ task, facts = '', choice, confirm }) {
-      if (gone) throw new LwError('floor_stopped', 'Halfdoor is closing.');
-      const text = task.trim(), all = read();
-      if (!text) throw new LwError('bad_input', 'Say what your model should do.');
-      if (choice && looserActs(all.choice, choice) && confirm !== true) throw new LwError('needs_confirmation', 'This lets your model do more, so it needs your confirmation.');
-      if (!all.sites.length && (choice ?? all.choice).sites !== 'any') throw new LwError('bad_input', 'Name a site first, or allow any site.');
-      if (!(o.browser?.program ?? findBrowser())) throw new LwError('bad_input', 'This needs Chrome, Edge or Brave on this computer. Install one of them, then try again.');
-      const id = randomUUID(), r: Running = { view: { id, task: text, state: 'working', choice: choice ?? all.choice, asks: [], did: [] }, facts, ...(choice && { own: choice }), abort: new AbortController(), read: new Map(), pages: new Map() };
-      tasks.set(id, r);
-      for (const [k, x] of tasks) if (tasks.size > MOST_TASKS && !LIVE.has(x.view.state)) tasks.delete(k);
-      turn = turn.then(async () => { await shut(); await run(r) }).catch(() => {});
+      const text = ready(task, choice, confirm), id = put(text, facts, choice);
       return id;
     },
+    startAll({ task, title, source, parts, choice, confirm }) {
+      if (confirm !== true) throw new LwError('needs_confirmation', 'What these results hold can go to the websites, so this needs your confirmation.');
+      const text = ready(task, choice, confirm);
+      if (!parts.length) throw new LwError('bad_input', 'There are no results to use.');
+      if (parts.length > MOST_PARTS) throw new LwError('bad_input', `This can do ${MOST_PARTS} at a time. Choose fewer.`);
+      const g: Group = { id: randomUUID(), title, source, ids: [] };
+      groups.set(g.id, g);
+      for (const x of parts) g.ids.push(put(text, x.facts, choice, g, x.about));
+      return g.id;
+    },
+    groups: () => [...groups.values()].reverse().map(g => {
+      const all = g.ids.flatMap(id => tasks.get(id)?.view ?? []), n = (s: ActTask['state']) => all.filter(t => t.state === s).length;
+      return { id: g.id, title: g.title, total: g.ids.length, queued: n('queued'), done: n('done'), trouble: all.filter(t => ['stuck', 'failed', 'stopped'].includes(t.state)).map(t => t.about ?? 'All together') };
+    }),
+    dropSource(source) { for (const g of groups.values()) if (g.source === source) { acts.stop(g.id); for (const id of g.ids) tasks.delete(id); groups.delete(g.id) } },
     async answer(id, to, values) {
       const r = [...tasks.values()].find(x => x.waits?.ask.id === id), w = r?.waits;
       if (!w) throw new LwError('bad_input', 'That is not waiting any more.');
@@ -413,10 +472,18 @@ export function createActs(o: ActDeps): Acts {
     },
     tasks: () => [...tasks.values()].reverse().map(r => ({ ...r.view, choice: choiceOf(r), did: [...r.view.did] })),
     waiting: () => [...tasks.values()].flatMap(r => r.view.asks),
-    stop(id) { const r = tasks.get(id); if (!r || (!LIVE.has(r.view.state) && !r.pages.size)) return; r.abort.abort(); for (const p of r.pages.values()) void p.close() },
+    stop(id) {
+      const g = groups.get(id);
+      if (g) { g.ids.forEach(k => acts.stop(k)); return }
+      const r = tasks.get(id);
+      if (!r || (!LIVE.has(r.view.state) && !r.pages.size)) return;
+      r.abort.abort();
+      if (r.view.state === 'queued') { change(r, { state: 'stopped' }); delete r.view.note }
+      for (const p of r.pages.values()) void p.close();
+    },
     stopAll() { for (const id of tasks.keys()) acts.stop(id); void shut() },
     busy: () => !!signing || [...tasks.values()].some(r => LIVE.has(r.view.state)),
-    discard(id) { acts.stop(id); tasks.delete(id) },
+    discard(id) { acts.stop(id); groups.get(id)?.ids.forEach(k => tasks.delete(k)); groups.delete(id); tasks.delete(id) },
     history() {
       let text = '';
       try { text = readFileSync(list, 'utf8') } catch { return [] }
