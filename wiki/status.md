@@ -28,6 +28,8 @@ Two of nine marks were met: sorting, and wrong claims let through. [Every mark, 
 - **Checking:** it accepted only 11 of 36 right claims. So it catches mistakes, and doubts much that is fine.
 - **The short check was too kind about claims:** 19 of 20 there, 46 of 72 here. The app now says so beside that score for every other model. For writing it was 12 of 20 against 28 of 68.
 
+**A second model on the same set.** NVIDIA's Nemotron 3.5 Bolt E4B, without its image reader, met four of nine marks. It reads better than `qwen3.5:4b` and writes worse. [Its figures](stage-0.md#nvidias-nemotron-35-bolt-e4b-on-the-same-set).
+
 Not yet tried: other models on the second set, LM Studio, and whether the score predicts how well real jobs go.
 
 Run the tests with `npm install` and `npm test`. Node 22.18 or newer.

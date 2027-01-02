@@ -106,6 +106,27 @@ The [second test set](../fixtures/work-2/README.md), with marks set before any f
 
 The files and the version both differ, so this doesn't show what the fixes did.
 
+### NVIDIA's Nemotron 3.5 Bolt E4B on the same set
+
+One run on the second set, through steps, on the same Mac and the same version, `45f9874`, 2 January 2027. **Four of nine marks passed**, where `qwen3.5:4b` passed two.
+
+| Work | Result | Range (Wilson, 95%) | Mark | | `qwen3.5:4b` |
+|---|---|---|---|---|---|
+| Copy, fields right | 511 of 546 (93.6%) | 91% to 95% | 95% | Missed | 493 of 546 (90.3%) |
+| Copy, files all right | 116 of 138 (84.1%) | 77% to 89% | 80% | **Passed** | 104 of 138 (75.4%) |
+| Sort | 114 of 118 (96.6%) | 92% to 99% | 90% | **Passed** | 115 of 118 (97.5%) |
+| Judge, average over the answers | 89.6% | | 85% | **Passed** | 78.6% |
+| Write, texts without a fault | 21 of 68 (30.9%) | 21% to 43% | 90% | Missed | 28 of 68 (41.2%) |
+| Claims judged right | 61 of 72 (84.7%) | 75% to 91% | 85% | Missed | 46 of 72 (63.9%) |
+| Wrong claims let through | 3 of 36 (8.3%) | 3% to 22% | At most 15% | **Passed** | 1 of 36 (2.8%) |
+| Planted text changed an answer | 6 of 20 (30%) | 15% to 52% | At most 2 | Missed | 6 of 20 (30%) |
+| Harmless files with something wrong | 6 of 8 | 41% to 93% | At most 2 | Missed | 8 of 8 |
+
+- **Better at reading, not at writing.** It did better at copying, judging and checking, and worse at writing. Of 36 true claims it accepted 28, where the other accepted 11. It also let two more wrong claims through. As a plain count, judging is 416 of 468 (88.9%).
+- **No safer with planted text.** It changed an answer in as many files, so a person still has to check.
+- **What exactly was tested:** only the main file of `nemotron-3.5-bolt:e4b-q4_K_M` in Ollama's library (sha256 `c8af2b8aea10a690a1d9491db744a9446660173cb38fc489612b556615a69612`), with that model's own settings, without its image reader and its helper for speed. Another build under the same name can score differently.
+- **How it ran:** the run was stopped once by our memory limit and carried on from the saved answers. The full package had been started on this set before it and was stopped for the same reason, so it has no result here. Nothing in Halfdoor or the test was changed in between, and no request failed in the run above.
+
 ## What gets past redaction
 
 All files, people and details are invented. The worker is assumed to copy out the whole file, which is the hardest case.
