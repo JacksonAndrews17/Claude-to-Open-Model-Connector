@@ -27,16 +27,18 @@ export interface Piece {
   /** For doing it again: what was wrong, and the answer that was about. */ note?: string; last?: string;
 }
 /** Which files were done again how often, shared by all the jobs that came out of one. */
-interface Rounds { count: Map<string, number>; better: number }
+interface Rounds { count: Map<string, number>; better: number; /** Claude's own, counted apart, or it could tell that the person had one. */ claude: Map<string, number>; helped: number }
+/** The counts Claude may see of a job it follows, fixed when its first run ends. What the person does afterwards is theirs. */
+export interface Shown { end?: { done: number; failed: number; left: number } }
 export interface Plan {
   id: string; source: string; root: string; mode: Mode; title: string; trial?: number; results_to: ResultsTo;
   steps: Step[]; /** Real details in the place of labels. For the model only. */ asked: Map<string, string>; shapes: Map<string, Shape>; /** The step Claude or the person wants the answers of. */ wanted?: string;
   chosen: Map<string, { who: Helper; by: 'person' | 'claude' }>;
-  /** Claude may see how far it is, though not the answers. */ shows?: true;
+  /** Claude may see how far it is, though not the answers. */ shows?: Shown;
   /** Claude gets answers from it, so its choices rest only on what Claude may know. */ seen: boolean;
   /** Every file it could be about. A trial takes some of them. */ pool: string[];
   pieces: Piece[]; all: Piece; state: WorkJob['state']; error?: ErrorCode; model: string;
-  marks: Map<string, Mark>; saved: boolean; rounds: Rounds; /** Doubts before the last round. */ before?: { pieces: Piece[]; doubts: number };
+  marks: Map<string, Mark>; saved: boolean; rounds: Rounds; /** Doubts before the last round. */ before?: { pieces: Piece[]; doubts: number; by: 'person' | 'claude' };
 }
 
 export const newPiece = (id: string, rel: string, label: string): Piece => ({ id, rel, label, outs: new Map(), doubts: [], done: false, quotes: [], edited: new Set() });
@@ -245,9 +247,9 @@ export function createWork(o: WorkParts): Engine {
 
   const doubtful = (p: Plan) => { try { const r = result(p.id); return [...r.rows, ...r.documents].filter(x => x.doubts.length).length } catch { return 0 } };
   /** One round by default, a second where the model is good at it, and another each time a round helped. */
-  function mostRounds(p: Plan): number {
+  function mostRounds(p: Plan, by: 'person' | 'claude' = 'person'): number {
     const score = (p.seen ? o.scores.forClaude : o.scores.forPerson)(o.model()).find(k => k.kind === kindOf(p));
-    return Math.min(MAX_ROUNDS, 1 + Number(score?.suggestion === 'good') + p.rounds.better);
+    return Math.min(MAX_ROUNDS, 1 + Number(score?.suggestion === 'good') + (by === 'claude' ? p.rounds.helped : p.rounds.better));
   }
   /** The kind of work the model did last on the way to the result. */
   const kindOf = (p: Plan) => { const s = output(p), all = here(p); return (s.code ? all.slice(0, all.findIndex(x => x.id === s.id)).findLast(x => makes(x) && !x.code) : s)?.kind };
@@ -269,25 +271,27 @@ export function createWork(o: WorkParts): Engine {
     },
     doubts: (p, x) => tidy([...x.doubts, ...x === p.all ? p.pieces.flatMap(y => y.doubts.map(d => ({ ...d, why: `${name(p)(y.id)}: ${d.why}` }))) : []]).map(d => d.why),
     ended(p, status, error) {
-      if (p.before && status === 'done' && doubtsIn(p.before.pieces) < p.before.doubts) p.rounds.better++;
+      if (p.before && status === 'done' && doubtsIn(p.before.pieces) < p.before.doubts) { p.rounds.better++; if (p.before.by === 'claude') p.rounds.helped++ }
       delete p.before;
+      if (p.shows && !p.shows.end) { const done = finished(p).length, failed = p.pieces.filter(x => x.fail).length; p.shows.end = { done, failed, left: p.pieces.length - done - failed } }
       p.state = status === 'done' ? 'done' : status === 'failed' ? 'failed' : 'stopped';
       if (error) p.error = error; else delete p.error;
       if (plans.has(p.id)) stored?.changed(p);
     },
     again(p, pieces, said, by) {
-      const most = mostRounds(p);
-      if (by === 'claude' && !o.anyRounds?.()) for (const x of pieces) if ((p.rounds.count.get(x.rel) ?? 0) >= most) throw new LwError('bad_input', `This was already done again ${most === 1 ? 'once' : `${most} times`}, and another round is not likely to help. Change the instruction and start a new job, or ask the person to look.`);
-      p.before = { pieces, doubts: doubtsIn(pieces) };
+      const most = mostRounds(p, by);
+      if (by === 'claude' && !o.anyRounds?.()) for (const x of pieces) if ((p.rounds.claude.get(x.rel) ?? 0) >= most) throw new LwError('bad_input', `This was already done again ${most === 1 ? 'once' : `${most} times`}, and another round is not likely to help. Change the instruction and start a new job, or ask the person to look.`);
+      p.before = { pieces, doubts: doubtsIn(pieces), by };
       for (const x of pieces) {
         p.rounds.count.set(x.rel, (p.rounds.count.get(x.rel) ?? 0) + 1);
+        if (by === 'claude') p.rounds.claude.set(x.rel, (p.rounds.claude.get(x.rel) ?? 0) + 1);
         const made = x.outs.get(output(p).id);
         x.note = said;
         if (made) x.last = ('rows' in made ? JSON.stringify(made.rows) : made.texts.join('\n\n')).slice(0, 4000);
       }
     },
     branch(p, id) {
-      const copy = (x: Piece): Piece => ({ ...x, outs: new Map(x.outs), doubts: [...x.doubts], edited: new Set(x.edited) });
+      const copy = (x: Piece): Piece => ({ ...x, outs: structuredClone(x.outs), doubts: [...x.doubts], edited: new Set(x.edited) });
       return { ...p, id, pieces: p.pieces.map(copy), all: copy(p.all), marks: new Map(), state: 'running', saved: false };
     },
     dropSource(source) { for (const p of plans.values()) if (p.source === source) { o.halt(p); drop(p.id) } },
@@ -329,7 +333,7 @@ export function createWork(o: WorkParts): Engine {
       const p = need(id), { trial: _, error: _e, before: _b, shows: _s, ...rest } = p, { pool } = p;
       const picked = files === 'all' ? pool : o.pick(p.source, pool, files), next: Plan = {
         ...rest, id: o.newId(), ...(files !== 'all' && { trial: picked.length }), results_to: 'person', seen: false, chosen: new Map(p.chosen), state: 'running', saved: false,
-        pieces: picked.map((rel, k) => newPiece(`u${k + 1}`, rel, rel)), all: newPiece(`u${picked.length + 1}`, ALL_FILES, ALL_FILES), marks: new Map(), rounds: { count: new Map(), better: 0 },
+        pieces: picked.map((rel, k) => newPiece(`u${k + 1}`, rel, rel)), all: newPiece(`u${picked.length + 1}`, ALL_FILES, ALL_FILES), marks: new Map(), rounds: { count: new Map(), better: 0, claude: new Map(), helped: 0 },
       };
       output(next);
       engine.add(next);

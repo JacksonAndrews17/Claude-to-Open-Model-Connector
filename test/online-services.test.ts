@@ -43,7 +43,7 @@ test('nobody is chosen at first, and lookups can\'t be turned on or sent before 
 });
 
 test('Brave: the key goes to Brave only, is encrypted on the disk, and can be forgotten', async t => {
-  const home = place(t), store = safe(), w = net({ web: { results: [{ url: 'https://a.example/', title: 'A', description: 'One', extra_snippets: ['Two'] }, { url: 'javascript:1', title: 'bad' }, null] } });
+  const home = place(t), store = safe(), w = net({ web: { results: [{ url: 'https://a.example/', title: 'A', description: 'One', extra_snippets: ['Two'] }, null, { title: 'no address' }] } });
   const make = () => createServices({ home, fetch: w.fetch, keeper: createKeeper(home, store, 'search-key.json') });
   const desk = make();
   await assert.rejects(desk.choose({ service: 'brave' }), /Type your key/); await assert.rejects(desk.choose({ service: 'brave', key: 'with space in it' }), code('bad_input'));

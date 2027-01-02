@@ -151,6 +151,8 @@
 | 2027-01-02 | A local model may search the web and read pages, if the person allows it. Replaces "no model goes online". The owner asked for it | Some jobs need more than the files, and it is the person's model. It starts off, and every level is theirs to pick |
 | 2027-01-02 | All words are planned and sent before the model sees any page | A page can then spoil an answer but never cause a search. Filters for planted instructions miss too many to rely on |
 | 2027-01-02 | The pages to open are picked by the search company's order, not by the model | A model that picks could be talked into it by a title in the list |
-| 2027-01-02 | Search goes to Parallel for now, behind a small interface | It needs no account or key. Exa says it trains on queries, and Brave, Jina and Ollama need an account |
-| 2027-01-02 | Mailboxes can't look things up | The text for Google's review says messages are only read on this computer |
+| 2027-01-02 | The person picks who searches, and nobody is picked for them: Parallel, Brave with their own key, or their own SearXNG server | Each one treats searches differently, and Parallel's terms allow training on them. Exa trains on queries too. Tavily's terms limit its API to internal use |
+| 2027-01-02 | Open question: whether Parallel's rule against storing or sharing its results touches Halfdoor, and whether its customer terms cover free use without an account | Its terms don't say. Until it is clear, only addresses, times and the person's own words are kept, not results or page text |
+| 2027-01-02 | In a private folder whose answers Claude may have, files that may be looked up are all worked on out of sight first | A file that waits for the person would otherwise show in the events and counts |
+| 2027-01-02 | Gmail can't look things up. Outlook can, if the person allows it | The text for Google's review says Gmail messages are only read on this computer. Google's review doesn't cover Outlook |
 | 2027-01-02 | Signing in, forms, sending and buying are not built, and there is no switch for them | A switch that does nothing would mislead |

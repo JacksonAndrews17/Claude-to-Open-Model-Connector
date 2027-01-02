@@ -26,7 +26,7 @@ import type { Flag, Hidden, PageItem, PageJob, PagePreview, PageSource, StandIn 
 
 const LONG_VALUE = 120;
 
-export interface DeskJob { job_id: string; label: string; instruction: string; source: string; /** Details the instruction named by label. Hidden in every answer, even if the file lacks them. */ named?: Secret[]; stands_for?: Hidden[]; /** How the person asked the model to write. */ wishes?: Wish[] }
+export interface DeskJob { job_id: string; label: string; instruction: string; source: string; /** Details the instruction named by label. Hidden in every answer, even if the file lacks them. */ named?: Secret[]; stands_for?: Hidden[]; /** How the person asked the model to write. */ wishes?: Wish[]; /** True while every new answer waits for the person, whatever the level. */ held?: () => boolean }
 export interface Answer {
   job_id: string; unit_id: string; item_id: string;
   /** Real name, for the page. */ file: string; alias: string; part?: string;
@@ -102,7 +102,7 @@ export function createDesk(o: {
   /** Which doubtful answers follow the folder's level, as the person chose. Left out, all of them wait. */
   limits?: () => Pick<Limits, 'scans' | 'unfinished'>;
 }): Desk {
-  const limits = o.limits ?? (() => ({ scans: 'wait', unfinished: 'wait' } as const)), skips = (level: ApprovalLevel, scanned?: boolean) => level === 'bypass' && (!scanned || limits().scans === 'level');
+  const limits = o.limits ?? (() => ({ scans: 'wait', unfinished: 'wait' } as const)), skips = (level: ApprovalLevel, scanned?: boolean, j?: Job) => level === 'bypass' && !j?.held?.() && (!scanned || limits().scans === 'level');
   const { levels, emit, now = () => new Date(), numbers = createNumbers() } = o;
   const jobs = new Map<string, Job>();
   /** What the released stand-ins of each folder stand for. In memory only. */
@@ -183,7 +183,7 @@ export function createDesk(o: {
     if (!j || a.signal.aborted) return;
     const level = levels.of(j.source);
     // A misread name slips past the hiding, so nothing read from a picture leaves without a person, unless they chose that.
-    if (skips(level, a.scanned)) {
+    if (skips(level, a.scanned, j)) {
       const text = show(a.answer), i = ready ? refresh(ready) : prepare(a, [], []);
       emit({ type: 'gate.auto_released', ...sized(j, i, text), actor: { kind: 'server' }, approval_level: level });
       release(j, i, text, 'local');
@@ -194,7 +194,7 @@ export function createDesk(o: {
     const i = ready ? refresh(ready) : prepare(a, [...j.named ?? [], ...patternSecrets(clean(a.source_text))], ['check_incomplete']);
     if (level === 'ask_if_flagged' && !checked && !i.flags.length) { i.extra.push('check_incomplete'); i.flags.push('check_incomplete') }
     // Nobody chose to let an answer go whose checks never started.
-    if (ready && passes(level, i.flags, j.rest)) {
+    if (ready && !j.held?.() && passes(level, i.flags, j.rest)) {
       emit({ type: 'gate.auto_released', ...sized(j, i, i.text), actor: { kind: 'server' }, approval_level: level });
       release(j, i, i.text, 'local');
     } else {
@@ -246,7 +246,7 @@ export function createDesk(o: {
     async review(a) {
       const j = live(a.job_id);
       if (!j) return () => {};
-      if (skips(levels.of(j.source), a.scanned)) return () => decide(a, undefined, false);
+      if (skips(levels.of(j.source), a.scanned, j)) return () => decide(a, undefined, false);
       const finds = await desk.find(a), i = prepare(a, [...j.named ?? [], ...finds.secrets], finds.complete ? [] : ['check_incomplete']);
       let checked = false;
       if (levels.of(j.source) === 'ask_if_flagged' && !i.flags.length) {

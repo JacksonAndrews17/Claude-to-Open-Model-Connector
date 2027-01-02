@@ -25,11 +25,14 @@ Your local model can search the web and read pages for a job with steps. This is
 
 - **What leaves your computer.** The search words, and the address of each page. The model writes the words after reading your file, so they can hold something from it. The file itself is not sent.
 - **What you can choose.** See and change the words each time, be asked only when they look private, or let everything go. Halfdoor looks for private details in the words first. It misses some, above all a private fact put in other words. If you let everything go, nothing is held back.
-- **Who gets it.** The search words go to [Parallel](https://parallel.ai/privacy-policy), a search company, without an account or a key. Your computer then opens up to three of the pages it finds for each file. Parallel and those websites see your internet address and what was asked for, and keep it under their own terms.
+- **Who gets it.** The search words go to whoever you choose. Nobody is chosen for you. [Parallel](https://parallel.ai/customer-terms) needs no account, and its terms let it train its AI on searches. [Brave Search](https://api-dashboard.search.brave.com/privacy-policy) needs your own key, and says it keeps searches for up to 90 days. We found nothing there about training. Or you give the address of a SearXNG search server that you run, which passes the words on to the search sites you set up in it. Your computer then opens up to three of the pages found for each file. The search company and those websites see your internet address and what was asked for, and keep it under their own terms, which can change.
+- **Your key.** If you use Brave, your key goes only to Brave. It is encrypted in `.halfdoor` with a key held by your operating system. Where that isn't possible, it stays in memory until Halfdoor restarts. You can have it forgotten.
 - **Two more choices, both off.** Letting the model open addresses it writes itself, which can carry words from your files to whoever owns the site. And letting those addresses lead to devices on your home network.
 - **What it can't do.** It only searches and reads. It doesn't sign in, fill in forms, send or buy anything, and it uses none of your browser's sign-ins.
 - **What is saved.** A list of every search and page, with the time, the words and the name of your file, in plain text in `.halfdoor`. It is written before anything is sent. You see it in History and can delete it there. Claude isn't given it.
-- **Mail.** Jobs on a mailbox can't look anything up. Nothing from your messages goes to a search company.
+- **If you let Claude have answers from a private folder,** those answers can hold text from web pages. They still go through your approval level, and Claude is told not to trust them. A missing look can be one of the reasons an answer is marked doubtful, if you let Claude hear about doubts. Claude isn't told which reason it was.
+- **Gmail.** Jobs on a Gmail mailbox can't look anything up. Nothing from those messages goes to a search company or a website.
+- **Outlook.** You can allow it for an Outlook mailbox, with the same choices. It is off until you do. Search words can then hold something from a message, and a message from a stranger can be written to make your model search for what other messages say.
 
 ## Mailboxes
 
@@ -88,7 +91,7 @@ To erase everything, disconnect any mailbox first, because deleting the folder d
 - **Anthropic** receives what the Claude app receives, under [its privacy policy](https://www.anthropic.com/legal/privacy).
 - **Your model app** receives the files' text, and [may save it](#what-it-stores) on your computer. Halfdoor refuses models it can recognize as cloud models. It cannot tell if another app quietly sends requests elsewhere.
 - **Google or Microsoft**, if you connect a mailbox, sees that Halfdoor signed in and which messages it asked for. It gets no answers and nothing from your folders.
-- **Parallel and the websites it finds**, only if you let your model look things up. See [above](#looking-things-up-online).
+- **The search company you choose, and the websites it finds**, only if you let your model look things up. See [above](#looking-things-up-online).
 - **Another computer in your home,** only if you turn that on and confirm it. The full text of files you use, private folders included, then goes to the model app on that computer over your home network, before anything is hidden. So do the names and words you asked to hide, when the model is asked to look for them, and what you write in the private chat. This is usually not encrypted, and Halfdoor tells you before you agree. That model app may keep its own logs, which Halfdoor can't check or delete. Turning it off ends jobs that are being read there. It can't undo what was sent. Every screen shows when it is on. Mail is never sent there. Halfdoor keeps that computer's address and the number of its network card, to recognize it.
 - **Nobody else.** There are no analytics, no advertising and no sale of data. Nothing is used by us to train a model.
 
