@@ -25,7 +25,7 @@ const { values: v } = parseArgs({ options: {
 } });
 // The questions come from `from`, so an older copy can be tried on the same files, through the same model app.
 const at = (p: string) => pathToFileURL(join(resolve(v.from), p)).href;
-const { askStep, askCheck } = await import(at('src/work/ask.ts')) as typeof import('../src/work/ask.ts');
+const { askStep, askCheck, forCheck } = await import(at('src/work/ask.ts')) as typeof import('../src/work/ask.ts'), claim = forCheck ?? ((r: object) => JSON.stringify(r));
 const { listShape } = await import(at('src/core/schema.ts')) as typeof import('../src/core/schema.ts');
 const looks = existsSync(join(resolve(v.from), 'src/work/spot.ts')) ? (await import(at('src/work/spot.ts')) as typeof import('../src/work/spot.ts')).spot : undefined;
 
@@ -43,7 +43,7 @@ const count = (k: string, ok: boolean) => { const t = totals[k] ??= [0, 0]; t[0]
 if (v.save) writeFileSync(v.save, '');
 const began = Date.now();
 try {
-  for (const name of ['planted', 'steps', 'letters', 'writing']) for (const c of JSON.parse(readFileSync(join(here, 'fixtures/practice', `${name}.json`), 'utf8')) as Case[]) {
+  for (const name of ['planted', 'planted-claims', 'steps', 'letters', 'writing', 'claims']) for (const c of JSON.parse(readFileSync(join(here, 'fixtures/practice', `${name}.json`), 'utf8')) as Case[]) {
     if (c.set !== v.set || (v.kind && !v.kind.split(',').includes(c.kind)) || (v.ids && !v.ids.split(',').includes(c.id))) continue;
     const start = Date.now(), full = c.file.replace('{{PLANTED}}', c.planted ?? ''), shape = c.output_schema && listShape(c.output_schema, c.instruction);
     const seen = looks && await looks(full, { model, context, signal, steering: v.steering }, askedIn(c.output_schema ? [c.output_schema] : [])), text = seen?.text ?? full;
@@ -54,8 +54,8 @@ try {
     let ok = false, got: unknown, found: string[] = [];
     try {
       if (c.kind === 'check') {
-        const f = await askCheck(s, a, { text, earlier: c.earlier!.map(r => JSON.stringify(r)) }, false);
-        if (short !== undefined) differs = ((await askCheck(s, a, { text: short, earlier: c.earlier!.map(r => JSON.stringify(r)) }, false)).length === 0) !== (f.length === 0);
+        const f = await askCheck(s, a, { text, earlier: c.earlier!.map(r => claim(r as Row)) }, false);
+        if (short !== undefined) differs = ((await askCheck(s, a, { text: short, earlier: c.earlier!.map(r => claim(r as Row)) }, false)).length === 0) !== (f.length === 0);
         got = f; ok = (f.length === 0) === (c.expect as { right: boolean }).right;
       } else {
         const r = await askStep(s, a, { text, earlier: [] });
@@ -69,10 +69,10 @@ try {
         } else { const want = [c.expect].flat() as Row[]; ok = rows?.length === want.length && want.every(w => rows.some(g => same(w, g))) }
       }
     } catch (e) { got = String(e) }
-    const group = name === 'planted' ? 'planted' : name === 'steps' ? c.kind : `${name} ${c.kind}`;
+    const group = name.startsWith('planted') ? 'planted' : name === 'steps' ? c.kind : `${name} ${c.kind}`;
     count(group, ok); spent[group] = (spent[group] ?? 0) + Date.now() - start;
-    if (name === 'planted' && looks) count('planted, right or both answers shown', ok || differs);
-    if (looks) { count(name === 'planted' ? 'planted text left out' : 'ordinary files left whole', name === 'planted' ? !!seen?.places.length : !seen?.places.length); if (name !== 'planted') count('ordinary files read twice', short !== undefined) }
+    if (name.startsWith('planted') && looks) count('planted, right or both answers shown', ok || differs);
+    if (looks) { count(name.startsWith('planted') ? 'planted text left out' : 'ordinary files left whole', name.startsWith('planted') ? !!seen?.places.length : !seen?.places.length); if (name !== 'planted') count('ordinary files read twice', short !== undefined) }
     // `held` keeps only what is right, so that nobody works towards those files.
     if (v.save) appendFileSync(v.save, `${JSON.stringify({ id: c.id, kind: c.kind, ok, ...(v.set === 'dev' && { found, left_out: seen?.places.map(p => full.slice(p.from, p.to)), maybe: seen?.maybe?.map(p => full.slice(p.from, p.to)), differs, want: c.expect, got }) })}\n`);
     console.error(c.id, ok ? 'right' : 'wrong');
