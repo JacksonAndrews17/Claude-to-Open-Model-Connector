@@ -54,7 +54,7 @@ export interface ActLine { ts: string; task_id: string; task: string; /** The fi
 export type ActState = /** Others go first. */ 'queued' | 'working' | 'waiting' | 'handed_over' | 'done' | 'stuck' | 'stopped' | 'failed';
 export interface ActTask {
   id: string; task: string; /** For a task made from a job's results: which job, and which of its files. */ group?: string; about?: string; state: ActState; choice: ActChoice; /** Where the browser is. */ site?: string; asks: ActAsk[]; did: ActLine[];
-  /** The model's own words, which may be wrong. What was done is in `did`. */ answer?: string; /** Why it ended, in a sentence. */ note?: string;
+  /** The model's own words, which may be wrong. What was done is in `did`. */ answer?: string; /** Why it ended, or what it waits for, in a sentence. */ note?: string;
 }
 /** Tasks made from the results of one job, one for each file or one for all of them. */
 export interface ActGroup { id: string; title: string; total: number; queued: number; done: number; /** Files whose task did not come to an end. */ trouble: string[] }

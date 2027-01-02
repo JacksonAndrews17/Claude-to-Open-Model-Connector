@@ -29,7 +29,7 @@ export interface ActDeps {
   home: string; now: () => Date;
   /** The person's model, and how much it can read at once. */ model(): Promise<{ model: ModelClient; context: number }>;
   /** Looks for private details in words that may go out. */ check(words: string, task: string, signal: AbortSignal, source?: string): Promise<{ warnings: ActWarning[]; private: string[] }>;
-  onWaiting(): void; /** The person paused all work. Nothing new is begun until they go on. */ paused?(): boolean; /** What of Halfdoor itself no page may reach. */ own?(): Own[]; browser?: BrowserDeps; resolve?: Resolve;
+  onWaiting(): void; /** The person paused all work. Nothing new is begun until they go on. */ paused?(): boolean; /** What of Halfdoor itself no page may reach. */ own?(): Own[]; browser?: BrowserDeps; resolve?: Resolve; /** When a start counts as slow. */ slowMs?: number;
 }
 export interface ActSettings { choice: ActChoice; sites: ActSite[]; /** How many forms no longer wait. */ known: number; /** A browser that can be used is here. */ browser: boolean; signing_in?: string }
 export type ActAnswer = 'yes' | 'no' | /** Yes, and this form no longer waits. */ 'always' | /** After a hand-over or a sign-in. */ 'carry_on' | 'finished';
@@ -148,7 +148,10 @@ export function createActs(o: ActDeps): Acts {
       return s ? !(c2.sign_in && s.signed_in) : c2.sites === 'any';
     };
     let page = r.pages.get(folder);
-    if (!page) r.pages.set(folder, page = await openPage({ folder, gate: gate.port }, may, o.browser));
+    if (!page) {
+      const slow = setTimeout(() => change(r, { note: 'The browser is starting. The first time can take a minute or two.' }), o.slowMs ?? 4000);
+      try { r.pages.set(folder, page = await openPage({ folder, gate: gate.port, signal: r.abort.signal }, may, o.browser)) } finally { clearTimeout(slow); delete r.view.note }
+    }
     return { page, site: site?.host ?? host, folder };
   }
 
