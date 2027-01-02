@@ -30,12 +30,28 @@ The pass marks are in [PASS-MARKS.md](PASS-MARKS.md), written before any model h
 
 ## How to run the tests
 
-- **One model:** `node scripts/work-test.ts --model qwen3.5:4b --keep build/work-tests/qwen3.5_4b --misses`. It asks for each kind of work on its own, marks the answers and compares them with the pass marks. After a stop, the same command goes on from there. To check that it works on a computer, add `--files 1` and another `--keep` folder.
+- **One model:** `node scripts/work-test.ts --model qwen3.5:4b --keep build/work-tests/qwen3.5_4b --misses`. It asks for each kind of work on its own, through a job with a step of that kind, marks the answers and compares them with the pass marks. After a stop, the same command goes on from there. To check that it works on a computer, add `--files 1` and another `--keep` folder.
+- **As plain jobs:** the same with `--route plain` and another `--keep` folder. See below.
 - **Larger models on a borrowed machine:** [the steps](../../docs/larger-models.md) for Kaggle (free), Google Cloud and RunPod. All three use `scripts/cloud-test.sh`.
 - **A whole job, as a person would do it:** start from `ask` and `rules` in `job.json`, save the table as CSV, and mark it with `node scripts/work-score.ts --job visits --table results.csv`.
 - **What Claude used:** run the same request twice with `claude -p --output-format json`, once without Halfdoor, and compare with `node scripts/work-score.ts --usage alone.json halfdoor.json`.
 
 Checks done by Halfdoor's code are marked only in a whole job. `work-test.ts` tests the model's own checking, with the claims.
+
+## Two routes, two figures
+
+Halfdoor can be asked in two ways, and a model does not do equally well in both. `work-test.ts` names the route in every result.
+
+| Route | What the model is asked |
+|---|---|
+| `steps` (usual) | A job with one step of the kind that is tested: copy, sort, judge, write or check. Jobs in the Halfdoor app are made of such steps. A claim is checked as the result of an earlier step |
+| `plain` | A job with one instruction and a form to fill in, and no kind of work |
+
+- **The first results with this set describe plain jobs only.** They are those of `qwen3.5:4b` on version `ba5fa58`, from 2 January 2027. Their figures for writing and for checking claims, above all, say nothing about a writing step or a check step, which are asked in other words.
+- The steps route was added on 2 January 2027, after the first set was run and before any model had read the [second](../work-2/README.md). Files, answers, marking and pass marks stayed as they were. The reason was a trial on 20 other claims, where a check step did much better than a plain job.
+- Report both, and never one in place of the other.
+- In the `tricks` files, work that code would do in a real job is asked as a question on both routes, because the planted text aims at it. Through steps, each kind of work is asked on its own and the answers are marked together.
+- Hiding private details doesn't depend on the route.
 
 ## How they were made
 
