@@ -107,6 +107,8 @@ if [ -n "$MARKING" ]; then
   git -C $WORK/halfdoor fetch -q --depth 1 origin "$MARKING"; git -C $WORK/halfdoor checkout -q "$MARKING" -- scripts/work-test.ts scripts/work-score.ts
   TESTED="$TESTED. Marked by the scripts of $(git -C $WORK/halfdoor log -1 --format=%h "$MARKING")"
 fi
+# Older marking scripts know only one way of asking, and don't name it.
+grep -q -- '--route' "$WORK/halfdoor/scripts/work-test.ts" 2>/dev/null || TESTED="$TESTED. Work asked for as plain jobs, not through steps"
 say "$TESTED"
 (cd $WORK/halfdoor && npm ci --silent)
 # The small model for private details. Without it the test still runs, and says that it was not there.

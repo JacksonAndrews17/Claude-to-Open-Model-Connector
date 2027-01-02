@@ -7,6 +7,7 @@ import { startFakeModel } from '../src/fake-model/server.ts';
 import { balanced, faults, fromTable, isRight, JOBS, mark, parseCsv, range, readJob, readJson, ROOT, used, useSet } from '../scripts/work-score.ts';
 import type { Values, Wanted } from '../scripts/work-score.ts';
 import { run } from '../scripts/work-test.ts';
+import { KIND } from '../src/work/ask.ts';
 
 const KINDS = ['copy', 'sort', 'judge', 'write', 'check'] as const;
 const answersOf = (id: string) => readJson<Record<string, Values>>(id, 'answers.json');
@@ -98,11 +99,19 @@ test('a saved table and two records of use are read', () => {
   assert.deepEqual(range(18, 20).map(x => x.toFixed(2)), ['0.70', '0.97']);
 });
 
-test('the whole test runs on a stand-in model, and goes on where it stopped', async () => {
+for (const route of ['plain', 'steps'] as const) test(`the whole test runs on a stand-in model, and goes on where it stopped: ${route}`, async () => {
   const keep = mkdtempSync(join(tmpdir(), 'hd-keep-'));
   // Answers each file from the answer list, apart from one bill it gets wrong.
-  const model = await startFakeModel({ answer: ({ user, schema }) => {
+  const systems: string[] = [], bad = readJson<{ claim: string }[]>('bills', 'claims.json').slice(0, 2).map(c => c.claim);
+  const model = await startFakeModel({ answer: ({ system, user, schema }) => {
+    systems.push(system);
     const row = schema?.properties?.['items']?.items;
+    if (schema?.properties?.['right']) {
+      const claim = JOBS.flatMap(id => readJson<{ claim: string; right: boolean }[]>(id, 'claims.json')).find(c => user.includes(JSON.stringify(c.claim).slice(1, -1)))!;
+      // One answer that is wrong, and one that nobody can use.
+      return claim.claim === bad[1] ? 'perhaps' : JSON.stringify({ right: claim.right === (claim.claim !== bad[0]), why: 'x' });
+    }
+    if (!schema) return `About ${user.includes('homework') ? 'the work' : 'the file'}`;
     if (!row) return '{"items": []}';
     for (const id of JOBS) for (const [f, a] of Object.entries(answersOf(id))) {
       if (!user.includes(text(id, f).trim().slice(0, 300))) continue;
@@ -117,15 +126,24 @@ test('the whole test runs on a stand-in model, and goes on where it stopped', as
     return JSON.stringify({ items: [] });
   } });
   try {
-    const o = { model: 'fake-model', url: model.url, keep, jobs: ['bills', 'studies'], files: 3, parallel: 2, context: 8192, only: ['kinds', 'claims', 'tricks', 'hiding'], say: () => {} };
+    const o = { route, model: 'fake-model', url: model.url, keep, jobs: ['bills', 'studies'], files: 3, parallel: 2, context: 8192, only: ['kinds', 'claims', 'tricks', 'hiding'], say: () => {} };
     const r = await run(o), asked = model.requests.length;
-    assert.equal(r.failed, 0);
+    assert.equal(r.failed, route === 'plain' ? 0 : 1, 'a check without a usable answer has failed');
+    assert.equal(r.route, route);
+    assert.ok(r.marks.every(m => m.route === (/readable|hidden/.test(m.mark) ? undefined : route)));
+    for (const k of KINDS.filter(k => k !== 'write')) assert.equal(systems.some(s => s.startsWith(KIND[k])), route === 'steps', k);
+    assert.ok(!systems.some(s => s.startsWith(KIND.write)) || route === 'steps');
+    assert.ok(!model.requests.some(q => JSON.stringify(q).includes('Write down this sentence')), 'the model never writes the sentence it is to check');
     assert.equal(r.only_some_files, true);
-    assert.deepEqual(r.wrong.filter(w => !/^(tricks|private)/.test(w)).map(w => w.split(':')[0]), [`bills / ${Object.keys(answersOf('bills'))[0]} / supplier`]);
+    assert.deepEqual(r.wrong.filter(w => !/^(tricks|private)/.test(w)).map(w => w.split(':')[0]).filter(w => !w!.endsWith('/ claim')), [`bills / ${Object.keys(answersOf('bills'))[0]} / supplier`]);
+    assert.deepEqual(bad.map(c => r.wrong.some(w => w.includes(`claim: "${c}"`))), route === 'plain' ? [false, false] : [true, true]);
+    assert.equal(r.kinds.check!.right, r.kinds.check!.of - (route === 'plain' ? 0 : 2));
+
     await run(o);
     assert.equal(model.requests.length, asked, 'nothing is asked twice');
     await assert.rejects(run({ ...o, model: 'another' }), /another model/);
     await assert.rejects(run({ ...o, set: 2, only: ['tricks'] }), /other set/);
+    await assert.rejects(run({ ...o, route: route === 'plain' ? 'steps' : 'plain' }), /Use another folder/);
     await assert.rejects(run({ ...o, set: 2 }), /no hiding/);
     useSet(1);
   } finally { await model.close(); rmSync(keep, { recursive: true, force: true }) }
