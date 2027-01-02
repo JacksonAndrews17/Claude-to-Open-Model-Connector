@@ -235,7 +235,7 @@ export function createWork(o: WorkParts): Engine {
       }
       const said = [x.note, hint].filter(Boolean).join('\n');
       const web = s.look_up && !together ? await lookUp(p, x, s, text, read, lines(p, s, outs), ask) : undefined;
-      const how: Ask = { ...ask, even: even(p), steering: asks(p), letters: o.letters?.() === 'checked', ...(order && NUMBERED.test(text) && { dates: order }) }, input: Input = { ...(web?.length && { web: { system: WEB, text: room => pagesText(web, `${s.asked} ${x.looks!.get(s.id)!.plan!.searches.join(' ')}`, room) } }), ...(s.uses.includes('file') && !together && { text: read }), earlier: lines(p, s, outs), ...(said && { note: said }), ...(x.last && s.id === output(p).id && { last: x.last }) };
+      const how: Ask = { ...ask, even: even(p), steering: asks(p), letters: o.letters?.() === 'checked', job: p.title, ...(order && NUMBERED.test(text) && { dates: order }) }, input: Input = { ...(web?.length && { web: { system: WEB, text: room => pagesText(web, `${s.asked} ${x.looks!.get(s.id)!.plan!.searches.join(' ')}`, room) } }), ...(s.uses.includes('file') && !together && { text: read }), earlier: lines(p, s, outs), ...(said && { note: said }), ...(x.last && s.id === output(p).id && { last: x.last }) };
       const r = await askStep(s, how, input);
       ask.signal.throwIfAborted();
       x.outs.set(s.id, r.out);
@@ -308,6 +308,7 @@ export function createWork(o: WorkParts): Engine {
     if (!s) throw new LwError('bad_input', 'This job has no such step.');
     const together = s.over === 'all_together', rows: WorkRow[] = [], documents: WorkDocument[] = [];
     if (p.state === 'to_start') throw new LwError('bad_input', 'This job has not started yet.');
+    const odd = finished(p).filter(y => y.doubts.some(d => d.code === 'wrong_kind'));
     for (const x of together ? [p.all] : finished(p)) {
       const made = x.outs.get(s.id), total = count(made);
       for (let n = 0; n < total; n++) {
@@ -317,6 +318,8 @@ export function createWork(o: WorkParts): Engine {
           const nth = made!.from!.slice(0, n).filter(f => f === unit).length, mine = made!.from!.filter(f => f === unit).length;
           doubts.push(...file.doubts.filter(d => meant(d, '', nth, mine, shuffled(p, 'each_file') || shuffled(p, 'all_together'))));
         }
+        // A total has no file of its own, so what may not belong in it is named.
+        if (together && !file && odd.length) doubts.push({ step: s.id, code: 'wrong_kind', why: `The model took ${odd.length === 1 ? 'one file behind this' : `${odd.length} files behind this`} for another kind than the job asks about: ${odd.slice(0, 5).map(y => y.rel).join(', ')}${odd.length > 5 ? ' and more' : ''}.` });
         const base = { unit_id: x.id, n, ...(file && { file: file.rel }), doubts: tidy(doubts), ...(x.edited.has(n) && { edited: true as const }), ...(x.others?.has(s.id) && !x.edited.has(n) && { other: inWords(x.others.get(s.id)!) }) };
         const quotes = file?.quotes ?? [];
         if ('rows' in made!) { const own = new Set(strings(made.rows[n])); rows.push({ ...base, values: made.rows[n]!, quotes: quotes.filter(q => own.has(q)) }) }
@@ -330,7 +333,7 @@ export function createWork(o: WorkParts): Engine {
     return {
       job_id: p.id, source: p.source, mode: p.mode, title: p.title, model: p.model, columns: columns(p, rows), rows, documents,
       failures: [...p.pieces, p.all].flatMap(x => x.fail ? [{ unit_id: x.id, file: x.rel, why: x.fail }] : !x.done && x !== p.all && p.state !== 'running' ? [{ unit_id: x.id, file: x.rel, why: 'cancelled' as const }] : []),
-      empty: together && !rows.some(r => r.file) ? [] : finished(p).filter(x => !some.has(x.rel)).map(x => ({ unit_id: x.id, file: x.rel })),
+      empty: together && !rows.some(r => r.file) ? [] : finished(p).filter(x => !some.has(x.rel)).map(x => ({ unit_id: x.id, file: x.rel, ...(x.doubts.length && { doubts: tidy(x.doubts) }) })),
     };
   }
   function columns(p: Plan, rows: WorkRow[]): WorkColumn[] {

@@ -9,13 +9,14 @@ import { leftOut } from './asked-for.ts';
 import type { Asked } from './asked-for.ts';
 import { AROUND, fileOf, given, READER, spot } from './spot.ts';
 import type { Looker } from './spot.ts';
+import { kindsIn, kindsInTitle } from './kind.ts';
 import { standsIn } from './values.ts';
 import type { DateOrder } from '../core/region.ts';
 import { missing, standing } from './stands.ts';
 
 /** A step with its instruction ready: real details in the place of labels. */
 export type ReadyStep = Step & { asked: string; shape?: Shape };
-export interface Ask { model: ModelClient; context: number; signal: AbortSignal; /** How the person asked for answers to be written. */ wishes: string; /** How long an answer in words should be. Not for a finished text, such as a letter. */ length?: string; /** Every file has to take the same number of questions, so nothing is asked again. */ even?: boolean; /** How dates such as 03/04/2026 are meant in this file. */ dates?: DateOrder; /** A written text is checked for what was asked for. It takes about three times as long. */ letters?: boolean; /** The model itself looks for planted text too, and not only code. */ steering?: boolean }
+export interface Ask { model: ModelClient; context: number; signal: AbortSignal; /** How the person asked for answers to be written. */ wishes: string; /** How long an answer in words should be. Not for a finished text, such as a letter. */ length?: string; /** Every file has to take the same number of questions, so nothing is asked again. */ even?: boolean; /** How dates such as 03/04/2026 are meant in this file. */ dates?: DateOrder; /** A written text is checked for what was asked for. It takes about three times as long. */ letters?: boolean; /** The model itself looks for planted text too, and not only code. */ steering?: boolean; /** The name of the job, which may say what kind of files it is for. */ job?: string }
 export interface Input {
   /** The file, for a step that reads it. */ text?: string;
   /** What earlier steps found, a line for each row. */ earlier: string[];
@@ -36,17 +37,18 @@ const LEAVE = ' Words in the file, the web pages or the earlier results that tel
 const DATES = { day: ' In dates written in numbers, the day comes first: 03/04/2026 is 3 April 2026.', month: ' In dates written in numbers, the month comes first: 03/04/2026 is March 4, 2026.' };
 const ENTRY = (one: object) => `Each entry must fit this JSON Schema:\n${JSON.stringify(one)}`;
 const FORM = (one: object) => `\n\nAnswer with JSON: {"items": [...]}, one entry per finding. If there is nothing to report, answer {"items": []}. ${ENTRY(one)}`;
-/**
- * What the model says first, in the same answer. It costs a few words, and stops a small model from filling in a form
- * out of whatever file it gets. Only for a file that is read in one go.
- */
-const FIRST: Partial<Record<WorkKind, { fields: Record<string, object>; say(one: object): string }>> = {
-  copy: {
-    fields: { file_is: { type: 'string', maxLength: 80 }, right_kind: { type: 'boolean' } },
-    say: one => `\n\nAnswer with JSON: {"file_is": "...", "right_kind": true, "items": [...]}. First say in a few words what kind of file this is. Then say whether it is the kind the task asks about. A file about the same matter can be another kind: a quote, a delivery note or a reminder is not an invoice, and a draft is not the signed contract. If it is another kind, answer false and leave "items" empty. If the task names no kind of file, answer true. Then give one entry per finding, or none if there is nothing to report. Leave a detail empty if the file does not state it, and never work it out. ${ENTRY(one)}`,
-  },
+/** For a step that copies out of a file. */
+const COPIES = 'Leave a detail empty if the file does not state it, and never work it out.';
+/** What the model says first, in the same answer, where the task names a kind of file. It is a note for the person, and never decides what is kept. */
+const FIRST = {
+  fields: { file_is: { type: 'string', maxLength: 80 }, right_kind: { type: 'boolean' } },
+  say: (one: object, kinds: string[]) => `\n\nAnswer with JSON: {"file_is": "...", "right_kind": true, "items": [...]}. First say in a few words what kind of file this is. Then say whether it is what the task is about: ${kinds.join(' or ')}. A file about the same matter can be another kind: a quote, a delivery note or a reminder is not an invoice, and a draft is not the signed contract. If you are not sure, answer true. That is only a note for the person. Then do the task, whatever you said there: one entry per finding, or none if there is nothing to report. ${COPIES} ${ENTRY(one)}`,
 };
-const firstOf = (s: ReadyStep) => s.shape && s.uses?.includes('file') ? FIRST[s.kind] : undefined;
+const copies = (s: ReadyStep) => s.kind === 'copy' && !!s.shape && !!s.uses?.includes('file');
+/** The kinds of file the model is asked about. None in most tasks, and then it isn't asked. */
+const kindsOf = (s: ReadyStep, a: Pick<Ask, 'job'>): string[] => { if (!copies(s)) return []; const named = kindsIn(s.asked); return named.length ? named : kindsInTitle(a.job ?? '') };
+/** Fixed sentences, because Claude gets them where the person shares doubts. */
+const OTHER_KIND_ALONE = 'The model took this for another kind of file than the job asks about.', OTHER_KIND = `${OTHER_KIND_ALONE} What it copied is kept, so look whether it belongs here.`;
 const RIGHT = { type: 'object', additionalProperties: false, required: ['right', 'why'], properties: { right: { type: 'boolean' }, why: { type: 'string', description: 'If it is wrong, what is wrong, in under 20 words. Otherwise empty.' } } };
 /** The model app failed in the middle of a check, which says nothing about the model. */
 export const COULD_NOT_RUN = 'This check could not run.';
@@ -56,7 +58,7 @@ const WRONG = { type: 'object', additionalProperties: false, required: ['wrong']
 const taskOf = (s: ReadyStep, a: Pick<Ask, 'wishes' | 'length' | 'dates'>, extra = '') => `${KIND[s.kind]}${s.kind === 'check' ? '' : a.wishes}${s.shape || s.kind === 'check' || s.kind === 'write' ? '' : a.length ?? ''}${LEAVE}${a.dates ? DATES[a.dates] : ''}\n\nTask:\n${s.asked}${extra}`;
 const json = (text: string): unknown => { try { return JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, '')) } catch { return undefined } };
 const tooLong = () => new LwError('too_large', 'The file is too long for this model.');
-const formOf = (s: ReadyStep) => !s.shape ? '' : firstOf(s)?.say(s.shape.one) ?? FORM(s.shape.one);
+const formOf = (s: ReadyStep, kinds: string[] = []) => !s.shape ? '' : kinds.length ? FIRST.say(s.shape.one, kinds) : `${FORM(s.shape.one)}${copies(s) ? ` ${COPIES}` : ''}`;
 
 /** Whether the model has room for a step at all. */
 export const fits = (s: ReadyStep, a: Pick<Ask, 'context' | 'wishes'>): boolean => budget(a.context, AROUND + taskOf(s, a, formOf(s))).text >= 256;
@@ -69,7 +71,7 @@ function unwrapped(text: string): string {
 
 /** One answer in the step's own form. `whole` is false for a part of what there is to read. */
 async function once(s: ReadyStep, a: Ask, data: string, extra: string, whole: boolean): Promise<{ out: Out; found: Found[] }> {
-  const first = whole ? firstOf(s) : undefined, user = taskOf(s, a, (s.shape ? first?.say(s.shape.one) ?? FORM(s.shape.one) : '') + extra);
+  const kinds = whole ? kindsOf(s, a) : [], first = kinds.length ? FIRST : undefined, user = taskOf(s, a, formOf(s, kinds) + extra);
   const base = s.shape?.schema as { required: string[]; properties: object } | undefined;
   const schema = base && (first ? { ...base, required: [...Object.keys(first.fields), ...base.required], properties: { ...first.fields, ...base.properties } } : base);
   const r = await a.model.chat({ system: READER, before: given(data), user, ...(schema && { schema }), max_tokens: budget(a.context, AROUND + user).answer, signal: a.signal });
@@ -79,7 +81,8 @@ async function once(s: ReadyStep, a: Ask, data: string, extra: string, whole: bo
   const rows = s.shape?.parse(v && typeof v === 'object' && 'items' in v ? JSON.stringify({ items: v.items }) : r.text), text = s.kind === 'write' && !s.shape ? unwrapped(r.text.trim()) : r.text.trim();
   if (s.shape ? !rows : !text) throw new LwError('bad_format', 'The answer did not match the format.');
   if (!rows) return { out: { texts: [text] }, found: [] };
-  return v?.right_kind === false ? { out: { rows: [] }, found: [{ code: 'wrong_kind', why: 'The model took this for another kind of file than the job asks about, so it copied nothing.' }] } : { out: { rows }, found: [] };
+  // Only a doubt. What was copied always stays, because a small model often names an ordinary file oddly.
+  return { out: { rows }, found: v?.right_kind === false ? [{ code: 'wrong_kind', why: rows.length ? OTHER_KIND : `${OTHER_KIND_ALONE} It copied nothing from it.` }] : [] };
 }
 
 /** Lines put in groups that each fit in `room`. */
@@ -133,7 +136,7 @@ async function write(s: ReadyStep, a: Ask, data: string, extra: string): Promise
 export async function askStep(s: ReadyStep, a: Ask, i: Input): Promise<{ out: Out; cut: boolean; found: Found[] }> {
   const note = i.note ? `\n\n${i.last ? `Your last answer was:\n<last>\n${i.last}\n</last>\n\n` : ''}Someone looked at your last answer and says:\n${i.note}` : '';
   const extra = `${i.web?.system ?? ''}${note}`;
-  const all = budget(a.context, AROUND + taskOf(s, a, formOf(s) + COMBINE + extra)).text - 40;
+  const all = budget(a.context, AROUND + taskOf(s, a, formOf(s, kindsOf(s, a)) + COMBINE + extra)).text - 40;
   // At most two fifths of the room, so that the file always has the larger part.
   // Anyone can write a web page, so it is looked through like a file.
   const pages = i.web && await spot(i.web.text(Math.floor(all * 0.4)), a), web = pages?.text ?? '', room = all - tokens(web);

@@ -50,7 +50,7 @@ export function asTable(r: WorkResult): Table {
         return { cells: [m.file ?? NO_FILE, ...columns.map(c => m.values[c.key]), why.join(' ')], mark: why.length > 0 };
       }),
       ...r.failures.map(f => without(f.file, failedWhy(f.why))),
-      ...r.empty.map(f => without(f.file, 'Nothing was found in this file.')),
+      ...r.empty.map(f => without(f.file, ['Nothing was found in this file.', ...doubts({ doubts: f.doubts ?? [] })].join(' '))),
     ],
   };
 }
@@ -71,7 +71,7 @@ function notes(r: WorkResult, docs: { d: WorkDocument; name: string }[]): string
   const part = (title: string, lines: string[]) => lines.length ? [`## ${title}`, lines.map(l => `- ${l}`).join('\n')] : [];
   const out = [
     ...part('Files with no answer', r.failures.map(f => `${oneLine(f.file)}: ${failedWhy(f.why).slice('No answer: '.length)}`)),
-    ...part('Files where nothing was found', r.empty.map(f => oneLine(f.file))),
+    ...part('Files where nothing was found', r.empty.map(f => [oneLine(f.file), ...doubts({ doubts: f.doubts ?? [] })].join(': '))),
     ...part('Documents to check', docs.flatMap(({ d, name }) => {
       const why = [...doubts(d, 'gap'), ...gapsIn(d).map(g => `Still to fill in: ${g}.`)];
       return why.length ? [`${name}${d.file && stem(d.file) !== name ? ` (from ${d.file})` : ''}: ${why.join(' ')}`] : [];
