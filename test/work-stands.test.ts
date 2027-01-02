@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CodeStep } from '../src/contract/index.ts';
 import { runCode } from '../src/work/code.ts';
-import { standing } from '../src/work/stands.ts';
+import { orderOf, regionOrder } from '../src/core/region.ts';
+import { orderFor, orderIn, standing } from '../src/work/stands.ts';
 
 const is = (text: string, v: unknown) => standing(text)(v).is;
 const all = (want: 'yes' | 'unclear' | 'no', list: [string, unknown][]) => { assert.deepEqual(list.filter(([text, v]) => is(text, v) !== want).map(([text, v]) => [text, v, is(text, v)]), []) };
@@ -50,4 +51,25 @@ test('a long text is read in a moment', () => {
   for (let i = 0; i < 20; i++) s(`2026-01-${10 + i}`);
   assert.equal(s('14:00').is, 'yes'); assert.equal(s('£77').is, 'no');
   assert.ok(Date.now() - t < 3000, `${Date.now() - t} ms`);
+});
+
+test('a date that could be two is settled by the file, or else by what is usual', () => {
+  for (const [text, own] of [['17/11/2026 and 03/04/2026', 'day'], ['11/17/2026 and 03/04/2026', 'month'], ['17/11/2026 and 11/17/2026', 'mixed'], ['03/04/2026 and 05/05/2026', undefined], ['Sort code 11-22-33, 03/04/2026', undefined], ['2026-11-17', undefined], ['17/11/26', 'day']] as const) assert.equal(orderIn(text), own, text);
+  assert.equal(orderFor('mixed', 'day'), undefined); assert.equal(orderFor('month', 'day'), 'month'); assert.equal(orderFor(undefined, 'day'), 'day');
+  const day = standing('Due 03/04/2026. Seen 7/8.', 'day'), month = standing('Due 03/04/2026', 'month');
+  assert.equal(day('2026-04-03').is, 'yes'); assert.equal(month('2026-03-04').is, 'yes'); assert.equal(day('3 April').is, 'yes');
+  assert.deepEqual(day('2026-03-04'), { is: 'unclear', why: 'The file says "03/04/2026", which is more likely 3 April.' });
+  assert.equal(day('2026-05-03').is, 'no'); assert.equal(day('2026-08-07').is, 'yes'); assert.equal(day('03/04/2026').is, 'yes');
+  assert.equal(standing('Due 3 April 2026', 'day')('03/04/2026').is, 'yes'); assert.equal(standing('Due 3 April 2026', 'month')('03/04/2026').is, 'unclear');
+});
+
+test('code steps read such a date the same way', () => {
+  const a = { rows: [{ d: '03/04/2026' }] }, go = (order?: 'day' | 'month') => { const r = runCode(CodeStep.parse({ do: 'shift_date', from: { step: 'a', field: 'd' }, by: { value: 1 }, unit: 'days' }), new Map([['a', a]]), '', false, undefined, order).out; return 'rows' in r ? r.rows[0]!.date : 0 };
+  assert.equal(go('day'), '2026-04-04'); assert.equal(go('month'), '2026-03-05'); assert.ok(!go());
+});
+
+test('the region of the computer says which comes first, and never guesses', () => {
+  for (const [l, order] of [['en_GB.UTF-8', 'day'], ['en_US', 'month'], ['de-DE', 'day'], ['en_US@rg=gbzzzz', 'day'], ['sv_SE', undefined], ['C.UTF-8', undefined], ['POSIX', undefined], ['', undefined], ['en', undefined]] as const) assert.equal(orderOf(l), order, l);
+  assert.equal(regionOrder({ platform: 'darwin', env: { LANG: 'en_US' }, mac: () => 'en_GB\n' }), 'day'); assert.equal(regionOrder({ platform: 'darwin', mac: () => { throw new Error('x') } }), undefined);
+  assert.equal(regionOrder({ platform: 'linux', env: { LANG: 'en_US.UTF-8', LC_TIME: 'en_GB.UTF-8' } }), 'day');
 });

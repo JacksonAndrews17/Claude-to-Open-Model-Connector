@@ -20,7 +20,7 @@ import type { Shell } from './window.ts';
 import { appFor } from './install.ts';
 import type { AppInstaller } from './install.ts';
 import type { Asks } from './asks.ts';
-import { Change, changeChoices, readChoices, readWork, resetChoices } from './choices.ts';
+import { Change, changeChoices, readChoices, readWork, resetChoices, usualHere } from './choices.ts';
 import type { Copies } from './copies.ts';
 import { openInBrowser } from './browser.ts';
 import { mailAddress } from './mail-draft.ts';
@@ -358,7 +358,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       if (name === 'chat' && o.chat) return send(res, 200, o.chat.state());
       if (name === 'scores' && o.scores) { await o.scores.refresh(); const scores = o.scores.page(); return send(res, 200, { ...(scores && { scores }) }) }
       if (name === 'guard' && o.guard) return send(res, 200, o.guard.plan());
-      if (name === 'settings') return send(res, 200, { choices: readChoices(o.home), work: readWork(o.home), start_level: startLevel(o.home), unread_chars: o.settings().max_release_chars, limits: readLimits(o.home), can: { icon: !!o.icon }, ...(o.models && url.searchParams.has('models') && { models: await o.models.state() }) } satisfies PageSettings);
+      if (name === 'settings') return send(res, 200, { choices: readChoices(o.home), work: readWork(o.home), start_level: startLevel(o.home), unread_chars: o.settings().max_release_chars, limits: readLimits(o.home), ...(usualHere() && { dates_here: usualHere()! }), can: { icon: !!o.icon }, ...(o.models && url.searchParams.has('models') && { models: await o.models.state() }) } satisfies PageSettings);
       if (name === 'summary') { const summary = summaryOf(ask('job')); return send(res, 200, { ...(summary && { summary }) }) }
       if (name === 'received') return send(res, 200, { entries: received() });
       if (name === 'record') return send(res, 200, buildRecord(records.events(), o.home, checked(Query.record, query), new Date(now())));

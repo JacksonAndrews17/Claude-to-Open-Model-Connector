@@ -236,7 +236,7 @@ export interface JobSummary {
 }
 /** Everything the Settings screen shows. */
 export interface PageSettings {
-  choices: Choices; work: WorkChoices;
+  choices: Choices; work: WorkChoices; /** What this computer's region puts first in a date. */ dates_here?: 'day' | 'month';
   /** These two loosen a rule, so a looser one is refused without `confirm`. */ start_level: StartLevel; unread_chars: number; limits: Limits;
   /** What this computer can do. */ can: { icon: boolean };
   /** Only with `?models=1`, because looking for them takes a moment. */ models?: PageModels;

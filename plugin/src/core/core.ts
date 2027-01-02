@@ -38,7 +38,7 @@ import { readChoices } from '../private/choices.ts';
 import { unreadChars } from '../private/agreed.ts';
 import { modelPlace, stillTheSame } from '../private/other-computer.ts';
 import type { OtherDeps } from '../private/other-computer.ts';
-import { lengthRule } from '../private/choices.ts';
+import { dateOrder, lengthRule } from '../private/choices.ts';
 import { buildReceipt, prText } from './receipts.ts';
 import { stampCopy } from '../stamp/stamp.ts';
 import { createRecords } from './records.ts';
@@ -274,7 +274,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       }),
     },
     stored, anyRounds: () => limits.rounds === 'any',
-    scores, model: () => cfg.model.name, pick: pickFiles, newId: () => `job_${++ownJobs}`,
+    scores, model: () => cfg.model.name, dates: () => dateOrder(home), pick: pickFiles, newId: () => `job_${++ownJobs}`,
     halt(p) { unseen.halt(p); const j = jobs.get(p.id); if (j) end(j, 'cancelled', { kind: 'person' }) },
     async readText(source, rel) {
       reload();
