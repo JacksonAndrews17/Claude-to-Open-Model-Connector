@@ -110,6 +110,8 @@ test('the Mac window of its own gives way to osascript when it does not work, an
   m.started[0]!.child.emit('exit', 1);
   assert.ok(m.shell.open(URL_, () => {}));
   assert.deepEqual(m.started.map(s => s.command), ['/h/mac-app/mac/Halfdoor.app/Contents/MacOS/applet', '/usr/bin/osascript']);
+  // Without it, macOS keeps the window out of sight after the one before it crashed or was forced to quit.
+  assert.deepEqual(m.started[0]!.args, ['-ApplePersistenceIgnoreState', 'YES']);
   assert.ok(!JSON.stringify(m.started.map(s => s.args)).includes('secretcode'));
   m.started[1]!.child.emit('exit', 1);
   assert.equal(m.shell.open(URL_, () => {}), false);
@@ -118,6 +120,14 @@ test('the Mac window of its own gives way to osascript when it does not work, an
 test('a hidden window goes on looking, so it is not taken for closed and opened a second time', () => {
   // macOS stops a page that can't be seen after a few seconds unless it is told not to. A real run needs a locked or covered screen.
   assert.match(readFileSync(new URL('../pages/window/mac.js', import.meta.url), 'utf8'), /config\.preferences\.inactiveSchedulingPolicy = 2;/);
+});
+
+test('a window put away with Hide does not count as in use, so it comes back when asked', () => {
+  // macOS hides the window, but its page goes on saying it has the keyboard. A real run needs a Mac screen.
+  const page = (name: string) => readFileSync(new URL(`../pages/approval/${name}`, import.meta.url), 'utf8');
+  assert.match(page('15-server.js'), /const inUse = \(\) => document\.hasFocus\(\) && !document\.hidden;/);
+  assert.match(page('15-server.js'), /inUse\(\) \? '&focused=1'/);
+  assert.match(page('25-frame.js'), /state\.show_from_claude && \(inUse\(\)/);
 });
 
 test('the Mac window app is made once for each version of its script', async t => {

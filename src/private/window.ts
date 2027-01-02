@@ -14,6 +14,8 @@ import { macProgram, makeMacProgram } from './macapp.ts';
 
 const MAC_SCRIPT = fileURLToPath(new URL('../../pages/window/mac.js', import.meta.url));
 const OSASCRIPT = '/usr/bin/osascript';
+/** After a crash or Force Quit macOS holds the next window back to restore the old one, so nobody sees it. */
+const FRESH = ['-ApplePersistenceIgnoreState', 'YES'];
 /** How long a window has to show it works: to exit with an error, or, for the caller, to sign in. */
 export const WAIT_MS = 6_000;
 /** Each page's first size. The page can ask for another once it is up. */
@@ -69,7 +71,7 @@ export function createShell(d: ShellDeps = {}): Shell {
       if (!exists(OSASCRIPT) || !exists(MAC_SCRIPT)) return undefined;
       // The address goes in on stdin, never in the arguments, which other programs can list.
       const own = plain ? undefined : macApp();
-      const child = spawn(own ?? OSASCRIPT, own ? [] : ['-l', 'JavaScript', MAC_SCRIPT], { detached: true, stdio: ['pipe', 'ignore', 'ignore'] });
+      const child = spawn(own ?? OSASCRIPT, own ? FRESH : ['-l', 'JavaScript', MAC_SCRIPT], { detached: true, stdio: ['pipe', 'ignore', 'ignore'] });
       child.stdin?.on('error', () => { /* it exited first, which `exit` reports */ });
       child.stdin?.end(JSON.stringify({ url, width, height, icon: iconPath(exists), ...(quiet && { quiet }) }));
       return { child, ...(own && { own: true }) };
