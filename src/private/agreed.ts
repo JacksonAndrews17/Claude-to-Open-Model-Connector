@@ -47,6 +47,10 @@ export const LIMITS = {
   planted: ['leave_out', 'tell', 'off'],
   /** Whether the small model for that is used too, once the person has added it. */
   steer_check: ['on', 'off'],
+  /** When the model is asked to look for such text too, which takes another question for each file: in jobs that go online or act on websites, in every job, or never. */
+  steering: ['online', 'always', 'never'],
+  /** A letter or other text is written once, or then checked for all that was asked for, which takes about three times as long. */
+  letters: ['once', 'checked'],
   /** What the buttons of the live view inside Claude may do: only what stops or opens, or start work and go on too. Claude could press them. */
   in_chat: ['stop', 'start'],
 } as const;

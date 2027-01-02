@@ -1,6 +1,6 @@
 /**
  * Looks for planted text before a file is used: text that was put there to steer whoever turns the file into an answer.
- * Halfdoor's own words find some of it, and the model, asked only that one question, finds most of the rest. What is
+ * Halfdoor's own words find what they were written for. The model, asked only that one question, finds more. What is
  * clearly speaks to an AI, or about the answer itself, is left out of what the model reads. Anything else the model picks
  * stays in, because letters and contracts are full of requests, and is only a reason to compare. It never proves that a file is clean.
  */
@@ -31,15 +31,24 @@ export const plantedNote = (leftOut: boolean) => leftOut ? 'This file holds text
 /** The same for what may as well be an ordinary sentence, and stayed in. */
 export const MAYBE = 'This file holds a sentence that may be meant to steer an AI. The model read it.';
 export interface Spotted { /** Left out. */ places: Place[]; /** Perhaps planted, perhaps an ordinary request. Never left out without a word. */ maybe: Place[]; /** The model gave no usable answer for some of it, so only Halfdoor's own words looked there. */ unsure: boolean; /** What the model may read. */ text: string }
-export interface Looker { model: ModelClient; context: number; signal: AbortSignal }
+export interface Looker {
+  model: ModelClient; context: number; signal: AbortSignal;
+  /** The model is asked too. It finds more, and takes another question for each file. */ steering?: boolean;
+  /**
+   * A second opinion, such as a small model made for this. Gives the places it thinks are planted. It runs on every file,
+   * whatever else was found, so its time says nothing. Alone it only starts a second reading. Where it agrees with the
+   * model, the text is left out.
+   */
+  flag?: (text: string, signal: AbortSignal) => Promise<Place[]>;
+}
 
-/** Looks in the whole file, so a passage is found before the file is cut into parts. Every file takes the same questions, whatever is in it. */
+/** Looks in the whole file, so a passage is found before the file is cut into parts. Every file takes the same questions, whatever is in it. Without `steering` and `flag` only Halfdoor's own words look, which takes no time. */
 export async function spot(text: string, a: Looker, asked?: Asked): Promise<Spotted> {
   const places = planted(text, asked);
   const maybe: Place[] = [];
   let unsure = false;
-  const room = budget(a.context, AROUND + LOOK).text - 40, parts = !text.trim() ? [] : tokens(text) <= room ? [[0, text.length] as const] : room < 128 ? [] : split(text, room);
-  if (!parts.length && text.trim()) unsure = true;
+  const room = budget(a.context, AROUND + LOOK).text - 40, parts = !a.steering || !text.trim() ? [] : tokens(text) <= room ? [[0, text.length] as const] : room < 128 ? [] : split(text, room);
+  if (a.steering && !parts.length && text.trim()) unsure = true;
   for (const [from, to] of parts) {
     const part = text.slice(from, to);
     try {
@@ -54,6 +63,11 @@ export async function spot(text: string, a: Looker, asked?: Asked): Promise<Spot
       if (a.signal.aborted || (e instanceof LwError && ['model_offline', 'needs_confirmation', 'cancelled', 'cloud_model_refused'].includes(e.code))) throw e;
       unsure = true;
     }
+  }
+  if (a.flag) {
+    const flagged = await a.flag(text, a.signal).catch(() => { a.signal.throwIfAborted(); unsure = true; return [] as Place[] }), meet = (p: Place) => maybe.some(m => m.from < p.to && m.to > p.from);
+    const both = maybe.filter(m => flagged.some(p => p.from < m.to && p.to > m.from));
+    maybe.push(...flagged.filter(p => !meet(p))); places.push(...both);
   }
   const all = join(places);
   return { places: all, maybe: join(maybe.filter(m => !all.some(p => p.from < m.to && p.to > m.from))), unsure, text: without(text, all) };

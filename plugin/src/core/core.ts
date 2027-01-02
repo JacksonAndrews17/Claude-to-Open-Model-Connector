@@ -183,7 +183,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const modelIsHere = () => modelPlace(home, cfg) !== 'elsewhere';
   const mailStays = (mail: unknown) => { if (mail && modelPlace(home, cfg) !== 'here') throw new LwError('private_mode_unavailable', 'Mail is only read by a model on this computer, and another computer is doing the reading now. Nothing was sent to it. The person can change that in the Halfdoor app, in Settings.') };
   const preview = createPreview({
-    planted: () => limits.planted,
+    planted: () => limits.planted, steering: () => limits.steering === 'always',
     home, desk, stopped: () => stopped || closed,
     use(id) {
       reload();
@@ -204,7 +204,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     },
   });
   const acts = createActs({
-    home, now, onWaiting: () => core.onWaiting?.(), paused: () => paused, ...o.acts,
+    home, now, onWaiting: () => core.onWaiting?.(), paused: () => paused, planted: () => limits.planted, steering: () => limits.steering !== 'never', ...o.acts,
     async model() {
       reload();
       if (stopped || closed) throw new LwError('floor_stopped', 'Everything is stopped. Press Start again first.');
@@ -276,7 +276,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         },
       }),
     },
-    stored, anyRounds: () => limits.rounds === 'any', planted: () => limits.planted,
+    stored, anyRounds: () => limits.rounds === 'any', planted: () => limits.planted, steering: () => limits.steering, letters: () => limits.letters,
     scores, model: () => cfg.model.name, dates: () => dateOrder(home), pick: pickFiles, newId: () => `job_${++ownJobs}`,
     halt(p) { unseen.halt(p); const j = jobs.get(p.id); if (j) end(j, 'cancelled', { kind: 'person' }) },
     async readText(source, rel) {
@@ -522,7 +522,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     const room = budget(run.context, fixedPart(run.role, run.instruction, run.shape?.one, run.wishes));
     if (tokens(text) > room.text) throw new LwError('too_large', 'The file is too long for this model.');
     // The same questions for every file, so the time and the number of them say nothing about what is in it.
-    const seen = limits.planted === 'off' ? undefined : await spot(text, { model: run.model, context: run.context, signal }, askedIn(run.shape ? [run.shape.one] : []));
+    const seen = limits.planted === 'off' ? undefined : await spot(text, { model: run.model, context: run.context, signal, steering: limits.steering === 'always' }, askedIn(run.shape ? [run.shape.one] : []));
     const p = prompts(run.role, run.instruction, seen && limits.planted === 'leave_out' ? seen.text : text, run.shape?.one, run.wishes);
     const reply = await run.model.chat({
       system: p.system, before: p.before, user: u.hint ? `${p.user}\n\n${u.hint}` : p.user,

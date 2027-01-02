@@ -128,7 +128,7 @@ test('a model whose text Ollama would save is only asked through Halfdoor\'s own
   await withOllama('safetensors', { at: mine.origin }, async (s, usual) => {
     const r = await finish(s.core, (await s.core.startJob(me, job)).job_id);
     assert.equal(r.status, 'done');
-    assert.deepEqual([mine.texts.length, mine.looks.length], [3, 3]); assert.deepEqual([...usual.texts, ...usual.looks], []);
+    assert.deepEqual([mine.texts.length, mine.looks.length], [3, 0]); assert.deepEqual([...usual.texts, ...usual.looks], []);
   });
 });
 

@@ -1,6 +1,6 @@
 /**
  * Looks for planted text before a file is used: text that was put there to steer whoever turns the file into an answer.
- * Halfdoor's own words find some of it, and the model, asked only that one question, finds most of the rest. What is
+ * Halfdoor's own words find what they were written for. The model, asked only that one question, finds more. What is
  * clearly speaks to an AI, or about the answer itself, is left out of what the model reads. Anything else the model picks
  * stays in, because letters and contracts are full of requests, and is only a reason to compare. It never proves that a file is clean.
  */
@@ -33,18 +33,25 @@ export const MAYBE = 'This file holds a sentence that may be meant to steer an A
 /** What the small extra model says, which can't tell where. */
 export const HINT = 'The small extra check says that this file may hold text meant to steer an AI. It can\'t say where, and it is sometimes wrong, so look through the file.';
 export interface Spotted { /** Only the small extra model found something. */ hint?: true; /** Left out. */ places: Place[]; /** Perhaps planted, perhaps an ordinary request. Never left out without a word. */ maybe: Place[]; /** The model gave no usable answer for some of it, so only Halfdoor's own words looked there. */ unsure: boolean; /** What the model may read. */ text: string }
-/** `second` is the small extra model, where the person added it. */
-export interface Looker { model: ModelClient; context: number; signal: AbortSignal; second?: { readonly ready: boolean; look(text: string, signal: AbortSignal): Promise<{ found: boolean; complete: boolean }> } | undefined }
+export interface Looker {
+  model: ModelClient; context: number; signal: AbortSignal;
+  /** The model is asked too. It finds more, and takes another question for each file. */ steering?: boolean;
+  /**
+   * A second opinion: the small extra model, where the person added it. It runs on every file, whatever else was found, so its
+   * time says nothing. It can't say where the text is, so it is only a reason to tell the person.
+   */
+  second?: { readonly ready: boolean; look(text: string, signal: AbortSignal): Promise<{ found: boolean; complete: boolean }> } | undefined;
+}
 
-/** Looks in the whole file, so a passage is found before the file is cut into parts. Every file takes the same questions, whatever is in it. */
+/** Looks in the whole file, so a passage is found before the file is cut into parts. Every file takes the same questions, whatever is in it. Without `steering` and `second` only Halfdoor's own words look, which takes no time. */
 export async function spot(text: string, a: Looker, asked?: Asked): Promise<Spotted> {
   const places = planted(text, asked);
   const maybe: Place[] = [];
   let unsure = false;
   // Beside the main model, on every file and always to the end, so its time says nothing about what it found.
   const second = a.second?.ready ? a.second.look(text, a.signal).catch(() => ({ found: false, complete: false })) : undefined;
-  const room = budget(a.context, AROUND + LOOK).text - 40, parts = !text.trim() ? [] : tokens(text) <= room ? [[0, text.length] as const] : room < 128 ? [] : split(text, room);
-  if (!parts.length && text.trim()) unsure = true;
+  const room = budget(a.context, AROUND + LOOK).text - 40, parts = !a.steering || !text.trim() ? [] : tokens(text) <= room ? [[0, text.length] as const] : room < 128 ? [] : split(text, room);
+  if (a.steering && !parts.length && text.trim()) unsure = true;
   for (const [from, to] of parts) {
     const part = text.slice(from, to);
     try {
