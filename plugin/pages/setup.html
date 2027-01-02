@@ -102,7 +102,7 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
   const GUIDE = DOCS + 'docs/PRIVATE-FOLDERS.md';
   const STEPS = [['model', 'Get a model'], ['practice', 'Try it out'], ['folders', 'Add your folders'], ['block', 'Block the other way in'], ['finish', 'Start using it']];
 
-  let token = null, state = null, step = null, error = '', timer = 0, seq = 0, sending = '', picked = '', sandbox = true, sig = '', lost = false;
+  let token = null, state = null, step = null, error = '', timer = 0, seq = 0, sending = '', picked = '', typed = '', sandbox = true, sig = '', lost = false;
   const adder = { open: false, places: null, browse: null, chosen: new Map(), confirm: false };
   const root = document.getElementById('root'), live = document.getElementById('live');
 
@@ -243,27 +243,36 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
       }
       if (d && d.state === 'failed') out.push(box('bad', p(d.message)));
       if (d && d.state === 'cancelled') out.push(box('info', p('The download was stopped.')));
-      const choice = s.offers.find((o) => o.name === picked) || s.offers.find((o) => o.suggested);
+      // Nothing is chosen in advance. What is picked stays picked while the page redraws.
+      const inUse = (o) => s.model && s.model.ready && s.model.app === 'Ollama' && s.model.name === o.name;
+      const choice = s.offers.find((o) => o.name === picked) || s.offers.find(inUse);
+      const first = s.offers.filter((o) => o.suggested || o.installed), rest = s.offers.filter((o) => !first.includes(o));
+      const row = (o) => el('label', { class: 'choice' },
+        el('input', { type: 'radio', name: 'offer', 'data-id': 'o-' + o.name, checked: o === choice, on: { change: () => { picked = o.name; draw(); } } }),
+        el('span', null, el('b', null, o.title), el('span', { class: 'muted' }, 'by ' + o.maker), el('br'), o.about, el('br'),
+          el('span', { class: 'muted' }, o.speed + ' ' + (o.installed ? 'Already downloaded.' : o.gb + ' GB to download.') + ' License: ', link(o.license_page, o.license))));
       out.push(el('fieldset', { class: 'choices' },
-        el('legend', null, 'This computer has ' + s.memory_gb + ' GB of memory' + (s.free_gb === undefined ? '' : ' and ' + s.free_gb + ' GB of free space')),
-        s.offers.map((o) => el('label', { class: 'choice' },
-          el('input', { type: 'radio', name: 'offer', 'data-id': 'o-' + o.name, checked: o === choice, on: { change: () => { picked = o.name; draw(); } } }),
-          el('span', null, el('b', null, o.tier), o.suggested ? el('span', { class: 'badge' }, 'Suggested') : null,
-            el('br'), el('span', { class: 'muted' }, o.name + '. ' + o.about + ' ' + (o.installed ? 'Already downloaded.' : o.gb + ' GB to download.') + (o.fits ? '' : ' Probably too much for this computer.')))))));
-      const tight = !choice.installed && s.free_gb !== undefined && s.free_gb < choice.gb + 2;
-      if (tight) out.push(box('warn', p('There isn\'t enough free space for this one. Free some up first, or choose a smaller model.')));
-      if (choice.note && !choice.installed) out.push(box(choice.fits ? 'info' : 'warn', p(choice.note, choice.fits ? '' : ' You can still try it.')));
-      const using = s.model && s.model.ready && s.model.app === 'Ollama' && s.model.name === choice.name;
-      out.push(el('div', { class: 'row' }, using ? el('span', { class: 'badge' }, '\u2713 In use')
-        : choice.installed ? button('use', 'Use this one', () => act('model', { app: 'Ollama', name: choice.name }, 'Model chosen.'), { class: 'primary' })
-        : button('get', choice.fits ? 'Download it' : 'Download it anyway', () => act('download', { name: choice.name }, 'Download started.'), { class: 'primary', off: tight })));
-      if (s.platform !== 'mac') out.push(p(el('span', { class: 'muted' }, 'On a PC without a suitable graphics card, models run much more slowly.')));
+        el('legend', null, 'This computer has ' + s.memory_gb + ' GB of memory' + (s.card_gb ? ', a graphics card with ' + s.card_gb + ' GB' : '') + (s.free_gb === undefined ? '' : ' and ' + s.free_gb + ' GB of free space') + '. These suit it:'),
+        first.map(row), rest.length ? el('details', { 'data-id': 'rest' }, el('summary', null, 'See the other ' + rest.length + ' on our list'), el('div', { class: 'choices' }, rest.map(row))) : null));
+      if (choice) {
+        const tight = !choice.installed && !choice.room;
+        if (tight) out.push(box('warn', p('There isn\'t enough free space for this one. Free some up first, or choose a smaller model.')));
+        if (choice.note && !choice.installed) out.push(box(choice.fits ? 'info' : 'warn', p(choice.note, choice.fits ? '' : ' You can still try it.')));
+        out.push(el('div', { class: 'row' }, inUse(choice) ? el('span', { class: 'badge' }, '\u2713 In use')
+          : choice.installed ? button('use', 'Use this one', () => act('model', { app: 'Ollama', name: choice.name }, 'Model chosen.'), { class: 'primary' })
+          : button('get', choice.fits ? 'Download it' : 'Download it anyway', () => act('download', { name: choice.name }, 'Download started.'), { class: 'primary', off: tight })));
+      } else out.push(p('Pick one to go on. You can change it later.'));
+      const own = el('input', { type: 'text', 'data-id': 'own', 'aria-label': 'Name of another model', placeholder: 'Such as gemma4:12b', value: typed, autocomplete: 'off', spellcheck: 'false', maxlength: '200', on: { input: () => { typed = own.value; } } });
+      out.push(el('details', { 'data-id': 'other' }, el('summary', null, 'Download a different model'),
+        p('Copy a name from ', link('https://ollama.com/library', 'Ollama\'s library'), '. We know nothing about its size, license or quality here, so read its page first.'),
+        el('div', { class: 'row' }, own, button('get-own', 'Download it', () => act('download', { name: typed.trim() }, 'Download started.')))));
+      out.push(p(el('span', { class: 'muted' }, 'Speeds are estimates from the kind of computer. ' + (s.platform === 'mac' ? '' : 'Without a suitable graphics card, models run much more slowly. ') + 'Sizes were checked on 2 January 2027.')));
     }
     const mine = s.apps.flatMap((a) => a.models.map((m) => ({ app: a.app, name: m }))).filter((m) => !(m.app === 'Ollama' && s.offers.some((o) => o.name === m.name)));
     if (mine.length) out.push(el('details', { 'data-id': 'mine', open: !ollama }, el('summary', null, 'Use another model you already have'),
       el('ul', { class: 'list' }, mine.map((m, i) => el('li', { class: 'ask' }, el('span', null, el('b', null, m.name), el('br'), el('span', { class: 'muted' }, m.app)),
         s.model && s.model.ready && s.model.name === m.name && s.model.app === m.app ? el('span', { class: 'badge' }, '\u2713 In use') : button('m-' + i, 'Use this', () => act('model', m, 'Model chosen.')))))));
-    else if (!ollama) out.push(box('info', p('LM Studio is open but has no model yet. In LM Studio, search for Qwen3.5 4B and download it. It then appears here.')));
+    else if (!ollama) out.push(box('info', p('LM Studio is open but has no model yet. In LM Studio, search for one of these and download it: ' + s.offers.filter((o) => o.suggested).map((o) => o.title).join(', ') + '. It then appears here.')));
     return out;
   }
 

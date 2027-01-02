@@ -46,7 +46,7 @@ export const MODELS: readonly Model[] = [
   { name: 'gemma4:12b', maker: 'Google', title: 'Gemma 4 12B', gb: 8.0, level: 5, good: 'A strong middle size for reading and writing.', license: apache('google/gemma-4-12B-it') },
   { name: 'ministral-3:14b', maker: 'Mistral', title: 'Ministral 3 14B', gb: 9.1, level: 5, good: 'The largest of Mistral\'s models for ordinary computers.', license: apache('mistralai/Ministral-3-14B-Instruct-2512') },
   { name: 'gpt-oss:20b', maker: 'OpenAI', title: 'gpt-oss 20B', gb: 14, part: [3.6, 21], level: 6, good: 'Quick for its size. It thinks before it answers, which adds time.', license: apache('openai/gpt-oss-20b') },
-  { name: 'gemma4:26b', maker: 'Google', title: 'Gemma 4 26B', gb: 19, part: [4, 26], level: 7, good: 'A large model that stays quick, because it uses a part of itself at a time.', license: apache('google/gemma-4-26B-A4B-it') },
+  { name: 'gemma4:26b', maker: 'Google', title: 'Gemma 4 26B', gb: 19, part: [4, 26], level: 7, good: 'Large, and quick for its size because it uses a part of itself at a time.', license: apache('google/gemma-4-26B-A4B-it') },
   { name: 'inkling-2-mini', maker: 'Thinking Machines', title: 'Inkling 2 Mini', gb: 20, part: [5.4, 26], level: 7, index: 19, good: 'Quick for its size, and made for reading documents.', license: apache('unsloth/Inkling-2-Mini-GGUF') },
   { name: 'qwen3.8:27b', maker: 'Alibaba', title: 'Qwen3.8 27B', gb: 19, level: 8, good: 'Strong at careful work, and slower than others of this size.', license: apache('Qwen/Qwen3.8-27B') },
   { name: 'qwen4:35b-a3b', maker: 'Alibaba', title: 'Qwen4 35B', gb: 37, part: [3, 35], level: 8, index: 24, good: 'New and quick for its size.', license: apache('Qwen/Qwen4-35B-A3B') },

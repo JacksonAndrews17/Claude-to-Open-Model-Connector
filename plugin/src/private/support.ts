@@ -6,7 +6,7 @@
 import { release, totalmem } from 'node:os';
 import type { ErrorCode, Event } from '../contract/index.ts';
 import { ErrorCode as Codes } from '../contract/index.ts';
-import { OFFERS } from '../guide/models.ts';
+import { known } from '../guide/catalog.ts';
 import { fromFile } from './news.ts';
 import type { PageModels, PageState } from './types.ts';
 
@@ -31,7 +31,7 @@ export function supportText(p: SupportParts): string {
   const problems = since.flatMap(e => 'error_code' in e && typeof e.error_code === 'string' && codes.has(e.error_code) ? [e.error_code as ErrorCode] : []);
   const ended = since.flatMap(e => e.type === 'job.done' ? ['finished'] : e.type === 'job.failed' ? ['stopped early'] : e.type === 'job.cancelled' ? ['cancelled'] : []);
   // A name the person gave a model can say anything, so only the ones Halfdoor offers are named.
-  const chosen = p.models?.chosen, offer = OFFERS.find(x => x.name === chosen?.name.replace(/:latest$/, '')), folders = p.page.folders.filter(f => f.kind !== 'mail'), mail = p.page.folders.length - folders.length;
+  const chosen = p.models?.chosen, offer = chosen && known(chosen.name), folders = p.page.folders.filter(f => f.kind !== 'mail'), mail = p.page.folders.length - folders.length;
   return [
     `Halfdoor ${p.version}, ${file ? 'desktop download' : 'plugin or own copy'}`,
     `Computer: ${SYSTEM[platform] ?? 'another system'} ${/^[\w.+-]{1,60}$/.test(system) ? system : ''} (${arch}), ${Math.round(memoryGb)} GB of memory`,
