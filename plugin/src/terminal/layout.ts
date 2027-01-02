@@ -71,7 +71,7 @@ function answerDoc(item: Item, cols: number, now: number): Doc {
   const odd = item.flags.filter(f => f !== 'private_detail');
   for (const f of odd) lines.push(...wrap([span('! ', 'warn'), span(`${REASONS[f] ?? 'Needs a closer look'}${f === 'left_visible' && item.left_visible.length ? `: ${item.left_visible.map(g => GROUPS[g] ?? g).join(', ')}` : ''}.`, 'warn')], cols, 2));
   if (odd.some(f => f === 'checker_failed' || f === 'scanned' || f === 'check_incomplete')) add(span('  Press c to compare it with your file.'));
-  if (item.planted) add(span(item.planted === 'read' ? 'Your file has text that looks like an instruction to an AI, and the model read it.' : 'Your file has text that looks like an instruction to an AI. The model read the file without it.', 'warn'));
+  if (item.planted) add(span(item.planted === 'hint' ? 'The small extra check says your file may have text meant to steer an AI. It is sometimes wrong.' : item.planted === 'read' ? 'Your file has text that looks like an instruction to an AI, and the model read it.' : 'Your file has text that looks like an instruction to an AI. The model read the file without it.', 'warn'));
   if (odd.length || item.planted) gap();
   add(span('Claude will receive exactly this', 'head'));
   // The line down the side shows where Claude's text starts and stops, so it can't imitate the words around it.

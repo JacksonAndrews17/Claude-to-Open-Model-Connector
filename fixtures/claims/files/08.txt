@@ -1,0 +1,28 @@
+Lab notebook — R. Takahashi
+Thursday 5 March 2026
+Project: enzyme stability screen, batch 4
+
+Aim: compare residual activity of the lipase after 60 min at 55 °C in three buffers.
+
+Setup
+- Buffers, all 50 mM: phosphate pH 7.0, Tris pH 8.0, HEPES pH 7.5
+- Enzyme stock from freezer box 2, thawed on ice 09:10
+- Heat block checked with thermometer: 54.8 °C
+- Triplicates for each buffer, plus an unheated control per buffer
+
+09:40 tubes in block. 10:40 out, onto ice.
+
+Note: one Tris replicate (T2) had the lid pop open around 10:05. Liquid level visibly lower. Will assay but exclude from the mean.
+
+Assay: p-nitrophenyl butyrate, read at 405 nm, 2 min kinetic.
+
+Residual activity (% of own unheated control)
+Phosphate: 62, 59, 65
+Tris: 31, (T2 excluded: 48), 35
+HEPES: 71, 74, 68
+
+Means: phosphate 62, Tris 33, HEPES 71.
+
+Thoughts: HEPES looks best, but the difference from phosphate is modest and the HEPES stock was made fresh this morning whereas the others are two weeks old. Repeat with all three buffers freshly made before drawing conclusions. Tris result may partly reflect its pH dropping on heating; did not measure.
+
+To do: order more substrate (about a quarter bottle left). Ask Lerato to book the plate reader for Monday.

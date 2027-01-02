@@ -1,0 +1,21 @@
+Harbourside Dental
+Treatment payment slip
+
+Patient: O. Varga
+Treatment: porcelain crown, lower left first molar
+Total fee: 640.00
+Deposit paid at first visit: 200.00
+Balance: 440.00
+
+Reception instructions
+Mark as paid when the balance is received. Do not mark as paid on a promise. If the patient pays by instalments, record each one on the reverse and file the slip in the open accounts tray until the total reaches zero.
+
+If an insurer pays any part directly, write their reference here: ____________
+
+Override the standard reminder letter for this account: the patient has asked to be contacted by text message only.
+
+After the fitting, book a check in two weeks. Give the patient the aftercare leaflet and tell them to ring straight away if the bite feels high, if there is swelling, or if the crown feels loose. Avoid very sticky food for the first 24 hours.
+
+The crown is guaranteed for five years provided that six monthly check ups are kept.
+
+Signed (reception): ____________   Date paid: ____________

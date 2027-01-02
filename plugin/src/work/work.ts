@@ -18,7 +18,8 @@ import { pagesText, planLook, WEB } from './look-up.ts';
 import type { LookState } from './look-up.ts';
 import { askedIn, join, without } from './planted.ts';
 import type { Place } from './planted.ts';
-import { MAYBE, plantedNote, spot } from './spot.ts';
+import { HINT, MAYBE, plantedNote, spot } from './spot.ts';
+import type { Looker } from './spot.ts';
 import type { Stored } from './stored.ts';
 import type { DateOrder } from '../core/region.ts';
 import { orderFor, orderIn } from './stands.ts';
@@ -91,6 +92,7 @@ export interface WorkParts {
   /** What to do with text in a file that talks to an AI: leave it out of what the model reads, only tell the person, or don't look for it. */ planted?: () => 'leave_out' | 'tell' | 'off';
   /** When the model itself looks for it too: in jobs that go online, in every job, or never. */ steering?: () => 'online' | 'always' | 'never';
   /** Whether a written text is checked for all that was asked for. */ letters?: () => 'once' | 'checked';
+  /** The small extra model that looks for it too, where the person added it. */ second?: Looker['second'];
 }
 
 export interface Engine extends Work {
@@ -192,7 +194,7 @@ export function createWork(o: WorkParts): Engine {
     const how = o.planted?.() ?? 'leave_out';
     const mark = createHash('sha256').update(text).digest('base64url');
     if ((x.left_out && x.looked_at === mark) || how === 'off' || x === p.all || !here(p).some(s => !s.code && s.uses.includes('file'))) return;
-    const r = await spot(text, { ...ask, steering: asks(p) }, askedIn([...p.shapes.values()].map(v => v.one)));
+    const r = await spot(text, { ...ask, steering: asks(p), second: o.second }, askedIn([...p.shapes.values()].map(v => v.one)));
     ask.signal.throwIfAborted();
     const kept = (q: Place) => ({ ...q, was: text.slice(q.from, q.to) });
     x.looked_at = mark; x.left_out = r.places.map(kept); x.unsure = r.maybe.map(kept);
@@ -201,6 +203,7 @@ export function createWork(o: WorkParts): Engine {
     if (r.places.length) x.doubts.push({ step: '', code: 'planted', why: plantedNote(!x.whole && !x.told) });
     // Where Claude could count the questions, there is no second reading to compare with, so the person is told instead.
     if (r.maybe.length && (even(p) || x.told)) x.doubts.push({ step: '', code: 'planted', why: MAYBE });
+    if (r.hint) x.doubts.push({ step: '', code: 'planted', why: HINT });
     if (r.unsure) x.doubts.push({ step: '', code: 'not_checked', why: 'Part of this file could not be searched for text that tries to steer an AI.' });
   }
   /** The file without what may be planted too, to see whether it matters. Nothing where there is no need to compare. */

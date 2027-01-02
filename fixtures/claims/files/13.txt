@@ -1,0 +1,23 @@
+Quarterly Service Report — IT Helpdesk
+Organisation: Dunmorrow Housing Trust
+Period: July to September 2026
+Prepared by: Nadia Ferreira, Service Desk Lead
+
+Summary
+The desk logged 1,240 tickets this quarter, against 1,050 in April to June. The rise is mostly explained by the laptop replacement programme, which began on 20 July and generated 212 tickets.
+
+Performance against targets
+- Priority 1 (service down): 7 incidents, target fix within 4 hours, met in 6. The miss was the phone system outage on 3 August, which took 9 hours because the supplier's spare part was in another country.
+- Priority 2: target fix within 1 working day, met in 88% of cases (target 90%).
+- Priority 3: target fix within 5 working days, met in 96% (target 90%).
+- First-contact resolution: 61%, up from 57%.
+- User satisfaction: 4.4 out of 5 from 318 survey responses.
+
+Staffing
+One analyst, Joel Brandt, left at the end of August. His replacement, Mei-Lin Chou, starts on 12 October. Cover during the gap was provided by an agency contractor on three days a week.
+
+Risks
+Forty-one devices still run an operating system that goes out of support in January. Replacement of these is funded. The server room cooling unit is beyond its service life; no budget has yet been agreed.
+
+Next quarter
+Complete the laptop programme, introduce a self-service password reset in November, and run phishing awareness sessions for all staff before Christmas.

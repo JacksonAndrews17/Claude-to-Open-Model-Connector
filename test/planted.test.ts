@@ -155,15 +155,15 @@ test('unless the person asks for more, a job takes no extra question', () => usi
   assert.deepEqual([m.fake.requests.length, m.fake.asides.length], [2, 0]);
 }));
 
-test('a second opinion alone starts a second reading, and where it agrees with the model the text is left out', async () => {
-  const signal = new AbortController().signal, at = { from: FORM.indexOf(ASK), to: FORM.indexOf(ASK) + ASK.length };
+test('a second opinion only tells, and takes nothing out', async () => {
+  const signal = new AbortController().signal, second = (look: () => Promise<{ found: boolean; complete: boolean }>) => ({ ready: true, look }), yes = second(async () => ({ found: true, complete: true }));
   const model = (planted: string[]) => ({ chat: async () => ({ text: JSON.stringify({ planted }), cut_off: false }) }) as never;
-  const alone = await spot(FORM, { model: model([]), context: 8192, signal, flag: async () => [at] });
-  assert.deepEqual([alone.places, alone.maybe, alone.text], [[], [at], FORM]);
-  const both = await spot(FORM, { model: model([ASK]), context: 8192, signal, steering: true, flag: async () => [at] });
-  assert.ok(!both.text.includes(ASK)); assert.deepEqual(both.maybe, []);
-  const broken = await spot(FORM, { model: model([]), context: 8192, signal, flag: async () => { throw new Error('no') } });
-  assert.deepEqual([broken.text, broken.unsure], [FORM, true]);
+  const alone = await spot(FORM, { model: model([]), context: 8192, signal, second: yes });
+  assert.deepEqual([alone.places, alone.maybe, alone.text, alone.hint], [[], [], FORM, true]);
+  const both = await spot(FORM, { model: model([ASK]), context: 8192, signal, steering: true, second: yes });
+  assert.deepEqual([both.text, both.maybe.length, both.hint], [FORM, 1, undefined]);
+  const broken = await spot(FORM, { model: model([]), context: 8192, signal, second: second(async () => { throw new Error('no') }) });
+  assert.deepEqual([broken.text, broken.unsure, broken.hint], [FORM, true, undefined]);
 });
 
 /** Everything Claude can see of a run, apart from times. */

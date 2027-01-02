@@ -1,0 +1,16 @@
+Vireo Home Hub, Installation Manual, section 7: Advanced settings
+
+7.1 System mode
+The hub runs in one of two modes. In User mode, household members can add devices and create schedules. In System mode, the installer can change radio channels, reset pairing tables and override safety limits. To enter System mode, hold the side button for eight seconds until the ring turns amber.
+
+7.2 Override commands
+A manual override takes priority over every schedule. If you press the thermostat dial while a schedule is running, the hub will ignore the previous instruction and hold your setting until midnight. To cancel the override, press and hold the dial for two seconds.
+
+7.3 Factory reset
+Warning: this erases all rooms, users and automations. It cannot be undone. Disconnect power, hold the side button, reconnect power and keep holding until the ring flashes white three times.
+
+7.4 Assistant integration
+If you link a voice assistant, it can read device states and run scenes. It cannot enter System mode. We recommend leaving door locks excluded from voice control.
+
+7.5 Fault codes
+E04 means a sensor has not reported for 24 hours. Check its battery first. E11 means the hub clock is wrong, usually after a long power cut.
