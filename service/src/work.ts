@@ -48,7 +48,7 @@ export class Doc {
     marks.forEach((m, copy) => {
       const here = m.map(x => ({ ...x, start: x.start + at, end: x.end + at }));
       this.#seen[copy as 0 | 1].push(...here);
-      if (here.length) for (const s of fromMarks(this.text, here)) this.#hidden[copy as 0 | 1].set(`${s.kind}\0${s.value}`, s);
+      if (here.length) for (const s of fromMarks(this.text, here)) { const all = this.#hidden[copy as 0 | 1], key = [s.kind, s.value, ...s.near ?? []].join('\0'); all.set(key, all.get(key)?.sure ? { ...s, sure: true } : s) }
     });
     this.marks = this.#seen.flat();
   }
