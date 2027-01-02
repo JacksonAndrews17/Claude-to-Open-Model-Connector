@@ -18,7 +18,7 @@ You can also have Halfdoor look for private details only around the lines you're
 
 On a strong enough computer, in Chrome or Edge, the page also offers to answer by itself. Nothing then goes to Claude, unless you decide to send the lines after all. A larger model does this, Gemma 4 E2B by Google. Your browser downloads it once, 2.4 GB, and only after you press the button that says so. You can remove it again on the first screen.
 
-It suits a fact or a short summary. Claude is better at advice, writing and harder questions. **It can be wrong.** In a small trial with 24 questions about invented documents, 19 answers were right, 4 were incomplete and 1 was wrong. The page shows the lines to check the answer against. In a long document the model reads only the parts around those lines, and the page tells you so.
+It suits facts such as amounts, dates and names. It is weaker at "why" questions and long lists, and Claude is better at advice and writing. **It can be wrong.** In a small trial with 40 questions about invented documents, 30 answers were right, 8 were incomplete and 2 were wrong. The page shows the lines to check the answer against. In a long document the model reads only the parts around those lines, and the page tells you so.
 
 ## Light or Standard
 
