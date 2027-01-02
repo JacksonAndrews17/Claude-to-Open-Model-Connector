@@ -7,7 +7,7 @@ import { setTimeout as later } from 'node:timers/promises';
 import { TOOLS, TURNS_NOTE, WORK_KINDS } from '../src/contract/index.ts';
 import type { KindScore, LwError, ToolInput, WorkKind } from '../src/contract/index.ts';
 import { Config } from '../src/contract/config.ts';
-import { createModelClient } from '../src/core/model.ts';
+import { createModelClient, Seat } from '../src/core/model.ts';
 import { isMade, known, MODELS } from '../src/guide/catalog.ts';
 import { suggest } from '../src/guide/fit.ts';
 import { createPuller } from '../src/guide/models.ts';
@@ -137,7 +137,7 @@ test('a second model is suggested only where it was measured in the same way and
 });
 
 test('a missing model of the team stops the job before it starts, and the last model is closed before another opens', async () => {
-  const calls: string[] = [], sizes: Record<string, number> = { one: 1e12, two: 1e12, tiny: 1, small: 1 }, open = new Set<string>();
+  const calls: string[] = [], sizes: Record<string, number> = { one: 4e10, two: 4e10, tiny: 1, small: 1 }, open = new Set<string>();
   const server = createServer((req, res) => {
     let body = ''; req.on('data', c => { body += c }).on('end', () => {
       const b = body ? JSON.parse(body) as { model?: string; keep_alive?: number } : {}, send = (o: object, code = 200) => { res.writeHead(code).end(JSON.stringify(o)) };
@@ -151,7 +151,7 @@ test('a missing model of the team stops the job before it starts, and the last m
     });
   });
   await new Promise<void>(ok => server.listen(0, '127.0.0.1', ok));
-  const base_url = `http://127.0.0.1:${(server.address() as { port: number }).port}/v1`, seat = {};
+  const base_url = `http://127.0.0.1:${(server.address() as { port: number }).port}/v1`, seat = new Seat({ memory: 64 * 2 ** 30 });
   const client = (name: string) => createModelClient(Config.parse({ model: { base_url, name } }), undefined, undefined, seat), say = { system: '', user: '', max_tokens: 5, signal: new AbortController().signal };
   const m = await setup({ files: FILES });
   try {

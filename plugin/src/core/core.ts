@@ -29,8 +29,7 @@ import { ensureHome } from './home.ts';
 import { openEventLog } from './log.ts';
 import { best, startSearch, typedText } from './find.ts';
 import type { Search } from './find.ts';
-import { createModelClient } from './model.ts';
-import type { Seat } from './model.ts';
+import { createModelClient, Seat } from './model.ts';
 import type { Crew } from '../work/ask.ts';
 import { createOwnOllama, savedByOllama } from './own-ollama.ts';
 import type { OwnOllama } from './own-ollama.ts';
@@ -123,7 +122,7 @@ const num = (id: string) => Number(id.slice(id.lastIndexOf('_') + 1));
 export interface CoreOptions {
   home: string; version?: string; now?: () => Date;
   /** How long to wait for a model app that went away before failing its jobs. */
-  offlineGraceMs?: number; offlineProbeMs?: number;
+  offlineGraceMs?: number; offlineProbeMs?: number; /** Which models are open. */ seat?: Seat;
   /** For tests: a stand-in for Google and Microsoft. */
   mail?: Pick<MailOptions, 'hosts' | 'keeper' | 'openBrowser'>;
   /** For tests: where the small private-detail model is. */
@@ -158,7 +157,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const stored = createStored({ home, on: () => limits.keep_results === 'disk' });
   /** The model app here would save what it reads, and Halfdoor's own copy of it can't be used. */
   let saves = false;
-  const savers = new Set<string>(), seat: Seat = {};
+  const savers = new Set<string>(), seat = o.seat ?? new Seat();
   const mustChoose = () => saves && !readAgreed(home).saved;
   /** Reads settings again when they changed, so a stricter setting takes effect at once. */
   const reload = () => {
@@ -174,6 +173,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     const place = modelPlace(home, next);
     client = (name, trying) => createModelClient(name === next.model.name ? next : { ...next, model: { ...(({ context_tokens: _, ...m }) => m)(next.model), name } }, place === 'agreed' ? () => stillTheSame(home, next.model.base_url, o.other) : undefined,
       place === 'here' ? { ollama: own, allowed: () => readAgreed(home).saved === true, told: x => { if (trying) return; if (x) savers.add(name); else savers.delete(name); saves = savers.size > 0 } } : undefined, seat);
+    seat.main = next.model.name; seat.ours = new Set([next.model.name, ...Object.values(next.model.team ?? {})]);
     model = client(next.model.name); stamp = s;
     levels?.folders(); // Notes any setting that became stricter.
   };
@@ -517,7 +517,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       probeTimer = undefined;
       const waiting = [...jobs.values()].filter(j => j.run && !ENDED.has(j.status) && j.status !== 'waiting_approval');
       if (!waiting.length || closed) return;
-      try { await waiting[0]!.run!.model.probe(); setOnline(waiting[0]!.run!.modelName); pump() }
+      // A model that could not be opened counts as away too, or its job would try for ever.
+      try { await waiting[0]!.run!.model.probe(); if (await seat.stuck()) throw new Error('no room'); setOnline(waiting[0]!.run!.modelName); pump() }
       catch {
         // A choice can take the person as long as it takes.
         if (paused || mustChoose()) offlineSince = Date.now();
@@ -1197,7 +1198,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     async close() {
       if (closed) return;
       for (const j of jobs.values()) end(j, 'failed', server, 'server_restarted');
-      closed = true; await acts.close(); scores.close(); unseen.close(); stored.flush(); work.clear(); preview.forget(); chat.clear(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); specialist.close(); steer.close(); own.close(); gate.close(); records.close(); mail.close(); log.close();
+      closed = true; await acts.close(); scores.close(); unseen.close(); stored.flush(); work.clear(); preview.forget(); chat.clear(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); specialist.close(); steer.close(); await seat.end(); own.close(); gate.close(); records.close(); mail.close(); log.close();
     },
   };
   return core;

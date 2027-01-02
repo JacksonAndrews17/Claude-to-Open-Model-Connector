@@ -5,6 +5,7 @@ Not built, and not promised.
 - **Choose the files for a job in any private folder.** People already pick them for a whole drive, and when names are hidden and Claude looks for certain files.
 - **Hide file counts and types.** They can hint at what a folder holds.
 - **The same hiding for open folders.** Some public work still has details worth leaving out.
+- **Say when another app takes up the memory.** With 16 GB or less Halfdoor keeps one of its own models open at a time. A model that someone has open in another app is counted and left alone, and nothing on screen says that memory is short because of it.
 
 ## Mail limits that could become a choice for Outlook
 
