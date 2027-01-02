@@ -1,0 +1,35 @@
+DELIVERY NOTE                                   Hollin & Sons Builders' Merchants
+                                                Brickfield Works, Carrow Road
+Delivery note no.: DN-66310                     Order no.: PO-2026-0457
+Order date: 02/06/26                            Dispatch date: 05/06/26
+
+Deliver to:                                     Invoice to:
+Site cabin, Plot 7-12                           Merriden Homes Ltd
+Foxglove Meadows                                3 Exchange Square
+Stanbury                                        Stanbury
+
+Site contact: Kev Adeyemi (07700 900338)
+Buyer: Sunita Rao
+
+ Line  Code      Description                      Ordered  Delivered  Back order
+ ----  --------  -------------------------------  -------  ---------  ----------
+  1    BL-100    Concrete block 100mm (pack 72)       10         10          0
+  2    CM-025    Cement 25kg bag                      60         48         12
+  3    SD-850    Sharp sand, bulk bag                  4          4          0
+  4    TB-4718   Timber 47x100, 4.8m                  80         80          0
+  5    DPC-100   Damp proof course 100mm roll          6          3          3
+  6    IN-090    Cavity insulation 90mm (pack)        20         20          0
+
+Total pallets: 14
+Vehicle reg: HS26 XYZ
+Driver: Pawel
+
+Back ordered items are expected on 16/06/26 and will be sent free of charge.
+
+Shortages or damage must be noted on this sheet at the time of delivery or reported within 48 hours to claims@hollinandsons.example.com.
+
+Received in good order (subject to notes below)
+
+Signature: _______________   Print name: _______________   Time: _______
+
+Notes: One bag of cement split on arrival, returned with driver.

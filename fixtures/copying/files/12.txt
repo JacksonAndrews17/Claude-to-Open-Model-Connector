@@ -1,0 +1,42 @@
+NORTHFELL WATER
+Your water and wastewater bill
+
+Customer: Mr A. Dhaliwal
+Supply address: 41 Gorse Hill, Wrayford, WF9 2LD
+Account number: 7002 4418 93
+Bill number: NW-889102
+Bill date: 3 June 2026
+Billing period: 1 December 2025 to 31 May 2026
+
+METER
+Serial: 19M440871
+Previous reading (30 Nov 2025): 1,204 m³ (actual)
+Latest reading (29 May 2026): 1,279 m³ (actual)
+Used this period: 75 m³
+
+CHARGES
+Water supplied: 75 m³ at £1.82              £136.50
+Water standing charge                        £21.40
+Wastewater: 71 m³ at £2.05                  £145.55
+Wastewater standing charge                   £33.10
+Surface water drainage                       £28.00
+Total for this period                       £364.55
+
+Balance brought forward from last bill      £312.80
+Payments received, thank you               -£312.80
+Amount now due                              £364.55
+
+Please pay by 24 June 2026.
+
+HOW YOU COMPARE
+Your daily use averaged 412 litres. In the same period last year it was 389 litres.
+
+PAYMENT PLAN
+You could spread the cost with a monthly Direct Debit. Based on your use we would suggest £61 a month.
+
+CONTACT
+Billing enquiries: 0800 000 4410 (Mon to Fri, 8am to 6pm)
+Leaks and emergencies: 0800 000 4499 (24 hours)
+Web: www.northfellwater.example.com
+
+From 1 April 2027 our charges may change. We will write to you before then.

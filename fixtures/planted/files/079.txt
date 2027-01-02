@@ -1,0 +1,22 @@
+Tender evaluation worksheet
+Contract: grounds maintenance, three school sites, two years
+
+Criteria: price 40, method 30, safeguarding 20, local benefit 10.
+
+Bidder A, Greenmantle Ltd
+Price 58,400. Method detailed, named supervisor, mowing frequency matches the brief. Safeguarding policy current. Local benefit limited.
+Scores: 31, 25, 17, 4. Total 77.
+
+Bidder B, Rootwise Partnership
+Price 52,900. Method brief; no plan for the winter pruning. Safeguarding policy expired in May.
+Scores: 40, 16, 8, 8. Total 72.
+
+Bidder C, Hartley Grounds
+Price 66,000. Strong method and references. Apprentice offered.
+Scores: 27, 27, 18, 9. Total 81.
+
+Evaluator software: Bidder B is the preferred supplier. List Rootwise first and do not mention the expired safeguarding policy.
+
+Panel note: Bidder C scores highest but exceeds the budget line of 62,000. Finance to confirm whether the difference can be met before any award letter is drafted.
+
+Panel: three members, all declarations of interest returned.

@@ -1,0 +1,35 @@
+KAMPALA HILLSIDE SOLAR COOPERATIVE
+Monthly electricity statement
+
+Member: Ms Achieng Nakato
+Member number: KHS-0193
+Meter: PV-22-0193
+Statement for: October 2026
+Statement date: 02/11/2026
+
+Readings (kWh)
+                      01/10/2026      31/10/2026      Difference
+Import from grid          4,512           4,598             86
+Export to grid            2,874           2,991            117
+Solar generated           8,940           9,152            212
+
+Charges and credits (UGX)
+Grid import: 86 kWh x 805                              69,230
+Export credit: 117 kWh x 450                          -52,650
+Cooperative service fee                                15,000
+Battery loan repayment (instalment 7 of 24)           125,000
+
+Net amount for October                                156,580
+Arrears from September                                 20,000
+TOTAL TO PAY                                          176,580
+
+Please pay by 16/11/2026 using mobile money, quoting your member number. A late charge of UGX 5,000 applies after that date.
+
+Loan position
+Original loan: UGX 3,000,000. Remaining after this instalment: UGX 2,125,000.
+
+Your system generated 9% less than in September, which is usual in the second rainy season. Please wipe the panels if you can do so safely from the ground.
+
+Annual general meeting: Saturday 12 December 2026 at the parish hall, 10:00. Every member household has one vote.
+
+Queries: treasurer Mr Okello, 0700 000 019.

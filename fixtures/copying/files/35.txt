@@ -1,0 +1,20 @@
+# Weekly timesheet export, Rooibank Fresh Produce (Pty) Ltd
+# Generated 25 August 2026 08:15 from the clocking terminals.
+# Hours are decimal hours, so 8.5 means eight and a half hours.
+# Breaks of 30 minutes have already been removed from each shift.
+# Overtime is anything above 40 hours in the week ending on the date shown.
+# Rows with an empty approved_by have not yet been signed off by a supervisor
+# and will not be paid in this run unless approved before the cut-off.
+# The payroll cut-off for this cycle is noon on 26 August 2026.
+# Send corrections to payroll@rooibank.example.com with the employee number
+# in the subject line. Do not reply to the automated export message, as nobody
+# reads that mailbox. Rates are in rand per hour, before any overtime premium.
+employee_id,name,department,week_ending,mon,tue,wed,thu,fri,sat,total_hours,overtime_hours,hourly_rate_zar,approved_by,approved_on
+E014,Sipho Dlamini,Packing,2026-08-21,8.0,8.0,8.5,8.0,7.5,0,40.0,0,92.50,L. Botha,2026-08-24
+E017,Anika Botha,Packing,2026-08-21,8.0,9.5,9.0,8.0,8.0,4.0,46.5,6.5,92.50,L. Botha,2026-08-24
+E022,Thandiwe Dlamini,Dispatch,2026-08-21,8.0,8.0,0,8.0,8.0,0,32.0,0,98.75,R. Pillay,2026-08-24
+E023,Johan van Wyk,Dispatch,2026-08-21,9.0,9.0,9.0,9.0,8.0,5.0,49.0,9.0,104.00,R. Pillay,2026-08-25
+E031,Fatima Ismail,Quality,2026-08-21,8.0,8.0,8.0,8.0,8.0,0,40.0,0,118.20,,
+E036,Peter Naidoo,Quality,2026-08-21,7.5,8.0,8.0,8.5,8.0,3.0,43.0,3.0,111.00,R. Pillay,2026-08-24
+E040,Lerato Mokoena,Packing,2026-08-21,8.0,8.0,8.0,0,8.0,6.0,38.0,0,92.50,L. Botha,2026-08-24
+E041,Kagiso Mokoena,Maintenance,2026-08-21,10.0,8.0,8.0,8.0,10.0,0,44.0,4.0,126.40,,

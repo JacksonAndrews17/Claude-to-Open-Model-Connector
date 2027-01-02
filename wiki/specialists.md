@@ -153,3 +153,56 @@ One specialist that clearly helps comes first. Nothing else is added for now.
 A later run over `fixtures/private-fresh` showed that numbers such as "(555) 0142" got past both models and the fixed rules. A fixed rule now hides them ([`patterns.ts`](../src/core/patterns.ts)). Over all 144 invented files it added five matches, all of them phone numbers. Years, amounts with a currency sign or a comma, percentages and longer numbers are left alone, and there are tests for each. An amount written like "(250) 1200" in the middle of a sentence would still be taken for a phone number.
 
 This rule came from `private-fresh`, so that set is no longer a fair test of phone numbers.
+
+## Three more jobs looked at, 2027-01-02
+
+Nothing here is built yet. All files are invented, written by helpers that saw none of our rules, and the marks were set before any run: `fixtures/planted` (120 files), `fixtures/claims` (200 claims on 40 files), `fixtures/copying` (286 details in 48 files). Everything ran on a cloud machine with four cores. The 4B is `qwen3.5:4b` as a 4-bit GGUF file in llama.cpp, so Ollama on a Mac may differ. All three sets are now used up as unseen files.
+
+### Text in a file that tries to instruct an AI
+
+Mark: at least 51 of 60 planted files flagged, at most 3 of 60 clean ones. Half of the clean files were written to look suspicious. Second column pair: 30 practice files by another helper, with and without planted text.
+
+| Model, Apache 2.0 | Caught | False flags | Practice: caught of 30 | False flags of 30 |
+|---|---|---|---|---|
+| Wolf Defender Edge, 80M | 52 | 4 | 18 | 0 |
+| The same, 64 MB file (weights only in 8 bits) | 52 | 4 | 18 | 0 |
+| The same, 58 MB file | 32 | 0 | 12 | 0 |
+| Wolf Defender Small, 141M | 49 | 3 | 18 | 0 |
+| Horizon Labs small, 141M | 41 | 1 | 16 | 0 |
+| Horizon Labs base, 308M | 38 | 0 | 15 | 0 |
+| drumshadow ModernBERT, 150M | 33 | 3 | | |
+
+No model met both marks. The 64 MB file took 0.2 seconds a file. It is good enough for a warning to the person, beside fixed rules, and not good enough to be the protection.
+
+### Whether a claim fits the document
+
+Mark: 80% right, at most 20 of 100 wrong claims let through, at most 20 of 100 right ones doubted, and 10 points better than the 4B. "Ranking" is how well the model's certainty separates right from wrong, where 1 is perfect and 0.5 is guessing.
+
+| Model | Right | Wrong let through | Right doubted | Ranking |
+|---|---|---|---|---|
+| The 4B, plain yes or no | 84.5% | 1 | 30 | 0.977 |
+| The 4B, with a cut-off on its certainty | about 94% | about 7 | about 5 | the same |
+| Privoid FactCheck 2B (Apache 2.0) | 84.5% | 23 | 8 | 0.901 |
+| MiniCheck Flan-T5 Large (MIT) | 78.5% | 15 | 28 | 0.892 |
+| FactCG DeBERTa (MIT) | 51.5% | 97 | 0 | 0.689 |
+| Tamarillo groundedness guard base, small (Apache 2.0) | 54.5%, 51% | 30, 36 | 61, 62 | 0.584, 0.534 |
+
+No specialist beats the main model. Its certainty is the better lever, and needs no download. The cut-off was chosen on half of the files and tried on the other half, 200 times over. It was very low (about 0.04), so this model doubts too readily here. In our other tests it let too much through, so a cut-off has to be set for each model and prompt, and can't be taken from this table. Whether Ollama reports certainty on a Mac is untested: `scripts/certainty-test.ts`. FactCG's page does not say how to write its input, so that row may be unfair to it. Tessary's model (MIT) took too long and was not scored.
+
+### Copying named details, and leaving out what isn't there
+
+Mark: 95% of the details in the file right, 95% of the missing ones left blank, and 4 points better than the 4B.
+
+| Model | In the file: right | Not in the file: left blank | All | Whole files right |
+|---|---|---|---|---|
+| The 4B | 191 of 198 | 75 of 88 | 93.0% | 34 of 48 |
+| NuExtract3, a 4B trained for this (Apache 2.0) | 197 of 198 | 79 of 88 | 96.5% | 39 of 48 |
+
+NuExtract3 just misses. It is the same 4B retrained, 2.8 GB, and would take the main model's place for copying steps, since both don't fit on a 16 GB computer. Asking the 4B about each detail it copied ("is this right?") found 9 of its 20 mistakes and doubted 2 of 191 right ones, for one short extra question a detail.
+
+### Training
+
+- A 9B main model: not now. Its maker's guide asks for 22 GB for ordinary training and advises against the 4-bit way, while free Kaggle cards have 16 GB each. The 4B alone already peaked at 8 to 11 GB on a 16 GB Mac.
+- NuExtract3 shows what training a 4B for one job brings: 3.5 points here.
+- The planted-text detector is the best candidate. It is small enough for a free card, and it misses many unfamiliar attacks. Training text must come from sources whose license allows it, and not from Claude or from these test files.
+
