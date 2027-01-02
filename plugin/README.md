@@ -185,7 +185,7 @@ Our test asked for every short-notice clause in 40 invented contracts:
 | `qwen3.5:4b` | 84 seconds, 4 at once | 33 of 40 | 2 of 39 | 7 |
 | `qwen3.5:9b` | 161 seconds, 4 at once | 38 of 40 | 0 of 39 | 2 |
 
-The smallest model Halfdoor offers, `qwen3.5:2b`, got 21 and 20 of the 40 right in two runs. Use it only if your computer can't run the 4b.
+The smallest model we tested, `qwen3.5:2b`, got 21 and 20 of the 40 right in two runs. Use it only if your computer can't run the 4b.
 
 That makes it useful for a first pass that you or Claude then check, not for a final answer. [How we measured](https://github.com/JacksonAndrews17/Halfdoor/blob/main/wiki/stage-0.md#speed).
 
@@ -216,7 +216,7 @@ What still got through with `qwen3.5:4b` and the check: short phone numbers such
 |---|---|
 | The desktop file as it is now: started and run up to your review on GitHub's own Mac and Windows computers, and a whole private job on Linux, all with a stand-in model | This version in the Claude app, or used by a person outside the project |
 | Jobs with steps, from the plan to saved files, with a stand-in model. The saved files opened in LibreOffice | A real model doing these jobs, the Jobs screen on a Mac or PC, and the files in Word, Excel or Numbers |
-| Looking things up online, with stand-ins for the model, the search company and the websites, attacks included | A real model, the real search company or real websites |
+| Looking things up online, with stand-ins for the model and the websites, attacks included. One search with made-up words on the real Parallel | A real model, real websites, or Brave and SearXNG themselves |
 | How good your model is, with a stand-in model | The short check on a real model, and whether its scores hold for real jobs |
 | The new Halfdoor window on one Mac, with `qwen3.5:4b` and invented files | The window on a real Windows PC |
 | Setup in the chat on Linux, with stand-ins for Claude, the download and the folder window | The same with Claude itself on a Mac or PC |
