@@ -2,12 +2,13 @@
 
 Its colors, type and words follow [docs/STYLE.md](../docs/STYLE.md).
 
-People work in the chat. Nothing here has to be open. There are two sizes of the same picture:
+People work in the chat. Nothing here has to be open. There are three sizes of the same picture:
 
-- **The card in the chat** (`halfdoor-floor-chat.html`). An [MCP App](https://modelcontextprotocol.io/extensions/apps/overview) that Claude's app draws beside a job. It shows one sentence, four counts and at most two buttons: Review, and Open live view. When everything is decided it offers to tell Claude to continue, which sends one fixed sentence into the chat. Apps that don't draw such cards show Claude's words alone.
+- **The card in the chat** (`halfdoor-floor-chat.html`). An [MCP App](https://modelcontextprotocol.io/extensions/apps/overview) that Claude's app draws beside a job. Beside a job it shows one sentence, four counts and at most two buttons: Review, and Show controls. When everything is decided it offers to tell Claude to continue, which sends one fixed sentence into the chat. Apps that don't draw such cards show Claude's words alone.
+- **The controls** are the same page with more room: after Show controls, or when someone asks Claude to show Halfdoor, which opens beside the chat where the app allows it. They list the jobs, private jobs that stay with the person, kept jobs and how much Claude has received, with buttons to pause, stop and open things. What those buttons may do, and why, is in [docs/CONTRACT.md](../docs/CONTRACT.md) under "The live view inside Claude, and pause".
 - **The live view** (`halfdoor-floor-3d.html`), a small workshop, for anyone who wants to look closer. It is described below.
 
-What a card shows is kept with the conversation, so it uses only the counts from `floor_status` and the job's name, which Claude wrote. It asks for news only while it is on the screen and something can still change. **It has been tested in a stand-in for the chat app, and not in Claude yet.**
+What a card shows is kept with the conversation, so it uses only counts, and job names that Claude wrote or can list. It asks for news only while it is on the screen and something can still change. **It has been tested in a stand-in for the chat app, and not in Claude yet.**
 
 ## The live view window
 

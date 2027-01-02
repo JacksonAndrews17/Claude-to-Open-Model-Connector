@@ -93,6 +93,7 @@ test('every event type has a sentence or is deliberately silent', () => {
     at(1, 'job.failed', { ...job, actor: server, totals, error_code: 'model_error' }),
     at(1, 'gate.expired', { ...job, actor: server, item: { id: 'item_1', unit_id: 'u3' } }),
     at(1, 'floor.stopped', { actor: person }), at(1, 'floor.resumed', { actor: person }),
+    ...[person, { ...person, from: 'view' }].flatMap(actor => ['floor.paused', 'floor.went_on', 'floor.stopped', 'floor.resumed'].map(type => at(1, type, { actor }))), at(1, 'job.cancelled', { ...job, actor: { ...person, from: 'view' }, totals }),
     ...['folder_name', 'file_names', 'hide'].map(setting => at(1, 'gate.privacy_changed', { actor: person, source_id: 'contracts', setting })),
     ...['open', 'private'].map(mode => at(1, 'gate.mode_changed', { actor: person, source_id: 'contracts', mode })),
     ...['connected', 'signed_in', 'signed_out', 'reading', 'disconnected'].map(change => at(1, 'mail.changed', { actor: person, source_id: 'mail-1', change })),
@@ -207,7 +208,7 @@ test('a status snapshot wins, and what only events know stays', () => {
   const { log, desk } = state, approved = state.door.approved;
   const progress = { units: 12, queued: 3, running: 1, done: 8, failed: 0, cancelled: 0, waiting_approval: 2, withheld: 1 };
   const status = {
-    server_time: '2027-01-10T10:00:30Z', last_seq: 999, stopped: false, model: { name: 'm', online: true, max_parallel: 2 },
+    server_time: '2027-01-10T10:00:30Z', last_seq: 999, stopped: false, paused: false, model: { name: 'm', online: true, max_parallel: 2 },
     running: 1, queued: 3, chars_to_claude: 77,
     workers: [
       { id: 'worker-1', role: 'reader', state: 'working', job_id: 'job_2', unit: { id: 'u9', index: 9, of: 12 }, since: '2027-01-10T10:00:29Z' },
@@ -239,7 +240,7 @@ test('says which folders Claude can have file names from, and never that it has 
   const state = createFloor(), ts = '2026-12-31T10:00:00.000Z', claude = { kind: 'claude', app: 'claude-code' };
   const source = (source: string, extra: object) => ({ source, ...extra });
   const status = (names: string) => ({
-    server_time: ts, last_seq: 1, stopped: false, model: { name: 'm', online: true, max_parallel: 1 }, running: 0, queued: 0, chars_to_claude: 0, workers: [], jobs: [],
+    server_time: ts, last_seq: 1, stopped: false, paused: false, model: { name: 'm', online: true, max_parallel: 1 }, running: 0, queued: 0, chars_to_claude: 0, workers: [], jobs: [],
     sources: [source('guides', { mode: 'open' }), source('contracts', { mode: 'private', privacy: { folder_name: 'hidden', file_names: names, hide: [] } }), source('old', { mode: 'private' })],
   });
   applyStatus(state, status('hidden'));

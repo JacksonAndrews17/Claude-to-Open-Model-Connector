@@ -217,7 +217,7 @@ export function playSource(on, { clock, startedAt = Date.now() } = {}) {
     start: act(() => {
       anchor = t.now(); playing = true;
       on.batch({ events: [], reset: true, status: {
-        server_time: new Date(startedAt).toISOString(), last_seq: 0, stopped: false, model: { name: 'pretend-model', online: true, max_parallel: 3 },
+        server_time: new Date(startedAt).toISOString(), last_seq: 0, stopped: false, paused: false, model: { name: 'pretend-model', online: true, max_parallel: 3 },
         running: 0, queued: 0, chars_to_claude: 0, workers: workers.map(w => ({ id: w.id, state: 'idle', since: new Date(startedAt).toISOString() })), jobs: [],
         sources: PLAY_FOLDERS.map(f => ({ source: f.id, mode: f.mode, ...(f.level && { approval_level: f.level }) })),
       } });

@@ -14,7 +14,8 @@ import {
 const model = z.string().max(200);
 const Local = z.strictObject({ kind: z.literal('local'), id: z.string().max(48), role: RoleId, model });
 const Claude = z.strictObject({ kind: z.literal('claude'), id: z.string().max(64) });
-const Person = z.strictObject({ kind: z.literal('person') });
+/** `from`: a button in the live view inside Claude. That call passes through the Claude app, so it is no proof of who pressed. */
+const Person = z.strictObject({ kind: z.literal('person'), from: z.literal('view').optional() });
 const Server = z.strictObject({ kind: z.literal('server') });
 export const Actor = z.discriminatedUnion('kind', [Local, Claude, Person, Server]);
 export type Actor = z.infer<typeof Actor>;
@@ -106,6 +107,9 @@ export const Event = z.discriminatedUnion('type', [
   ev('server.started', { actor: Server, version: z.string().max(32) }),
   ev('floor.stopped', { actor: Person }),
   ev('floor.resumed', { actor: Person }),
+  /** No new file is begun until `floor.went_on`, or until everything is stopped or work is allowed again. */
+  ev('floor.paused', { actor: Person }),
+  ev('floor.went_on', { actor: Person }),
 ]).superRefine((e, ctx) => {
   if (!('mode' in e) || e.mode !== 'private') return;
   const say = (message: string) => ctx.addIssue({ code: 'custom', message });

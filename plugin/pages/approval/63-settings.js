@@ -61,10 +61,11 @@
       keep_results: () => ['Keep unsaved results on the disk?', ['A restart then doesn\u2019t lose them. They hold real names and details, in a folder only your account can open. Programs you run could open it too, and Claude Code is one of them.', 'They go when you remove the job, or change this back.']],
       same_name: () => ['Replace the earlier file?', ['When you save a result under a name you used before, the earlier file is gone, with any changes you made in it. Only files in \u201cHalfdoor finished copies\u201d are ever replaced. A set of documents still gets its own new folder.']],
       rounds: () => ['Let Claude try as often as it likes?', ['Your computer can then be busy for a long time with answers that seldom get better.']],
+      in_chat: () => ['Let buttons inside Claude start work?', ['They could then start a private job, stop one, go on after a pause, and let work start again after \u201cStop everything\u201d. The Claude app passes each press on, so Claude could press them too, and could tell that a private job was started.', 'What goes to Claude is still decided only here.']],
       start: (l) => ['Start new folders with \u201c' + l.to[1] + '\u201d?', [STOPS_CHECKING[l.to[0]], 'This is for folders you add from now on. The ones you have stay as they are.']],
       chars: (l) => ['Let longer answers go unread?', ['Where you chose not to read every answer, one of up to ' + l.to[1].toLowerCase() + ' can then go to Claude without you seeing it. A longer answer has more room for a private detail that Halfdoor missed.']]
     };
-    const looseBox = () => { const l = loosen, [title, text] = LOOSER[l.kind](l); const yes = { files: 'Yes, read them', keep_results: 'Yes, keep them', same_name: 'Yes, replace it', picking: 'Yes, let Claude pick', rounds: 'Yes, allow it' }[l.kind]; return yesNo(yes ? 'Confirm this choice' : 'Confirm checking less', el('strong', null, title), text, yes || 'Yes, check less', () => setLoose(l, true), () => { loosen = null; paint('s-' + l.kind); }); };
+    const looseBox = () => { const l = loosen, [title, text] = LOOSER[l.kind](l); const yes = { files: 'Yes, read them', keep_results: 'Yes, keep them', same_name: 'Yes, replace it', picking: 'Yes, let Claude pick', rounds: 'Yes, allow it', in_chat: 'Yes, allow it' }[l.kind]; return yesNo(yes ? 'Confirm this choice' : 'Confirm checking less', el('strong', null, title), text, yes || 'Yes, check less', () => setLoose(l, true), () => { loosen = null; paint('s-' + l.kind); }); };
     /** Opens a page, or does something. The whole row is the button. */
     const go = (to, value) => ({ to, value });
 
@@ -113,7 +114,8 @@
           ['Jobs', [
             ['keep_results', '', 'Results that stay with you, until you save them. Mail is never kept on the disk', () => limitRow('keep_results', [['memory', 'Only in memory'], ['disk', 'On this computer\u2019s disk']]), 'Where unsaved results are kept', 'restart lose disk memory'],
             ['same_name', '', 'For one file with a job\u2019s results', () => limitRow('same_name', [['both', 'Keep both'], ['replace', 'Replace the old one']]), 'Saving under a name that is taken', 'overwrite replace duplicate'],
-            ['rounds', '', 'You can always do that yourself, as often as you like', () => limitRow('rounds', [['few', 'A few times'], ['any', 'As often as it likes']]), 'Claude may have an answer done again', 'redo retry rounds']]],
+            ['rounds', '', 'You can always do that yourself, as often as you like', () => limitRow('rounds', [['few', 'A few times'], ['any', 'As often as it likes']]), 'Claude may have an answer done again', 'redo retry rounds'],
+            ['in_chat', '', 'In the live view that Claude can show in the chat', () => limitRow('in_chat', [['stop', 'Stop, pause and open'], ['start', 'Start and go on too']]), 'What buttons inside Claude may do', 'live view chat card pause resume start control']]],
           ['Documents', [
             ['documents', '', 'For copies you save with Halfdoor', () => many('documents', [['visible', 'In a line you can see'], ['properties', 'In the file\u2019s details'], ['log_only', 'Only in your history']]), 'Say that AI helped', 'attribution mark stamp']]],
           ['Window and keys', [

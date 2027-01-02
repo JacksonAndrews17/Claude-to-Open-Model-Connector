@@ -35,6 +35,9 @@
     u.offline = el('div', { class: 'banner bad', role: 'alert', hidden: true }, 'Not connected. Nothing is being sent from this window.');
     u.stopped = el('div', { class: 'banner bad', role: 'alert', hidden: true },
       u.stoppedText, button('Start again', () => act('resume', '/api/resume', {}, 'Started again.').then(() => setText(u.stoppedText, 'Everything is stopped. Nothing goes to Claude.'))));
+    u.hold = button('Pause work', () => act('pause', '/api/pause', {}, 'Paused. Files being read now are finished first.'), { class: 'quiet' });
+    u.paused = el('div', { class: 'banner warn', role: 'status', hidden: true },
+      el('span', { class: 'grow' }, 'Work is paused. Files being read now are finished, and no others are started. Your private chat and previews still work.'), button('Go on', () => act('go-on', '/api/go-on', {}, 'Going on.'), { class: 'primary' }));
     u.bypass = el('div', { role: 'alert' });
     u.due = el('div'); u.gone = el('div', { role: 'alert' }); u.away = el('div'); u.saves = el('div', { role: 'alert' }); u.saved = el('div');
 
@@ -59,8 +62,8 @@
         el('header', { class: 'side' },
           el('div', { class: 'brand' }, mark, el('h1', null, 'Halfdoor')),
           el('nav', { class: 'screens', 'aria-label': 'Screens' }, Object.values(u.tabs), u.helpTop, u.more),
-          el('div', { class: 'foot' }, u.help, u.status, u.stop)),
-        el('div', { class: 'body' }, u.bar, el('div', { class: 'banners' }, u.offline, u.stopped, u.bypass, u.away, u.saves, u.saved, u.gone, u.due, newsPart.build(u)),
+          el('div', { class: 'foot' }, u.help, u.status, u.hold, u.stop)),
+        el('div', { class: 'body' }, u.bar, el('div', { class: 'banners' }, u.offline, u.stopped, u.paused, u.bypass, u.away, u.saves, u.saved, u.gone, u.due, newsPart.build(u)),
           el('main', null, Object.values(u.panels)), u.chat = el('div', { class: 'dock' }))),
       u.toast);
     u.tabs.help = u.help;
@@ -92,6 +95,7 @@
   function render() {
     ui.offline.hidden = true;
     ui.stopped.hidden = !state.stopped;
+    ui.paused.hidden = !state.paused;
     renderBypass();
     renderDue();
     renderGone();
@@ -117,8 +121,9 @@
     ui.count.hidden = !count;
     setText(ui.count, count > 99 ? '99+' : String(count));
     ui.tabs.waiting.setAttribute('aria-label', count ? 'Review, ' + count + ' waiting for you' : 'Review');
-    setText(ui.status, state.stopped ? 'Stopped' : state.jobs.some((j) => j.running) || jobsPart.busy() ? state.model_off || state.model_saves === 'ask' ? 'On hold' : 'Reading\u2026' : 'Ready');
+    setText(ui.status, state.stopped ? 'Stopped' : state.paused ? 'Paused' : state.jobs.some((j) => j.running) || jobsPart.busy() ? state.model_off || state.model_saves === 'ask' ? 'On hold' : 'Reading\u2026' : 'Ready');
     ui.stop.hidden = state.stopped;
+    ui.hold.hidden = state.stopped || !!state.paused;
     if (total !== lastCount) {
       const more = total > lastCount;
       if (more && lastCount === 0) {

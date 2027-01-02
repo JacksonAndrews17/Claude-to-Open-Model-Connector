@@ -5,7 +5,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
-import { LwError, TOOLS } from '../contract/index.ts';
+import { LwError, TOOLS, ViewPress } from '../contract/index.ts';
 import type { ToolName } from '../contract/index.ts';
 import type { Caller, Core, LocalCore } from '../core/api.ts';
 import { floorRoutes } from '../dashboard/serve.ts';
@@ -134,6 +134,16 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
         try { return send(res, 200, { ok: true, result: TERMINAL[asked.data.method]!(page, asked.data.params) }) }
         catch (e) { throw e instanceof z.ZodError ? new LwError('bad_input', 'The request did not have the expected fields.') : e }
       }
+      if (asked.success && (asked.data.method === 'viewState' || asked.data.method === 'viewPress')) {
+        if (!('view' in core) || !page) throw new LwError('internal', 'The local pages are not running.');
+        const { view } = core as LocalCore;
+        if (asked.data.method === 'viewState') return send(res, 200, { ok: true, result: await view.state() });
+        const press = ViewPress.safeParse(asked.data.params);
+        if (!press.success) throw new LwError('bad_input', 'The request did not have the expected fields.');
+        const { open } = await view.press(press.data);
+        if (open) page.bring(open);
+        return send(res, 200, { ok: true, result: { did: open ? 'opened' : 'done' } });
+      }
       if (asked.success && (asked.data.method === 'setupStatus' || asked.data.method === 'setUp')) {
         if (!page?.setup) throw new LwError('internal', 'The local pages are not running.');
         const given = <T>(s: z.ZodType<T>) => { const p = s.safeParse(asked.data.params ?? {}); if (!p.success) throw new LwError('bad_input', 'The request did not have the expected fields.'); return p.data };
@@ -216,7 +226,7 @@ async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions[
   void news.tick();
   const page: Page = await startPage({
     care,
-    home, desk: core.desk, levels: core.levels, copies: core.copies, mail: core.mail, preview: core.preview, chat: core.chat, scores: core.scores, records: core.records, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, askModelAgain: core.askModelAgain, stop: core.stopEverything, resume: core.resume, guard: guide.guard, models: guide.models, icon: tray.can,
+    home, desk: core.desk, levels: core.levels, copies: core.copies, mail: core.mail, preview: core.preview, chat: core.chat, scores: core.scores, records: core.records, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, askModelAgain: core.askModelAgain, stop: core.stopEverything, resume: core.resume, hold: core, guard: guide.guard, models: guide.models, icon: tray.can,
     work: core.work, online: core.online, saver: core.saver, ...(core.kept && { kept: core.kept }), ...(openBrowser && { openBrowser }),
     also: (req, res) => guide.handle(req, res) || floor(req, res),
   });
