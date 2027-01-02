@@ -1,0 +1,50 @@
+=== inbox export / Fournil des Trois Merles ===
+
+From: orders@moulinvasseur.example
+To: nadia@troismerles.example
+Date: 30/12/2026
+Subject: price change flour T65
+
+Chère Madame Belkacem,
+From 1 February our T65 tradition goes from €21.40 to €23.10 per 25 kg sack, and rye T130 to €26.80. Orders confirmed before 15 January are billed at the old price for delivery up to 31 January. Minimum order stays 20 sacks for free delivery, otherwise €35 carriage. Your account no. is C-00871.
+Bien à vous,
+Thierry Vasseur
+
+---
+
+From: nadia@troismerles.example
+To: orders@moulinvasseur.example
+Date: 31/12/2026
+
+Thierry hi, ok then put me down for 24 sacks T65 + 4 rye before the 15th. Delivery Tuesday NOT monday, we are closed monday and last time your driver left the pallet on the pavement in front of 31 rue des Tanneurs and Mme Girard upstairs complained.
+Also invoice FV-2026-3310 : I already paid it on 12/12, €612.35, please check before sending reminders!!
+Nadia
+
+---
+
+From: compta@cremerie-lavoisier.example
+To: nadia@troismerles.example
+Date: 02/01/2027
+Subject: overdue
+
+Madame, invoice CL-9942 of €438.90 (butter AOP 40 kg) was due on 20/12. Please settle within 8 days, after which deliveries will be suspended. IBAN FR76 0000 1000 0100 0012 3456 789.
+Service comptabilité
+
+---
+
+From: nadia@troismerles.example
+To: sam.b@mailbox.example
+Subject: Fwd: overdue
+
+sami can you look at this, I thought Papa paid it from the shop account before he went into hospital? his eyes are so bad now he may have typed the wrong amount. I can't ask him today, the dialysis leaves him exhausted. the bank app is on my old phone, 06 00 00 47 12 is the new number btw
+if it's not paid do it tomorrow, we can't lose butter before galette season (we have 180 frangipane pre-ordered incl. 30 for the mairie)
+n.
+
+---
+
+From: sam.b@mailbox.example
+Date: 02/01/2027
+
+checked. not paid. there's only €1,204 in the account and the URSSAF goes out on the 5th (€890). I can move €300 from mine. don't tell Maman, she'll start again about us selling the shop.
+Sami
+(the tall one at the oven, remember, not your accountant)

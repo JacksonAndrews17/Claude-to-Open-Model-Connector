@@ -1,0 +1,54 @@
+Feinwerk Baumann & Söhne GmbH
+Payroll office, Am Kupfergraben 44, 70000 Beispielstadt
+
+PRIVATE AND CONFIDENTIAL
+
+Mr Rafael Dimaculangan
+Lindenhofweg 8, 2nd floor left
+70000 Beispielstadt
+
+28 October 2026
+
+Dear Rafael,
+
+Your payslip for October is set out below. Please read the two changes before you compare it with September.
+
+First, your tax class has moved from 1 to 3 following your marriage in August, so more stays with you each month. Second, the garnishment ordered by the district court (file 7 M 1182/25) has now started. We are obliged to deduct it and cannot stop it on our own. If your circumstances have changed, for example because your wife and her son now depend on you, you may apply to the court to raise the protected amount. I would do this soon.
+
+--------------------------------------------
+PAYSLIP  10/2026
+Employee no.: FB-00372
+Tax ID: 00 000 000 000
+Social insurance no.: 65 140388 D 000
+Date of birth: 14.03.1988
+Position: CNC machinist, night shift, Hall 2
+
+Basic pay                       EUR 3,420.00
+Night allowance                 EUR   412.50
+Overtime 11.5 h                 EUR   283.76
+GROSS                           EUR 4,116.26
+
+Income tax                      EUR  -231.16
+Health insurance                EUR  -337.53
+Pension                         EUR  -382.81
+Unemployment and care           EUR  -127.60
+NET                             EUR 3,037.16
+
+Court garnishment               EUR  -318.00
+Canteen                         EUR   -41.20
+PAID OUT                        EUR 2,677.96
+To IBAN DE00 0000 0000 0000 0000 00
+--------------------------------------------
+
+Sick days this year: 9 (incl. 6 in May, back surgery follow-up)
+Holiday remaining: 7 days. Unused days lapse on 31 March 2027.
+
+You also asked about leave to fly to Iloilo for your father's 70th in February. Herr Vogt has approved 10 to 21 February, provided you swap the weekend standby with Mehmet. Please confirm to me in writing by 15 November.
+
+The Christmas bonus (half a month's basic) comes with November pay if you are still employed on 1 December and have not given notice.
+
+Kind regards,
+Sabine Hartl
+HR and payroll
+s.hartl@baumann-feinwerk.example
+Tel. ext. 214

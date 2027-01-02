@@ -65,9 +65,10 @@
       <div>
         <div class="card" id="doubts" hidden>
           <h2>Could any of these be private?</h2>
-          <p>Halfdoor isn't sure. Choose for each one before you send.</p>
+          <p>Halfdoor isn't sure. Choose for each one, or skip them.</p>
           <ul id="doubt-list"></ul>
           <p class="small" id="doubt-left" role="status"></p>
+          <div class="row end"><button id="skip" type="button">Skip these questions</button></div>
         </div>
         <div class="card sheet">
           <div class="row"><h2>Claude will receive exactly this</h2></div>
@@ -76,7 +77,7 @@
           <p id="none" hidden>No lines are chosen. Open your document below and tap the lines Claude may see.</p>
           <p class="small" id="tally"></p>
         </div>
-        <details class="card" id="whole"><summary>Add or take out lines</summary><p class="small">This is your whole document. Only you see it. Tap a line to add it or take it out.</p><div id="source"></div></details>
+        <details class="card" id="whole"><summary>Add or take out lines</summary><p class="small">This is your whole document. Only you see it. Tap a line to add it or take it out.</p><div class="row end"><button id="every" type="button"></button></div><div id="source"></div></details>
       </div>
       <aside class="card">
         <h2>Hide</h2>
@@ -86,6 +87,7 @@
           <div class="row"><input id="word" autocomplete="off" spellcheck="false" placeholder="A word or a name"><button>Hide</button></div>
         </form>
         <ul id="words" aria-label="Words you chose to hide"></ul>
+        <label class="switch" id="asks"><input id="ask" type="checkbox">Ask me about words that might be private</label>
       </aside>
     </div>
     <p class="caution"><b>Read it before you send it.</b> Hiding can miss things. It misses more than half of health details that are worded indirectly, and descriptions that give someone away. Halfdoor can also leave out a line that matters.</p>
@@ -110,6 +112,13 @@
       <div id="filled" hidden><h3>With the real details</h3><div id="filled-text"></div><p class="small" id="filled-note"></p><div class="row end"><button id="copy" type="button">Copy</button></div></div>
     </div>
   </section>
+
+  <dialog id="skipping" aria-labelledby="skip-title">
+    <h2 id="skip-title"></h2>
+    <p id="skip-words" hidden></p>
+    <p>Halfdoor hides most private details by itself, but it can miss some. In our newest test, about 1 in 20 names, addresses and other personal details stayed readable. You can still hide any word yourself.</p>
+    <div class="row"><button id="skip-back" type="button">Go back</button><button class="care" id="skip-once" type="button">Yes, skip them this time</button><button class="care" id="skip-off" type="button">Yes, stop asking me</button></div>
+  </dialog>
 
   <p class="more">Whole folders, mail, scans or a stronger model? <a href="https://halfdoor.app">Get Halfdoor for your computer</a></p>
 </main>

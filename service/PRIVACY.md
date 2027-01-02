@@ -29,7 +29,7 @@ Your browser locks the text before it leaves. We store it locked, without the ke
 
 ## On your own device
 
-The models stay in your browser's storage so they don't have to be downloaded again, with a note that they are there. Clearing this site's data in your browser removes both. Your link stays in your browser's history. It stops working after an hour.
+The models stay in your browser's storage so they don't have to be downloaded again, with a note that they are there. If you turn off the questions about doubtful words, your browser keeps that choice too. Clearing this site's data in your browser removes all of it. Your link stays in your browser's history. It stops working after an hour.
 
 ## Your choices
 
