@@ -46,7 +46,9 @@ export interface Desk {
   /** Runs the checks, then hands back a function that releases or holds the answer. Call it right after logging unit.done. */
   review(a: Answer): Promise<() => void>;
   /** Looks for private details in a file and an answer. Real answers and previews both use it. */
-  find(a: Pick<Answer, 'source_text' | 'answer' | 'model' | 'context' | 'signal'>): Promise<Finds>;
+  find(a: Pick<Answer, 'source_text' | 'answer' | 'model' | 'context' | 'signal'>, /** Hands useful words back, see handsBack. */ useful?: boolean): Promise<Finds>;
+  /** Whether the person lets useful words be shown for this folder. Never for a mailbox, and not where they hide dates or amounts. */
+  handsBack(source: string): boolean;
   /** What `review` would make of an answer, for the person only. Nothing is logged, held or released. `words` can only hide more. */
   preview(p: Pick<Answer, 'file' | 'source_text' | 'scanned' | 'answer'> & { source: string; finds: Finds; words: string[]; /** The text is a model's answer, not the file itself. */ asked: boolean; wishes?: Wish[] }): PagePreview;
   /** No more answers will come for this job. */
@@ -100,9 +102,9 @@ export function createDesk(o: {
   /** The small model that only finds private details, whichever main model is used. */
   specialist?: Specialist;
   /** Which doubtful answers follow the folder's level, as the person chose. Left out, all of them wait. */
-  limits?: () => Pick<Limits, 'scans' | 'unfinished'>;
+  limits?: () => Pick<Limits, 'scans' | 'unfinished' | 'useful'>;
 }): Desk {
-  const limits = o.limits ?? (() => ({ scans: 'wait', unfinished: 'wait' } as const)), skips = (level: ApprovalLevel, scanned?: boolean, j?: Job) => level === 'bypass' && !j?.held?.() && (!scanned || limits().scans === 'level');
+  const limits = o.limits ?? (() => ({ scans: 'wait', unfinished: 'wait', useful: 'hide' } as const)), skips = (level: ApprovalLevel, scanned?: boolean, j?: Job) => level === 'bypass' && !j?.held?.() && (!scanned || limits().scans === 'level');
   const { levels, emit, now = () => new Date(), numbers = createNumbers() } = o;
   const jobs = new Map<string, Job>();
   /** What the released stand-ins of each folder stand for. In memory only. */
@@ -247,7 +249,7 @@ export function createDesk(o: {
       const j = live(a.job_id);
       if (!j) return () => {};
       if (skips(levels.of(j.source), a.scanned, j)) return () => decide(a, undefined, false);
-      const finds = await desk.find(a), i = prepare(a, [...j.named ?? [], ...finds.secrets], finds.complete ? [] : ['check_incomplete']);
+      const finds = await desk.find(a, desk.handsBack(j.source)), i = prepare(a, [...j.named ?? [], ...finds.secrets], finds.complete ? [] : ['check_incomplete']);
       let checked = false;
       if (levels.of(j.source) === 'ask_if_flagged' && !i.flags.length) {
         const ok = await supported(a, i.text);
@@ -258,10 +260,16 @@ export function createDesk(o: {
       return () => decide(a, i, checked);
     },
 
-    async find(a) {
+    handsBack(source) {
+      if (limits().useful !== 'show') return false;
+      const { hide } = levels.privacy(source), folder = levels.folders().find(f => f.source === source);
+      return !!folder && !folder.path.startsWith('mail:') && !hide.includes('dates') && !hide.includes('amounts');
+    },
+
+    async find(a, useful) {
       const source = clean(a.source_text), raw = clean(show(a.answer));
-      const found = await searchBoth(source, a, o.specialist);
-      const again = raw === source ? { secrets: [], complete: true } : await searchBoth(raw, a, o.specialist);
+      const found = await searchBoth(source, a, o.specialist, useful ? {} : undefined);
+      const again = raw === source ? { secrets: [], complete: true } : await searchBoth(raw, a, o.specialist, useful ? { file: source } : undefined);
       return { secrets: [...found.secrets, ...again.secrets, ...patternSecrets(source), ...patternSecrets(raw)], complete: found.complete && again.complete };
     },
 

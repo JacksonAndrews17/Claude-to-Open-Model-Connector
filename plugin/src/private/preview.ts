@@ -30,7 +30,7 @@ export interface Preview {
 }
 
 export function createPreview(o: {
-  home: string; desk: Pick<Desk, 'find' | 'preview'>; stopped: () => boolean; /** As in a real job. */ planted?: () => 'leave_out' | 'tell' | 'off'; steering?: () => boolean;
+  home: string; desk: Pick<Desk, 'find' | 'preview' | 'handsBack'>; stopped: () => boolean; /** As in a real job. */ planted?: () => 'leave_out' | 'tell' | 'off'; steering?: () => boolean;
   /** The settings now. Throws if this folder is not private or the model is not on this computer. */
   use: (source: string) => { sources: Sources; model: ModelClient; modelName: string };
 }): Preview {
@@ -67,7 +67,7 @@ export function createPreview(o: {
         if (room.text < 256) throw new LwError('too_large', 'The question is too long for this model.');
         const ranges = split(whole, task ? room.text : Math.min(room.text, MAX_PIECE_TOKENS)), range = ranges[part - 1];
         if (!range) throw new LwError('bad_input', 'This file has no such part.');
-        const text = whole.slice(...range), key = JSON.stringify([source, file, text, task, modelName, wishes]);
+        const text = whole.slice(...range), useful = o.desk.handsBack(source), key = JSON.stringify([source, file, text, task, modelName, wishes, useful]);
 
         let found = last?.key === key ? last : undefined;
         if (!found) {
@@ -78,7 +78,7 @@ export function createPreview(o: {
             if (reply.cut_off) throw new LwError('too_large', 'The model\'s answer was too long. Ask for less.');
             if (!(answer = reply.text.trim())) throw new LwError('bad_format', 'The model gave no answer. Try another question.');
           }
-          found = { key, answer, finds: await o.desk.find({ source_text: text, answer: { text: answer }, model, context, signal }) };
+          found = { key, answer, finds: await o.desk.find({ source_text: text, answer: { text: answer }, model, context, signal }, useful) };
         }
         if (signal.aborted || o.stopped()) throw cancelled();
         // An unfinished check is tried again next time.
