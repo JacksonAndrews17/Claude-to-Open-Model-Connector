@@ -202,7 +202,7 @@ NuExtract3 just misses. It is the same 4B retrained, 2.8 GB, and would take the 
 
 ### Training
 
-- A 9B main model: not now. Its maker's guide asks for 22 GB for ordinary training and advises against the 4-bit way, while free Kaggle cards have 16 GB each. The 4B alone already peaked at 8 to 11 GB on a 16 GB Mac.
+- A 9B main model: not now. [Unsloth's guide](https://unsloth.ai/docs/models/qwen3.5/fine-tune) asks for 22 GB for ordinary training and advises against the 4-bit way, while [Kaggle](https://fastero.com/blog/kaggle-gpu) gives two free cards of 16 GB each, about 30 hours a week. Splitting the work over both was not tried. The 4B alone already peaked at 8 to 11 GB on a 16 GB Mac.
 - NuExtract3 shows what training a 4B for one job brings: 3.5 points here.
 - The planted-text detector is the best candidate. It is small enough for a free card, and it misses many unfamiliar attacks. Training text must come from sources whose license allows it, and not from Claude or from these test files.
 
