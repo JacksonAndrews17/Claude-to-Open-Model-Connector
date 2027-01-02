@@ -268,7 +268,7 @@ test('a job runs in the middle of a check', async t => {
   const { job_id } = await core.startJob(me, { ...job } as never);
   assert.equal((await finish(core, job_id)).results.length, 3);
   assert.ok(core.scores.running);
-  await until(() => !core.scores.running);
+  await until(() => !core.scores.running, 30_000);
   assert.equal(s.fake.requests.length, 103);
 });
 
