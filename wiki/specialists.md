@@ -204,7 +204,7 @@ No specialist beats the main model. Its certainty is the better lever, and needs
 | 0.2 | 7 | 16 |
 | 0.5 | 4 | 28 |
 
-Every cut-off with fewer false doubts lets more mistakes through, so no doubt should be dropped. The certainty can put the likely mistakes first: "probably wrong" below about 0.1, and "worth a look" for the rest. That cut-off was read from these claims and needs new ones before anyone quotes it.  FactCG's page does not say how to write its input, so that row may be unfair to it. Tessary's model (MIT) took too long and was not scored.
+Every cut-off with fewer false doubts lets more mistakes through, so no doubt should be dropped. The certainty can put the likely mistakes first: "probably wrong" below about 0.1, and "worth a look" for the rest. That cut-off was read from these claims and needs new ones before anyone quotes it. This is not in 1.0.0: a first version passed its tests with stand-in models, and waits for the next version.  FactCG's page does not say how to write its input, so that row may be unfair to it. Tessary's model (MIT) took too long and was not scored.
 
 ### Copying named details, and leaving out what isn't there
 
