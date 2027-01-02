@@ -52,7 +52,7 @@
     ui.find.parentElement.hidden = !receivedList.length;
     if (!list.length) {
       ui.received.replaceChildren(el('div', { class: 'card' }, el('p', null, el('strong', null, receivedList.length ? 'Nothing matches.' : 'Claude has not received anything yet.')),
-        receivedList.length ? '' : el('p', { class: 'muted' }, 'Every answer that goes to Claude is kept here, word for word, so you can always look it up.')));
+        receivedList.length ? '' : el('p', { class: 'muted' }, 'Every answer that goes to Claude is kept here, word for word, so you can always look it up. One you sent shows here once Claude has picked it up, which can take until you go back to the chat.')));
       return;
     }
     const days = [], seen = new Set(), again = new Set();

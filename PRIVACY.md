@@ -66,6 +66,7 @@ All of it is on your computer, in the `.halfdoor` folder in your home folder, re
 - receipts
 - results you haven't saved yet, with real details in them, only if you chose that
 - your mailbox sign-in, encrypted, if you chose to stay signed in
+- when it last looked for a new version and what it found, only if you let it look
 - a technical log
 
 If you have Halfdoor block Claude Code, it adds the paths of your private folders to Claude Code's own settings file and keeps a copy of the old file beside it. Claude Code may be able to read those paths.
@@ -84,7 +85,7 @@ Apart from those, Halfdoor itself does not store private text that was never rel
 
 Until you delete it. In Halfdoor, under History, you can have Halfdoor delete old copies of what Claude received, results from open folders and receipts: when you press the button, after asking you, or automatically after a number of days you choose. Automatic deletion is off unless you turn it on, and runs only while Halfdoor is running. Old lines in the list of what was looked up online go together with the old copies of what Claude received. The activity log and your settings stay. Deleting here does not delete anything from Claude or from backups of your computer.
 
-To erase everything, disconnect any mailbox first, because deleting the folder does not withdraw the permission at Google or Microsoft or remove the key your system holds for a kept sign-in. Then stop your jobs, close the Claude app and delete the `.halfdoor` folder. Uninstalling the plugin or extension does not delete it. What your model app saved is not in that folder. The steps are under [Remove it](README.md#remove-it).
+To erase everything, open Settings in Halfdoor, then What Halfdoor keeps, and press Delete everything. After you confirm, it stops all jobs, disconnects mailboxes, and deletes your history, settings, folder list and the rest of what is listed above. For Gmail it asks Google to withdraw the permission. For Outlook you do that in your Microsoft account. It does not delete your own files, what you saved with Halfdoor, what Claude received, the lines in Claude Code's settings, or text your model app saved by itself. It asks separately about models in Ollama. Uninstalling the plugin or extension alone does not delete what Halfdoor keeps. The steps are under [Remove it](README.md#remove-it).
 
 ## Who else gets it
 
@@ -98,6 +99,10 @@ To erase everything, disconnect any mailbox first, because deleting the folder d
 If you agree to download a model, Halfdoor asks Ollama on your computer to fetch a model, and Ollama contacts its own servers. Your files are not part of that.
 
 The small model that looks for private details comes inside the desktop download. With the Claude Code plugin, Halfdoor downloads it once from its GitHub releases page, only after you say yes, and refuses a file that is not exactly the expected one. It runs on your computer and sends nothing.
+
+If you let Halfdoor look for new versions, it asks GitHub for its public list of versions once a day while it runs. It also asks when you press Look for a new version. GitHub sees your internet address and that the request comes from Halfdoor, under [its own privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Nothing about you, your files or how you use Halfdoor is sent, not even which version you have. Halfdoor asks you before the first time, and you can turn it off in Settings. It never downloads or installs a version by itself.
+
+Copy details for support, under Help, puts a short text about your computer and Halfdoor on your clipboard. It shows you the text first and sends it nowhere.
 
 Installing from GitHub or npm shares the usual connection details with those services.
 

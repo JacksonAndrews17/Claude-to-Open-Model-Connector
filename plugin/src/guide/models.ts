@@ -1,12 +1,12 @@
 /** Step 1 of setup: which model suits this computer, and downloading it with Ollama. Ollama does the downloading, not Halfdoor. */
 import { LwError } from '../contract/index.ts';
 
-export interface Offer { name: string; gb: number; /** Smallest memory it is suggested for, in GB. */ memory: number; about: string; /** What people see first. */ tier: 'Light' | 'Standard' | 'Stronger' }
+export interface Offer { name: string; gb: number; /** Smallest memory it is suggested for, in GB. */ memory: number; /** The most memory it used in our tests, in GB, mostly with the extra privacy check. LIMITATIONS.md, "Memory". */ used: number; about: string; /** What people see first. */ tier: 'Light' | 'Standard' | 'Stronger' }
 /** Sizes are from ollama.com/library/qwen3.5. Only these can be downloaded from the page. */
 export const OFFERS: readonly Offer[] = [
-  { tier: 'Light', name: 'qwen3.5:2b', gb: 2.7, memory: 0, about: 'The smallest, for computers that can\'t run Standard. Got about half of 40 short contracts fully right in our test, and missed a few more private details than Standard. Check every answer.' },
-  { tier: 'Standard', name: 'qwen3.5:4b', gb: 3.4, memory: 11, about: 'Got 33 of 40 short contracts fully right in our test. The safe choice for 16 GB of memory.' },
-  { tier: 'Stronger', name: 'qwen3.5:9b', gb: 6.6, memory: 22, about: 'Got 38 of 40 short contracts fully right in our test. Takes about twice as long as Standard and used about 10 GB of memory.' },
+  { tier: 'Light', name: 'qwen3.5:2b', gb: 2.7, memory: 0, used: 6, about: 'The smallest, for computers that can\'t run Standard. Got about half of 40 short contracts fully right in our test, and missed a few more private details than Standard. Check every answer.' },
+  { tier: 'Standard', name: 'qwen3.5:4b', gb: 3.4, memory: 11, used: 8.4, about: 'Got 33 of 40 short contracts fully right in our test. The safe choice for 16 GB of memory.' },
+  { tier: 'Stronger', name: 'qwen3.5:9b', gb: 6.6, memory: 22, used: 10, about: 'Got 38 of 40 short contracts fully right in our test. Takes about twice as long as Standard and used about 10 GB of memory.' },
 ];
 
 /** Models whose misses in finding private details we measured: wiki/stage-0.md, "What gets past redaction". The same model in another app can be packed differently, so only these exact names count. */
@@ -18,6 +18,25 @@ export const isFallback = (name: string, memoryGb: number): boolean => name.repl
 
 /** The largest one this computer has room for. Some memory is always taken by other programs, so 16 GB can report as 15. */
 export const suggest = (memoryGb: number): string => OFFERS.findLast(o => memoryGb >= o.memory)!.name;
+
+/** Below this, even Light took more in our tests than the computer has to give. 8 GB can report as 7.5. */
+const LEAST = 7;
+export const fitsIn = (o: Offer, memoryGb: number): boolean => memoryGb >= Math.max(o.memory, LEAST);
+/** What to say before a download on a computer with little memory, and what to do instead. Advice: nothing is refused. */
+export function memoryNote(o: Offer, memoryGb: number): string | undefined {
+  const has = `This computer has ${Math.round(memoryGb)} GB of memory`, used = `${o.tier} used up to ${o.used} GB in our tests`;
+  if (fitsIn(o, memoryGb)) return o.tier === 'Light' && suggest(memoryGb) === o.name ? `${has}, and ${used}. It can be slow here. Close other programs while it works.` : undefined;
+  const other = OFFERS.find(x => x.name === suggest(memoryGb))!;
+  if (other !== o && o.used < memoryGb * .75) return `${has}, and ${used}. That leaves little for your other programs, so they and Halfdoor can be slow. ${other.tier} is the better choice here.`;
+  return other !== o
+    ? `${has}, and ${used}. That is probably too little, so it may be very slow or stop. ${other.tier} is the better choice here.`
+    : `${has}, and ${used}. That is probably too little for any model Halfdoor offers, so it may be very slow or stop. A computer with 16 GB works better. If you have one at home, it can do the reading for this one: in Halfdoor, open Settings, then the model.`;
+}
+
+export async function removeModel(origin: string, name: string): Promise<void> {
+  const res = await fetch(`${origin}/api/delete`, { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: name }), redirect: 'error', signal: AbortSignal.timeout(30_000) });
+  if (!res.ok) throw new LwError('model_error', 'Ollama did not delete the model.');
+}
 
 export interface Download { name: string; state: 'running' | 'done' | 'failed' | 'cancelled'; done: number; total: number; message?: string }
 export interface Puller { now(): Download | undefined; start(origin: string, name: string, finished: () => unknown): void; cancel(): void; busy(): boolean }

@@ -1,0 +1,8 @@
+.foot .nav[aria-current]{color:var(--accent);background:var(--accent-bg)}
+.ask-help{display:flex;gap:1rem;align-items:center}.ask-help button{flex:none}
+.answers summary .icon{width:1rem;height:1rem;color:var(--soft);align-self:center;transition:transform .15s}.answers details[open] .icon{transform:rotate(180deg)}
+.answers details>p:last-child{margin-bottom:.3rem}
+#view-help .text.file{max-height:30rem;background:var(--well)}
+button.erase{background:var(--danger);border-color:var(--danger);color:var(--on-danger)}
+@media (max-width:34rem){.ask-help{flex-wrap:wrap}.ask-help .grow{flex-basis:100%}}
+.end .card.left{text-align:left}
