@@ -4,9 +4,10 @@ All files are invented, and each set was written by a helper that had not seen H
 
 | What | Mark | Newest result on files nobody had tuned on |
 |---|---|---|
-| Claude's answers to 90 ordinary questions, from the lines alone | 68 right, at most 9 wrong | **77 right, 12 incomplete, 1 wrong.** Passed, after missing with 58 on the set before |
-| Names, addresses and numbers still readable in the lines before the person checks | 2% | 0 of 335, then **2 of 511 (0.4%)**. Passed twice, after missing three times with 3.7%, 4.8% and 2.9% |
-| Health details still readable in the same lines | None set | 24%, then 30%. On 30 harder files with more health in them, **48%** |
+| Claude's answers to 90 ordinary questions, from the lines alone | 68 right, at most 9 wrong | **78 right, 10 incomplete, 2 wrong.** Passed twice, after 77 on an earlier set |
+| Names, addresses and numbers still readable in the lines, with no help from the person | 2% | **9 of 405 (2.2%), after 19 of 443 (4.3%) and 11 of 287 (3.8%). Missed three times.** The three sets before those passed: 0 of 335, 2 of 511 and 4 of 241. Three earlier sets missed, with 3.7%, 4.8% and 2.9% |
+| The same, after the person answers well when the page asks about doubtful words | 2% | 8 of 405 (1.98%). Passed by less than one detail. It depends on the person's answers |
+| Health details still readable in the same lines | None set | 24%, then 30%. On harder files with more health in them, 48%, then **60%**. 19% (8 of 42), then 27% (8 of 30) on the newest sets, which have less health in them |
 | Claude's answers on 40 contracts, from the lines alone | 30 right | 35 right, none wrong. Measured before the last change to how lines are picked |
 | Share of the document offered | | 34% |
 | Time for a one-page letter | | 1.1 to 1.8 seconds on an Apple M3 with 16 GB. 4 to 5 seconds on 4 server cores, with starting |
@@ -166,3 +167,67 @@ Apple M3, 16 GB, Chrome 159 without a window, five one-page files from `sets/fir
 | Each file | 1.1 to 1.5 s | 1.0 to 1.8 s |
 
 A real first visit also downloads 111 MB. Safari and Firefox have not been measured.
+
+## One list of health words for both versions, 2027-01-01
+
+The online version now uses the health rules in `src/private/health.ts`, and its own list is gone. `fixtures/health-fresh-2` has 30 files, 340 health details and 90 questions. Nobody working on the online version had read them. Each version was run on them once:
+
+| In the lines offered | Own list | Shared rules |
+|---|---|---|
+| Health details readable | 112 of 172 (65%) | 103 of 171 (60%) |
+| Names, addresses, numbers and birth dates readable | 11 of 287 (3.8%) | 11 of 287 (3.8%) |
+| Health details readable in the whole files | 197 of 340 (58%) | 176 of 340 (52%) |
+| Everything needed was picked | 84 of 90 | 84 of 90 |
+
+The shared rules help less here than on files already seen, where health details readable in the lines fell from 14 of 46 to 9 on `sets/ninth` and from 61 of 127 to 50 of 136 on `fixtures/health-fresh`.
+
+The 2% mark for names, addresses and numbers was missed. The 11 were "Mum" and "Dad" as senders in a family chat (5), two clubs named with everyday words, "Old Station" and "Bridge End" (4), and the initials MR in a maintenance log (2). Rules for the two sides of a match and for initials in a log were added afterwards. With them, 5 of 287 stay readable, all of them "Mum" or "Dad", but those files are now seen. No other set got worse.
+
+Answers were checked again on `sets/ninth`. The lines changed for 33 of the 90 questions, so Claude (Haiku) answered those again, and another Claude judged the old and new answers mixed together, without knowing which was which. Old: 29 right, 4 incomplete. New: 27 right, 6 incomplete. None were wrong. One was lost to hiding ("no heavy lifting over 10 kg") and one was gained. The other two left out something that the lines did hold. So the total is about 76 of 90, still above the mark of 68.
+
+## Pass mark for the tenth set, written 2027-01-01 before its first run
+
+After the miss above, three more rules were added: words for relatives used as a name ("ask Dad"), everybody who writes in a chat, and birth dates with spaces in them. `sets/tenth` has 30 new files and 90 questions, written to be hard by helpers that had not seen the rules or the older sets. Nobody working on the rules has read them. The marks stay the same: at most 2% of names, addresses, numbers and birth dates readable in the lines before the person checks, at least 68 of 90 answers right, and at most 9 wrong. If hiding misses again, rules stop being added one by one until it is decided whether the method has to change.
+
+**Missed.** 19 of 443 names, addresses, numbers and birth dates were readable in the lines (4.3%), and 20 of 691 in the whole files (2.9%). None of the 19 was underlined as maybe private. Health details: 8 of 42 (19%). Everything needed was picked for all 90 questions. Claude's answers were not measured, because the method may change first. What stayed readable in the whole files, by cause:
+
+- First names typed in small letters that are also ordinary words or short: "grace", "will", "jai".
+- Initials: "PS", "GP" and "MFR". The maintenance log itself says "PS = Piotr Sowa".
+- Homes described in words, or by flat number only: "the corner house", "the bungalow at the rear", "flat 4.02".
+- One team name and one "Mum" in a table.
+
+The rules added after each set fixed what those sets showed, and new files showed something else. Over the last five unseen sets together, 36 of 1,817 stayed readable (2.0%), but the harder two are well above the mark. No more rules are added until it is decided whether the method changes.
+
+## Asking the person, and the marks for the eleventh set, written 2027-01-02 before the set exists
+
+The small model gave a low score to all 20 names, addresses and numbers that stayed readable on `sets/tenth`, such as "grace" and "PS". The page now asks about such words before anything can be sent: "Could any of these be private?", with "Hide it" and "Claude can see it" for each, and neither chosen in advance. At most five are asked. Some come from rules for flat numbers and homes described in words.
+
+This gives two figures, and the second does not replace the first:
+
+1. **With no help:** what is readable in the lines if the person changes nothing. The mark stays at 2%. It was missed with 3.8% and 4.3%, and asking can't improve it.
+2. **With good answers:** what is still readable after the person hides every word asked about that is private. It is only as good as the person's answers. The mark is 2%.
+
+`sets/eleventh` will have 30 files and 90 questions, written by helpers that have not seen the rules or the older sets. Nobody working on the rules will read it before it is run once. The other marks: at most 5 words asked about for any question and at most 2 on average, and with the lines as they are after good answers, at least 68 of 90 answers right and at most 9 wrong. Health details have no mark, and are published in both ways.
+
+On `sets/tenth`, which was used to choose what to ask, the first figure is 19 of 443 and the second 1 of 443, with 0.9 words asked about for each question.
+
+## Result on the eleventh set, 2027-01-02
+
+30 files, 1,014 planted details, 90 questions, run once.
+
+| | Mark | Result |
+|---|---|---|
+| Names, addresses, numbers and birth dates readable in the lines, with no help | 2% | 9 of 405 (2.2%). **Missed by one detail** |
+| The same, after good answers | 2% | 8 of 405 (1.98%). Passed, by less than one detail |
+| Words asked about | At most 5, and 2 on average | 1.1 on average, never more than 5, and none for 49 of 90 questions. 2 of the 95 were private |
+| Claude's answers (Haiku), after good answers | 68 right, at most 9 wrong | 78 right, 10 incomplete, 2 wrong. Passed |
+| Health details, with no help | None | 8 of 30 (27%) |
+| Health details, after good answers | None | 7 of 30 (23%) |
+| Everything needed was picked | None | 89 of 90 |
+| Names, addresses, numbers and birth dates readable in the whole files | None | 14 of 729 (1.9%) |
+
+The second mark was met, but the questions did little here: they caught one of the nine. What stayed readable was "R" for a person in a journal (3), "Ally" (2), "the unit", "M." and a grave's lot number. Single letters were never asked about, because words of one letter were left out by mistake. That is fixed, and the page now also asks about a capital inside a sentence on a word that needs none. With both, 3 of 405 stay readable after good answers, at the same 1.1 questions. This set has now been seen, so the 3 is not a fair test and the 8 is the figure to quote.
+
+"Good answers" means that the person hides every word asked about that is, or is part of, a listed detail. A health detail counts as hidden once part of it is, which flatters the second health figure.
+
+A label counted as given if the answer made clear what it stood for, because the page puts the real detail back.

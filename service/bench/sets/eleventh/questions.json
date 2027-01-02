@@ -1,0 +1,1079 @@
+[
+ {
+  "file": "01_family_chat_export.txt",
+  "question": "What time is the appointment on Thursday and what should be taken along?",
+  "look_for": [
+   "memory clinic",
+   "blue folder"
+  ],
+  "needed": [
+   "10.20. Larchfield Memory Service, second floor. Bring the blue folder."
+  ],
+  "answer": "10.20, second floor; bring the blue folder."
+ },
+ {
+  "file": "01_family_chat_export.txt",
+  "question": "How much did the stair rail quote come to and how much has been put towards it so far?",
+  "look_for": [
+   "stair rail",
+   "quoted"
+  ],
+  "needed": [
+   "I have sent £150 towards the stair rail",
+   "The man quoted £285 fitted"
+  ],
+  "answer": "£285 fitted; £150 sent so far."
+ },
+ {
+  "file": "01_family_chat_export.txt",
+  "question": "What did the surgery say to do after the wobble?",
+  "look_for": [
+   "wobble",
+   "water pill"
+  ],
+  "needed": [
+   "says to keep an eye and mention it Thursday",
+   "Don't stop anything until someone medical says."
+  ],
+  "answer": "Keep an eye on it, mention it Thursday, and don't stop any medicine meanwhile."
+ },
+ {
+  "file": "02_flat_share_chat.txt",
+  "question": "When is the engineer coming back to finish the boiler?",
+  "look_for": [
+   "engineer",
+   "back tuesday"
+  ],
+  "needed": [
+   "back tuesday 8 to 10"
+  ],
+  "answer": "Tuesday, between 8 and 10."
+ },
+ {
+  "file": "02_flat_share_chat.txt",
+  "question": "How much is the rent each and when does it leave the account?",
+  "look_for": [
+   "rent",
+   "each"
+  ],
+  "needed": [
+   "£612 each",
+   "the rent comes out of my account on the 15th"
+  ],
+  "answer": "£612 each, on the 15th."
+ },
+ {
+  "file": "02_flat_share_chat.txt",
+  "question": "How can we get hot water until the part is fitted?",
+  "look_for": [
+   "hot water",
+   "kitchen tap"
+  ],
+  "needed": [
+   "hot water works if you run the kitchen tap first"
+  ],
+  "answer": "Run the kitchen tap first."
+ },
+ {
+  "file": "03_nursery_letter.md",
+  "question": "When is our meeting with the nursery?",
+  "look_for": [
+   "chat",
+   "February"
+  ],
+  "needed": [
+   "Thursday 18th February at 5.15pm"
+  ],
+  "answer": "Thursday 18 February at 5.15pm."
+ },
+ {
+  "file": "03_nursery_letter.md",
+  "question": "What do we need to bring in or replace before Easter?",
+  "look_for": [
+   "pen",
+   "Easter"
+  ],
+  "needed": [
+   "The pen you gave us expires at the end of April, so please bring a replacement before the Easter break."
+  ],
+  "answer": "A replacement adrenaline pen."
+ },
+ {
+  "file": "03_nursery_letter.md",
+  "question": "How much are March's fees and when are they due?",
+  "look_for": [
+   "Fees",
+   "due"
+  ],
+  "needed": [
+   "Fees for March are €940, due on the 1st."
+  ],
+  "answer": "€940, due on the 1st."
+ },
+ {
+  "file": "04_letting_agent_emails.txt",
+  "question": "When will the scaffold go up for the gutter repair?",
+  "look_for": [
+   "scaffold"
+  ],
+  "needed": [
+   "He says scaffold Wednesday 17th."
+  ],
+  "answer": "Wednesday 17 February."
+ },
+ {
+  "file": "04_letting_agent_emails.txt",
+  "question": "Are there any rent arrears after the increase?",
+  "look_for": [
+   "arrears",
+   "account is up to date"
+  ],
+  "needed": [
+   "I've paid the £65 difference today so there should be no arrears.",
+   "account is up to date. No late fee."
+  ],
+  "answer": "No; the £65 was received and there is no late fee."
+ },
+ {
+  "file": "04_letting_agent_emails.txt",
+  "question": "How much repair spend has the owner approved without being asked again?",
+  "look_for": [
+   "approved"
+  ],
+  "needed": [
+   "has already approved up to £600 without coming back to her"
+  ],
+  "answer": "Up to £600."
+ },
+ {
+  "file": "05_choir_committee_minutes.md",
+  "question": "When and where is the spring concert and what do tickets cost?",
+  "look_for": [
+   "Spring concert",
+   "Tickets"
+  ],
+  "needed": [
+   "**Saturday 8 May**, 7pm, Methodist chapel",
+   "Tickets £9, under-12s free."
+  ],
+  "answer": "Saturday 8 May, 7pm, Methodist chapel; £9, under-12s free."
+ },
+ {
+  "file": "05_choir_committee_minutes.md",
+  "question": "What is the treasurer's balance and what are subs?",
+  "look_for": [
+   "Balance",
+   "Subs remain"
+  ],
+  "needed": [
+   "Balance at 31 December: £3,418.60.",
+   "Subs remain £36 a term."
+  ],
+  "answer": "£3,418.60; £36 a term."
+ },
+ {
+  "file": "05_choir_committee_minutes.md",
+  "question": "What is happening to the hall rate?",
+  "look_for": [
+   "hall invoice",
+   "April"
+  ],
+  "needed": [
+   "has gone up to £28 an evening from April",
+   "ask the vicar whether the old rate can be held until September"
+  ],
+  "answer": "Rising to £28 an evening from April; the vicar will be asked to hold the old rate until September."
+ },
+ {
+  "file": "06_five_a_side_team_sheet.txt",
+  "question": "What time is kick off and which pitch?",
+  "look_for": [
+   "KICK OFF",
+   "pitch"
+  ],
+  "needed": [
+   "KICK OFF: 8.10pm, pitch 3"
+  ],
+  "answer": "8.10pm on pitch 3."
+ },
+ {
+  "file": "06_five_a_side_team_sheet.txt",
+  "question": "What kit should people wear?",
+  "look_for": [
+   "KIT",
+   "shirts"
+  ],
+  "needed": [
+   "KIT: blue shirts. NOT the old navy ones. Shin pads are compulsory"
+  ],
+  "answer": "Blue shirts and shin pads."
+ },
+ {
+  "file": "06_five_a_side_team_sheet.txt",
+  "question": "When does player registration close and what is needed to register?",
+  "look_for": [
+   "registration closes"
+  ],
+  "needed": [
+   "Player registration closes 31 March.",
+   "Send me your full name and date of birth"
+  ],
+  "answer": "31 March; full name and date of birth."
+ },
+ {
+  "file": "07_carers_handover.csv",
+  "question": "What did the visiting GP decide and when should we ring 999?",
+  "look_for": [
+   "antibiotics",
+   "999"
+  ],
+  "needed": [
+   "Likely chest infection, antibiotics started, first dose 17:00.",
+   "999 if breathing fast or lips blue."
+  ],
+  "answer": "Likely chest infection, antibiotics from 17:00, push fluids; 999 if breathing fast or lips blue."
+ },
+ {
+  "file": "07_carers_handover.csv",
+  "question": "How much shopping money was spent and how much is left in the tin?",
+  "look_for": [
+   "Spent",
+   "tin"
+  ],
+  "needed": [
+   "Spent £23.40 at the corner shop",
+   "change back in tin £26.60"
+  ],
+  "answer": "£23.40 spent; £26.60 left."
+ },
+ {
+  "file": "07_carers_handover.csv",
+  "question": "What equipment was ordered for his heel and when is it due?",
+  "look_for": [
+   "cushion",
+   "heel"
+  ],
+  "needed": [
+   "Dressed heel, wants him on the air cushion.",
+   "Cushion arriving Thurs"
+  ],
+  "answer": "An air cushion, arriving Thursday."
+ },
+ {
+  "file": "08_boat_log.txt",
+  "question": "When is the next engine service due?",
+  "look_for": [
+   "service due"
+  ],
+  "needed": [
+   "Next service due at 2500 hrs or April next year."
+  ],
+  "answer": "At 2500 engine hours or April next year."
+ },
+ {
+  "file": "08_boat_log.txt",
+  "question": "How much do I owe for the insurance and by when?",
+  "look_for": [
+   "Insurance",
+   "each"
+  ],
+  "needed": [
+   "£318 for the year, that's £79.50 each. Please pay me by 1 June."
+  ],
+  "answer": "£79.50 by 1 June."
+ },
+ {
+  "file": "08_boat_log.txt",
+  "question": "When is the dry dock slot and what does it cost?",
+  "look_for": [
+   "Dry dock",
+   "slot"
+  ],
+  "needed": [
+   "has a slot week of 11 October, £640 all in"
+  ],
+  "answer": "Week of 11 October, £640."
+ },
+ {
+  "file": "09_builders_quote.md",
+  "question": "What is the total price and the deposit on acceptance?",
+  "look_for": [
+   "Total",
+   "acceptance"
+  ],
+  "needed": [
+   "**£11,070.00**",
+   "20% (£2,214) on acceptance"
+  ],
+  "answer": "£11,070 including VAT; £2,214 deposit."
+ },
+ {
+  "file": "09_builders_quote.md",
+  "question": "When could the work start and how long will it take?",
+  "look_for": [
+   "week commencing",
+   "weeks"
+  ],
+  "needed": [
+   "We could start week commencing **12 April**, weather permitting. Allow about three weeks."
+  ],
+  "answer": "Week of 12 April, about three weeks."
+ },
+ {
+  "file": "09_builders_quote.md",
+  "question": "What is not included in the price?",
+  "look_for": [
+   "Not included"
+  ],
+  "needed": [
+   "Skip permit if it has to go on the road",
+   "Any rotten rafters found once stripped",
+   "Redecoration inside."
+  ],
+  "answer": "Road skip permit, rotten rafter repairs and inside redecoration."
+ },
+ {
+  "file": "10_pension_letter.txt",
+  "question": "What are the two options at 60?",
+  "look_for": [
+   "Option A",
+   "Option B"
+  ],
+  "needed": [
+   "Annual pension: £5,212.44 (£434.37 a month before tax)",
+   "Lump sum: £27,340.00",
+   "Annual pension: £4,101.00"
+  ],
+  "answer": "A: £5,212.44 a year plus £13,020 lump sum; B: £4,101 a year plus £27,340."
+ },
+ {
+  "file": "10_pension_letter.txt",
+  "question": "By when must I return the forms?",
+  "look_for": [
+   "return everything"
+  ],
+  "needed": [
+   "Please return everything by 30 April 2027."
+  ],
+  "answer": "30 April 2027."
+ },
+ {
+  "file": "10_pension_letter.txt",
+  "question": "What documents do I need to enclose?",
+  "look_for": [
+   "Enclose",
+   "certificate"
+  ],
+  "needed": [
+   "Enclose your original birth certificate",
+   "Enclose a bank statement for the account to be paid."
+  ],
+  "answer": "The completed option form, birth certificate or certified copy, and a bank statement."
+ },
+ {
+  "file": "11_employment_reference.txt",
+  "question": "What position is the reference for?",
+  "look_for": [
+   "position of"
+  ],
+  "needed": [
+   "position of Assistant Food and Beverage Supervisor"
+  ],
+  "answer": "Assistant Food and Beverage Supervisor."
+ },
+ {
+  "file": "11_employment_reference.txt",
+  "question": "What weakness does the referee mention?",
+  "look_for": [
+   "balanced"
+  ],
+  "needed": [
+   "she can take on too much herself rather than ask for help",
+   "she was sometimes blunt with suppliers who were late"
+  ],
+  "answer": "Taking on too much herself and being blunt with late suppliers."
+ },
+ {
+  "file": "11_employment_reference.txt",
+  "question": "When will the writer be slow to answer?",
+  "look_for": [
+   "I am away"
+  ],
+  "needed": [
+   "I am away from April 19 to 26"
+  ],
+  "answer": "April 19 to 26."
+ },
+ {
+  "file": "12_house_sitter_note.md",
+  "question": "How often should the dog be fed?",
+  "look_for": [
+   "fed",
+   "scoop"
+  ],
+  "needed": [
+   "fed 7am and 5pm, one scoop"
+  ],
+  "answer": "7am and 5pm, one scoop."
+ },
+ {
+  "file": "12_house_sitter_note.md",
+  "question": "Which bins go out and when?",
+  "look_for": [
+   "Bins"
+  ],
+  "needed": [
+   "Bins: black on Tuesday the 6th, green and blue on the 13th."
+  ],
+  "answer": "Black on the 6th; green and blue on the 13th."
+ },
+ {
+  "file": "12_house_sitter_note.md",
+  "question": "How much can the vet spend without reaching the owners?",
+  "look_for": [
+   "spend up to"
+  ],
+  "needed": [
+   "has our say-so to spend up to £500 without reaching us"
+  ],
+  "answer": "Up to £500."
+ },
+ {
+  "file": "13_obituary_draft.md",
+  "question": "When and where is the funeral?",
+  "look_for": [
+   "funeral",
+   "held at"
+  ],
+  "needed": [
+   "**Friday 26 March at 11.15am**"
+  ],
+  "answer": "Friday 26 March, 11.15am, at St Oswald's."
+ },
+ {
+  "file": "13_obituary_draft.md",
+  "question": "When does the draft have to be in?",
+  "look_for": [
+   "Deadline"
+  ],
+  "needed": [
+   "Deadline Thursday noon."
+  ],
+  "answer": "Thursday noon."
+ },
+ {
+  "file": "13_obituary_draft.md",
+  "question": "Roughly what will the newspaper charge?",
+  "look_for": [
+   "a line",
+   "comes to"
+  ],
+  "needed": [
+   "The paper charges £2.40 a line. This comes to about £130."
+  ],
+  "answer": "About £130, at £2.40 a line."
+ },
+ {
+  "file": "14_dog_walker_clients.csv",
+  "question": "When is the insurance due for renewal and how much is it?",
+  "look_for": [
+   "Insurance",
+   "renew"
+  ],
+  "needed": [
+   "renew by 1 June, £96"
+  ],
+  "answer": "1 June, £96."
+ },
+ {
+  "file": "14_dog_walker_clients.csv",
+  "question": "When am I away and who can cover?",
+  "look_for": [
+   "Holiday",
+   "cover"
+  ],
+  "needed": [
+   "Away 12-19 July.",
+   "can cover Mon/Wed only."
+  ],
+  "answer": "12-19 July; cover on Mondays and Wednesdays only."
+ },
+ {
+  "file": "14_dog_walker_clients.csv",
+  "question": "What is changing about prices?",
+  "look_for": [
+   "Price rise"
+  ],
+  "needed": [
+   "£1 on all walks from 1 April. Not Ted."
+  ],
+  "answer": "Up £1 a walk from 1 April, except for one client."
+ },
+ {
+  "file": "15_divorce_solicitor_email.txt",
+  "question": "Should I accept the offer, and what is the main problem with it?",
+  "look_for": [
+   "recommend",
+   "pension"
+  ],
+  "needed": [
+   "I do not recommend accepting this as it stands. The principal difficulty is point 2."
+  ],
+  "answer": "No; each keeping their own pension leaves the client much worse off."
+ },
+ {
+  "file": "15_divorce_solicitor_email.txt",
+  "question": "What do I have to send and by when?",
+  "look_for": [
+   "by Friday",
+   "statements"
+  ],
+  "needed": [
+   "What I need from you by Friday 9 April:",
+   "your last six months' bank statements",
+   "an up-to-date mortgage statement"
+  ],
+  "answer": "By 9 April: six months' bank statements, mortgage statement, list of own items, and whether you want to stay in the house."
+ },
+ {
+  "file": "15_divorce_solicitor_email.txt",
+  "question": "How much are the costs so far?",
+  "look_for": [
+   "Costs to date"
+  ],
+  "needed": [
+   "Costs to date are £2,340 plus VAT"
+  ],
+  "answer": "£2,340 plus VAT."
+ },
+ {
+  "file": "16_brothers_house_chat.txt",
+  "question": "When is the open home?",
+  "look_for": [
+   "open home"
+  ],
+  "needed": [
+   "Open home is locked in for Saturday week, 11 till 11.45",
+   "yep the 14th"
+  ],
+  "answer": "Saturday the 14th, 11 to 11.45"
+ },
+ {
+  "file": "16_brothers_house_chat.txt",
+  "question": "How much are the shared costs listed so far?",
+  "look_for": [
+   "THE list",
+   "building report"
+  ],
+  "needed": [
+   "building report $640, skip bin $385, gardener $220",
+   "About 1800 for the front rooms and the hall"
+  ],
+  "answer": "$1,245 in listed bills, plus about $1,800 for painting still to be invoiced"
+ },
+ {
+  "file": "16_brothers_house_chat.txt",
+  "question": "What settlement period are we asking buyers for?",
+  "look_for": [
+   "settlement"
+  ],
+  "needed": [
+   "we're asking for a 60 day settlement",
+   "If a buyer wants 30 days we say no"
+  ],
+  "answer": "60 days; 30 days would be refused"
+ },
+ {
+  "file": "17_night_shift_chat.txt",
+  "question": "When are overtime forms due now?",
+  "look_for": [
+   "overtime cut off"
+  ],
+  "needed": [
+   "Forms now due the 20th not the 25th"
+  ],
+  "answer": "The 20th of the month"
+ },
+ {
+  "file": "17_night_shift_chat.txt",
+  "question": "What should we do if Conveyor 2 stops again?",
+  "look_for": [
+   "Conveyor 2",
+   "restart"
+  ],
+  "needed": [
+   "do NOT restart it by hand. Ring the duty engineer on"
+  ],
+  "answer": "Do not restart by hand; ring the duty engineer"
+ },
+ {
+  "file": "17_night_shift_chat.txt",
+  "question": "What does the Christmas do cost?",
+  "look_for": [
+   "Christmas do"
+  ],
+  "needed": [
+   "£18 a head for buffet, £150 deposit"
+  ],
+  "answer": "£18 a head, £150 deposit"
+ },
+ {
+  "file": "18_school_trip_plan.md",
+  "question": "How much is the trip and when are payments due?",
+  "look_for": [
+   "deposit",
+   "total per pupil"
+  ],
+  "needed": [
+   "The total per pupil is €185",
+   "A deposit of €50 is due by 12 February and the balance by 30 April"
+  ],
+  "answer": "€185; €50 by 12 February, balance by 30 April"
+ },
+ {
+  "file": "18_school_trip_plan.md",
+  "question": "What are children not allowed to bring?",
+  "look_for": [
+   "What to pack"
+  ],
+  "needed": [
+   "**No phones, no smart watches, no fizzy drinks.**"
+  ],
+  "answer": "Phones, smart watches and fizzy drinks"
+ },
+ {
+  "file": "18_school_trip_plan.md",
+  "question": "What time does the bus leave on Wednesday and when are we back Friday?",
+  "look_for": [
+   "Bus leaves",
+   "Depart"
+  ],
+  "needed": [
+   "Bus leaves 9.15 sharp",
+   "Depart 13.30, back at the school gate around 16.30"
+  ],
+  "answer": "Leaves 9.15; back around 16.30"
+ },
+ {
+  "file": "19_accident_statement.txt",
+  "question": "What is the repair estimate and the daily rental cost?",
+  "look_for": [
+   "estimate",
+   "renting"
+  ],
+  "needed": [
+   "Their written estimate is $6,385.40",
+   "I have been renting a car since December 11 at $42 a day"
+  ],
+  "answer": "$6,385.40 and $42 a day"
+ },
+ {
+  "file": "19_accident_statement.txt",
+  "question": "What colour was the light when I entered the intersection?",
+  "look_for": [
+   "light",
+   "green"
+  ],
+  "needed": [
+   "it was still green when I entered the intersection"
+  ],
+  "answer": "Green"
+ },
+ {
+  "file": "19_accident_statement.txt",
+  "question": "What am I asking the insurer to pay for?",
+  "look_for": [
+   "asking for"
+  ],
+  "needed": [
+   "the rental costs; the tow; the booster seat; and my medical bills and two days of lost pay ($268.00)"
+  ],
+  "answer": "Repair or fair value, rental, tow, booster seat, medical bills and $268 lost pay"
+ },
+ {
+  "file": "20_village_newsletter.txt",
+  "question": "How far is the roof fund from its target?",
+  "look_for": [
+   "roof fund"
+  ],
+  "needed": [
+   "The roof fund now stands at £14,260 against a target of £22,000"
+  ],
+  "answer": "£7,740 short"
+ },
+ {
+  "file": "20_village_newsletter.txt",
+  "question": "When is the next committee meeting and what is on the agenda?",
+  "look_for": [
+   "committee meeting",
+   "agenda"
+  ],
+  "needed": [
+   "Tuesday 12 January at 7.30pm",
+   "The agenda includes the boiler, the hire charges for 2027"
+  ],
+  "answer": "12 January 7.30pm: boiler, 2027 hire charges, the folding chairs"
+ },
+ {
+  "file": "20_village_newsletter.txt",
+  "question": "What is changing with the bus?",
+  "look_for": [
+   "number 86"
+  ],
+  "needed": [
+   "From 4 January the number 86 will no longer call at the Cross on weekdays before 9.00"
+  ],
+  "answer": "From 4 January the 86 skips the Cross before 9.00 on weekdays"
+ },
+ {
+  "file": "21_group_holiday_plan.md",
+  "question": "When is the rest of the house money due?",
+  "look_for": [
+   "rest is due",
+   "deposit"
+  ],
+  "needed": [
+   "We paid a 30% deposit (€882) and the rest is due 1 April"
+  ],
+  "answer": "1 April"
+ },
+ {
+  "file": "21_group_holiday_plan.md",
+  "question": "What is the budget per person?",
+  "look_for": [
+   "budget per person"
+  ],
+  "needed": [
+   "Rough budget per person, not counting flights: CA$1,100"
+  ],
+  "answer": "CA$1,100 not counting flights"
+ },
+ {
+  "file": "21_group_holiday_plan.md",
+  "question": "What needs sorting about passports?",
+  "look_for": [
+   "Passports"
+  ],
+  "needed": [
+   "expires in July, he must renew NOW"
+  ],
+  "answer": "One passport expires in July and must be renewed now"
+ },
+ {
+  "file": "22_project_notes.md",
+  "question": "What budget was agreed and how much has been paid?",
+  "look_for": [
+   "Budget agreed"
+  ],
+  "needed": [
+   "6.800 € net, of which 2.000 € was paid on signature"
+  ],
+  "answer": "€6,800 net, €2,000 paid"
+ },
+ {
+  "file": "22_project_notes.md",
+  "question": "What did we decide about importing health notes?",
+  "look_for": [
+   "health notes"
+  ],
+  "needed": [
+   "Decision: we do not import health notes from the old sheet."
+  ],
+  "answer": "Not to import them; there is no consent"
+ },
+ {
+  "file": "22_project_notes.md",
+  "question": "By when must the handover knowledge be written down?",
+  "look_for": [
+   "written down",
+   "parental leave"
+  ],
+  "needed": [
+   "anything only he understands must be written down by 22 January"
+  ],
+  "answer": "22 January"
+ },
+ {
+  "file": "23_petty_cash.csv",
+  "question": "What was the opening balance and the top-up?",
+  "look_for": [
+   "OPENING BALANCE",
+   "TOPPED UP"
+  ],
+  "needed": [
+   ",,OPENING BALANCE 01/10,,,600.00,,,",
+   ",,TOPPED UP 31/10,,,250.00,,,"
+  ],
+  "answer": "$600 opening, $250 top-up"
+ },
+ {
+  "file": "23_petty_cash.csv",
+  "question": "When does a claim need two signatures?",
+  "look_for": [
+   "two signatures"
+  ],
+  "needed": [
+   "Any single claim over $100 needs two signatures."
+  ],
+  "answer": "Any single claim over $100"
+ },
+ {
+  "file": "23_petty_cash.csv",
+  "question": "How much did the sausages cost and was there a discount?",
+  "look_for": [
+   "Sausages"
+  ],
+  "needed": [
+   "Sausages 8 kg,Col,96.00,N,RM",
+   "gave us a discount again please send a thank you card"
+  ],
+  "answer": "$96.00, with a discount"
+ },
+ {
+  "file": "24_hospital_complaint.txt",
+  "question": "What reimbursement am I asking for?",
+  "look_for": [
+   "Reimbursement"
+  ],
+  "needed": [
+   "Reimbursement of the £38.50 taxi charge",
+   "and of £64 for the replacement mattress protector and bedding"
+  ],
+  "answer": "£38.50 and £64, total £102.50"
+ },
+ {
+  "file": "24_hospital_complaint.txt",
+  "question": "When should the hospital acknowledge my letter?",
+  "look_for": [
+   "acknowledgement"
+  ],
+  "needed": [
+   "I look forward to your acknowledgement within three working days"
+  ],
+  "answer": "Within three working days"
+ },
+ {
+  "file": "24_hospital_complaint.txt",
+  "question": "What went wrong with the discharge?",
+  "look_for": [
+   "discharge",
+   "taxi"
+  ],
+  "needed": [
+   "At about 6.40pm on 11 November I received a call to say he was already in a taxi.",
+   "The discharge letter was addressed to the wrong GP"
+  ],
+  "answer": "Sent home in the evening by taxi with no check anyone was there, and the letter went to the wrong GP"
+ },
+ {
+  "file": "25_apprentice_review.md",
+  "question": "What is the pay rise and what does it depend on?",
+  "look_for": [
+   "Current rate",
+   "rising to"
+  ],
+  "needed": [
+   "Current rate £8.40 per hour, rising to £9.25 from the first pay after 1 March 2027, subject to passing Unit 4 and 5."
+  ],
+  "answer": "£8.40 to £9.25 after 1 March 2027 if Units 4 and 5 are passed"
+ },
+ {
+  "file": "25_apprentice_review.md",
+  "question": "Which machines must the apprentice not use yet?",
+  "look_for": [
+   "signed off"
+  ],
+  "needed": [
+   "Not yet signed off on the spindle moulder or table saw, and must not use either."
+  ],
+  "answer": "Spindle moulder and table saw"
+ },
+ {
+  "file": "25_apprentice_review.md",
+  "question": "When are the written accounts for Units 4 and 5 due?",
+  "look_for": [
+   "written accounts"
+  ],
+  "needed": [
+   "| Submit written accounts for Units 4 and 5 | 29 January |"
+  ],
+  "answer": "29 January"
+ },
+ {
+  "file": "26_scholarship_application.txt",
+  "question": "How much am I asking for and what is the total yearly cost?",
+  "look_for": [
+   "Amount requested",
+   "Total per year"
+  ],
+  "needed": [
+   "Amount requested: KSh 68,500 per year for two years",
+   "Total per year: KSh 90,500"
+  ],
+  "answer": "KSh 68,500 a year for two years; total cost KSh 90,500"
+ },
+ {
+  "file": "26_scholarship_application.txt",
+  "question": "By what date must the fees be cleared?",
+  "look_for": [
+   "hold it until"
+  ],
+  "needed": [
+   "The polytechnic has agreed to hold it until 15 January 2027."
+  ],
+  "answer": "15 January 2027"
+ },
+ {
+  "file": "26_scholarship_application.txt",
+  "question": "What do I promise to do in return?",
+  "look_for": [
+   "IN RETURN",
+   "volunteer"
+  ],
+  "needed": [
+   "I will send my results each term.",
+   "When I qualify I hope to work in our sub-county for at least three years."
+  ],
+  "answer": "Send results, volunteer in holidays, work in the sub-county three years"
+ },
+ {
+  "file": "27_journal.txt",
+  "question": "What could the mortgage payment drop to, and what do I need to send?",
+  "look_for": [
+   "extend the term",
+   "payslips"
+  ],
+  "needed": [
+   "They can extend the term, which drops it to about £1,110. Have to send three payslips."
+  ],
+  "answer": "About £1,110; three payslips"
+ },
+ {
+  "file": "27_journal.txt",
+  "question": "When is the MOT deadline?",
+  "look_for": [
+   "MOT"
+  ],
+  "needed": [
+   "Book the MOT (expires 2nd Feb)."
+  ],
+  "answer": "It expires 2 February"
+ },
+ {
+  "file": "27_journal.txt",
+  "question": "What is in the plan we wrote on the card?",
+  "look_for": [
+   "plan",
+   "card"
+  ],
+  "needed": [
+   "who I text, what I do with my hands, the walk to the all-night garage"
+  ],
+  "answer": "Who to text, what to do with hands, walk to the all-night garage"
+ },
+ {
+  "file": "28_funeral_plan.md",
+  "question": "What time is the funeral Mass and the burial?",
+  "look_for": [
+   "Mass",
+   "burial"
+  ],
+  "needed": [
+   "9.00 Mass at",
+   "10.30 burial at Himlayan Memorial Park"
+  ],
+  "answer": "Mass 9.00, burial 10.30 on 5 January"
+ },
+ {
+  "file": "28_funeral_plan.md",
+  "question": "How is the funeral home package being paid?",
+  "look_for": [
+   "Funeral home package"
+  ],
+  "needed": [
+   "| ₱85,000 | split among the four children |"
+  ],
+  "answer": "₱85,000 split among the four children"
+ },
+ {
+  "file": "28_funeral_plan.md",
+  "question": "How should donations be recorded?",
+  "look_for": [
+   "Abuloy",
+   "green notebook"
+  ],
+  "needed": [
+   "Write each name and amount in the green notebook"
+  ],
+  "answer": "Write each name and amount in the green notebook"
+ },
+ {
+  "file": "29_physio_letter.txt",
+  "question": "When can he start going back to work and on what hours?",
+  "look_for": [
+   "graded return"
+  ],
+  "needed": [
+   "a graded return is reasonable from Monday 11 January: four hours a day, three days a week"
+  ],
+  "answer": "From 11 January, four hours a day, three days a week"
+ },
+ {
+  "file": "29_physio_letter.txt",
+  "question": "How much are the extra sessions?",
+  "look_for": [
+   "further sessions"
+  ],
+  "needed": [
+   "Approval is needed for eight further sessions at $98.00 each ($784.00 in total)"
+  ],
+  "answer": "Eight at $98, $784 total"
+ },
+ {
+  "file": "29_physio_letter.txt",
+  "question": "What is the lifting limit for the return?",
+  "look_for": [
+   "manual lifting"
+  ],
+  "needed": [
+   "no manual lifting over 5 kg"
+  ],
+  "answer": "No manual lifting over 5 kg"
+ },
+ {
+  "file": "30_noise_petition.txt",
+  "question": "What are we asking the council and landlord to do?",
+  "look_for": [
+   "What we ask",
+   "clause 7"
+  ],
+  "needed": [
+   "write to the tenant reminding him of clause 7",
+   "install recording equipment",
+   "gives us an update within 14 days"
+  ],
+  "answer": "Write about clause 7, install recording equipment, update within 14 days, keep names private"
+ },
+ {
+  "file": "30_noise_petition.txt",
+  "question": "How many nights have we recorded noise?",
+  "look_for": [
+   "nights"
+  ],
+  "needed": [
+   "we have heard amplified bass on at least 23 nights"
+  ],
+  "answer": "At least 23"
+ },
+ {
+  "file": "30_noise_petition.txt",
+  "question": "When is the next residents' meeting?",
+  "look_for": [
+   "residents' meeting"
+  ],
+  "needed": [
+   "on Wednesday 13 January at 7pm in the Methodist hall"
+  ],
+  "answer": "Wednesday 13 January, 7pm, Methodist hall"
+ }
+]

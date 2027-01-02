@@ -1,0 +1,64 @@
+HOPPER & SONS AUTO REPAIR
+1160 County Road 9, Decorah, IA 52101
+(563) 555-0142   shop@hopperauto.example.com
+
+INVOICE / WORK ORDER # HS-27-00913
+Date in: 04/12/2027    Date out: 04/15/2027
+
+CUSTOMER
+LINDQVIST, SOLVEIG A.
+207 W. Birch St., Apt 3
+(563) 555-0187
+Account: LIN-044
+
+VEHICLE
+2014 Subaru Outback 2.5i
+VIN 4S4BRCAC5E3200000   Plate JKT 482
+Mileage in: 148,302
+
+CUSTOMER STATES
+Grinding noise from front when braking. Heater blows cold at idle. Check engine light on since last week. "Please call before doing anything over $300, I have to check with my son."
+
+TECHNICIAN NOTES (R.H.)
+Front pads down to metal, both rotors scored. Replace. Right front caliper slide seized.
+Coolant low, about 2 qts down. Pressure tested: seep at water pump. Timing belt is original by the look of it and is overdue; strongly recommend doing belt with pump while it's apart.
+Code P0420, catalyst efficiency. Not urgent. Will clear and monitor.
+Noticed left rear tire has a screw in the tread. Plugged it, no charge.
+
+PARTS
+Front brake pads (set) .......... $68.40
+Front rotors (2) ................ $142.00
+Caliper slide pin kit ........... $18.75
+Water pump ...................... $96.30
+Timing belt kit ................. $189.00
+Thermostat and gasket ........... $34.20
+Coolant, 2 gal .................. $41.90
+Shop supplies ................... $22.00
+
+LABOR
+Brakes, front, 1.8 hr ........... $207.00
+Water pump and timing belt, 4.2 hr ... $483.00
+Diagnostic, 0.5 hr .............. $57.50
+Tire plug ....................... $0.00
+
+Parts subtotal .................. $612.55
+Labor subtotal .................. $747.50
+Tax (parts) ..................... $42.88
+TOTAL ........................... $1,402.93
+Senior discount (10% labor) ..... -$74.75
+AMOUNT DUE ...................... $1,328.18
+Paid 04/15: $600.00 (check #2231)
+BALANCE ......................... $728.18, due by 05/15/2027
+
+AUTHORIZATION
+Called 4/13 10:05 a.m., spoke with Solveig. She wanted to talk to Anders first.
+4/13 2:40 p.m. Anders Lindqvist called back from Minneapolis, OK to do it all. Wants a copy emailed to anders.lq@example.com.
+
+NOTES TO CUSTOMER
+Solveig, new pads need about 200 miles of gentle braking to bed in. Your rear brakes have maybe 30% left, plan on those by fall. Registration sticker on the plate expires in June.
+Since your hip is still healing we dropped the car at your place, no charge. Key is with the lady at the front desk of your building. Dale will pick up the balance check if that is easier, or mail it.
+
+Warranty: 24 months / 24,000 miles on parts and labor listed above, except customer supplied parts. Keep this invoice.
+
+Thank you for your business! Four generations and still greasy.
+- Rudy
