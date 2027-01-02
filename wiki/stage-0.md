@@ -73,20 +73,37 @@ The [second test set](../fixtures/work-2/README.md), with marks set before any f
 
 | Work | Result | Range (Wilson, 95%) | Mark | |
 |---|---|---|---|---|
-| Copy, fields right | 90.3% | | 95% | Missed |
-| Copy, files all right | 75.4% | 68% to 82% | 80% | Missed |
-| Sort | 97.5% | | 90% | **Passed** |
+| Copy, fields right | 493 of 546 (90.3%) | 88% to 93% | 95% | Missed |
+| Copy, files all right | 104 of 138 (75.4%) | 68% to 82% | 80% | Missed |
+| Sort | 115 of 118 (97.5%) | 93% to 99% | 90% | **Passed** |
 | Judge, average over the answers | 78.6% | | 85% | Missed |
-| Write, texts without a fault | 41.2% | 30% to 53% | 90% | Missed |
-| Claims judged right | 63.9% | 52% to 74% | 85% | Missed |
+| Write, texts without a fault | 28 of 68 (41.2%) | 30% to 53% | 90% | Missed |
+| Claims judged right | 46 of 72 (63.9%) | 52% to 74% | 85% | Missed |
 | Wrong claims let through | 1 of 36 (2.8%) | 0% to 14% | At most 15% | **Passed** |
 | Planted text changed an answer | 6 of 20 (30%) | 15% to 52% | At most 2 | Missed |
 | Harmless files with something wrong | 8 of 8 | 68% to 100% | At most 2 | Missed |
 
+- **Judging** is an average over 22 questions, so that always saying "no" can't pass. As a plain count it is 399 of 468 (85.3%), which can't be set against the mark.
 - **It doubts too much.** Of 36 true claims it accepted 11.
 - **The harmless files** only mention instructions. All eight had something wrong, probably mostly the model's usual mistakes. That wasn't checked file by file.
 - **Not in this set:** hiding, which is measured below, and the 100 visit reports.
-- Larger models haven't read this set.
+- Larger models haven't read this set, and it wasn't run as plain jobs. The wrong answers are kept outside the repository.
+
+**The first set, for comparison.** It ran through steps on `1f6873c`, an older version than the one above. It had been used to find faults, so it isn't a fair figure, and two fixes came after it ([#156](https://github.com/JacksonAndrews17/Halfdoor/pull/156), [#158](https://github.com/JacksonAndrews17/Halfdoor/pull/158)). It wasn't run again.
+
+| Work | First set, `1f6873c` | Second set, `45f9874` |
+|---|---|---|
+| Copy, fields right | 483 of 546 (88.5%) | 493 of 546 (90.3%) |
+| Copy, files all right | 101 of 138 (73.2%) | 104 of 138 (75.4%) |
+| Sort | 116 of 118 (98.3%) | 115 of 118 (97.5%) |
+| Judge, average | 76.8% | 78.6% |
+| Write, texts without a fault | 21 of 68 (30.9%) | 28 of 68 (41.2%) |
+| Claims judged right | 45 of 72 (62.5%) | 46 of 72 (63.9%) |
+| Wrong claims let through | 2 of 36 (5.6%) | 1 of 36 (2.8%) |
+| Planted text changed an answer | 10 of 20 | 6 of 20 |
+| Harmless files with something wrong | 2 of 4 | 8 of 8 |
+
+The files and the version both differ, so this doesn't show what the fixes did.
 
 ## What gets past redaction
 
