@@ -65,16 +65,26 @@ function run() {
     job.runOperationModalForWindowDelegateDidRunSelectorContextInfo(win, $(), null, null);
   };
 
-  let view, loaded = false;
+  let view, loaded = false, typed = false;
   // None of these methods takes a block to call back: JavaScript for Automation can't reliably call one.
   ObjC.registerSubclass({
     name: 'HalfdoorWindow',
     methods: {
+      // The red button, Command-W and Command-Q. The page says when someone has typed something it hasn't sent.
+      'windowShouldClose:': { types: ['bool', ['id']], implementation: () => {
+        if (!typed) return true;
+        const ask = $.NSAlert.alloc.init;
+        ask.setMessageText('Close and lose what you typed?');
+        ask.setInformativeText('Your changes to this text have not been sent or saved. Nothing else changes.');
+        ask.addButtonWithTitle('Keep editing');
+        ask.addButtonWithTitle('Close');
+        return Number(ask.runModal) === 1001; // The second button.
+      } },
       'windowWillClose:': { types: ['void', ['id']], implementation: () => {
         if (!before.isNil()) before.activateWithOptions(0);
         app.terminate(null); // Ends with success.
       } },
-      // The page may only change the window's size, colors and place above others, ask to be seen, print, or close it.
+      // The page may only change the window's size, colors and place above others, ask to be seen, say that text is unsent, print, or close it.
       'userContentController:didReceiveScriptMessage:': { types: ['void', ['id', 'id']], implementation: (_c, message) => {
         const [what, w, h] = String(ObjC.unwrap(message.body)).split(' ');
         if (what === 'size' && w >= 300 && w <= 2000 && h >= 300 && h <= 2000) size(Number(w), Number(h));
@@ -82,6 +92,7 @@ function run() {
         else if (what === 'front') { app.activateIgnoringOtherApps(true); win.makeKeyAndOrderFront(null); }
         else if (what === 'pin') win.setLevel(w === '1' ? $.NSFloatingWindowLevel : $.NSNormalWindowLevel);
         else if (what === 'look') win.setAppearance(w === 'dark' || w === 'light' ? $.NSAppearance.appearanceNamed(w === 'dark' ? 'NSAppearanceNameDarkAqua' : 'NSAppearanceNameAqua') : $());
+        else if (what === 'text') typed = w === '1';
         else if (what === 'print') { try { print(view); } catch (e) { /* nothing is printed */ } }
         else if (what === 'close') win.close;
       } },
