@@ -9,7 +9,9 @@
 # On your own computer, --local skips the setup and the deletion:  bash scripts/cloud-test.sh --local qwen3.5:4b
 # A local run keeps its answers in build/work-tests. Run the same command again to go on after a stop.
 # TRY=1 in front of the command uses one file of each kind, to see that everything works. Those figures are not results.
+# VERSION tests an older version of Halfdoor, and MARKING takes only the marking scripts from another one. Both are full commit numbers.
 set -u
+VERSION=${VERSION:-} MARKING=${MARKING:-}
 export HOME="${HOME:-/root}"   # Not set when Google starts this at boot, and Ollama needs it.
 TRY=${TRY:+--files 1}
 LIMIT_MINUTES=130    # The machine is deleted after this, finished or not. What there is by then is shown first.
@@ -39,6 +41,7 @@ delete_machine() {
 score() { # model, folder with the scripts
   say "Testing $1"
   curl -sf -m 1200 http://127.0.0.1:11434/api/generate -d "{\"model\":\"$1\",\"keep_alive\":\"30m\"}" >/dev/null || { say "$1 did not load"; return; }
+  [ -n "${TESTED:-}" ] && echo "$TESTED" | tee -a "$OUT/$(echo "$1" | tr ':/' '__').txt"
   ollama ps | tee -a "$OUT/$(echo "$1" | tr ':/' '__').txt"   # Says so if part of it had to run without the graphics card.
   [ "$PLACE" = kaggle ] && echo "The speed below is that of two T4 cards on Kaggle. It says nothing about a home computer." | tee -a "$OUT/$(echo "$1" | tr ':/' '__').txt"
   node "$2/scripts/bench.ts" --model "$1" --parallel "${BENCH_PARALLEL:-$PARALLEL}" ${TRY:---files 40} --context 8192 --quote --misses 2>&1 | tee -a "$OUT/$(echo "$1" | tr ':/' '__').txt"
@@ -97,7 +100,15 @@ curl -fsSL -o /tmp/node.tar.xz "https://nodejs.org/dist/v$NODE_VERSION/node-v$NO
 echo "$NODE_SHA  /tmp/node.tar.xz" | sha256sum -c -
 mkdir -p /opt/node && tar -xJf /tmp/node.tar.xz -C /opt/node --strip-components=1; export PATH=/opt/node/bin:$PATH NODE_NO_WARNINGS=1
 curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION=$OLLAMA_VERSION sh
-git clone -q --depth 1 "$REPO" $WORK/halfdoor; (cd $WORK/halfdoor && npm ci --silent)
+git clone -q --depth 1 "$REPO" $WORK/halfdoor
+if [ -n "$VERSION" ]; then git -C $WORK/halfdoor fetch -q --depth 1 origin "$VERSION"; git -C $WORK/halfdoor checkout -q --detach "$VERSION"; fi
+TESTED="Halfdoor version tested: $(git -C $WORK/halfdoor log -1 --format='%h, %cs')"
+if [ -n "$MARKING" ]; then
+  git -C $WORK/halfdoor fetch -q --depth 1 origin "$MARKING"; git -C $WORK/halfdoor checkout -q "$MARKING" -- scripts/work-test.ts scripts/work-score.ts
+  TESTED="$TESTED. Marked by the scripts of $(git -C $WORK/halfdoor log -1 --format=%h "$MARKING")"
+fi
+say "$TESTED"
+(cd $WORK/halfdoor && npm ci --silent)
 # The small model for private details. Without it the test still runs, and says that it was not there.
 (cd $WORK/halfdoor && PIP_BREAK_SYSTEM_PACKAGES=1 python3 -m pip install -q onnx==1.24.0 numpy && python3 scripts/specialist-model.py) >$WORK/specialist.log 2>&1 || say "The small model for private details could not be made."
 # The installer may have started one of its own, with other settings.

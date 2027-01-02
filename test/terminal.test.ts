@@ -92,7 +92,7 @@ test('the terminal can read what waits and decide one at a time, and nothing els
   const [one, two] = s.jobs[0].items, pick = (i: any, hash = i.hash) => ({ items: [{ key: i.key, hash }] });
   assert.ok((await x.get(`/api/source?item=${encodeURIComponent(one.key)}`)).json.text.includes(SECRET));
   for (const p of ['received', 'record', 'records', 'places', 'browse', 'files', 'pick', 'chat', 'nonsense']) assert.equal((await x.get(`/api/${p}`)).status, 403, p);
-  for (const p of ['approve-rest', 'edit', 'level', 'mode', 'privacy', 'preset', 'everywhere', 'folder-add', 'folder-remove', 'pick', 'copy-save', 'preview', 'stop', 'resume', 'bye', 'forget-names', 'terminal-allow', 'terminal-deny', 'terminal-off', 'mail-connect', 'records-delete', 'chat', 'chat-stop', 'chat-clear', 'wishes']) {
+  for (const p of ['approve-rest', 'edit', 'level', 'mode', 'privacy', 'preset', 'everywhere', 'folder-add', 'folder-remove', 'pick', 'copy-save', 'mail-draft', 'preview', 'stop', 'resume', 'bye', 'forget-names', 'terminal-allow', 'terminal-deny', 'terminal-off', 'mail-connect', 'records-delete', 'chat', 'chat-stop', 'chat-clear', 'wishes']) {
     assert.equal((await x.post(`/api/${p}`, { source: 'docs', level: 'auto', confirm: true, job_id: 'job_1', ...pick(one) })).status, 403, p);
   }
   assert.equal(o.levels.of('docs'), 'ask_every');

@@ -161,3 +161,4 @@
 | 2027-01-02 | In a private folder whose answers Claude may have, files that may be looked up are all worked on out of sight first | A file that waits for the person would otherwise show in the events and counts |
 | 2027-01-02 | Gmail can't look things up. Outlook can, if the person allows it | The text for Google's review says Gmail messages are only read on this computer. Google's review doesn't cover Outlook |
 | 2027-01-02 | Signing in, forms, sending and buying are not built, and there is no switch for them | A switch that does nothing would mislead |
+| 2027-01-02 | A finished text opens in the person's mail app through a plain mail link, without a receiver | It works with any mail app and needs no permission to a mailbox. The person presses Send. A connected mailbox stays read-only |
