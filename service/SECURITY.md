@@ -23,6 +23,8 @@ Anyone who can read the chat can use the link and session in it for as long as t
 - **The browser enforces it, not just our code.** The page's content security policy allows connections only to this site and to `halfdoor.app`, where the model files are, no inline scripts, no frames and no forms.
 - **The server has nowhere to put a document.** It takes one thing from the page: up to 12,000 characters of locked text, under an id it signed itself.
 - **The text is locked in the browser** with AES-256-GCM and tied to its id. The key is random, 256 bits long, and sits after the `#` in the link, which browsers don't send when they open a page.
+- **The card in the chat knows almost nothing.** It holds the link that is in the chat anyway. It asks our server whether something was sent, without the key, and never gets the document or the lines.
+- **Nothing can be sent before the look for private details is finished.** The person can choose to have it done only around their lines, or to read only some pages. Nothing in the link can choose that.
 - **Everything expires by itself.** The storage deletes the text, so it goes even if our server stops.
 - **What is shown is what is sent.** The page draws the exact pieces it will send. Document text is only ever added to the page as text, never as HTML.
 - **No model writes anything.** One gives each line a number and one marks private details. The lines are cut from the document by code, so a model can't change or add a word.

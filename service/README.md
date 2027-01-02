@@ -10,6 +10,8 @@ Claude calls `ask_private_document` with a question and gets a link. The person 
 | `src/lines.ts`, `src/ranker.ts` | Splits a document into lines and picks the ones that matter, with ms-marco-MiniLM-L6-v2 |
 | `src/spot.ts` | Rules for what the private-detail model misses |
 | `src/server.ts` | The two tools, and the one address the page sends to |
+| `src/card.ts` | The card in the chat: opens the page, and one tap to carry on |
+| `src/work.ts` | What has been read of each document, time left, and when the app is suggested |
 | `src/box.ts` | Makes links, and locks and unlocks text |
 | `src/store.ts` | Holds locked text for 10 minutes |
 | `src/details.ts` | Finds and labels private details, with the desktop version's rules |

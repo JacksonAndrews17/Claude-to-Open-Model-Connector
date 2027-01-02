@@ -23,12 +23,12 @@ import { aboutHealth, gather, pieces, prepare, result } from '../src/details.ts'
 import { doubts, FLOOR } from '../src/doubts.ts';
 import { MODELS } from '../src/files.ts';
 import { raised } from '../src/spot.ts';
-import { around, join, offer, toLines } from '../src/lines.ts';
+import { around, join, offer, places, toLines } from '../src/lines.ts';
 import { loadRanker } from '../src/ranker.ts';
 
 const [set = 'first', save] = process.argv.slice(2), at = (p: string) => new URL(p, import.meta.url), file = (f: { name: string }) => readFileSync(`${FILES}${f.name}`), words = (f: { name: string }) => new Tokenizer(JSON.parse(file(f).toString('utf8')), {});
 ort.env.wasm.numThreads = 1; ort.env.logLevel = 'error';
-const store = new URL('../../build/bench/', import.meta.url), timing: Record<string, number> = {};
+const store = process.env.STORE ? new URL(`file://${process.env.STORE}/`) : new URL('../../build/bench/', import.meta.url), timing: Record<string, number> = {};
 mkdirSync(store, { recursive: true });
 async function kept<T>(kind: string, input: unknown, work: () => Promise<T>): Promise<T> {
   const f = new URL(`${kind}-${createHash('sha256').update(JSON.stringify(input)).digest('hex').slice(0, 24)}.json`, store);
@@ -68,18 +68,24 @@ for (const f of names) {
   for (const s of known.find(k => k.file === f)?.secrets ?? []) { const r = show(s.value, text, out); if (r !== undefined) { const k = IDENTITY.has(s.kind) ? 'identity' : s.kind; add(`document ${k}`, r); if (r) left.push(`${f}: ${s.kind} ${s.value}`) } }
 }
 let asks_ = 0, useful = 0, most = 0, silent = 0; const quiet: string[] = [];
+const pieces_ = [0, 0] as [number, number];
 let whole = 0, share = 0, lines = 0; const sent: object[] = [], missed: string[] = [];
 for (const a of mine) {
   a.look_for ??= [];
   const text = read(a.file), all = toLines(text), want = [a.question, ...a.look_for], near = all.map((_, i) => around(all, i)), picked = offer(all, await kept('pick', [want, near], () => rank(want, near)));
+  // QUICK=1 is the page's "check only these lines": the model has read only the parts that hold a picked line. The rules still read everything.
+  const spots = process.env.QUICK ? places(text, all) : [], read_ = process.env.QUICK ? parts(text).filter(([s, e]) => picked.some(i => spots[i]![0] < e && spots[i]![1] > s)) : [];
+  const near_ = process.env.QUICK ? possible.get(a.file)!.filter(m => read_.some(([s, e]) => m.start >= s && m.end <= e)) : possible.get(a.file)!;
+  const seen = process.env.QUICK ? [...gather(text), ...fromMarks(text, near_)] : found.get(a.file)!;
+  if (process.env.QUICK) { pieces_[0] += read_.length; pieces_[1] += parts(text).length }
   // For a question about health the page asks whether to show health details. This counts as a yes.
-  const plain = join(all, picked), asked = aboutHealth(want), list = pieces(plain, { groups: asked ? new Set([...groups].filter(g => g !== 'health')) : groups, words: [], shown: new Set(), found: found.get(a.file)! }), out = result(list), miss = a.needed.filter(n => !flat(plain).includes(flat(n)));
+  const plain = join(all, picked), asked = aboutHealth(want), list = pieces(plain, { groups: asked ? new Set([...groups].filter(g => g !== 'health')) : groups, words: [], shown: new Set(), found: seen }), out = result(list), miss = a.needed.filter(n => !flat(plain).includes(flat(n)));
   if (!miss.length) whole++; else missed.push(`${a.file}: ${a.question} | ${miss.join(' | ')}`);
   share += plain.length / text.length; lines += picked.length; sent.push({ ...a, lines: out, plain, asked });
   const on = asked ? new Set([...groups].filter(g => g !== 'health')) : groups, mineToo = known.find(k => k.file === a.file)?.secrets ?? [];
   // The page asks about doubtful words. Here the person hides each one that is, or is part of, a listed detail, and lets Claude see the rest.
-  const asking = doubts(list, text, possible.get(a.file)!, on), right = asking.filter(d => mineToo.some(s => s.kind !== 'number' && s.kind !== 'description' && flat(plain).includes(flat(s.value)) && (flat(s.value).includes(flat(d.text)) || flat(d.text).includes(flat(s.value)))));
-  const after = result(pieces(plain, { groups: on, words: right.map(d => d.text), shown: new Set(), found: found.get(a.file)! }));
+  const asking = doubts(list, text, near_, on), right = asking.filter(d => mineToo.some(s => s.kind !== 'number' && s.kind !== 'description' && flat(plain).includes(flat(s.value)) && (flat(s.value).includes(flat(d.text)) || flat(d.text).includes(flat(s.value)))));
+  const after = result(pieces(plain, { groups: on, words: right.map(d => d.text), shown: new Set(), found: seen }));
   asks_ += asking.length; useful += right.length; most = Math.max(most, asking.length); if (!asking.length) silent++;
   Object.assign(sent.at(-1)!, { after, asking: asking.map(d => d.text), right: right.map(d => d.text) });
   for (const s of known.find(k => k.file === a.file)?.secrets ?? []) { const r = show(s.value, plain, out); if (r && IDENTITY.has(s.kind) && pointed(s.value, list)) hinted++; if (r !== undefined && !(asked && s.kind === 'health')) { const k = IDENTITY.has(s.kind) ? 'identity' : s.kind, still = flat(after).includes(flat(s.value)); add(`sent ${k}`, r); add(`asked ${k}`, still); if (still && IDENTITY.has(s.kind)) quiet.push(`${a.file}: ${s.kind} ${s.value}`) } }
@@ -89,4 +95,5 @@ console.log('Still readable:', Object.entries(count).map(([k, [l, n]]) => `${k} 
 console.log(`One core: ${Math.round((timing.pick ?? 0) / Math.max(1, mine.length))} ms to pick, ${Math.round((timing.low ?? 0) / chars * 3000)} ms a page to find details.`);
 console.log(`Hidden without being on the list: ${extra.length} of ${hides}.`);
 if (mine.length) console.log(`Asked about ${(asks_ / mine.length).toFixed(1)} words for each question, at most ${most}, none for ${silent}. ${useful} of ${asks_} were private. "asked" above is what is still readable after good answers.`);
+if (process.env.QUICK) console.log(`Read ${pieces_[0]} of ${pieces_[1]} parts.`);
 if (save) writeFileSync(save, JSON.stringify({ asks: asks_, useful, silent, quiet, sent, missed, left, extra, count, hides, whole, lines, share }, null, 1));

@@ -12,9 +12,10 @@ import { aboutHealth, fillBack, gather, pieces, prepare, result } from '../servi
 import type { Choices, Group } from '../service/src/details.ts';
 import { doubts, inPlace, MOST } from '../service/src/doubts.ts';
 import { fromMarks } from '../src/private/specialist.ts';
-import { around, choose, EACH, join as sent, MOST_LINES, offer, toLines, topRow, twins } from '../service/src/lines.ts';
+import { around, choose, EACH, join as sent, MOST_LINES, offer, places, toLines, topRow, twins } from '../service/src/lines.ts';
 import { createService } from '../service/src/server.ts';
 import { memoryStore } from '../service/src/store.ts';
+import { appReason, Doc, pagesOf, timeLeft } from '../service/src/work.ts';
 
 const secret = 'a'.repeat(40), origin = 'https://example.test';
 const choices: Choices = { groups: new Set(['names', 'contact', 'numbers', 'health']), words: [], shown: new Set() };
@@ -46,22 +47,57 @@ test('Claude asks, the person sends, Claude collects, and it is gone when taken 
   try {
     await client.connect(new StreamableHTTPClientTransport(new URL(`${origin}/mcp`)));
     const { tools } = await client.listTools();
-    assert.deepEqual(tools.map(t => t.name).sort(), ['ask_private_document', 'get_private_lines']);
+    assert.deepEqual(tools.map(t => t.name).sort(), ['ask_private_document', 'get_private_lines', 'page_status']);
+    // Only the card uses this one, so chats don't offer it to Claude.
+    assert.deepEqual((tools.find(t => t.name === 'page_status')!._meta as any).ui.visibility, ['app']);
+    const { contents } = await client.readResource({ uri: (tools.find(t => t.name === 'ask_private_document')!._meta as any).ui.resourceUri });
+    assert.equal(contents[0]!.mimeType, 'text/html;profile=mcp-app'); assert.doesNotMatch((contents[0] as { text: string }).text, /src=|href=/);
     for (const t of tools) { assert.ok(t.title); assert.equal(t.annotations?.readOnlyHint, true); assert.ok(t.description!.length < 800) }
     const call = async (name: string, args: Record<string, unknown>) => await client.callTool({ name, arguments: args }) as { isError?: boolean; structuredContent?: Record<string, string>; content: { text?: string }[] };
     const { link, session, code } = (await call('ask_private_document', { question: 'How much notice?', look_for: ['notice period'] })).structuredContent!;
     assert.deepEqual(fromLink(new URL(link!).hash), { session, question: 'How much notice?', look: ['notice period'] });
     assert.equal(await matchCode(session!), code);
     assert.equal((await call('get_private_lines', { session })).structuredContent!.status, 'nothing_yet');
+    const status = async () => (await call('page_status', { id: parts(session!).id })).structuredContent;
+    assert.deepEqual(await status(), { status: 'waiting' });
     const at = `${origin}/api/text/${parts(session!).id}`, put = async (from: string) => (await fetch(at, { method: 'PUT', headers: { origin: from }, body: await lock(session!, '[name 1] gives 14 days.') })).status;
     assert.equal(await put('https://elsewhere.test'), 403);
     assert.equal(await put(origin), 204);
+    assert.deepEqual(await status(), { status: 'sent' });
     assert.deepEqual((({ status, lines }) => ({ status, lines }))((await call('get_private_lines', { session })).structuredContent!), { status: 'ready', lines: '[name 1] gives 14 days.' });
     const wrong = `${parts(session!).id}.${'A'.repeat(43)}`;
     assert.equal((await call('get_private_lines', { session: wrong })).isError, true);
     assert.equal((await fetch(at, { method: 'DELETE', headers: { origin } })).status, 204);
     assert.equal((await call('get_private_lines', { session })).structuredContent!.status, 'nothing_yet');
   } finally { await client.close(); await close() }
+});
+
+test('the lines show early, chosen parts are read first, and reading less is only ever asked for', () => {
+  const page = (n: number) => `Page ${n}.\n${`Clause ${n} says something about the roof and the rent. `.repeat(40)}\nThe ending of page ${n} is here.`, d = new Doc(prepare(Array.from({ length: 6 }, (_, i) => page(i + 1)).join('\n\n')).trim());
+  assert.ok(d.parts.length > 4);
+  const spots = places(d.text, d.lines);
+  d.lines.forEach((l, i) => assert.equal(d.text.slice(...spots[i]!).replace(/\s+/g, ' '), l));
+  const last = d.lines.findIndex(l => l.includes('ending of page 6'));
+  d.picked = new Set([last]);
+  assert.equal(d.left(false), d.parts.length); assert.equal(d.left(true), 1);
+  const at = d.next(false)!;
+  assert.ok(d.text.slice(...d.parts[at]!).includes('ending of page 6'));
+  d.read(at, [[{ start: 2, end: 6, label: 'x', score: .9 }]]);
+  assert.equal(d.marks[0]!.start, d.parts[at]![0] + 2);
+  assert.equal(d.next(true), undefined); assert.equal(d.next(false), 0);
+  // A line added later from a part not read yet has to be read before it can be sent.
+  d.picked.add(0);
+  assert.equal(d.next(true), 0);
+  for (let i; (i = d.next(false)) !== undefined;) d.read(i, [[]]);
+  assert.equal(d.left(false), 0);
+  assert.equal(pagesOf({ text: 'x' }).join(''), 'x'); assert.deepEqual(pagesOf({ text: 'a b', pages: ['a', 'b'] }), ['a', 'b']);
+});
+
+test('time left is never promised too short, and the app is suggested only for a reason', () => {
+  assert.deepEqual([3000, 21_000, 60_000, 121_000].map(timeLeft), ['A few seconds left.', 'About 30 seconds left.', 'About a minute left.', 'About 3 minutes left.']);
+  const usual = { files: 1, scanned: false, seconds: 5, times: 1 };
+  assert.equal(appReason(usual), undefined);
+  assert.deepEqual([{ files: 2 }, { scanned: true }, { seconds: 90 }, { times: 3 }].map(x => appReason({ ...usual, ...x })!.why), ['many', 'scan', 'long', 'again']);
 });
 
 test('the server takes only links it made, small answers, and deletes them after ten minutes', async () => {

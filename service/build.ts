@@ -29,13 +29,17 @@ export const page = (title: string, md: string) => `<!doctype html>
 export async function buildSite({ out = OUT, models = true, bench = false, from = '/models/' } = {}): Promise<void> {
   rmSync(out, { recursive: true, force: true }); mkdirSync(join(out, 'ort'), { recursive: true });
   await build({
-    entryPoints: [here('page/page.ts'), here('page/models.ts'), ...(bench ? [here('bench/browser.ts')] : [])], outdir: out, entryNames: '[name]', chunkNames: 'part-[hash]',
-    bundle: true, splitting: true, format: 'esm', minify: true, target: 'es2022', platform: 'browser', legalComments: 'none', plugins: [light], logLevel: 'error', conditions: ['browser', 'onnxruntime-web-use-extern-wasm'], define: { FROM: JSON.stringify(from) },
+    entryPoints: [here('page/page.ts'), here('page/models.ts'), here('page/reader.ts'), ...(bench ? [here('bench/browser.ts')] : [])], outdir: out, entryNames: '[name]', chunkNames: 'part-[hash]',
+    bundle: true, splitting: true, external: ['fs', 'path', 'crypto'], format: 'esm', minify: true, target: 'es2022', platform: 'browser', legalComments: 'none', plugins: [light], logLevel: 'error', conditions: ['browser', 'onnxruntime-web-use-extern-wasm'], define: { FROM: JSON.stringify(from) },
   });
   for (const f of ['index.html', 'style.css']) copyFileSync(here(`page/${f}`), join(out, f));
   copyFileSync(here('../dashboard/logo/halfdoor-icon.svg'), join(out, 'icon.svg'));
   for (const [f, title] of [['how', 'How it works'], ['privacy', 'Privacy'], ['security', 'Security']] as const) writeFileSync(join(out, `${f}.html`), page(title, readFileSync(here(`${f.toUpperCase()}.md`), 'utf8')));
   for (const f of ['mjs', 'wasm']) copyFileSync(here(`../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.${f}`), join(out, 'ort', `ort-wasm-simd-threaded.${f}`));
+  // Reads scans. Fetched only when someone opens one.
+  mkdirSync(join(out, 'scan'));
+  copyFileSync(here('../node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm'), join(out, 'scan', 'reader.wasm'));
+  copyFileSync(here('../node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz'), join(out, 'scan', 'english.gz'));
   if (models) { mkdirSync(join(out, 'models')); for (const f of Object.values(MODELS)) { if (!existsSync(join(FILES, f.name))) throw new Error(`${f.name} is missing. Run npm run models first.`); copyFileSync(join(FILES, f.name), join(out, 'models', f.name)) } }
   if (bench) copyFileSync(here('bench/browser.html'), join(out, 'bench.html'));
 }
@@ -49,7 +53,7 @@ export async function buildVercel(site = MODEL_SITE): Promise<string> {
   writeFileSync(join(fn, '.vc-config.json'), JSON.stringify({ runtime: 'nodejs24.x', handler: 'index.mjs', launcherType: 'Nodejs', shouldAddHelpers: false, maxDuration: 15 }));
   writeFileSync(join(out, 'config.json'), JSON.stringify({ version: 3, routes: [
     { src: '/(.*)', headers: { ...HEADERS, ...policy(site) }, continue: true },
-    { src: '/(ort/.*|part-.*)', headers: { 'cache-control': 'public, max-age=86400' }, continue: true },
+    { src: '/(ort/.*|scan/.*|part-.*)', headers: { 'cache-control': 'public, max-age=86400' }, continue: true },
     { src: '/(mcp|api/.*)', dest: '/server' }, { handle: 'filesystem' }, { src: '/(how|privacy|security)', dest: '/$1.html' }, { src: '/.*', status: 404 },
   ] }, null, 2));
   return out;

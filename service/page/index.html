@@ -29,9 +29,9 @@
     <div class="card" id="drop">
       <div class="open">
         <button class="main" id="choose" type="button">Open a document</button>
-        <p>or drop it here. Word, PDF or text. It stays in your browser.</p>
+        <p>or drop it here. Word, PDF, text, or a photo or scan of a page. It stays in your browser.</p>
       </div>
-      <input id="files" type="file" multiple hidden accept=".docx,.pdf,.txt,.md,.csv,.tsv,.eml,text/plain">
+      <input id="files" type="file" multiple hidden accept=".docx,.pdf,.txt,.md,.csv,.tsv,.eml,.jpg,.jpeg,.png,.webp,.heic,text/plain,image/*">
       <details><summary>Paste text instead</summary>
         <label for="paste">Your text</label>
         <textarea id="paste" rows="6" spellcheck="false"></textarea>
@@ -39,6 +39,7 @@
       </details>
     </div>
     <p class="small" id="first">The first time, your browser downloads what it needs (111 MB) and keeps it. After that it starts in seconds.</p>
+    <p class="small more">Halfdoor also comes as an app that reads whole folders and mail. <a href="https://halfdoor.app">Get Halfdoor for your computer</a></p>
   </section>
 
   <section id="cannot" hidden>
@@ -56,6 +57,23 @@
       <progress id="bar" max="100" value="0" aria-label="Progress"></progress>
       <div class="row middle"><button id="stop" type="button">Stop</button></div>
     </div>
+    <div class="card" id="slow" hidden>
+      <h2>This one takes longer on this computer</h2>
+      <p>You can wait, and nothing is skipped. Or read only the pages that matter. What is already read is kept.</p>
+      <p class="small">For long documents, <a href="https://halfdoor.app">Halfdoor for your computer</a> works in the background.</p>
+      <div class="row end"><button id="fewer" type="button">Choose pages</button></div>
+    </div>
+  </section>
+
+  <section id="pages" hidden>
+    <form class="card" id="range">
+      <h1 id="pages-title" tabindex="-1">Which pages should Halfdoor read?</h1>
+      <p id="pages-text"></p>
+      <div class="row range"><label>From <input id="from" type="number" inputmode="numeric" min="1" required></label><label>to <input id="to" type="number" inputmode="numeric" min="1" required></label></div>
+      <p class="small" id="pages-start" role="status"></p>
+      <p class="small">Claude won't know about the other pages. Halfdoor tells Claude that you chose some of them.</p>
+      <div class="row end"><button id="pages-back" type="button"></button><button class="main">Read these pages</button></div>
+    </form>
   </section>
 
   <section id="review" hidden>
@@ -63,6 +81,15 @@
     <p class="lead" id="asked"></p>
     <div class="columns">
       <div>
+        <div class="card" id="checking" hidden>
+          <h2 id="checking-title">Still looking for private details</h2>
+          <p id="checking-text" role="status"></p>
+          <progress id="checking-bar" max="100" value="0" aria-labelledby="checking-title"></progress>
+          <p class="small">You can already choose lines below. Nothing can be sent until this is done.</p>
+          <div id="quicker" hidden><p>To finish sooner, Halfdoor can look only around the lines you're sending. It can then miss a name that is only clear from another page.</p><div class="row end"><button class="care" id="quick" type="button">Look only around these lines</button></div></div>
+        </div>
+        <p class="ask" id="quickly" role="status" hidden><span>Halfdoor looked for private details only around these lines, as you chose.</span><button id="thorough" type="button">Check the whole document</button></p>
+        <p class="ask" id="scanned" hidden><span>This was read from a picture, so some letters and numbers can be wrong. Hiding can also miss a misread name.</span></p>
         <div class="card" id="doubts" hidden>
           <h2>Could any of these be private?</h2>
           <p>Halfdoor isn't sure. Choose for each one, or skip them.</p>
@@ -71,7 +98,7 @@
           <div class="row end"><button id="skip" type="button">Skip these questions</button></div>
         </div>
         <div class="card sheet">
-          <div class="row"><h2>Claude will receive exactly this</h2></div>
+          <div class="row"><h2 id="sheet-title">Claude will receive exactly this</h2></div>
           <p class="ask" id="health" role="status" hidden><span>This question is about health, and the health details are hidden. Claude may not be able to answer without them.</span><button id="show-health" type="button">Show health details</button></p>
           <div id="text" role="group" aria-label="What Claude will get"></div>
           <p id="none" hidden>No lines are chosen. Open your document below and tap the lines Claude may see.</p>
@@ -103,6 +130,7 @@
       <h1 id="done-title" tabindex="-1">Done. Go back to Claude and say it's sent.</h1>
       <p id="done-text"></p>
       <div class="row middle"><button id="undo" type="button">Take it back</button><button id="again" type="button">Send something else</button></div>
+      <p class="small" id="app" hidden><span></span> <a href="https://halfdoor.app">See what it does</a></p>
     </div>
     <div class="card">
       <h2>Put the real details back</h2>
@@ -120,7 +148,6 @@
     <div class="row"><button id="skip-back" type="button">Go back</button><button class="care" id="skip-once" type="button">Yes, skip them this time</button><button class="care" id="skip-off" type="button">Yes, stop asking me</button></div>
   </dialog>
 
-  <p class="more">Whole folders, mail, scans or a stronger model? <a href="https://halfdoor.app">Get Halfdoor for your computer</a></p>
 </main>
 <footer><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="/security">Security</a><a href="https://github.com/JacksonAndrews17/Halfdoor">Source code</a></footer>
 <noscript><p class="notice">This page needs JavaScript, because all the work happens in your browser.</p></noscript>
