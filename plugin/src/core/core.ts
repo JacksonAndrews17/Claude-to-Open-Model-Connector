@@ -49,6 +49,7 @@ import { createRecords } from './records.ts';
 import { loadRoles, prompts, fixedPart } from './roles.ts';
 import type { Role } from './roles.ts';
 import type { Secret } from '../private/redact.ts';
+import { datesInWords } from './dates.ts';
 import { listShape } from './schema.ts';
 import type { Shape } from './schema.ts';
 import { createScores } from '../scores/scores.ts';
@@ -570,7 +571,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       if (reply.cut_off) throw new LwError('too_large', 'The answer was too long.');
       const items = (single ?? run.shape)?.parse(reply.text);
       if (run.shape ? !items : !reply.text.trim()) throw new LwError('bad_format', 'The answer did not match the format.');
-      return items ? { items } : { text: reply.text.trim() };
+      return items ? { items } : { text: datesInWords(reply.text.trim(), run.instruction) };
     };
     return { check, chars: reply.text.length, planted: seen?.places.length ? { places: seen.places, read: limits.planted !== 'leave_out' } : seen?.maybe.length ? { places: seen.maybe, read: true, maybe: true } : seen?.hint ? { places: [], read: true, hint: true } : undefined };
   }

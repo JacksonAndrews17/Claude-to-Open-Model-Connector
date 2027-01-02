@@ -1,6 +1,7 @@
 /** The steps a local model does. Everything it reads from a file, and everything an earlier step took from one, is data to it. */
 import { LwError } from '../contract/index.ts';
 import type { Step, WorkKind } from '../contract/index.ts';
+import { datesInWords } from '../core/dates.ts';
 import type { ModelClient } from '../core/api.ts';
 import type { Shape } from '../core/schema.ts';
 import { budget, split, tokens } from '../core/split.ts';
@@ -94,7 +95,7 @@ async function once(s: ReadyStep, a: Ask, data: string, extra: string, whole: bo
   // A model app that doesn't keep to the form may give the list alone.
   const listed = v && typeof v === 'object' && 'items' in v ? JSON.stringify({ items: v.items }) : r.text, rows = shape?.parse(listed) ?? (first && s.shape?.single.parse(listed)), text = s.kind === 'write' && !s.shape ? unwrapped(r.text.trim()) : r.text.trim();
   if (s.shape ? !rows : !text) throw new LwError('bad_format', 'The answer did not match the format.');
-  if (!rows) return { out: { texts: [text] }, found: [] };
+  if (!rows) return { out: { texts: [datesInWords(text, s.asked)] }, found: [] };
   // Only a doubt. What was copied always stays, because a small model often names an ordinary file oddly.
   return { out: { rows }, found: v?.right_kind === false ? [{ code: 'wrong_kind', why: rows.length ? OTHER_KIND : `${OTHER_KIND_ALONE} It copied nothing from it.` }] : [] };
 }

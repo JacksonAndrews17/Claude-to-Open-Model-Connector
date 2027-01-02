@@ -1,6 +1,6 @@
 import { Ajv } from 'ajv';
 import { LwError } from '../contract/index.ts';
-import { onlyLength } from './dates.ts';
+import { onlyLength, rulesOut } from './dates.ts';
 
 type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -26,19 +26,53 @@ export interface Shape { /** For one finding, as Claude wrote it. */ one: object
   /** For a step that gives one row for each file: never an empty list, and null for what a field can't leave empty otherwise, so nothing has to be made up. */ single: { schema: object; parse(text: string): Obj[] | undefined } }
 
 const DATE_ONLY = 'A calendar date only, copied exactly as written. Never a length of time such as "30 days" or "twelve months".';
-/** Fields marked `"format": "date"`, and the schema with that mark turned into words the model can follow. */
-function dateFields(one: Obj): { one: Obj; dates: string[] } {
-  if (!isObj(one.properties)) return { one, dates: [] };
-  const dates: string[] = [], properties = Object.fromEntries(Object.entries(one.properties).map(([k, p]) => {
-    if (!isObj(p) || p.format !== 'date' || p.type !== 'string') return [k, p];
-    dates.push(k);
-    const { format: _, ...rest } = p;
-    return [k, { ...rest, description: [p.description, DATE_ONLY].filter(Boolean).join(' ') }];
-  }));
-  return { one: { ...one, properties }, dates };
+/** Fields that hold a date: on their own, in a list, or in a list of entries. */
+type DateTree = Map<string, 'one' | 'list' | DateTree>;
+const isText = (p: Obj) => p.type === 'string' || (Array.isArray(p.type) && p.type.includes('string') && p.type.every(t => t === 'string' || t === 'null'));
+/** `end_date`, `endDate`, `dates`, `date_as_written`, and not `what_the_date_is_for`, which may well speak of a length of time. */
+function namesDate(key: string): boolean {
+  const w = key.replace(/(\p{Ll})(\p{Lu})/gu, '$1_$2').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  return /^dates?$/.test(w.at(-1) ?? '') || /^dates?_(?:text|value|string|raw|exact|found|copied|(?:exactly_)?as_written|written|stated|as_stated|\d+)$/.test(w.join('_')) || (w.length === 1 && /^(?:when|day)$/.test(w[0]!));
 }
-/** An instruction that asks for dates and says to leave lengths of time out. Small models do not keep to it by themselves. */
-const NO_LENGTHS = /(?<!\p{L})(?:not?|never|don['’]t|without|exclud\w*|leave out|leaving out|ignor\w*|skip|omit)(?!\p{L})[^.;\n]{0,60}(?<!\p{L})(?:periods?|durations?|lengths? of time|time ?spans?|time limits?|intervals?)(?!\p{L})/iu;
+
+/** Which fields hold dates, and the schema with the mark `"format": "date"` turned into words the model can follow. */
+function dateFields(one: Obj, instruction: string, depth = 0): { one: Obj; tree: DateTree } {
+  const tree: DateTree = new Map();
+  if (!isObj(one.properties) || depth > 3) return { one, tree };
+  const marked = (p: Obj) => { const { format: _, ...rest } = p; return { ...rest, description: [p.description, DATE_ONLY].filter(Boolean).join(' ') } };
+  const properties = Object.fromEntries(Object.entries(one.properties).map(([k, p]) => {
+    if (!isObj(p)) return [k, p];
+    const named = () => namesDate(k) && (rulesOut(instruction) || (typeof p.description === 'string' && rulesOut(p.description)));
+    if (isText(p)) {
+      if (p.format === 'date') { tree.set(k, 'one'); return [k, marked(p)] }
+      if (named()) tree.set(k, 'one');
+    } else if (p.type === 'array' && isObj(p.items)) {
+      if (isText(p.items)) {
+        if (p.items.format === 'date') { tree.set(k, 'list'); return [k, { ...p, items: marked(p.items) }] }
+        if (named()) tree.set(k, 'list');
+      } else {
+        const inner = dateFields(p.items, instruction, depth + 1);
+        if (inner.tree.size) tree.set(k, inner.tree);
+        return [k, { ...p, items: inner.one }];
+      }
+    }
+    return [k, p];
+  }));
+  return { one: { ...one, properties }, tree };
+}
+const some = <T>(x: T | undefined): T[] => x === undefined ? [] : [x];
+/** Without lengths of time where a date belongs. Undefined for an entry that was about nothing else, unless it has to stay. */
+function onlyDates(row: Obj, tree: DateTree, stays: boolean): Obj | undefined {
+  const out = { ...row };
+  let gone = false, real = false;
+  for (const [k, how] of tree) {
+    const v = row[k];
+    if (how === 'one') { if (typeof v !== 'string' || !v.trim()) continue; if (onlyLength(v)) { out[k] = ''; gone = true } else real = true }
+    else if (Array.isArray(v)) out[k] = how === 'list' ? v.filter(x => !(typeof x === 'string' && onlyLength(x))) : v.flatMap((x: unknown): unknown[] => isObj(x) ? some(onlyDates(x, how, false)) : [x]);
+  }
+  // An entry with another date in it is still about something.
+  return gone && !real && !stays ? undefined : out;
+}
 
 /** Fields that have to be there and can't be an empty text may be null. */
 function withNulls(one: Obj): Obj {
@@ -50,8 +84,7 @@ function withNulls(one: Obj): Obj {
 
 /** Turns the schema for one finding into a checked list of findings. */
 export function listShape(given: Obj, instruction = ''): Shape {
-  const { one, dates } = dateFields(given);
-  if (NO_LENGTHS.test(instruction) && isObj(one.properties)) for (const k of Object.keys(one.properties)) if (/(?:^|_)dates?$/i.test(k) && !dates.includes(k)) dates.push(k);
+  const { one, tree } = dateFields(given, instruction), dates = [...tree].flatMap(([k, how]) => how === 'one' ? [k] : []);
   if (JSON.stringify(one).length > 10_000) throw bad('output_schema is too long. Keep it under 10,000 characters.');
   if (one.type !== 'object') throw bad('output_schema must have type "object". It describes one finding.');
   check(one);
@@ -70,11 +103,11 @@ export function listShape(given: Obj, instruction = ''): Shape {
   };
   return {
     one, schema, dates,
-    parse(text) { const items = read(text, valid); return items && dates.length ? items.filter(i => !dates.some(k => typeof i[k] === 'string' && onlyLength(i[k]))) : items },
+    parse(text) { const items = read(text, valid); return items && tree.size ? items.flatMap(i => some(onlyDates(i, tree, false))) : items },
     single: {
       schema: list(loose, { minItems: 1 }),
       // The row stays when its date is only a length of time, without that date. A small model also writes the word null for nothing.
-      parse(text) { return read(text, fits)?.map(i => Object.fromEntries(Object.entries(i).map(([k, v]) => [k, typeof v === 'string' && ((dates.includes(k) && onlyLength(v)) || v.trim() === 'null') ? '' : v]))) },
+      parse(text) { return read(text, fits)?.map(i => Object.fromEntries(Object.entries(onlyDates(i, tree, true)!).map(([k, v]) => [k, typeof v === 'string' && v.trim() === 'null' ? '' : v]))) },
         },
   };
 }
