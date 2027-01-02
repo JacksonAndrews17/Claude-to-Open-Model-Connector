@@ -58,7 +58,7 @@
       u.app = el('div', { class: 'app' },
         el('header', { class: 'side' },
           el('div', { class: 'brand' }, mark, el('h1', null, 'Halfdoor')),
-          el('nav', { class: 'screens', 'aria-label': 'Screens' }, Object.values(u.tabs), u.more),
+          el('nav', { class: 'screens', 'aria-label': 'Screens' }, Object.values(u.tabs), u.helpTop, u.more),
           el('div', { class: 'foot' }, u.help, u.status, u.stop)),
         el('div', { class: 'body' }, u.bar, el('div', { class: 'banners' }, u.offline, u.stopped, u.bypass, u.away, u.saves, u.saved, u.gone, u.due, newsPart.build(u)),
           el('main', null, Object.values(u.panels)), u.chat = el('div', { class: 'dock' }))),
@@ -78,6 +78,7 @@
     const review = id === 'waiting';
     for (const key of Object.keys(ui.panels)) ui.panels[key].hidden = key !== id;
     for (const key of Object.keys(ui.tabs)) { if (key === id) ui.tabs[key].setAttribute('aria-current', 'page'); else ui.tabs[key].removeAttribute('aria-current'); }
+    if (id === 'help') ui.helpTop.setAttribute('aria-current', 'page'); else ui.helpTop.removeAttribute('aria-current');
     ui.bar.hidden = !review;
     if (id === 'home') home.shown();
     if (id === 'received') loadHistory();

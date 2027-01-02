@@ -102,7 +102,10 @@
     return {
       build(u) {
         u.panels.help = el('section', { id: 'view-help', 'aria-label': 'Help' }); details = null; trouble = looked = sig = '';
-        u.help = el('button', { type: 'button', class: 'nav', on: { click: () => showTab('help') } }, icon('M9.200 9.300a2.900 2.900 0 1 1 4.300 2.500c-1 .600-1.500 1.100-1.500 2.200M12 17h.010M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z'), el('span', null, 'Help'));
+        const mark = 'M9.200 9.300a2.900 2.900 0 1 1 4.300 2.500c-1 .600-1.500 1.100-1.500 2.200M12 17h.010M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', go = () => showTab('help');
+        u.help = el('button', { type: 'button', class: 'nav', on: { click: go } }, icon(mark), el('span', null, 'Help'));
+        // In a narrow window the foot is below everything, so Help is in the top bar there. Only one of the two shows.
+        u.helpTop = el('button', { type: 'button', class: 'help-top', 'aria-label': 'Help', title: 'Help', on: { click: go } }, icon(mark));
       },
       shown() { details = null; trouble = looked = ''; draw(true); },
       draw: () => draw(false)
