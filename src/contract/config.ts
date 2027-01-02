@@ -1,3 +1,4 @@
+import { totalmem } from 'node:os';
 import { z } from 'zod';
 import { ApprovalLevel, DetailGroup, HIDDEN_BY_DEFAULT, Mode, Naming, SourceId } from './common.ts';
 
@@ -63,12 +64,16 @@ export const SourceConfig = z.strictObject({
   .transform(s => s.mail ? { ...s, mode: 'private' as const } : s);
 export type SourceConfig = z.infer<typeof SourceConfig>;
 
+/** Two at once is quicker, and took more memory in our tests. So with 16 GB of memory or less it starts at one. */
+export const atOnceFor = (memory = totalmem()): number => memory <= 17.5e9 ? 1 : 2;
+
 /** ~/.halfdoor/config.json. See docs/CONTRACT.md for what each field means. */
 export const Config = z.strictObject({
   model: z.strictObject({
     base_url: z.url(),
     name: z.string().min(1).max(200),
-    max_parallel: z.number().int().min(1).max(16).default(2),
+    /** Files read at the same time. Left out, it depends on this computer's memory. */
+    max_parallel: z.number().int().min(1).max(16).default(() => atOnceFor()),
     timeout_seconds: z.number().int().min(5).max(290).default(240),
     /** Tokens one request may use, prompt and answer together. Left out, the server asks the model app, then assumes 4096. */
     context_tokens: z.number().int().min(1024).max(1_000_000).optional(),

@@ -83,7 +83,7 @@
             ['level', checks(), 'For all your folders and mailboxes', go('checking'), 'When Halfdoor checks with you', 'approve review ask'],
             ['hide', '', 'Names, addresses, numbers' + (n ? ' and ' + (n === 1 ? '1 word' : number(n) + ' words') + ' of your own' : ', and any words you add'), go('hiding'), 'What is hidden from Claude', 'redact words']]],
           ['This computer', [
-            ['parallel', '', 'Balanced leaves room for your other programs', () => few('parallel', [[1, 'Light'], [2, 'Balanced'], [4, 'Full']]), 'How much power Halfdoor may use', 'speed slow fast'],
+            ['parallel', '', 'Light reads one file at a time and uses the least memory. Balanced reads two, which is quicker', () => few('parallel', [[1, 'Light'], [2, 'Balanced'], [4, 'Full']]), 'How much power Halfdoor may use', 'speed slow fast'],
             ['model', chosen ? '' : 'Choose one', chosen ? (state.other_computer ? 'On another computer at home' : 'On this computer, not on the internet') : 'Halfdoor needs one to read your files', go('models'), 'The model that reads your files', 'download ollama lm studio another computer network score confidence check test']]],
           ['The app', [
             ['waiting', '', '', () => many('waiting', [['open', 'Open the window'], data.can.icon ? ['icon', 'Only show the icon at the top'] : null, ['nothing', 'Do nothing']].filter(Boolean)), 'When an answer waits for you', 'notify popup icon menu bar tray'],
@@ -96,7 +96,7 @@
           ['', [['advanced', '', 'Every limit, and the keys', go('advanced'), 'Advanced', '']]]],
         advanced: [
           ['Reading', [
-            ['parallel2', '', 'More is faster, and slows down your other programs', () => many('parallel', [1, 2, 3, 4, 6, 8].map((v) => [v, String(v)])), 'Files read at the same time', 'speed power parallel'],
+            ['parallel2', '', 'More is quicker, needs more memory, and slows down your other programs', () => many('parallel', [1, 2, 3, 4, 6, 8].map((v) => [v, String(v)])), 'Files read at the same time', 'speed power parallel'],
             ['timeout_seconds', '', 'After this, Halfdoor gives up on that file', () => many('timeout_seconds', [60, 120, 180, 240, 290].map((v) => [v, seconds(v)]), seconds), 'Longest time for one file', 'timeout slow'],
             ['wishes', '', 'In your own words, such as \u201cuse plain English\u201d', go('wishes'), 'How answers are written', 'preferences style tone language'],
             ['length', '', 'Claude can still ask for something else', () => many('length', [['as_asked', 'What Claude asks for'], ['short', 'Short'], ['full', 'Detailed']]), 'Usual length of an answer', 'short long detailed'],
