@@ -21,6 +21,13 @@ test('steps are refused when they could not run, with a reason', () => {
     [[copy, { ...copy, id: 'b', over: 'all_together' }], /reads earlier steps/],
     [[copy, { id: 'b', title: 'x', kind: 'check', code: { do: 'compare', left: { step: 'a', field: 'total' }, is: '>', right: { value: '[amount 2]' } } }], /labels/],
     [[copy, { id: 'b', title: 'x', kind: 'write', code: { do: 'fill_template', of: 'a', template: 'Dear [Name 1]' } }], /labels/],
+    [[copy, { id: 'b', title: 'x', kind: 'copy', code: { do: 'changes', of: 'a', fields: ['total'], against: 'earlier' } }], /all_together/],
+    [[copy, { id: 'b', title: 'x', kind: 'copy', code: { do: 'changes', of: 'a', match: ['name'], fields: ['total'], against: { rows: [{ name: 'A' }] } } }], /no "total"/],
+    [[copy, { id: 'b', title: 'x', kind: 'copy', code: { do: 'changes', of: 'a', fields: ['total'], against: { rows: [{ total: 1 }, { total: 2 }] } } }], /match/],
+    [[copy, { id: 'b', title: 'x', kind: 'check', code: { do: 'changes', of: 'a', match: ['name'], against: { rows: [{ name: '[name 1]' }] } } }], /labels/],
+    [[copy, { id: 'b', title: 'x', kind: 'copy', code: { do: 'conditions', need: 'all', of: [{ value: { step: 'a', field: 'total' }, is: '>' }] } }], /needs `to`/],
+    [[copy, { id: 'b', title: 'x', kind: 'copy', code: { do: 'shift_date', from: { value: '2027-01-01' }, by: { value: 3 } } }], /two fixed values/],
+    [[copy, { id: 'b', title: 'x', kind: 'copy', code: { do: 'changes', of: 'a', match: ['name'], against: { step: 'later' } } }], /not an earlier step/],
   ] as const) assert.match(problem(...steps) ?? 'accepted', why);
   assert.equal(Steps.safeParse([{ ...copy, id: 'file' }]).success, false);
   assert.equal(Steps.safeParse([{ ...copy, code: { do: 'run', script: 'x' } }]).success, false, 'the list of code is closed');
