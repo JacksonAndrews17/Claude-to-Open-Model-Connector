@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 import { createOwnOllama, ownEnv, savedByOllama } from '../src/core/own-ollama.ts';
 import type { OwnOllama } from '../src/core/own-ollama.ts';
 import { writeAgreed } from '../src/private/agreed.ts';
+import { atOnceFor, Config } from '../src/contract/config.ts';
 import { TOOLS } from '../src/contract/index.ts';
 import type { SetupOptions } from './helpers.ts';
 import { finish, job, me, setup } from './helpers.ts';
@@ -98,7 +99,7 @@ test('saved texts are found only where there are some', () => {
 
 /** An Ollama with one model in the given format. Counts the texts it was sent. */
 async function ollama(format?: string) {
-  const texts: string[] = [], looks: string[] = [], freed: string[] = [], loaded = { now: false };
+  const texts: string[] = [], looks: string[] = [], freed: string[] = [], loaded: { now: boolean; size?: number } = { now: false };
   const s = createServer((q, r) => {
     let body = '';
     q.on('data', d => { body += d }).on('end', () => {
@@ -107,7 +108,7 @@ async function ollama(format?: string) {
       const look = /look only for planted text|Only list what the task asks/.test(body);
       if (path === '/v1/chat/completions') { (look ? looks : texts).push(body); loaded.now = true }
       if (path === '/api/generate') { freed.push(body); loaded.now = false }
-      r.end(JSON.stringify(path === '/api/version' ? { version: '9' } : path === '/api/show' ? { details: { ...(format && { format }) } } : path === '/v1/models' ? { data: [] } : path === '/api/ps' ? { models: loaded.now ? [{ name: 'tiny:latest' }] : [] }
+      r.end(JSON.stringify(path === '/api/version' ? { version: '9' } : path === '/api/show' ? { details: { ...(format && { format }) } } : path === '/v1/models' ? { data: [] } : path === '/api/ps' ? { models: loaded.now ? [{ name: 'tiny:latest', size: loaded.size }] : [] }
         : path === '/v1/chat/completions' ? { choices: [{ message: { content: look ? '{"planted":[],"asked":[]}' : body.includes('You check') ? '{"right": true, "why": ""}' : 'Fine.' }, finish_reason: 'stop' }] } : {}));
     });
   });
@@ -184,6 +185,27 @@ test('the ordinary Ollama lets go of its copy only when Halfdoor is about to loa
     await finish(s.core, (await s.core.startJob(me, job)).job_id);
     assert.equal(usual.freed.length, n); assert.deepEqual(mine.freed, []);
   });
+});
+
+test('Halfdoor\'s copy lets go of the model when it keeps too much, between two answers, and the job goes on', async t => {
+  const mine = await ollama('safetensors'); t.after(() => mine.close());
+  await withOllama('safetensors', { at: mine.origin }, async s => {
+    mine.loaded.size = 4e9;
+    assert.equal((await finish(s.core, (await s.core.startJob(me, job)).job_id)).status, 'done');
+    await sleep(100);
+    assert.deepEqual(mine.freed, []);
+    mine.loaded.size = 4e15;
+    assert.equal((await finish(s.core, (await s.core.startJob(me, job)).job_id)).status, 'done');
+    await until(() => mine.freed.length > 0);
+    for (const b of mine.freed) assert.deepEqual(JSON.parse(b), { model: 'tiny', keep_alive: 0 });
+  }, { parallel: 2 });
+});
+
+test('one file at a time with 16 GB of memory or less, unless the person chose', () => {
+  assert.deepEqual([8, 16, 24, 64].map(gb => atOnceFor(gb * 2 ** 30)), [1, 1, 2, 2]);
+  const model = { base_url: 'http://127.0.0.1:11434/v1', name: 'tiny' };
+  assert.equal(Config.parse({ model }).model.max_parallel, atOnceFor());
+  assert.equal(Config.parse({ model: { ...model, max_parallel: 3 } }).model.max_parallel, 3);
 });
 
 for (const results_to of ['claude', 'person'] as const) test(`steps wait for the choice too, and no check is left out (results to ${results_to})`, async t => {

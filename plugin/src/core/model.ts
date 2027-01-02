@@ -1,3 +1,4 @@
+import { totalmem } from 'node:os';
 import { LwError } from '../contract/common.ts';
 import type { Config } from '../contract/config.ts';
 import type { ModelClient, ModelReply } from './api.ts';
@@ -14,6 +15,16 @@ const slow = () => new LwError('model_timeout', 'The model took too long to answ
 const broken = () => new LwError('model_error', 'The model app returned an error or a reply that could not be read.');
 const keeps = () => new LwError('needs_confirmation', 'Ollama would save a readable copy of the text on this computer, and Halfdoor could not prevent that, so the model was not asked. What to do has to be chosen in the Halfdoor app.');
 const cloud = (why: string) => new LwError('cloud_model_refused', why);
+
+/**
+ * Ollama's engine for these models keeps every text it has read in memory, for as long as the model is open, until the computer
+ * itself runs short. Nothing it is told when it starts changes that. So once that is more than this, Halfdoor has its own copy let
+ * go of the model, and the next question opens it again, which takes a few seconds.
+ */
+const KEPT_TEXT = 0.15;
+interface Room { asking: number; /** The size just after it was opened. */ first?: number; full: boolean; waiting: (() => void)[] }
+/** One for each copy of Ollama, because jobs, the chat and the check of private details all use the same one. */
+const rooms = new WeakMap<OwnOllama, Room>();
 
 // Messages never include a reply body, which can echo file text.
 /** `before` runs after the model app has answered and before any text is sent. It throws to stop that. */
@@ -120,22 +131,51 @@ export function createModelClient(config: Config, before?: () => Promise<void>, 
     } catch (e) { if (signal.aborted) throw e /* else there is only less room */ }
   }
 
+  /** Waits while the model is being closed. Gives back what to do once the answer is there. */
+  async function enter(ollama: OwnOllama, mine: string, signal: AbortSignal): Promise<() => Promise<void>> {
+    const room = rooms.get(ollama) ?? { asking: 0, full: false, waiting: [] };
+    rooms.set(ollama, room);
+    while (room.full) await new Promise<void>((ok, no) => {
+      room.waiting.push(ok);
+      signal.addEventListener('abort', () => no(new LwError('cancelled', 'The request was cancelled.')), { once: true });
+    });
+    if (signal.aborted) throw new LwError('cancelled', 'The request was cancelled.');
+    room.asking++;
+    return async () => {
+      try {
+        const size = asList(asObject((await request(`${mine}/api/ps`)).json)?.models).find(m => [name, `${name}:latest`].includes(String(m.name)))?.size;
+        if (typeof size === 'number') {
+          room.first = Math.min(room.first ?? size, size);
+          room.full ||= size > room.first + KEPT_TEXT * totalmem();
+        }
+      } catch { /* It went away, and its memory with it. */ }
+      if (--room.asking || !room.full) return;
+      try { await request(`${mine}/api/generate`, { model: name, keep_alive: 0 }) } catch { /* the same */ }
+      delete room.first; room.full = false;
+      for (const go of room.waiting.splice(0)) go();
+    };
+  }
+
   return {
     async chat({ system, before: turns = [], user, schema, max_tokens, signal }): Promise<ModelReply> {
       // Checked before every send: a model name can be pointed somewhere else at any time.
       const at = await place(signal);
       if (!at.installed) throw broken();
       await before?.();
-      if (at.origin !== origin) await makeRoom(at.origin, signal);
-      const res = await request(`${at.base}/chat/completions`, {
-        model: name,
-        messages: [{ role: 'system', content: system }, ...turns, { role: 'user', content: user }],
-        temperature: 0,
-        stream: false,
-        max_tokens,
-        ...(schema && { response_format: { type: 'json_schema', json_schema: { name: 'result', strict: true, schema } } }),
-        reasoning_effort: 'none',
-      }, signal);
+      const leave = own && at.origin !== origin ? await enter(own.ollama, at.origin, signal) : undefined;
+      let res: Awaited<ReturnType<typeof request>>;
+      try {
+        if (leave) await makeRoom(at.origin, signal);
+        res = await request(`${at.base}/chat/completions`, {
+          model: name,
+          messages: [{ role: 'system', content: system }, ...turns, { role: 'user', content: user }],
+          temperature: 0,
+          stream: false,
+          max_tokens,
+          ...(schema && { response_format: { type: 'json_schema', json_schema: { name: 'result', strict: true, schema } } }),
+          reasoning_effort: 'none',
+        }, signal);
+      } finally { void leave?.() }
       const choice = asList(asObject(res.json)?.choices)[0];
       const content = asObject(choice?.message)?.content;
       if (res.status !== 200 || typeof content !== 'string') throw broken();
