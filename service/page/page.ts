@@ -7,7 +7,8 @@ import { appReason, Doc, pagesOf, SLOW, timeLeft } from '../src/work.ts';
 import type { Opened } from '../src/work.ts';
 import type { Group, Piece } from '../src/details.ts';
 import type { Secret } from '../../src/private/redact.ts';
-import { TOTAL } from '../src/files.ts';
+import { LEVELS, lighter, START, totalOf } from '../src/files.ts';
+import type { Level } from '../src/files.ts';
 import { read, Say } from './files.ts';
 import { Helper, Stopped } from './helper.ts';
 
@@ -22,7 +23,7 @@ const SCREENS = ['start', 'cannot', 'work', 'pages', 'review', 'done'] as const;
 const link = fromLink(location.hash), session = link?.session;
 /** About 60 pages. More would keep a small laptop busy for minutes. */
 const MOST = 180_000;
-const helper = new Helper(), MB = Math.round(TOTAL / 1e6);
+const helper = new Helper(), mb = (bytes: number) => Math.round(bytes / 1e6);
 /** Each document as its lines, and which of them go to Claude. */
 let docs: Doc[] = [], text = '', list: Piece[] = [], found: Secret[] = [], sent: Piece[] = [], run = 0;
 let healthy = false;
@@ -55,15 +56,50 @@ function screen(name: typeof SCREENS[number]) {
 
 // ---------- Getting ready ----------
 let got = 0, ready: Promise<void> | undefined, details = false;
-const loading = () => `${Math.round(got * MB)} of ${MB} MB`;
+const loading = () => { const all = totalOf(helper.level); return `${mb(got * all)} of ${mb(all)} MB` };
 /** Starts the download as soon as it is clear that the person will use the page, so they wait less later. */
 function prepareModels(): Promise<void> {
-  return ready ??= helper.start().then(() => { void helper.details().then(() => { details = true; first() }, () => {}) }).catch(e => { ready = undefined; throw e });
+  if (ready) return ready;
+  const mine: Promise<void> = helper.start().then(() => { void helper.details().then(() => { if (ready === mine) { details = true; first() } }, () => {}) });
+  mine.catch(() => { if (ready === mine) ready = undefined });
+  return ready = mine;
 }
-function first() { if (!$('first').hidden) $('first').textContent = details ? 'Your browser is ready.' : `Your browser is getting what it needs: ${loading()}. It keeps it, so this happens once. You can open your document now.` }
+function first() { if (!$('first').hidden) $('first').textContent = !ready ? `The first time, your browser downloads what it needs (${mb(totalOf(helper.level))} MB) and keeps it. After that it starts in seconds.` : details ? 'Your browser is ready.' : `Your browser is getting what it needs: ${loading()}. It keeps it, so this happens once. You can open your document now.` }
 helper.onload = done => { got = done; first(); onload() };
 let onload = () => {};
 const early = () => { if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) prepareModels().catch(() => {}) };
+
+// ---------- How carefully to look ----------
+/** From the quickest to the one that misses least. Only the person changes the level, and the page says what a lighter one misses. */
+const ORDER = Object.keys(LEVELS) as Level[], rank = (l: Level) => ORDER.indexOf(l);
+/** The levels that read parts of the documents that are open now. */
+const used = new Set<Level>();
+/** The level chosen last time in this browser. */
+try { helper.use(ORDER.find(l => l === localStorage.getItem('halfdoor-level')) ?? START) } catch { /* This browser keeps nothing. */ }
+function levels() {
+  $('level-name').textContent = LEVELS[helper.level].name;
+  $('level-list').replaceChildren(...ORDER.map(l => make('label', { className: 'level' },
+    make('input', { type: 'radio', name: 'level', checked: l === helper.level, onchange: () => { const going = !!ready; setLevel(l, true); if (going) early() } }),
+    make('span', {}, make('b', {}, LEVELS[l].name), ` ${LEVELS[l].about} ${mb(totalOf(l))} MB.`))));
+}
+/** What was read stays read, except when the person wants a stronger look at it. `keep` makes it the choice for next time too. */
+function setLevel(level: Level, keep: boolean) {
+  if (keep) try { localStorage.setItem('halfdoor-level', level) } catch { /* Then it lasts until this page is closed. */ }
+  if (level === helper.level) return;
+  const stronger = rank(level) > rank(helper.level);
+  helper.use(level); ready = undefined; details = false; got = 0; pace = 0;
+  if (stronger) { docs = docs.map(d => d.again()); used.clear() }
+  levels(); void helper.kept().then(yes => { $('first').hidden = yes; first() });
+  if (!$('review').hidden) { refresh(); choice(); draw(); void check() }
+}
+/** A button for the next lighter level, with what it misses. */
+function offerLess(at: string, to: Level | 'app' | undefined, why: string) {
+  $(at).hidden = !to || to === 'app';
+  if (!to || to === 'app') return;
+  const text = `${why} ${LEVELS[to].name}: ${LEVELS[to].about} Your browser may have to download up to ${mb(totalOf(to))} MB first.`, b = $(at).querySelector('button')!;
+  if ($(at).querySelector('p')!.textContent !== text) $(at).querySelector('p')!.textContent = text;
+  b.textContent = `Use ${LEVELS[to].name}`; b.dataset.level = to;
+}
 
 // ---------- Opening and reading ----------
 const state = (title: string, words: string, value: number) => { if ($('work-title').textContent !== title) $('work-title').textContent = title; $('work-text').textContent = words; $<HTMLProgressElement>('bar').value = value };
@@ -98,7 +134,7 @@ async function answer() {
   // What Claude wants to find counts only while its question is unchanged.
   const asks = [question, ...(link && question === link.question ? link.look : [])];
   $('slow').hidden = true; screen('work'); state('Getting ready', 'Starting in your browser.', 0);
-  onload = () => { if (going()) state(helper.first ? 'Setting up your browser' : 'Getting ready', helper.first ? `${loading()}. Your browser keeps it, so this happens once. Your lines show after the first quarter.` : 'Starting in your browser.', got * 100) };
+  onload = () => { if (going()) state(helper.first ? 'Setting up your browser' : 'Getting ready', helper.first ? `${loading()}. Your browser keeps it, so this happens once. Your lines show before it is finished.` : 'Starting in your browser.', got * 100) };
   try {
     onload(); await prepareModels(); onload = () => {};
     if (!going()) return;
@@ -117,13 +153,13 @@ async function answer() {
       if (d.lines.length) d.picked = new Set(offer(d.lines, scores));
       next.push(d); before += t.length;
     }
-    docs = next; quick = false; pace = 0; spent = performance.now() - start; answers.clear(); skipped = false; healthy = aboutHealth(asks); shown = new Set(); counted = false;
+    docs = next; used.clear(); quick = false; pace = 0; spent = performance.now() - start; answers.clear(); skipped = false; healthy = aboutHealth(asks); shown = new Set(); counted = false;
     $('asked').textContent = question + (range ? ` (pages ${range.from} to ${range.to} of ${range.of})` : '');
     $('scanned').hidden = !opened.some(d => d.scanned);
     screen('review'); refresh(); choice(); draw(); void check();
   } catch (e) {
     if (!going() || e instanceof Stopped) return;
-    console.warn(e); cannot(e instanceof Error ? e.message : '');
+    console.warn(e); cannot(e instanceof Error ? e.message : '', () => void answer());
   }
 }
 /** What is known so far about private details, from every document. */
@@ -131,21 +167,22 @@ function refresh() { found = docs.flatMap(d => d.found()) }
 /** Looks for private details part by part, first where the chosen lines are. Goes on when the person adds a line from a part not read yet. */
 async function check() {
   if (checking) return;
-  const mine = run; checking = true;
+  const mine = run; let failed = false; checking = true;
   try {
-    if (left() && !details) { onload = progress; await helper.details(); details = true; onload = () => {} }
+    if (left() && !details) { onload = progress; await prepareModels(); await helper.details(); details = true; onload = () => {} }
     let drawn = performance.now();
     for (;;) {
       const d = docs.find(x => x.next(true) !== undefined) ?? (quick ? undefined : docs.find(x => x.next(false) !== undefined)), part = d?.next(quick);
       if (mine !== run || !d || part === undefined) break;
       const start = performance.now(), marks = await helper.find(d.piece(part)), took = performance.now() - start;
       if (mine !== run) break;
-      d.read(part, marks); pace = pace ? .7 * pace + .3 * took : took; spent += took;
+      d.read(part, marks); used.add(helper.level); pace = pace ? .7 * pace + .3 * took : took; spent += took;
       if (left() && performance.now() - drawn > 700) { refresh(); draw(); drawn = performance.now() } else progress();
     }
-  } catch (e) { if (mine === run && !(e instanceof Stopped)) { console.warn(e); cannot(e instanceof Error ? e.message : '') } }
+  } catch (e) { if (mine === run && !(e instanceof Stopped)) { failed = true; console.warn(e); cannot(e instanceof Error ? e.message : '', () => { screen('review'); refresh(); draw(); void check() }) } }
   checking = false;
-  if (mine === run) { refresh(); draw() } else if (docs.length && !$('review').hidden) void check();
+  // Changing the level stops the look, and it goes on here with the new one.
+  if (mine === run) { refresh(); draw(); if (!failed && left()) void check() } else if (docs.length && !$('review').hidden) void check();
 }
 /** The card above the lines while private details are still being looked for. */
 function progress() {
@@ -156,6 +193,8 @@ function progress() {
   $<HTMLProgressElement>('checking-bar').value = details ? 100 * (1 - n / Math.max(1, all)) : 100 * got;
   // Worth offering only if it saves the person a real wait.
   $('quicker').hidden = quick || !details || !pace || pace * (n - near) < 8000;
+  const less = details && pace * n > 20_000 ? lighter(helper.level, helper.pace) : undefined;
+  offerLess('slower', less, 'This computer takes its time with this.'); $('slow-app').hidden = less !== 'app';
 }
 
 // ---------- Choosing pages ----------
@@ -179,7 +218,10 @@ function takePages() {
   if (!wanted()[0]) return notice('There is no text on those pages.');
   void answer();
 }
-function cannot(why: string) {
+let resume = () => {};
+/** `again` carries on with what was open, once the person has chosen a lighter level. */
+function cannot(why: string, again: () => void) {
+  resume = again; offerLess('cannot-less', why === 'download' || why === 'wrong-file' ? undefined : lighter(helper.level, Infinity), 'Or go on with a lighter look, which needs less memory.');
   $('cannot-text').textContent = why === 'download' ? 'Part of Halfdoor could not be downloaded. Check your connection and try again. Your document was not sent anywhere.' : why === 'wrong-file' ? 'A downloaded part was not the one we tested, so this page refused it. Try again later. Your document was not sent anywhere.' : 'It stopped, most likely because there was not enough free memory. Closing other tabs can help. Your document was not sent anywhere.';
   screen('cannot');
 }
@@ -247,6 +289,9 @@ function questions() {
   const done = checked();
   $('sheet-title').textContent = done ? 'Claude will receive exactly this' : 'The lines so far, not finished yet';
   $('quickly').hidden = !quick || !done || !docs.some(d => d.left(false));
+  const light = [...used].sort((a, b) => rank(a) - rank(b))[0];
+  $('lightly').hidden = !done || !light || rank(light) >= rank(START);
+  if (light) { $('lightly').querySelector('span')!.textContent = `Halfdoor used ${LEVELS[light].name} here, as you chose. It misses more than ${LEVELS[START].name}.`; $('lightly').querySelector('button')!.textContent = `Check again with ${LEVELS[START].name}` }
   button('send').disabled = !text || left > 0 || !done;
   button('send').textContent = !done ? 'Looking for private details first' : left ? `Answer ${count(left, 'question')} first` : SEND;
 }
@@ -331,6 +376,9 @@ $('range').onsubmit = e => { e.preventDefault(); takePages() };
 $('from').oninput = $('to').oninput = startsWith;
 button('pages-back').onclick = () => { if (opened[0]!.text.length > MOST) reset(); else { range = undefined; void answer() } };
 button('quick').onclick = () => { quick = true; draw(); void check() };
+$('slower').querySelector('button')!.onclick = e => setLevel((e.currentTarget as HTMLElement).dataset.level as Level, true);
+$('cannot-less').querySelector('button')!.onclick = e => { setLevel((e.currentTarget as HTMLElement).dataset.level as Level, true); resume() };
+$('lightly').querySelector('button')!.onclick = () => { if (helper.level === START) { docs = docs.map(d => d.again()); used.clear(); refresh(); choice(); draw(); void check() } else setLevel(START, false) };
 button('thorough').onclick = () => { quick = false; draw(); void check() };
 button('retry').onclick = () => reset();
 $('add').onsubmit = e => { e.preventDefault(); hide($<HTMLInputElement>('word').value); $<HTMLInputElement>('word').value = '' };
@@ -367,5 +415,6 @@ else {
 $('review-title').textContent = 'Copy these lines for Claude?'; document.querySelector('label[for=question]')!.textContent = 'What do you want to know?';
   if (location.hash.length > 1) notice('This link is not complete. Ask Claude for a new one, or carry on here and copy the lines yourself.');
 }
-void helper.kept().then(yes => { $('first').hidden = yes; if (link || yes) early(); else box('question').addEventListener('input', early, { once: true }) });
+levels();
+void helper.kept().then(yes => { $('first').hidden = yes; first(); if (link || yes) early(); else box('question').addEventListener('input', early, { once: true }) });
 addEventListener('hashchange', () => location.reload());

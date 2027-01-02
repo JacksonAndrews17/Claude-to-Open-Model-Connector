@@ -5,6 +5,7 @@
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { ID, KEEP_MINUTES, LINK_MINUTES, matchCode, MAX_CHARS, MAX_LOOK, MAX_QUESTION, MAX_THING, newSession, parts, SESSION, toLink, unlock, validId } from './box.ts';
+import { TOTAL } from './files.ts';
 import { card, CARD_MIME, CARD_URI } from './card.ts';
 import { APPLE_CHIPS } from '../../src/guide/fit.ts';
 import type { Computer } from '../../src/guide/fit.ts';
@@ -68,7 +69,7 @@ export function connector({ origin, secret, store, now = Date.now, trial = false
   server.registerTool('ask_private_document', { title: a.title, description: a.description, annotations: a.annotations, inputSchema: a.input, outputSchema: a.output, _meta: { ui: { resourceUri: CARD_URI } } }, async ({ question, look_for }: { question: string; look_for: string[] }) => {
     const session = await newSession(secret, now()), code = await matchCode(session), link = `${origin}/${toLink(session, question, look_for)}`;
     return done({ link, code, session, works_for_minutes: LINK_MINUTES,
-      tell_user: `Press Open Halfdoor on the card, or open this page: ${link} (it should show the code ${code}). Your document stays in your browser. The first time, the page downloads about 111 MB and keeps it. Check what it picked out and press Send to Claude. Then come back here and press Continue on the card, or say it's sent.` });
+      tell_user: `Press Open Halfdoor on the card, or open this page: ${link} (it should show the code ${code}). Your document stays in your browser. The first time, the page downloads about ${Math.round(TOTAL / 1e6)} MB and keeps it. Check what it picked out and press Send to Claude. Then come back here and press Continue on the card, or say it's sent.` });
   });
   server.registerTool('page_status', { title: STATUS.title, description: STATUS.description, annotations: STATUS.annotations, inputSchema: STATUS.input, outputSchema: STATUS.output, _meta: { ui: { visibility: ['app'] } } }, async ({ id }: { id: string }) => {
     const ok = await validId(secret, id, now());

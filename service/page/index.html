@@ -38,7 +38,10 @@
         <div class="row end"><button id="use-paste" type="button" disabled>Continue</button></div>
       </details>
     </div>
-    <p class="small" id="first">The first time, your browser downloads what it needs (111 MB) and keeps it. After that it starts in seconds.</p>
+    <p class="small" id="first">The first time, your browser downloads what it needs and keeps it. After that it starts in seconds.</p>
+    <details id="levels"><summary>How carefully Halfdoor looks for private details: <b id="level-name"></b></summary>
+      <fieldset><legend class="small">You can change this at any time. Each one is downloaded once, when you first use it.</legend><div id="level-list"></div></fieldset>
+    </details>
     <p class="small more">Halfdoor also comes as an app that reads whole folders and mail. <a href="https://halfdoor.app">Get Halfdoor for your computer</a></p>
   </section>
 
@@ -47,6 +50,7 @@
       <h1 id="cannot-title" tabindex="-1">Halfdoor couldn't read it here</h1>
       <p id="cannot-text"></p>
       <div class="row middle"><a class="button main" href="https://halfdoor.app">Get Halfdoor for your computer</a><button id="retry" type="button">Try again</button></div>
+      <div id="cannot-less" hidden><p></p><div class="row middle"><button class="care" type="button"></button></div></div>
     </div>
   </section>
 
@@ -87,8 +91,11 @@
           <progress id="checking-bar" max="100" value="0" aria-labelledby="checking-title"></progress>
           <p class="small">You can already choose lines below. Nothing can be sent until this is done.</p>
           <div id="quicker" hidden><p>To finish sooner, Halfdoor can look only around the lines you're sending. It can then miss a name that is only clear from another page.</p><div class="row end"><button class="care" id="quick" type="button">Look only around these lines</button></div></div>
+          <div id="slower" hidden><p></p><div class="row end"><button class="care" type="button"></button></div></div>
+          <p id="slow-app" hidden>This computer is slow at this in a browser. Halfdoor for your computer does it in the background. <a href="/computer" target="_blank" rel="noopener">See if it suits your computer</a></p>
         </div>
         <p class="ask" id="quickly" role="status" hidden><span>Halfdoor looked for private details only around these lines, as you chose.</span><button id="thorough" type="button">Check the whole document</button></p>
+        <p class="ask" id="lightly" role="status" hidden><span></span><button type="button"></button></p>
         <p class="ask" id="scanned" hidden><span>This was read from a picture, so some letters and numbers can be wrong. Hiding can also miss a misread name.</span></p>
         <div class="card" id="doubts" hidden>
           <h2>Could any of these be private?</h2>
