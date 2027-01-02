@@ -17,7 +17,8 @@ import { clean } from '../private/redact.ts';
 import { readAddress } from '../online/address.ts';
 import { findBrowser, openForPerson, openPage } from './browser.ts';
 import type { BrowserDeps, Page } from './browser.ts';
-import { without } from '../work/planted.ts';
+import { planted, without } from '../work/planted.ts';
+import type { Place } from '../work/planted.ts';
 import { spot } from '../work/spot.ts';
 import { nextMove } from './drive.ts';
 import type { Move } from './drive.ts';
@@ -97,6 +98,28 @@ const SHARED = /^(?:(?:co|com|org|net|gov|ac|edu|ne|or|go)\.[a-z]{2}|github\.io|
 
 /** A site is named too by an address on it. */
 const hostNamed = (task: string, host: string) => { const bare = host.replace(/^www\./, ''); return (same(task).match(/[\p{L}\p{N}.-]+\.[\p{L}\p{N}-]+/gu) ?? []).some(h => h.replace(/^www\./, '') === bare) };
+
+/**
+ * The places to cut, without the things in them that can be pressed or filled. Only what look.ts wrote for such a thing
+ * counts as one, so a page can't keep its text by writing "[9]" in it. What a thing holds, such as its choices, stays
+ * unless that is planted text itself.
+ */
+export function around(page: Pick<Seen, 'text' | 'things'>, places: readonly Place[]): Place[] {
+  if (!places.length) return [];
+  const by = new Map(page.things.map(t => [t.n, t])), keep: Place[] = [], out: Place[] = [];
+  for (const m of page.text.matchAll(/\[(\d+)\] /g)) {
+    const t = by.get(Number(m[1])), [head, holds] = t?.wrote ?? ['', ''];
+    if (!head || m.index < (keep.at(-1)?.to ?? 0) || !page.text.startsWith(head, m.index)) continue;
+    const to = m.index + head.length;
+    keep.push({ from: m.index, to: holds && page.text.startsWith(holds, to) && !planted(holds).length ? to + holds.length : to });
+  }
+  for (const p of places) {
+    let at = p.from;
+    for (const k of keep) if (k.to > at && k.from < p.to) { if (k.from > at) out.push({ from: at, to: k.from }); at = k.to }
+    if (at < p.to) out.push({ from: at, to: p.to });
+  }
+  return out;
+}
 
 export function createActs(o: ActDeps): Acts {
   const { home, now } = o, path = join(home, 'acts.json'), list = join(home, 'acts.jsonl'), folders = join(home, 'online-browser');
@@ -341,13 +364,13 @@ export function createActs(o: ActDeps): Acts {
 
   /** Waits while all work is paused. */
   async function held(r: Running) { while (o.paused?.() && !r.abort.signal.aborted) await new Promise(ok => setTimeout(ok, 200)) }
-  /** What the model reads of a page. A piece with something to press in it always stays, or the model could not press it. It never replaces the rules on what may be pressed. */
+  /** What the model reads of a page. What can be pressed or filled always stays, or the model could not do that. It never replaces the rules on what may be pressed. */
   async function readable(r: Running, page: Seen, seen: Map<string, string>, model: ModelClient, context: number): Promise<string> {
     const how = o.planted?.() ?? 'off', had = seen.get(page.text);
     if (how === 'off' || had !== undefined) return had ?? page.text;
-    const { places } = await spot(page.text, { model, context, signal: r.abort.signal, steering: !!o.steering?.() }), cut = places.filter(p => !/\[\d+\]/.test(page.text.slice(p.from, p.to)));
+    const { places } = await spot(page.text, { model, context, signal: r.abort.signal, steering: !!o.steering?.() });
     if (places.length && page.url.startsWith('http')) change(r, { steered: [...new Set([...r.view.steered ?? [], new URL(page.url).hostname])] });
-    const text = how === 'tell' ? page.text : without(page.text, cut);
+    const text = how === 'tell' ? page.text : without(page.text, around(page, places));
     seen.set(page.text, text);
     return text;
   }

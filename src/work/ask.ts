@@ -48,6 +48,8 @@ const FIRST: Partial<Record<WorkKind, { fields: Record<string, object>; say(one:
 };
 const firstOf = (s: ReadyStep) => s.shape && s.uses?.includes('file') ? FIRST[s.kind] : undefined;
 const RIGHT = { type: 'object', additionalProperties: false, required: ['right', 'why'], properties: { right: { type: 'boolean' }, why: { type: 'string', description: 'If it is wrong, what is wrong, in under 20 words. Otherwise empty.' } } };
+/** The model app failed in the middle of a check, which says nothing about the model. */
+export const COULD_NOT_RUN = 'This check could not run.';
 const WRONG = { type: 'object', additionalProperties: false, required: ['wrong'], properties: { wrong: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['row', 'why'], properties: { row: { type: 'integer' }, why: { type: 'string', description: 'What is wrong, in under 20 words.' } } } } } };
 
 /** The last turn: what kind of work it is, the task, and the form of the answer. */
@@ -155,7 +157,7 @@ export async function askStep(s: ReadyStep, a: Ask, i: Input): Promise<{ out: Ou
   if (s.kind === 'copy' && s.shape) return { out: { rows: lines.map(l => JSON.parse(l) as Record<string, unknown>) }, cut: true, found: steered };
   for (let now = lines; ;) {
     const g = groups(now, room);
-    if (!g.length) return { out: { rows: [] }, cut: true, found: [] };
+    if (!g.length) return { out: { rows: [] }, cut: true, found: steered };
     const next: Out[] = [];
     for (const part of g) next.push((await once(s, a, `<your-answers>\n${part.join('\n')}\n</your-answers>`, COMBINE + note, false)).out);
     if (next.length === 1) return { out: next[0]!, cut: true, found: steered };
@@ -194,7 +196,7 @@ export async function askCheck(s: ReadyStep, a: Ask, i: Pick<Input, 'text' | 'ea
     return v.right ? [] : [{ code: 'check_failed', why: String(v.why || 'The check says this is wrong.').slice(0, 200) }];
   } catch (e) {
     if (a.signal.aborted || (e instanceof LwError && ['model_offline', 'needs_confirmation'].includes(e.code))) throw e;
-    return missed('This check could not run.');
+    return missed(COULD_NOT_RUN);
   }
 }
 

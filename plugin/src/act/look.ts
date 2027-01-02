@@ -3,7 +3,7 @@
  * see, numbers what can be pressed or filled, and never gives the content of a secret field.
  */
 export interface SeenThing {
-  n: number; role: 'link' | 'button' | 'field'; /** What it says. */ label: string; /** All its words, also hidden ones. */ labels: string[];
+  n: number; role: 'link' | 'button' | 'field'; /** How it stands in the text: its number, kind and label, and then what it holds. */ wrote: [string, string]; /** What it says. */ label: string; /** All its words, also hidden ones. */ labels: string[];
   /** For a link: the whole address. Never shown to the model. */ href?: string;
   /** For a field. */ type?: string; value?: string; options?: string[]; required?: boolean; checked?: boolean;
   /** For a button: where pressing it really sends to, and if that only asks for a page. */ action?: string; asks?: boolean;
@@ -43,7 +43,10 @@ const SCRIPT = () => {
   };
   const named = (el: any) => tidy(el.getAttribute('aria-label') || byIds(el, 'aria-labelledby') || [...el.labels ?? []].map((l: any) => l.innerText).join(' ') || el.getAttribute('placeholder') || el.getAttribute('title') || el.getAttribute('name') || '').slice(0, 300);
   const words = (el: any) => [el.tagName === 'INPUT' ? el.value || el.alt || el.type : el.innerText, el.getAttribute('aria-label'), byIds(el, 'aria-labelledby'), el.getAttribute('title'), ...[...el.querySelectorAll?.('img[alt],svg[aria-label],svg title') ?? []].map((i: any) => i.getAttribute?.('alt') || i.getAttribute?.('aria-label') || i.textContent)].map(tidy).filter(Boolean).map(s => s.slice(0, 200));
-  const add = (el: any, role: string, label: string, more: object) => { const n = idOf(el); things.push({ n, role, label, labels: [label], form: formOf(el), ...more }); return n };
+  const flat = (s: string) => s.replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n');
+  const add = (el: any, role: string, label: string, more: object) => { const t = { n: idOf(el), role, label, labels: [label], form: formOf(el), ...more }; things.push(t); return t };
+  /** Puts a thing into the text, and keeps how it stands there, so what is really one can be told from text that looks like one. */
+  const put = (t: any, kind: string, says: string, holds = '') => { const head = `[${t.n}] ${kind} "${says}"`; t.wrote = [flat(head), flat(holds).trimEnd()]; out += ` ${head}${holds} ` };
   /** A button can send its form to another place, and in another way, than the form says. */
   const sends = (el: any) => {
     const f = el.form;
@@ -80,21 +83,21 @@ const SCRIPT = () => {
         else {
           const kind = rich ? 'rich' : tag === 'SELECT' ? 'select' : tag === 'TEXTAREA' ? 'long' : type || 'text', options = tag === 'SELECT' ? [...el.options].slice(0, 80).map((o: any) => tidy(o.label || o.text)) : undefined;
           const value = box ? '' : tag === 'SELECT' ? tidy(el.selectedOptions[0]?.label) : rich ? el.innerText.trim() : el.value;
-          const n = add(el, 'field', label, { type: kind, value: String(value ?? '').slice(0, 5000), required: !!el.required, ...(options && { options }), ...(box && { checked: !!el.checked }) });
-          out += ` [${n}] ${kind === 'rich' || kind === 'long' ? 'text box' : kind} "${label}"${box ? (el.checked ? ' (ticked)' : ' (not ticked)') : value ? ` = "${String(value).slice(0, 200)}"` : ''}${options ? ` choices: ${options.slice(0, 40).join(' | ')}` : ''}${el.required ? ' (needed)' : ''} `;
+          const t = add(el, 'field', label, { type: kind, value: String(value ?? '').slice(0, 5000), required: !!el.required, ...(options && { options }), ...(box && { checked: !!el.checked }) });
+          put(t, kind === 'rich' || kind === 'long' ? 'text box' : kind, label, `${box ? (el.checked ? ' (ticked)' : ' (not ticked)') : value ? ` = "${String(value).slice(0, 200)}"` : ''}${options ? ` choices: ${options.slice(0, 40).join(' | ')}` : ''}${el.required ? ' (needed)' : ''}`);
         }
       }
       return;
     }
-    if (isButton) { if (shown(el)) { const all = words(el), n = add(el, 'button', all[0] ?? '', { labels: all.length ? all : [''], ...sends(el), ...(el.disabled && { type: 'off' }) }); out += ` [${n}] button "${all[0] ?? 'no words on it'}"${el.disabled ? ' (off)' : ''} ` } return }
-    if (tag === 'A') { if (shown(el) || [...el.children].some(shown)) { const all = words(el), n = add(el, 'link', (all[0] ?? '').slice(0, 200), { href: el.href }); out += ` [${n}] link "${(all[0] ?? 'picture').slice(0, 200)}" ` } return }
+    if (isButton) { if (shown(el)) { const all = words(el), t = add(el, 'button', all[0] ?? '', { labels: all.length ? all : [''], ...sends(el), ...(el.disabled && { type: 'off' }) }); put(t, 'button', all[0] ?? 'no words on it', el.disabled ? ' (off)' : '') } return }
+    if (tag === 'A') { if (shown(el) || [...el.children].some(shown)) { const all = words(el), t = add(el, 'link', (all[0] ?? '').slice(0, 200), { href: el.href }); put(t, 'link', (all[0] ?? 'picture').slice(0, 200)) } return }
     if (tag === 'IMG') { const alt = tidy(el.alt); if (alt && shown(el)) out += ` (picture: ${alt.slice(0, 200)}) `; return }
     for (const c of (el.shadowRoot ?? el).childNodes) walk(c);
     if (tag === 'SLOT') for (const c of el.assignedNodes()) walk(c);
     if (BLOCK.test(tag)) out += '\n'; else if (/^T[DH]$/.test(tag)) out += ' | ';
   }
   if (document.body) walk(document.body);
-  return { doc: T.doc as string, url: location.href, title: tidy(document.title).slice(0, 300), text: out.replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim(), things, forms, password, pays, frames };
+  return { doc: T.doc as string, url: location.href, title: tidy(document.title).slice(0, 300), text: flat(out).trim(), things, forms, password, pays, frames };
 };
 export const LOOK = `(${SCRIPT})()`;
 
