@@ -9,7 +9,7 @@
 | 4. Private mode | Built. Every leak test in the brief passes on a fake model. On a real 4B model on a Mac, 18 of 164 planted details got past redaction at `auto`, and 10 with the extra privacy check. The 11 we published before came from older code on Linux. See [the measurement](stage-0.md#what-gets-past-redaction). Also built: per-folder [choices of what Claude can see](../docs/PRIVATE-FOLDERS.md#choose-what-claude-can-see) |
 | 5. Share it | Built: plugin, desktop file, document notes, README, privacy policy and [submission answers](../packaging/SUBMIT.md). The desktop file works in the Claude app on one Mac, including approve and reject. The plugin installs cleanly in Claude Code on Linux with a stand-in model. See [what has been tested](../README.md#what-has-been-tested) |
 
-**0.6.0, being built.** Jobs with several steps: eight ready-made ones, kept jobs and Claude's guidance are in. Eight fresh Claude sessions turned eight different requests (flat repairs, research abstracts, school reports, food bank deliveries, a legal chronology, builders' quotes, a counsellor's notes, job applications) into steps `start_job` accepts, with stand-in answers and no model. The ready-made jobs run from start to end in the engine, on a stand-in model that makes no mistakes. The Jobs screens (plan, trial, run, results, saving, keeping) are in the window. They were walked through in Chromium with invented files, and Claude playing a beginner reviewed them.
+**1.0.0, being built.** Jobs with several steps: eight ready-made ones, kept jobs and Claude's guidance are in. Eight fresh Claude sessions turned eight different requests (flat repairs, research abstracts, school reports, food bank deliveries, a legal chronology, builders' quotes, a counsellor's notes, job applications) into steps `start_job` accepts, with stand-in answers and no model. The ready-made jobs run from start to end in the engine, on a stand-in model that makes no mistakes. The Jobs screens (plan, trial, run, results, saving, keeping) are in the window. They were walked through in Chromium with invented files, and Claude playing a beginner reviewed them.
 
 **Windows.** All tests pass on a GitHub Windows machine. There, the Windows desktop file starts, runs a private job up to the approval page, opens that page in a browser, and can be deleted while its helper runs. A second account could not read the data folder or reach the helper. The plugin starts and runs the same job there. That used a stand-in model and no Claude app. Not yet tried: a real PC, the Claude app or Claude Code on Windows, or a real model there.
 
@@ -22,17 +22,7 @@
 
 **The final run.** On 2 January 2027, `qwen3.5:4b` (Ollama's ID 7f3251fa6878) ran the [second set](../fixtures/work-2/README.md) once, through steps, on a Mac, with version 45f9874. These figures now stand in Settings for exactly those model files, in place of the short check.
 
-| Work | Result | Pass mark | |
-|---|---|---|---|
-| Copy, fields | 493 of 546 (90.3%) | 95% | Missed |
-| Copy, whole files | 104 of 138 (75.4%) | 80% | Missed |
-| Sort | 115 of 118 (97.5%) | 90% | Passed |
-| Judge, averaged over each possible answer, then over 22 questions | 78.6% | 85% | Missed |
-| Write, texts without a fault found by code | 28 of 68 (41.2%) | 90% | Missed |
-| Check, claims judged right | 46 of 72 (63.9%) | 85% | Missed |
-| Check, wrong claims let through | 1 of 36 (2.8%) | at most 15% | Passed |
-
-These are the marks that the scores rest on. Over the whole run, two of nine marks were met.
+Two of nine marks were met: sorting, and wrong claims let through. [Every mark, with ranges](stage-0.md#kinds-of-work-through-steps).
 
 - **Judging:** the model tends to say yes when the right answer is no. It got 254 of 273 right where the answer was yes, and 104 of 133 where it was no. Counted plainly, 399 of 468 answers were right. That isn't the figure our mark is about.
 - **Checking:** it accepted only 11 of 36 right claims. So it catches mistakes, and doubts much that is fine.

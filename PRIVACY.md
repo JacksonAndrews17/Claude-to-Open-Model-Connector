@@ -95,7 +95,7 @@ What you say in the private chat, and what the model answers, is in memory only 
 
 Letters, tables and documents you choose to save, with the real details in them, go in your own folder and stay there until you delete them. Until you save them, the results of a job you keep from Claude are in memory only. In Settings you can have them kept in the `.halfdoor` folder instead, so that a restart doesn't lose them. They then stay there until you remove the job, remove the folder, delete old records or change that setting. Results from a mailbox are never kept that way.
 
-Apart from those, Halfdoor itself does not store private text that was never released. Your model app is a separate program and may. Ollama can save the full text of what a model read, in a form that can be read back. Version 0.3.0 and earlier do not prevent that. From version 0.6.0 Halfdoor prevents it by running its own copy of Ollama, and asks you first if it can't. Copies from earlier use may still be on your computer. [What we know about it, and how to clear them](LIMITATIONS.md). Other model apps may keep logs, so check their settings.
+Apart from those, Halfdoor itself does not store private text that was never released. Your model app is a separate program and may. Ollama can save the full text of what a model read, in a form that can be read back. Version 0.3.0 and earlier do not prevent that. From version 1.0.0 Halfdoor prevents it by running its own copy of Ollama, and asks you first if it can't. Copies from earlier use may still be on your computer. [What we know about it, and how to clear them](LIMITATIONS.md). Other model apps may keep logs, so check their settings.
 
 ## How long it is kept
 

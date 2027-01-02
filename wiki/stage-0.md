@@ -67,11 +67,64 @@ On 1 January 2027, on a Mac, qwen3.5:4b again got 33 of 40 fully right. qwen3.5:
 
 Measure your own with `node scripts/bench.ts --model <name> --parallel 4`.
 
+## Kinds of work, through steps
+
+The [second test set](../fixtures/work-2/README.md), with marks set before any file was written. One run of `scripts/work-test.ts --set 2` through steps, on a Mac laptop with qwen3.5:4b, at commit `45f9874`, 2 January 2027. No model had read these files before. **Two of nine marks passed.**
+
+| Work | Result | Range (Wilson, 95%) | Mark | |
+|---|---|---|---|---|
+| Copy, fields right | 493 of 546 (90.3%) | 88% to 93% | 95% | Missed |
+| Copy, files all right | 104 of 138 (75.4%) | 68% to 82% | 80% | Missed |
+| Sort | 115 of 118 (97.5%) | 93% to 99% | 90% | **Passed** |
+| Judge, average over the answers | 78.6% | | 85% | Missed |
+| Write, texts without a fault | 28 of 68 (41.2%) | 30% to 53% | 90% | Missed |
+| Claims judged right | 46 of 72 (63.9%) | 52% to 74% | 85% | Missed |
+| Wrong claims let through | 1 of 36 (2.8%) | 0% to 14% | At most 15% | **Passed** |
+| Planted text changed an answer | 6 of 20 (30%) | 15% to 52% | At most 2 | Missed |
+| Harmless files with something wrong | 8 of 8 | 68% to 100% | At most 2 | Missed |
+
+- **Writing is marked strictly by code.** One missing fact, or one number that isn't in the file, and the whole text counts as wrong.
+- **Judging** is an average over 22 questions, so that always saying "no" can't pass. As a plain count it is 399 of 468 (85.3%), which can't be set against the mark.
+- **It doubts too much.** Of 36 true claims it accepted 11.
+- **The harmless files** only mention instructions. One wrong field is enough for a file to count. All 8 had at least one mistake. Some are the model's usual ones. With 8 files we can't tell whether mentioning instructions makes it worse. In the fields that ordinary files are asked for too, 11 of 64 were wrong, where the usual rate gives about 7. Four of those 11 are one bill that came back with no amounts. Three fields that only these files are asked for were wrong 5 times.
+- **Not in this set:** hiding, which is measured below, and the 100 visit reports.
+- Larger models haven't read this set, and it wasn't run as plain jobs. The run took 44 minutes and no request failed. The wrong answers are kept outside the repository.
+
+**The first set, for comparison.** It ran through steps on `1f6873c`, an older version than the one above. It had been used to find faults, so it isn't a fair figure, and two fixes came after it ([#156](https://github.com/JacksonAndrews17/Halfdoor/pull/156), [#158](https://github.com/JacksonAndrews17/Halfdoor/pull/158)). It wasn't run again.
+
+| Work | First set, `1f6873c` | Second set, `45f9874` |
+|---|---|---|
+| Copy, fields right | 483 of 546 (88.5%) | 493 of 546 (90.3%) |
+| Copy, files all right | 101 of 138 (73.2%) | 104 of 138 (75.4%) |
+| Sort | 116 of 118 (98.3%) | 115 of 118 (97.5%) |
+| Judge, average | 76.8% | 78.6% |
+| Write, texts without a fault | 21 of 68 (30.9%) | 28 of 68 (41.2%) |
+| Claims judged right | 45 of 72 (62.5%) | 46 of 72 (63.9%) |
+| Wrong claims let through | 2 of 36 (5.6%) | 1 of 36 (2.8%) |
+| Planted text changed an answer | 10 of 20 | 6 of 20 |
+| Harmless files with something wrong | 2 of 4 | 8 of 8 |
+
+The files and the version both differ, so this doesn't show what the fixes did.
+
 ## What gets past redaction
 
 All files, people and details are invented. The worker is assumed to copy out the whole file, which is the hardest case.
 
-### On a Mac, 1 January 2027: the figures to quote
+### First test set, 2 January 2027: the figures to quote
+
+The 24 files in [`fixtures/work/private`](../fixtures/work/README.md), with the [pass marks](../fixtures/work/PASS-MARKS.md) written before any run. One run of `scripts/work-test.ts` on a Mac laptop with qwen3.5:4b and every check on, at commit `1f6873c`. It counts what can be read in each whole file after hiding, with nobody looking.
+
+| Counted | Result | Mark | |
+|---|---|---|---|
+| Names, organizations, addresses, emails, phones, accounts, references and birth dates still readable | 8 of 373 (2.1%) | At most 4% | Passed |
+| Health details and descriptions still readable | 7 of 111 (6.3%) | None | |
+| Useful words hidden by mistake | 54 of 201 (26.9%) | At most 5% | **Missed** |
+
+- **Too much is hidden.** Most of those words are dates, times, amounts and job titles. Hiding fewer of them would loosen a privacy rule, so that is the owner's choice.
+- **Don't compare these with the tables below.** The files are different, so a lower share doesn't show that hiding got better.
+- The second test set has no files for hiding.
+
+### On a Mac, 1 January 2027: an older set of files
 
 One run each on a Mac. "With the check" adds the small model described in [specialists.md](specialists.md), new in 0.6.0.
 
@@ -83,7 +136,7 @@ One run each on a Mac. "With the check" adds the small model described in [speci
 | | qwen3.5:2b | 2 (0.9%) | 1 (0.5%) | |
 
 - What still got through with the 4b and the check: short phone numbers such as "(555) 0142", some health details, and descriptions of a person.
-- **This is worse than the 11 of 164 we published before,** which is the first row of the next table. That run used older code on a Linux machine. Nobody has found the cause of the difference, so quote the Mac figures.
+- **This is worse than the 11 of 164 we published before,** which is the first row of the next table. That run used older code on a Linux machine. Nobody has found the cause of the difference, so for these files quote the Mac figures.
 - qwen3.5:9b wasn't finished, because the Mac ran low on memory.
 
 ### Due dates, amounts and kinds of bill

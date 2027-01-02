@@ -141,7 +141,8 @@ test('cancel and Stop everything halt work at once, and nothing follows', async 
 });
 
 test('model going away mid-job: resumes if it comes back, fails if it does not', async () => {
-  const s = await setup({ parallel: 1, model: { delayMs: 60 } });
+  // Windows can take longer than the usual 400 ms to say that nothing answers at an address. The model would then be back, and the job already given up.
+  const s = await setup({ parallel: 1, model: { delayMs: 60 }, core: { offlineGraceMs: 3_000 } });
   try {
     const a = await s.core.startJob(me, job);
     await new Promise(r => setTimeout(r, 90)); await s.fake.setOffline(true);

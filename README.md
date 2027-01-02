@@ -178,11 +178,23 @@ Everything else Halfdoor saves is in a folder called `.halfdoor` in your home fo
 
 ## How good is it?
 
-Local models make mistakes, and small ones make more. The figures in the table are from an older version. All are from small models and made-up files, and larger models haven't been measured yet.
+Local models make mistakes, and small ones make more. **With the small model we tested, Halfdoor sorts well and gives a useful first draft when it copies details. Judging, writing and checking need a person to read them.** Don't use any of it unread for legal, medical or money matters. Larger models haven't been measured in this test.
 
-In jobs with steps, on new made-up files, `qwen3.5:4b` copied 493 of 546 details right, sorted 115 of 118 right, and wrote 28 of 68 texts without a fault. As a checker it caught 35 of 36 wrong answers, but doubted 25 of 36 right ones. [All figures](wiki/status.md).
+One run through the steps of a job, with `qwen3.5:4b` on a Mac laptop. It used our [second test set](fixtures/work-2/README.md): invented files that no model had read before.
 
-Our test asked for every short-notice clause in 40 invented contracts:
+| Kind of work | Result | Our own mark |
+|---|---|---|
+| Sort files into groups | 115 of 118 right (97.5%) | 90%, passed |
+| Copy details | 493 of 546 details right (90.3%), and 104 of 138 files without a mistake (75.4%) | 95% and 80%, missed |
+| Judge, such as whether something is urgent | 78.6% right | 85%, missed |
+| Write a reply or summary | 28 of 68 without a fault (41.2%) | 90%, missed |
+| Check whether a claim about a file is true | 46 of 72 right (63.9%) | 85%, missed |
+| Wrong claims it let through | 1 of 36 (2.8%) | At most 15%, passed |
+| Text planted in a file changed the answer | 6 of 20 files | At most 2, missed |
+
+Writing is marked strictly: one missing fact or one made-up number counts as a fault. When it checks, it doubts too much: it caught 35 of 36 wrong claims, and also doubted 25 of 36 that were true. So a warning is a reason to look, not proof of a mistake. [All results](wiki/stage-0.md#kinds-of-work-through-steps).
+
+**An older test** asked one question, without steps. It wanted every short-notice clause in 40 invented contracts:
 
 | Model | Time | Contracts fully right | Clauses missed | Wrongly added |
 |---|---|---|---|---|
@@ -197,29 +209,32 @@ That makes it useful for a first pass that you or Claude then check, not for a f
 
 ### How much does hiding miss?
 
-We planted 164 private details in 12 invented files, had the model copy each file out in full, which is the worst case, and counted what got through. These are single runs on one Mac. Your files may do worse.
+We hid details in 24 invented files, our [first test set](fixtures/work/README.md), ran `qwen3.5:4b` with every check on, and counted what could still be read when nobody looks at the answers. This is one run on one Mac laptop. Your files may do worse.
 
-| Who reads the answers | `qwen3.5:4b` | `qwen3.5:2b` |
-|---|---|---|
-| Nobody (`auto`), without the extra privacy check | 18 of 164 | 21 of 164 |
-| Nobody (`auto`), with the extra privacy check | 10 of 164 | 12 of 164 |
-| You, when an answer looks private (`ask_if_flagged`), with the check | 0 of 164 | 2 of 164 |
-| You, every time (`ask_every`), where every folder starts | You read everything first, so what you miss gets through | The same |
+| In the first test set | Count |
+|---|---|
+| Names, organizations, addresses, numbers and birth dates still readable | 8 of 373 (2.1%) |
+| Health details and descriptions of a person still readable | 7 of 111 (6.3%) |
+| Useful words hidden by mistake | 54 of 201 (26.9%) |
 
-The extra privacy check is new in 0.6.0, which isn't out yet. It comes inside the desktop download. In Claude Code you add it during setup, once 0.6.0 is out.
+The last row missed our own mark of 5% by far. Most of those words were dates, times, amounts and job titles, and Claude works with less when they are gone.
 
-What still got through with `qwen3.5:4b` and the check: short phone numbers such as "(555) 0142", some health details, and descriptions of a person. Look hardest for those.
+**Reading the answers helps most.** In an older test on 12 other files with 164 details, 18 got through without the extra privacy check and 10 with it. When answers that look private waited for a person, it was 0. With the smaller `qwen3.5:2b` it was 21, 12 and 2. The files were different, so the two tests can't be compared. Every folder starts with you reading everything.
+
+The extra privacy check is new in 1.0.0, which isn't out yet. It comes inside the desktop download. In Claude Code you add it during setup, once 1.0.0 is out.
+
+What still got through in the older test with `qwen3.5:4b` and the check: short phone numbers such as "(555) 0142", some health details, and descriptions of a person. Look hardest for those.
 
 **Health details are the hardest to hide.** In a separate test on 30 invented files, 37 of 340 could still be read with `qwen3.5:4b` and every check on. About one in nine ordinary words in the files about health was hidden too. Read answers about health with extra care. [More on this](LIMITATIONS.md).
 
-**We used to say 11 of 164 here, and that was too good.** It came from an older version on a Linux computer. The same test on a Mac gave 18, and we don't know why they differ. [How we measured](wiki/stage-0.md#what-gets-past-redaction).
+**For the older test we first published 11 of 164, and that was too good.** It came from an older version on a Linux computer. The same test on a Mac gave 18, and we don't know why they differ. [How we measured](wiki/stage-0.md#what-gets-past-redaction).
 
 ## What has been tested
 
 | Tested | Not tested yet |
 |---|---|
 | The desktop file as it is now: started and run up to your review on GitHub's own Mac and Windows computers, and a whole private job on Linux, all with a stand-in model | This version in the Claude app, or used by a person outside the project |
-| Jobs with steps, from the plan to saved files, with a stand-in model. The saved files opened in LibreOffice | A real model doing these jobs, the Jobs screen on a Mac or PC, and the files in Word, Excel or Numbers |
+| Jobs with steps, from the plan to saved files, with a stand-in model. The saved files opened in LibreOffice. Each kind of step with a real `qwen3.5:4b` on invented files | Larger models in these jobs, the Jobs screen on a Mac or PC, and the files in Word, Excel or Numbers |
 | Acting on websites, with made-up websites and a stand-in for the model, attacks included. A few tasks with a real 4B model on made-up websites. It followed planted orders wherever the settings let it | A real model on real websites, a Mac or Windows |
 | Looking things up online, with stand-ins for the model and the websites, attacks included. One search with made-up words on the real Parallel | A real model, real websites, or Brave and SearXNG themselves |
 | How good your model is: the whole short check with one real 4B model, and our larger test with the same model. The short check was too kind about checking answers | Other models, LM Studio, and whether scores hold for real jobs |

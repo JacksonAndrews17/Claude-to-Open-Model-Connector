@@ -21,7 +21,7 @@ Both are needed because the Claude app ignores a plugin's local server in ordina
    - `[Halfdoor for Mac](https://github.com/JacksonAndrews17/Halfdoor/releases/latest/download/Halfdoor-Mac.mcpb)`
    - `[Halfdoor for Windows](https://github.com/JacksonAndrews17/Halfdoor/releases/latest/download/Halfdoor-Windows.mcpb)`
 
-   Also take out "isn't out yet" and "once 0.6.0 is out" under "How much does hiding miss?".
+   Also take out "isn't out yet" and "once 1.0.0 is out" under "How much does hiding miss?".
 4. Run `claude plugin validate ./plugin --profile directory --strict`.
 5. Merge to `main`. People with the plugin get the new version from there.
 6. Make the small model for finding private details: `pip install onnx==1.24.0 numpy`, then `python scripts/specialist-model.py`. The next step stops if its files aren't exactly the expected ones.
@@ -42,6 +42,14 @@ The Claude Code plugin can't carry the small model, because its files have to be
 3. Download both model files from the public page and compare their SHA-256 with `src/private/specialist-files.ts`.
 4. Check that `releases/latest` still opens the newest version of Halfdoor.
 5. Add the model in a real copy of the plugin, before submitting to the directory.
+
+**The online page** has a release of its own, `finding-models-1`, with the two models that find private details in the browser. The desktop file and the plugin don't use it. `service/models.ts` downloads from it when the page is built, so publish it before the page goes online. The files are `finder-light.onnx` and `finder-standard.onnx`, and their checksums are in `service/src/files.ts`. Publish it the same way, with the repository's `LICENSE` and `CREDITS.md`:
+
+   ```
+   gh release create finding-models-1 --prerelease --latest=false --title "Models for the online page, 1" --notes "Two small models that find private details in the browser. Where they come from is in CREDITS.md." finder-light.onnx finder-standard.onnx LICENSE CREDITS.md
+   ```
+
+The order is: `private-details-1`, `finding-models-1`, then the version itself as the latest.
 
 Never change the files in a published model release. A new model gets a new name, such as `private-details-2`.
 

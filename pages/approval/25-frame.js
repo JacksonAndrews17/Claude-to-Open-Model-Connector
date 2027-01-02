@@ -234,7 +234,7 @@
     ui.saved.dataset.v = old || '';
     ui.saved.replaceChildren(...(!old ? [] : [el('div', { class: 'banner' },
       el('span', { class: 'grow' }, el('strong', null, 'Ollama may have saved texts it read earlier. '),
-        'That can include files it read for Halfdoor before version 0.6.0. Leave Ollama open for a day without using it, and it clears them by itself. To clear them now, quit Ollama, press \u201cShow me\u201d, delete the folder \u201c', bdi(old.split(/[\\/]/).pop()), '\u201d there, and empty your trash. Your models stay.'),
+        'That can include files it read for Halfdoor before version 1.0.0. Leave Ollama open for a day without using it, and it clears them by itself. To clear them now, quit Ollama, press \u201cShow me\u201d, delete the folder \u201c', bdi(old.split(/[\\/]/).pop()), '\u201d there, and empty your trash. Your models stay.'),
       button('Show me', () => act('savedat', '/api/saved-folder', {}, 'The folder is open in another window.')),
       button('Got it', () => act('saved', '/api/settings', { saved_seen: true }, 'Halfdoor won\u2019t show this again.'), { class: 'quiet' }))]));
   }
