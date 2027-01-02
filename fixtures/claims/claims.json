@@ -1,0 +1,1202 @@
+[
+ {
+  "file": "files/01.txt",
+  "claim": "The invoice total came to £2,613.60, and £1,813.60 is still outstanding after the deposit.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/01.txt",
+  "claim": "The utility room door that arrived split was replaced free, and the workmanship guarantee lasts twelve months.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/01.txt",
+  "claim": "Apart from disposal, the three other items of work add up to £2,133 before VAT is applied.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/01.txt",
+  "claim": "Brackenfold recorded an £800 deposit from the customer, received on 10 March 2026.",
+  "right": false,
+  "why_kind": "number"
+ },
+ {
+  "file": "files/01.txt",
+  "claim": "The guarantee excludes damp-related movement, and a claim must be made in writing within 14 days.",
+  "right": false,
+  "why_kind": "extra"
+ },
+ {
+  "file": "files/02.txt",
+  "claim": "The tenant is not allowed to sublet the flat, whether the whole of it or only a part.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/02.txt",
+  "claim": "A tenant who reports a leak two days after spotting it has missed the deadline, although plumbing repairs are the landlord's job.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/02.txt",
+  "claim": "A tenant who leaves early after six months, with two months' notice, must always pay a month's rent as a break fee.",
+  "right": false,
+  "why_kind": "condition"
+ },
+ {
+  "file": "files/02.txt",
+  "claim": "Wrenfield is the one renting the flat, and Vogt owns it and holds the deposit.",
+  "right": false,
+  "why_kind": "swapped"
+ },
+ {
+  "file": "files/02.txt",
+  "claim": "Smoking is allowed on the shared stairwell but banned inside the flat and on the rear balcony.",
+  "right": false,
+  "why_kind": "reversed"
+ },
+ {
+  "file": "files/03.txt",
+  "claim": "The committee agreed to spend no more than £200 on a lockable steel cabinet, which Pim will source.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/03.txt",
+  "claim": "The suggestion of fitting a camera was turned down because of what it would cost and worries about privacy.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/03.txt",
+  "claim": "Five committee members attended the April meeting, and one other person sent apologies for not coming.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/03.txt",
+  "claim": "Rhona gave the treasurer's report and Kwabena will write to the holders of plots 6 and 19.",
+  "right": false,
+  "why_kind": "swapped"
+ },
+ {
+  "file": "files/03.txt",
+  "claim": "The open day is planned for Saturday 27 June and will run from 11am until 3pm.",
+  "right": false,
+  "why_kind": "number"
+ },
+ {
+  "file": "files/04.txt",
+  "claim": "With the extra room, the hotel offers 21 twins, which is enough for all 42 attendees to share in pairs.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/04.txt",
+  "claim": "Priyanka expects to send the rooming list four days before the date by which the hotel needs it.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/04.txt",
+  "claim": "City tax of 4 euros per person per night is paid at check-out, and Priyanka will settle it by company card.",
+  "right": false,
+  "why_kind": "extra"
+ },
+ {
+  "file": "files/04.txt",
+  "claim": "The riverside restaurant quoted 39 euros a head for three courses, with wine charged as an extra.",
+  "right": false,
+  "why_kind": "mixed"
+ },
+ {
+  "file": "files/04.txt",
+  "claim": "Rooms can be cancelled after 30 September without any charge being made by the hotel.",
+  "right": false,
+  "why_kind": "condition"
+ },
+ {
+  "file": "files/05.txt",
+  "claim": "A pallet of returned sockets awaiting inspection has been left out of the EL-340 stock figure.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/05.txt",
+  "claim": "Three of the eight stock lines listed are at or below their reorder point this week.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/05.txt",
+  "claim": "Protective gloves are running dangerously short, so a rush purchase of sixty boxes was put in on 22 May.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/05.txt",
+  "claim": "The 2.5mm cable reels are supplied by Lumenreach, which has a lead time of eight days.",
+  "right": false,
+  "why_kind": "mixed"
+ },
+ {
+  "file": "files/05.txt",
+  "claim": "The two reels with damaged flanges have been left out of the count because the cable is unusable.",
+  "right": false,
+  "why_kind": "reversed"
+ },
+ {
+  "file": "files/06.txt",
+  "claim": "Dr Marsh thinks the patient is in the early stages of rheumatoid arthritis with a positive antibody result.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/06.txt",
+  "claim": "He has a family history of the disease through his mother, yet his hand X-rays showed no erosions.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/06.txt",
+  "claim": "The patient was started on methotrexate 25 mg once a week, with weekly folic acid on a different day.",
+  "right": false,
+  "why_kind": "number"
+ },
+ {
+  "file": "files/06.txt",
+  "claim": "Dr Marsh will telephone him after four weeks, and the nurse specialist will see him in twelve weeks.",
+  "right": false,
+  "why_kind": "swapped"
+ },
+ {
+  "file": "files/06.txt",
+  "claim": "The GP practice is asked to take his blood tests, and he has been given a printed monitoring booklet.",
+  "right": false,
+  "why_kind": "extra"
+ },
+ {
+  "file": "files/07.txt",
+  "claim": "Hybrid staff must attend the office at least two days a week, including the team's anchor day.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/07.txt",
+  "claim": "An agency worker cannot use this policy, and drivers and warehouse operatives are likewise outside it.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/07.txt",
+  "claim": "Someone whose hybrid arrangement starts on 1 March must claim the desk allowance, with receipts, before June.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/07.txt",
+  "claim": "No employee may make a request for hybrid working until they have completed three months' service.",
+  "right": false,
+  "why_kind": "condition"
+ },
+ {
+  "file": "files/07.txt",
+  "claim": "Staff may work from countries outside the EU for up to 20 working days with written approval.",
+  "right": false,
+  "why_kind": "reversed"
+ },
+ {
+  "file": "files/08.txt",
+  "claim": "One of the Tris tubes came open during heating, so its reading was left out of that buffer's average.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/08.txt",
+  "claim": "The HEPES average was nine percentage points higher than the phosphate average in this run.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/08.txt",
+  "claim": "Takahashi concludes that HEPES is clearly the best buffer and that no repeat run is needed.",
+  "right": false,
+  "why_kind": "reversed"
+ },
+ {
+  "file": "files/08.txt",
+  "claim": "Phosphate buffer was prepared fresh that morning, while the HEPES and Tris stocks were two weeks old.",
+  "right": false,
+  "why_kind": "mixed"
+ },
+ {
+  "file": "files/08.txt",
+  "claim": "The pH of the Tris samples was measured after heating and had dropped from its starting value.",
+  "right": false,
+  "why_kind": "extra"
+ },
+ {
+  "file": "files/09.txt",
+  "claim": "The hall costs £120 plus a £50 deposit that is returned if it is left clean.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/09.txt",
+  "claim": "Jodie is making the cake, which will be a lemon sponge because Nan hates fruit cake.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/09.txt",
+  "claim": "If all eleven adults pay, there will be £55 left for flowers after buying the bench.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/09.txt",
+  "claim": "Uncle Ray is making the sandwiches and Mum is providing the sausage rolls for the party.",
+  "right": false,
+  "why_kind": "swapped"
+ },
+ {
+  "file": "files/09.txt",
+  "claim": "Mum plans to collect Nan at 2.30 and wants most guests to be there by 3.15.",
+  "right": false,
+  "why_kind": "number"
+ },
+ {
+  "file": "files/10.txt",
+  "claim": "The job is a temporary one lasting a year, filling in for someone on parental leave, and might be extended.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/10.txt",
+  "claim": "Applicants do not need to have worked in a library, but they must pass a police check before starting.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/10.txt",
+  "claim": "The post offers 16 hours a week at NZ$27.40 an hour, plus a yearly training allowance.",
+  "right": false,
+  "why_kind": "extra"
+ },
+ {
+  "file": "files/10.txt",
+  "claim": "Applications close at 5pm on Friday 26 June 2026, with interviews in the week of 29 June.",
+  "right": false,
+  "why_kind": "number"
+ },
+ {
+  "file": "files/10.txt",
+  "claim": "The successful applicant will be expected to lock up the building alone at closing time from the start.",
+  "right": false,
+  "why_kind": "condition"
+ },
+ {
+  "file": "files/11.txt",
+  "claim": "Children may keep their own asthma inhalers, but other medicine must be given to Mr Lowe.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/11.txt",
+  "claim": "A family on free school meals pays £92.50 in all, and can still speak to Mrs Bhatt if cost is difficult.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/11.txt",
+  "claim": "A family paying the full price will owe £145 after the deposit has been paid.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/11.txt",
+  "claim": "The £40 deposit will be refunded to families if their child is later unable to go.",
+  "right": false,
+  "why_kind": "reversed"
+ },
+ {
+  "file": "files/11.txt",
+  "claim": "Wellington boots must be brought from home, while waterproof trousers can be borrowed from the centre.",
+  "right": false,
+  "why_kind": "mixed"
+ },
+ {
+  "file": "files/12.txt",
+  "claim": "When the reservoir fills up, the machine turns itself off without anyone needing to act.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/12.txt",
+  "claim": "A white unit costs 189 euros at recommended price, so the slate grey one costs 199 euros.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/12.txt",
+  "claim": "The dehumidifier is designed for rooms of up to 50 square metres, such as flats and home offices.",
+  "right": false,
+  "why_kind": "number"
+ },
+ {
+  "file": "files/12.txt",
+  "claim": "The compressor is covered for five years in total on every unit, with no further step needed.",
+  "right": false,
+  "why_kind": "condition"
+ },
+ {
+  "file": "files/12.txt",
+  "claim": "The unit draws 210 W and includes a humidity display that changes colour as the air dries.",
+  "right": false,
+  "why_kind": "extra"
+ },
+ {
+  "file": "files/13.txt",
+  "claim": "The desk recorded 1,240 tickets between July and September, up from 1,050 in the previous quarter.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/13.txt",
+  "claim": "The one missed top-priority target was the phone outage, which took more than twice the four-hour limit.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/13.txt",
+  "claim": "Lower-urgency jobs with a five-day deadline beat their goal, but those due within a day fell short.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/13.txt",
+  "claim": "Joel Brandt starts on 12 October to replace Mei-Lin Chou, who left at the end of August.",
+  "right": false,
+  "why_kind": "swapped"
+ },
+ {
+  "file": "files/13.txt",
+  "claim": "Money has been agreed for the server room cooling unit but not for replacing the old devices.",
+  "right": false,
+  "why_kind": "reversed"
+ },
+ {
+  "file": "files/14.txt",
+  "claim": "An order worth 60 euros before tax would end up carrying a 12 euro delivery charge.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/14.txt",
+  "claim": "The dairy can stop bringing goods if a bill remains unpaid more than thirty days past its due date.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/14.txt",
+  "claim": "Café Brisant gets a 3% discount in every month when its purchases go over 1,500 euros.",
+  "right": false,
+  "why_kind": "condition"
+ },
+ {
+  "file": "files/14.txt",
+  "claim": "The Supplier has 14 days to pay invoices, which the Buyer issues to it every week.",
+  "right": false,
+  "why_kind": "mixed"
+ },
+ {
+  "file": "files/14.txt",
+  "claim": "Prices stay fixed for twelve months and may then be changed with 30 days' written notice.",
+  "right": false,
+  "why_kind": "number"
+ },
+ {
+  "file": "files/15.txt",
+  "claim": "All three sand dams were holding water, although the one at Mbuani has a cracked wing wall.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/15.txt",
+  "claim": "Kithumba still needs 7,500 shillings beyond what its committee has raised, and its pump has been broken since February.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/15.txt",
+  "claim": "At Kithumba the broken part is the rising main, and no quote for repairing it has been obtained yet.",
+  "right": false,
+  "why_kind": "mixed"
+ },
+ {
+  "file": "files/15.txt",
+  "claim": "The tank at Ikalyoni Primary is about half full, while the Wote Road gutter has come away.",
+  "right": false,
+  "why_kind": "swapped"
+ },
+ {
+  "file": "files/15.txt",
+  "claim": "The crack at Mbuani is about a metre long and was caused by flooding during April.",
+  "right": false,
+  "why_kind": "extra"
+ },
+ {
+  "file": "files/16.txt",
+  "claim": "The insurer has agreed to pay for harm the leak did to the ceiling, kitchen cabinets and flooring.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/16.txt",
+  "claim": "Using the approved contractor would mean paying only the £350 excess, and the repairs would be guaranteed for five years.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/16.txt",
+  "claim": "The insurer will pay for repairing the burst pipe as well as the damage that the water caused.",
+  "right": false,
+  "why_kind": "reversed"
+ },
+ {
+  "file": "files/16.txt",
+  "claim": "After the excess is taken off, the amount payable to Ms Nwachukwu is £2,295.",
+  "right": false,
+  "why_kind": "number"
+ },
+ {
+  "file": "files/16.txt",
+  "claim": "Payment will reach the customer's bank account within five working days, whether or not she accepts in writing.",
+  "right": false,
+  "why_kind": "condition"
+ },
+ {
+  "file": "files/17.txt",
+  "claim": "Northgate raised its monthly fee by 2 euros on 1 March, while the other sites kept theirs unchanged.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/17.txt",
+  "claim": "Across the three sites, 296 new members joined in January 2026.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/17.txt",
+  "claim": "Quayside's March leavers numbered 45, and the manager thinks the pool closure explains some of them.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/17.txt",
+  "claim": "Elm Park took 30,400 euros in revenue in February and ran 56 classes that month.",
+  "right": false,
+  "why_kind": "mixed"
+ },
+ {
+  "file": "files/17.txt",
+  "claim": "Elm Park lost its evening yoga teacher at the end of February after a dispute over pay.",
+  "right": false,
+  "why_kind": "extra"
+ },
+ {
+  "file": "files/18.txt",
+  "claim": "From early November, people ringing and people using the website will get access to same-day slots simultaneously.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/18.txt",
+  "claim": "Reception should automatically offer double appointments to anyone flagged with a learning disability.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/18.txt",
+  "claim": "A double appointment should only ever be given when a clinician has specifically asked for one.",
+  "right": false,
+  "why_kind": "condition"
+ },
+ {
+  "file": "files/18.txt",
+  "claim": "Patients who miss two appointments within six months may be removed from the practice list.",
+  "right": false,
+  "why_kind": "reversed"
+ },
+ {
+  "file": "files/18.txt",
+  "claim": "Femi is recording the new phone menu, and Devika will run the second briefing on the 30th.",
+  "right": false,
+  "why_kind": "swapped"
+ },
+ {
+  "file": "files/19.txt",
+  "claim": "Every club must hold at least CA$2 million of public liability cover and send in the certificate.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/19.txt",
+  "claim": "A youth team booking two matches would pay CA$90 in booking fees altogether.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/19.txt",
+  "claim": "Footwear with metal studs is banned on the artificial surface, which is the third pitch.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/19.txt",
+  "claim": "Pitches 2 and 3 are floodlit and may be used until 9pm, but pitch 1 has no lights.",
+  "right": false,
+  "why_kind": "mixed"
+ },
+ {
+  "file": "files/19.txt",
+  "claim": "Youth teams pay CA$90 per match and adult teams pay CA$45, with the fee due at the time of booking.",
+  "right": false,
+  "why_kind": "swapped"
+ },
+ {
+  "file": "files/20.txt",
+  "claim": "Mr Novak's drain output fell by 150 ml compared with the previous night, and he is limited to sips of clear fluids.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/20.txt",
+  "claim": "The patient with a skin infection on the leg is due her next dose through the drip at midday.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/20.txt",
+  "claim": "Mr Galloway's blood sugar was 4.3 at 03:00 and had risen to 6.1 when rechecked.",
+  "right": false,
+  "why_kind": "number"
+ },
+ {
+  "file": "files/20.txt",
+  "claim": "Mr Galloway must remain nil by mouth this morning because his scan is still going ahead.",
+  "right": false,
+  "why_kind": "reversed"
+ },
+ {
+  "file": "files/20.txt",
+  "claim": "Mrs Ashworth's daughter will phone at 10 and also plans to visit during the afternoon.",
+  "right": false,
+  "why_kind": "extra"
+ },
+ {
+  "file": "files/21.txt",
+  "claim": "Of the replies received, those objecting outnumbered those in support by thirteen.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/21.txt",
+  "claim": "The proposal falls one flat short of the size at which affordable housing would be required, so none is sought.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/21.txt",
+  "claim": "Officers recommend approval with conditions, but councillors on the committee are free to decide otherwise.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/21.txt",
+  "claim": "No work of any kind may begin on the site until remediation of the contamination has been agreed.",
+  "right": false,
+  "why_kind": "condition"
+ },
+ {
+  "file": "files/21.txt",
+  "claim": "Construction would be allowed 8am to 6pm on Saturdays and 8am to 1pm on weekdays.",
+  "right": false,
+  "why_kind": "mixed"
+ },
+ {
+  "file": "files/22.txt",
+  "claim": "Most of the tasters liked the third version more than the second, though one thought the spice overpowering.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/22.txt",
+  "claim": "At the proposed price, each loaf would sell for £2.75 more than it costs to make.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/22.txt",
+  "claim": "Trial B raised the hydration to 82% and extended the proof to two hours.",
+  "right": false,
+  "why_kind": "number"
+ },
+ {
+  "file": "files/22.txt",
+  "claim": "Sesame must be declared on the label because the seed supplier packs them on a shared line with sesame paste.",
+  "right": false,
+  "why_kind": "extra"
+ },
+ {
+  "file": "files/22.txt",
+  "claim": "The rye loaf may be sold on the same day it is baked once it goes on the menu on 1 October.",
+  "right": false,
+  "why_kind": "reversed"
+ },
+ {
+  "file": "files/23.txt",
+  "claim": "Route 31 is being withdrawn, and passengers are pointed to route 14 or the bookable minibus.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/23.txt",
+  "claim": "A rider aged 70 boarding at 8am on a Wednesday would not get half fare, as that is in the morning peak.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/23.txt",
+  "claim": "The monthly pass is going up by four dollars, while the day pass costs the same as before.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/23.txt",
+  "claim": "Riders can change buses free within 90 minutes of first boarding, however they pay their fare.",
+  "right": false,
+  "why_kind": "condition"
+ },
+ {
+  "file": "files/23.txt",
+  "claim": "Route 14 is being extended to the college campus, and route 22 will now run every 12 minutes.",
+  "right": false,
+  "why_kind": "swapped"
+ },
+ {
+  "file": "files/24.txt",
+  "claim": "Patching up the existing chairs would do nothing to solve the problem of how uncomfortable they are.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/24.txt",
+  "claim": "Even using the reserve, and if the appeal and offer come through, option B would be £7,000 short.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/24.txt",
+  "claim": "Option B would provide 210 retractable seats and require the auditorium to close for ten weeks.",
+  "right": false,
+  "why_kind": "mixed"
+ },
+ {
+  "file": "files/24.txt",
+  "claim": "Complaints about the comfort of the seating went up from 11 in 2024 to 57 in 2025.",
+  "right": false,
+  "why_kind": "number"
+ },
+ {
+  "file": "files/24.txt",
+  "claim": "The Northwick Foundation's money can be used towards option A but not towards options B or C.",
+  "right": false,
+  "why_kind": "reversed"
+ },
+ {
+  "file": "files/25.txt",
+  "claim": "Tamsin can see four disconnections logged since the 24th and knows of no fault in the area.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/25.txt",
+  "claim": "Rafael will not be charged for an engineer's call-out if the problem turns out to be the company's.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/25.txt",
+  "claim": "The internet light turns red during the drops, which Tamsin says indicates a line problem rather than the wifi.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/25.txt",
+  "claim": "A £65 charge applies to every engineer visit that is booked after the 48-hour test.",
+  "right": false,
+  "why_kind": "condition"
+ },
+ {
+  "file": "files/25.txt",
+  "claim": "Tamsin added a £5 goodwill credit and offered to send Rafael a replacement router.",
+  "right": false,
+  "why_kind": "extra"
+ },
+ {
+  "file": "files/26.txt",
+  "claim": "A holder aged 70 renting a full plot would pay £36 a year after the reduction.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/26.txt",
+  "claim": "Someone with six hens is within the limit, but they would not be allowed to keep a cockerel with them.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/26.txt",
+  "claim": "Holders may water their plots from the site troughs using a hosepipe or a pump.",
+  "right": false,
+  "why_kind": "reversed"
+ },
+ {
+  "file": "files/26.txt",
+  "claim": "Sheds up to 3.4 m by 1.8 m may be put up without asking the Council.",
+  "right": false,
+  "why_kind": "number"
+ },
+ {
+  "file": "files/26.txt",
+  "claim": "The holder may end the licence for overdue rent, and the Council may give up the plot by writing.",
+  "right": false,
+  "why_kind": "swapped"
+ },
+ {
+  "file": "files/27.txt",
+  "claim": "Payment failed because the provider rejects amounts that have three decimal places.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/27.txt",
+  "claim": "It was two hours and thirty-five minutes from the first failed payment until the fix was confirmed.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/27.txt",
+  "claim": "Nobody noticed the machine-generated warning, since the place it was posted had been silenced after noisy testing.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/27.txt",
+  "claim": "Hollis phoned a customer after Yusuf, who was on the night support rota, emailed to report it.",
+  "right": false,
+  "why_kind": "swapped"
+ },
+ {
+  "file": "files/27.txt",
+  "claim": "Ana was given the job of rounding the charge amount in one place, and this is done.",
+  "right": false,
+  "why_kind": "mixed"
+ },
+ {
+  "file": "files/28.txt",
+  "claim": "Dropping the dinner receipt brings the claim to €897, which is within the €900 that was approved in advance.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/28.txt",
+  "claim": "A proper breakdown of the printing bill, or a signed form in its place, is wanted before August ends.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/28.txt",
+  "claim": "The amount that can be paid now, leaving out the poster printing, is €862.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/28.txt",
+  "claim": "The hotel charge was for three nights at €136 a night, giving €378 altogether.",
+  "right": false,
+  "why_kind": "number"
+ },
+ {
+  "file": "files/28.txt",
+  "claim": "Professor Selvadurai approved the trip, and Dr Bergqvist is the person claiming the expenses.",
+  "right": false,
+  "why_kind": "swapped"
+ },
+ {
+  "file": "files/29.txt",
+  "claim": "The X-rays showed no obstruction, and the blood results were consistent with mild pancreatitis.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/29.txt",
+  "claim": "After the £200 deposit, £371.40 remains to be paid when Biscuit is collected.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/29.txt",
+  "claim": "If the dog's droppings turn black, the owner should stop the liquid painkiller and phone the surgery.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/29.txt",
+  "claim": "The omeprazole is to be given twice daily with food for three days after discharge.",
+  "right": false,
+  "why_kind": "mixed"
+ },
+ {
+  "file": "files/29.txt",
+  "claim": "Biscuit should be brought back early if he is sick at all after going home.",
+  "right": false,
+  "why_kind": "condition"
+ },
+ {
+  "file": "files/30.txt",
+  "claim": "Lunch will cost pupils RM8.00 throughout 2027, less than the RM8.50 the caterer had first proposed.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/30.txt",
+  "claim": "The ban on nuts extends to snacks sold at events run by the parents' association.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/30.txt",
+  "claim": "Cash will no longer be accepted once the cashless cards arrive in February.",
+  "right": false,
+  "why_kind": "reversed"
+ },
+ {
+  "file": "files/30.txt",
+  "claim": "Mrs Lim will publish the four-week menu, and Ms Menon will write to parents about nuts and price.",
+  "right": false,
+  "why_kind": "swapped"
+ },
+ {
+  "file": "files/30.txt",
+  "claim": "The two new water refill points near the sports hall are due to be installed in January.",
+  "right": false,
+  "why_kind": "extra"
+ },
+ {
+  "file": "files/31.txt",
+  "claim": "Roofing and tarmac work should stop between midday and 3pm if 30 °C or more is forecast.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/31.txt",
+  "claim": "At Harcourt Road a 07:00 start is possible, but noisy jobs there must wait until 07:30.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/31.txt",
+  "claim": "Supervisors must make sure there is drinking water within 50 metres of every work area.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/31.txt",
+  "claim": "Hard hats and high-visibility vests may be left off when the weather is very hot.",
+  "right": false,
+  "why_kind": "reversed"
+ },
+ {
+  "file": "files/31.txt",
+  "claim": "If a worker collapses, ring Bartholomew Quist first, then cool the person, and then call 999.",
+  "right": false,
+  "why_kind": "swapped"
+ },
+ {
+  "file": "files/32.txt",
+  "claim": "Nothing has been done to insulate beneath the floor, though the ceiling had insulation put in during 2021.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/32.txt",
+  "claim": "The buyer would get a single detached garage with the house, but not the shed, which is the neighbour's.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/32.txt",
+  "claim": "Buyers can safely wait until 4pm on 12 March, as no offer will be accepted before then.",
+  "right": false,
+  "why_kind": "condition"
+ },
+ {
+  "file": "files/32.txt",
+  "claim": "The shed at the back is included in the sale, but the detached garage belongs to the neighbour.",
+  "right": false,
+  "why_kind": "mixed"
+ },
+ {
+  "file": "files/32.txt",
+  "claim": "The floor area is 118 square metres, on a section measuring 670 square metres.",
+  "right": false,
+  "why_kind": "number"
+ },
+ {
+  "file": "files/33.txt",
+  "claim": "People already being treated for diabetic eye disease cannot take part in the study.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/33.txt",
+  "claim": "With equal allocation, reaching the enrolment target would put 600 people in each group.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/33.txt",
+  "claim": "Those in the text group receive two messages ahead of their appointment, neither mentioning their health.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/33.txt",
+  "claim": "Participants must sign a consent form to opt in before they can be included in the study.",
+  "right": false,
+  "why_kind": "reversed"
+ },
+ {
+  "file": "files/33.txt",
+  "claim": "The grant of 84,000 dollars includes payment for a research nurse to work at each clinic.",
+  "right": false,
+  "why_kind": "extra"
+ },
+ {
+  "file": "files/34.txt",
+  "claim": "The 20% deposit comes to £236, and the remaining sum must be paid before the crew unload.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/34.txt",
+  "claim": "Cancelling five days ahead of the move would get the customer back half of what they put down.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/34.txt",
+  "claim": "The quoted price of £1,180 includes VAT, and the goods in transit insurance covers up to £30,000.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/34.txt",
+  "claim": "The customer is moving from a house on Beacon Rise to a first-floor address at Orchard Mews.",
+  "right": false,
+  "why_kind": "swapped"
+ },
+ {
+  "file": "files/34.txt",
+  "claim": "Storage is offered at £95 per week per container, and packing materials alone cost £45.",
+  "right": false,
+  "why_kind": "mixed"
+ },
+ {
+  "file": "files/35.txt",
+  "claim": "The barber stopped using the booking app after its monthly fee rose from 15 to 29.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/35.txt",
+  "claim": "While using the app no-shows fell to one or two a week, but they have since climbed back.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/35.txt",
+  "claim": "The nail place next door dropped the app at Christmas, while P7 still uses it and seems happy with it.",
+  "right": false,
+  "why_kind": "swapped"
+ },
+ {
+  "file": "files/35.txt",
+  "claim": "Jordan, who uses the second chair, only works from Wednesday to Saturday each week.",
+  "right": false,
+  "why_kind": "number"
+ },
+ {
+  "file": "files/35.txt",
+  "claim": "The woman next door at the nail place still uses the app and pays 35 a month for it.",
+  "right": false,
+  "why_kind": "extra"
+ },
+ {
+  "file": "files/36.txt",
+  "claim": "Alarm tests were missing for three of the twenty-six weeks covered by the audit.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/36.txt",
+  "claim": "Nobody had been appointed to stand in while the maintenance officer was away, and checks lapsed.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/36.txt",
+  "claim": "Training is three percentage points below target, and the home's overall grade is that it needs to improve.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/36.txt",
+  "claim": "The laundry door must be fixed within 30 days and the night drill held within 7.",
+  "right": false,
+  "why_kind": "mixed"
+ },
+ {
+  "file": "files/36.txt",
+  "claim": "The laundry door fault was also noted in the previous audit, when a repair quote of £300 was obtained.",
+  "right": false,
+  "why_kind": "extra"
+ },
+ {
+  "file": "files/37.txt",
+  "claim": "The panel turned down the £1,500 requested as a deposit on a second-hand minibus.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/37.txt",
+  "claim": "The first £5,000 will not be released until the signed form and the safeguarding policy have arrived.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/37.txt",
+  "claim": "The club may use any of the grant on food and drink for the Friday sessions.",
+  "right": false,
+  "why_kind": "condition"
+ },
+ {
+  "file": "files/37.txt",
+  "claim": "An interim report is due on 15 February 2027, before the £2,500 second instalment is paid.",
+  "right": false,
+  "why_kind": "number"
+ },
+ {
+  "file": "files/37.txt",
+  "claim": "The club must get the Fund's permission before putting its logo on any posters.",
+  "right": false,
+  "why_kind": "reversed"
+ },
+ {
+  "file": "files/38.txt",
+  "claim": "Flight 2 lasted only seven minutes before it was broken off because of a bird.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/38.txt",
+  "claim": "One of the power packs has been taken out of service until it can be checked, after showing a fault warning.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/38.txt",
+  "claim": "Flight 1 covered stockpiles 4 to 6, and Flight 3 covered the north face and stockpiles 1 to 3.",
+  "right": false,
+  "why_kind": "mixed"
+ },
+ {
+  "file": "files/38.txt",
+  "claim": "The wind at 09:00 was within the limit, and Leon Abara also logged a temperature of 18 degrees then.",
+  "right": false,
+  "why_kind": "extra"
+ },
+ {
+  "file": "files/38.txt",
+  "claim": "The stated volume accuracy of about 3% holds regardless of any changes to the ground under the piles.",
+  "right": false,
+  "why_kind": "condition"
+ },
+ {
+  "file": "files/39.txt",
+  "claim": "The choir arrives on a Thursday and leaves four nights later, before the rooftop pool opens for the season.",
+  "right": true,
+  "why_kind": "joined"
+ },
+ {
+  "file": "files/39.txt",
+  "claim": "The nightly room charge for the whole group, before tourist tax, comes to 1,182 euros.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/39.txt",
+  "claim": "The Sala Azul is reserved free of charge on Friday and Saturday from 10:00 to 12:30.",
+  "right": true,
+  "why_kind": "plain"
+ },
+ {
+  "file": "files/39.txt",
+  "claim": "Rooming list names are required by 16 April, and check-out on the Monday is by 11:00.",
+  "right": false,
+  "why_kind": "number"
+ },
+ {
+  "file": "files/39.txt",
+  "claim": "Individual rooms can be cancelled free up to 45 days before arrival, with no cap on the number.",
+  "right": false,
+  "why_kind": "condition"
+ },
+ {
+  "file": "files/40.txt",
+  "claim": "Only two named people are insured to get behind the wheel of the charity's vehicle.",
+  "right": true,
+  "why_kind": "reworded"
+ },
+ {
+  "file": "files/40.txt",
+  "claim": "Hana is listed for three of the five shifts on the December rota.",
+  "right": true,
+  "why_kind": "worked_out"
+ },
+ {
+  "file": "files/40.txt",
+  "claim": "Craig leads the distribution session on the 12th, and Nomvula leads the hamper session on the 19th.",
+  "right": false,
+  "why_kind": "swapped"
+ },
+ {
+  "file": "files/40.txt",
+  "claim": "Baby formula may be accepted from the public as long as the packaging is still sealed.",
+  "right": false,
+  "why_kind": "reversed"
+ },
+ {
+  "file": "files/40.txt",
+  "claim": "Ninety hampers are planned, each containing enough food to feed a family of four for three days.",
+  "right": false,
+  "why_kind": "extra"
+ }
+]

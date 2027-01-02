@@ -19,26 +19,30 @@ export const DOWNLOAD_MB = 87;
 /** A release that stays as it is. A new model gets a new one. */
 const FROM = 'https://github.com/JacksonAndrews17/Halfdoor/releases/download/private-details-1/';
 const BUNDLED = fileURLToPath(new URL('../../models/', import.meta.url));
-const downloaded = (home: string) => join(home, 'models');
+export const modelsDir = (home: string) => join(home, 'models');
+type Size = { name: string; bytes: number };
+/** Where the files are, if all of them are in this folder. */
+export const present = (dir: string, files: readonly Size[]): string[] | undefined => files.every(f => { try { return statSync(join(dir, f.name)).size === f.bytes } catch { return false } }) ? files.map(f => join(dir, f.name)) : undefined;
 
 /** The files, if all of them are here. Their bytes were checked when they were downloaded or packed. */
 export function specialistFiles(home: string, bundled = BUNDLED): { model: string; words: string } | undefined {
-  for (const dir of [bundled, downloaded(home)]) {
-    if (FILES.every(f => { try { return statSync(join(dir, f.name)).size === f.bytes } catch { return false } })) return { model: join(dir, FILES[0].name), words: join(dir, FILES[1].name) };
-  }
-  return undefined;
+  const found = present(bundled, FILES) ?? present(modelsDir(home), FILES);
+  return found && { model: found[0]!, words: found[1]! };
 }
 
-/** Downloads what is missing. `from` and `files` exist for tests. */
-export async function downloadSpecialist(home: string, o: { signal?: AbortSignal; progress?: (bytes: number) => void; from?: string; files?: readonly { name: string; bytes: number; sha256: string }[] } = {}): Promise<void> {
-  const dir = downloaded(home);
+/** `from` and `files` exist for tests. */
+export const downloadSpecialist = (home: string, o: { signal?: AbortSignal; progress?: (bytes: number) => void; from?: string; files?: readonly (Size & { sha256: string })[] } = {}): Promise<void> =>
+  download(modelsDir(home), (o.files ?? FILES).map(f => ({ ...f, url: (o.from ?? FROM) + f.name })), o);
+
+/** Downloads what is missing. A file that is not exactly the expected one is never kept. */
+export async function download(dir: string, files: readonly (Size & { url: string; sha256: string })[], o: { signal?: AbortSignal; progress?: (bytes: number) => void }): Promise<void> {
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   let before = 0;
-  for (const f of o.files ?? FILES) {
+  for (const f of files) {
     const to = join(dir, f.name), part = `${to}.part`;
     if (!(existsSync(to) && statSync(to).size === f.bytes)) try {
-      const res = await fetch((o.from ?? FROM) + f.name, { signal: o.signal ?? null });
-      if (!res.ok || !res.body) throw new LwError('model_error', 'The privacy check could not be downloaded. Check the internet connection, then try again.');
+      const res = await fetch(f.url, { signal: o.signal ?? null });
+      if (!res.ok || !res.body) throw new LwError('model_error', 'The extra check could not be downloaded. Check the internet connection, then try again.');
       const hash = createHash('sha256');
       let got = 0;
       await pipeline(Readable.fromWeb(res.body as never), async function* (chunks: AsyncIterable<Buffer>) {

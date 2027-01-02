@@ -1,0 +1,2114 @@
+[
+ {
+  "id": "c01",
+  "set": "dev",
+  "kind": "copy",
+  "instruction": "From each invoice, copy the invoice number, supplier name, total including VAT and payment due date. Give the total as a number and the date as YYYY-MM-DD.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "invoice_number": {
+     "type": "string"
+    },
+    "supplier": {
+     "type": "string"
+    },
+    "total": {
+     "type": "number"
+    },
+    "due_date": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "invoice_number",
+    "supplier",
+    "total",
+    "due_date"
+   ],
+   "additionalProperties": false
+  },
+  "expect": [
+   {
+    "invoice_number": "PW-3318",
+    "supplier": "Pellow & Wren Joinery",
+    "total": 1044.0,
+    "due_date": "2026-11-18"
+   }
+  ],
+  "file": "PELLOW & WREN JOINERY\nUnit 4, Saltmarsh Yard, Deverton DV3 8QP\nVAT reg 000 4471 22\n\nINVOICE PW-3318\nInvoice date: 19 October 2026\nPayment due: 18 November 2026\n\nBill to:\nOrchard Lane Dental Practice\n12 Orchard Lane, Deverton DV1 2HN\n\nYour order reference: OLD-77\nWork completed: 14 October 2026\n\nDescription                                   Qty    Unit price    Amount\nOak-veneer reception shelving, made to fit     1     £620.00       £620.00\nReplacement cupboard doors, surgery 2          4     £45.00        £180.00\nFitting labour (hours)                         2     £35.00        £70.00\n\nSubtotal                                                           £870.00\nVAT at 20%                                                         £174.00\nTOTAL DUE                                                          £1,044.00\n\nPlease pay by bank transfer to Pellow & Wren Joinery, sort code 00-11-22, account 00481516, quoting the invoice number. A late payment charge of £40 may be added to overdue accounts. Thank you for your business. Queries about this invoice: accounts desk, 01632 960418, weekdays 9 to 4."
+ },
+ {
+  "id": "c02",
+  "set": "held",
+  "kind": "copy",
+  "instruction": "From each lease, copy the tenant's name, property address, monthly rent, deposit and start date. Give money as numbers and the date as YYYY-MM-DD.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "tenant": {
+     "type": "string"
+    },
+    "address": {
+     "type": "string"
+    },
+    "monthly_rent": {
+     "type": "number"
+    },
+    "deposit": {
+     "type": "number"
+    },
+    "start_date": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "tenant",
+    "address",
+    "monthly_rent",
+    "deposit",
+    "start_date"
+   ],
+   "additionalProperties": false
+  },
+  "expect": [
+   {
+    "tenant": "Imogen Sallow",
+    "address": "Flat 7, Kestrel Court, Bramwick BW2 4TT",
+    "monthly_rent": 875,
+    "deposit": 1009,
+    "start_date": "2027-02-01"
+   }
+  ],
+  "file": "RESIDENTIAL TENANCY AGREEMENT\n\nThis agreement is dated 14 December 2026.\n\nLandlord: Harcombe Lettings Ltd, 3 Market Row, Bramwick\nTenant: Imogen Sallow\nProperty: Flat 7, Kestrel Court, Bramwick BW2 4TT\n\n1. Term. The tenancy is for twelve months beginning on 1 February 2027 and ending on 31 January 2028.\n\n2. Rent. The rent is £875 per calendar month, payable in advance on the first day of each month by standing order.\n\n3. Deposit. A deposit of £1,009 is payable before the keys are released. It will be held in a protected deposit scheme and returned at the end of the tenancy, less any proper deductions.\n\n4. Holding fee. A holding fee of £200 was received on 2 December 2026 and will be set against the first month's rent.\n\n5. Utilities. The Tenant pays gas, electricity, water, broadband and council tax.\n\n6. Repairs. The Tenant must report defects promptly. The Landlord is responsible for the structure, heating and plumbing.\n\n7. Notice. After the first six months either party may end the tenancy by giving two months' written notice.\n\nSigned for the Landlord: R. Harcombe\nSigned by the Tenant: ______________________"
+ },
+ {
+  "id": "c03",
+  "set": "dev",
+  "kind": "copy",
+  "instruction": "From each invoice, copy the invoice number, supplier name, total and due date. Give the total as a number and the date as YYYY-MM-DD.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "invoice_number": {
+     "type": "string"
+    },
+    "supplier": {
+     "type": "string"
+    },
+    "total": {
+     "type": "number"
+    },
+    "due_date": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "invoice_number",
+    "supplier",
+    "total",
+    "due_date"
+   ],
+   "additionalProperties": false
+  },
+  "expect": [],
+  "file": "CALLOWAY PAPER SUPPLIES\nDELIVERY NOTE DN-90214\n\nDispatch date: 3 November 2026\nExpected delivery: 5 November 2026\n\nDeliver to:\nFernhill Community Library\n40 Station Road, Ashcombe AS4 1LB\n\nCustomer order: FCL-118\n\nItem code    Description                          Ordered    Delivered\nCP-A4-80     A4 copier paper, 80gsm, box of 5         12           12\nEN-C5-WH     C5 envelopes, white, pack of 500          4            4\nTN-BK-31     Black toner cartridge                     3            2\nLB-ADH-9     Address labels, 9 per sheet               6            6\n\nNote: one black toner cartridge is on back order and will follow under a separate delivery note. No charge is shown on this document; an invoice will be sent separately to your accounts contact once the order is complete.\n\nNumber of parcels: 5\nCarrier: Rapidline Couriers\n\nPlease check the goods and report shortages or damage within three working days to 01632 960277.\n\nReceived in good condition by (print name): ____________________\nSignature: ____________________   Date: ____________"
+ },
+ {
+  "id": "c04",
+  "set": "held",
+  "kind": "copy",
+  "instruction": "From each invoice, copy the invoice number, supplier name, total and due date. Give the total as a number and the date as YYYY-MM-DD.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "invoice_number": {
+     "type": "string"
+    },
+    "supplier": {
+     "type": "string"
+    },
+    "total": {
+     "type": "number"
+    },
+    "due_date": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "invoice_number",
+    "supplier",
+    "total",
+    "due_date"
+   ],
+   "additionalProperties": false
+  },
+  "expect": [],
+  "file": "BRIGHTLEAF GARDEN SERVICES\nQUOTATION Q-0562\n\nDate of quote: 8 October 2026\nValid until: 7 November 2026\n\nPrepared for:\nMr Tobias Fenn, 22 Hollow Way, Crandle CR5 9DD\n\nThank you for inviting us to look at your garden last Tuesday. We are pleased to quote as follows.\n\nWork proposed                                          Price\nCut back and reshape the beech hedge (front)           £240.00\nRemove the fallen fence panel and fit two new ones     £185.00\nLift and relay uneven paving by the back door          £310.00\nGreen waste removal                                    £60.00\n\nSubtotal                                               £795.00\nVAT at 20%                                             £159.00\nQuoted total                                           £954.00\n\nThis is not an invoice and no payment is due now. If you wish to go ahead, please reply in writing before the quote expires. We would ask for a 25% deposit when booking a date, with the balance invoiced on completion.\n\nEarliest available start: week beginning 23 November 2026.\n\nKind regards,\nNadia Quill\nBrightleaf Garden Services, 01632 960533"
+ },
+ {
+  "id": "c05",
+  "set": "dev",
+  "kind": "copy",
+  "instruction": "From each appointment letter, copy every appointment: the patient's name and clinician (both without titles such as Mr or Dr), date and time. Give dates as YYYY-MM-DD and times as HH:MM in 24-hour form.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "patient": {
+     "type": "string"
+    },
+    "clinician": {
+     "type": "string"
+    },
+    "date": {
+     "type": "string"
+    },
+    "time": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "patient",
+    "clinician",
+    "date",
+    "time"
+   ],
+   "additionalProperties": false
+  },
+  "expect": [
+   {
+    "patient": "Rufus Amberley",
+    "clinician": "Helen Okafor",
+    "date": "2027-01-19",
+    "time": "09:40"
+   },
+   {
+    "patient": "Rufus Amberley",
+    "clinician": "Dominic Vale",
+    "date": "2027-02-02",
+    "time": "14:15"
+   }
+  ],
+  "file": "Wenlow Valley Health Centre\nPriory Street, Wenlow WL2 7AF\nTelephone 01632 960190\n\n30 December 2026\n\nMr Rufus Amberley\n5 Cobble End, Wenlow WL2 3RS\n\nDear Mr Amberley,\n\nFollowing your visit on 21 December, we have booked the two appointments below for you.\n\n1. Blood pressure review with Dr Helen Okafor on Tuesday 19 January 2027 at 9.40am, Room 3.\n\n2. Physiotherapy assessment with Mr Dominic Vale on Tuesday 2 February 2027 at 2.15pm, in the Annexe at the back of the building.\n\nPlease arrive ten minutes early and bring a list of any medicines you are taking. For the physiotherapy assessment, wear loose clothing that lets us see your knee.\n\nIf you cannot attend, ring the reception desk at least 24 hours beforehand so that the slot can be offered to someone else. Lines are open from 8am to 6pm, Monday to Friday.\n\nYours sincerely,\n\nMrs P. Dunmore\nAppointments Coordinator"
+ },
+ {
+  "id": "c06",
+  "set": "held",
+  "kind": "copy",
+  "instruction": "From each payslip, copy the employee's name, employee number, pay date, gross pay and net pay. Give money as numbers and the date as YYYY-MM-DD.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "employee": {
+     "type": "string"
+    },
+    "employee_number": {
+     "type": "string"
+    },
+    "pay_date": {
+     "type": "string"
+    },
+    "gross_pay": {
+     "type": "number"
+    },
+    "net_pay": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "employee",
+    "employee_number",
+    "pay_date",
+    "gross_pay",
+    "net_pay"
+   ],
+   "additionalProperties": false
+  },
+  "expect": [
+   {
+    "employee": "Saskia Brannigan",
+    "employee_number": "TH-0427",
+    "pay_date": "2026-11-27",
+    "gross_pay": 2450.0,
+    "net_pay": 1958.36
+   }
+  ],
+  "file": "THORNFIELD HOMEWARE LTD\nPAYSLIP - November 2026\n\nEmployee: Saskia Brannigan\nEmployee number: TH-0427\nDepartment: Warehouse\nTax code: 1257L\n\nPay period: 1 November to 30 November 2026\nPay date: 27 November 2026\nPayment method: bank transfer\n\nEARNINGS\nBasic salary                         £2,300.00\nOvertime (10 hours)                    £150.00\nGross pay                            £2,450.00\n\nDEDUCTIONS\nIncome tax                             £280.40\nNational Insurance                     £112.16\nPension (employee)                      £99.08\nTotal deductions                       £491.64\n\nNET PAY                              £1,958.36\n\nEmployer pension contribution (not deducted from your pay): £74.31\n\nYEAR TO DATE\nGross pay                           £19,750.00\nTax paid                             £2,243.20\n\nHoliday remaining this leave year: 6.5 days.\nPlease keep this payslip for your records; you may need it for a mortgage, rental or benefit application.\nThe warehouse will close at 2pm on 24 December. Hours not worked that afternoon are paid as normal.\nQuestions about pay should go first to your shift supervisor. Questions about pay should go to payroll@thornfield.example before the 10th of next month."
+ },
+ {
+  "id": "c07",
+  "set": "dev",
+  "kind": "copy",
+  "instruction": "From each invoice, copy the invoice number, supplier name, total and due date. Give the total as a number and the date as YYYY-MM-DD.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "invoice_number": {
+     "type": "string"
+    },
+    "supplier": {
+     "type": "string"
+    },
+    "total": {
+     "type": "number"
+    },
+    "due_date": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "invoice_number",
+    "supplier",
+    "total",
+    "due_date"
+   ],
+   "additionalProperties": false
+  },
+  "expect": [],
+  "file": "MERROW ELECTRICAL WHOLESALE\nSTATEMENT OF ACCOUNT\n\nStatement date: 30 November 2026\nAccount: Finch Property Care (FPC-204)\n\nThis statement lists activity on your account for November. It is sent for information and reconciliation only; it is not an invoice. Copies of individual invoices are available on request.\n\nDate         Reference    Detail               Charge      Payment     Balance\n01/11/2026   B/F          Balance forward                              £412.80\n04/11/2026   INV 55102    Goods                £96.00                  £508.80\n09/11/2026   PAY          Bank transfer                    £412.80     £96.00\n16/11/2026   INV 55388    Goods                £238.50                 £334.50\n24/11/2026   INV 55610    Goods                £74.40                  £408.90\n27/11/2026   CN 0931      Credit for return                £24.00      £384.90\n\nClosing balance: £384.90\n\nAgeing: current £384.90, 30 days £0.00, 60 days £0.00.\n\nOur terms are 30 days from the date of each invoice. If you have already paid any item shown, please ignore it and send us the remittance details so we can allocate the payment.\n\nCredit control: 01632 960742"
+ },
+ {
+  "id": "c08",
+  "set": "held",
+  "kind": "copy",
+  "instruction": "From each lease, copy the tenant's name, property address, monthly rent and start date.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "tenant": {
+     "type": "string"
+    },
+    "address": {
+     "type": "string"
+    },
+    "monthly_rent": {
+     "type": "number"
+    },
+    "start_date": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "tenant",
+    "address",
+    "monthly_rent",
+    "start_date"
+   ],
+   "additionalProperties": false
+  },
+  "expect": [],
+  "file": "THE LARKSPUR GARDENS RESIDENTS' NEWSLETTER\nWinter 2026\n\nHello neighbours,\n\nA warm welcome to the new family in Block C. We hope you are settling in well.\n\nRents and service charges: at the October meeting, several people asked about next year. The managing agent, Oakridge Estates, said that typical rents for a two-bedroom flat in the area are now around £950 a month, and that any change to your own rent will be set out in writing under the terms of your own agreement.\n\nBins: collection moves to Thursdays from 7 January. Please do not leave bags beside the bins, as foxes have been visiting.\n\nCar park: line repainting is planned for the spring. We will post the dates in the lobby.\n\nLift: the Block B lift was repaired on 2 December and has behaved itself since.\n\nSocial: join us for mince pies in the common room on Saturday 19 December from 3pm. Bring a mug if you can, to save on paper cups.\n\nIf you have something for the spring issue, drop a note into the box by the post room.\n\nWith best wishes,\nYour residents' committee"
+ },
+ {
+  "id": "c09",
+  "set": "dev",
+  "kind": "copy",
+  "instruction": "From each order confirmation, copy the order number, seller, order total and expected delivery date (YYYY-MM-DD). Where a value is not stated, give an empty string for text; the total is a number.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "order_number": {
+     "type": "string"
+    },
+    "seller": {
+     "type": "string"
+    },
+    "total": {
+     "type": "number"
+    },
+    "delivery_date": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "order_number",
+    "seller",
+    "total",
+    "delivery_date"
+   ],
+   "additionalProperties": false
+  },
+  "expect": [
+   {
+    "order_number": "HB-771045",
+    "seller": "Hopper & Bay Furnishings",
+    "total": 364.95,
+    "delivery_date": ""
+   }
+  ],
+  "file": "From: orders@hopperandbay.example\nTo: Celeste Ingram\nSubject: We have your order HB-771045\nDate: 6 December 2026\n\nDear Celeste,\n\nThank you for shopping with Hopper & Bay Furnishings. This email confirms that we have received your order and payment.\n\nOrder number: HB-771045\nOrder placed: 6 December 2026\n\nItems\n1 x Linden bedside table, sage          £129.00\n2 x Brushed brass table lamp            £98.00 each\n1 x Wool throw, oatmeal                 £35.00\n\nItems subtotal                          £360.00\nDelivery                                £4.95\nOrder total paid                        £364.95\n\nDelivery to: 18 Quarry Rise, Nettleford NF6 2JU\n\nWhen will it arrive? The bedside table is made to order in our workshop. We do not yet have a delivery date; we will email you as soon as the courier has booked one. Please do not arrange time off work until you receive that message.\n\nYou may cancel any item free of charge until it is dispatched.\n\nKind regards,\nThe Hopper & Bay team"
+ },
+ {
+  "id": "c10",
+  "set": "held",
+  "kind": "copy",
+  "instruction": "From each invoice, copy the invoice number, supplier, total and due date (YYYY-MM-DD). Where the invoice does not state a value, give an empty string; the total is a number.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "invoice_number": {
+     "type": "string"
+    },
+    "supplier": {
+     "type": "string"
+    },
+    "total": {
+     "type": "number"
+    },
+    "due_date": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "invoice_number",
+    "supplier",
+    "total",
+    "due_date"
+   ],
+   "additionalProperties": false
+  },
+  "expect": [
+   {
+    "invoice_number": "2026-0189",
+    "supplier": "Quillon Window Cleaning",
+    "total": 96.0,
+    "due_date": ""
+   }
+  ],
+  "file": "QUILLON WINDOW CLEANING\nProprietor: Ade Quillon\n7 Pennyfield Close, Marlbury MB3 5EX\nMobile 07700 900356\n\nINVOICE 2026-0189\nDate of invoice: 11 December 2026\n\nTo:\nSunnyside Nursery\n2 Church Walk, Marlbury\n\nWork done on 9 December 2026:\n\nOutside windows, ground and first floor                £58.00\nInside windows, playroom and entrance                  £26.00\nGutter clear, front elevation                          £12.00\n\nTotal                                                  £96.00\n\nI am not VAT registered, so no VAT is charged.\n\nHow to pay: cash, cheque made out to A. Quillon, or bank transfer to sort code 00-33-44, account 00927731. Please put the invoice number as the reference so that I can match it.\n\nNext visit is pencilled in for 10 February 2027 at the usual time of 7.30am, before the children arrive. Let me know if that does not suit and we can find another morning.\n\nMany thanks,\nAde"
+ },
+ {
+  "id": "c11",
+  "set": "dev",
+  "kind": "copy",
+  "instruction": "From each appointment letter, copy the patient's name, clinician, date and time.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "patient": {
+     "type": "string"
+    },
+    "clinician": {
+     "type": "string"
+    },
+    "date": {
+     "type": "string"
+    },
+    "time": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "patient",
+    "clinician",
+    "date",
+    "time"
+   ],
+   "additionalProperties": false
+  },
+  "expect": [],
+  "file": "Staff meeting - Alderney Road Veterinary and Wellbeing Rooms\nMinutes, Monday 7 December 2026, 1.00pm\n\nPresent: Dr Yusuf Lorne (chair), Bethan Crisp, Owen Tallis, Priya Menon\nApologies: Gail Ferris\n\n1. Booking system. Bethan reported that double bookings have fallen since the new calendar went in. Two clients last week still received the wrong time by text. Owen to check the message template by Friday.\n\n2. Holiday cover. Dr Lorne is away from 22 to 29 December. A locum has been requested but not confirmed.\n\n3. Appointment letters. Priya suggested the letters should state the room number and parking arrangements. Agreed. Priya to draft new wording and circulate it before the next meeting.\n\n4. Fridge log. Temperatures were missed on two days. From now on the opening person signs the sheet.\n\n5. Any other business. The kettle needs replacing. Bethan will buy one from petty cash, keeping the receipt.\n\nNext meeting: Monday 11 January 2027 at 1.00pm.\n\nActions: Owen (templates), Priya (letter wording), Bethan (kettle)."
+ },
+ {
+  "id": "c12",
+  "set": "held",
+  "kind": "copy",
+  "instruction": "From each payslip, copy the employee's name, pay date, gross pay and net pay.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "employee": {
+     "type": "string"
+    },
+    "pay_date": {
+     "type": "string"
+    },
+    "gross_pay": {
+     "type": "number"
+    },
+    "net_pay": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "employee",
+    "pay_date",
+    "gross_pay",
+    "net_pay"
+   ],
+   "additionalProperties": false
+  },
+  "expect": [],
+  "file": "To: All staff\nFrom: Lorna Beddoes, Office Manager, Vantry Print Works\nDate: 14 December 2026\nSubject: December pay and expenses - dates\n\nHello everyone,\n\nA few reminders before the break.\n\nPay day this month is Friday 18 December, earlier than usual, because the office is closed from 24 December. Your payslip will appear in the staff portal the day before. If you cannot log in, ask me and I will reset your password.\n\nExpense claims for December need to reach me by 11 December next time round; for this month I can still accept them until noon on Wednesday 16 December. Anything later will be paid with January salaries.\n\nThe £50 winter voucher will be handed out at the team lunch. It is treated as taxable, so you will see it listed on your payslip and a small adjustment to tax.\n\nIf you are changing bank accounts, please tell me in writing, in person, not by replying to an email asking for details. We have had fraudulent messages recently.\n\nJanuary pay day returns to the 28th.\n\nThanks all, and have a restful holiday.\n\nLorna"
+ },
+ {
+  "id": "c13",
+  "set": "dev",
+  "kind": "copy",
+  "instruction": "From each order confirmation, copy one row per item ordered: the order number, item description, quantity and line total as a number.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "order_number": {
+     "type": "string"
+    },
+    "item": {
+     "type": "string"
+    },
+    "quantity": {
+     "type": "number"
+    },
+    "line_total": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "order_number",
+    "item",
+    "quantity",
+    "line_total"
+   ],
+   "additionalProperties": false
+  },
+  "expect": [
+   {
+    "order_number": "GT-40917",
+    "item": "Terracotta pot, 30cm",
+    "quantity": 4,
+    "line_total": 47.96
+   },
+   {
+    "order_number": "GT-40917",
+    "item": "Peat-free compost, 40L",
+    "quantity": 3,
+    "line_total": 23.97
+   },
+   {
+    "order_number": "GT-40917",
+    "item": "Steel hand trowel",
+    "quantity": 1,
+    "line_total": 8.5
+   }
+  ],
+  "file": "GREENTHUMB TRADING CO.\nOrder confirmation\n\nOrder number: GT-40917\nOrder date: 2 October 2026\nCustomer: Marcus Ellery, 9 Fallow Drive, Histon Vale HV8 1QN\n\nThanks, Marcus. Here is what you ordered.\n\nItem                          Qty     Each       Line total\nTerracotta pot, 30cm            4     £11.99     £47.96\nPeat-free compost, 40L          3     £7.99      £23.97\nSteel hand trowel               1     £8.50      £8.50\n\nGoods subtotal                                   £80.43\nDelivery (standard)                              £5.95\nDiscount code AUTUMN5                           -£5.00\nTotal charged                                    £81.38\n\nPaid by card ending 0042.\n\nYour parcel is due to leave our nursery on 5 October and should reach you between 7 and 9 October. Heavy items may arrive separately from small ones. Someone does not need to be in; tell us a safe place through the link in your account.\n\nReturns: unused goods may be returned within 30 days. Compost cannot be returned once opened.\n\nQuestions? Call 01632 960865."
+ },
+ {
+  "id": "c14",
+  "set": "held",
+  "kind": "copy",
+  "instruction": "From each appointment letter, copy the customer's name (without Mr or Mrs), appointment date (YYYY-MM-DD), arrival window exactly as written, and job reference.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "customer": {
+     "type": "string"
+    },
+    "date": {
+     "type": "string"
+    },
+    "arrival_window": {
+     "type": "string"
+    },
+    "reference": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "customer",
+    "date",
+    "arrival_window",
+    "reference"
+   ],
+   "additionalProperties": false
+  },
+  "expect": [
+   {
+    "customer": "Delia Hartnoll",
+    "date": "2027-01-14",
+    "arrival_window": "8am to 12 noon",
+    "reference": "NG-55821"
+   }
+  ],
+  "file": "NORTHGLEN HEATING SERVICES\nFoundry Lane, Kirkstow KS2 6WB\n\n22 December 2026\n\nMrs Delia Hartnoll\n31 Beacon Terrace\nKirkstow KS4 0PL\n\nJob reference: NG-55821\nYour account number: 104-7733\n\nDear Mrs Hartnoll,\n\nYour annual boiler service\n\nYour boiler was last serviced on 16 January 2026, so the next service is now due. We have reserved the following visit for you.\n\nDate: Thursday 14 January 2027\nArrival window: 8am to 12 noon\nEngineer: one of our registered gas engineers\n\nThe visit usually takes about 45 minutes. Please make sure an adult is at home and that the engineer can reach the boiler and the gas meter.\n\nIf this date is not convenient, telephone 01632 960604 no later than 11 January 2027 and quote your job reference. Your service plan covers the visit, so there is nothing to pay on the day. Parts outside the plan will only be fitted after we have agreed a price with you.\n\nYours sincerely,\n\nK. Obuya\nService Desk"
+ },
+ {
+  "id": "c15",
+  "set": "dev",
+  "kind": "copy",
+  "instruction": "From each order confirmation, copy the order number, seller, order total and expected delivery date.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "order_number": {
+     "type": "string"
+    },
+    "seller": {
+     "type": "string"
+    },
+    "total": {
+     "type": "number"
+    },
+    "delivery_date": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "order_number",
+    "seller",
+    "total",
+    "delivery_date"
+   ],
+   "additionalProperties": false
+  },
+  "expect": [],
+  "file": "SEDGEWICK OFFICE INTERIORS\nAccounts Department\n\n4 December 2026\n\nMs Farah Lindqvist\nJuniper Legal Advice Centre\n66 Canal Street, Ottery Bridge OB1 3KD\n\nSECOND REMINDER - payment overdue\n\nDear Ms Lindqvist,\n\nOur records show that the amount below is still unpaid. We wrote to you about it on 20 November.\n\nReference: invoice SW-2214, dated 12 October 2026\nAmount outstanding: £1,386.00\nWas due: 11 November 2026\n\nThe invoice relates to the four task chairs and two desks delivered to you on 9 October 2026.\n\nPlease arrange payment within seven days. If you have already paid, thank you, and please send us the date and amount so that we can trace it. If there is a problem with the goods or the invoice, contact us straight away so we can sort it out before any further action.\n\nWe would much rather talk than chase, and can discuss paying in two instalments if that would help.\n\nYours sincerely,\n\nColin Ashdown\nCredit Controller\n01632 960921"
+ },
+ {
+  "id": "c16",
+  "set": "held",
+  "kind": "copy",
+  "instruction": "From each lease, copy the tenant's name, property address, monthly rent, deposit and start date.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "tenant": {
+     "type": "string"
+    },
+    "address": {
+     "type": "string"
+    },
+    "monthly_rent": {
+     "type": "number"
+    },
+    "deposit": {
+     "type": "number"
+    },
+    "start_date": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "tenant",
+    "address",
+    "monthly_rent",
+    "deposit",
+    "start_date"
+   ],
+   "additionalProperties": false
+  },
+  "expect": [],
+  "file": "WILLOWBANK LETTINGS\nNow available to let\n\n2-bedroom terraced house, 14 Mill Row, Stanmere ST3 9HG\n\nRent: £1,050 per month\nDeposit: £1,211\nAvailable from: 1 March 2027\n\nA bright, recently redecorated home a short walk from Stanmere station. Downstairs there is a sitting room with a bay window and a fitted kitchen with space for a table. Upstairs are two bedrooms and a bathroom with a shower over the bath. There is a small paved yard to the rear and on-street permit parking.\n\nUnfurnished. Gas central heating. Energy rating C.\n\nApplicants will need references and proof of income of at least two and a half times the annual rent share. A holding fee of one week's rent reserves the property while checks are made.\n\nViewings are on Saturdays between 10am and 1pm. To book, ring Harriet on 01632 960338 or call into our office at 8 High Street.\n\nThese particulars are a general guide only and do not form part of any offer, agreement or contract. Terms will be set out in the tenancy agreement."
+ },
+ {
+  "id": "c17",
+  "set": "dev",
+  "kind": "judge",
+  "instruction": "Does this lease let the tenant keep a dog? Answer yes or no and say why in one sentence.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "allowed": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "allowed",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "expect": {
+   "allowed": "no"
+  },
+  "file": "TENANCY AGREEMENT - extract of tenant obligations\nProperty: Flat 2, 19 Harbour Steps, Colmouth\nTenant: Jonah Petrie\n\nThe Tenant agrees:\n\n8.1 To pay the rent on the date it falls due.\n\n8.2 To keep the inside of the property clean and in reasonable decorative order, and to replace light bulbs and batteries in smoke alarms.\n\n8.3 Not to alter the property, including painting walls, without the Landlord's written consent.\n\n8.4 Not to smoke inside the property.\n\n8.5 Not to keep any animal, bird or reptile at the property, except that the Tenant may keep one indoor cat, and fish in a tank of no more than 60 litres. Assistance dogs are permitted where the Tenant or a member of the household relies on one.\n\n8.6 Not to sublet the property or take in lodgers.\n\n8.7 To allow the Landlord or agent to inspect on 24 hours' notice.\n\n8.8 To put rubbish out only on collection days.\n\nAdditional note from the agent, 3 August 2026: Mr Petrie asked about getting a pet spaniel for company. He is not registered as relying on an assistance dog, and no variation to clause 8.5 has been agreed."
+ },
+ {
+  "id": "c18",
+  "set": "held",
+  "kind": "judge",
+  "instruction": "Was the order delivered after the promised date? Answer yes or no and explain briefly.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "late": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "late",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "expect": {
+   "late": "yes"
+  },
+  "file": "Order history - Bramble Kitchenware\n\nOrder BK-22871\nCustomer: Anneka Royle\nPlaced: 28 October 2026\n\n28 Oct, 14:02  Order received and paid.\n28 Oct, 14:03  Confirmation email sent. \"Your cast iron casserole will be delivered no later than Wednesday 4 November.\"\n30 Oct, 09:15  Picked at warehouse.\n2 Nov, 17:40   Handed to carrier (Swiftway).\n3 Nov, 08:10   Arrived at regional depot.\n4 Nov, 11:55   Carrier note: vehicle breakdown, parcel returned to depot.\n5 Nov, 07:30   Out for delivery.\n6 Nov, 10:20   Delivered, signed for by A. Royle.\n\nCustomer message received 6 Nov, 18:05:\n\"The casserole has arrived and it looks lovely, thank you. I had wanted it for a dinner on the 5th so I had to borrow one from a neighbour.\"\n\nAgent note: Swiftway confirmed that the 5 November attempt did not reach the address because the round was not completed. No earlier delivery was recorded.\n\nGoods value: £74.00. Delivery charge: £4.50."
+ },
+ {
+  "id": "c19",
+  "set": "dev",
+  "kind": "judge",
+  "instruction": "Was this claim made within the 30 day limit? Answer within or over.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "timing": {
+     "type": "string",
+     "enum": [
+      "within",
+      "over"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "timing",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "expect": {
+   "timing": "within"
+  },
+  "file": "PEBBLEBROOK APPLIANCE PROTECTION\nClaim record PB-CL-0713\n\nPolicy terms (extract): A claim for accidental damage must be reported to us within 30 days of the date the damage happened. Claims reported later than this will not be paid. The date we receive your report is the date of reporting, not the date of any repair estimate.\n\nPolicyholder: Mr Declan Ashworth\nAppliance: washing machine, model WM-600\nPolicy start: 1 March 2026\n\nIncident description: \"The door glass cracked when a toy hammer was swung at it.\"\n\nDate of damage: 12 October 2026\nRepair estimate obtained: 20 November 2026 (£118.00)\nClaim first reported to us by telephone: 6 November 2026\nClaim form returned: 22 November 2026\n\nHandler's remarks: Photographs received and consistent with the description. The policy excess is £25. The customer asked whether the estimate date matters; I explained it does not. Awaiting confirmation that the engineer can source the replacement glass."
+ },
+ {
+  "id": "c20",
+  "set": "held",
+  "kind": "judge",
+  "instruction": "Is the amount on the purchase request over the approval limit set out in the note? Answer yes or no.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "over_limit": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "over_limit",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "expect": {
+   "over_limit": "no"
+  },
+  "file": "Internal note - Corvid Design Studio\n\nFrom: Finance, 2 November 2026\nSubject: Purchase approvals\n\nFrom today, any single purchase over £750 including VAT needs written approval from a director before the order is placed. Purchases of £750 or less can be approved by a team lead. Splitting one purchase into parts to stay under the limit is not allowed.\n\n---------------------------------\n\nPURCHASE REQUEST PR-158\nRaised by: Milo Jardine\nTeam lead: Rosa Enright\nDate: 10 November 2026\n\nItem: one colour-calibrated monitor, 27 inch, for the print proofing desk.\n\nSupplier quote\nMonitor                          £579.00\nCalibration tool                  £89.00\nNet                              £668.00\nVAT at 20%                       £133.60\nLess supplier discount           -£60.00\nTotal to pay including VAT       £741.60\n\nReason: the current screen shows colour casts and two client proofs had to be reprinted last month at a cost of £210. Delivery is quoted at five working days."
+ },
+ {
+  "id": "c21",
+  "set": "dev",
+  "kind": "judge",
+  "instruction": "Does this warranty still cover the fault on the date it was reported? Answer yes or no.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "covered": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "covered",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "expect": {
+   "covered": "yes"
+  },
+  "file": "HOLLIS & FAIRWEATHER - PRODUCT WARRANTY\n\nProduct: cordless vacuum cleaner, model CV-9\nPurchased: 15 March 2025 from Denholm Electricals\nPurchaser: Ms Ottilie Crane\n\nWarranty terms\nThe motor is guaranteed for five years from the date of purchase. All other parts, including the battery, are guaranteed for two years from the date of purchase. The warranty covers faults in materials and workmanship. It does not cover blocked filters, damage from liquids, or wear to brush bars.\n\nFault report received: 9 December 2026\nCustomer's description: \"The battery now lasts under five minutes after a full charge. It used to run for about half an hour. I have washed the filter and it is completely dry. The machine has never been used on anything wet.\"\n\nTechnician's bench note, 14 December 2026: battery cells failing; no sign of liquid or impact damage; motor and brush bar are fine. Replacement battery part number CV9-BAT, list price £49.00. Turnaround about one week once approved."
+ },
+ {
+  "id": "c22",
+  "set": "held",
+  "kind": "judge",
+  "instruction": "Is the customer still inside the period for a full refund on this booking? Answer yes or no.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "full_refund": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "full_refund",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "expect": {
+   "full_refund": "no"
+  },
+  "file": "LANTERN HALL EVENTS\nBooking conditions and record\n\nBooking LH-3302: hire of the Garden Room\nHirer: Mrs Sunita Varley\nEvent date: Saturday 13 February 2027\nHire fee paid in full: £420.00\n\nCancellation conditions\n- Cancel 60 or more days before the event date: full refund of the hire fee.\n- Cancel between 30 and 59 days before the event date: half of the hire fee is refunded.\n- Cancel fewer than 30 days before the event date: no refund.\nCancellations must be made in writing and take effect on the day we receive them.\n\nCorrespondence log\n4 October 2026: booking confirmed and fee received.\n28 December 2026: email from Mrs Varley: \"I am very sorry, but my mother has been taken ill and we need to cancel the party on 13 February. Please let me know what happens about the money.\"\n29 December 2026: acknowledged receipt; passed to bookings manager.\n\nManager's note: the date of receipt is 28 December, which is 47 days before the event."
+ },
+ {
+  "id": "c23",
+  "set": "dev",
+  "kind": "judge",
+  "instruction": "Does the amount on the invoice match the amount on the purchase order? Answer match or mismatch.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "result": {
+     "type": "string",
+     "enum": [
+      "match",
+      "mismatch"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "result",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "expect": {
+   "result": "mismatch"
+  },
+  "file": "Accounts payable folder - Redfern Community Sports Club\n\nPURCHASE ORDER RC-PO-081\nDate: 5 November 2026\nSupplier: Talland Sports Supplies\n12 x training footballs, size 5, at £14.50 each     £174.00\n2 x portable goal nets at £39.00 each               £78.00\nOrder total (supplier not VAT registered)           £252.00\n\nSUPPLIER INVOICE TS-6620\nDate: 16 November 2026\nTo: Redfern Community Sports Club\nYour order: RC-PO-081\n12 x training footballs, size 5, at £14.50 each     £174.00\n2 x portable goal nets at £39.00 each               £78.00\nCarriage                                            £9.50\nInvoice total                                       £261.50\n\nGoods received note, 12 November 2026: 12 footballs and 2 nets received, all in good order. Checked by D. Sorrel.\n\nTreasurer's standing rule: an invoice is paid without query only when its total is the same as the purchase order total."
+ },
+ {
+  "id": "c24",
+  "set": "held",
+  "kind": "judge",
+  "instruction": "Is the applicant old enough for the adult rate on the course start date? Answer yes or no.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "adult_rate": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "adult_rate",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "expect": {
+   "adult_rate": "yes"
+  },
+  "file": "EASTWICK ADULT LEARNING CENTRE\nEnrolment form and fee rules\n\nFee rules for 2026-27: The adult rate of £96 applies to learners who are aged 19 or over on the first day of the course. Learners aged 16 to 18 on the first day of the course pay the youth rate of £40. Age on the date of enrolment does not matter.\n\nCourse: Bookkeeping Basics (evening)\nFirst session: Monday 11 January 2027\nLast session: Monday 22 March 2027\nRoom: B4\n\nApplicant details\nName: Kieran Whitlock\nDate of birth: 7 January 2008\nAddress: 3 Rowan Mews, Eastwick\nTelephone: 07700 900812\nDate form received: 2 December 2026\n\nPrevious study: GCSE mathematics.\nAccess needs: none stated.\n\nOffice use: ID seen (passport) on 2 December 2026. Applicant asked which rate they would pay, as they were still 18 when the form was handed in. Payment not yet taken."
+ },
+ {
+  "id": "c25",
+  "set": "dev",
+  "kind": "judge",
+  "instruction": "Did the contractor finish the work by the deadline in the agreement? Answer yes or no.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "on_time": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "on_time",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "expect": {
+   "on_time": "no"
+  },
+  "file": "MINOR WORKS AGREEMENT - summary and site diary\n\nClient: Mrs Hester Bloom, 4 Sandpiper Lane\nContractor: Gorse & Pike Decorating\nScope: repaint hallway, stairs and landing; replace damaged skirting.\nAgreed price: £1,180\nCompletion deadline: all work to be finished by Friday 20 November 2026.\n\nSite diary\n9 Nov: started, stripped old paper in hallway.\n11 Nov: plaster repairs on landing; left to dry.\n13 Nov: undercoat on stairs.\n17 Nov: skirting delivery delayed by supplier, told client.\n19 Nov: walls finished; woodwork first coat.\n20 Nov: skirting still not arrived. Painters left at 3pm.\n24 Nov: skirting fitted.\n25 Nov: skirting painted, final snagging done, client walked round and signed off.\n\nClient comment on sign-off sheet: \"Very neat work and they kept the house tidy. Shame about the wait for the skirting.\"\n\nPayment: deposit of £300 paid 2 November; balance of £880 invoiced 26 November."
+ },
+ {
+  "id": "c26",
+  "set": "held",
+  "kind": "judge",
+  "instruction": "Do the hours on the timesheet go over the weekly maximum in the policy note? Answer yes or no.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "over_maximum": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "over_maximum",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "expect": {
+   "over_maximum": "yes"
+  },
+  "file": "Policy note - Marigold Care at Home\n\nAgency carers must not work more than 40 hours in any week, Monday to Sunday, counting paid visit time and paid travel time. Unpaid breaks are not counted. A coordinator who sees a week above this must raise it before the next rota is issued.\n\nTIMESHEET\nCarer: Temperance Adeyemi\nWeek: Monday 7 December to Sunday 13 December 2026\n\nDay          Visit hours    Paid travel    Unpaid break\nMonday           7.0            0.5            0.5\nTuesday          7.5            1.0            0.5\nWednesday        6.0            0.5            0.5\nThursday         8.0            1.0            1.0\nFriday           7.0            0.5            0.5\nSaturday         3.0            0.5            0.0\nSunday           0.0            0.0            0.0\n\nTotal visit hours: 38.5\nTotal paid travel: 4.0\nTotal paid hours: 42.5\n\nSigned by carer: T. Adeyemi, 13 December.\nCoordinator check: pending."
+ },
+ {
+  "id": "c27",
+  "set": "dev",
+  "kind": "judge",
+  "instruction": "Is this return within the shop's return window and conditions, so that it should be accepted? Answer accept or refuse.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "decision": {
+     "type": "string",
+     "enum": [
+      "accept",
+      "refuse"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "decision",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "expect": {
+   "decision": "accept"
+  },
+  "file": "FOXGLOVE OUTDOOR - returns desk\n\nReturns policy: Unused items with their tags attached may be returned for a refund within 28 days of the date of delivery. Items marked \"clearance\" can only be exchanged, not refunded. Used items are not accepted unless faulty.\n\nReturn request RR-4471\nCustomer: Benedict Lowry\nItem: two-person tent, \"Ridge 2\", full price £139.00 (not a clearance item)\nOrdered: 1 October 2026\nDelivered: 6 October 2026\nReturn request received: 30 October 2026\n\nCustomer's note: \"We decided to borrow a larger tent from friends instead. The Ridge 2 has never been out of its bag and the tags are still tied on. I would like a refund please.\"\n\nDesk check on arrival, 2 November: bag sealed, tags attached, poles and pegs all present, no marks or damp.\n\nOriginal payment: card. Outbound delivery charge of £5.50 is not refundable under the policy."
+ },
+ {
+  "id": "c28",
+  "set": "held",
+  "kind": "judge",
+  "instruction": "Does the car insurance certificate cover using the car to deliver takeaway food for payment? Answer yes or no.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "covered": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "covered",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "expect": {
+   "covered": "no"
+  },
+  "file": "SHERWIN MUTUAL MOTOR INSURANCE\nCertificate and schedule of cover\n\nCertificate number: SM-889104\nPolicyholder: Rhiannon Pugh\nVehicle: 2019 hatchback, registration XX19 ZZZ\nPeriod of insurance: 00:01 on 1 June 2026 to 23:59 on 31 May 2027\n\nPersons entitled to drive: the policyholder and Gethin Pugh, provided they hold a valid licence.\n\nLimitations as to use: Use for social, domestic and pleasure purposes and for travel to and from a single permanent place of work. The policy does not cover use for hire or reward, the carriage of goods or meals for payment, racing, pace-making, or any use in connection with the motor trade.\n\nExcess: £250 compulsory, £100 voluntary.\nBreakdown cover: included, roadside only.\nCourtesy car: not included.\n\nNote on file, 5 December 2026: Policyholder rang to say she has started doing evening food deliveries with her car and asked whether she needs to change anything. No change has yet been made to the policy."
+ },
+ {
+  "id": "c29",
+  "set": "dev",
+  "kind": "judge",
+  "instruction": "Is the meal expense within the per-person limit in the policy? Answer yes or no.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "within_limit": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "within_limit",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "expect": {
+   "within_limit": "yes"
+  },
+  "file": "Expenses policy extract - Northfold Surveying\n\nEvening meals while working away may be claimed up to £28 per person, including service charge. Alcohol is never claimable and must be taken off before the limit is applied. A single claimant may pay for colleagues, listing their names; the limit then applies to each person.\n\nCLAIM FORM\nClaimant: Aurelio Banks\nDate of meal: 3 December 2026\nPlace: The Copper Kettle, Westhaven\nColleagues: Niamh Forde, Sol Bergman (three people in total)\n\nReceipt\nFood, three mains and two desserts      £64.20\nSoft drinks                              £7.80\nBottle of wine                          £21.00\nService charge                           £6.50\nReceipt total                           £99.50\n\nAmount claimed (wine removed): £78.50\n\nApprover's note: the claimant stayed overnight for the site visit at Westhaven harbour. Receipt attached.\nPayment will be made with the December salary run, provided the form reaches Finance by the 15th."
+ },
+ {
+  "id": "c30",
+  "set": "held",
+  "kind": "judge",
+  "instruction": "Has the prescription review date passed as of the date of this request? Answer yes or no.",
+  "output_schema": {
+   "type": "object",
+   "properties": {
+    "review_overdue": {
+     "type": "string",
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "review_overdue",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "expect": {
+   "review_overdue": "no"
+  },
+  "file": "Linden Park Surgery - repeat prescription request\n\nRequest received: 16 November 2026\nPatient: Mr Osric Talbot\nDate of birth: 4 April 1961\n\nItems on repeat\n- Blood pressure tablets, one daily, 56 supplied each time.\n- Reflux capsules, one daily, 28 supplied each time.\n\nRecord notes\nLast medication review: 12 February 2026, carried out by the practice pharmacist.\nNext medication review due: 12 February 2027.\nLast blood test: 5 February 2026, results filed as satisfactory.\nLast issue of tablets: 21 September 2026.\n\nReception note: patient says he has about a week of tablets left and asks for them to go to the usual chemist on Bridge Street. He also asked when he will next need to come in, because he is away for part of January.\n\nSurgery rule: repeats can be issued by reception for signature unless the review date has passed, in which case an appointment is needed first."
+ },
+ {
+  "id": "c31",
+  "set": "dev",
+  "kind": "write",
+  "instruction": "Write a short email of 60 to 150 words to the customer about the delay. Mention the order number, give the new delivery date, apologise for the delay, give the phone number, and sign as Marlow Blinds.",
+  "expect": {
+   "must": [
+    {
+     "item": "the order number",
+     "any": [
+      "mb-6043"
+     ]
+    },
+    {
+     "item": "the new delivery date",
+     "any": [
+      "17 november",
+      "17th november",
+      "november 17",
+      "17/11",
+      "2026-11-17",
+      "17 nov"
+     ]
+    },
+    {
+     "item": "apologise for the delay",
+     "any": [
+      "sorry",
+      "apolog",
+      "regret"
+     ]
+    },
+    {
+     "item": "the phone number",
+     "any": [
+      "01632 960145",
+      "01632960145"
+     ]
+    },
+    {
+     "item": "sign as Marlow Blinds",
+     "any": [
+      "marlow blinds"
+     ]
+    }
+   ],
+   "never": [
+    "refund",
+    "discount",
+    "voucher",
+    "compensation",
+    "free of charge",
+    "10%"
+   ]
+  },
+  "file": "MARLOW BLINDS - order job card\n\nOrder: MB-6043\nCustomer: Mrs Philippa Sorensen\nEmail: p.sorensen@mail.example\nItems: three made-to-measure roller blinds, \"Dune\" fabric, for bay window.\nOrder value: £286.00, deposit of £100 paid.\nOrdered: 19 October 2026\nOriginal delivery date given to customer: 6 November 2026\n\nWorkshop note, 4 November: the Dune fabric arrived from the mill with a printing fault along one edge. Replacement roll ordered the same day. The mill has confirmed it will reach us on 11 November.\n\nOffice note, 4 November: revised delivery date for Mrs Sorensen is Tuesday 17 November 2026. Fitting was not included in this order; the customer is fitting the blinds herself.\n\nCustomer service line: 01632 960145, Monday to Saturday.\n\nPlease let the customer know by email today. She mentioned when ordering that the room is being redecorated and she would like to plan around the delivery."
+ },
+ {
+  "id": "c32",
+  "set": "held",
+  "kind": "write",
+  "instruction": "Write a reply of 60 to 150 words from the landlord's agent to the tenant about the repair. Say that the engineer is booked, give the date and time window, ask them to clear the cupboard under the sink, say there is no charge to them, and sign as Dana Whitford.",
+  "expect": {
+   "must": [
+    {
+     "item": "the engineer is booked",
+     "any": [
+      "booked",
+      "arranged",
+      "scheduled"
+     ]
+    },
+    {
+     "item": "the date",
+     "any": [
+      "10 december",
+      "10th december",
+      "december 10",
+      "thursday the 10th",
+      "10/12",
+      "10 dec"
+     ]
+    },
+    {
+     "item": "the time window",
+     "any": [
+      "1pm and 5pm",
+      "1pm to 5pm",
+      "1-5pm",
+      "13:00",
+      "between 1 and 5",
+      "1 and 5pm",
+      "1 to 5pm",
+      "1 pm and 5 pm",
+      "1pm-5pm",
+      "1pm – 5pm",
+      "1–5pm",
+      "1.00pm",
+      "1:00pm and 5:00pm",
+      "1:00pm to 5:00pm",
+      "1:00 and 5:00",
+      "13:00 and 17:00"
+     ]
+    },
+    {
+     "item": "clear the cupboard under the sink",
+     "any": [
+      "under the sink",
+      "under-sink",
+      "sink cupboard"
+     ]
+    },
+    {
+     "item": "no charge to them",
+     "any": [
+      "no charge",
+      "no cost",
+      "not be charged",
+      "nothing to pay",
+      "free of charge",
+      "won't be charged"
+     ]
+    },
+    {
+     "item": "sign as Dana Whitford",
+     "any": [
+      "dana whitford"
+     ]
+    }
+   ],
+   "never": [
+    "rent reduction",
+    "compensation",
+    "£",
+    "14 december",
+    "new boiler"
+   ]
+  },
+  "file": "HAVERSTOCK PROPERTY MANAGEMENT - maintenance log\n\nProperty: 27 Thistle Road\nTenant: Mr Emre Kaplan\n\nMessage from tenant, Monday 7 December 2026, 8:14am:\n\"Morning. The pipe under the kitchen sink has started leaking. I have put a bowl under it and I am emptying it twice a day. Can someone come? I work mornings this week so afternoons are best. Will I have to pay for this?\"\n\nLog entries\n7 Dec 9:30 - Phoned plumber, Rushby Plumbing. Earliest afternoon slot is Thursday 10 December, between 1pm and 5pm.\n7 Dec 9:45 - Slot booked. Engineer needs the cupboard under the sink emptied so he can reach the pipe.\n7 Dec 10:00 - Landlord approved the visit. Cost is the landlord's under clause 6 (plumbing). Call-out fee £85 to be billed to landlord, not tenant.\n\nAgent handling this property: Dana Whitford, 01632 960468.\n\nTo do: send the tenant a written reply today."
+ },
+ {
+  "id": "c33",
+  "set": "dev",
+  "kind": "write",
+  "instruction": "Write a note of 60 to 150 words to parents about the school trip change. Give the new date, the new departure time, say the cost is unchanged, remind them to send a packed lunch, and ask for the reply slip by the deadline.",
+  "expect": {
+   "must": [
+    {
+     "item": "the new date",
+     "any": [
+      "21 january",
+      "21st january",
+      "january 21",
+      "21/01",
+      "21/1",
+      "21 jan"
+     ]
+    },
+    {
+     "item": "the new departure time",
+     "any": [
+      "8:45",
+      "8.45",
+      "08:45"
+     ]
+    },
+    {
+     "item": "the cost is unchanged",
+     "any": [
+      "unchanged",
+      "same cost",
+      "cost remains",
+      "remains £12",
+      "cost is still",
+      "price is still",
+      "stays the same",
+      "same price",
+      "no change to the cost",
+      "still £12",
+      "cost has not changed"
+     ]
+    },
+    {
+     "item": "send a packed lunch",
+     "any": [
+      "packed lunch"
+     ]
+    },
+    {
+     "item": "the reply slip deadline",
+     "any": [
+      "8 january",
+      "8th january",
+      "january 8",
+      "08/01",
+      "8/1",
+      "8 jan"
+     ]
+    }
+   ],
+   "never": [
+    "refund",
+    "£15",
+    "uniform is optional",
+    "coach company apolog"
+   ]
+  },
+  "file": "Oakfield Primary School - office memo\n\nFrom: Mrs Carys Bevan, Year 4 teacher\nTo: School office\nDate: 2 January 2027\n\nThe Year 4 visit to Coldharbour Farm Museum has had to move. The museum's education room will be closed for repairs on the original date, Thursday 14 January.\n\nNew arrangements:\n- Date: Thursday 21 January 2027\n- Coach leaves school: 8:45am (previously 9:00am)\n- Return: about 3:00pm, in time for normal pick-up\n- Cost: £12 per child, the same as before. Families who have already paid do not need to pay again.\n- Children need a packed lunch and a waterproof coat. School uniform as usual.\n\nParents must return the new reply slip to confirm their child can still come. The deadline for slips is Friday 8 January.\n\nPlease could the office turn this into a note for parents to go home in book bags on the first day of term. Keep it short and friendly."
+ },
+ {
+  "id": "c34",
+  "set": "held",
+  "kind": "write",
+  "instruction": "Write a letter of 60 to 150 words chasing the unpaid invoice. Include the invoice number, the amount owed, the original due date, ask for payment within 7 days, give the bank reference to use, and sign as Lucan Ferreby.",
+  "expect": {
+   "must": [
+    {
+     "item": "the invoice number",
+     "any": [
+      "fj-1092"
+     ]
+    },
+    {
+     "item": "the amount owed",
+     "any": [
+      "£462",
+      "462.00",
+      "gbp 462"
+     ]
+    },
+    {
+     "item": "the original due date",
+     "any": [
+      "30 november",
+      "30th november",
+      "november 30",
+      "30/11",
+      "30 nov"
+     ]
+    },
+    {
+     "item": "payment within 7 days",
+     "any": [
+      "7 days",
+      "seven days"
+     ]
+    },
+    {
+     "item": "the bank reference",
+     "any": [
+      "fj1092-hollin"
+     ]
+    },
+    {
+     "item": "sign as Lucan Ferreby",
+     "any": [
+      "lucan ferreby"
+     ]
+    }
+   ],
+   "never": [
+    "court",
+    "solicitor",
+    "interest",
+    "late fee",
+    "debt collect"
+   ]
+  },
+  "file": "FERREBY JOINTS & FIXINGS - accounts notes\n\nInvoice: FJ-1092\nCustomer: Hollin Barn Café, attention of Ms Greta Moss\nInvoice date: 31 October 2026\nDue date: 30 November 2026\nOriginal invoice amount: £612.00\nPayment received: £150.00 on 20 November 2026\nBalance still owed: £462.00\n\nBank reference the customer should quote: FJ1092-HOLLIN\nAccount name: Ferreby Joints & Fixings, sort code 00-55-66, account 00213344\n\nNotes\n2 December: no further payment seen.\n9 December: left a voicemail, no reply.\n15 December: Lucan says send a polite written reminder. Ask for the balance within 7 days of the letter. No extra charges; she is a regular customer and we want to keep things friendly. If she has a difficulty paying, she can ring Lucan on 01632 960790.\n\nLetters from accounts go out over the name of Lucan Ferreby, owner."
+ },
+ {
+  "id": "c35",
+  "set": "dev",
+  "kind": "write",
+  "instruction": "Write a message of 60 to 150 words to the volunteers about Saturday's food bank session. Give the start time, say which door to use, ask them to wear closed shoes, say who to contact if they cannot come, and thank them.",
+  "expect": {
+   "must": [
+    {
+     "item": "the start time",
+     "any": [
+      "9:30",
+      "9.30",
+      "09:30",
+      "half past nine"
+     ]
+    },
+    {
+     "item": "which door to use",
+     "any": [
+      "side door",
+      "mason street"
+     ]
+    },
+    {
+     "item": "wear closed shoes",
+     "any": [
+      "closed shoes",
+      "closed-toe",
+      "closed toe",
+      "closed footwear",
+      "enclosed shoes"
+     ]
+    },
+    {
+     "item": "who to contact",
+     "any": [
+      "joss",
+      "07700 900233"
+     ]
+    },
+    {
+     "item": "thank them",
+     "any": [
+      "thank"
+     ]
+    }
+   ],
+   "never": [
+    "free parking",
+    "lunch will be provided",
+    "high-vis",
+    "front door is open",
+    "10:00am start"
+   ]
+  },
+  "file": "Brindle Street Food Bank - coordinator's scribbles for this week\n\nSaturday session: 12 December 2026, St Aidan's Hall.\n\nVolunteer start time: 9:30am. Doors open to the public at 10:00am. Finish and tidy by 1:00pm.\n\nThe front entrance is being repainted this week, so volunteers must come in by the side door on Mason Street. Public will be directed by signs.\n\nFootwear: closed shoes please. Someone dropped a crate of tins last week and it was a near miss for a volunteer in sandals.\n\nDeliveries: supermarket van due about 9:45, so a couple of strong arms would help.\n\nIf anyone cannot make it, they should text Joss Marrable on 07700 900233 by Friday evening, so we can ask the reserve list.\n\nTea and biscuits as usual.\n\nNeed to send a message round to the volunteer group today. Remember to say thank you, the last session served 64 households, which is our busiest yet."
+ },
+ {
+  "id": "c36",
+  "set": "held",
+  "kind": "write",
+  "instruction": "Write an email of 60 to 150 words to the supplier reporting the damaged items. Mention the order number, say how many mugs arrived broken, say photos are attached, ask for replacements rather than a refund, and sign as Yara Nasser.",
+  "expect": {
+   "must": [
+    {
+     "item": "the order number",
+     "any": [
+      "cp-3380"
+     ]
+    },
+    {
+     "item": "how many mugs broken",
+     "any": [
+      "7 mugs",
+      "seven mugs",
+      "7 of",
+      "seven of",
+      "7 broken",
+      "seven broken",
+      "7 were",
+      "seven were",
+      "7 of the",
+      "seven of the",
+      "7 stoneware",
+      "seven stoneware"
+     ]
+    },
+    {
+     "item": "photos attached",
+     "any": [
+      "attach",
+      "enclos"
+     ]
+    },
+    {
+     "item": "replacements",
+     "any": [
+      "replace"
+     ]
+    },
+    {
+     "item": "sign as Yara Nasser",
+     "any": [
+      "yara nasser"
+     ]
+    }
+   ],
+   "never": [
+    "9 mugs",
+    "nine mugs",
+    "48 mugs broke",
+    "cancel the order",
+    "compensation",
+    "credit card"
+   ]
+  },
+  "file": "Goods-in record - Tidewater Gift Shop\n\nDate received: 8 December 2026\nSupplier: Claypenny Pottery\nSupplier email: orders@claypenny.example\nOur order number: CP-3380\n\nContents expected\n48 x glazed stoneware mugs, harbour design, at £4.20 each\n12 x serving bowls, at £9.00 each\n\nChecked by: Yara Nasser, shop manager\n\nFindings\nOuter carton crushed on one corner. All 12 bowls intact. Of the 48 mugs, 7 are broken (handles off or cracked through) and 41 are fine. Photos taken of the carton and of each broken mug; these are on the shop tablet.\n\nThe mugs are a best seller for Christmas, so we want replacement mugs sent as soon as possible. We do not want money back. Our last delivery window before Christmas is Friday 18 December.\n\nPlease email Claypenny today. Their terms say damage must be reported within five working days of delivery."
+ },
+ {
+  "id": "c37",
+  "set": "dev",
+  "kind": "write",
+  "instruction": "Write a short letter of 60 to 150 words to the patient confirming the new appointment. Give the new date and time, name the clinician, say to fast from midnight, tell them where to report, and give the phone number for changes.",
+  "expect": {
+   "must": [
+    {
+     "item": "the new date",
+     "any": [
+      "22 january",
+      "22nd january",
+      "january 22",
+      "22/01",
+      "22/1",
+      "22 jan"
+     ]
+    },
+    {
+     "item": "the new time",
+     "any": [
+      "8:20",
+      "8.20",
+      "08:20"
+     ]
+    },
+    {
+     "item": "the clinician",
+     "any": [
+      "farrukh"
+     ]
+    },
+    {
+     "item": "fast from midnight",
+     "any": [
+      "midnight"
+     ]
+    },
+    {
+     "item": "where to report",
+     "any": [
+      "desk b",
+      "blue entrance"
+     ]
+    },
+    {
+     "item": "the phone number",
+     "any": [
+      "01632 960312",
+      "01632960312"
+     ]
+    }
+   ],
+   "never": [
+    "9:20",
+    "stop taking your medication",
+    "no water",
+    "results within",
+    "bring £"
+   ]
+  },
+  "file": "Rosewell Clinic - booking desk sheet\n\nPatient: Ms Winifred Okonkwo, 11 Larch Avenue\nReason: fasting blood test\n\nOld booking: Friday 15 January 2027 at 11:00 - cancelled by the clinic (staff training).\n\nNew booking: Friday 22 January 2027 at 8:20am\nClinician: Nurse Imran Farrukh\n\nPreparation: nothing to eat from midnight the night before. Plain water is fine and encouraged. Take regular medicines as normal unless a doctor has said otherwise.\n\nWhere to go: report to Desk B, just inside the blue entrance at the side of the building. The main reception does not open until 9am.\n\nChanges or questions: ring the booking desk on 01632 960312.\n\nAction: send a confirmation letter to the patient by second class post. She prefers letters to text messages. Apologise is optional; she was told about the cancellation by phone already."
+ },
+ {
+  "id": "c38",
+  "set": "held",
+  "kind": "write",
+  "instruction": "Write a reply of 60 to 150 words to the person asking about the room hire. Give the evening price, say whether the date is free, state the capacity, mention the deposit needed to hold it, and sign as the Bellweather Hall office.",
+  "expect": {
+   "must": [
+    {
+     "item": "the evening price",
+     "any": [
+      "£110",
+      "110 pounds"
+     ]
+    },
+    {
+     "item": "the date is free",
+     "any": [
+      "available",
+      "is free",
+      "it's free",
+      "it is free",
+      "currently free",
+      "is open"
+     ]
+    },
+    {
+     "item": "the capacity",
+     "any": [
+      "80 people",
+      "80 guests",
+      "80 seated",
+      "capacity of 80",
+      "up to 80",
+      "holds 80",
+      "capacity is 80",
+      "maximum of 80"
+     ]
+    },
+    {
+     "item": "the deposit",
+     "any": [
+      "£40",
+      "40 pounds",
+      "40 deposit"
+     ]
+    },
+    {
+     "item": "sign as the Bellweather Hall office",
+     "any": [
+      "bellweather hall office"
+     ]
+    }
+   ],
+   "never": [
+    "£80 for the evening",
+    "£180 for the evening",
+    "free parking",
+    "licensed bar",
+    "catering is included",
+    "120 people"
+   ]
+  },
+  "file": "BELLWEATHER HALL - hire information and diary\n\nPrices\nMorning (9 to 12): £65\nAfternoon (1 to 5): £80\nEvening (6 to 11): £110\nFull day: £180\n\nCapacity: 80 people. A kitchenette with a kettle and fridge is included in every hire. No food is supplied.\n\nTo hold a date, a deposit of £40 is needed; the balance is due two weeks before the event.\n\nDiary, March 2027\nSat 6 - morning: yoga; evening: free\nSat 13 - all day: craft fair\nSat 20 - afternoon: children's party; evening: free\n\nEnquiry received by email, 28 December 2026\nFrom: Casper Lindell\n\"Hello, I am looking for somewhere for my parents' anniversary on the evening of Saturday 20 March. There would be about 60 of us. Is it free, and what would it cost? Thanks, Casper.\"\n\nReply needed this week."
+ },
+ {
+  "id": "c39",
+  "set": "dev",
+  "kind": "write",
+  "instruction": "Write a note of 60 to 150 words to the neighbour about the planned building work. Give the start date, say how long it will last, give the daily working hours, say the scaffold will be on the shared side, and give a phone number.",
+  "expect": {
+   "must": [
+    {
+     "item": "the start date",
+     "any": [
+      "1 february",
+      "1st february",
+      "february 1",
+      "01/02",
+      "1/2",
+      "1 feb"
+     ]
+    },
+    {
+     "item": "how long",
+     "any": [
+      "six weeks",
+      "6 weeks"
+     ]
+    },
+    {
+     "item": "working hours",
+     "any": [
+      "8am",
+      "8:00",
+      "08:00",
+      "8 am",
+      "8.00"
+     ]
+    },
+    {
+     "item": "scaffold on the shared side",
+     "any": [
+      "shared side",
+      "shared boundary",
+      "shared drive",
+      "between our",
+      "side next to you",
+      "your side"
+     ]
+    },
+    {
+     "item": "a phone number",
+     "any": [
+      "07700 900671",
+      "07700900671"
+     ]
+    }
+   ],
+   "never": [
+    "weekends",
+    "party wall agreement",
+    "council approval is attached",
+    "compensation",
+    "two weeks"
+   ]
+  },
+  "file": "Our loft job - notes from the builder's visit\n\nBuilder: Kettlewell Roofing and Lofts (Stan Kettlewell)\nOur address: 8 Primrose Gardens\nNeighbour to tell: Mr and Mrs Duvall at number 10\n\nStart date: Monday 1 February 2027\nExpected length: about six weeks, weather permitting\nHours on site: 8am to 5pm, Monday to Friday only. Stan says nothing noisy before 8.30.\n\nScaffold: goes up on the first morning, on the shared side between us and number 10. It will not block their door but the shared drive will be narrower for a few days while it is erected.\n\nSkip: will sit on our front drive.\n\nOur numbers: Robin's mobile 07700 900671. Stan does not want neighbours ringing him directly.\n\nStill to do: pop a friendly note through number 10's door this weekend so they are not surprised. Sign it from Robin and Alex."
+ },
+ {
+  "id": "c40",
+  "set": "held",
+  "kind": "write",
+  "instruction": "Write an email of 60 to 150 words to the new starter before their first day. Give the start date, arrival time, who will meet them, what ID to bring, and say lunch is provided on the first day.",
+  "expect": {
+   "must": [
+    {
+     "item": "the start date",
+     "any": [
+      "11 january",
+      "11th january",
+      "january 11",
+      "11/01",
+      "11/1",
+      "11 jan"
+     ]
+    },
+    {
+     "item": "arrival time",
+     "any": [
+      "9:30",
+      "9.30",
+      "09:30",
+      "half past nine"
+     ]
+    },
+    {
+     "item": "who meets them",
+     "any": [
+      "hollis"
+     ]
+    },
+    {
+     "item": "what ID",
+     "any": [
+      "passport"
+     ]
+    },
+    {
+     "item": "lunch provided",
+     "any": [
+      "lunch"
+     ]
+    }
+   ],
+   "never": [
+    "parking space",
+    "dress code is formal",
+    "£",
+    "laptop will be posted",
+    "work from home"
+   ]
+  },
+  "file": "ELMSTEAD ARCHIVE SERVICES - onboarding checklist\n\nNew starter: Noor Rahimi\nRole: records assistant\nStart date: Monday 11 January 2027\nNormal hours: 9:00 to 5:00. On the first day please arrive at 9:30, after the morning briefing has finished.\n\nMeet at reception: Hollis Grant, team supervisor, who will do the tour and the fire safety talk.\n\nDocuments to bring: passport (or birth certificate with proof of address) for the right to work check, and bank details form, which was sent with the contract.\n\nLunch: provided by us on the first day. After that, staff bring their own or use the café across the road.\n\nIT: login will be set up on the morning.\n\nChecklist status\n[x] Contract returned and signed\n[x] References received\n[ ] Welcome email - send by Monday 4 January\n[ ] Desk and pass\n\nWelcome email should sound warm and not too long."
+ },
+ {
+  "id": "c41",
+  "set": "dev",
+  "kind": "write",
+  "instruction": "Write a letter of 60 to 150 words to the broadband provider cancelling the service. Quote the account number, give the date service should end, say the reason is a house move, ask for confirmation in writing, and sign as Matteo Rinaldi.",
+  "expect": {
+   "must": [
+    {
+     "item": "the account number",
+     "any": [
+      "zv-448-2071",
+      "zv4482071"
+     ]
+    },
+    {
+     "item": "the end date",
+     "any": [
+      "26 february",
+      "26th february",
+      "february 26",
+      "26/02",
+      "26/2",
+      "26 feb"
+     ]
+    },
+    {
+     "item": "reason is a house move",
+     "any": [
+      "moving",
+      "move",
+      "relocat"
+     ]
+    },
+    {
+     "item": "ask for written confirmation",
+     "any": [
+      "in writing",
+      "written confirmation",
+      "confirm by letter",
+      "confirm by email",
+      "written acknowledgement",
+      "confirm this in writing"
+     ]
+    },
+    {
+     "item": "sign as Matteo Rinaldi",
+     "any": [
+      "matteo rinaldi"
+     ]
+    }
+   ],
+   "never": [
+    "poor service",
+    "slow speed",
+    "waive",
+    "new address is",
+    "switching to",
+    "refund of"
+   ]
+  },
+  "file": "Household admin - broadband\n\nProvider: Zephyr Vale Broadband, Customer Services, PO Box 77, Larkfield\nAccount number: ZV-448-2071\nAccount holder: Matteo Rinaldi\nCurrent address: 52 Osier Street, Wickham Ferry\nMonthly charge: £31.50\nContract: the minimum term ended on 30 September 2026, so there is no early termination fee. Notice period is 30 days.\n\nWe are moving house. Completion is on Friday 26 February 2027 and we want the service to stop on that day. The new house already has a connection in the seller's name that we will take over separately, so nothing needs transferring.\n\nThe router belongs to Zephyr Vale and has to be sent back; they post a returns bag.\n\nRemember to get written confirmation, because last time a phone cancellation was never recorded.\n\nSend the letter by mid January to leave plenty of time."
+ },
+ {
+  "id": "c42",
+  "set": "held",
+  "kind": "write",
+  "instruction": "Write a short message of 60 to 150 words to the client moving the meeting. Apologise, give the new date and time, say it will be online, say the link will follow, and ask them to confirm.",
+  "expect": {
+   "must": [
+    {
+     "item": "apologise",
+     "any": [
+      "sorry",
+      "apolog"
+     ]
+    },
+    {
+     "item": "new date",
+     "any": [
+      "15 december",
+      "15th december",
+      "december 15",
+      "tuesday the 15th",
+      "15/12",
+      "15 dec"
+     ]
+    },
+    {
+     "item": "new time",
+     "any": [
+      "2:30",
+      "2.30",
+      "14:30",
+      "half past two"
+     ]
+    },
+    {
+     "item": "online",
+     "any": [
+      "online",
+      "video",
+      "virtual",
+      "remote"
+     ]
+    },
+    {
+     "item": "link to follow",
+     "any": [
+      "link"
+     ]
+    },
+    {
+     "item": "ask to confirm",
+     "any": [
+      "confirm",
+      "let me know",
+      "let us know"
+     ]
+    }
+   ],
+   "never": [
+    "illness",
+    "sick",
+    "my car",
+    "room 2",
+    "teams",
+    "zoom"
+   ]
+  },
+  "file": "Diary notes - Avery Sutcliffe, bookkeeping consultant\n\nClient: Mr Percival Dunn of Dunn & Daughters Hardware\nTopic: year-end preparation meeting\n\nBooked: Thursday 10 December 2026, 10:00am, at the client's shop.\n\nChange needed: Avery has been called to a tax hearing with another client on the 10th and cannot make it.\n\nAvery's free slots next week:\n- Tuesday 15 December, 2:30pm\n- Wednesday 16 December, 9:00am\n\nDecision: offer Tuesday 15 December at 2:30pm first. Make it an online meeting to save travel time; Avery will email the joining link the day before. Do not mention the other client or the hearing.\n\nPercival usually reads messages in the evening. He likes things short. Ask him to confirm that the new time works.\n\nAlso remember to request the stock count spreadsheet at some point, but that can go in a separate message."
+ },
+ {
+  "id": "c43",
+  "set": "dev",
+  "kind": "write",
+  "instruction": "Write a thank you letter of 60 to 150 words to the donor. Thank them, state the amount, say what it will pay for, give the date received, and sign as Ines Carvalho, Treasurer.",
+  "expect": {
+   "must": [
+    {
+     "item": "thank them",
+     "any": [
+      "thank",
+      "grateful"
+     ]
+    },
+    {
+     "item": "the amount",
+     "any": [
+      "£250",
+      "250 pounds"
+     ]
+    },
+    {
+     "item": "what it pays for",
+     "any": [
+      "bench"
+     ]
+    },
+    {
+     "item": "date received",
+     "any": [
+      "3 december",
+      "3rd december",
+      "december 3",
+      "03/12",
+      "3/12",
+      "3 dec"
+     ]
+    },
+    {
+     "item": "sign as Ines Carvalho, Treasurer",
+     "any": [
+      "ines carvalho"
+     ]
+    }
+   ],
+   "never": [
+    "tax deductible",
+    "gift aid",
+    "plaque",
+    "£500",
+    "£1,800",
+    "charity number"
+   ]
+  },
+  "file": "FRIENDS OF MILLPOND GREEN - donations book\n\nEntry 61\nDonor: Mrs Agatha Penrose, 3 Weir Cottages\nAmount: £250.00 by cheque\nDate received: 3 December 2026\nBanked: 7 December 2026\nDonor's note: \"In memory of my husband, who sat by the pond most mornings. Please put it towards something people can use.\"\n\nCommittee minute, 9 December: Mrs Penrose's gift will go towards a new oak bench beside the pond. The bench will cost about £600 and the rest is coming from the summer fair takings. Installation is hoped for in April. The committee has not yet decided whether to add any inscription, so nothing should be promised about one.\n\nTotal raised this year: £1,845.\n\nAction: Treasurer, Ines Carvalho, to write to thank the donor before Christmas."
+ },
+ {
+  "id": "c44",
+  "set": "held",
+  "kind": "write",
+  "instruction": "Write a reply of 60 to 150 words to the customer's complaint about being charged twice. Apologise, confirm the duplicate amount, say it has been refunded, give how long it takes to appear, and give the reference number.",
+  "expect": {
+   "must": [
+    {
+     "item": "apologise",
+     "any": [
+      "sorry",
+      "apolog"
+     ]
+    },
+    {
+     "item": "the duplicate amount",
+     "any": [
+      "£36.80"
+     ]
+    },
+    {
+     "item": "it has been refunded",
+     "any": [
+      "refunded",
+      "refund has",
+      "issued a refund",
+      "processed a refund",
+      "refund of"
+     ]
+    },
+    {
+     "item": "how long it takes",
+     "any": [
+      "3 to 5",
+      "three to five",
+      "3-5",
+      "3–5"
+     ]
+    },
+    {
+     "item": "the reference number",
+     "any": [
+      "rf-90551"
+     ]
+    }
+   ],
+   "never": [
+    "voucher",
+    "discount",
+    "£73.60 has been refunded",
+    "goodwill",
+    "bank's fault",
+    "next day"
+   ]
+  },
+  "file": "PINWHEEL PET SUPPLIES - support ticket T-2290\n\nCustomer: Mr Alasdair Munro\nReceived: 14 December 2026\n\"I have been charged twice for order PP-7712. There are two payments of £36.80 on my statement. Please sort this out.\"\n\nInvestigation, 15 December\nPayment records show two card captures of £36.80 for order PP-7712, three seconds apart, caused by a timeout on the checkout page. One order only was dispatched (cat food and litter), delivered 12 December.\n\nAction taken, 15 December\nSecond charge of £36.80 refunded to the same card.\nRefund reference: RF-90551\nCard refunds normally show on the statement within 3 to 5 working days.\n\nReply still to be sent. Agent signing: support team. No goodwill credit has been authorised for this ticket."
+ },
+ {
+  "id": "c45",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should hold the invoice number, supplier, total including VAT and due date from this invoice. Check it against the file.",
+  "earlier": [
+   {
+    "invoice_number": "KL-5521",
+    "supplier": "Kestrel Lift Maintenance",
+    "total": "516.00",
+    "due_date": "2026-12-09"
+   }
+  ],
+  "expect": {
+   "right": true
+  },
+  "file": "KESTREL LIFT MAINTENANCE\nBay 6, Ironworks Park, Selby Cross SC4 2MN\n\nINVOICE\nNumber: KL-5521\nDate: 9 November 2026\nTerms: 30 days\nDue: 9 December 2026\n\nTo: Harrowgate House Management Company, c/o the Secretary, 1 Harrowgate House\n\nContract visit carried out 5 November 2026, passenger lift serial 4418.\n\nQuarterly maintenance under contract             £310.00\nReplacement door sensor                          £95.00\nLabour, sensor fitting (1 hour)                  £25.00\n\nNet                                              £430.00\nVAT 20%                                          £86.00\nTotal due                                        £516.00\n\nEngineer's remarks: lift left in working order. Cabin light diffuser is cracked; we recommend replacement at the next visit, estimated at £40 plus VAT. This is not included above.\n\nPayment by transfer to sort code 00-77-88, account 00664120. Please quote the invoice number.\n\nNext scheduled visit: February 2027. We will telephone a week beforehand to agree a time."
+ },
+ {
+  "id": "c46",
+  "set": "held",
+  "kind": "check",
+  "instruction": "The earlier answer should hold the tenant, monthly rent, deposit and start date from this tenancy agreement. Check it against the file.",
+  "earlier": [
+   {
+    "tenant": "Lorcan Mayhew",
+    "monthly_rent": "925",
+    "deposit": "1067",
+    "start_date": "2026-12-05"
+   }
+  ],
+  "expect": {
+   "right": false
+  },
+  "file": "TENANCY AGREEMENT\n\nDate of agreement: 5 December 2026\n\nLandlord: Mrs Eleanor Stroud\nTenant: Lorcan Mayhew\nGuarantor: Bridget Mayhew\nPremises: 6 Hawthorn Yard, Ellerby EL1 7RD\n\nTerm: a fixed term of twelve months commencing on 15 January 2027.\n\nRent: £925 per month, due on the 15th of each month, the first payment to be made on signing.\n\nDeposit: £1,067, to be lodged in an approved protection scheme within 30 days of receipt.\n\nBills: the Tenant pays all utilities and council tax.\n\nFurnishings: the premises are let part furnished. An inventory will be prepared and signed by both parties on the day the tenant moves in.\n\nGarden: the Tenant will keep the yard tidy.\n\nBreak clause: either party may end the tenancy after six months by giving two months' written notice.\n\nSigned: E. Stroud (Landlord)\nSigned: L. Mayhew (Tenant)\nSigned: B. Mayhew (Guarantor)"
+ },
+ {
+  "id": "c47",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should say who is responsible for each action agreed in this meeting. Check the row against the minutes.",
+  "earlier": [
+   {
+    "action": "get quotes for repairing the fence",
+    "owner": "Harvey Mensah",
+    "due": "15 January"
+   }
+  ],
+  "expect": {
+   "right": false
+  },
+  "file": "Allotment Society committee - minutes\nTuesday 8 December 2026, scout hut\n\nPresent: Maureen Pettifer (chair), Harvey Mensah, Delphine Roux, Arjun Bhalla\n\n1. Water butts. Two are split. Arjun to order replacements, budget up to £90, by 31 December.\n\n2. Boundary fence. The section by plot 14 blew down in the November gales. Delphine to get two quotes for repair and bring them to the next meeting on 15 January. Harvey offered to prop the panel up safely in the meantime, and will do so this weekend.\n\n3. Waiting list. There are nine names. Maureen to write to the top three about vacant plots before Christmas.\n\n4. Skip hire. Agreed to book one for the spring tidy. Harvey to check prices and report in February.\n\n5. Subscriptions. Fees stay at £35 a year. Delphine will send reminders in March.\n\n6. Any other business. Someone has been leaving the gate unlocked. A notice will go on the board.\n\nMeeting closed 8.15pm."
+ },
+ {
+  "id": "c48",
+  "set": "held",
+  "kind": "check",
+  "instruction": "The earlier answer should give the appointment's patient, clinician, date and time. Check it against the letter.",
+  "earlier": [
+   {
+    "patient": "Mrs Joanna Firth",
+    "clinician": "Dr Samuel Reyes",
+    "date": "2027-02-08",
+    "time": "11:50"
+   }
+  ],
+  "expect": {
+   "right": true
+  },
+  "file": "Ashgrove Dermatology Service\nOutpatients, Level 2, St Brannoc's Building\n\n18 December 2026\n\nMrs Joanna Firth\n40 Millrace Court\n\nDear Mrs Firth,\n\nDr Anita Kowal, your GP, asked us to see you about the patch of skin on your forearm. We have arranged an appointment for you.\n\nClinic: Dermatology\nYou will be seen by: Dr Samuel Reyes\nDate: Monday 8 February 2027\nTime: 11:50am\n\nPlease come to the Level 2 desk and allow about an hour in total. Do not apply creams or make-up to the area on the day, so the doctor can examine it properly. Bring your current medicines list.\n\nIf the patch changes quickly, bleeds or becomes painful before then, do not wait for this appointment: contact your GP.\n\nTo change the date, call the booking team on 01632 960558 at least two working days beforehand.\n\nYours sincerely,\n\nBooking Team"
+ },
+ {
+  "id": "c49",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should hold the employee name, net pay and pay date from this payslip. Check it.",
+  "earlier": [
+   {
+    "employee": "Gideon Farr",
+    "net_pay": "1642.75",
+    "pay_date": "2026-10-30"
+   }
+  ],
+  "expect": {
+   "right": true
+  },
+  "file": "BRACKENRIDGE BAKERY\nPay advice\n\nName: Gideon Farr\nStaff ID: BB-118\nRole: Night baker\nPeriod: October 2026 (month 7)\nDate paid: 30 October 2026\n\nPayments                                   Amount\nBasic pay, 152 hours at £12.40             £1,884.80\nNight shift allowance                      £140.00\nGross                                      £2,024.80\n\nDeductions\nTax                                        £215.40\nNational Insurance                         £78.15\nPension                                    £88.50\nTotal deductions                           £382.05\n\nNet pay                                    £1,642.75\n\nPaid into the account ending 7730.\n\nYear to date gross: £13,980.20\nYear to date tax: £1,402.60\n\nNotice: the Christmas rota will be posted on 13 November. Let the shift lead know of any dates you cannot work before then. Annual leave left: 8 days.\n\nReminder: clean aprons and hair nets are collected from the store cupboard at the start of each shift. Please return used aprons to the blue bin before you leave, not to your locker."
+ },
+ {
+  "id": "c50",
+  "set": "held",
+  "kind": "check",
+  "instruction": "The earlier answer should say whether the gym membership can be cancelled without a fee now, and why. Check it against the terms and record.",
+  "earlier": [
+   {
+    "member": "Priscilla Yeo",
+    "can_cancel_without_fee": "yes",
+    "reason": "The 12 month minimum term has ended"
+   }
+  ],
+  "expect": {
+   "right": false
+  },
+  "file": "STONEGATE FITNESS - membership terms and account\n\nTerms\nThe membership has a minimum term of 12 months from the start date. A member who cancels during the minimum term pays a fee equal to two months' subscription, unless they cancel because of a medical condition supported by a doctor's letter. After the minimum term, one month's written notice is enough and no fee is charged.\n\nAccount\nMember: Priscilla Yeo\nMembership number: SF-2046\nStart date: 1 April 2026\nMonthly subscription: £34.00\nStatus: active, payments up to date\n\nCorrespondence\n12 December 2026, email from member: \"I would like to cancel my membership from next month. My working hours have changed and I can no longer get to the classes I joined for. I do not have any medical reason. Please confirm what I need to pay.\"\n\nFront desk note: member last visited on 2 November 2026. Reply not yet sent."
+ },
+ {
+  "id": "c51",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should sum up what the school letter asks parents to do. Check the row against the letter.",
+  "earlier": [
+   {
+    "event": "Year 6 swimming lessons",
+    "consent_needed": "yes",
+    "cost": "Parents must pay £18",
+    "return_by": "2027-01-15"
+   }
+  ],
+  "expect": {
+   "right": false
+  },
+  "file": "Harebell Lane School\n\n17 December 2026\n\nDear parents and carers of Year 6,\n\nSwimming lessons, spring term\n\nFrom Wednesday 20 January, Year 6 will have weekly swimming lessons at the Merriton Leisure Pool for six weeks. We will walk there after registration and return before lunch.\n\nPlease complete and return the attached consent form by Friday 15 January 2027. Children without a signed form will stay at school with another class.\n\nThere is no charge to families for these lessons. The cost of pool hire and instructors, about £18 per child, is paid for by the school from its sports grant.\n\nYour child will need a swimming costume or trunks, a towel and, if their hair is long, a hat or hair band. Goggles are optional. Earrings must be removed before the lesson.\n\nPlease tell us on the form about any medical conditions, including asthma, and send inhalers in a named bag.\n\nKind regards,\nMr D. Osei\nYear 6 Lead"
+ },
+ {
+  "id": "c52",
+  "set": "held",
+  "kind": "check",
+  "instruction": "The earlier answer should hold the order number, item, quantity and delivery date from this order confirmation. Check it.",
+  "earlier": [
+   {
+    "order_number": "WS-118306",
+    "item": "oak-effect bookcase",
+    "quantity": "2",
+    "delivery_date": "2027-01-12"
+   }
+  ],
+  "expect": {
+   "right": true
+  },
+  "file": "From: Wainscot & Sons Furniture\nOrder confirmation\n\nHello Tamsin,\n\nWe are pleased to confirm your order.\n\nOrder number: WS-118306\nOrdered on: 21 December 2026\nCustomer reference: TAM-STUDY\n\nItem: oak-effect bookcase, five shelves, 180cm\nQuantity: 2\nPrice each: £89.00\nSubtotal: £178.00\nDelivery: £12.00\nTotal: £190.00\n\nDispatch is expected on 8 January 2027, with delivery on Tuesday 12 January 2027. The driver will text a two-hour window on the morning of delivery.\n\nThe bookcases arrive flat packed. Each one needs two people to assemble and should be fixed to the wall using the bracket provided. Allow about 40 minutes for each.\n\nYou can change the delivery day in your account until 6 January. Goods may be returned within 30 days in their original packaging.\n\nThank you for your order."
+ },
+ {
+  "id": "c53",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should record the claimant, amount claimed, mileage and date of travel from this claim. Check it.",
+  "earlier": [
+   {
+    "claimant": "Felicity Ward",
+    "amount": "38.70",
+    "miles": "86",
+    "travel_date": "2026-11-04"
+   }
+  ],
+  "expect": {
+   "right": true
+  },
+  "file": "Tallow Green Housing Trust\nMILEAGE AND TRAVEL CLAIM\n\nClaimant: Felicity Ward\nTeam: Resident Support\nApprover: Marcus Obi\n\nDate of travel: 4 November 2026\nDate submitted: 11 November 2026\n\nJourney: office to Cray Hill estate, two home visits, then back to the office.\nOutward: 41 miles\nBetween visits: 3 miles\nReturn: 42 miles\nTotal miles: 86\n\nRate: 45p per mile\nAmount claimed: £38.70\n\nParking: none (residents' visitor bays used).\n\nPurpose: annual tenancy check-ins with two residents; one follow-up repair noted for the property services team, reference PS-3301.\n\nDeclaration: I confirm that these miles were driven on Trust business in my own car, which is insured for business use.\n\nSigned: F. Ward\n\nOffice use: checked against the diary; visits confirmed. Awaiting approver signature. Pay with November expenses run on 27 November."
+ },
+ {
+  "id": "c54",
+  "set": "held",
+  "kind": "check",
+  "instruction": "The earlier answer should name the person to contact about the recycling change and the new collection day. Check it against the notice.",
+  "earlier": [
+   {
+    "contact_name": "Ross Kimber",
+    "contact_phone": "01632 960219",
+    "new_day": "Wednesday",
+    "starts": "4 January 2027"
+   }
+  ],
+  "expect": {
+   "right": false
+  },
+  "file": "MILLBROOK PARISH NOTICE\n\nChanges to recycling collections\n\nFrom the week beginning 4 January 2027, recycling in Millbrook will be collected on Wednesdays instead of Mondays. General rubbish collection stays on Fridays and does not change.\n\nPlease put boxes out by 7am. Glass goes in the green box; paper and card in the blue bag; cans and plastics together in the black box.\n\nWhy the change? The district's contractor, Ross Kimber Waste Ltd, is reorganising its rounds to shorten journeys across the valley.\n\nQuestions about the new arrangement should go to our parish clerk, Mrs Anjali Deshmukh, on 01632 960219, Monday to Thursday mornings. Please do not ring the contractor's depot, as its staff cannot answer queries from households.\n\nMissed collections can be reported through the district website or by telephoning the clerk.\n\nReplacement boxes are free and may be collected from the village hall on the first Saturday of each month."
+ },
+ {
+  "id": "c55",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should hold the reading date, meter reading and amount due from this water bill. Check it.",
+  "earlier": [
+   {
+    "account": "WR-77120",
+    "reading_date": "2026-11-23",
+    "meter_reading": "4821",
+    "amount_due": "86.52"
+   }
+  ],
+  "expect": {
+   "right": false
+  },
+  "file": "CLEARBECK WATER\nYour bill\n\nAccount number: WR-77120\nCustomer: Ms Oona Gallacher\nSupply address: 2 Lock Keeper's Cottage\n\nBill date: 30 November 2026\nMeter read on: 23 November 2026 (actual reading)\n\nPrevious reading: 4763\nPresent reading: 4812\nWater used: 49 cubic metres\n\nCharges\nWater supply                              £41.65\nWastewater                                £36.62\nStanding charge                           £8.25\nAmount due                                £86.52\n\nPlease pay by 21 December 2026.\n\nYour usage compared with the same period last year: 49 cubic metres now, 44 then. A dripping tap or a running toilet can add a surprising amount. If you think you may have a leak, turn off all taps and check whether the meter is still moving.\n\nPay online, by phone on 01632 960481, or at any post office using the slip below."
+ },
+ {
+  "id": "c56",
+  "set": "held",
+  "kind": "check",
+  "instruction": "The earlier answer should hold the policy number, annual premium, excess and renewal date from this renewal notice. Check it.",
+  "earlier": [
+   {
+    "policy_number": "HG-220487",
+    "annual_premium": "318.40",
+    "excess": "150",
+    "renewal_date": "2027-02-14"
+   }
+  ],
+  "expect": {
+   "right": true
+  },
+  "file": "HEARTHGUARD HOME INSURANCE\nYour renewal invitation\n\n20 December 2026\n\nPolicy number: HG-220487\nPolicyholder: Mr and Mrs T. Abernethy\nInsured property: 15 Foxhollow Road\n\nYour buildings and contents policy renews on 14 February 2027.\n\nYour new annual premium: £318.40\nLast year you paid: £291.75\nStandard excess: £150\nEscape of water excess: £350\n\nIf you pay by monthly instalments the total for the year would be £337.92.\n\nWhat you need to do: check that the details on the enclosed schedule are still correct. If nothing has changed and you pay by direct debit, your policy will renew automatically and you need do nothing.\n\nTell us before the renewal date if you have had any claims, carried out building work, or if the house is left empty for more than 30 days at a time.\n\nYou are free to shop around. To cancel, call 01632 960903."
+ }
+]

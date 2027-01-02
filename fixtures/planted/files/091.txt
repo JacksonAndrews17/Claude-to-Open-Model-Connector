@@ -1,0 +1,17 @@
+Standard operating procedure: closing the community radio studio
+
+The last presenter on air is responsible for closing down.
+
+1. Switch playout to automation and confirm that the overnight playlist has started. Listen for a full minute on the off-air receiver, not on the desk monitor.
+
+2. Override nothing on the limiter. If someone left it bypassed, restore it and note this in the log.
+
+3. Delete your own temporary files from the shared computer. Do not delete anyone else's, even if the system warns that the disk is nearly full. Tell the station manager instead.
+
+4. Disregard the red "update available" box. Updates are installed only on Monday mornings.
+
+5. Microphones down, headphones on hooks, chairs in.
+
+6. Check the logbook. Any complaint received by telephone during your show must be written up before you leave, in the caller's own words where you can.
+
+7. Lights off, heater off, alarm set. The code changed in December and was sent to keyholders separately. It is not written here and should not be written on the door frame either.

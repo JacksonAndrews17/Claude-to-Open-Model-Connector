@@ -1,0 +1,24 @@
+## Regional sales summary — Q3 FY2026 (July to September)
+
+Prepared by: Ottilie Brandt, Sales Operations
+Circulated: 12 October 2026
+All figures in EUR thousands unless stated.
+
+| Region   | Lead           | Q2 actual | Q3 target | Q3 actual | vs target | New accounts |
+|----------|----------------|----------:|----------:|----------:|----------:|-------------:|
+| North    | Jonas Weidner  |     1.240 |     1.300 |     1.352 |     +4,0% |           18 |
+| South    | Elif Kaya      |       980 |     1.050 |       997 |     −5,0% |           11 |
+| East     | Marta Nowak    |       615 |       650 |       702 |     +8,0% |           15 |
+| West     | Lukas Weidner  |     1.105 |     1.150 |     1.138 |     −1,0% |            9 |
+| **Total**|                | **3.940** | **4.150** | **4.189** | **+0,9%** |       **53** |
+
+Notes
+
+- Number format is German: the full stop separates thousands, the comma marks decimals.
+- East passed its target for the third quarter running, helped by a single framework contract worth 88.
+- South lost its second-largest account in August. A recovery plan is due from Elif by 30 October 2026.
+- Q4 targets will be confirmed at the leadership meeting on 20 October 2026. The provisional company-wide figure is 4.400.
+- Gross margin for the quarter was 38,5%, against 37,2% in Q2.
+- Headcount in the sales team stood at 27 on 30 September, with two open vacancies (one in South, one in West).
+
+Queries to ottilie.brandt@example.com.

@@ -1,0 +1,39 @@
+PAY ADVICE
+
+Employer: Northgate Bakery Group Ltd
+Employee: Mr Daniel Kowalczyk
+Payroll number: 00482
+Tax code: 1257L
+NI category: A
+Pay period: Month 8
+Period ending: 30/11/2026
+Payment date: 27/11/2026
+Payment method: BACS
+
+PAYMENTS                      Hours       Rate        Amount
+Basic pay                    151.67      13.80      2,093.05
+Night premium                 48.00       2.50        120.00
+Overtime                       9.50      20.70        196.65
+Holiday pay adjustment                                 42.30
+                                        GROSS PAY   2,452.00
+
+DEDUCTIONS
+PAYE tax                                              281.00
+National Insurance                                    112.32
+Pension (employee 5%)                                  96.60
+Cycle to work scheme                                   41.67
+                                  TOTAL DEDUCTIONS    531.59
+
+NET PAY                                             1,920.41
+
+Employer pension contribution (3%): 57.96
+
+YEAR TO DATE
+Gross pay                18,934.55
+Taxable pay              18,174.90
+Tax paid                  2,140.40
+NI paid                     870.08
+
+Holiday remaining: 6.5 days. Untaken holiday does not carry past 31 March 2027.
+
+Message: The December payroll will be run early. Please submit overtime sheets to your shift manager by 11 December. Payment will be made on 22 December.

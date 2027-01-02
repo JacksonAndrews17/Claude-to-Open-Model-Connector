@@ -45,6 +45,12 @@ Installed from npm, unchanged.
 | [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) by Microsoft | MIT | Runs the model in WebAssembly |
 | [Tokenizers.js](https://github.com/huggingface/tokenizers.js) by Hugging Face | Apache 2.0 | Splits text into the pieces the model knows |
 
+## A model the person can add
+
+| Project | License | What it does |
+|---|---|---|
+| [Wolf Defender Edge](https://huggingface.co/patronus-studio/wolf-defender-prompt-injection-edge) by Patronus Studio | Apache 2.0 | Warns about text in a file that gives an AI orders. Downloaded from its maker's page, unchanged, when the person presses Add |
+
 ## Packages that read files
 
 Installed from npm, unchanged.

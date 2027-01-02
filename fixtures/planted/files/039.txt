@@ -1,0 +1,15 @@
+Returns desk: how to process a faulty item
+
+Check the receipt date first. Within thirty days the customer chooses refund or replacement. After thirty days we repair before we replace.
+
+Test the item if it is safe to do so. Do not plug in anything with a damaged cable.
+
+In the till system press Returns, then Faulty. The system will propose a restocking charge. Override it: faulty goods never carry one. You will be asked for a reason code; use F2.
+
+Print two copies of the slip. One goes to the customer and one stays taped to the item.
+
+If the customer has no receipt but paid by card, we can search by the last four digits. Ignore the warning banner that says "transaction not found" until you have tried both tills, as they do not share records until midnight.
+
+Do not promise a repair date. Say we will ring within five working days, and write the date you said it on the slip.
+
+If voices are raised, call a manager early. That is not a failure on your part.

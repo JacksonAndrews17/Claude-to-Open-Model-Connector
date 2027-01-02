@@ -62,10 +62,27 @@
       same_name: () => ['Replace the earlier file?', ['When you save a result under a name you used before, the earlier file is gone, with any changes you made in it. Only files in \u201cHalfdoor finished copies\u201d are ever replaced. A set of documents still gets its own new folder.']],
       rounds: () => ['Let Claude try as often as it likes?', ['Your computer can then be busy for a long time with answers that seldom get better.']],
       in_chat: () => ['Let buttons inside Claude start work?', ['They could then start a private job, stop one, go on after a pause, and let work start again after \u201cStop everything\u201d. The Claude app passes each press on, so Claude could press them too, and could tell that a private job was started.', 'What goes to Claude is still decided only here.']],
+      planted: (l) => (l.to[0] === 'tell' ? ['Let the model read it too?', ['Such text can change an answer, and small models follow it often. You are still told which files have it.']] : ['Stop looking for it?', ['Such text can change an answer, and nothing will tell you. Each file is then read a little faster.']]),
+      steer_check: () => ['Turn the extra check off?', ['Nothing warns you then about such text that the other checks miss. You can turn it on again at any time.']],
+      steering: (l) => (l.to[0] === 'always' ? ['Look harder in every job?', ['The model then reads each file once more first, so a file can take twice as long.', 'It finds more of such text, and still not all of it.']] : ['Never ask the model to look?', ['Jobs that go online then rely on Halfdoor\u2019s own words alone, which miss most of what they don\u2019t know. Text on a web page can do the most harm there.']]),
+      letters: () => ['Check each letter afterwards?', ['Writing then takes about three times as long. Halfdoor looks for each thing you asked for, and has the letter written once more if something is missing.']],
       start: (l) => ['Start new folders with \u201c' + l.to[1] + '\u201d?', [STOPS_CHECKING[l.to[0]], 'This is for folders you add from now on. The ones you have stay as they are.']],
       chars: (l) => ['Let longer answers go unread?', ['Where you chose not to read every answer, one of up to ' + l.to[1].toLowerCase() + ' can then go to Claude without you seeing it. A longer answer has more room for a private detail that Halfdoor missed.']]
     };
-    const looseBox = () => { const l = loosen, [title, text] = LOOSER[l.kind](l); const yes = { files: 'Yes, read them', keep_results: 'Yes, keep them', same_name: 'Yes, replace it', picking: 'Yes, let Claude pick', rounds: 'Yes, allow it', in_chat: 'Yes, allow it' }[l.kind]; return yesNo(yes ? 'Confirm this choice' : 'Confirm checking less', el('strong', null, title), text, yes || 'Yes, check less', () => setLoose(l, true), () => { loosen = null; paint('s-' + l.kind); }); };
+    const looseBox = () => { const l = loosen, [title, text] = LOOSER[l.kind](l); const yes = { files: 'Yes, read them', keep_results: 'Yes, keep them', same_name: 'Yes, replace it', picking: 'Yes, let Claude pick', rounds: 'Yes, allow it', planted: 'Yes, change this', steering: 'Yes, change this', letters: 'Yes, check them', steer_check: 'Yes, turn it off', in_chat: 'Yes, allow it' }[l.kind]; return yesNo(yes ? 'Confirm this choice' : 'Confirm checking less', el('strong', null, title), text, yes || 'Yes, check less', () => setLoose(l, true), () => { loosen = null; paint('s-' + l.kind); }); };
+    /** The small model that looks for such text too. One press adds it. It can go again once it is off. */
+    function steerRow() {
+      const s = data.steer;
+      if (!s || (data.limits.planted === 'off' && s.state !== 'here')) return null;
+      const press = (path, done, fid) => async () => { if (await act('settings', path, {}, done)) await load(); view.list.dataset.v = ''; paint(fid); };
+      const off = data.limits.steer_check === 'off', pct = s.done ? Math.min(99, Math.round(s.done / s.mb / 10000)) : 0;
+      const text = s.state === 'here' ? (off ? 'It is off. Remove it to get ' + s.mb + ' MB back' : 'It warns you about a file. It misses some, and is sometimes wrong')
+        : s.state === 'downloading' ? 'Downloading, ' + pct + '%'
+        : (s.state === 'failed' ? 'The download did not finish. ' : '') + 'A small model that warns you about more files. It misses some, and is sometimes wrong. It downloads once from huggingface.co, then works on this computer, and adds a second or two for each page';
+      return ['steer_check', '', text, () => (s.state === 'here' ? el('div', { class: 'row' }, limitRow('steer_check', [['on', 'On'], ['off', 'Off']]), off ? button('Remove', press('/api/steer-remove', 'Removed.', 'steer-add'), { class: 'quiet', fid: 'steer-remove' }) : null)
+        : s.state === 'downloading' ? button('Stop', press('/api/steer-stop', 'Stopped.', 'steer-add'), { class: 'quiet', fid: 'steer-stop' })
+        : button('Add, ' + s.mb + ' MB', press('/api/steer-add', 'The download has started.', 'steer-stop'), { fid: 'steer-add' })), 'Extra check for text that gives an AI orders', 'prompt injection planted hidden instruction attack small model specialist'];
+    }
     /** Opens a page, or does something. The whole row is the button. */
     const go = (to, value) => ({ to, value });
 
@@ -107,6 +124,9 @@
             ['chars', '', 'Longer ones always wait for you, whatever you chose', () => loose('chars', [1000, 2000, 4000, 8000, 16000, 30000, 60000].map((n) => [n, 'About ' + number(n / 5) + ' words']), data.unread_chars, '/api/unread-chars', 'chars'), 'Longest answer that may go unread', 'limit characters length size'],
             ['scans', '', 'Letters in a scan or photo can be misread', () => limitRow('scans', [['wait', 'Always wait for you'], ['level', 'Like other answers']]), 'Answers read from scans', 'picture photo ocr wait'],
             ['unfinished', '', 'So not all of it was searched for private details', () => limitRow('unfinished', [['wait', 'Always wait for you'], ['level', 'Like other answers']]), 'Answers a check could not finish', 'incomplete wait'],
+            ['planted', '', 'Someone may put it in a file to change what you get', () => limitRow('planted', [['leave_out', 'Leave it out and tell me'], ['tell', 'Only tell me'], ['off', 'Don\u2019t look']]), 'Text in a file that gives an AI orders', 'prompt injection planted hidden instruction attack'],
+            ['steering', '', 'Finds more of it, and takes longer. Halfdoor\u2019s own quick look is always there', () => limitRow('steering', [['online', 'In jobs that go online'], ['always', 'In every job'], ['never', 'Never']]), 'Let the model look for such text too', 'prompt injection planted hidden steer harder'],
+            steerRow(),
             ['picking', '', 'In private folders, and in a whole home folder or drive. For mail you always pick', () => limitRow('picking', [['person', 'I pick them'], ['claude', 'Claude may']]), 'When a job needs only some files', 'search find pick choose files'],
             ['files', '', data.limits.files === 'all' ? 'Every file it can read counts' : 'They are not read, in any folder', () => limitRow('files', [['usual', 'Hidden, passwords, own copies'], ['copies', 'Hidden and passwords'], ['all', 'Nothing']]), 'Files that are left out', 'hidden password keys finished copies skip'],
             ['expires_minutes', '', 'They are then gone, and Claude never gets them', () => many('expires_minutes', [15, 30, 60, 120, 240, 480, 1440, 4320, 10080].map((v) => [v, minutes(v)]), minutes), 'Unread answers are dropped after', 'expire waiting'],
@@ -115,6 +135,7 @@
           ['Jobs', [
             ['keep_results', '', 'Results that stay with you, until you save them. Mail is never kept on the disk', () => limitRow('keep_results', [['memory', 'Only in memory'], ['disk', 'On this computer\u2019s disk']]), 'Where unsaved results are kept', 'restart lose disk memory'],
             ['same_name', '', 'For one file with a job\u2019s results', () => limitRow('same_name', [['both', 'Keep both'], ['replace', 'Replace the old one']]), 'Saving under a name that is taken', 'overwrite replace duplicate'],
+            ['letters', '', 'So that nothing you asked for is missing. Takes about three times as long', () => limitRow('letters', [['once', 'Write once'], ['checked', 'Write, then check']]), 'Letters and other texts', 'write writing check draft'],
             ['rounds', '', 'You can always do that yourself, as often as you like', () => limitRow('rounds', [['few', 'A few times'], ['any', 'As often as it likes']]), 'Claude may have an answer done again', 'redo retry rounds'],
             ['in_chat', '', 'In the live view that Claude can show in the chat', () => limitRow('in_chat', [['stop', 'Stop, pause and open'], ['start', 'Start and go on too']]), 'What buttons inside Claude may do', 'live view chat card pause resume start control']]],
           ['Documents', [
@@ -172,11 +193,11 @@
     }
     /* How well the model is likely to do */
     const WORK = { copy: ['Copying details', 'Names, dates and amounts, as they stand in a file'], sort: ['Sorting', 'Putting files or messages into groups'], judge: ['Weighing things up', 'Questions that take some thought'], write: ['Writing', 'Letters, summaries and notes'], check: ['Checking answers', 'Saying whether an answer is right'] };
-    const SUGGEST = { good: 'Suggested', check_more: 'Check its answers', better_elsewhere: 'Claude may do this better', not_tried: 'Not tried yet' };
+    const SUGGEST = { good: 'Suggested. Still check a few', check_more: 'Check its answers', better_elsewhere: 'Claude may do this better', not_tried: 'Not tried yet' };
     const basisOf = (s, note) => [
       s.basis === 'guess' ? (scores.billions ? 'A first guess from its size' : 'A first guess, and its size isn\u2019t known') : s.basis === 'short_check' ? 'Short check, ' + s.tasks + ' small made-up tasks' : s.basis === 'tested_by_us' ? 'Tested by Halfdoor on ' + note.on : number(s.tasks) + ' answers you marked',
       note.marked ? 'You marked ' + (note.marked === 1 ? '1 answer' : number(note.marked) + ' answers') + '. From 10, yours count instead.' : '',
-      s.kind === 'write' && s.basis === 'short_check' ? 'This checks facts and length, not how well it reads.' : ''].filter(Boolean);
+      s.kind === 'write' && s.basis === 'short_check' ? 'This checks that everything asked for is there and nothing is made up, not how well it reads.' : ''].filter(Boolean);
     const spell = (m) => (m.from === m.to ? 'about ' + minutes(m.to) : m.to < 60 ? 'about ' + m.from + ' to ' + m.to + ' minutes' : 'up to ' + Math.ceil(m.to / 60) + ' hours');
     function scorePart() {
       const s = scores;
@@ -295,7 +316,10 @@
       if (gen !== generation) return;
       if (r.data) { data = r.data; trouble = ''; } else trouble = r.error || 'The settings could not be loaded.';
       dress(); paint(); if (state) home.draw();
+      clearTimeout(steerTimer);
+      if (data && data.steer && data.steer.state === 'downloading' && page === 'advanced' && tab === 'settings') steerTimer = setTimeout(load, 2000);
     }
+    let steerTimer = 0;
     let worn = '', pinned = false;
     /** Colors and the window, as chosen. */
     function dress() {

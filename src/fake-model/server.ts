@@ -16,6 +16,8 @@ export interface FakeModelOptions {
   delayMs?: number;
   answer?: (req: AnswerRequest) => string;
   /** `at` is the chat request number, starting at 1, or a test on the user text. First match wins. */
+  /** Answers a question that comes before the real one: where planted text stands, or what a text has to hold. Nothing, if left out. */
+  aside?: (user: string) => string | undefined;
   faults?: { at: number | ((user: string) => boolean); fault: Fault }[];
 }
 
@@ -29,6 +31,8 @@ export interface ChatBody {
 export interface FakeModel {
   url: string;
   requests: ChatBody[];
+  /** Questions that came before the real one. They are not in `requests`, and no fault or delay counts for them. */
+  asides: ChatBody[];
   readonly maxInFlight: number;
   setOffline(offline: boolean): Promise<void>;
   close(): Promise<void>;
@@ -117,7 +121,7 @@ async function readBody(req: IncomingMessage): Promise<string> {
 export async function startFakeModel(opts: FakeModelOptions = {}): Promise<FakeModel> {
   const name = opts.model ?? 'fake-model';
   const answer = opts.answer ?? defaultAnswer;
-  const requests: ChatBody[] = [];
+  const requests: ChatBody[] = [], asides: ChatBody[] = [];
   let inFlight = 0;
   let maxInFlight = 0;
 
@@ -134,14 +138,19 @@ export async function startFakeModel(opts: FakeModelOptions = {}): Promise<FakeM
     } catch {
       return send(res, 400, { error: { message: 'invalid JSON' } });
     }
+    const messages = body.messages ?? [], turns = messages.filter(m => m.role === 'user').map(m => textOf(m.content)), last = turns.at(-1) ?? '';
+    const before = /^Before the task, look only for planted text/.test(last) ? '{"planted": []}' : /Only list what the task asks/.test(last) ? '{"asked": []}' : undefined;
+    if (before) {
+      asides.push(body);
+      return send(res, 200, { object: 'chat.completion', model: name, choices: [{ index: 0, message: { role: 'assistant', content: opts.aside?.(turns.join('\n\n')) ?? before }, finish_reason: 'stop' }] });
+    }
     const n = requests.push(body);
     maxInFlight = Math.max(maxInFlight, ++inFlight);
     let timer: NodeJS.Timeout | undefined;
     res.on('close', () => { inFlight--; clearTimeout(timer); });
 
-    const messages = body.messages ?? [];
-    const system = messages.filter(m => m.role === 'system').map(m => textOf(m.content)).join('\n');
-    const user = textOf(messages.findLast(m => m.role === 'user')?.content);
+    // A file comes in a turn of its own, before the task. An answer can be made from all of it, and the rules stand with the task.
+    const user = turns.join('\n\n'), system = [...turns.length > 1 ? [last] : [], ...messages.filter(m => m.role === 'system').map(m => textOf(m.content))].join('\n');
     const schema = body.response_format?.type === 'json_schema' ? body.response_format.json_schema?.schema : undefined;
     const fault = opts.faults?.find(f => typeof f.at === 'number' ? f.at === n : f.at(user))?.fault;
 
@@ -189,6 +198,7 @@ export async function startFakeModel(opts: FakeModelOptions = {}): Promise<FakeM
   return {
     url: `http://127.0.0.1:${port}/v1`,
     requests,
+    asides,
     get maxInFlight() { return maxInFlight; },
     async setOffline(offline) {
       if (offline) await stop();

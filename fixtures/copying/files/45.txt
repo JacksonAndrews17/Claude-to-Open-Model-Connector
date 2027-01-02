@@ -1,0 +1,36 @@
+Your parcel locker receipt
+
+LOCKBOX POINT — Central Station, east entrance
+Transaction: 88-204-5519
+Printed: 2026-12-19 08:41
+
+Service: Send a parcel
+Size: Medium (max 45 x 35 x 20 cm, up to 10 kg)
+Weight declared: 3.2 kg
+Locker: 27
+
+Sender: H. Moreau, Lyon
+Recipient: Chloé Lambert
+Destination point: Lockbox, Nantes Gare Nord
+
+Price
+Medium parcel          6,90 €
+Extra insurance        2,50 €
+Total paid             9,40 €
+Paid by contactless card ending 0000
+
+Insured value: 150 €
+
+Tracking number: LB 3390 7714 2FR
+
+Estimated arrival: 2026-12-22
+The recipient will get a text message with an opening code when the parcel arrives. The code is valid for 3 days. Parcels not collected are returned to the sender after 5 days, and a return fee of 4,00 € applies.
+
+Last collection from this locker today is at 11:00. Parcels deposited after that time leave the next working day.
+
+Do not send cash, jewellery, live animals, perishable food, or anything flammable. Claims for loss or damage must be made within 30 days of the estimated arrival date, with this receipt.
+
+Help line: 09 00 00 00 00
+Or visit help.lockbox.example.com
+
+Thank you for using Lockbox. Please keep this receipt until your parcel has been collected.

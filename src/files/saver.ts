@@ -33,6 +33,8 @@ const failedWhy = (why: ErrorCode) => `No answer: ${WHY[why] ?? 'something went 
 const gapsIn = (d: WorkDocument) => d.edited ? d.gaps.filter(g => d.text.includes(`{{${g}}}`)) : d.gaps;
 const doubts = (m: { doubts: { code: string; why: string }[] }, skip?: string) => [...new Set(m.doubts.filter(d => d.code !== skip).map(d => oneLine(d.why)))];
 
+/** A file that gave nothing is never passed over in silence. */
+const nothing = (f: WorkResult['empty'][number]) => ['Nothing was found in this file. A model can miss things, so look whether that is right.', ...doubts({ doubts: (f.doubts ?? []).filter(d => d.code !== 'nothing_found') })].join(' ');
 /** A name no column of the result has. */
 const unused = (taken: string[], ...names: string[]) => names.find(n => !taken.some(t => t.toLowerCase() === n.toLowerCase())) ?? names.at(-1)!;
 
@@ -50,7 +52,7 @@ export function asTable(r: WorkResult): Table {
         return { cells: [m.file ?? NO_FILE, ...columns.map(c => m.values[c.key]), why.join(' ')], mark: why.length > 0 };
       }),
       ...r.failures.map(f => without(f.file, failedWhy(f.why))),
-      ...r.empty.map(f => without(f.file, 'Nothing was found in this file.')),
+      ...r.empty.map(f => without(f.file, nothing(f))),
     ],
   };
 }
@@ -71,7 +73,7 @@ function notes(r: WorkResult, docs: { d: WorkDocument; name: string }[]): string
   const part = (title: string, lines: string[]) => lines.length ? [`## ${title}`, lines.map(l => `- ${l}`).join('\n')] : [];
   const out = [
     ...part('Files with no answer', r.failures.map(f => `${oneLine(f.file)}: ${failedWhy(f.why).slice('No answer: '.length)}`)),
-    ...part('Files where nothing was found', r.empty.map(f => oneLine(f.file))),
+    ...part('Files where nothing was found', r.empty.map(f => `${oneLine(f.file)}: ${nothing(f).slice('Nothing was found in this file. '.length)}`)),
     ...part('Documents to check', docs.flatMap(({ d, name }) => {
       const why = [...doubts(d, 'gap'), ...gapsIn(d).map(g => `Still to fill in: ${g}.`)];
       return why.length ? [`${name}${d.file && stem(d.file) !== name ? ` (from ${d.file})` : ''}: ${why.join(' ')}`] : [];

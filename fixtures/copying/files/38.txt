@@ -1,0 +1,26 @@
+SENIOR DATA ENGINEER — Remote (EU time zones)
+
+Vellum Analytics builds reporting tools for mid-sized museums, archives and galleries. We are 34 people in nine countries, profitable since 2023, and we would rather stay small and good than large and loud.
+
+The job
+You will own the pipelines that move ticketing, membership and collections data into our warehouse. Today that is about 200 sources, many of them old and some of them very strange. You will work with two other data engineers and report to Margit Kask, Head of Platform.
+
+Salary
+€72,000 – €85,000 gross per year, depending on experience. Our salary bands are reviewed every April. There is no bonus scheme. We provide a €1,500 yearly learning budget and a one-off €900 home office allowance.
+
+Conditions
+Permanent contract. 36 hour week. 28 days of paid holiday plus your local public holidays. Two company gatherings a year, travel paid.
+
+You should have
+- Five or more years in data engineering
+- Strong SQL and Python
+- Experience running an orchestration tool in production
+- Patience with undocumented exports
+
+Nice to have
+- Any background in the cultural sector
+
+Process
+A 30 minute call, a paid take-home task (€200, about four hours), then two conversations with the team. We aim to give an answer within three weeks of your first call.
+
+Apply by 15 January 2027 through careers.vellum.example.com, quoting reference VA-DE-07. No agencies, please.

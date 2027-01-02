@@ -1,0 +1,36 @@
+BRAMBLEWICK JOINERY LTD
+Unit 4, Saltmarsh Yard, Port Ellery PE3 9QT
+accounts@bramblewick.example.com
+
+INVOICE
+
+Invoice no: BJ-2291                         Issue date: 14 March 2026
+Your order ref: HH/088                      Work completed: 9 March 2026
+
+Bill to:
+Mrs Ottoline Fairweather
+22 Curlew Terrace
+Port Ellery PE1 4AB
+
+Description                                  Qty     Unit £      Line £
+---------------------------------------------------------------------------
+Oak internal doors, fitted                     3      245.00      735.00
+Skirting board, supply and fit (metres)       18        9.50      171.00
+Repair to stair newel post                     1       85.00       85.00
+Disposal of old doors                          1       30.00       30.00
+---------------------------------------------------------------------------
+                                             Subtotal           1,021.00
+                                             VAT at 20%           204.20
+                                             TOTAL              1,225.20
+                                             Deposit received     300.00
+                                             BALANCE DUE          925.20
+
+Please pay the balance within 21 days of the issue date by bank transfer.
+Account name: Bramblewick Joinery Ltd
+Sort code: 00-11-22    Account: 00012345
+Quote the invoice number as your reference.
+
+Any snagging should be reported to our workshop foreman, Rhys Penhallow, on 01632 960417.
+Doors carry a twelve month guarantee against warping, provided they are sealed on all six faces within a fortnight of fitting.
+
+Thank you for your custom.

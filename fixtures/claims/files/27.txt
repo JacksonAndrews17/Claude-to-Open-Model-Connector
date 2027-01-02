@@ -1,0 +1,29 @@
+Post-incident review: online shop checkout failure
+Company: Petrel & Finch Stationery
+Incident date: Friday 27 November 2026
+Author: Yusuf Demir, engineering
+
+What happened
+From 00:05 to 02:40, customers could add items to their basket but payment failed with a generic error. The sale had started at midnight.
+
+Timeline
+00:05 first failed payment
+00:20 automated alert sent to the on-call channel; not seen, because the channel had been muted during an earlier noisy test
+01:52 a customer emailed; Hollis, on the night support rota, phoned Yusuf
+02:10 cause identified
+02:40 fix deployed and confirmed
+
+Cause
+A discount code for the sale reduced some baskets to a total with three decimal places. The payment provider rejects such amounts. Rounding had been applied to displayed prices but not to the amount sent to the provider.
+
+Impact
+318 failed payment attempts from 204 customers. 131 of those customers completed an order later the same day. We estimate lost sales of about £3,900, though some may yet return.
+
+What went well
+Once a human knew, diagnosis was quick. The rollback plan was documented.
+
+Actions
+1. Round the charge amount in one place, with a test (Yusuf, done).
+2. Page the on-call engineer by phone for payment errors rather than posting to chat (Ana, by 11 December).
+3. Send affected customers who did not complete an order a 10% code (marketing, sent 30 November).
+4. Rehearse discount codes on the test shop before any sale (Hollis, ongoing).

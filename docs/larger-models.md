@@ -21,7 +21,7 @@ Costs are estimates from prices listed in October 2026. None of the three has be
 
 If it ends within a minute, open the log. It says what is missing.
 
-The notebook tests a fixed version of Halfdoor, so that models can be compared fairly. The results say which one. The speed in the results is that of two T4 cards. It says nothing about a home computer. The results also say how much of each model ran on the cards: "100% GPU" is what you want to see. There is nothing to delete afterward.
+The notebook tests a fixed version of Halfdoor, so that models can be compared fairly. The results say which one, and how the work was asked for: on Kaggle as [plain jobs](../fixtures/work/README.md#two-routes-two-figures), on the other two machines through steps, so don't compare those figures with each other. The speed in the results is that of two T4 cards. It says nothing about a home computer. The results also say how much of each model ran on the cards: "100% GPU" is what you want to see. There is nothing to delete afterward.
 
 ## Google Cloud
 
