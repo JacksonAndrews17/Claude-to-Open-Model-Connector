@@ -195,22 +195,25 @@ That makes it useful for a first pass that you or Claude then check, not for a f
 
 ### How much does hiding miss?
 
-We planted 164 private details in 12 invented files, had the model copy each file out in full, which is the worst case, and counted what got through. These are single runs on one Mac. Your files may do worse.
+We hid details in 24 invented files, our [first test set](fixtures/work/README.md), ran `qwen3.5:4b` with every check on, and counted what could still be read when nobody looks at the answers. This is one run on one Mac laptop. Your files may do worse.
 
-| Who reads the answers | `qwen3.5:4b` | `qwen3.5:2b` |
-|---|---|---|
-| Nobody (`auto`), without the extra privacy check | 18 of 164 | 21 of 164 |
-| Nobody (`auto`), with the extra privacy check | 10 of 164 | 12 of 164 |
-| You, when an answer looks private (`ask_if_flagged`), with the check | 0 of 164 | 2 of 164 |
-| You, every time (`ask_every`), where every folder starts | You read everything first, so what you miss gets through | The same |
+| In the first test set | Count |
+|---|---|
+| Names, organizations, addresses, numbers and birth dates still readable | 8 of 373 (2.1%) |
+| Health details and descriptions of a person still readable | 7 of 111 (6.3%) |
+| Useful words hidden by mistake | 54 of 201 (26.9%) |
+
+The last row missed our own mark of 5% by far. Most of those words were dates, times, amounts and job titles, and Claude works with less when they are gone.
+
+**Reading the answers helps most.** In an older test on 12 other files with 164 details, 18 got through without the extra privacy check and 10 with it. When answers that look private waited for a person, it was 0. With the smaller `qwen3.5:2b` it was 21, 12 and 2. The files were different, so the two tests can't be compared. Every folder starts with you reading everything.
 
 The extra privacy check is new in 1.0.0, which isn't out yet. It comes inside the desktop download. In Claude Code you add it during setup, once 1.0.0 is out.
 
-What still got through with `qwen3.5:4b` and the check: short phone numbers such as "(555) 0142", some health details, and descriptions of a person. Look hardest for those.
+What still got through in the older test with `qwen3.5:4b` and the check: short phone numbers such as "(555) 0142", some health details, and descriptions of a person. Look hardest for those.
 
 **Health details are the hardest to hide.** In a separate test on 30 invented files, 37 of 340 could still be read with `qwen3.5:4b` and every check on. About one in nine ordinary words in the files about health was hidden too. Read answers about health with extra care. [More on this](LIMITATIONS.md).
 
-**We used to say 11 of 164 here, and that was too good.** It came from an older version on a Linux computer. The same test on a Mac gave 18, and we don't know why they differ. [How we measured](wiki/stage-0.md#what-gets-past-redaction).
+**For the older test we first published 11 of 164, and that was too good.** It came from an older version on a Linux computer. The same test on a Mac gave 18, and we don't know why they differ. [How we measured](wiki/stage-0.md#what-gets-past-redaction).
 
 ## What has been tested
 
