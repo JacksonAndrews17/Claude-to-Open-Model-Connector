@@ -6,6 +6,11 @@ name: Pages
 
 on:
   workflow_dispatch:
+    inputs:
+      models:
+        description: Include the model files for the browser version. Without them, the browser version stops working.
+        type: boolean
+        default: true
 
 permissions: {}
 
@@ -14,22 +19,41 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  # Runs installed packages, so it gets no right to publish.
+  build:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        if: inputs.models
+        with:
+          node-version: 24
+      # About 80 MB, never committed. The script stops if a file isn't exactly the tested one.
+      - name: Add the model files
+        if: inputs.models
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node service/models.ts
+          mkdir -p site/models
+          cp build/online-models/* site/models/
+          ls -l site/models
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: site
       - id: deployment
         uses: actions/deploy-pages@v5
