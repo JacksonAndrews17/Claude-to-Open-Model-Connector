@@ -13,6 +13,13 @@
 
 **Windows.** All tests pass on a GitHub Windows machine. There, the Windows desktop file starts, runs a private job up to the approval page, opens that page in a browser, and can be deleted while its helper runs. A second account could not read the data folder or reach the helper. The plugin starts and runs the same job there. That used a stand-in model and no Claude app. Not yet tried: a real PC, the Claude app or Claude Code on Windows, or a real model there.
 
-**Scores for local models, for 0.6.0.** Built: a first guess for any model, a short check of 100 made-up tasks, our own figures and the person's marks, shown in Settings. Tested with a stand-in model only. To see whether the tasks are fair, a Claude model that had seen only the questions answered all 100, and the code marked every answer right. Two tasks it found unclear were then reworded or given a second accepted answer. Not yet tried: a real model, LM Studio, and whether the score predicts how well real jobs go.
+**Scores for local models.** Built: a first guess for any model, a short check of 100 made-up tasks, our own figures and the person's marks, shown in Settings. On 2 January 2027 the whole check ran on a real `qwen3.5:4b` for the first time. On a Mac with an M3 it took 2.6 minutes.
+
+- **Writing was scored too kindly.** The old tasks gave 17 of 20. They had short files and few things to include. We wrote 20 new ones, closer to real work: longer notes with things that don't belong in the text, several parts asked for, and often something that must not be said. The same model gets 12 of 20. It copies a remark it was told to leave out, adds a currency that isn't in the file, or misses a later correction.
+- **Claims to check are harder too,** with several details each and one that is off. They now go through the same check step as in a job. The model gets 19 of 20.
+- **How a check is asked matters more than how hard it is.** Asked with a plain job and a form that holds only yes or no, the same model got 11 of those 20 claims, and let 6 of 10 wrong ones through. So a score is about jobs with steps, not about every way to ask.
+- **Are the tasks fair?** A Claude model that had seen only the questions did all 40 new ones. Its verdicts on the 20 claims matched ours. Of its 20 texts, the code first marked 17 as right, and the other three showed rules that were too strict. We then read every text the small model wrote, and corrected the marking in both directions: some rules were too strict, and one let a missing count through.
+
+Not yet tried: these scores beside our full test for jobs with steps, other models, LM Studio, and whether the score predicts how well real jobs go.
 
 Run the tests with `npm install` and `npm test`. Node 22.18 or newer.

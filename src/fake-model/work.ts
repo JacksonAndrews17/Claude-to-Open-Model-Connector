@@ -7,7 +7,7 @@ import { KeptJob, LwError, Steps } from '../contract/index.ts';
 import type { Helper, KeptJobs, KindScore, Mark, PlannedStep, Saver, SaveAs, Scores, Step, Work, WorkJob, WorkResult } from '../contract/index.ts';
 
 const SCORES: KindScore[] = [
-  { kind: 'copy', right: 0.9, low: 0.7, high: 0.97, basis: 'short_check', tasks: 20, when: '2027-01-01', suggestion: 'good' },
+  { kind: 'copy', right: 0.95, low: 0.76, high: 0.99, basis: 'short_check', tasks: 20, when: '2027-01-01', suggestion: 'good' },
   { kind: 'sort', right: 0.85, low: 0.64, high: 0.95, basis: 'short_check', tasks: 20, when: '2027-01-01', suggestion: 'check_more' },
   { kind: 'judge', right: 0.5, low: 0.3, high: 0.7, basis: 'short_check', tasks: 20, when: '2027-01-01', suggestion: 'better_elsewhere' },
   { kind: 'write', right: 0.5, low: 0.1, high: 0.9, basis: 'guess', tasks: 0, suggestion: 'not_tried' },
