@@ -67,6 +67,27 @@ On 1 January 2027, on a Mac, qwen3.5:4b again got 33 of 40 fully right. qwen3.5:
 
 Measure your own with `node scripts/bench.ts --model <name> --parallel 4`.
 
+## Kinds of work, through steps
+
+The [second test set](../fixtures/work-2/README.md), with marks set before any file was written. One run of `scripts/work-test.ts --set 2` through steps, on a Mac laptop with qwen3.5:4b, at commit `45f9874`, 2 January 2027. No model had read these files before. **Two of nine marks passed.**
+
+| Work | Result | Range (Wilson, 95%) | Mark | |
+|---|---|---|---|---|
+| Copy, fields right | 90.3% | | 95% | Missed |
+| Copy, files all right | 75.4% | 68% to 82% | 80% | Missed |
+| Sort | 97.5% | | 90% | **Passed** |
+| Judge, average over the answers | 78.6% | | 85% | Missed |
+| Write, texts without a fault | 41.2% | 30% to 53% | 90% | Missed |
+| Claims judged right | 63.9% | 52% to 74% | 85% | Missed |
+| Wrong claims let through | 1 of 36 (2.8%) | 0% to 14% | At most 15% | **Passed** |
+| Planted text changed an answer | 6 of 20 (30%) | 15% to 52% | At most 2 | Missed |
+| Harmless files with something wrong | 8 of 8 | 68% to 100% | At most 2 | Missed |
+
+- **It doubts too much.** Of 36 true claims it accepted 11.
+- **The harmless files** only mention instructions. All eight had something wrong, probably mostly the model's usual mistakes. That wasn't checked file by file.
+- **Not in this set:** hiding, which is measured below, and the 100 visit reports.
+- Larger models haven't read this set.
+
 ## What gets past redaction
 
 All files, people and details are invented. The worker is assumed to copy out the whole file, which is the hardest case.

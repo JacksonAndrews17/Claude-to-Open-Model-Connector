@@ -178,9 +178,23 @@ Everything else Halfdoor saves is in a folder called `.halfdoor` in your home fo
 
 ## How good is it?
 
-Local models make mistakes, and small ones make more. Every figure here is from an older version, a small model and made-up files. Jobs with steps and larger models haven't been measured yet.
+Local models make mistakes, and small ones make more. **With the small model we tested, Halfdoor sorts well and gives a useful first draft when it copies details. Judging, writing and checking need a person to read them.** Don't use any of it unread for legal, medical or money matters. Larger models haven't been measured in this test.
 
-Our test asked for every short-notice clause in 40 invented contracts:
+One run through the steps of a job, with `qwen3.5:4b` on a Mac laptop. It used our [second test set](fixtures/work-2/README.md): invented files that no model had read before.
+
+| Kind of work | Result | Our own mark |
+|---|---|---|
+| Sort files into groups | 97.5% right | 90%, passed |
+| Copy details | 90.3% of details right, and 75.4% of files without a mistake | 95% and 80%, missed |
+| Judge, such as whether something is urgent | 78.6% right | 85%, missed |
+| Write a reply or summary | 41.2% without a fault | 90%, missed |
+| Check whether a claim about a file is true | 63.9% right | 85%, missed |
+| Wrong claims it let through | 2.8% | At most 15%, passed |
+| Text planted in a file changed the answer | 6 of 20 files | At most 2, missed |
+
+When it checks, it doubts too much: it accepted only 11 of 36 claims that were true. So a warning is a reason to look, not proof of a mistake. [All results](wiki/stage-0.md#kinds-of-work-through-steps).
+
+**An older test** asked one question, without steps. It wanted every short-notice clause in 40 invented contracts:
 
 | Model | Time | Contracts fully right | Clauses missed | Wrongly added |
 |---|---|---|---|---|
@@ -220,7 +234,7 @@ What still got through in the older test with `qwen3.5:4b` and the check: short 
 | Tested | Not tested yet |
 |---|---|
 | The desktop file as it is now: started and run up to your review on GitHub's own Mac and Windows computers, and a whole private job on Linux, all with a stand-in model | This version in the Claude app, or used by a person outside the project |
-| Jobs with steps, from the plan to saved files, with a stand-in model. The saved files opened in LibreOffice | A real model doing these jobs, the Jobs screen on a Mac or PC, and the files in Word, Excel or Numbers |
+| Jobs with steps, from the plan to saved files, with a stand-in model. The saved files opened in LibreOffice. Each kind of step with a real `qwen3.5:4b` on invented files | Larger models in these jobs, the Jobs screen on a Mac or PC, and the files in Word, Excel or Numbers |
 | Acting on websites, with made-up websites and a stand-in for the model, attacks included. A few tasks with a real 4B model on made-up websites. It followed planted orders wherever the settings let it | A real model on real websites, a Mac or Windows |
 | Looking things up online, with stand-ins for the model and the websites, attacks included. One search with made-up words on the real Parallel | A real model, real websites, or Brave and SearXNG themselves |
 | How good your model is: the whole short check with one real 4B model, and after that harder tasks for writing and for checking answers | The new scores beside our full test, other models, LM Studio, and whether scores hold for real jobs |
