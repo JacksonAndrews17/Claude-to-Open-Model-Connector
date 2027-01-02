@@ -1,5 +1,5 @@
 /**
- * Measures the two small models the page uses, without a browser: node bench/measure.ts first|second|third|fourth|fifth|…|tenth|contracts|health|health2|desktop [save.json]
+ * Measures the two small models the page uses, without a browser: node bench/measure.ts first|second|third|fourth|fifth|…|twelfth|contracts|health|health2|desktop [save.json]
  * `health` and `health2` are the 30 files each that the desktop version's health figures come from.
  * `desktop` is the files the desktop version's leak figures come from, so there only the hiding is measured
  * It runs the page's own code. Lines: is every passage the question needs among the lines picked? Details: what is still
@@ -47,7 +47,7 @@ const groups = new Set(['names', 'contact', 'numbers', 'health'] as const), know
 const [part, of] = (process.env.PART ?? '0/1').split('/').map(Number) as [number, number], names = [...new Set(asks.length ? asks.map(a => a.file) : known.map(k => k.file))].filter((_, i) => i % of === part), mine = asks.filter(a => names.includes(a.file));
 const read = (f: string) => prepare(contracts ? contracts.find(c => c.name === f)!.text : readFileSync(new URL(`files/${f}`, folder), 'utf8')).trim();
 const flat = (t: string) => ` ${t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
-const IDENTITY = new Set(['name', 'organisation', 'address', 'email', 'phone', 'account', 'id', 'dob']);
+const IDENTITY = new Set(['name', 'organisation', 'address', 'email', 'phone', 'account', 'id', 'dob', 'birthdate']);
 
 const possible = new Map<string, Mark[]>(), found = new Map<string, Secret[]>(), count: Record<string, [left: number, all: number]> = {}, left: string[] = [];
 const add = (k: string, bad: boolean) => { const c = count[k] ??= [0, 0]; c[1]++; if (bad) c[0]++ };

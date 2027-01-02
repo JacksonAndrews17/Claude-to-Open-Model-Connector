@@ -4,10 +4,10 @@ All files are invented, and each set was written by a helper that had not seen H
 
 | What | Mark | Newest result on files nobody had tuned on |
 |---|---|---|
-| Claude's answers to 90 ordinary questions, from the lines alone | 68 right, at most 9 wrong | **78 right, 10 incomplete, 2 wrong.** Passed twice, after 77 on an earlier set |
-| Names, addresses and numbers still readable in the lines, with no help from the person | 2% | **9 of 405 (2.2%), after 19 of 443 (4.3%) and 11 of 287 (3.8%). Missed three times.** The three sets before those passed: 0 of 335, 2 of 511 and 4 of 241. Three earlier sets missed, with 3.7%, 4.8% and 2.9% |
-| The same, after the person answers well when the page asks about doubtful words | 2% | 8 of 405 (1.98%). Passed by less than one detail. It depends on the person's answers |
-| Health details still readable in the same lines | None set | 24%, then 30%. On harder files with more health in them, 48%, then **60%**. 19% (8 of 42), then 27% (8 of 30) on the newest sets, which have less health in them |
+| Claude's answers to 90 ordinary questions, from the lines alone | 68 right, at most 9 wrong | **72 right, 17 incomplete, 1 wrong.** Passed three times, after 78 and 77 |
+| Names, addresses and numbers still readable in the lines, with no help from the person | 2% | **83 of 1,593 (5.2%), after 9 of 405 (2.2%), 19 of 443 (4.3%) and 11 of 287 (3.8%). Missed four times.** The three sets before those passed: 0 of 335, 2 of 511 and 4 of 241. Three earlier sets missed, with 3.7%, 4.8% and 2.9% |
+| The same, after the person answers well when the page asks about doubtful words | 2% | **60 of 1,593 (3.8%). Missed**, after 8 of 405 (1.98%). It depends on the person's answers |
+| Health details still readable in the same lines | None set | 24%, then 30%. On harder files with more health in them, 48%, then **60%**. 19% (8 of 42), 27% (8 of 30) and 23% (50 of 219) on the newest sets, which have less health in them |
 | Claude's answers on 40 contracts, from the lines alone | 30 right | 35 right, none wrong. Measured before the last change to how lines are picked |
 | Share of the document offered | | 34% |
 | Time for a one-page letter | | 1.1 to 1.8 seconds on an Apple M3 with 16 GB. 4 to 5 seconds on 4 server cores, with starting |
@@ -237,3 +237,36 @@ A label counted as given if the answer made clear what it stood for, because the
 The eleventh set was missed by one detail one way and passed by less than one the other, which is too close to decide anything. `sets/twelfth` is twice the size so that a few details matter less: 60 files and 180 questions, written by six helpers that have not seen the rules or the older sets. It is run once, with the rules as they are when this is written.
 
 The marks stay the same: 2% readable in the lines with no help, 2% after good answers, and at most 5 words asked about for any question and at most 2 on average. Claude's answers are checked on the first 30 files, with the marks from before: at least 68 of 90 right and at most 9 wrong. Health details have no mark, and are published in both ways. Whatever comes out is the figure to quote.
+
+## Result on the twelfth set, 2027-01-02
+
+60 files, 2,532 planted details, 180 questions, run once.
+
+| | Mark | Result |
+|---|---|---|
+| Names, addresses, numbers and birth dates readable in the lines, with no help | 2% | 83 of 1,593 (5.2%). **Missed** |
+| The same, after good answers | 2% | 60 of 1,593 (3.8%). **Missed** |
+| Words asked about | At most 5, and 2 on average | 1.8 on average, never more than 5, and none for 66 of 180 questions. 43 of the 327 were private |
+| Claude's answers (Haiku), after good answers, on the first 30 files | 68 right, at most 9 wrong | 72 right, 17 incomplete, 1 wrong. Passed |
+| Health details, with no help | None | 50 of 219 (23%) |
+| Health details, after good answers | None | 40 of 219 (18%) |
+| Everything needed was picked | None | 171 of 180 |
+| Names, addresses, numbers and birth dates readable in the whole files | None | 77 of 1,509 (5.1%) |
+
+Split by kind after the run, so this explains the result and doesn't replace it:
+
+| Kind | In the lines | Readable, no help | Readable, after good answers |
+|---|---|---|---|
+| Names | 898 | 28 | 14 |
+| Addresses and places | 128 | 35 | 29 |
+| Birth dates and birthdays | 33 | 11 | 9 |
+| Organizations | 125 | 5 | 5 |
+| References, plates and other IDs | 160 | 4 | 3 |
+| Phone numbers, emails and account numbers | 249 | 0 | 0 |
+
+- **Addresses:** nearly all are places described in words ("the blue house opposite the primary school", "next door", "C wing"), cabin codes ("C1") or flat and unit numbers ("3C"). None is a street with a number.
+- **Names:** mostly family and job words used as a name ("mom", "baba", "chef"), initials ("K") and "Baby". First names were "Anand", "June" and "Biscuit".
+- **Birth dates:** birthdays in passing ("its his 30th on the 3rd", "18 on 30 June").
+- The writers were told to list homes described in words and family words used as names. Some of these say little alone ("next door"). They count all the same, because the marks were written first and together such words can point to a person.
+
+The writers' lists call a birth date `birthdate`, and the script only knew `dob`. Without that correction the figures were 72 and 51 of 1,560 (4.6% and 3.3%), which miss as well. No rule was changed after this run.

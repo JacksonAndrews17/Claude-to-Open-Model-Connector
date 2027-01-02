@@ -1,0 +1,20 @@
+type,name,relation_or_service,phone,rsvp,table,notes,amount_ngn,paid_ngn
+guest,Aunty Ngozi Okafor,brides mums elder sister,0800 000 4411,yes,1,"wheelchair, needs ramp at entrance",,
+guest,Chief Emeka Obi,grooms grandfather,,yes,1,"diabetic, no sugar drinks. sits near door",,
+guest,Dr & Mrs Balogun,dads boss,0800 000 7390,yes,2,Mrs Balogun off seafood (allergy!!),,
+guest,Chidi + 1,cousin from Houston,+1 713 555 0182,maybe,5,visa still pending,,
+guest,Funmi A.,uni roomie of Adaeze,0800 000 1265,yes,4,"just had baby, bringing nanny",,
+guest,Uncle Festus,dads side,,no,,"dialysis mon/thurs, send him cake + video",,
+guest,Kunle & Bisi,neighbours from Plot 14,0800 000 5528,yes,7,,,
+guest,Pastor Ekwueme,officiating,0800 000 9043,yes,1,collect from parsonage 9am,,
+guest,Tobe's ex boss Mr Lawal,groom,,yes,6,DO NOT seat near Uncle Sunny (the land case),,
+guest,Uncle Sunny,mums brother,0800 000 3377,yes,9,limit drinks pls - mum,,
+supplier,Mama Put Royale Catering,jollof + small chops 350 pax,0800 000 6120,confirmed,,ask for Iya Risi. 2nd instalment due 28 Feb,2450000,1500000
+supplier,Golden Gele by Sade,gele tying x12,0800 000 8804,confirmed,,comes to family house 6am,180000,90000
+supplier,DJ Klassik T,music + mc,0800 000 2239,confirmed,,no explicit songs (Pastor),350000,350000
+supplier,Harmattan Blooms,flowers + arch,orders@harmattanblooms.example,pending,,quote valid til 15 Feb only,620000,0
+supplier,Ifeanyi Lens,photo/video,0800 000 7716,confirmed,,deposit sent from mums acct 0123456789,800000,400000
+supplier,Crownview Event Hall,venue,events@crownview.example,confirmed,,"12 Iroko Close, back of the filling station. gen fuel extra. balance before 1 March",1900000,950000
+note,Adaeze (bride),,0800 000 4102,,,allergic to latex - tell decorator NO latex balloons,,
+note,Tobechukwu (groom),,0800 000 4950,,,pays DJ + photos,,
+note,Mummy,,,,,"holding the envelope money, total budget 7.5m, do not tell Daddy about hall overrun",,
