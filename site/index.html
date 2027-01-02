@@ -81,6 +81,12 @@ textarea{width:100%;font:18px/1.45 system-ui,sans-serif;color:var(--ink);backgro
 fieldset{border:0;margin:0;padding:0;display:grid;gap:2px}legend{font:600 19px/1.2 system-ui,sans-serif;padding:0 0 4px}.opt{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;padding:9px 0;min-height:44px;cursor:pointer}.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--link)}
 .sure{border-radius:14px;background:var(--card);border:1px solid var(--edge);padding:12px 14px;display:grid;gap:10px}
 
+.plan{list-style:none;margin:0;padding:0;counter-reset:s}.plan li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:4px 10px;padding:10px 0;margin:0;border-top:1px solid var(--line)}.plan li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--tint);color:var(--link);font-size:14px;font-weight:650;display:grid;place-items:center;grid-row:span 2}
+.by{justify-self:start;border-radius:99px;padding:2px 11px;font-size:14px;font-weight:600;background:var(--line)}.by.model{background:var(--blue);color:var(--onblue)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:var(--blue);transition:width .3s}@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.sheet{border-radius:14px;background:var(--card);border:1px solid var(--line);overflow:hidden}.sheet table{width:100%;border-collapse:collapse}.sheet th,.sheet td{text-align:left;vertical-align:top;padding:10px 12px;font-weight:400}.sheet thead th{font-size:14px;color:var(--soft)}.sheet tbody tr{border-top:1px solid var(--line)}.sheet td{white-space:nowrap}.sheet .n{text-align:right;font-variant-numeric:tabular-nums}.sheet th span{display:flex;gap:6px;align-items:flex-start;font-size:14px;margin-top:4px}.sheet th span svg{flex:none;width:15px;margin-top:3px}.sheet .doubt{background:light-dark(#fff1c9,#3d310f);color:light-dark(#4a3700,#ffeaa8)}
+.fix{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}.fix input{font:18px/1.3 system-ui,sans-serif;min-height:44px;width:100%;color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:8px 10px}
+
 .flat .stage{overflow:auto}#board{display:grid;grid-template-columns:1fr 1.15fr 1fr 1fr;gap:18px;padding:22px 20px;align-items:start}#board h2{font-size:24px;margin-bottom:10px}
 .slot{background:#fff;color:var(--dark);border-radius:14px;padding:10px;margin-bottom:10px;display:grid;gap:8px}.slot>button,.slot div>button:not(.tile){background:#fff;border-color:#b9c8d0;color:#12222c;width:100%;justify-content:flex-start;gap:8px;padding:8px 10px;overflow-wrap:anywhere;text-align:left}.slot>button svg{width:16px;flex:none}.slot>button.hot{background:#ffd23f;border-color:#ffd23f}.slot.who{grid-template-columns:92px 1fr;align-items:center}.slot.who>div{display:grid;gap:6px}
 
@@ -103,7 +109,7 @@ ol.steps{list-style:none;padding:0;counter-reset:s;display:grid;grid-template-co
 @media(min-width:901px){.app{height:clamp(620px,calc(100svh - 72px),1000px)}.own .app{height:max(560px,calc(100svh - 68px))}}
 @media(max-width:1000px){.key{grid-template-columns:repeat(3,minmax(0,1fr))}#board{grid-template-columns:1fr 1fr}}
 @media(max-width:900px){.floor{grid-template-columns:minmax(0,1fr)}.stage{height:clamp(330px,58svh,620px)}.flat .stage{height:auto}.side{overflow:visible;padding:16px 16px 28px}.fresh .side{order:-1}}
-@media(max-width:620px){.own .soft-name{display:none}.own #what{order:3;flex:1 0 100%}.own .head{gap:4px 16px;justify-content:space-between}#labels .idle span,#labels .waiting span{display:none}#labels button{padding:3px 6px;font-size:13px}#labels b{font-size:14px}#labels .call b{font-size:18px}.key{grid-template-columns:1fr 1fr}#board{grid-template-columns:minmax(0,1fr);padding:16px}#list li{grid-template-columns:88px 18px minmax(0,1fr)}.head h1{font-size:26px}.hud p{font-size:14px}}
+@media(max-width:620px){.own .soft-name{display:none}.own #what{order:3;flex:1 0 100%}.own .head{gap:4px 16px;justify-content:space-between}#labels .idle span,#labels .waiting span{display:none}#labels button{min-height:26px;padding:3px 6px;font-size:13px}#labels b{font-size:14px}#labels .call b{font-size:18px}.key{grid-template-columns:1fr 1fr}#board{grid-template-columns:minmax(0,1fr);padding:16px}#list li{grid-template-columns:88px 18px minmax(0,1fr)}.head h1{font-size:26px}.hud p{font-size:14px}}
 .home .hud,.home #alerts,.home .band,.home .player{display:none!important}.home .app{height:100svh!important;border:0}.home .floor{display:block;position:relative}.home .stage{height:100%!important}
 .home .side{position:absolute;left:12px;right:12px;bottom:12px;max-width:380px;padding:14px 16px;gap:6px;border-radius:14px;background:var(--card);box-shadow:0 2px 6px #0a22303d,0 10px 28px #0a22303d;order:0}.home .ptop{align-items:center}.home .ptop h2{font-size:18px;padding:0}.home .close{padding:6px 12px;font-size:15px}
 @media(max-height:430px){.home #labels button:not(.call) span{display:none}.home .side{left:8px;right:8px;bottom:8px;padding:10px 12px}}
@@ -5263,6 +5269,7 @@ function claudeReader(mcp, server) {
 const PLAY_FOLDERS = [
   { id: 'contracts', mode: 'private', level: 'ask_every' },
   { id: 'staff-notes', mode: 'private', level: 'ask_every' },
+  { id: 'bills', mode: 'private', level: 'ask_every' },
   { id: 'public-guides', mode: 'open', level: null },
 ];
 const PLAY_JOBS = {
@@ -5313,6 +5320,29 @@ const PLAY_JOBS = {
   },
 };
 
+/**
+ * A job with steps, as on the app's Jobs screen. The full job stays with the person: Claude and the room hear
+ * nothing of it. Two of the pretend answers are wrong, one with a warning and one without.
+ */
+const PLAY_STEPS = {
+  folder: 'bills', label: 'Turn the bills into one table', ask: 'Turn the bills in my private folder into one table, and check that each total adds up.', trial: 3,
+  steps: [['Copy who each bill is from, when it is due and its total', 'model'], ['Copy the amounts that make up each total', 'model'], ['Check that the parts come to the total', 'halfdoor']],
+  docs: [
+    { name: 'Water bill', text: '[[organization 1|Clearbrook Water]]. Bill for January. Supply 42.00. Waste water 31.50. Total 73.50. Please pay by 12 February. Customer [[account 1|7714 2208]].', from: 'Clearbrook Water', due: '12 February', total: '73.50' },
+    { name: 'Window cleaning', text: '[[organization 2|Brightpane]]. Shop front 25.00. Upstairs 15.00. Total 40.00. Please pay by 20 February.', from: 'Brightpane', due: '20 February', total: '40.00' },
+    { name: 'Phone and internet', text: '[[organization 3|Larkline]]. Line 18.00. Internet 29.00. Total 47.00. Please pay by 15 February. Account [[account 2|0093 5581]].', from: 'Larkline', due: '15 February', total: '47.00' },
+    { name: 'Electricity', text: '[[organization 4|Hollin Power]]. Standing charge 16.20. Used 113.40. Total 129.60. Please pay by 24 February.', from: 'Hollin Power', due: '24 February', total: '192.60', right: ['total', '129.60'], warn: 'The parts come to 129.60, not 192.60' },
+    { name: 'Waste collection', text: '[[organization 5|Tidy Cart]]. Bill date 3 February. Two collections 36.00. Extra bags 8.00. Total 44.00. Please pay by 3 March.', from: 'Tidy Cart', due: '3 February', total: '44.00', right: ['due', '3 March'] },
+    { name: 'Insurance', text: '[[organization 6|Fernhill Insurance]]. Monthly premium 58.00. Fee 2.00. Total 60.00. Please pay by 28 February.', from: 'Fernhill Insurance', due: '28 February', total: '60.00' },
+  ],
+};
+/** The trial is an ordinary job on a few files, so its answers stop at the door. */
+const PLAY_TRIAL = {
+  folder: PLAY_STEPS.folder, role: 'reader', label: 'Trial of the bills table', ask: PLAY_STEPS.ask,
+  docs: PLAY_STEPS.docs.slice(0, PLAY_STEPS.trial).map((d, i) => ({ name: d.name, text: d.text, answer: `From [[organization ${i + 1}|${d.from}]]. Due ${d.due}. Total ${d.total}.`, find: d.total })),
+  end(got) { return got.length ? `I read the ${got.length === 1 ? 'answer' : `${got.length} answers`} you sent. The steps work as planned. You can start the full job in Halfdoor.` : 'I received no answers, so I can’t tell if the steps work. You can still start the full job in Halfdoor.'; },
+};
+
 /** A marked-up text in parts: {text, kind: 'plain' | 'hidden' | 'missed', label}. */
 function playParts(marked) {
   return String(marked).split(/(\[\[[^\]]+\]\]|\(\([^)]+\)\))/).filter(Boolean).map(s => {
@@ -5320,25 +5350,25 @@ function playParts(marked) {
     return s.startsWith('((') ? { kind: 'missed', text: s.slice(2, -2) } : { kind: 'plain', text: s };
   });
 }
-const PLAY_KIND = { name: 'people', address: 'contact', email: 'contact', phone: 'contact', account: 'numbers' };
+const PLAY_KIND = { name: 'people', address: 'contact', email: 'contact', phone: 'contact', account: 'numbers', organization: 'organisations' };
 const playHides = (part, hide) => part.kind === 'hidden' && hide.includes(PLAY_KIND[part.label.split(' ')[0]]);
 /** What would leave the computer: hidden details become [name 1]. */
 const playSends = (marked, hide = Object.values(PLAY_KIND)) => playParts(marked).map(p => playHides(p, hide) ? `[${p.label}]` : p.text).join('');
 
 function playSource(on, { clock, startedAt = Date.now() } = {}) {
   const t = lwTimers(clock);
-  const privacy = Object.fromEntries(PLAY_FOLDERS.filter(f => f.mode === 'private').map(f => [f.id, { file_names: 'hidden', hide: ['people', 'contact', 'numbers', 'health'] }]));
+  const privacy = Object.fromEntries(PLAY_FOLDERS.filter(f => f.mode === 'private').map(f => [f.id, { file_names: 'hidden', hide: ['people', 'organisations', 'contact', 'numbers', 'health'] }]));
   const levels = Object.fromEntries(PLAY_FOLDERS.map(f => [f.id, f.level]));
   const given = Object.fromEntries(PLAY_FOLDERS.map(f => [f.id, new Set()]));
-  const namesIn = id => Object.values(PLAY_JOBS).filter(k => k.folder === id).flatMap(k => k.docs.map(d => d.name));
+  const namesIn = id => [...Object.values(PLAY_JOBS), PLAY_STEPS].filter(k => k.folder === id).flatMap(k => k.docs.map(d => d.name));
   const jobs = new Map(), items = new Map(), tasks = [];
   const workers = [1, 2, 3].map(n => ({ id: `worker-${n}`, busy: null }));
-  let seq = 0, playing = false, base = 0, anchor = 0, timer = null, jobCount = 0, itemCount = 0, stopped = false, out = [];
+  let seq = 0, playing = false, base = 0, anchor = 0, timer = null, jobCount = 0, itemCount = 0, stopped = false, out = [], steps = null, moved = false;
 
   const position = () => playing ? base + t.now() - anchor : base;
   const claude = { kind: 'claude', id: 'claude-desktop' }, server = { kind: 'server' }, person = { kind: 'person' };
   const say = (type, more) => out.push({ v: 1, seq: ++seq, ts: new Date(startedAt + position()).toISOString(), type, ...more });
-  const flush = () => { if (!out.length) return; const events = out; out = []; on.batch({ events, status: null, reset: false }); };
+  const flush = () => { if (!out.length && !moved) return; moved = false; const events = out; out = []; on.batch({ events, status: null, reset: false }); };
   const later = (ms, job, f) => tasks.push({ at: position() + ms, job, f });
   const plan = () => {
     if (timer !== null) t.clearTimeout(timer);
@@ -5416,6 +5446,34 @@ function playSource(on, { clock, startedAt = Date.now() } = {}) {
     for (const u of j.units) u.waiting = false;
     say('job.cancelled', { job_id: j.id, mode: j.mode, actor: person, totals: { done: j.done, failed: j.failed, cancelled: j.units.length - j.done - j.failed } });
   }
+  /** As in the real tool, the list comes first and holds the names of files in every folder that shows them. */
+  function listed() {
+    say('claude.called', { actor: claude, tool: 'list_sources' });
+    for (const x of PLAY_FOLDERS) if (x.mode === 'open' || privacy[x.id].file_names === 'shown') for (const n of namesIn(x.id)) given[x.id].add(n);
+  }
+  function begin(kind, name) {
+    const f = PLAY_FOLDERS.find(x => x.id === kind.folder), id = `job_${++jobCount}`;
+    const units = kind.docs.map((doc, i) => ({ id: `u${i + 1}`, key: `${id}/u${i + 1}`, index: i + 1, doc, alias: f.mode === 'open' ? doc.name : `file_${String(i + 1).padStart(3, '0')}` }));
+    const j = { id, name, kind, folder: f.id, mode: f.mode, units, queue: [...units], done: 0, failed: 0, coming: 0, got: [], ended: false, answer: null };
+    jobs.set(id, j);
+    for (const u of units) items.set(u.key, u);
+    listed();
+    say('claude.called', { actor: claude, tool: 'start_job', job_id: id });
+    say('job.queued', { job_id: id, mode: f.mode, actor: claude, source_id: f.id, role: kind.role, label: kind.label, units: units.length, skipped: 0, ...(f.mode === 'private' && { approval_level: levels[f.id] }) });
+    for (const u of units) say('unit.queued', { ...info(j, u), actor: server });
+    later(900, j, () => { say('job.started', { job_id: id, mode: f.mode, actor: server }); hand(); });
+    return id;
+  }
+  function haltSteps() {
+    for (let i = tasks.length; i--;) if (tasks[i].job === steps) tasks.splice(i, 1);
+    if (steps?.state === 'running') { steps.state = 'stopped'; moved = true; }
+  }
+  /** The full job: one pretend file after the other, with nothing said to Claude or the log. */
+  function step() {
+    moved = true;
+    if (++steps.done === steps.docs.length) { steps.state = 'done'; return; }
+    later(1100, steps, step);
+  }
   const act = f => (...a) => { const r = f(...a); settle(); return r; };
 
   return {
@@ -5432,21 +5490,7 @@ function playSource(on, { clock, startedAt = Date.now() } = {}) {
     pause: act(() => { base = position(); playing = false; }),
     play: act(() => { if (!playing) { anchor = t.now(); playing = true; } }),
     /** Claude asks for one of PLAY_JOBS. */
-    ask: act(name => {
-      const kind = PLAY_JOBS[name], f = PLAY_FOLDERS.find(x => x.id === kind.folder), id = `job_${++jobCount}`;
-      const units = kind.docs.map((doc, i) => ({ id: `u${i + 1}`, key: `${id}/u${i + 1}`, index: i + 1, doc, alias: f.mode === 'open' ? doc.name : `file_${String(i + 1).padStart(3, '0')}` }));
-      const j = { id, name, kind, folder: f.id, mode: f.mode, units, queue: [...units], done: 0, failed: 0, coming: 0, got: [], ended: false, answer: null };
-      jobs.set(id, j);
-      for (const u of units) items.set(u.key, u);
-      // As in the real tool, the list comes first and holds the names of files in every folder that shows them.
-      say('claude.called', { actor: claude, tool: 'list_sources' });
-      for (const x of PLAY_FOLDERS) if (x.mode === 'open' || privacy[x.id].file_names === 'shown') for (const n of namesIn(x.id)) given[x.id].add(n);
-      say('claude.called', { actor: claude, tool: 'start_job', job_id: id });
-      say('job.queued', { job_id: id, mode: f.mode, actor: claude, source_id: f.id, role: kind.role, label: kind.label, units: units.length, skipped: 0, ...(f.mode === 'private' && { approval_level: levels[f.id] }) });
-      for (const u of units) say('unit.queued', { ...info(j, u), actor: server });
-      later(900, j, () => { say('job.started', { job_id: id, mode: f.mode, actor: server }); hand(); });
-      return id;
-    }),
+    ask: act(name => begin(PLAY_JOBS[name], name)),
     /** The visitor's decision: 'approved', 'edited' with new text, or 'rejected'. */
     decide: act((key, how, text) => {
       const u = items.get(key), j = jobs.get(key.split('/')[0]);
@@ -5461,8 +5505,26 @@ function playSource(on, { clock, startedAt = Date.now() } = {}) {
       finish(j);
       return true;
     }),
+    /** Claude plans PLAY_STEPS, which then waits for the visitor. */
+    plan: act(() => {
+      if (steps?.state === 'running') return;
+      listed();
+      say('claude.called', { actor: claude, tool: 'start_job' });
+      steps = { state: 'to_start', done: 0, trial: null, saved: false, docs: PLAY_STEPS.docs.map(d => ({ ...d, edited: false })) };
+    }),
+    tryFirst: act(() => { steps.trial = begin(PLAY_TRIAL, 'trial'); return steps.trial; }),
+    startSteps: act(() => {
+      if (steps?.state !== 'to_start' || stopped) return;
+      steps.state = 'running';
+      say('job.with_person', { job_id: `job_${++jobCount}`, mode: 'private', actor: person, source_id: PLAY_STEPS.folder, label: PLAY_STEPS.label });
+      later(1100, steps, step);
+    }),
+    stopSteps: act(haltSteps),
+    changeStep: act((n, values) => { const d = steps.docs[n]; for (const k of ['due', 'total']) if (values[k] !== d[k]) { d[k] = values[k]; d.edited = true; } if (d.edited) { d.warn = null; steps.saved = false; } }),
+    saveSteps: act(() => { steps.saved = true; }),
+    get steps() { return steps; },
     cancel: act(id => { const j = jobs.get(id); if (j) { halt(j); hand(); } }),
-    stopAll: act(() => { if (!stopped) { stopped = true; say('floor.stopped', { actor: person }); for (const j of jobs.values()) halt(j); } }),
+    stopAll: act(() => { if (!stopped) { stopped = true; say('floor.stopped', { actor: person }); for (const j of jobs.values()) halt(j); haltSteps(); } }),
     resume: act(() => { if (stopped) { stopped = false; say('floor.resumed', { actor: person }); } }),
     setLevel: act((id, to) => { const from = levels[id]; if (from !== to) { levels[id] = to; say('gate.level_changed', { actor: person, source_id: id, from, to }); } }),
     /** Changes 'file_names' or one kind of detail to hide. Counts for later results only. */
@@ -6078,6 +6140,8 @@ const wants = new URLSearchParams(atHome ? location.search : '');
 if (['dark', 'light'].includes(wants.get('look'))) document.documentElement.dataset.theme = wants.get('look');
 let told = false;
 const tell = what => window.parent.postMessage({ halfdoor: 1, ...what }, '*');
+// The button that connects this page to the person's own Halfdoor inside the Claude app. Off until someone has seen it work there.
+const LIVE_BUTTON = false;
 const SERVERS = ['host:halfdoor', 'host:Halfdoor'];
 const LEVEL_ORDER = ['ask_every', 'ask_per_job', 'ask_if_flagged', 'auto', 'bypass'];
 const STATES = { idle: 'Idle', working: 'Working', waiting: 'Waiting for you', retrying: 'Trying again', failed: 'Could not finish', offline: 'Offline' };
@@ -6151,7 +6215,7 @@ const workerName = w => `${roleName(w.role)} ${w.num}`;
 const FILE = {
   queued: ['In its folder, waiting for a worker', 'queued'], reading: ['A worker is reading it', 'working'], retrying: ['A worker is trying again', 'retrying'],
   checking: ['Read, and now being checked', 'work'], passing: ['Read, and on its way to Claude', 'work'], waiting: ['Waiting for you', 'waiting'],
-  approved: ['You sent it', 'approved'], edited: ['You edited it, then sent it', 'edited'], auto: ['Released without asking you', 'auto'], sent: ['Sent to Claude', 'auto'],
+  approved: ['You sent it', 'approved'], edited: ['You edited it, then sent it', 'edited'], auto: ['Sent without asking you', 'auto'], sent: ['Sent to Claude', 'auto'],
   rejected: ['You didn’t send it. Claude did not get it', 'rejected'], expired: ['It expired before you decided. Claude did not get it', 'expired'],
   failed: ['It could not be read', 'failed'], cancelled: ['Cancelled. Claude did not get it', 'offline'],
 };
@@ -6178,11 +6242,15 @@ function jobCard(j) {
   const end = { done: 'Finished. ', failed: 'Failed. ', cancelled: 'Cancelled. ' }[j.status] ?? '';
   return `<article class="job">${go(`job:${j.id}`, esc(j.label), 'title')}<p class="soft">${end}${bits.join(', ')}</p>${tiles(mine, 24)}</article>`;
 }
-const ASKS = () => `<div class="asks">${Object.entries(PLAY_JOBS).map(([k, j]) => { const open = PLAY_FOLDERS.find(f => f.id === j.folder).mode === 'open'; return act('ask', `<b>${esc(j.label)}</b><span>${plural(j.docs.length, 'file')} in ${open ? 'an open' : 'a private'} folder</span>`, 'ask', k); }).join('')}</div>`;
+const ASKS = () => `<div class="asks">${Object.entries(PLAY_JOBS).map(([k, j]) => { const open = PLAY_FOLDERS.find(f => f.id === j.folder).mode === 'open'; return act('ask', `<b>${esc(j.label)}</b><span>${plural(j.docs.length, 'file')} in ${open ? 'an open' : 'a private'} folder</span>`, 'ask', k); }).join('')}${stepsGoing() ? '' : act('plan', `<b>${PLAY_STEPS.label}</b><span>${plural(PLAY_STEPS.docs.length, 'file')} in a private folder. A bigger job, with steps</span>`, 'ask')}</div>`;
+const stepsGoing = () => kind === 'play' && ['to_start', 'running'].includes(feed.steps?.state);
+/** The way back to the job with steps, from anywhere. */
+const stepsCard = () => kind !== 'play' || !feed.steps ? '' : `<article class="job">${go('steps', PLAY_STEPS.label, 'title')}<p class="soft">${{ to_start: 'Ready to start.', running: `${feed.steps.done} of ${feed.steps.docs.length} files done. Claude can’t see this.`, stopped: 'Stopped.', done: feed.steps.saved ? 'Saved.' : 'Finished. Not saved yet.' }[feed.steps.state]}</p></article>`;
 
 /** What the demo suggests doing next. */
 function coach() {
   if (kind !== 'play' || !floor.jobs.size) return '';
+  if (chosen?.startsWith('steps')) return '';
   const n = floor.door.waiting, last = [...floor.jobs.values()].at(-1), answer = feed.job(last.id)?.answer;
   const text = n ? (chosen === 'door' || chosen?.startsWith('file:') ? '' : 'A result is at the door. Click the door to decide what Claude gets.')
     : answer ? (tried.has('desk') || chosen === 'door' ? '' : 'Claude has what it needs. Click Claude to see every word it received.')
@@ -6200,13 +6268,14 @@ const SAY = ['Practice with the made-up letters', 'Use Halfdoor to tell me what 
 let copied = '';
 function home() {
   const f = floor, n = f.door.waiting, jobs = [...f.jobs.values()], now = active(), list = now.length ? now : jobs.slice(-1);
+  if (kind === 'play' && !jobs.length && feed.steps) return ['Your jobs', `${stepsCard()}${f.stopped ? act('resume', 'Let work start again', 'main') : `<h3>Try another request</h3>${ASKS()}`}`];
   if (kind === 'play' && !jobs.length) return ['You are in charge here', `<p>Pretend you asked Claude for help with some files. Local workers read them, and Claude only sees what you allow. Results from a private folder wait for you. Everything here is invented, and nothing leaves this page.</p><h3>What should Claude do?</h3>${ASKS()}`];
   if (kind === 'live' && contact !== null && !jobs.length && !f.stopped) return ['Ready when you are', `<p>You work in the chat with Claude. When it starts a job, you can watch it here.</p><h3>Try saying this to Claude</h3>${SAY.map(t => act('copy', `<b>${esc(t)}</b><span>${copied === t ? 'Copied. Paste it into the chat.' : 'Copy'}</span>`, 'ask', t)).join('')}`];
   const says = f.desk.says, finished = !n && !now.length && !f.stopped && jobs.at(-1)?.status === 'done';
   return [n ? `${plural(n, 'result waits', 'results wait')} for you` : f.stopped ? 'Everything is stopped' : now.length ? (f.model.online === false ? 'On hold' : 'Working') : jobs.length ? ({ cancelled: 'Cancelled', failed: 'The job failed' }[jobs.at(-1).status] ?? 'All done') : 'Nothing is running',
     `${n ? `<p>Claude cannot see ${n === 1 ? 'it' : 'them'} until you decide.</p>${openButton('Review', 'tab:waiting', true) || go('door', kind === 'play' ? 'Review now' : 'See what waits', 'main hot')}` : ''}<p>${kind === 'live' && finished ? 'Go back to Claude to see the answer.' : summary()}</p>
     ${f.stopped && kind === 'play' ? act('resume', 'Let work start again', 'main') : ''}${!now.length && jobs.length ? answerCard(jobs.at(-1)) : ''}
-    ${list.map(jobCard).join('')}${says && !(kind === 'play' && (!now.length || says.at < Math.min(...filesOf(jobs.at(-1).id).map(x => x.steps[0]?.at ?? 0)))) ? `<p class="soft">Claude says: “${esc(says.text)}”</p>` : ''}
+    ${stepsCard()}${list.map(jobCard).join('')}${says && !(kind === 'play' && (!now.length || says.at < Math.min(...filesOf(jobs.at(-1).id).map(x => x.steps[0]?.at ?? 0)))) ? `<p class="soft">Claude says: “${esc(says.text)}”</p>` : ''}
     ${kind === 'play' && !now.length && !f.stopped ? `<h3>Try another request</h3>${ASKS()}` : ''}`];
 }
 
@@ -6220,7 +6289,7 @@ function review(f) {
   const u = feed.file(f.key), hide = feed.privacy(jobOf(f).source).hide, j = jobOf(f);
   if (editing === f.key) return `<div class="paper out"><h3><label for="edit">Change what Claude will receive</label></h3><textarea id="edit" rows="5">${esc(u.sends)}</textarea></div><div class="row">${act('save', 'Send my version', 'main', f.key)}${act('unedit', 'Go back')}</div>`;
   const late = jobOf(f).level === 'ask_per_job' && j.running + j.queued > 0;
-  return `<div class="paper out"><h3>Send this answer to Claude?</h3><p class="soft">Claude will receive exactly this.</p><p>${esc(u.sends).replace(/\[(?:name|address|email|phone|account) \d+\]/g, m => `<mark class="hid">${m}</mark>`)}</p></div>
+  return `<div class="paper out"><h3>Send this answer to Claude?</h3><p class="soft">Claude will receive exactly this.</p><p>${esc(u.sends).replace(/\[(?:name|organization|address|email|phone|account) \d+\]/g, m => `<mark class="hid">${m}</mark>`)}</p></div>
     <div class="paper"><h3>Your file: ${esc(u.doc.name)}</h3><p>${marked(playParts(u.doc.text), hide)}</p>${playParts(u.doc.text).some(p => p.kind === 'hidden' && playHides(p, hide)) ? '<p class="soft"><mark class="own">Marked</mark> details were found and are kept from Claude.</p>' : ''}</div>
     ${u.flags.length ? `<ul class="flags">${u.flags.map(x => `<li>${sign('problem')}${esc(x)}</li>`).join('')}</ul>` : `<p class="soft">The checks see no problem in what Claude will receive. They miss things, so read it yourself before you send it.</p>`}
     ${late ? '<p>This folder asks once per job. You can decide when every file has been read.</p>' : `<div class="row decide">${act('reject', 'Don’t send', 'no', f.key)}${act('edit', 'Edit', '', f.key)}${act('approve', 'Send to Claude', 'yes', f.key)}</div>`}`;
@@ -6235,9 +6304,9 @@ function learn(f, how, text) {
 const lessonCard = () => lesson ? `<p class="lesson ${lesson[1]}" role="status">${esc(lesson[0])}</p>` : '';
 
 function doorView() {
-  const list = waitingFiles(), n = floor.door.waiting, d = floor.door, did = [['approved', 'sent by you'], ['edited', 'edited by you'], ['auto', 'released without asking'], ['rejected', 'not sent'], ['expired', 'expired, not sent']].filter(([k]) => d[k]);
+  const list = waitingFiles(), n = floor.door.waiting, d = floor.door, did = [['approved', 'sent by you'], ['edited', 'edited by you'], ['auto', 'sent without asking you'], ['rejected', 'not sent'], ['expired', 'expired, not sent']].filter(([k]) => d[k]);
   const tally = did.length ? `<ul class="tally">${did.map(([k, t]) => `<li>${sign(k)}${count(d[k])} ${t}</li>`).join('')}</ul>` : '';
-  if (!n) return ['Nothing waits for you', `${lessonCard()}<p>Results from private folders stop at this door, so you can read them before Claude does.</p>${tally}${kind === 'play' && floor.charsToClaude ? go('desk', 'See what Claude received', 'main') : ''}`];
+  if (!n) return ['Nothing waits for you', `${lessonCard()}<p>Results from private folders stop at this door, so you can read them before Claude does.</p>${tally}${stepsGoing() && !feed.steps.done ? `<h3>Ready for the full job?</h3>${stepsCard()}` : ''}${kind === 'play' && floor.charsToClaude ? go('desk', 'See what Claude received', 'main') : ''}`];
   if (kind === 'play') return [n === 1 ? 'Review this result' : `Review ${count(n)} results`, `${lessonCard()}${n > 1 ? tiles(list) : ''}<h3 class="sub" tabindex="-1">File ${list[0].index} of ${list[0].of}</h3>${review(list[0])}`];
   return [`${plural(n, 'result waits', 'results wait')} for you`, `<p>Claude cannot see ${n === 1 ? 'it' : 'them'} until you decide. ${pageNote}</p>${openButton('Review', 'tab:waiting', true)}${kind === 'file' ? '<p class="soft">This is a saved log, so there is nothing to decide now.</p>' : canOpen() ? '' : '<p>Ask Claude: “Open the Halfdoor review window.”</p>'}${tiles(list)}${tally}`];
 }
@@ -6273,18 +6342,18 @@ function workerView(id) {
 }
 const HIDE = { people: 'Names of people', organisations: 'Names of companies and organizations', contact: 'Addresses, emails, phone numbers and links', numbers: 'Account, ID and reference numbers, and dates of birth', health: 'Health details', dates: 'Dates', amounts: 'Amounts of money' };
 const LEVEL_TEXT = {
-  ask_every: ['Ask about every item', 'Every result waits for you.'], ask_per_job: ['Ask once per job', 'You review a whole job in one go.'],
-  ask_if_flagged: ['Ask only if something is flagged', 'Results with no flag go to Claude unread. The checks miss things.'], auto: ['Release without asking', 'Nothing waits for you. The checks miss things.'], bypass: ['Bypass', 'Nothing is hidden, checked or held.'],
+  ask_every: ['Read every answer', 'Each one waits for you.'], ask_per_job: ['Read each job once, as one list', 'You read a whole job in one go.'],
+  ask_if_flagged: ['Ask me only when something looks private', 'The other answers go to Claude unread. The checks miss things.'], auto: ['Don’t ask me', 'Nothing waits for you. The checks miss things.'], bypass: ['Protection paused', 'Nothing is hidden, checked or held.'],
 };
 function folderView(id) {
   const s = floor.sources.get(id);
   if (!s) return null;
   const jobs = [...floor.jobs.values()].filter(j => j.source === id).reverse(), mine = jobs.length ? `<h3>Jobs from this folder</h3>${jobs.slice(0, 5).map(jobCard).join('')}` : '';
-  const askFor = kind === 'play' && !active().some(j => j.source === id) && !floor.stopped ? (([k, j]) => act('ask', `Run “${esc(j.label)}”`, 'main', k))(Object.entries(PLAY_JOBS).find(([, j]) => j.folder === id)) : '';
+  const askFor = id === PLAY_STEPS.folder && kind === 'play' ? (feed.steps ? stepsCard() : floor.stopped ? '' : act('plan', `Run “${PLAY_STEPS.label}”`, 'main')) : kind === 'play' && !active().some(j => j.source === id) && !floor.stopped ? (([k, j]) => act('ask', `Run “${esc(j.label)}”`, 'main', k))(Object.entries(PLAY_JOBS).find(([, j]) => j.folder === id)) : '';
   if (s.mode === 'open') return [folderName(id), `<p class="state">${sign('auto')}Open folder</p><p>Claude sees the real file names and gets every result directly. Use open folders only for files anyone may read.</p>${askFor}${mine}`];
   const p = kind === 'play' ? feed.privacy(id) : s.privacy, at = s.level && LEVEL_TEXT[s.level];
   const levels = kind === 'play' ? `<fieldset><legend>When should it ask you?</legend>${['ask_every', 'ask_per_job', 'ask_if_flagged', 'auto'].map(l => `<label class="opt"><input type="radio" name="level" value="${l}" data-of="${esc(id)}"${l === s.level ? ' checked' : ''}><span><b>${LEVEL_TEXT[l][0]}</b> ${LEVEL_TEXT[l][1]}</span></label>`).join('')}</fieldset>` : `<h3>When it asks you</h3><p>${at ? `<b>${at[0]}.</b> ${at[1]}` : 'Not known yet.'}</p>`;
-  const list = !p ? '' : kind === 'play' ? `<fieldset><legend>What Claude can see: tick what to hide</legend>${[['file_names', 'File names', p.file_names === 'hidden'], ...['people', 'contact', 'numbers', 'health'].map(k => [k, HIDE[k], p.hide.includes(k)])].map(([k, t, on]) => `<label class="opt"><input type="checkbox" name="hide" value="${k}" data-of="${esc(id)}"${on ? ' checked' : ''}><span>${t}</span></label>`).join('')}<p class="soft">Hiding misses things, and most often health details.</p></fieldset>`
+  const list = !p ? '' : kind === 'play' ? `<fieldset><legend>What Claude can see: tick what to hide</legend>${[['file_names', 'File names', p.file_names === 'hidden'], ...['people', 'organisations', 'contact', 'numbers', 'health'].map(k => [k, HIDE[k], p.hide.includes(k)])].map(([k, t, on]) => `<label class="opt"><input type="checkbox" name="hide" value="${k}" data-of="${esc(id)}"${on ? ' checked' : ''}><span>${t}</span></label>`).join('')}<p class="soft">Hiding misses things, and most often health details.</p></fieldset>`
     : `<h3>What Claude can see</h3><ul class="hides">${[['This folder’s name', p.folder_name !== 'shown'], ['File names', p.file_names !== 'shown'], ...Object.entries(HIDE).map(([k, t]) => [t, p.hide.includes(k)])].map(([t, on]) => `<li>${sign(on ? 'door' : 'idle')}<span>${t}: <b>${on ? 'hidden' : 'shown'}</b></span></li>`).join('')}</ul><p class="soft">Hiding misses things.</p>`;
   return [folderName(id), `<p class="state">${sign('door')}Private folder</p>${kind === 'play' ? `<p>Change a setting, then run a job to see what difference it makes. In the Halfdoor app you change these under Folders.</p>${askFor}` : `<p>${pageNote}</p>`}${levels}${list}${kind === 'play' ? '' : openButton('Change these settings', `folder:${id}`)}${mine}`];
 }
@@ -6318,6 +6387,37 @@ function deskView() {
     ${last ? answerCard(last) : ''}${each ? `<h3>Every word, newest first</h3><ul class="got">${each}</ul>` : tiles(got)}${namesCard()}${kind === 'live' && (got.length || namesGiven(f).some(s => s.names === 'given' && f.sources.get(s.id).mode === 'private')) ? `<p class="soft">The exact text of the results is in the Halfdoor app, under History.</p>${openButton('See the exact text', 'tab:received')}` : ''}
     ${asked ? `<p class="soft">Last request: ${esc(asked.text)} ${time(asked.at)}</p>` : ''}${says && kind !== 'play' ? `<p class="soft">Claude says: “${esc(says.text)}”</p>` : ''}<p class="soft">This shows only what passed through Halfdoor. Anything typed into the chat reaches Claude too.</p>`];
 }
+// --- The job with steps: the demo's small copy of the app's Jobs screen.
+const WHO = { model: 'Model on your computer', halfdoor: 'Halfdoor' };
+const jobsNote = '<p class="soft">In the Halfdoor app, this is the Jobs screen.</p>';
+function stepsView(at) {
+  const j = feed.steps;
+  if (kind !== 'play' || !j) return null;
+  const files = plural(j.docs.length, 'file'), trial = j.trial && floor.jobs.get(j.trial), trying = trial && LIVE_JOB.includes(trial.status), n = floor.door.waiting;
+  if (at && j.state === 'done') return stepsAnswer(j, Number(at));
+  if (j.state === 'to_start') return [PLAY_STEPS.label, `<p>${trying ? 'The trial comes first.' : 'Ready to start. This is what will happen.'}</p>
+    ${trying ? `<div class="answer"><h3>${n ? `${plural(n, 'answer waits', 'answers wait')} for you` : `Trying ${PLAY_STEPS.trial} files`}</h3><p>${n ? 'Claude gets an answer from the trial only if you send it.' : 'Watch the room. The answers stop at the door.'}</p>${n ? go('door', 'Review', 'main hot') : ''}</div>` : trial ? answerCard(trial) : ''}
+    <dl class="names"><div><dt>Reads</dt><dd>${files} in Bills</dd></div><div><dt>You get</dt><dd>A table, to check and save as a new file</dd></div><div><dt>Claude sees</dt><dd>Nothing from the full job. It isn’t told how it goes either.</dd></div></dl>
+    <h3>The steps</h3><ol class="plan">${PLAY_STEPS.steps.map(([t, who]) => `<li><span>${t}</span><span class="by ${who}">${WHO[who]}</span></li>`).join('')}</ol>
+    ${trying ? '' : `<div class="row decide">${trial ? '' : act('try', `Try ${PLAY_STEPS.trial} files first`)}${act('start', `Start with all ${j.docs.length}`, 'yes')}</div>`}${jobsNote}`];
+  if (j.state === 'running') return [PLAY_STEPS.label, `<div class="bar" role="progressbar" aria-label="How far it is" aria-valuemin="0" aria-valuemax="${j.docs.length}" aria-valuenow="${j.done}"><i style="width:${Math.round(100 * j.done / j.docs.length)}%"></i></div>
+    <p><strong>${j.done} of ${files}.</strong> Claude can’t see any of this.</p><p class="soft">The room stays still, because this job reports only to you.</p>${act('halt', 'Stop this job', 'stop')}${jobsNote}`];
+  if (j.state === 'stopped') return ['Stopped', `<p>“${PLAY_STEPS.label}” was stopped. Nothing was saved and your files are as they were.</p>${floor.stopped ? '' : act('plan', 'Plan it again', 'main')}${jobsNote}`];
+  const bad = j.docs.filter(d => d.warn).length, missed = j.docs.filter(d => d.right && d[d.right[0]] !== d.right[1]);
+  const saved = !j.saved ? '' : `<p class="lesson ${missed.length ? 'bad' : 'good'}" role="status">${missed.length ? `Saved as a new spreadsheet, with ${missed.length === 1 ? 'a mistake' : 'mistakes'} in it: ${missed.map(d => `${esc(d.name)} should say ${esc(d.right[1])}`).join(', and ')}. ${missed.some(d => !d.warn) ? 'No warning doesn’t mean an answer is right.' : 'The warning was about this.'}` : 'Saved as a new spreadsheet, and every line is right. Good checking.'} In this demo no file is really made.</p>`;
+  return ['Your table is ready', `<p>Claude hasn’t seen it. ${bad ? '1 answer needs a look, and the others can still be wrong.' : 'The checks found nothing, but an answer can still be wrong.'} Click a line to see it beside your file.</p>${saved}
+    <div class="sheet"><table><thead><tr><th scope="col">Bill</th><th scope="col">Due</th><th scope="col" class="n">Total</th></tr></thead><tbody>${[...j.docs.keys()].sort((a, b) => !!j.docs[b].warn - !!j.docs[a].warn).map(i => { const d = j.docs[i]; return `<tr${d.warn ? ' class="doubt"' : ''}><th scope="row">${go(`steps:${i + 1}`, esc(d.from), 'text')}${d.warn ? `<span>${sign('problem')}${d.warn}</span>` : d.edited ? '<span>Changed by you</span>' : ''}</th><td>${esc(d.due)}</td><td class="n">${esc(d.total)}</td></tr>`; }).join('')}</tbody></table></div>
+    <div class="row">${act('keep', j.saved ? 'Save again' : 'Save as a spreadsheet', 'main')}</div>${jobsNote}`];
+}
+/** One line of the table beside its file, where the visitor can put it right. */
+function stepsAnswer(j, n) {
+  const d = j.docs[n - 1];
+  if (!d) return null;
+  return [d.name, `${go('steps', 'Back to the table')}${d.warn ? `<p class="lesson bad">${d.warn}.</p>` : ''}
+    <div class="paper"><h3>Your file</h3><p>${playParts(d.text).map(p => esc(p.text)).join('')}</p></div>
+    <div class="paper out"><h3>The answer</h3><div class="fix"><label for="fix-due">Due</label><input id="fix-due" value="${esc(d.due)}" autocomplete="off"><label for="fix-total">Total</label><input id="fix-total" value="${esc(d.total)}" inputmode="decimal" autocomplete="off"></div></div>
+    <div class="row">${act('fix', 'Keep my change', 'main', n)}</div><p class="soft">You see the real names here, because this stays on your computer.</p>`];
+}
 function binView() {
   const list = [...floor.files.values()].filter(f => f.at === 'bin').sort((a, b) => b.order - a.order);
   return ['Not sent to Claude', `<p>${list.length ? 'These results stayed on this computer. Click one to see why.' : 'Results you don’t send, and files that fail, end up here. It is empty.'}</p>${tiles(list)}`];
@@ -6328,7 +6428,7 @@ function hatchView() {
 function viewOf(id) {
   if (!id) return home();
   const [k, ...rest] = id.split(':'), of = rest.join(':');
-  return ({ door: doorView, desk: deskView, bin: binView, hatch: hatchView, file: () => fileView(of), job: () => jobView(of), folder: () => folderView(of) }[k] ?? (() => workerView(id)))();
+  return ({ door: doorView, desk: deskView, bin: binView, hatch: hatchView, file: () => fileView(of), job: () => jobView(of), folder: () => folderView(of), steps: () => stepsView(of) }[k] ?? (() => workerView(id)))();
 }
 
 /** Where a click on Home leads in the app. Workers and files get a short note in the scene instead. */
@@ -6359,11 +6459,12 @@ function choose(id, { focus = false } = {}) {
   if (focus) ($('panel').querySelector('.sub') ?? $('panel')).focus({ preventScroll: true });
   if (id) bring();
 }
-/** On a phone the panel is below the scene: brings its top into view when it is off the screen or too low to use. */
+/** Brings the top of the panel into view when it is off the screen or, on a phone where it is below the scene, too low to use. */
 function bring() {
   if (atHome) return;
   const { top } = $('panel').getBoundingClientRect();
-  if (innerWidth <= 900 && (top < 0 || top > innerHeight * .4)) scrollBy({ top: top - innerHeight * .24, behavior: still.matches ? 'auto' : 'smooth' });
+  const narrow = innerWidth <= 900;
+  if (top < 0 || (narrow && top > innerHeight * .4)) scrollBy({ top: top - (narrow ? innerHeight * .24 : 90), behavior: still.matches ? 'auto' : 'smooth' });
 }
 /** True while a button in the panel is held down. A redraw then would lose the click. */
 let held = false;
@@ -6447,7 +6548,7 @@ function drawBoard(list) {
   const f = floor, col = (title, body) => `<section><h2>${title}</h2>${body}</section>`, at = p => list.filter(x => x.at === p);
   put('board', col('Folders', [...f.sources.values()].map(s => `<div class="slot">${go(`folder:${s.id}`, `${sign(s.mode === 'private' ? 'door' : 'auto')}${folderName(s.id)}`)}${tiles(at('folder').filter(x => jobOf(x)?.source === s.id), 12)}</div>`).join(''))
     + col('Workers', f.workers.map(w => `<div class="slot who">${workerArt(w.role, w.state).replace(/peg\d+/g, 'p' + esc(w.id))}<div>${go(w.id, `${esc(w.role ? workerName(w) : `Worker ${w.num}`)}`)}${tiles(at('worker').filter(x => x.workerId === w.id))}</div></div>`).join(''))
-    + col('Door', `<div class="slot">${go('door', `${sign('waiting')}${f.door.waiting ? `${count(f.door.waiting)} for you` : 'Nothing waits'}`, f.door.waiting ? 'hot main' : '')}${tiles(at('door'), 12)}</div><div class="slot">${go('hatch', `${sign('auto')}Open hatch`)}${tiles(at('hatch'), 12)}</div><div class="slot">${go('bin', `${sign('rejected')}Not sent${at('bin').length ? `: ${at('bin').length}` : ''}`)}${tiles(at('bin'), 12)}</div>`)
+    + col('Door', `<div class="slot">${go('door', `${sign('waiting')}${f.door.waiting ? `${count(f.door.waiting)} for you` : 'Nothing waits'}`, f.door.waiting ? 'hot main' : '')}${tiles(at('door'), 12)}</div><div class="slot">${go('hatch', `${sign('auto')}Open folders`)}${tiles(at('hatch'), 12)}</div><div class="slot">${go('bin', `${sign('rejected')}Not sent${at('bin').length ? `: ${at('bin').length}` : ''}`)}${tiles(at('bin'), 12)}</div>`)
     + col('Claude', `<div class="slot">${go('desk', `${sign('claude')}Claude ${deskText()}`)}${tiles(at('desk'), 24)}</div>`));
 }
 
@@ -6455,18 +6556,18 @@ function draw(jump = false) {
   const f = floor, n = f.door.waiting, list = shown();
   const fresh = kind === 'play' && !f.jobs.size;
   $('app').classList.toggle('fresh', fresh);
-  $('b-pause').hidden = kind !== 'play' || fresh;
+  $('b-pause').hidden = kind !== 'play' || (fresh && feed.steps?.state !== 'running');
   if (n > waitingBefore && kind !== 'file') say('news', `${plural(n, 'result waits', 'results wait')} for you.`);
   waitingBefore = n;
   drawPanel();
   if (scene && !$('scene').hidden) {
     scene.show(f, list, jump === true);
     const [k, of] = chosen?.split(/:(.*)/) ?? [];
-    scene.choose(k === 'job' ? null : chosen, k === 'file' ? [of] : k === 'job' ? filesOf(of).map(x => x.key) : k === 'door' ? waitingFiles().slice(0, kind === 'play' ? 1 : 99).map(x => x.key) : []);
+    scene.choose(k === 'job' ? null : k === 'steps' ? `folder:${PLAY_STEPS.folder}` : chosen, k === 'file' ? [of] : k === 'job' ? filesOf(of).map(x => x.key) : k === 'door' ? waitingFiles().slice(0, kind === 'play' ? 1 : 99).map(x => x.key) : []);
   } else drawBoard(list);
   drawLabels();
   const canStop = kind === 'play' || (kind === 'live' && link?.stopAll);
-  $('b-stop').hidden = !canStop || f.stopped || !active().length;
+  $('b-stop').hidden = !canStop || f.stopped || !(active().length || (kind === 'play' && feed.steps?.state === 'running'));
   if ($('list')) {
     const rows = f.log.filter(l => filter === 'all' || l.kind === filter || (filter === 'claude' && l.kind === 'door')).slice(-200).reverse();
     put('list', rows.map(l => `<li><time>${time(l.at)}</time>${sign(l.kind)}<span>${esc(l.text)}</span></li>`).join('') || '<li>Nothing here yet.</li>');
@@ -6516,6 +6617,12 @@ function decide(key, how, text) {
 }
 const DO = {
   ask(k) { const id = feed.ask(k); choose(null); say('news', `Claude asked for a new job: ${floor.jobs.get(id).label}.`); if (innerWidth <= 900) $('app').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }); },
+  plan() { feed.plan(); choose('steps'); say('news', 'Claude planned a job. It waits for you to start it.'); },
+  try() { feed.tryFirst(); draw(); say('news', 'The trial has started.'); if (innerWidth <= 900) $('app').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }); },
+  start() { feed.startSteps(); draw(); say('news', 'Started.'); $('panel').focus({ preventScroll: true }); bring(); },
+  halt() { feed.stopSteps(); draw(); $('panel').focus({ preventScroll: true }); },
+  fix(n) { feed.changeStep(n - 1, { due: $('fix-due').value.trim(), total: $('fix-total').value.trim() }); choose('steps', { focus: true }); },
+  keep() { feed.saveSteps(); draw(); },
   approve: k => decide(k, 'approved'), reject: k => decide(k, 'rejected'),
   edit(k) { editing = k; draw(); $('edit')?.focus(); }, unedit() { editing = null; draw(); $('panel').focus({ preventScroll: true }); },
   save(k) { const text = $('edit').value.trim(); if (text) decide(k, 'edited', text); },
@@ -6539,6 +6646,7 @@ $('panel').addEventListener('change', e => {
   if (name === 'hide') feed.setPrivacy(dataset.of, value, !checked);
   draw();
 });
+$('panel').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.fix input')) e.target.closest('.paper').nextElementSibling.querySelector('button').click(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && chosen && !editing) choose(null); });
 $('panel').addEventListener('pointerdown', () => { held = true; });
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { if (held) setTimeout(() => { held = false; drawPanel(); }, 0); });
@@ -6631,7 +6739,7 @@ if (atHome) {
 } else {
   demo();
   // Only the page's owner, inside the Claude app, gets a connection. Everyone else keeps the demo.
-  if ($('b-live')) window.claude?.use?.('mcp').then(mcp => {
+  if (LIVE_BUTTON && $('b-live')) window.claude?.use?.('mcp').then(mcp => {
     if (!mcp) return;
     $('b-live').hidden = $('b-demo').hidden = false;
     const connect = async () => {

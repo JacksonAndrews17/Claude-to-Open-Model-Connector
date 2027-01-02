@@ -7,7 +7,7 @@ import { applyStatus, createFloor, reduce } from '../dashboard/floor.js';
 
 // The page joins these files into one script, so the demo is tested the same way.
 const read = (f: string) => readFileSync(new URL(`../dashboard/${f}.js`, import.meta.url), 'utf8').replace(/^export /gm, '');
-const { playSource, playParts, playSends, PLAY_JOBS } = new Function(`${read('sources')}\n${read('play')}\nreturn { playSource, playParts, playSends, PLAY_JOBS }`)();
+const { playSource, playParts, playSends, PLAY_JOBS, PLAY_STEPS } = new Function(`${read('sources')}\n${read('play')}\nreturn { playSource, playParts, playSends, PLAY_JOBS, PLAY_STEPS }`)();
 
 function world() {
   let now = 0, id = 0;
@@ -138,4 +138,37 @@ test('the demo keeps the file names Claude was given, also after they are hidden
   play.setPrivacy('contracts', 'file_names', false);
   assert.equal(play.names('contracts').length, 6);
   play.stop();
+});
+
+test('demo: a job with steps stays with the visitor, and Claude and the log hear only that it began', () => {
+  const w = world();
+  w.play.plan();
+  assert.equal(w.play.steps.state, 'to_start');
+  w.play.startSteps();
+  w.run(60_000);
+  assert.equal(w.play.steps.state, 'done');
+  assert.equal(w.events.filter(e => e.type === 'job.with_person').length, 1);
+  assert.equal(w.floor.charsToClaude + w.floor.door.waiting + w.floor.files.size, 0);
+  assert.ok(!PLAY_STEPS.docs.some((d: any) => JSON.stringify(w.events).includes(d.from)));
+  const wrong = () => w.play.steps.docs.filter((d: any) => d.right && d[d.right[0]] !== d.right[1]).length;
+  assert.equal(wrong(), 2);
+  w.play.changeStep(3, { due: '24 February', total: '129.60' });
+  assert.equal(w.play.steps.docs[3].warn, null);
+  assert.equal(wrong(), 1);
+});
+
+test('demo: the trial of a job with steps stops at the door, and stopping everything stops the full job', () => {
+  const w = world();
+  w.play.plan();
+  const id = w.play.tryFirst();
+  w.run(60_000);
+  assert.equal(w.floor.door.waiting, PLAY_STEPS.trial);
+  for (const f of w.files()) w.play.decide(f.key, 'approved');
+  w.run(5_000);
+  assert.ok(w.play.job(id).got.every((g: any) => !PLAY_STEPS.docs.some((d: any) => g.text.includes(d.from) || g.alias === d.name)));
+  w.play.startSteps();
+  w.run(2_000);
+  w.play.stopAll();
+  w.run(60_000);
+  assert.equal(w.play.steps.state, 'stopped');
 });
