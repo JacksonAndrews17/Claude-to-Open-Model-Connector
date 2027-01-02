@@ -10,7 +10,7 @@
     const LEAD = { main: 'Halfdoor works well without changing anything here.', keeps: 'All of this is on this computer only.', advanced: 'For when you want it exactly your way.' };
     const DEFAULTS = { look: 'auto', home: '3d', waiting: 'open', front: false, key_send: 'enter', key_reject: 'off', length: 'as_asked', away_seen: '', saves_seen: false };
     const CMD = MAC ? '\u2318' : 'Ctrl+', KEYS = MAC ? { enter: 'Return', shift: 'Shift ', back: 'Delete' } : { enter: 'Enter', shift: 'Shift+', back: 'Backspace' };
-    let page = 'main', data = null, models = null, rule = null, asking = false, words = '', view = null, timer = 0, seq = 0, trouble = '', scores = null, scoreTimer = 0, scoreSeq = 0;
+    let typed = '', whole = false, page = 'main', data = null, models = null, rule = null, asking = false, words = '', view = null, timer = 0, seq = 0, trouble = '', scores = null, scoreTimer = 0, scoreSeq = 0;
     /** A looser choice that waits for a yes, and what is going on with another computer. */
     let loosen = null, far = { typed: '', found: null, model: '', error: '', busy: false, sure: false };
 
@@ -147,18 +147,24 @@
       const line = (name, text, side) => el('div', { class: 'line set' }, el('span', { class: 'grow' }, el('strong', null, bdi(name)), [].concat(text).filter(Boolean).map((t) => el('span', { class: 'muted' }, t))), side);
       const inUse = () => el('span', { class: 'pill on' }, 'In use');
       const missing = models.chosen && !models.chosen.ready && !state.other_computer;
-      const offers = models.offers.filter((o) => !o.installed);
+      const offers = models.offers.filter((o) => !o.installed), fitting = offers.filter((o) => o.suggested), others = offers.filter((o) => !o.suggested);
+      const offerLine = (o) => line(o.title, ['By ' + o.maker + '. ' + o.about, o.speed + ' ' + o.gb + ' GB to download.' + (o.room ? '' : ' There isn\u2019t enough free space for it now.'), 'License: ' + o.license, o.note],
+        !going && o.room ? button(o.fits ? 'Download' : 'Download anyway', () => choose('/api/model-get', { name: o.name }, 'The download has started.'), { fid: 'm-get' + o.name }) : null);
+      const own = el('input', { type: 'text', 'data-fid': 'm-own', 'aria-label': 'Name of another model', placeholder: 'Such as gemma4:12b', autocomplete: 'off', spellcheck: 'false', maxlength: '200', on: { input: () => { typed = own.value; } } });
+      own.value = typed;
       return [
         missing ? el('p', { class: 'box warn' }, 'The model Halfdoor uses, ', bdi(models.chosen.name), ', can\u2019t be reached now. Open ', models.chosen.app ? bdi(models.chosen.app) : 'the app it is in', ', or choose another one.') : null,
         going ? el('div', { class: 'card' }, el('p', null, el('strong', null, 'Downloading ', bdi(d.name))), el('progress', { max: 100, value: d.total ? Math.round(d.done / d.total * 100) : 0, 'aria-label': 'Download' }),
           el('p', { class: 'muted' }, d.total ? Math.round(d.done / d.total * 100) + '% of ' + (d.total / 1e9).toFixed(1) + ' GB. You can leave this screen.' : 'Starting\u2026'), button('Stop the download', () => choose('/api/model-stop', {}, 'Stopped.'), { class: 'quiet', fid: 'm-stop' })) : null,
         d && d.state === 'failed' ? el('p', { class: 'box bad', role: 'alert' }, 'The download did not finish. ', d.message ? safe(d.message) : '') : null,
-        el('section', null, el('h3', { class: 'day' }, 'On this computer'), el('div', { class: 'card lines' }, here.length ? here.map(([app, name]) => line(offerOf(app, name)?.tier || name, [(offerOf(app, name) ? plain(name) + ', in ' : 'In ') + plain(app), tested(app, name) ? '' : UNTESTED], isChosen(app, name) ? inUse() : button('Use this one', () => choose('/api/model', { app, name }, 'Halfdoor uses this model from now on.'), { fid: 'm-' + app + name })))
+        el('section', null, el('h3', { class: 'day' }, 'On this computer'), el('div', { class: 'card lines' }, here.length ? here.map(([app, name]) => line(offerOf(app, name)?.title || name, [(offerOf(app, name) ? plain(name) + ', in ' : 'In ') + plain(app), tested(app, name) ? '' : UNTESTED], isChosen(app, name) ? inUse() : button('Use this one', () => choose('/api/model', { app, name }, 'Halfdoor uses this model from now on.'), { fid: 'm-' + app + name })))
           : line('None found', 'Open Ollama or LM Studio, or ask Claude: \u201cSet up Halfdoor for me.\u201d', button('Look again', loadModels, { fid: 'm-look' })))),
         scorePart(),
-        offers.length ? el('section', null, el('h3', { class: 'day' }, 'Good ones to add'), el('div', { class: 'card lines' }, offers.map((o) => line(o.tier, [o.name + (o.suggested ? ', suggested for this computer' : ''), [o.about, ' ', o.gb + ' GB to download.', o.note ? ' ' + o.note : ''].join(''), tested('Ollama', o.name) ? '' : UNTESTED],
-          !going ? button(o.fits ? 'Download' : 'Download anyway', () => choose('/api/model-get', { name: o.name }, 'The download has started.'), { fid: 'm-get' + o.name }) : null)))) : null,
-        el('p', { class: 'muted' }, 'This computer has ' + models.memory_gb + ' GB of memory. A larger model makes fewer mistakes and is slower. The models above run on this computer.'),
+        el('section', null, el('h3', { class: 'day' }, 'Models that suit this computer'), el('div', { class: 'card lines' }, fitting.length ? fitting.map(offerLine) : line('You have them all', 'The ones we suggest are on this computer already.')),
+          others.length ? el('details', { class: 'more', open: whole, on: { toggle: (e) => { whole = e.target.open; } } }, el('summary', null, 'See the other ' + others.length + ' on our list'), el('div', { class: 'card lines' }, others.map(offerLine))) : null,
+          el('div', { class: 'card' }, el('p', null, el('strong', null, 'Use any other model')), el('p', { class: 'muted' }, 'Copy its name from ollama.com/library. We know nothing about its size, license or quality, so read its page there first.'),
+            el('div', { class: 'row' }, own, button('Download', () => { if (typed.trim()) choose('/api/model-get', { name: typed.trim() }, 'The download has started.'); }, { fid: 'm-own-get', class: 'quiet' })))),
+        el('p', { class: 'muted' }, 'This computer has ' + models.memory_gb + ' GB of memory' + (models.card_gb ? ' and a graphics card with ' + models.card_gb + ' GB' : '') + '. Larger models usually make fewer mistakes and are slower. Speeds are estimates. All of these run on this computer.'),
         farPart()];
     }
     /* How well the model is likely to do */

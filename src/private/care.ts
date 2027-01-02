@@ -51,7 +51,7 @@ export function createCare(o: CareOptions): Care {
     return {
       ...measure(home), mailboxes, folders: state.folders.filter(f => f.kind !== 'mail' && f.source !== 'practice').length,
       app: app.installed(), practice: there(practice), blocked: !!o.blocked?.(),
-      models: (models?.offers ?? []).filter(m => m.installed).map(({ name, tier, gb }) => ({ name, tier, gb })),
+      models: (models?.offers ?? []).filter(m => m.installed).map(({ name, title, gb }) => ({ name, title, gb })),
     };
   }
 

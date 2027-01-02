@@ -26,7 +26,13 @@ import { applyBlock, planBlock } from './block.ts';
 import type { BlockOptions, BlockPlan } from './block.ts';
 import { createChat } from './chat.ts';
 import type { Chat, HalfdoorApp, PrivacyCheck } from './chat.ts';
-import { createPuller, fitsIn, HIDING_TESTED, isFallback, memoryNote, OFFERS, removeModel, suggest } from './models.ts';
+import { known } from './catalog.ts';
+import type { Computer } from './fit.ts';
+import { readHardware } from './hardware.ts';
+import type { Parts } from './hardware.ts';
+import { createPuller, removeModel } from './models.ts';
+import { HIDING_TESTED, offersFor } from './offers.ts';
+import type { Offer } from './offers.ts';
 import { downloadSpecialist, specialistFiles } from '../private/specialist-files.ts';
 import type { Download } from './models.ts';
 import { PRACTICE_ID, PRACTICE_JOB, practicePath, removeLetters, writeLetters } from './practice.ts';
@@ -39,7 +45,8 @@ export interface GuideState {
   platform: 'mac' | 'windows' | 'other'; stopped: boolean;
   memory_gb: number; free_gb?: number;
   apps: Found[];
-  offers: { name: string; tier: string; gb: number; about: string; suggested: boolean; fits: boolean; installed: boolean; /** About this computer's memory, to read before a download. */ note?: string }[];
+  /** Halfdoor's whole list, the two to four that suit this computer first. */
+  offers: Offer[]; /** Memory of a separate graphics card, in GB. */ card_gb?: number;
   download?: Download;
   /** `ready` is false when the chosen model is not in any app that is open now. */
   model?: { name: string; app?: string; ready: boolean };
@@ -59,6 +66,7 @@ export interface GuideOptions extends BlockOptions {
   openApproval: (show?: string) => void; openFloor: () => void;
   openBrowser?: (url: string) => void; now?: () => number;
   apps?: readonly (readonly [string, string])[]; memoryGb?: number;
+  /** For tests. A test that sets the memory gets no other parts unless it gives them. */ hardware?: () => Promise<Parts>;
   system?: System; openSite?: (url: string) => void; pollMs?: number;
   halfdoorApp?: () => HalfdoorApp | undefined;
   /** For tests: a stand-in for the download of the small private-detail model. */
@@ -85,6 +93,10 @@ export function createGuide(o: GuideOptions): Guide {
   let signedIn = () => { /* nothing was opened yet */ };
   const userHome = o.userHome ?? homedir(), practiceDir = practicePath(userHome), donePath = join(home, 'setup.json');
   const memory = o.memoryGb ?? totalmem() / GB, pull = createPuller();
+  let parts: Promise<Parts> | undefined;
+  /** Looked up once. A computer's parts don't change while it runs. */
+  const hardware = (): Promise<Parts> => parts ??= (o.hardware ?? (o.memoryGb === undefined ? () => readHardware(o.platform) : async () => ({})))().catch(() => ({}));
+  const space = () => { try { const d = statfsSync(userHome); return d.bavail * d.bsize } catch { return undefined } };
   const html = readFileSync(PAGE, 'utf8');
   let code: { value: string; until: number } | undefined, token: string | undefined, seen = 0, opened = 0;
   let job: { id: string; began: number; seconds?: number } | undefined;
@@ -140,14 +152,12 @@ export function createGuide(o: GuideOptions): Guide {
     const list = await apps(), { model } = loadConfig(home), platform = o.platform ?? process.platform;
     // Whether another computer answers is for the job to say. Setup must not offer to swap the model for that.
     const app = modelPlace(home, { model }) === 'agreed' ? { app: 'your other computer' } : list.find(f => f.base_url === model.base_url && has(f, model.name));
-    let free: number | undefined;
-    try { const d = statfsSync(userHome); free = d.bavail * d.bsize / GB } catch { /* not known */ }
-    const best = suggest(memory), download = pull.now();
+    const bytes = space(), free = bytes === undefined ? undefined : bytes / GB, download = pull.now(), system = platform === 'darwin' ? 'mac' : platform === 'win32' ? 'windows' : 'other', made: Parts = await hardware();
+    const computer: Computer = { system, memory_gb: memory, ...made, ...(free !== undefined && { free_gb: free }) };
     return {
-      platform: platform === 'darwin' ? 'mac' : platform === 'win32' ? 'windows' : 'other', stopped: core.desk.stopped,
+      platform: system, stopped: core.desk.stopped,
       memory_gb: Math.round(memory), ...(free !== undefined && { free_gb: Math.floor(free) }), apps: list,
-      offers: OFFERS.map(x => { const { name, tier, gb, about } = x, note = memoryNote(x, memory); return { name, tier, gb, about, suggested: name === best, fits: fitsIn(x, memory), installed: list.some(f => f.app === 'Ollama' && has(f, name)), ...(note && { note }) } })
-        .filter(x => x.installed || !isFallback(x.name, memory)),
+      offers: offersFor(computer, name => list.some(f => f.app === 'Ollama' && has(f, name))), ...(made.card_gb && { card_gb: made.card_gb }),
       ...(download && { download }),
       ...(model.name !== UNCHOSEN && { model: { name: model.name, ...(app && { app: app.app }), ready: !!app } }),
       practice: await practice(),
@@ -161,7 +171,7 @@ export function createGuide(o: GuideOptions): Guide {
   async function download(wanted: string): Promise<void> {
     const ollama = (await apps(true)).find(f => f.app === 'Ollama');
     if (!ollama) throw new LwError('model_offline', 'Ollama is not open. Open it, then try again.');
-    pull.start(new URL(ollama.base_url).origin, wanted, () => choose('Ollama', wanted).catch(() => { /* it is still offered */ }));
+    pull.start(new URL(ollama.base_url).origin, wanted, () => choose('Ollama', wanted).catch(() => { /* it is still offered */ }), space());
   }
   let getting: { abort: AbortController; done: Promise<void> } | undefined, checkFailed = false;
   const privacyCheck: PrivacyCheck = o.privacyCheck ?? {
@@ -276,10 +286,10 @@ export function createGuide(o: GuideOptions): Guide {
   return {
     open, chat,
     models: {
-      async state() { const s = await state(); return { memory_gb: s.memory_gb, apps: s.apps.map(({ app, models }) => ({ app, models })), offers: s.offers, hiding_tested: [...HIDING_TESTED], ...(s.model && { chosen: s.model }), ...(s.download && { download: s.download }) } },
+      async state() { const s = await state(); return { memory_gb: s.memory_gb, ...(s.card_gb && { card_gb: s.card_gb }), apps: s.apps.map(({ app, models }) => ({ app, models })), offers: s.offers, hiding_tested: [...HIDING_TESTED], ...(s.model && { chosen: s.model }), ...(s.download && { download: s.download }) } },
       choose, download, cancel: () => pull.cancel(),
       async remove(name) {
-        const ollama = (await apps(true)).find(a => a.app === 'Ollama'), exact = ollama && OFFERS.some(x => x.name === name) && has(ollama, name);
+        const ollama = (await apps(true)).find(a => a.app === 'Ollama'), exact = ollama && known(name) && has(ollama, name);
         if (!exact) throw new LwError('model_offline', 'That model could not be found in Ollama.');
         await removeModel(new URL(ollama.base_url).origin, exact);
       },
