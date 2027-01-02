@@ -138,6 +138,10 @@ test('a second model is closed soon after its work and when Halfdoor quits, and 
   const m = await ollama(t), seat = seatOf(64, { idleMs: 40 });
   await m.ask(seat, MAIN); await m.ask(seat, BOLT); await until(() => !m.open.has(BOLT));
   assert.deepEqual([...m.open], [MAIN]);
+  // Also while the main model goes on working.
+  const busy = seatOf(64, { idleMs: 80 }); await m.ask(busy, BOLT);
+  for (let k = 0; k < 15 && m.open.has(BOLT); k++) { await m.ask(busy, MAIN); await later(20) }
+  assert.deepEqual([...m.open], [MAIN]);
   const quits = seatOf(64); await m.ask(quits, MAIN); await m.ask(quits, BOLT); await quits.end();
   await until(() => !m.open.has(BOLT)); assert.deepEqual([...m.open], [MAIN]);
 });

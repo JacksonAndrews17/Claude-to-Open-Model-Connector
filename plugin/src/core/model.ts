@@ -87,7 +87,7 @@ export class Seat {
         this.#open.set(me.key, me); this.#last = me.key; this.#stuck = [];
       }
       if (signal.aborted) throw stopped();
-      clearTimeout(this.#timer);
+      if (!this.#isMain(me)) { clearTimeout(this.#timer); this.#timer = undefined }
       this.#asking++;
       return { waited, done: () => { if (--this.#asking) return; for (const go of this.#idle.splice(0)) go(); this.#rest() } };
     } finally { next() }
@@ -113,19 +113,21 @@ export class Seat {
     try { await unlessStopped(before, signal) } catch (e) { void before.then(over); throw e }
     return over;
   }
-  /** A second model is not left open after its work. */
+  /** A second model is not left open after its work, also while the main one goes on. */
   #rest(): void {
-    if (this.#last === undefined || this.#isMain(this.#open.get(this.#last))) return;
-    clearTimeout(this.#timer);
-    this.#timer = setTimeout(() => { void (async () => {
+    const seconds = () => [...this.#open.values()].filter(o => !this.#isMain(o));
+    if (this.#timer || !seconds().length) return;
+    const mine = this.#timer = setTimeout(() => { void (async () => {
       const signal = AbortSignal.timeout(this.#closeMs), next = await this.#turn(signal);
       try {
-        if (this.#asking) return;
-        await this.#close([...this.#open.values()].filter(o => !this.#isMain(o)), signal);
-        this.#last = undefined;
+        // It was asked again meanwhile.
+        if (this.#timer !== mine) return;
+        this.#timer = undefined;
+        await this.#close(seconds(), signal);
+        if (this.#last !== undefined && !this.#open.has(this.#last)) this.#last = undefined;
       } finally { next() }
-    })().catch(() => { /* the next question looks again */ }) }, this.#idleMs);
-    this.#timer.unref();
+    })().catch(() => { if (this.#timer === mine) this.#timer = undefined; /* the next question sets it again */ }) }, this.#idleMs);
+    mine.unref();
   }
   /** Gives back those that are still open. */
   async #close(all: Opened[], signal: AbortSignal): Promise<Opened[]> {
