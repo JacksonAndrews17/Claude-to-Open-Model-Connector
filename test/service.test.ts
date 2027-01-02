@@ -233,3 +233,10 @@ test('a question about health is noticed, and others are not', () => {
   assert.ok(aboutHealth(['What medicines does the dog need?']));
   assert.ok(!aboutHealth(['How much is the rent?', 'notice period']));
 });
+
+test('rows of a spreadsheet stay whole, and the columns of names and phones in it are hidden', () => {
+  const row = (name: string, phone: string) => `${name} | ${phone} | Paid in full. Wants the early slot again next year, if there is one. ${'Ask again. '.repeat(25).trim()}`, text = `## Sheet: Crew\n\nCrew list\nName | Phone | Notes\n${[row('Oona Vey', '0455 11'), row('Bram Holt', '0455 12'), row('Ife Cole', '0455 13')].join('\n')}`;
+  assert.deepEqual(toLines(text), text.split('\n').filter(Boolean));
+  const out = result(pieces(prepare(text), choices));
+  for (const s of ['Oona', 'Holt', '0455 13']) assert.ok(!out.includes(s), `${s} in: ${out}`);
+});

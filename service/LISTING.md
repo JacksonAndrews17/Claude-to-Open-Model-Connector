@@ -11,7 +11,7 @@ Nothing has been submitted. Figures and wording must be checked against the live
 - **Privacy policy:** https://mcp.halfdoor.app/privacy
 - **Support:** https://github.com/JacksonAndrews17/Halfdoor/issues
 - **Examples:** the three under "Things to ask" in HOW.md
-- **For the reviewer:** ask the first example. Open the link in a browser, choose any Word, PDF or text file, press Send to Claude, go back to the chat and press Continue on the card, or tell Claude it's sent. No account is needed.
+- **For the reviewer:** ask the first example. Open the link in a browser, choose any Word, Excel, PDF or text file, press Send to Claude, go back to the chat and press Continue on the card, or tell Claude it's sent. No account is needed.
 
 ## The other questions in the portal
 
