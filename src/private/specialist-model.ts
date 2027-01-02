@@ -12,7 +12,7 @@ export interface Runtime<T> {
   InferenceSession: { create(model: Uint8Array, o: { executionProviders: string[]; graphOptimizationLevel: 'all' }): Promise<{ run(feeds: Record<string, T>): Promise<Record<string, { readonly data: unknown }>> }> };
   Tensor: new (type: 'int64', data: BigInt64Array, dims: readonly number[]) => T;
 }
-export interface Words { encode(text: string, o: { add_special_tokens: boolean }): { ids: number[] } }
+export interface Words { encode(text: string, o: { add_special_tokens: boolean }): { ids: number[]; tokens?: string[] } }
 
 const ENT = 50368, SEP = 50369, CLS = 50281, END = 50282;
 /** About a page. Longer pieces were no more accurate, and each needs more memory. */

@@ -54,10 +54,14 @@ function reader(given: string) {
   return { text, plain, trim, body };
 }
 
+/** The text read last. Every detail of a long text is weighed against the same one. */
+let last: { given: string; read: ReturnType<typeof reader> } | undefined;
+const readOnce = (given: string) => (last?.given === given ? last : last = { given, read: reader(given) }).read;
+
 const unique = <T extends NamedBody>(all: T[]): T[] => [...new Map(all.reverse().map(b => [b.value, b])).values()].reverse();
 
 /** The words of a name that are not also ordinary words in this text. */
-export const bodyParts = (text: string, value: string): string[] => reader(text).body(value).parts;
+export const bodyParts = (text: string, value: string): string[] => readOnce(text).body(value).parts;
 
 /** Names that their own form gives away. */
 export function namedBodies(given: string): NamedBody[] {

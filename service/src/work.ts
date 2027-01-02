@@ -6,7 +6,7 @@ import type { Mark } from '../../src/private/specialist.ts';
 import { fromMarks } from '../../src/private/specialist.ts';
 import { pieces as cut } from '../../src/private/specialist-model.ts';
 import type { Secret } from '../../src/private/redact.ts';
-import { gather } from './details.ts';
+import { calm, CALM_ON, gather } from './details.ts';
 import { places, toLines } from './lines.ts';
 import { raised } from './spot.ts';
 
@@ -24,6 +24,8 @@ export class Doc {
   readonly #high: string | undefined; readonly #rules: Secret[]; readonly #spots: [number, number][];
   /** A text typed without capitals is read twice, and each reading is judged by itself. */
   readonly #seen: [Mark[], Mark[]] = [[], []];
+  /** What those marks come to. Worked out once for each part, because every mark is weighed against the whole text. */
+  readonly #hidden: [Map<string, Secret>, Map<string, Secret>] = [new Map(), new Map()];
   constructor(text: string) {
     this.text = text; this.lines = toLines(text); this.parts = cut(text);
     this.#high = raised(text); this.#rules = gather(text); this.#spots = places(text, this.lines);
@@ -36,16 +38,24 @@ export class Doc {
   /** How many parts still have to be read. */
   left(onlyPicked: boolean): number { return this.parts.filter((_, i) => !this.#done.has(i) && (!onlyPicked || this.#holds(i))).length }
   #holds(part: number): boolean { const [from, to] = this.parts[part]!; return [...this.picked].some(l => this.#spots[l]![0] < to && this.#spots[l]![1] > from) }
+  /** The same document and choices with nothing read yet, for a stronger look. */
+  again(): Doc { const d = new Doc(this.text); d.picked = new Set(this.picked); return d }
   /** What the model has to be given for a part: the text, and the same with capitals if the text has hardly any. */
   piece(part: number): string[] { const [a, b] = this.parts[part]!; return [this.text, this.#high].filter(t => t !== undefined).map(t => t.slice(a, b)) }
   read(part: number, marks: readonly (readonly Mark[])[]): void {
     const at = this.parts[part]![0];
     this.#done.add(part);
-    marks.forEach((m, copy) => this.#seen[copy as 0 | 1].push(...m.map(x => ({ ...x, start: x.start + at, end: x.end + at }))));
+    marks.forEach((m, copy) => {
+      const here = m.map(x => ({ ...x, start: x.start + at, end: x.end + at }));
+      this.#seen[copy as 0 | 1].push(...here);
+      if (here.length) for (const s of fromMarks(this.text, here)) { const all = this.#hidden[copy as 0 | 1], key = [s.kind, s.value, ...s.near ?? []].join('\0'); all.set(key, all.get(key)?.sure ? { ...s, sure: true } : s) }
+    });
     this.marks = this.#seen.flat();
   }
+  /** Guessed names that the model is sure are ordinary words, for pieces(). Undefined while that is switched off. */
+  calm(): ReadonlySet<string> | undefined { return CALM_ON ? calm(this.text, this.marks, this.parts.filter((_, i) => this.#done.has(i))) : undefined }
   /** Every private detail known so far. The rules have read the whole document from the start. */
-  found(): Secret[] { return [...this.#rules, ...this.#seen.flatMap(m => m.length ? fromMarks(this.text, m) : [])] }
+  found(): Secret[] { return [...(CALM_ON ? gather(this.text, this.calm()) : this.#rules), ...this.#hidden.flatMap(m => [...m.values()])] }
 }
 
 /** "About 2 minutes left". Rounded up, because too short a promise is worse than too long a one. */
