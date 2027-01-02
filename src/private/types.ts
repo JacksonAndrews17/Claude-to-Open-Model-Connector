@@ -352,6 +352,7 @@ export interface ClaudeRecord {
  *   POST /api/work-start    {job_id}                  -> {ok}      the only way a full run of a private folder begins
  *   POST /api/work-again    {job_id, files}           -> {ok, job_id}   a new job: a trial on 1 to 5 other files, or "all"
  *   POST /api/work-redo     {job_id, units, note, whole?} -> {ok}  the note goes to the local model only. `whole` also reads what was left out as planted text
+ *   POST /api/work-count    {job_id, counted}         -> {ok}      whether totals count files the model took for another kind
  *   POST /api/work-edit     {job_id, unit_id, n, change: {values} or {text}} -> {ok}
  *   POST /api/work-mark     {job_id, unit_id, mark}   -> {ok}      stays on this computer
  *   POST /api/work-save     {job_id, as, name}        -> {ok, saved: PageSaved}   always new files

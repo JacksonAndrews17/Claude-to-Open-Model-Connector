@@ -231,8 +231,10 @@ function takePages() {
 let resume = () => {};
 /** `again` carries on with what was open, once the person has chosen a lighter level. */
 function cannot(why: string, again: () => void) {
-  resume = again; offerLess('cannot-less', why === 'download' || why === 'wrong-file' ? undefined : lighter(helper.level, Infinity), 'Or go on with a lighter look, which needs less memory.');
-  $('cannot-text').textContent = why === 'download' ? 'Part of Halfdoor could not be downloaded. Check your connection and try again. Your document was not sent anywhere.' : why === 'wrong-file' ? 'A downloaded part was not the one we tested, so this page refused it. Try again later. Your document was not sent anywhere.' : 'It stopped, most likely because there was not enough free memory. Closing other tabs can help. Your document was not sent anywhere.';
+  // The chip ran the model and gave wrong answers, or none. That look doesn't count.
+  const graphics = LEVELS[helper.level].graphics && /^graphics$|not a number/.test(why);
+  resume = again; offerLess('cannot-less', why === 'download' || why === 'wrong-file' ? undefined : lighter(helper.level, Infinity), graphics ? 'Your document is still open here, and nothing was sent.' : 'Or go on with a lighter look, which needs less memory.');
+  $('cannot-text').textContent = graphics ? `${LEVELS[helper.level].name} doesn't work with this computer's graphics chip, so Halfdoor stopped before it could miss something.` : why === 'download' ? 'Part of Halfdoor could not be downloaded. Check your connection and try again. Your document was not sent anywhere.' : why === 'wrong-file' ? 'A downloaded part was not the one we tested, so this page refused it. Try again later. Your document was not sent anywhere.' : 'It stopped, most likely because there was not enough free memory. Closing other tabs can help. Your document was not sent anywhere.';
   screen('cannot');
 }
 

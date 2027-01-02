@@ -9,7 +9,7 @@ import type { Secret } from './redact.ts';
 import type { Kind } from './types.ts';
 
 /** One thing the model marked. `score` is its own 0 to 1, which runs low: a clear name often gets 0.6. */
-export interface Mark { start: number; end: number; label: string; score: number }
+export interface Mark { start: number; end: number; label: string; score: number; /** From the model trained for Halfdoor, which weighs each word in its place. Word lists then count for less. */ own?: boolean }
 
 /** What the model is asked to look for, and what Halfdoor calls it. Chosen by measuring, see wiki/specialists.md. Changing one changes every figure there. */
 export const LABELS: Readonly<Record<string, Kind>> = {
@@ -17,7 +17,7 @@ export const LABELS: Readonly<Record<string, Kind>> = {
   'account number': 'account', 'passport number': 'id', dob: 'id', condition: 'health', drug: 'health', 'medical process': 'health', username: 'name',
 };
 /** How sure it must be. For health that is `odd` in a text with no clear word about health. Written in small letters, or with no digit where one belongs, it must be surer. */
-export const SURE = { usual: 0.3, health: 0.5, odd: 0.65 } as const;
+export const SURE = { usual: 0.3, health: 0.5, odd: 0.65, own: 0.6 } as const;
 
 // Words that stand for anyone. A mark made only of these names nobody.
 const ANYONE = new Set(('i me my mine you your yours he him his she her hers it its we us our ours they them their theirs who whom someone anyone everyone nobody one '
@@ -39,12 +39,13 @@ export function fromMarks(text: string, marks: readonly Mark[]): Secret[] {
     if (!kind || m.score < (kind === 'health' ? health : SURE.usual)) continue;
     const value = text.slice(m.start, m.end).replace(/^[^\p{L}\p{N}+(]+|[^\p{L}\p{N})]+$/gu, '').replace(/\s*\n\s*/g, '\n');
     const words = wordsOf(value);
-    if (!words.length || value.length < 2 || value.length > 200 || words.every(w => ANYONE.has(w))) continue;
+    const sure = m.own === true && m.score >= SURE.own;
+    if (!words.length || value.length > 200 || (!sure && (value.length < 2 || words.every(w => ANYONE.has(w))))) continue;
     const usual = NUMBERED.has(kind) ? /[\p{N}@/]/u.test(value) : kind === 'health' || /[\p{Lu}\p{N}]/u.test(value) || !words.every(w => COMMON_WORDS.has(w) || ANYONE.has(w));
     if (!usual && m.score < SURE.odd) continue;
     // Only its distinctive words are hidden alone: "Line" in "Harbour Line" is an ordinary word elsewhere.
     const parts = kind === 'name' || kind === 'organisation' ? bodyParts(text, value) : undefined;
-    out.set(`${kind}\0${value}`, { kind, value, ...(parts && { parts }) });
+    out.set(`${kind}\0${value}`, { kind, value, ...(parts && { parts }), ...(sure && { sure }) });
   }
   return [...out.values()];
 }

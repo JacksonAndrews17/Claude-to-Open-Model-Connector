@@ -88,3 +88,48 @@ test('private: Claude is not told that nothing was found, and each file takes th
 test('rows is refused where it means nothing', () => {
   for (const bad of [{ id: 'note', title: 'Write', kind: 'write', instruction: 'Write.', rows: 'one' }, { ...COPY, over: 'all_together', rows: 'one' }]) assert.throws(() => steps([bad]), /rows/);
 });
+
+const PAPER = { type: 'object', properties: { from: { type: 'string' }, total: { type: 'number' } }, required: ['from', 'total'] };
+const PAPERS = { 'bill-a.md': 'Invoice. Pell. 40', 'bill-b.md': 'Invoice. Birk. 2', 'quote.md': 'Quote. Pell. 410' };
+/** Fills in the amount of the quote although it says that it is one. */
+const pushy = (r: AnswerRequest) => {
+  if (!JSON.stringify(r.schema ?? {}).includes('right_kind')) return model(r);
+  const [, kind, from, n] = /(Invoice|Quote)\. (\w+)\. (\d+)/.exec(r.user)!;
+  return JSON.stringify({ file_is: kind, right_kind: kind === 'Invoice', items: [{ from, total: Number(n) }] });
+};
+const BILLS = [
+  { id: 'bill', title: 'Copy each bill', kind: 'copy', rows: 'one', instruction: 'From each invoice, copy who it is from and the total.', output_schema: PAPER },
+  { id: 'order', title: 'Put them in order', kind: 'copy', over: 'all_together', uses: ['bill'], code: { do: 'sort_rows', of: 'bill', by: 'total' } },
+  { id: 'total', title: 'Add up', kind: 'copy', over: 'all_together', uses: ['order'], code: { do: 'sum', of: 'order', field: 'total' } },
+];
+const ended = async (m: Awaited<ReturnType<typeof setup>>, id: string) => { for (let k = 0; k < 500 && m.core.work.jobs().find(j => j.job_id === id)!.state === 'running'; k++) await new Promise(ok => setTimeout(ok, 10)) };
+
+test('a quote among the bills stays out of the total until the person counts it, and the row says why', () => using({ files: PAPERS, model: { answer: pushy } }, async m => {
+  const { job_id } = await m.core.startJob(me, steps(BILLS)), seen = await finish(m.core, job_id), w = m.core.work;
+  const total = () => w.result(job_id).rows[0]!, why = () => total().doubts.map(d => d.why).join(' ');
+  assert.equal(total().values.total, 42); assert.match(why(), /Left out of the total, because the model took one file.*quote\.md/);
+  assert.deepEqual(w.result(job_id).other_kind, { files: ['quote.md'], counted: false });
+  assert.match(JSON.stringify(seen), /It is left out of the total/);
+  // The row itself stays in the table, also in a saved one, with the warning in it. The same once the rows are in another order.
+  for (const step of ['bill', 'order']) {
+    const r = w.result(job_id, step), rows = asTable(r).rows.map(x => [x.cells[0], x.mark, /another kind of file/.test(String(x.cells.at(-1)))]);
+    assert.equal(r.other_kind, undefined);
+    assert.deepEqual(rows.sort(), [['bill-a.md', false, false], ['bill-b.md', false, false], ['quote.md', true, true]], step);
+  }
+  await w.countOthers(job_id, true); await ended(m, job_id);
+  assert.equal(total().values.total, 452); assert.match(why(), /took one file behind this for another kind/); assert.equal(w.result(job_id).other_kind!.counted, true);
+  await w.countOthers(job_id, false); await ended(m, job_id);
+  assert.equal(total().values.total, 42);
+}));
+
+test('a job without papers of another kind has nothing to count', () => using({ files: { 'bill-a.md': PAPERS['bill-a.md'] }, model: { answer: pushy } }, async m => {
+  const { job_id } = await m.core.startJob(me, steps(BILLS)); await finish(m.core, job_id);
+  assert.equal(m.core.work.result(job_id).other_kind, undefined);
+  await assert.rejects(m.core.work.countOthers(job_id, true), /No file is left out/);
+}));
+
+test('a paper of another kind may leave an amount blank, and is told to', () => using({ files: PAPERS, model: { answer: r => pushy(r).replace('410', 'null') } }, async m => {
+  const { rows: _, ...any } = BILLS[0]!, { job_id } = await m.core.startJob(me, steps([any])); await finish(m.core, job_id);
+  assert.deepEqual(m.core.work.result(job_id).rows.find(r => r.file === 'quote.md')!.values, { from: 'Pell', total: null });
+  assert.match(JSON.stringify(m.fake.requests), /right_kind is false, fill in only who and what the file is about/);
+}));
