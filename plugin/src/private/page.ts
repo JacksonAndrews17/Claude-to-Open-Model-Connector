@@ -82,8 +82,8 @@ export interface PageOptions {
   /** Other pages on the same local server, such as the dashboard. Returns true if it answered. It gets no access to this page's token. */
   also?: (req: IncomingMessage, res: ServerResponse) => boolean;
 }
-/** What the page shows first: `tab:folders`, `folder:<source>`, `work:<job_id>` (a job with steps), `job:<job_id>` or `item:<job_id>/<item_id>`. Only the person's own floor sets it, never Claude. */
-export const SHOW = /^(?:tab:(?:home|waiting|drafts|work|folders|mail|privacy|settings|received|app)|folder:[a-z0-9][a-z0-9_-]{0,63}|(?:job|work):job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
+/** What the page shows first: `tab:folders`, `folder:<source>`, `work:<job_id>` (a job with steps), `job:<job_id>` or `item:<job_id>/<item_id>`. The person's own floor sets it. Claude can't pick it: setup in the chat only opens fixed ones. */
+export const SHOW = /^(?:tab:(?:home|waiting|drafts|work|folders|mail|privacy|settings|model|received|app)|folder:[a-z0-9][a-z0-9_-]{0,63}|(?:job|work):job_\d{1,9}|item:job_\d{1,9}\/item_\d{1,9})$/;
 export interface Page { port: number; /** Opens the page in Halfdoor's window, or else the browser. The address is never returned. `show` picks what is seen first and does nothing else. */ open(show?: string): void; /** Shows the open window, at `show` if given, or opens one. */ bring(show?: string): void; /** How much waits for the person. */ waiting(): number; /** Where that is, if anything waits. */ due(): string | undefined; /** Shows Home, where the floor is. */ openFloor(): void; /** Opens it unless one is already up. `front` then asks that one to come to the front. */ nudge(front?: boolean): void; /** What the socket may do about a terminal. None of it gives out private text. */ terminal: Pick<Pairing, 'ask' | 'claim' | 'cancel'>; close(): Promise<void> }
 
 const secret = () => randomBytes(32).toString('base64url');

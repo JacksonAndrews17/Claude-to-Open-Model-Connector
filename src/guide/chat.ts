@@ -32,6 +32,8 @@ export interface ChatParts {
   /** Removes the made-up letters once they have done their job. */
   tidyPractice: () => Promise<void>;
   addFolders: (paths: string[]) => number;
+  /** Opens Halfdoor at the choice of model, which only the person can make there. */
+  openModels: () => void;
   openSite: (url: string) => void;
   /** The small model that only finds private details. */
   privacyCheck: PrivacyCheck;
@@ -177,6 +179,11 @@ export function createChat(p: ChatParts): Chat {
           const offer = (await p.state()).offers.find(o => o.name === name);
           // Names with a slash are other people's uploads, so the person types those in the Halfdoor window.
           if (!offer && (name.includes('/') || !canDownload(name))) throw new LwError('bad_input', 'That model is not on this computer, and Halfdoor can\'t download it from here. Pick one from suggested_models or another name from ollama.com/library. For a model somebody uploaded themselves, the person can type its name in the Halfdoor window, in Settings, under the model.');
+          // The model also looks for private details, so once one is in use, a model we know nothing about can't take its place without the person seeing it.
+          if (!offer && s.model) {
+            p.openModels();
+            return { ...s, say: `Nothing changed, and ${s.model.name} is still the model in use. Halfdoor knows nothing about ${name}, so only they can switch to it. Halfdoor should now be open on their screen at the choice of model. They type the name under "Use any other model". Mention that the model also helps to find private details, so a weak one can miss more.` };
+          }
           if (!apps.some(a => a.app === 'Ollama')) throw new LwError('model_offline', 'LM Studio is open but has no such model. They can download one inside LM Studio, or open Ollama so that Halfdoor can do it.');
           const free = s.computer.free_gb;
           if (offer && free !== undefined && free < offer.gb + SPARE_GB) throw new LwError('too_large', `The model needs ${offer.gb} GB and some room to spare, and only ${free} GB is free. They need to free up space first.`);

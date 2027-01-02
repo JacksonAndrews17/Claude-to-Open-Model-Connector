@@ -405,3 +405,16 @@ test('a model that is here already is shown beside the better ones', async t => 
   assert.deepEqual(list.filter(m => m.installed).map(m => m.name), ['qwen3.5:2b']);
   await assert.rejects(p.chat.step({ step: 'model' }), /no default model/);
 });
+
+test('Claude can name a model that is not on the list only while none is in use', async t => {
+  const fake = await startFakeModel({ answer: () => 'x' }); t.after(() => fake.close());
+  const pc = await chatting(t, { apps: [['Ollama', fake.url]] }), try_ = (model: string) => pc.chat.step({ step: 'model', model });
+  assert.match((await try_('tiny-thing:135m')).say, /^Nothing is downloading yet/);
+  await pc.chat.step({ step: 'model', model: 'fake-model' });
+  const before = pc.shown.length;
+  for (let i = 0; i < 2; i++) {
+    const s = await try_('tiny-thing:135m');
+    assert.match(s.say, /still the model in use/); assert.equal(s.download, undefined); assert.equal(s.model!.name, 'fake-model');
+  }
+  assert.deepEqual(pc.shown.slice(before), ['tab:model', 'tab:model']);
+});

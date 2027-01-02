@@ -196,7 +196,7 @@ export function createGuide(o: GuideOptions): Guide {
       removeFolder(home, PRACTICE_ID);
       removeLetters(practiceDir);
     },
-    addFolders: paths => core.folders.add(paths), openSite: o.openSite ?? openInBrowser, now, ...(o.halfdoorApp && { halfdoorApp: o.halfdoorApp }), ...(o.pollMs && { pollMs: o.pollMs }),
+    addFolders: paths => core.folders.add(paths), openModels: () => o.openApproval('tab:model'), openSite: o.openSite ?? openInBrowser, now, ...(o.halfdoorApp && { halfdoorApp: o.halfdoorApp }), ...(o.pollMs && { pollMs: o.pollMs }),
   });
 
   async function act(name: string, read: <T>(s: z.ZodType<T>) => T): Promise<boolean> {
