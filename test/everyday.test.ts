@@ -2,16 +2,19 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
+import { request } from 'node:http';
 import { createInterface } from 'node:readline';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { START_ERROR_FILE } from '../src/daemon/client.ts';
 import { LETTERS, practicePath, writeLetters } from '../src/guide/practice.ts';
 import { createCare } from '../src/private/care.ts';
 import type { CareOptions } from '../src/private/care.ts';
-import { eraseFiles, eraseFolder, measure } from '../src/private/erase.ts';
+import { eraseFiles, eraseFolder, eraseWindow, measure } from '../src/private/erase.ts';
+import { removeApp } from '../src/private/install.ts';
 import { createNews, isNewer } from '../src/private/news.ts';
 import type { NewsOptions } from '../src/private/news.ts';
 import { supportText } from '../src/private/support.ts';
@@ -99,7 +102,7 @@ test('a strange or missing answer from GitHub is an ordinary message, and change
 test('the details for support hold no name, path, address or text, whatever those are', () => {
   const S = 'PURPLEWORD', e = (o: object) => ({ v: 1, seq: 1, ts: '2027-02-01T08:00:00Z', ...o }) as never;
   const text = supportText({
-    version: '1.0.0', now: Date.parse('2027-02-01T09:00:00Z'), check: true, updates: 'on', platform: 'darwin', arch: 'arm64', system: `25.0 ${S}`, node: 'v22.20.0', memoryGb: 16, file: true,
+    version: '1.0.0', now: Date.parse('2027-02-01T09:00:00Z'), check: true, updates: 'on', platform: 'darwin', arch: 'arm64', system: `6.8.0-${S}-laptop`, node: 'v22.20.0', memoryGb: 16, file: true,
     events: [e({ type: 'job.failed', job_id: S, error_code: 'model_offline', label: S, message: S }), e({ type: 'job.failed', job_id: S, error_code: S }), e({ type: 'job.done', job_id: S })],
     page: { folders: [{ source: S, path: `/Users/${S}`, mode: 'private', level: 'ask_every' }, { source: S, kind: 'mail', mode: 'private', level: 'ask_every' }], jobs: [{ label: S, items: [{ text: S }] }], form_gone: [{ source: S, path: S }], stopped: false, model_off: true, other_computer: S } as never,
     models: { chosen: { name: `${S}:7b`, ready: false }, apps: [{ app: 'Ollama', models: [S, S] }], offers: [] } as never,
@@ -118,23 +121,63 @@ test('every file the program keeps in its folder is listed, so nothing is left b
   // The person's home folder is called home in a few places too. Their own roles stay.
   for (const n of ['.claude', '.DS_Store', 'AppData', 'Library', 'roles', 'daemon.lock', 'run.sock']) names.delete(n);
   assert.ok(names.size > 20, [...names].join());
-  for (const n of names) writeFileSync(join(home, n), 'x');
-  const { others } = measure(home), missed = others && [...names].filter(n => { const d = temp(t); writeFileSync(join(d, n), 'x'); return measure(d).others });
-  assert.deepEqual(missed || [], [], 'add these to NAMES in src/private/erase.ts');
+  const known = (make: (path: string) => void) => (n: string) => { const d = join(temp(t), '.halfdoor'); mkdirSync(d); make(join(d, n)); return !measure(d).others };
+  const missed = [...names].filter(n => !known(f => writeFileSync(f, 'x'))(n) && !known(f => mkdirSync(f))(n));
+  assert.deepEqual(missed, [], 'add these to KINDS in src/private/erase.ts');
+});
+
+const put = (home: string, files: Record<string, string>) => { for (const [f, text] of Object.entries(files)) { mkdirSync(dirname(join(home, f)), { recursive: true }); writeFileSync(join(home, f), text) } };
+const all = (dir: string) => readdirSync(dir, { recursive: true, withFileTypes: true }).filter(f => !f.isDirectory()).map(f => relative(dir, join(f.parentPath, f.name)).replaceAll('\\', '/')).sort();
+const OURS = {
+  'events.jsonl': '{"v":1,"seq":1,"ts":"x","type":"server.started"}\n', 'config.json': '\uFEFF{"model":{"base_url":"http://127.0.0.1:1/v1","name":"m"}}', 'records.json': '{"mode":"off","keep_days":30,"kinds":[]}', 'choices.json': '{"look":"dark"}',
+  'choices.json.123.tmp': '{"look":"dark"}', 'jobs/job_1.jsonl': '{}', 'receipts/rcpt_1.json': '{}', 'kept-results/job_2.bin': 'x', 'models/details.onnx.part': 'x', 'runtime/node-v22.20.0.exe': 'x', 'mac-app/mac/Halfdoor.app/Contents/x': 'x', 'mac-app/mac/made-from': 'x', 'window/Local State': '{}', 'window/Default/History': 'x',
+};
+
+test('all that Halfdoor makes goes, and the folder with it', t => {
+  const home = join(temp(t), 'anywhere');
+  put(home, OURS);
+  assert.equal(measure(home).others, 0);
+  assert.deepEqual(eraseFiles(home), { failed: [], linked: false, window: false }); eraseFolder(home);
+  assert.ok(!existsSync(home));
+});
+
+test('the person\u2019s own files stay, also in a folder with a name Halfdoor uses', t => {
+  const home = join(temp(t), 'Work'), mine = { 'roles/a.md': 'x', 'config.json': '{"theme":"blue"}', 'records.json': '[1]', 'scores.json': '{"Ann":3}', 'app.png': 'x', 'numbers.json': '{"Total 1":2}', 'setup.json': 'not json' };
+  const own = Object.fromEntries(['jobs', 'receipts', 'models', 'runtime', 'window', 'mac-app', 'kept-results'].map(d => [`${d}/my own.pdf`, 'x']));
+  put(home, { ...mine, ...own, 'jobs/job_1.jsonl': '{}' });
+  assert.equal(measure(home).others, 14);
+  assert.deepEqual(eraseFiles(home).failed, []); eraseFolder(home);
+  assert.deepEqual(all(home), Object.keys({ ...mine, ...own }).sort());
+  removeApp({ home, platform: 'linux', userHome: temp(t) } as never);
+  assert.ok(existsSync(join(home, 'app.png')));
+});
+
+test('a damaged file in Halfdoor\u2019s own folder still goes', t => {
+  const home = join(temp(t), '.halfdoor');
+  put(home, { 'config.json': '{"mod', 'everywhere.json': '' });
   eraseFiles(home); eraseFolder(home);
   assert.ok(!existsSync(home));
 });
 
-test('what Halfdoor did not make stays, and a link is removed without touching what it points to', { skip: process.platform === 'win32' }, t => {
-  const home = temp(t), own = temp(t);
-  writeFileSync(join(own, 'mine.txt'), 'mine');
-  symlinkSync(own, join(home, 'kept-results'));
-  for (const d of ['roles', 'My letters']) { mkdirSync(join(home, d)); writeFileSync(join(home, d, 'a.md'), 'x') }
-  writeFileSync(join(home, 'events.jsonl.123-ab.tmp'), 'x');
-  assert.equal(measure(home).others, 2);
-  assert.deepEqual(eraseFiles(home), []); eraseFolder(home);
-  assert.deepEqual(readdirSync(home).sort(), ['My letters', 'roles']);
-  assert.equal(readFileSync(join(own, 'mine.txt'), 'utf8'), 'mine');
+test('what is behind a link stays, and the person hears of it', { skip: process.platform === 'win32' }, t => {
+  const base = temp(t), home = join(base, '.halfdoor'), moved = join(base, 'moved');
+  put(moved, { 'rcpt_1.json': '{}' }); put(home, { 'choices.json': '{}' });
+  symlinkSync(moved, join(home, 'receipts'));
+  assert.equal(measure(home).linked, true);
+  assert.deepEqual(eraseFiles(home), { failed: [], linked: true, window: false });
+  assert.deepEqual([readdirSync(home), readdirSync(moved)], [[], ['rcpt_1.json']]);
+});
+
+test('an open window keeps its files until it is closed', { skip: process.platform === 'win32' }, async t => {
+  const home = join(temp(t), '.halfdoor'), lock = join(home, 'window', 'SingletonLock');
+  put(home, { 'window/Local State': '{}' }); symlinkSync(`host-${process.pid}`, lock);
+  assert.equal(eraseFiles(home).window, true);
+  const done = eraseWindow(home, 20);
+  await sleep(60);
+  assert.ok(existsSync(join(home, 'window', 'Local State')));
+  rmSync(lock);
+  await done;
+  assert.ok(!existsSync(home));
 });
 
 const NEWS = { state: () => ({ version: '1.0.0' }), look: async () => {}, later() {}, open() {}, tick: async () => {}, close() {} };
@@ -142,13 +185,13 @@ const careIn = (home: string, o: Partial<CareOptions> = {}) => createCare({ home
 
 test('deleting needs a yes, and only ticked models go from Ollama', async t => {
   const home = temp(t), removed: string[] = [], order: string[] = [];
-  writeFileSync(join(home, 'events.jsonl'), 'x');
+  put(home, { 'events.jsonl': OURS['events.jsonl'] });
   const care = careIn(home, { models: { state: async () => ({}) as never, remove: async n => { if (n === 'stuck') throw new Error(); removed.push(n) } }, forgetKey: () => { order.push('key') }, shut: async () => { assert.ok(existsSync(join(home, 'events.jsonl'))); order.push('shut') } });
   assert.throws(() => care.post('erase', {}), { code: 'needs_confirmation' });
   assert.throws(() => care.post('erase', { confirm: true, path: '/' }), { code: 'bad_input' });
   assert.ok(existsSync(join(home, 'events.jsonl')) && !care.over);
   const out = await care.post('erase', { confirm: true, models: ['qwen3.5:4b', 'stuck'] });
-  assert.deepEqual(out, { ok: true, files: false, models: ['stuck'], outlook: false, mail: false, app: false });
+  assert.deepEqual(out, { ok: true, files: false, linked: false, window: false, models: ['stuck'], outlook: false, mail: false, app: false });
   assert.deepEqual([removed, order, care.over, existsSync(join(home, 'events.jsonl'))], [['qwen3.5:4b'], ['key', 'shut'], true, false]);
 });
 
@@ -174,6 +217,25 @@ test('only the signed-in window can delete, and after that it answers nothing', 
   assert.equal((await page.post('/api/erase', { confirm: true })).json.ok, true);
   assert.equal((await page.get('/api/state')).status, 401);
   assert.equal(ended, 1);
+});
+
+test('a window that closes while it deletes still ends the helper', async t => {
+  let ended!: () => void, began!: () => void, go!: () => void;
+  const over = new Promise<void>(ok => { ended = ok }), started = new Promise<void>(ok => { began = ok }), gate = new Promise<void>(ok => { go = ok });
+  const o = await office({ page: { care: careIn(temp(t), { ended, shut: () => { began(); return gate } }) } });
+  t.after(() => o.close());
+  const { token } = await signIn(o), self = `127.0.0.1:${o.page.port}`;
+  const r = request({ host: '127.0.0.1', port: o.page.port, method: 'POST', path: '/api/erase', headers: { host: self, origin: `http://${self}`, 'content-type': 'application/json', 'x-lw-token': token } });
+  r.on('error', () => {}).end('{"confirm":true}');
+  await started; r.destroy(); await sleep(50); go();
+  await over;
+});
+
+test('a damaged note about versions, or a huge answer, does no harm', async t => {
+  const n = newsIn(t, [], { fetch: async () => new Response(new ReadableStream({ pull(c) { c.enqueue(new Uint8Array(500_000)) } })) });
+  writeFileSync(join(n.home, 'news.json'), '{"looked_at":1e300,"newer":[]}');
+  assert.deepEqual(n.news.state(), { version: '1.0.0' });
+  await assert.rejects(n.news.look(), /could not reach GitHub/);
 });
 
 test('the real helper deletes its folder, ends, and leaves the person\u2019s files alone', async t => {

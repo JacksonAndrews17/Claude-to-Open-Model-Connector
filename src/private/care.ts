@@ -56,7 +56,7 @@ export function createCare(o: CareOptions): Care {
   }
 
   async function erase(models: string[]): Promise<PageErased> {
-    const out: PageErased = { ok: true, files: false, models: [], outlook: false, mail: false, app: false };
+    const out: PageErased = { ok: true, files: false, linked: false, window: false, models: [], outlook: false, mail: false, app: false };
     over = true;
     try {
       // While the sign-ins are still there, because Google is asked to withdraw the permission.
@@ -73,7 +73,8 @@ export function createCare(o: CareOptions): Care {
     news.close();
     try { await o.shut() } catch { /* what could not be let go of shows below */ }
     // A program file in use can't go on Windows. It says nothing about the person, and goes with the folder later.
-    out.files = eraseFiles(home).some(g => g !== 'programs');
+    const r = eraseFiles(home);
+    out.files = r.failed.some(g => g !== 'programs'); out.linked = r.linked; out.window = r.window;
     return out;
   }
 

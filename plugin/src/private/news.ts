@@ -21,7 +21,9 @@ const AGAIN = 7 * DAY;
 
 const Version = z.string().regex(/^\d{1,4}\.\d{1,4}\.\d{1,4}$/);
 const Found = z.object({ version: Version, security: z.boolean(), file: z.boolean() });
-const Saved = z.object({ looked_at: z.number(), newer: z.array(Found).max(30), later: z.object({ version: Version, at: z.number() }).optional() });
+/** Up to the year 2100, because a date far beyond that can't be written out. */
+const Time = z.number().int().min(0).max(4_102_444_800_000);
+const Saved = z.object({ looked_at: Time, newer: z.array(Found).max(30), later: z.object({ version: Version, at: Time }).optional() });
 type Saved = z.infer<typeof Saved>;
 const Releases = z.array(z.object({ tag_name: z.string().max(100), draft: z.boolean(), prerelease: z.boolean(), body: z.string().nullish(), assets: z.array(z.object({ name: z.string().max(300) })) }));
 
@@ -71,10 +73,11 @@ export function createNews(o: NewsOptions): News {
     let list: z.infer<typeof Releases>;
     try {
       const res = await get(LIST, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'Halfdoor' }, signal: AbortSignal.any([stop.signal, AbortSignal.timeout(15_000)]) });
-      if (!res.ok) throw new Error();
-      const text = await res.text();
-      if (text.length > MAX) throw new Error();
-      list = Releases.parse(JSON.parse(text));
+      if (!res.ok || !res.body) throw new Error();
+      const got: Uint8Array[] = [];
+      let size = 0;
+      for await (const c of res.body as unknown as AsyncIterable<Uint8Array>) { if ((size += c.length) > MAX) throw new Error(); got.push(c) }
+      list = Releases.parse(JSON.parse(Buffer.concat(got).toString('utf8')));
     } catch { throw new LwError('internal', 'Halfdoor could not reach GitHub to look for a new version. Check your internet connection, or try again later.') }
     const want = download(platform);
     const found = list.flatMap(r => {

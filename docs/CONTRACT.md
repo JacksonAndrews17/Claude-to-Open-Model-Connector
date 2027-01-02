@@ -444,7 +444,8 @@ Only the Halfdoor app reaches these. Claude has no tool for them.
 
 Only the Halfdoor app reaches this ([`care.ts`](../src/private/care.ts), [`erase.ts`](../src/private/erase.ts)). Claude has no tool for it.
 
-- **By name.** Only names listed in `erase.ts` are deleted from the data folder. A new file there needs a line in that list, and a test fails without it. Anything else stays, such as `roles/`, and the app says how many things that is.
+- **By name and content.** Only what is listed in `erase.ts` is deleted from the data folder. A new file there needs a line in that list, and a test fails without it. In Halfdoor's own subfolders only the files it writes go, and the subfolder only if nothing else is in it. `HALFDOOR_HOME` can name a folder with the person's own files, so unless the folder is called `.halfdoor`, a file's content has to look like Halfdoor's too. Anything else stays, such as `roles/`, and the app says how many things that is.
+- **Links** are never followed. What is behind one stays, and the app says so.
 - **Order:** mailboxes are disconnected while their sign-ins exist, a search company's key leaves the system's key store, then ticked Ollama models go, then all jobs stop, then the files go. The helper ends, and deletes again under its lock what was written meanwhile.
 - **Never touched:** the person's folders, finished copies, and Claude Code's settings. Practice letters go only if they are unchanged.
 - **Ollama models** go only if the person ticked each one, and only the ones Halfdoor offers.

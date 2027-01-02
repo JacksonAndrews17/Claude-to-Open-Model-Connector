@@ -215,6 +215,8 @@ export function refreshApp(d: InstallDeps = {}): boolean {
 export function removeApp(d: InstallDeps = {}): void {
   const s = settings(d);
   if (ours(s)) rmSync(s.target!, { recursive: true, force: true });
+  // The data folder can be one with the person's own files, and only our note says that these are ours.
+  try { const made = JSON.parse(readFileSync(join(s.home, 'app.json'), 'utf8')); if (!made.node || !made.script) return } catch { return }
   for (const f of ['app.json', 'app.ico', 'app.png']) rmSync(join(s.home, f), { force: true });
 }
 

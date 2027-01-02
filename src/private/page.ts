@@ -365,7 +365,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     if (cared) {
       const answer = await cared;
       // Everything is gone, so this page has nothing left to ask. The screen it shows now needs no answer.
-      if (o.care!.over) { token = undefined; seen = 0; res.on('close', () => o.care!.ended()) }
+      if (o.care!.over) { token = undefined; seen = 0; if (res.destroyed) o.care!.ended(); else res.on('close', () => o.care!.ended()) }
       return send(res, 200, answer);
     }
     const done = work?.post(name, raw);

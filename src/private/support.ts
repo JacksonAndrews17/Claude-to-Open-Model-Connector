@@ -34,7 +34,7 @@ export function supportText(p: SupportParts): string {
   const chosen = p.models?.chosen, offer = chosen && known(chosen.name), folders = p.page.folders.filter(f => f.kind !== 'mail'), mail = p.page.folders.length - folders.length;
   return [
     `Halfdoor ${p.version}, ${file ? 'desktop download' : 'plugin or own copy'}`,
-    `Computer: ${SYSTEM[platform] ?? 'another system'} ${/^[\w.+-]{1,60}$/.test(system) ? system : ''} (${arch}), ${Math.round(memoryGb)} GB of memory`,
+    `Computer: ${SYSTEM[platform] ?? 'another system'} ${/^\d{1,5}(\.\d{1,6}){0,3}/.exec(system)?.[0] ?? ''} (${arch}), ${Math.round(memoryGb)} GB of memory`,
     `Node.js ${node}`,
     `Model apps open: ${p.models?.apps.map(a => `${a.app} with ${a.models.length} ${a.models.length === 1 ? 'model' : 'models'}`).join(', ') || 'none'}`,
     `Model: ${!chosen ? 'none chosen' : `${offer?.name ?? 'one that is not in Halfdoor\'s list'}, ${chosen.ready ? 'can be reached' : 'can\'t be reached'}`}`,
