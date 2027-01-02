@@ -91,6 +91,13 @@ The shapes are in [`work.ts`](../src/contract/work.ts). The engine is in [`src/w
 - **`conditions`** gives yes or no from several conditions: all, any or none of them. One that settles it is enough. Otherwise, if something is not stated, the answer stays empty with a doubt that names it.
 - **`changes`** compares rows with values the person gave, another step, or the row before it about the same thing. It says `same`, `different`, `missing` or `new`, and what changed in a field that ends in `_note`. That note never holds a file's name, because Claude may get it. The doubt of a check does, and is for the person.
 - **Two values are the same** if they match as numbers, dates or text. 12 EUR is not 12 USD, and "Flat 12" is not "House 12". The plan screen says what each code step does in a sentence ([`say.ts`](../src/work/say.ts)).
+- **Planted text is looked for first.** Before any step, each file is read once for text that is put there to steer an AI. Halfdoor's own words find some of it ([`planted.ts`](../src/work/planted.ts)), and the model is asked only that question ([`spot.ts`](../src/work/spot.ts)). What clearly speaks to an AI, or about the answer itself, is left out of what the model reads. Web pages are treated the same way. Code steps, and the check that copied text stands in the file, still use the whole file.
+  - **Anything less clear stays in**, because letters and contracts are full of requests. The model then reads the file with that sentence and without it. If the answers agree, nothing is said. If they differ, the person sees both, with the sentence framed. A check that fails on a shortened file says that it was shortened.
+  - The person sees the file whole, with that text marked, and can run it again with the text included. Someone who would rather only be told, or not have it looked for, changes `planted`.
+  - In an open folder Claude gets one fixed sentence about it, which never quotes the text. **In a private folder Claude learns nothing.** Every file takes the same questions, whatever is in it, so there is no second reading there and the person is told instead. The mark changes no flag, no release, no retry and no event.
+- **The file comes before the task.** Each question is: the file, then a fixed line in the model's own name that says it won't follow the file, then the task. In our trials small models kept to that better than to a rule at the start. The engine puts that line there, so no other text can use it.
+- **A copy step first says what kind of file it has.** If it is not the kind the step is for, nothing is copied, and the doubt says so.
+- **A text is checked for what was asked.** It is written from the task alone. Afterwards the model lists what the task asks for, code looks for each fact, and a text that misses one is written once more. In a private run that Claude can see, it is never written again, because the extra time would tell Claude something.
 - **Checks feed nothing.** No other step can use one, so a check can never change an answer.
 - **Steps for Claude or the person come last.** In a private folder, one for Claude can only mean work from text that was released. Nothing is sent for it.
 - **`results_to`.** `claude` is what every job did before: answers go to Claude, in a private folder through the approval desk. `person` keeps them in the Halfdoor app. Left out, it is:
@@ -287,6 +294,7 @@ Every protection is a starting point. The person can change it, and Claude, a fi
 | `same_name` when saving | `both`, `replace` | `/api/limits` |
 | `keep_results` not saved yet | `memory`, `disk` | `/api/limits` |
 | `rounds` Claude may ask for | `few`, `any` | `/api/limits` |
+| `planted`: text in a file that looks like an instruction to an AI | `leave_out`, `tell`, `off` | `/api/limits` |
 | `in_chat`: what buttons in the view inside Claude may do | `stop`, `start` | `/api/limits` |
 | What Claude gets from a full job with steps | `nothing`, `progress`, `answers`, `doubts` | `/api/follow`, for each private folder |
 

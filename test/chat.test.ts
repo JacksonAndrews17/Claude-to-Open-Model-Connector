@@ -230,7 +230,7 @@ test('a preference is saved only by the person, and shapes later jobs in private
   const r = await ask({ text: 'be brief from now on' });
   assert.equal(r.wish, 'Be brief');
   assert.deepEqual(chat.wishes(), []);
-  const job = () => seen.filter(x => x.user.startsWith('Task:')).at(-1)!.system;
+  const job = () => seen.filter(x => x.user.includes('\n\nTask:\n')).at(-1)!.user;
   await waiting(); assert.ok(!job().includes('Be brief'));
   await chat.setWishes([' Be  brief ', 'be brief']);
   assert.deepEqual(chat.state().wishes, ['Be brief']);

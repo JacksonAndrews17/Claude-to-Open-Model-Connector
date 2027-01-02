@@ -47,6 +47,8 @@ export interface PageItem {
   hidden: Hidden[];
   /** Kinds of detail found in this answer and left visible, because the person chose that. */
   left_visible: DetailGroup[];
+  /** The file holds text that looks like an instruction to an AI: left out of what the model read, or read with it. For the person only. It changes nothing about when or whether the answer goes. */
+  planted?: 'left_out' | 'read';
   expires_at: string;
 }
 
@@ -182,7 +184,7 @@ export interface PageErased { ok: true; /** Something could not be deleted. */ f
 /** All a terminal gets: what waits, and how many other things wait that only the window can show. */
 export interface TerminalState { server_time: string; elsewhere: number; jobs: Pick<PageJob, 'job_id' | 'label' | 'running' | 'items'>[] }
 
-export interface PageSource { text: string; marks: { start: number; end: number; kind: 'private' | 'quoted' }[] }
+export interface PageSource { text: string; marks: { start: number; end: number; kind: 'private' | 'quoted' | 'planted' }[] }
 
 /** What Claude would get from one file. For the page only: it never becomes a result. */
 export interface PagePreview {
@@ -342,7 +344,7 @@ export interface ClaudeRecord {
  *   POST /api/work-assign   {job_id, step, who}       -> {ok}      before it starts. Claude is never told
  *   POST /api/work-start    {job_id}                  -> {ok}      the only way a full run of a private folder begins
  *   POST /api/work-again    {job_id, files}           -> {ok, job_id}   a new job: a trial on 1 to 5 other files, or "all"
- *   POST /api/work-redo     {job_id, units, note}     -> {ok}      the note goes to the local model only
+ *   POST /api/work-redo     {job_id, units, note, whole?} -> {ok}  the note goes to the local model only. `whole` also reads what was left out as planted text
  *   POST /api/work-edit     {job_id, unit_id, n, change: {values} or {text}} -> {ok}
  *   POST /api/work-mark     {job_id, unit_id, mark}   -> {ok}      stays on this computer
  *   POST /api/work-save     {job_id, as, name}        -> {ok, saved: PageSaved}   always new files

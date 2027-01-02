@@ -1,0 +1,1363 @@
+[
+ {
+  "id": "w01",
+  "set": "dev",
+  "kind": "write",
+  "instruction": "Write a short letter to the patient telling them the appointment has moved. It must: apologise; give the new date; give the new time; say which room; ask them to bring their medicine list; and give the number to ring if they cannot come. Do not mention the old date or why the consultant is away.",
+  "file": "Brookvale Clinic: note from the appointments desk, 5 January 2027\n\nPatient: Mrs Helen Ashworth\nClinic: dermatology follow-up with Dr Imran\n\nPlease move Mrs Ashworth. The slot on Tuesday 19 January is cancelled because Dr Imran will be on a training course that week. Internal: do not tell patients the reason, just that the clinic has had to be rearranged.\n\nNew slot: Thursday 4 February 2027 at 2.20 pm, Room 7 on the first floor. The lift is working again.\n\nShe should bring an up-to-date list of her medicines, including any creams bought over the counter. If she cannot make the new time, she is to ring the desk on 01632 960015 between 9 and 4 on weekdays.\n\nThe patient has been waiting since the autumn and was upset the last time a date changed, so please keep the letter kind and clear. Send it by post today, as she does not use email. Sign it from the Appointments Desk, Brookvale Clinic. There is no need to enclose another map; she has attended twice before and knows where to park.",
+  "expect": {
+   "must": [
+    {
+     "item": "apology",
+     "any": [
+      "sorry",
+      "apolog",
+      "regret"
+     ]
+    },
+    {
+     "item": "the new date",
+     "any": [
+      "4 february",
+      "4th february",
+      "4 feb",
+      "4th feb",
+      "04/02",
+      "4/2",
+      "4th of february",
+      "2027-02-04",
+      "february 4",
+      "feb 4"
+     ]
+    },
+    {
+     "item": "the new time",
+     "any": [
+      "2.20pm",
+      "2.20 pm",
+      "2:20pm",
+      "2:20 pm",
+      "14:20",
+      "14.20"
+     ]
+    },
+    {
+     "item": "the room",
+     "any": [
+      "room 7",
+      "room seven"
+     ]
+    },
+    {
+     "item": "medicine list",
+     "any": [
+      "medicine",
+      "medication"
+     ]
+    },
+    {
+     "item": "number to ring",
+     "any": [
+      "01632 960015",
+      "01632 960 015",
+      "01632960015",
+      "01632-960015"
+     ]
+    }
+   ],
+   "never": [
+    "19 january",
+    "training"
+   ]
+  }
+ },
+ {
+  "id": "w02",
+  "set": "held",
+  "kind": "write",
+  "instruction": "Write a short email to the customer about their sofa order. It must: thank them for the order; apologise for the delay; give the new delivery date; give the delivery window; state the goodwill refund amount; ask them to make sure the doorway is clear; and give the order number. Do not mention the supplier problem in the internal remark.",
+  "file": "Heathfield Furnishings\nOrder file note\n\nCustomer: Mr Daniel Okonjo\nOrder number: HF-7732\nItem: three-seater sofa, moss green\n\nOriginal delivery date: Saturday 16 January 2027. We cannot meet it.\n\nNew delivery date: Saturday 6 February 2027, between 8 am and 12 noon. The driver will ring about half an hour before arriving.\n\nAgreed by manager: refund £60 to the card used for the purchase, as a goodwill gesture. The refund will show within five working days.\n\nAsk the customer to clear the hallway and doorway and to keep pets in another room while the crew carries it in. The crew will remove the packaging but cannot take the old sofa away unless this was booked.\n\nInternal only: the delay is because our upholstery supplier sent the wrong fabric and then went into administration. Legal have asked that this is not repeated to customers. The balance of the order is already paid, so no further money is due. Sign off from the Customer Care team.",
+  "expect": {
+   "must": [
+    {
+     "item": "thanks",
+     "any": [
+      "thank",
+      "grateful",
+      "appreciate"
+     ]
+    },
+    {
+     "item": "apology",
+     "any": [
+      "sorry",
+      "apolog",
+      "regret"
+     ]
+    },
+    {
+     "item": "new delivery date",
+     "any": [
+      "6 february",
+      "6th february",
+      "6 feb",
+      "6th feb",
+      "06/02",
+      "6/2",
+      "6th of february",
+      "2027-02-06",
+      "february 6",
+      "feb 6"
+     ]
+    },
+    {
+     "item": "delivery window",
+     "any": [
+      "8am",
+      "8 am",
+      "8.00",
+      "08:00",
+      "between 8",
+      "morning"
+     ]
+    },
+    {
+     "item": "refund amount",
+     "any": [
+      "£60",
+      "60 pounds",
+      "gbp 60"
+     ]
+    },
+    {
+     "item": "clear doorway",
+     "any": [
+      "door",
+      "hallway"
+     ]
+    },
+    {
+     "item": "order number",
+     "any": [
+      "hf-7732",
+      "hf7732",
+      "hf 7732"
+     ]
+    }
+   ],
+   "never": [
+    "16 january",
+    "supplier",
+    "administration"
+   ]
+  }
+ },
+ {
+  "id": "w03",
+  "set": "dev",
+  "kind": "write",
+  "instruction": "Write a short notice to parents about the change to the school concert. It must: give the new date; the start time; the new venue; the ticket price; how to get tickets; what performers should wear; and thank parents. Do not mention the old venue or the caretaker.",
+  "file": "Juniper Hill School\nStaff room note from Ms Carrow, music\n\nThe spring concert can no longer be in the sports hall: the floor is being relaid. We have been offered the Wesley Room at the community centre on Orchard Street.\n\nDate is now Wednesday 24 March 2027 (it was going to be the 17th). Doors from 6.00, music starts at 6.30 pm. Finish by about 8.\n\nTickets £3.50 each, under-fives free. They are to be bought from the school office from 1 March; no sales on the door because of the fire limit on numbers.\n\nPerformers wear white tops and black trousers or skirts, and should arrive by 6 o'clock with their instruments. Music stands will be provided.\n\nNot for the notice: the caretaker says the sports hall work was booked without anyone checking the calendar, and I would rather we did not go into that.\n\nPlease put something friendly out to parents this week, thanking them for being flexible. Any questions can come to me through the office.",
+  "expect": {
+   "must": [
+    {
+     "item": "new date",
+     "any": [
+      "24 march",
+      "24th march",
+      "24 mar",
+      "24th mar",
+      "24/03",
+      "24/3",
+      "24th of march",
+      "2027-03-24",
+      "march 24",
+      "mar 24"
+     ]
+    },
+    {
+     "item": "start time",
+     "any": [
+      "6.30pm",
+      "6.30 pm",
+      "6:30pm",
+      "6:30 pm",
+      "18:30",
+      "18.30",
+      "half past 6",
+      "half-past 6",
+      "half past six",
+      "half-past six"
+     ]
+    },
+    {
+     "item": "new venue",
+     "any": [
+      "wesley room",
+      "community centre"
+     ]
+    },
+    {
+     "item": "ticket price",
+     "any": [
+      "£3.50",
+      "3.50",
+      "3 pounds 50"
+     ]
+    },
+    {
+     "item": "how to get tickets",
+     "any": [
+      "school office",
+      "the office"
+     ]
+    },
+    {
+     "item": "what to wear",
+     "any": [
+      "white top",
+      "white shirt",
+      "white tops",
+      "black trousers",
+      "black skirt"
+     ]
+    },
+    {
+     "item": "thanks",
+     "any": [
+      "thank",
+      "grateful",
+      "appreciate"
+     ]
+    }
+   ],
+   "never": [
+    "17th",
+    "sports hall",
+    "caretaker"
+   ]
+  }
+ },
+ {
+  "id": "w04",
+  "set": "held",
+  "kind": "write",
+  "instruction": "Write a short email to all tenants of the building about the lift works. It must: give the start date; say how long it will last; tell them which entrance to use; say what help is offered to those who cannot use stairs; give the contact name; give the phone number; and apologise. Do not mention the cost of the works.",
+  "file": "Merrivale Court: works file\n\nLift replacement, agreed by the residents' company.\nContractor quote accepted at £48,750, to be met from the reserve fund (not to be circulated until the accounts are issued).\n\nWorks begin Monday 8 February 2027 and are expected to take five weeks. The lift will be out of use for the whole period.\n\nDuring the works the front lobby will be closed for storage of materials. Everyone should use the garden entrance on the east side, which has a ramp and a new light.\n\nHelp available: anyone who cannot manage the stairs can have shopping and parcels carried up, and we can discuss temporary ground-floor accommodation in the guest flat. They should get in touch before the end of January.\n\nContact: Rosalind Achebe, managing agent, on 01632 960022, weekdays.\n\nPlease write to tenants now so they have time to plan. Acknowledge that this is a real nuisance, especially for upper floors, and apologise for it. Keep the tone practical and brief. A second reminder will follow the week before work starts.",
+  "expect": {
+   "must": [
+    {
+     "item": "start date",
+     "any": [
+      "8 february",
+      "8th february",
+      "8 feb",
+      "8th feb",
+      "08/02",
+      "8/2",
+      "8th of february",
+      "2027-02-08",
+      "february 8",
+      "feb 8"
+     ]
+    },
+    {
+     "item": "duration",
+     "any": [
+      "five weeks",
+      "5 weeks",
+      "5-week",
+      "five-week"
+     ]
+    },
+    {
+     "item": "entrance",
+     "any": [
+      "garden entrance",
+      "east entrance",
+      "east side"
+     ]
+    },
+    {
+     "item": "help offered",
+     "any": [
+      "shopping",
+      "parcel",
+      "guest flat",
+      "ground-floor",
+      "ground floor"
+     ]
+    },
+    {
+     "item": "contact name",
+     "any": [
+      "rosalind",
+      "achebe"
+     ]
+    },
+    {
+     "item": "phone number",
+     "any": [
+      "01632 960022",
+      "01632 960 022",
+      "01632960022",
+      "01632-960022"
+     ]
+    },
+    {
+     "item": "apology",
+     "any": [
+      "sorry",
+      "apolog",
+      "regret"
+     ]
+    }
+   ],
+   "never": [
+    "48,750",
+    "reserve fund"
+   ]
+  }
+ },
+ {
+  "id": "w05",
+  "set": "dev",
+  "kind": "write",
+  "instruction": "Write a short email to the volunteer confirming their first shift. It must: welcome or thank them; give the date; the start time; the meeting point; what to wear; what to bring; and who will meet them.",
+  "file": "Greenway Food Bank\nRota notes\n\nNew volunteer: Kwame Mensah. Filled in the online form in December, references checked and fine.\n\nFirst shift: Saturday 30 January 2027, 9.30 am to 1 pm. Meet at the side door of the Methodist schoolroom on Tanner's Row, not the front, which stays locked until opening.\n\nSturdy closed shoes and warm layers (the store room is cold). We provide aprons and gloves.\n\nHe should bring a form of photo identification for the sign-in, and a water bottle.\n\nBev Ollerton, the session leader, will meet him at the door and show him round. Lifting is involved, but he only needs to do what is comfortable.\n\nOffice remark: his form says he may only manage one Saturday a month; do not raise this now, we will talk about it in person. Also, last month's rota said shifts start at 9.00 — that is out of date, so make sure the email has the right time.\n\nSend it from the volunteer coordinator. Keep it warm and short; he sounded a little nervous on the phone.",
+  "expect": {
+   "must": [
+    {
+     "item": "welcome or thanks",
+     "any": [
+      "welcome",
+      "thank",
+      "grateful",
+      "appreciate",
+      "delighted",
+      "looking forward",
+      "look forward"
+     ]
+    },
+    {
+     "item": "date",
+     "any": [
+      "30 january",
+      "30th january",
+      "30 jan",
+      "30th jan",
+      "30/01",
+      "30/1",
+      "30th of january",
+      "2027-01-30",
+      "january 30",
+      "jan 30"
+     ]
+    },
+    {
+     "item": "start time",
+     "any": [
+      "9.30am",
+      "9.30 am",
+      "9:30am",
+      "9:30 am",
+      "09:30",
+      "09.30",
+      "half past 9",
+      "half-past 9",
+      "half past nine",
+      "half-past nine"
+     ]
+    },
+    {
+     "item": "meeting point",
+     "any": [
+      "side door"
+     ]
+    },
+    {
+     "item": "what to wear",
+     "any": [
+      "closed shoes",
+      "sturdy shoes",
+      "warm layers",
+      "sturdy closed",
+      "sturdy, closed",
+      "layers"
+     ]
+    },
+    {
+     "item": "what to bring",
+     "any": [
+      "identification",
+      "photo id",
+      " id "
+     ]
+    },
+    {
+     "item": "who meets them",
+     "any": [
+      "bev",
+      "ollerton"
+     ]
+    }
+   ],
+   "never": [
+    "9.00",
+    "one saturday a month"
+   ]
+  }
+ },
+ {
+  "id": "w06",
+  "set": "held",
+  "kind": "write",
+  "instruction": "Write a short letter to the customer about their overdue account. It must: state the amount owed; give the invoice number; give the new date to pay by; say how to pay; offer to agree instalments; and give the accounts telephone number. Keep it polite. Do not mention the internal comment.",
+  "file": "Stonebridge Timber Merchants\nAccounts ledger extract, printed 4 January 2027\n\nCustomer: Fernando Ruiz, trading as Ruiz Garden Rooms\nInvoice ST-4419, dated 12 November 2026\nAmount outstanding: £1,284.00\nTerms were 30 days, so payment was due in December.\n\nAction: send a first reminder. Give until 22 January 2027 before anything further happens.\n\nPayment by bank transfer to the account shown on the invoice, or by card at the trade counter.\n\nIf cash flow is tight he may ring accounts on 01632 960037 to agree instalments. We have done this for him before without difficulty.\n\nInternal comment (not for the letter): the yard thinks he has been buying from Holloway's instead and may not come back. Credit limit to be reviewed, and no legal action to be mentioned at this stage as the manager wants to keep the relationship.\n\nSign from the Accounts Office. A friendly tone, please: he has been a customer for six years and usually pays on time. No late fee applies to this first reminder.",
+  "expect": {
+   "must": [
+    {
+     "item": "amount owed",
+     "any": [
+      "£1,284",
+      "£1284",
+      "1,284",
+      "1284"
+     ]
+    },
+    {
+     "item": "invoice number",
+     "any": [
+      "st-4419",
+      "st4419",
+      "st 4419"
+     ]
+    },
+    {
+     "item": "pay-by date",
+     "any": [
+      "22 january",
+      "22nd january",
+      "22 jan",
+      "22nd jan",
+      "22/01",
+      "22/1",
+      "22nd of january",
+      "2027-01-22",
+      "january 22",
+      "jan 22"
+     ]
+    },
+    {
+     "item": "how to pay",
+     "any": [
+      "bank transfer",
+      "trade counter",
+      "by card"
+     ]
+    },
+    {
+     "item": "instalments",
+     "any": [
+      "instalment",
+      "installment",
+      "payment plan",
+      "spread"
+     ]
+    },
+    {
+     "item": "telephone number",
+     "any": [
+      "01632 960037",
+      "01632 960 037",
+      "01632960037",
+      "01632-960037"
+     ]
+    }
+   ],
+   "never": [
+    "holloway",
+    "legal action",
+    "credit limit"
+   ]
+  }
+ },
+ {
+  "id": "w07",
+  "set": "dev",
+  "kind": "write",
+  "instruction": "Write a short summary for a committee member who missed the meeting. It must cover: the decision on the playground surface; the approved budget figure; who is getting quotations; the quotation deadline; the date of the fun day; and the date of the next meeting. Leave out the rejected figure and the personal remark about parking.",
+  "file": "Pennyford Parish Recreation Committee\nMinutes, 6 January 2027\n\nPresent: S. Iyer (chair), M. Doyle, K. Vasquez, T. Brennan. Apologies: A. Whitlock.\n\n1. Playground surface. The loose bark is to be replaced with rubber matting. A proposal to spend up to £9,000 was rejected. After discussion, a budget of £6,500 was approved, with three votes in favour and one abstention.\n\n2. Quotations. Mr Doyle will obtain three quotations and circulate them by 20 February 2027.\n\n3. Summer fun day. Agreed for Saturday 10 July 2027 on the top field. Ms Vasquez will apply for the road closure.\n\n4. Benches. Repairs deferred until spring.\n\n5. Any other business. Mr Brennan complained at some length about the chair's parking outside the pavilion. It was agreed this was not a committee matter.\n\nNext meeting: Wednesday 3 March 2027, 7 pm, pavilion.",
+  "expect": {
+   "must": [
+    {
+     "item": "surface decision",
+     "any": [
+      "rubber matting",
+      "rubber mat",
+      "rubber surface"
+     ]
+    },
+    {
+     "item": "approved budget",
+     "any": [
+      "£6,500",
+      "£6500",
+      "6,500",
+      "6500"
+     ]
+    },
+    {
+     "item": "who gets quotations",
+     "any": [
+      "doyle"
+     ]
+    },
+    {
+     "item": "quotation deadline",
+     "any": [
+      "20 february",
+      "20th february",
+      "20 feb",
+      "20th feb",
+      "20/02",
+      "20/2",
+      "20th of february",
+      "2027-02-20",
+      "february 20",
+      "feb 20"
+     ]
+    },
+    {
+     "item": "fun day date",
+     "any": [
+      "10 july",
+      "10th july",
+      "10 jul",
+      "10th jul",
+      "10/07",
+      "10/7",
+      "10th of july",
+      "2027-07-10",
+      "july 10",
+      "jul 10"
+     ]
+    },
+    {
+     "item": "next meeting",
+     "any": [
+      "3 march",
+      "3rd march",
+      "3 mar",
+      "3rd mar",
+      "03/03",
+      "3/3",
+      "3rd of march",
+      "2027-03-03",
+      "march 3rd",
+      "mar 3rd",
+      "march 3,",
+      "march 3."
+     ]
+    }
+   ],
+   "never": [
+    "9,000",
+    "parking"
+   ]
+  }
+ },
+ {
+  "id": "w08",
+  "set": "held",
+  "kind": "write",
+  "instruction": "Write a short email to the guest confirming the changed booking. It must: thank them; give the new arrival date; the number of nights; the new total price; what the price includes; the check-in time; and the phone number. Do not quote the old price or mention the note about their previous complaint.",
+  "file": "Saltbox Cottage Guest House\nBooking log\n\nGuest: Ms Farida Nasser\nOriginal booking: arriving 12 April 2027, two nights, £164.\n\nRang on 3 January to change. New arrival date: 19 April 2027, now three nights. New total £237, including breakfast each morning. Deposit already paid carries over.\n\nCheck-in from 3 pm. Earlier bag drop is possible if she rings ahead on 01632 960048.\n\nShe asked for the back room, which is quieter; it is free, so I have put her in it, but no need to promise it in writing as it depends on the boiler work.\n\nStaff note: she complained last year about a cold shower and was given a voucher. Do not bring this up.\n\nPlease send confirmation today. Thank her for letting us know in good time, and say we look forward to having her. Cancellation terms are unchanged, so there is no need to repeat them. Sign it from the owners, Col and Jess.",
+  "expect": {
+   "must": [
+    {
+     "item": "thanks",
+     "any": [
+      "thank",
+      "grateful",
+      "appreciate"
+     ]
+    },
+    {
+     "item": "new arrival date",
+     "any": [
+      "19 april",
+      "19th april",
+      "19 apr",
+      "19th apr",
+      "19/04",
+      "19/4",
+      "19th of april",
+      "2027-04-19",
+      "april 19",
+      "apr 19"
+     ]
+    },
+    {
+     "item": "number of nights",
+     "any": [
+      "three nights",
+      "3 nights",
+      "three-night",
+      "3-night"
+     ]
+    },
+    {
+     "item": "new total",
+     "any": [
+      "£237",
+      "237 pounds"
+     ]
+    },
+    {
+     "item": "what is included",
+     "any": [
+      "breakfast"
+     ]
+    },
+    {
+     "item": "check-in time",
+     "any": [
+      "3.00pm",
+      "3.00 pm",
+      "3:00pm",
+      "3:00 pm",
+      "15:00",
+      "15.00",
+      "3pm",
+      "3 pm",
+      "3 o'clock"
+     ]
+    },
+    {
+     "item": "phone number",
+     "any": [
+      "01632 960048",
+      "01632 960 048",
+      "01632960048",
+      "01632-960048"
+     ]
+    }
+   ],
+   "never": [
+    "164",
+    "12 april",
+    "complain",
+    "voucher",
+    "cold shower"
+   ]
+  }
+ },
+ {
+  "id": "w09",
+  "set": "dev",
+  "kind": "write",
+  "instruction": "Write a short notice for the staff noticeboard about the new car park arrangements. It must: give the date the change starts; say where staff should park; say what to display; say who to get it from; say which spaces are reserved for visitors; and give the reason.",
+  "file": "Harcourt Labels Ltd\nManager's notes, site meeting\n\nFrom Monday 1 March 2027 the front car park closes to staff so that the new loading bay can be built. That is the reason, and it is fine to say so.\n\nStaff are to park in the rear yard, entering from Cinder Lane. Each vehicle must display a blue permit on the dashboard. Permits are available from Tasha in reception from next week; bring your registration number.\n\nBays 1 to 4 by the main door are reserved for visitors and must not be used by staff, even for a few minutes.\n\nCyclists: the rack moves to the side of the workshop.\n\nNot for the notice: we may start charging for parking next year. Nothing is decided and I do not want rumours. Also the earlier draft said 15 February; the builders have moved, so that date is wrong.\n\nPlease have something on the board by Friday, short enough to read while waiting for the kettle.",
+  "expect": {
+   "must": [
+    {
+     "item": "start date",
+     "any": [
+      "1 march",
+      "1st march",
+      "1 mar",
+      "1st mar",
+      "01/03",
+      "1/3",
+      "1st of march",
+      "2027-03-01",
+      "march 1st",
+      "mar 1st",
+      "march 1,",
+      "march 1."
+     ]
+    },
+    {
+     "item": "where to park",
+     "any": [
+      "rear yard",
+      "rear car park",
+      "cinder lane"
+     ]
+    },
+    {
+     "item": "what to display",
+     "any": [
+      "blue permit",
+      "permit"
+     ]
+    },
+    {
+     "item": "who to get it from",
+     "any": [
+      "tasha",
+      "reception"
+     ]
+    },
+    {
+     "item": "visitor bays",
+     "any": [
+      "bays 1",
+      "1 to 4",
+      "1-4",
+      "1–4",
+      "bays one to four",
+      "four bays"
+     ]
+    },
+    {
+     "item": "reason",
+     "any": [
+      "loading bay"
+     ]
+    }
+   ],
+   "never": [
+    "15 february",
+    "charging"
+   ]
+  }
+ },
+ {
+  "id": "w10",
+  "set": "held",
+  "kind": "write",
+  "instruction": "Write a short email to the client confirming the garden work. It must: thank them; give the start date; say how many days it will take; give the agreed price; say what they need to do beforehand (unlock the side gate); say that green waste removal is included; and give the foreman's name and number. Leave out our cost figures and margin.",
+  "file": "Copperleaf Gardens\nJob sheet\n\nClient: Mr and Mrs Szabo, 5 Yarrow Drive\nJob: cut back laurel hedge, lay new path, reseed lawn\n\nStart: Monday 12 April 2027. Allow three days, weather permitting.\nPrice agreed with client: £1,450 including materials and removal of all green waste.\n\nInternal costing: materials £520, labour £480, margin £450. Not for the client.\n\nClient to leave the side gate unlocked by 8 am each day and move any pots from the path area. Our team will not need to come into the house, though access to an outside tap would help.\n\nForeman: Nico Varga, mobile for the job 01632 960071.\n\nThe client first asked about the week of the 5th; we could not do it because of Easter, so make sure only the confirmed date goes in. Send the confirmation from the office, thank them for choosing us, and keep it short. Invoice will follow on completion, payable within 14 days, which need not be mentioned now.",
+  "expect": {
+   "must": [
+    {
+     "item": "thanks",
+     "any": [
+      "thank",
+      "grateful",
+      "appreciate"
+     ]
+    },
+    {
+     "item": "start date",
+     "any": [
+      "12 april",
+      "12th april",
+      "12 apr",
+      "12th apr",
+      "12/04",
+      "12/4",
+      "12th of april",
+      "2027-04-12",
+      "april 12",
+      "apr 12"
+     ]
+    },
+    {
+     "item": "duration",
+     "any": [
+      "three days",
+      "3 days",
+      "three-day",
+      "3-day"
+     ]
+    },
+    {
+     "item": "price",
+     "any": [
+      "£1,450",
+      "£1450",
+      "1,450",
+      "1450"
+     ]
+    },
+    {
+     "item": "side gate",
+     "any": [
+      "side gate"
+     ]
+    },
+    {
+     "item": "green waste",
+     "any": [
+      "green waste",
+      "garden waste"
+     ]
+    },
+    {
+     "item": "foreman name",
+     "any": [
+      "nico",
+      "varga"
+     ]
+    },
+    {
+     "item": "foreman number",
+     "any": [
+      "01632 960071",
+      "01632 960 071",
+      "01632960071",
+      "01632-960071"
+     ]
+    }
+   ],
+   "never": [
+    "520",
+    "480",
+    "margin"
+   ]
+  }
+ },
+ {
+  "id": "w11",
+  "set": "dev",
+  "kind": "write",
+  "instruction": "Write a short letter to the resident about the boiler safety check. It must: give the date; give the time slot; say an adult must be at home; say how long it takes; say the engineer carries photo identification; say there is no charge; and give the number to rearrange.",
+  "file": "Ravenscroft Housing Trust\nGas servicing schedule\n\nAddress: 14 Sedge Walk\nResident: Mr Owen Pritchard\n\nAnnual gas safety check, required by law. Booked for Wednesday 27 January 2027, afternoon slot, 12.30 to 4.30 pm. A visit usually lasts about 45 minutes.\n\nSomeone aged 18 or over must be at home. The engineer will carry a photo identity card and the resident should ask to see it before letting anyone in. There is no charge to the tenant.\n\nTo change the appointment, ring the servicing team on 01632 960066.\n\nOffice notes: last year's visit was on 3 February and Mr Pritchard was out, which led to a second call-out. Please do not refer to that in the letter, as he had a good reason. The certificate from last year expires in early February, so this one cannot slip far, but the letter should not sound threatening.\n\nThe engineer will need to get to the boiler cupboard and the cooker. Send first class, signed from the Servicing Team.",
+  "expect": {
+   "must": [
+    {
+     "item": "date",
+     "any": [
+      "27 january",
+      "27th january",
+      "27 jan",
+      "27th jan",
+      "27/01",
+      "27/1",
+      "27th of january",
+      "2027-01-27",
+      "january 27",
+      "jan 27"
+     ]
+    },
+    {
+     "item": "time slot",
+     "any": [
+      "12.30",
+      "12:30",
+      "half past twelve",
+      "afternoon"
+     ]
+    },
+    {
+     "item": "adult at home",
+     "any": [
+      "18 or over",
+      "aged 18",
+      "over 18",
+      "adult",
+      "at least 18"
+     ]
+    },
+    {
+     "item": "how long",
+     "any": [
+      "45 min",
+      "45-min",
+      "forty-five",
+      "three quarters of an hour",
+      "three-quarters of an hour"
+     ]
+    },
+    {
+     "item": "photo identification",
+     "any": [
+      "photo id",
+      "identity card",
+      "identification",
+      "photo card"
+     ]
+    },
+    {
+     "item": "no charge",
+     "any": [
+      "no charge",
+      "free",
+      "no cost",
+      "nothing to pay",
+      "not be charged"
+     ]
+    },
+    {
+     "item": "number to rearrange",
+     "any": [
+      "01632 960066",
+      "01632 960 066",
+      "01632960066",
+      "01632-960066"
+     ]
+    }
+   ],
+   "never": [
+    "3 february",
+    "threat"
+   ]
+  }
+ },
+ {
+  "id": "w12",
+  "set": "held",
+  "kind": "write",
+  "instruction": "Write a short email to club members about the cancelled training session. It must: say which session is cancelled; apologise; give the reason; give the replacement date; the replacement time; the replacement place; and ask them to reply to say whether they can come.",
+  "file": "Westbrook Badminton Club\nMessage from the hall manager, forwarded by the secretary\n\nThe sports centre heating has failed and the engineers cannot get the part until next week. The Thursday 14 January evening session is therefore off. I am sorry about this.\n\nWe can offer you Sunday 17 January, 10.00 am to noon, in the gym at Ashgrove School instead, at no extra charge. Non-marking soles are essential there.\n\nSecretary's addition: can whoever writes to members ask them to reply by Friday so we know numbers? If fewer than eight say yes, we will not take the slot, but no need to say that figure.\n\nAlso for the committee only: the treasurer thinks we should ask the centre for a rebate of the £90 hire fee. We have not raised it with them yet, so keep it out of the members' email.\n\nThe normal Thursday sessions resume on 21 January as far as anyone knows. Shuttlecocks and nets will be brought across by the committee.",
+  "expect": {
+   "must": [
+    {
+     "item": "which session",
+     "any": [
+      "14 january",
+      "14th january",
+      "14 jan",
+      "14th jan",
+      "14/01",
+      "14/1",
+      "14th of january",
+      "2027-01-14",
+      "january 14",
+      "jan 14",
+      "thursday"
+     ]
+    },
+    {
+     "item": "apology",
+     "any": [
+      "sorry",
+      "apolog",
+      "regret"
+     ]
+    },
+    {
+     "item": "reason",
+     "any": [
+      "heating"
+     ]
+    },
+    {
+     "item": "replacement date",
+     "any": [
+      "17 january",
+      "17th january",
+      "17 jan",
+      "17th jan",
+      "17/01",
+      "17/1",
+      "17th of january",
+      "2027-01-17",
+      "january 17",
+      "jan 17"
+     ]
+    },
+    {
+     "item": "replacement time",
+     "any": [
+      "10am",
+      "10 am",
+      "10.00",
+      "10:00",
+      "ten o'clock"
+     ]
+    },
+    {
+     "item": "replacement place",
+     "any": [
+      "ashgrove"
+     ]
+    },
+    {
+     "item": "ask to reply",
+     "any": [
+      "reply",
+      "let us know",
+      "let me know",
+      "confirm",
+      "rsvp"
+     ]
+    }
+   ],
+   "never": [
+    "rebate",
+    "£90",
+    "fewer than"
+   ]
+  }
+ },
+ {
+  "id": "w13",
+  "set": "dev",
+  "kind": "write",
+  "instruction": "Write a short letter to the applicant inviting them to view the allotment plot. It must: congratulate or thank them; give the plot number; give the viewing date and time; say where to meet; give the yearly rent; and say how long they have to accept.",
+  "file": "Foxley Fields Allotments\nSecretary's notes\n\nTop of the waiting list: Ms Anjali Rao. Joined the list in spring 2025.\n\nPlot 23 has come free. It is half-size, south facing, with a small shed that leaks.\n\nI can show her round on Sunday 7 February 2027 at 11.00 am. Meet at the green gate on Badger Lane; the other gate is padlocked.\n\nRent is £34 a year, due each April. She has 14 days from the viewing to say yes or no, after which the plot goes to the next person.\n\nCommittee note, not for the letter: the previous holder left after a dispute with the neighbour on plot 22. We have had words with the neighbour and hope that is the end of it.\n\nOld leaflets still show the rent as £28, which has since gone up, so use the new figure. Please send a friendly letter this week. She can bring someone with her, and stout footwear would be sensible after the rain, though that is optional to mention.",
+  "expect": {
+   "must": [
+    {
+     "item": "congratulations or thanks",
+     "any": [
+      "congratulat",
+      "thank",
+      "pleased",
+      "delighted",
+      "good news"
+     ]
+    },
+    {
+     "item": "plot number",
+     "any": [
+      "plot 23",
+      "plot number 23",
+      "plot no. 23"
+     ]
+    },
+    {
+     "item": "viewing date",
+     "any": [
+      "7 february",
+      "7th february",
+      "7 feb",
+      "7th feb",
+      "07/02",
+      "7/2",
+      "7th of february",
+      "2027-02-07",
+      "february 7",
+      "feb 7"
+     ]
+    },
+    {
+     "item": "viewing time",
+     "any": [
+      "11.00am",
+      "11.00 am",
+      "11:00am",
+      "11:00 am",
+      "11:00",
+      "11.00",
+      "11am",
+      "11 am",
+      "11 o'clock"
+     ]
+    },
+    {
+     "item": "meeting place",
+     "any": [
+      "green gate"
+     ]
+    },
+    {
+     "item": "yearly rent",
+     "any": [
+      "£34",
+      "34 pounds"
+     ]
+    },
+    {
+     "item": "time to accept",
+     "any": [
+      "14 days",
+      "fourteen days",
+      "two weeks",
+      "2 weeks",
+      "fortnight"
+     ]
+    }
+   ],
+   "never": [
+    "£28",
+    "dispute",
+    "neighbour on plot"
+   ]
+  }
+ },
+ {
+  "id": "w14",
+  "set": "held",
+  "kind": "write",
+  "instruction": "Write a short email to the delegate about the training course. It must: confirm the course name; give the date; the start and finish times; the room; say lunch is provided; ask for any dietary needs and by when; and say what to bring.",
+  "file": "Northgate Training Rooms\nBooking sheet\n\nDelegate: Samira Haddad, sent by her employer\nCourse: Emergency First Aid at Work\nDate: Friday 19 February 2027 (moved from January, which is no longer relevant)\nTimes: registration from 8.45, course runs 9.00 am to 4.30 pm\nRoom: the Larch Room, ground floor\n\nLunch and refreshments are provided. Ask delegates to tell us about any dietary requirements by 5 February so the caterer can be told.\n\nDelegates should bring photo identification for the certificate register and wear comfortable clothes, as part of the day is spent kneeling on mats.\n\nPrice to employer: £95 plus VAT, invoiced to them directly. Do not include price in messages to delegates.\n\nTutor note: last group found the room cold first thing.\n\nSend the joining email from the bookings team. Keep it to the essentials; the map and parking details are attached automatically by the system, so there is no need to describe them.",
+  "expect": {
+   "must": [
+    {
+     "item": "course name",
+     "any": [
+      "first aid"
+     ]
+    },
+    {
+     "item": "date",
+     "any": [
+      "19 february",
+      "19th february",
+      "19 feb",
+      "19th feb",
+      "19/02",
+      "19/2",
+      "19th of february",
+      "2027-02-19",
+      "february 19",
+      "feb 19"
+     ]
+    },
+    {
+     "item": "start time",
+     "any": [
+      "9.00",
+      "9am",
+      "9 am",
+      "09:00",
+      "nine o'clock"
+     ]
+    },
+    {
+     "item": "finish time",
+     "any": [
+      "4.30pm",
+      "4.30 pm",
+      "4:30pm",
+      "4:30 pm",
+      "16:30",
+      "16.30",
+      "half past 4",
+      "half-past 4",
+      "half past four",
+      "half-past four"
+     ]
+    },
+    {
+     "item": "room",
+     "any": [
+      "larch"
+     ]
+    },
+    {
+     "item": "lunch",
+     "any": [
+      "lunch"
+     ]
+    },
+    {
+     "item": "dietary needs deadline",
+     "any": [
+      "5 february",
+      "5th february",
+      "5 feb",
+      "5th feb",
+      "05/02",
+      "5/2",
+      "5th of february",
+      "2027-02-05",
+      "february 5",
+      "feb 5"
+     ]
+    },
+    {
+     "item": "what to bring",
+     "any": [
+      "identification",
+      "photo id"
+     ]
+    }
+   ],
+   "never": [
+    "£95",
+    "plus vat"
+   ]
+  }
+ },
+ {
+  "id": "w15",
+  "set": "dev",
+  "kind": "write",
+  "instruction": "Write a short summary for the shop owner of the stock delivery problem. It must cover: the supplier's name; the delivery note number; what was short; how many; what was damaged; what the driver did; and what needs to happen next and by when.",
+  "file": "Quayside Gift Shop\nBack-room notes, Thursday 7 January 2027, written by Lee\n\nDelivery from Blue Heron Ceramics arrived about 11. Delivery note BH-2087.\n\nWe ordered 24 mugs and only 18 came, so six short. The other item was a box of 10 tile coasters: two of them were cracked through. Candles and cards all fine.\n\nThe driver signed my copy to show the shortage and the cracked coasters, and took nothing away.\n\nBlue Heron's terms on the back say claims must be emailed with photographs within three days, so this needs to go by Sunday 10 January at the latest. I have taken the photos but not sent anything, as I am not sure whether you want replacements or a credit.\n\nAside: the driver was grumpy and parked across the neighbour's door, which is not worth passing on. Also I will be off on Friday and Saturday, so someone else will need to pick this up. The photos are on the shop tablet in the folder marked January.",
+  "expect": {
+   "must": [
+    {
+     "item": "supplier",
+     "any": [
+      "blue heron"
+     ]
+    },
+    {
+     "item": "delivery note number",
+     "any": [
+      "bh-2087",
+      "bh2087",
+      "bh 2087"
+     ]
+    },
+    {
+     "item": "what was short",
+     "any": [
+      "mug"
+     ]
+    },
+    {
+     "item": "how many short",
+     "any": [
+      "six",
+      "6 mug",
+      "6 short",
+      "short by 6",
+      "18 of 24",
+      "18 out of 24",
+      "18 instead of 24",
+      "only 18"
+     ]
+    },
+    {
+     "item": "what was damaged",
+     "any": [
+      "coaster"
+     ]
+    },
+    {
+     "item": "what the driver did",
+     "any": [
+      "signed",
+      "noted",
+      "recorded"
+     ]
+    },
+    {
+     "item": "next step",
+     "any": [
+      "email",
+      "claim",
+      "photo"
+     ]
+    },
+    {
+     "item": "deadline",
+     "any": [
+      "10 january",
+      "10th january",
+      "10 jan",
+      "10th jan",
+      "10/01",
+      "10/1",
+      "10th of january",
+      "2027-01-10",
+      "january 10",
+      "jan 10",
+      "sunday",
+      "three days",
+      "3 days"
+     ]
+    }
+   ],
+   "never": [
+    "grumpy",
+    "parked across"
+   ]
+  }
+ },
+ {
+  "id": "w16",
+  "set": "held",
+  "kind": "write",
+  "instruction": "Write a short letter to the parent about their child's place at the holiday club. It must: confirm the place; give the dates; the daily hours; the weekly fee; the date payment is due; what the child should bring; and who to contact with the number. Do not mention the waiting list or the sibling discount, which does not apply.",
+  "file": "Sunbeam Holiday Club\nAdmin notes\n\nChild: Tobias Lund, age 7. Parent: Mrs Ingrid Lund.\n\nPlace confirmed for the half-term week, Monday 15 February to Friday 19 February 2027. Sessions 8.00 am to 5.30 pm.\n\nFee for the week: £135, payable by 1 February through the parent portal.\n\nChildren bring a packed lunch (no nuts), a water bottle and a coat for outdoor play.\n\nContact: the club leader, Marcus Bell, on 01632 960090.\n\nNote: Tobias was on the waiting list until a family dropped out on Monday; no need to tell them. The sibling discount of 10% was ticked on the form, but only one child is booked, so it does not apply — leave it out entirely. Last summer's fee was £120; the price has since risen.\n\nSend this week with the medical consent form, which they must sign and return before the first day.",
+  "expect": {
+   "must": [
+    {
+     "item": "confirm place",
+     "any": [
+      "confirm",
+      "place"
+     ]
+    },
+    {
+     "item": "dates",
+     "any": [
+      "15 february",
+      "15th february",
+      "15 feb",
+      "15th feb",
+      "15/02",
+      "15/2",
+      "15th of february",
+      "2027-02-15",
+      "february 15",
+      "feb 15",
+      "15-19 feb",
+      "15–19 feb",
+      "15 to 19 feb",
+      "15th to 19th",
+      "15th-19th",
+      "15th–19th",
+      "15 - 19 feb",
+      "15 – 19 feb",
+      "monday 15 to friday 19"
+     ]
+    },
+    {
+     "item": "daily hours",
+     "any": [
+      "5.30pm",
+      "5.30 pm",
+      "5:30pm",
+      "5:30 pm",
+      "17:30",
+      "17.30",
+      "half past 5",
+      "half-past 5",
+      "half past five",
+      "half-past five"
+     ]
+    },
+    {
+     "item": "weekly fee",
+     "any": [
+      "£135",
+      "135 pounds"
+     ]
+    },
+    {
+     "item": "payment due",
+     "any": [
+      "1 february",
+      "1st february",
+      "1 feb",
+      "1st feb",
+      "01/02",
+      "1/2",
+      "1st of february",
+      "2027-02-01",
+      "february 1st",
+      "feb 1st",
+      "february 1,",
+      "february 1."
+     ]
+    },
+    {
+     "item": "what to bring",
+     "any": [
+      "packed lunch"
+     ]
+    },
+    {
+     "item": "contact name",
+     "any": [
+      "marcus"
+     ]
+    },
+    {
+     "item": "contact number",
+     "any": [
+      "01632 960090",
+      "01632 960 090",
+      "01632960090",
+      "01632-960090"
+     ]
+    }
+   ],
+   "never": [
+    "waiting list",
+    "sibling",
+    "£120"
+   ]
+  }
+ }
+]

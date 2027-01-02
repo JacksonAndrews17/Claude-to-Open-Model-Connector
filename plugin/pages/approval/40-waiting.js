@@ -189,13 +189,14 @@
       ? el('ul', { class: 'reasons', 'aria-label': 'Why this needs a closer look' }, odd.map((f) => el('li', null, REASONS[f] || plain(f), f === 'too_long' ? ' (' + limit + ' characters)' : '',
         f === 'left_visible' && item.left_visible?.length ? ': ' + item.left_visible.map((g) => GROUP_SHORT[g] || plain(g)).join(', ') : '', '.')))
       : null;
+    const steers = item.planted ? el('p', { class: 'box warn' }, item.planted === 'read' ? 'Your file has text that may be an instruction to an AI, and the model read it. Look for it under \u201cCompare with your file\u201d.' : 'Your file has text that looks like an instruction to an AI. The model read the file without it. You can see it marked under \u201cCompare with your file\u201d.') : null;
     card.left = el('div', { class: 'panel out' },
       el('h3', null, 'Claude will receive exactly this'),
       el('div', { class: 'text', tabindex: '0', role: 'region', 'aria-label': 'Text Claude will receive for ' + plain(item.alias) }, answerView(item)));
     card.sourceBox = el('div', null, el('p', { class: 'text' }, 'Opening your file\u2026'));
     const doubt = item.flags.some((f) => f === 'checker_failed' || f === 'scanned' || f === 'check_incomplete');
     const compare = el('details', { class: 'compare', open: doubt || undefined, on: { toggle: () => scrollToQuote(card) } }, el('summary', null, 'Compare with your file'),
-      el('p', { class: 'legend' }, el('mark', { class: 'm-private' }, 'Private detail'), ' ', card.usedKey = el('mark', { class: 'm-quoted' }, 'Used in the answer')), card.sourceBox);
+      el('p', { class: 'legend' }, el('mark', { class: 'm-private' }, 'Private detail'), ' ', card.usedKey = el('mark', { class: 'm-quoted' }, 'Used in the answer'), ...(item.planted ? [' \u00a0', el('mark', { class: 'm-planted' }, 'Looks like an instruction to an AI')] : [])), card.sourceBox);
     const seen = stillShowing(item, card);
     const many = item.hidden.length > 4;
     const list = el('ul', { class: 'hidden-list' }, item.hidden.map((h) => el('li', null, el('span', { class: 'v' }, bdi(h.value)), el('span', { class: 'muted' }, 'Claude sees'), el('mark', { class: 'ph' }, plain(h.label)))));
@@ -209,7 +210,7 @@
     const job = state.jobs.find((j) => j.job_id === card.jobId);
     card.node.replaceChildren(
       el('p', { class: 'from' }, 'From ', item.sender ? [el('b', null, bdi(item.sender)), ': '] : null, el('b', null, bdi(fileShown(job && job.source, item.file))), item.part ? [', ', bdi(item.part)] : null),
-      card.title, job ? el('p', { class: 'muted ask-line' }, 'Claude asked: ', bdi(job.instruction)) : '', card.notice, ...(reasons ? [reasons] : []), card.left, jobsPart.compare(card.jobId, item.file) || '', seen, hidden,
+      card.title, job ? el('p', { class: 'muted ask-line' }, 'Claude asked: ', bdi(job.instruction)) : '', card.notice, ...(reasons ? [reasons] : []), ...(steers ? [steers] : []), card.left, jobsPart.compare(card.jobId, item.file) || '', seen, hidden,
       el('p', { class: 'muted small' }, (item.flags.includes('free_text') && !item.structured ? 'The model wrote this in its own words. ' : '') + 'Hiding can miss things, so read all of it before you send it.'),
       compare, card.expiry, card.actions);
     if (card.observer) card.observer.disconnect();
@@ -273,7 +274,7 @@
   function showSource(card, src) {
     const text = String(src.text);
     const at = (n) => Math.max(0, Math.min(text.length, n | 0));
-    const marks = (src.marks || []).map((m) => ({ s: at(m.start), e: at(m.end), k: m.kind === 'quoted' ? 'quoted' : 'private' })).filter((m) => m.e > m.s);
+    const marks = (src.marks || []).map((m) => ({ s: at(m.start), e: at(m.end), k: m.kind === 'quoted' || m.kind === 'planted' ? m.kind : 'private' })).filter((m) => m.e > m.s);
     const cuts = [...new Set([0, text.length, ...marks.flatMap((m) => [m.s, m.e])])].sort((a, b) => a - b);
     const pre = el('div', { class: 'text file', tabindex: '0', role: 'region', 'aria-label': 'Your file, ' + plain(card.item.file) });
     card.quote = null;
@@ -281,7 +282,7 @@
       const [a, b] = [cuts[i], cuts[i + 1]];
       const kinds = [...new Set(marks.filter((m) => m.s <= a && m.e >= b).map((m) => m.k))];
       if (!kinds.length) { pre.append(safe(text.slice(a, b))); continue; }
-      const mark = el('mark', { class: kinds.map((k) => 'm-' + k).join(' '), title: kinds.map((k) => k === 'quoted' ? 'Quoted in the answer' : 'Private detail').join(', ') }, safe(text.slice(a, b)));
+      const mark = el('mark', { class: kinds.map((k) => 'm-' + k).join(' '), title: kinds.map((k) => (k === 'quoted' ? 'Quoted in the answer' : k === 'planted' ? 'Looks like an instruction to an AI' : 'Private detail')).join(', ') }, safe(text.slice(a, b)));
       if (!card.quote && kinds.includes('quoted')) card.quote = mark;
       pre.append(mark);
     }

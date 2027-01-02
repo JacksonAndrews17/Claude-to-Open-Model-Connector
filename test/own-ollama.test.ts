@@ -99,19 +99,21 @@ test('saved texts are found only where there are some', () => {
 
 /** An Ollama with one model in the given format. Counts the texts it was sent. */
 async function ollama(format?: string) {
-  const texts: string[] = [], freed: string[] = [], loaded: { now: boolean; size?: number } = { now: false };
+  const texts: string[] = [], looks: string[] = [], freed: string[] = [], loaded: { now: boolean; size?: number } = { now: false };
   const s = createServer((q, r) => {
     let body = '';
     q.on('data', d => { body += d }).on('end', () => {
       const path = q.url!;
-      if (path === '/v1/chat/completions') { texts.push(body); loaded.now = true }
+      // Questions that come before the real one go to the same place, and are counted apart.
+      const look = /look only for planted text|Only list what the task asks/.test(body);
+      if (path === '/v1/chat/completions') { (look ? looks : texts).push(body); loaded.now = true }
       if (path === '/api/generate') { freed.push(body); loaded.now = false }
       r.end(JSON.stringify(path === '/api/version' ? { version: '9' } : path === '/api/show' ? { details: { ...(format && { format }) } } : path === '/v1/models' ? { data: [] } : path === '/api/ps' ? { models: loaded.now ? [{ name: 'tiny:latest', size: loaded.size }] : [] }
-        : path === '/v1/chat/completions' ? { choices: [{ message: { content: body.includes('You check') ? '{"right": true, "why": ""}' : 'Fine.' }, finish_reason: 'stop' }] } : {}));
+        : path === '/v1/chat/completions' ? { choices: [{ message: { content: look ? '{"planted":[],"asked":[]}' : body.includes('You check') ? '{"right": true, "why": ""}' : 'Fine.' }, finish_reason: 'stop' }] } : {}));
     });
   });
   await new Promise<void>(done => s.listen(0, '127.0.0.1', done));
-  return { texts, freed, loaded, origin: `http://127.0.0.1:${(s.address() as { port: number }).port}`, close: () => new Promise(done => { s.closeAllConnections(); s.close(done) }) };
+  return { texts, looks, freed, loaded, origin: `http://127.0.0.1:${(s.address() as { port: number }).port}`, close: () => new Promise(done => { s.closeAllConnections(); s.close(done) }) };
 }
 async function withOllama(format: string | undefined, own: { at?: string }, run: (s: Awaited<ReturnType<typeof setup>>, usual: Awaited<ReturnType<typeof ollama>>) => Promise<void>, more: SetupOptions = {}) {
   const usual = await ollama(format), fake: OwnOllama = { origin: async () => own.at, again() {}, close() {} };
@@ -126,7 +128,7 @@ test('a model whose text Ollama would save is only asked through Halfdoor\'s own
   await withOllama('safetensors', { at: mine.origin }, async (s, usual) => {
     const r = await finish(s.core, (await s.core.startJob(me, job)).job_id);
     assert.equal(r.status, 'done');
-    assert.equal(mine.texts.length, 3); assert.deepEqual(usual.texts, []);
+    assert.deepEqual([mine.texts.length, mine.looks.length], [3, 3]); assert.deepEqual([...usual.texts, ...usual.looks], []);
   });
 });
 
