@@ -80,11 +80,20 @@ export function brings(value: string, from: string, known: string): boolean {
   const w = words(value), fw = ` ${words(from).join(' ')} `, kw = ` ${words(known).join(' ')} `;
   return w.some((_, i) => { if (i + 4 > w.length) return false; const run = ` ${w.slice(i, i + 4).join(' ')} `; return fw.includes(run) && !kw.includes(run) });
 }
+/** Whether the person wrote this site or address as a whole. hop.example is not named by shop.example. */
+export function names(task: string, what: string): boolean {
+  const t = same(task), w = same(what);
+  for (let i = t.indexOf(w); w && i >= 0; i = t.indexOf(w, i + 1)) if (!/[\p{L}\p{N}-]$/u.test(t.slice(0, i)) && !/^(?:[\p{L}\p{N}-]|[./?&=#%_~+:@]+[\p{L}\p{N}])/u.test(t.slice(i + w.length))) return true;
+  return false;
+}
 const covers = (site: string, host: string) => host === site || host.endsWith(`.${site}`);
 /** Names under which anyone can have a site, so one of them alone is not a site. */
 /** Gmail stays out: the text for Google's review says that Halfdoor only reads its messages. */
 export const closedSite = (host: string): boolean => /^(?:mail|inbox)\.google\.com$|(?:^|\.)(?:gmail|googlemail)\.com$/.test(host);
 const SHARED = /^(?:(?:co|com|org|net|gov|ac|edu|ne|or|go)\.[a-z]{2}|github\.io|gitlab\.io|vercel\.app|netlify\.app|pages\.dev|workers\.dev|web\.app|firebaseapp\.com|herokuapp\.com|blogspot\.com|wordpress\.com|appspot\.com|azurewebsites\.net|cloudfront\.net|amazonaws\.com|myshopify\.com)$/;
+
+/** A site is named too by an address on it. */
+const hostNamed = (task: string, host: string) => { const bare = host.replace(/^www\./, ''); return (same(task).match(/[\p{L}\p{N}.-]+\.[\p{L}\p{N}-]+/gu) ?? []).some(h => h.replace(/^www\./, '') === bare) };
 
 export function createActs(o: ActDeps): Acts {
   const { home, now } = o, path = join(home, 'acts.json'), list = join(home, 'acts.jsonl'), folders = join(home, 'online-browser');
@@ -207,7 +216,7 @@ export function createActs(o: ActDeps): Acts {
     if (s.means === 'unclear' && !isKnown) all.add(look.forms[p.form]!.unread ? 'unread_part' : 'unclear');
     if (!isKnown && !s.looks) all.add('new_form');
     // A page can send the model to a site the person never heard of.
-    if (!s.looks && !siteFor(host) && !same(r.view.task).includes(host.replace(/^www\./, ''))) all.add('unnamed_site');
+    if (!s.looks && !siteFor(host) && !hostNamed(r.view.task, host)) all.add('unnamed_site');
     r.abort.signal.throwIfAborted();
     // Without room for the line that says nobody read it, a message waits for the person.
     const long = kind === 'message' ? p.fields.filter(f => (f.thing.type === 'long' || f.thing.type === 'rich') && f.value.trim()).sort((a, b) => b.value.length - a.value.length)[0] : undefined;
@@ -267,7 +276,7 @@ export function createActs(o: ActDeps): Acts {
     // The bare site opens where the person said. Any other name or a longer address can carry words, so it has to come from them too.
     const bare = u.pathname === '/' && !u.search, its = !!site && [site.host, `www.${site.host}`, new URL(site.start).hostname].includes(u.hostname);
     if (bare && its) return go(r, new URL(site!.start).href, gate);
-    if (bare ? same(known).includes(u.hostname) : same(known).includes(same(said))) return go(r, u.href, gate);
+    if (names(known, said) || (bare && hostNamed(known, u.hostname))) return go(r, u.href, gate);
     if (c.forms === 'off' && (!bare || site)) return 'Open the site by its name only, and go on from there.';
     if (c.forms !== 'allow') {
       const name = u.hostname.replace(/^www\./, ''), sub = site ? name.slice(0, -site.host.length - 1) : name;

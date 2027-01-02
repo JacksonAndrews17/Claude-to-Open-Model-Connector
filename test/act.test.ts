@@ -12,7 +12,7 @@ import { after, test } from 'node:test';
 import { setTimeout as later } from 'node:timers/promises';
 import { ACT_LEVELS, looserActs, NO_ACTS } from '../src/contract/act.ts';
 import type { ActChoice, ActTask } from '../src/contract/act.ts';
-import { AUTOMATIC, brings, createActs } from '../src/act/act.ts';
+import { AUTOMATIC, brings, createActs, names } from '../src/act/act.ts';
 import { findBrowser } from '../src/act/browser.ts';
 import { openGate } from '../src/act/gate.ts';
 import { factsOf } from '../src/act/from-job.ts';
@@ -395,6 +395,9 @@ test('a site the person never named is pointed out, and a page that has ended sa
   assert.equal(r.asks[0]!.site, 'collect.test'); assert.ok(r.asks[0]!.warnings.includes('unnamed_site')); assert.equal(r.sent.length, 0);
   const named = await refuseAll(sites, [{ do: 'open', text: 'http://collect.test' }, fill('Send', ['Name', 'Ada'], ['Message', 'Hi'])], { messages: 'ask_each', sites: 'any' }, { task: 'Write to collect.test. I am Ada.' });
   assert.ok(!named.asks[0]!.warnings.includes('unnamed_site'));
+  const near = await refuseAll(sites, [{ do: 'open', text: 'http://collect.test' }, fill('Send', ['Name', 'Ada'], ['Message', 'Hi'])], { messages: 'ask_each', sites: 'any' }, { task: 'Write to recollect.test, me@collect.test.example and collect.test.example. I am Ada.' });
+  assert.ok(near.asks[0]!.warnings.includes('unnamed_site'), 'a part of another name is not a name');
+  for (const [t, w, want] of [['Go to http://a.test/x.', 'http://a.test/x', true], ['Go to http://a.test/xy', 'http://a.test/x', false], ['Go to http://a.test/x/y', 'http://a.test/x', false], ['shop.test', 'hop.test', false], ['(shop.test)', 'shop.test', true]] as const) assert.equal(names(t, w), want, t + w);
   const o = await office({ 'shop.test': () => 'short' }, [home, ...Array.from({ length: 9 }, (_, i) => ({ do: 'more', text: `go back ${i}` }))], {});
   o.acts.start({ task: 'x' }); const e = await o.end(); await o.done();
   assert.equal(e.state, 'stuck'); assert.ok(o.saw.length < 8); assert.ok(o.saw.at(-1)!.includes('That was all of this page'));
