@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto';
 import { codeReads, HELPERS, LwError, MAX_ROUNDS } from '../contract/index.ts';
 import type { Doubt, ErrorCode, Helper, KindScore, Mark, Mode, PlannedStep, OnlineChoice, ResultsTo, Scores, Step, Work, WorkColumn, WorkDocument, WorkJob, WorkKind, WorkOnline, WorkResult, WorkRow } from '../contract/index.ts';
+import { NOTHING } from '../core/fixed.ts';
 import type { Shape } from '../core/schema.ts';
 import { locate } from '../private/redact.ts';
 import type { Looked } from '../online/online.ts';
@@ -373,7 +374,7 @@ export function createWork(o: WorkParts): Engine {
     return !t ? '"Look at this" comes from a check by a model, and its doubt can be mistaken.' : `"Look at this" comes from a check by a model. In our test it also doubted ${t.doubted || 'none'} of ${t.of} right answers, so a doubt is no proof of a mistake.`;
   }
 
-  const inWords = (o: Out) => 'texts' in o ? o.texts.join('\n\n') : o.rows.map(r => Object.entries(r).map(([k, v]) => `${title(k)}: ${v === null || v === '' ? 'not stated' : String(v)}`).join('\n')).join('\n\n') || 'Nothing found.';
+  const inWords = (o: Out) => 'texts' in o ? o.texts.join('\n\n') : o.rows.map(r => Object.entries(r).map(([k, v]) => `${title(k)}: ${v === null || v === '' ? 'not stated' : String(v)}`).join('\n')).join('\n\n') || NOTHING;
   function result(id: string, step?: string): WorkResult {
     const p = need(id), s = step === undefined ? output(p) : p.steps.find(x => x.id === step && makes(x));
     if (!s) throw new LwError('bad_input', 'This job has no such step.');
@@ -471,7 +472,7 @@ export function createWork(o: WorkParts): Engine {
       const s = output(p);
       if ((s.over === 'all_together') !== (x === p.all)) return undefined;
       const made = x.outs.get(s.id)!;
-      return 'rows' in made ? { items: made.from ? made.rows.map((r, k) => ({ file: name(p)(made.from![k]!), ...r })) : made.rows } : { text: made.texts.join('\n\n') || 'Nothing found.' };
+      return 'rows' in made ? { items: made.from ? made.rows.map((r, k) => ({ file: name(p)(made.from![k]!), ...r })) : made.rows } : { text: made.texts.join('\n\n') || NOTHING };
     },
     doubts: (p, x) => asTold(p, tidy([...forClaude(p, x.doubts), ...x === p.all ? p.pieces.flatMap(y => forClaude(p, y.doubts).map(d => ({ ...d, why: `${name(p)(y.id)}: ${d.why}${d.code === 'wrong_kind' && p.all.others_kind?.ids.includes(y.id) && !p.all.others_kind.counted ? ' It is left out of the total.' : ''}` }))) : []])),
     ended(p, status, error) {
