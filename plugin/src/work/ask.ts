@@ -56,7 +56,7 @@ const copies = (s: ReadyStep) => s.kind === 'copy' && !!s.shape && !!s.uses?.inc
 const kindsOf = (s: ReadyStep, a: Pick<Ask, 'job'>): string[] => { if (!copies(s)) return []; const named = kindsIn(s.asked); return named.length ? named : kindsInTitle(a.job ?? '') };
 /** Fixed sentences, because Claude gets them where the person shares doubts. */
 const OTHER_KIND_ALONE = 'The model took this for another kind of file than the job asks about.', OTHER_KIND = `${OTHER_KIND_ALONE} What it copied is kept, though an amount or a date may be left blank. Look whether it belongs here.`;
-const RIGHT = { type: 'object', additionalProperties: false, required: ['right', 'why'], properties: { right: { type: 'boolean' }, why: { type: 'string', description: 'If it is wrong, what is wrong, in under 20 words. Otherwise empty.' } } };
+const RIGHT = { type: 'object', additionalProperties: false, required: ['right', 'why'], properties: { right: { type: 'boolean' }, why: { type: 'string', maxLength: 400, description: 'If it is wrong, what is wrong, in under 20 words. Otherwise empty.' } } };
 /** The model app failed in the middle of a check, which says nothing about the model. */
 export const COULD_NOT_RUN = 'This check could not run.';
 const WRONG = { type: 'object', additionalProperties: false, required: ['wrong'], properties: { wrong: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['row', 'why'], properties: { row: { type: 'integer' }, why: { type: 'string', description: 'What is wrong, in under 20 words.' } } } } } };
