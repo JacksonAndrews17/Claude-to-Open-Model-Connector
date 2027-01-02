@@ -46,7 +46,7 @@ export function judge(model: Model, c: Computer): Judged {
   const fit: Fit = onCard ? (model.gb + 1 <= c.card_gb! * 0.95 ? 'comfortable' : 'tight')
     : need <= Math.min(c.memory_gb - others(c.memory_gb), most(c)) ? 'comfortable' : need <= most(c) ? 'tight' : 'too_large';
   const reads = onCard ? cardReads(c.card_gb!) : applesOwn(c) ? READS[c.chip!] : PC_READS;
-  const size = model.part ? Math.min(model.gb, model.part[0] / model.part[1] * model.gb * PART_COST) : model.gb;
+  const size = model.reads ?? (model.part ? Math.min(model.gb, model.part[0] / model.part[1] * model.gb * PART_COST) : model.gb);
   const words = SHARE * reads / size * WORDS_PER_TOKEN;
   return { model, fit, on: onCard ? 'card' : 'memory', words, pace: words >= 15 ? 'quick' : words >= 5 ? 'steady' : 'slow', room: c.free_gb === undefined || c.free_gb >= model.gb + 2 };
 }

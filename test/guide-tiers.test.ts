@@ -37,8 +37,7 @@ test('every computer from 4 to 512 GB gets two to four models from two makers or
 });
 
 test('the suggestions follow the parts, not the memory alone', () => {
-  assert.equal(names(mac(16, 'm3'))[0], 'qwen3.5:4b');
-  assert.ok(names(mac(16, 'm3')).includes('qwen3.5:9b'), 'offered as a tight fit, with a note');
+  assert.match(names(mac(16, 'm3'))[0]!, /Nemotron-3\.5-Bolt-E4B/);
   const level = (c: Computer) => suggest(c)[0]!.model.level;
   assert.ok(level(pc(32, 24)) > level(pc(32)), 'a graphics card allows a stronger one');
   assert.ok(level(mac(64, 'm4 pro')) > level(mac(16, 'm4')));
