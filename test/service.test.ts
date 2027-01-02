@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -47,7 +47,7 @@ test('Claude asks, the person sends, Claude collects, and it is gone when taken 
   try {
     await client.connect(new StreamableHTTPClientTransport(new URL(`${origin}/mcp`)));
     const { tools } = await client.listTools();
-    assert.deepEqual(tools.map(t => t.name).sort(), ['ask_private_document', 'get_private_lines', 'page_status']);
+    assert.deepEqual(tools.map(t => t.name).sort(), ['ask_about_computer', 'ask_private_document', 'get_private_lines', 'page_status', 'suggest_models']);
     // Only the card uses this one, so chats don't offer it to Claude.
     assert.deepEqual((tools.find(t => t.name === 'page_status')!._meta as any).ui.visibility, ['app']);
     const { contents } = await client.readResource({ uri: (tools.find(t => t.name === 'ask_private_document')!._meta as any).ui.resourceUri });
@@ -154,8 +154,10 @@ test('the page builds with a strict policy', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'hd-online-'));
   try {
     await buildSite({ out: dir, models: false });
-    for (const f of ['index.html', 'page.js', 'style.css', 'icon.svg', 'how.html', 'privacy.html']) assert.ok(existsSync(join(dir, f)), f);
-    assert.doesNotMatch(readFileSync(join(dir, 'index.html'), 'utf8'), /<script(?![^>]*src=)|style="|\son\w+=/);
+    for (const f of ['index.html', 'page.js', 'computer.html', 'computer.js', 'style.css', 'icon.svg', 'how.html', 'privacy.html']) assert.ok(existsSync(join(dir, f)), f);
+    for (const f of ['index.html', 'computer.html']) assert.doesNotMatch(readFileSync(join(dir, f), 'utf8'), /<script(?![^>]*src=)|style="|\son\w+=/);
+    // This page suggests models by itself, and must stay light.
+    assert.ok(statSync(join(dir, 'computer.js')).size < 30_000);
     const { origin, close } = await serve({ dir });
     try {
       const r = await fetch(origin), policy = r.headers.get('content-security-policy')!;

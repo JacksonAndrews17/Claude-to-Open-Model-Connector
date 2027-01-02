@@ -176,8 +176,9 @@ The Jobs screen ([`67-jobs.js`](../pages/approval/67-jobs.js), with its calls in
 [`src/guide/chat.ts`](../src/guide/chat.ts). `setup_status` changes nothing and says what is left. `set_up` does one step, after the person agrees to it.
 
 - **Claude learns** whether a model app is open, the model's name, memory and free space, how a download is going, whether the practice ran and how many folders there are. Never a folder's name or place, also not in an error.
+- **Suggestions** come from a list and fixed rules: [`catalog.ts`](../src/guide/catalog.ts) has each model with its size, license and where the figures come from, and [`fit.ts`](../src/guide/fit.ts) decides which suit a computer. Halfdoor online uses the same two files. None is the default. Claude sees the suggestions, which show roughly what kind of computer it is, but not the exact chip or graphics card. Until a model is chosen, `setup_status` also names the models on the list that are installed, and the first installed one that isn't on it.
 - **`model_app`** opens an installed Ollama or LM Studio, or Ollama's download page. Programs and addresses are fixed in the code. Halfdoor installs nothing.
-- **`model`** uses a model that is already there, or asks Ollama for one on the same short list as the setup page.
+- **`model`** uses a model that is already there, or asks Ollama to download one the person picked. For a model that isn't on the list, Claude first gets a note that Halfdoor knows nothing about it, and has to ask again. That works only while no model is chosen. After that, a name that isn't on the list and isn't on the computer changes nothing and opens Halfdoor at the choice of model, because the model also looks for private details. A name from outside Ollama's own library can only be typed by the person, on the setup page or in Settings.
 - **`halfdoor_app`** opens Halfdoor's own window, where the person can install it as an app. It is missing until this version has one.
 - **`practice`** writes three made-up letters. Claude then starts an ordinary private job on them and gets only what the person approves. A practice started in setup still belongs to the person, and Claude can't get its results. The letters are removed when the first real folder is added.
 - **`folder`** opens the computer's own folder chooser. Only the person can pick. Claude can't suggest a path, and learns only what came of it, such as `added` or `cancelled`. The folder is private and asks about every answer. A whole home folder, drive or computer is refused here and needs the page.
@@ -439,6 +440,24 @@ Only the Halfdoor app reaches these. Claude has no tool for them.
 - **When:** `auto` and `ask` are checked at start, every hour while the helper runs, and when the rule changes. Nothing happens while Halfdoor is closed.
 - **Events:** `records.deleted` holds the cut-off, the kinds and counts. `records.rule_changed` holds the rule.
 
+## Deleting everything
+
+Only the Halfdoor app reaches this ([`care.ts`](../src/private/care.ts), [`erase.ts`](../src/private/erase.ts)). Claude has no tool for it.
+
+- **By name and content.** Only what is listed in `erase.ts` is deleted from the data folder. A new file there needs a line in that list, and a test fails without it. In Halfdoor's own subfolders only the files it writes go, and the subfolder only if nothing else is in it. `HALFDOOR_HOME` can name a folder with the person's own files, so unless the folder is called `.halfdoor`, a file's content has to look like Halfdoor's too. Anything else stays, such as `roles/`, and the app says how many things that is.
+- **Links** are never followed. What is behind one stays, and the app says so.
+- **Order:** mailboxes are disconnected while their sign-ins exist, a search company's key leaves the system's key store, then ticked Ollama models go, then all jobs stop, then the files go. The helper ends, and deletes again under its lock what was written meanwhile.
+- **Never touched:** the person's folders, finished copies, and Claude Code's settings. Practice letters go only if they are unchanged.
+- **Ollama models** go only if the person ticked each one, and only the ones Halfdoor offers.
+
+## New versions
+
+[`news.ts`](../src/private/news.ts) asks GitHub's public list of releases, at most once a day, and only when `updates` in `choices.json` is `on`. It starts as `ask`, and only the person answers. The request holds no version and nothing about the person. A release counts as a security fix if its notes have a heading that starts with "Security". The link the button opens is built from a checked version number, never taken from the answer. Nothing is downloaded or installed by Halfdoor. Claude is not told.
+
+## Details for support
+
+[`support.ts`](../src/private/support.ts) puts in only numbers, versions and words from fixed lists. A model's name is given only if Halfdoor offers it. Nothing from `daemon.log` goes in, because it can hold a path.
+
 ## Data folder
 
 `~/.halfdoor`, or `HALFDOOR_HOME`. Readable only by the person's own account.
@@ -460,6 +479,7 @@ Only the Halfdoor app reaches these. Claude has no tool for them.
 | `received.jsonl` | The exact text Claude received, with time, job and size. Names shown by `list_sources` have no job |
 | `receipts/` | One file per receipt |
 | `records.json` | When to delete old records. Missing until the person chooses |
+| `news.json` | When Halfdoor last looked for a new version, and what it found |
 | `run.sock` | How each Claude window reaches the background process |
 | `daemon.lock` | Keeps a second background process from starting |
 | `daemon.log` | Start-up and crash messages from the background process |

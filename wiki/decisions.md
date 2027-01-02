@@ -152,6 +152,10 @@
 | 2027-01-02 | What Claude gets from a full private job is chosen for each folder, and fixed when a job starts | The risk depends on the files. Loosening later must not open a job that began closed |
 | 2027-01-02 | Claude hears that an answer is doubtful, never why | The reason can hold a real name, and the person has it on their screen |
 | 2027-01-02 | Mail keeps its stricter rules: the person picks the messages, and nothing is kept on the disk | The privacy page promises it, and Google reviews that promise |
+| 2027-01-02 | Halfdoor asks before it looks for new versions, and nothing is asked of GitHub until the person says yes | People choose it for privacy, so even a harmless request is theirs to allow. The cost is that someone who says no can miss a security fix, and the app says so in its limits |
+| 2027-01-02 | "Delete everything" works from a list of names, and a test checks that the list is complete | Deleting the whole folder could take something the person put there. A forgotten file would break the promise |
+| 2027-01-02 | The details for support are built from fixed words and numbers, never by cleaning a log | Cleaning can miss something. What was never put in can't leak |
+| 2027-01-02 | Little memory leads to advice before a download, and never to a refusal | The figures come from one Mac, and the person may know better |
 | 2027-01-02 | A local model may search the web and read pages, if the person allows it. Replaces "no model goes online". The owner asked for it | Some jobs need more than the files, and it is the person's model. It starts off, and every level is theirs to pick |
 | 2027-01-02 | All words are planned and sent before the model sees any page | A page can then spoil an answer but never cause a search. Filters for planted instructions miss too many to rely on |
 | 2027-01-02 | The pages to open are picked by the search company's order, not by the model | A model that picks could be talked into it by a title in the list |
@@ -161,3 +165,7 @@
 | 2027-01-02 | Gmail can't look things up. Outlook can, if the person allows it | The text for Google's review says Gmail messages are only read on this computer. Google's review doesn't cover Outlook |
 | 2027-01-02 | Signing in, forms, sending and buying are not built, and there is no switch for them | A switch that does nothing would mislead |
 | 2027-01-02 | A finished text opens in the person's mail app through a plain mail link, without a receiver | It works with any mail app and needs no permission to a mailbox. The person presses Send. A connected mailbox stays read-only |
+| 2027-01-02 | No model is the default. Halfdoor looks at the computer and suggests two to four, from several makers, and the person picks | Computers and people differ. Before, it was one of three models from one maker, by memory alone |
+| 2027-01-02 | Any model name can be downloaded, not only those on the list. This replaces the short list of 2027-01-01. Names from outside Ollama's library have to be typed by the person | People may use any model they like. Claude, or a file that tricks it, still can't make Ollama fetch from just anywhere |
+| 2027-01-02 | Online, the page sends only the kind of computer, Apple chip, memory, graphics card memory and free space, each from a short list, after the person reads it and presses Send | A model needs no more than that, and exact details can help to recognize a computer |
+| 2027-01-02 | Opened without a link from Claude, the same page makes the suggestions itself and sends nothing | Nobody needs Claude, or the download, to find out what would run |

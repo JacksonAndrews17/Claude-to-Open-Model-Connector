@@ -18,11 +18,18 @@ You can also have Halfdoor look for private details only around the lines you're
 
 When Claude writes back with labels in its reply, paste the reply into the page to put the real details back. That happens in your browser too.
 
+## Which AI models would my computer run?
+
+Ask Claude, and it gives you a link to [a page about your computer](/computer). The page fills in what your browser knows, and you correct it. You see exactly what would be sent: the kind of computer, its chip if it is a Mac, memory, graphics card memory and free space. Press **Send to Claude** and Claude suggests two to four models and explains them. You can also open the page yourself. Then it makes the suggestions on the spot and sends nothing.
+
+No AI is involved in choosing them. It is a list and a few fixed rules, the same as in Halfdoor for your computer. Speeds are estimates, and each model says whether we tested it.
+
 ## Things to ask
 
 - "I have a tenancy agreement I don't want to upload. Can I leave early, and how much notice do I give?"
 - "My doctor sent me a letter. Help me understand it without seeing my name or details."
 - "Here's a private contract. Which clauses let the supplier put up its prices?"
+- "Which open AI model could I run on my own computer?"
 
 ## What it can't do
 

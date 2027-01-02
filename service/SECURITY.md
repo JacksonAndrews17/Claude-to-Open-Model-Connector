@@ -30,6 +30,10 @@ Anyone who can read the chat can use the link and session in it for as long as t
 - **No model writes anything.** One gives each line a number and one marks private details. The lines are cut from the document by code, so a model can't change or add a word.
 - **The model files are pinned.** The page checks each file against a fingerprint and refuses any other, so a changed file can't reach people unnoticed.
 
+## The page about your computer
+
+`/computer` sends at most five facts, through the same locked way. The page writes them as text, shows that text, and sends exactly it. `suggest_models` accepts only text with values from its own short lists and refuses anything else. Both pages use the same kind of link, so Claude could also collect the text with `get_private_lines`, which returns it as the person sent it. The full name of a graphics card is shown to the person and never sent.
+
 ## What someone could try
 
 | Attempt | What happens |

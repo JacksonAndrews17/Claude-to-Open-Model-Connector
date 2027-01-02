@@ -28,9 +28,12 @@ const Look = z.strictObject({
   length: z.enum(['as_asked', 'short', 'full']).default('as_asked'),
   /** The notice about what Ollama saved earlier was read. */
   saved_seen: z.boolean().default(false),
+  /** Ask GitHub once a day whether a newer version is out. Nothing is asked before the person has chosen. */
+  updates: z.enum(['ask', 'on', 'off']).default('ask'),
   /** Notices the person has read and doesn't want on every screen: the address of the other computer, and that Ollama saves texts. */
   away_seen: z.string().max(200).default(''), saves_seen: z.boolean().default(false),
 });
+export const CHOICE_KEYS = Object.keys(Look.shape);
 export type Choices = z.infer<typeof Look>;
 const Work = z.strictObject({
   parallel: z.number().int().min(1).max(8), timeout_seconds: z.number().int().min(30).max(290),
@@ -41,7 +44,7 @@ export type WorkChoices = z.infer<typeof Work>;
 const shape = Look.shape;
 export const Change = z.strictObject({
   look: shape.look.unwrap(), home: shape.home.unwrap(), waiting: shape.waiting.unwrap(), front: shape.front.unwrap(),
-  key_send: shape.key_send.unwrap(), key_reject: shape.key_reject.unwrap(), length: shape.length.unwrap(), saved_seen: shape.saved_seen.unwrap(), away_seen: shape.away_seen.unwrap(), saves_seen: shape.saves_seen.unwrap(), ...Work.shape,
+  key_send: shape.key_send.unwrap(), key_reject: shape.key_reject.unwrap(), length: shape.length.unwrap(), saved_seen: shape.saved_seen.unwrap(), away_seen: shape.away_seen.unwrap(), saves_seen: shape.saves_seen.unwrap(), updates: z.enum(['on', 'off']), ...Work.shape,
 }).partial();
 export type Change = z.infer<typeof Change>;
 
