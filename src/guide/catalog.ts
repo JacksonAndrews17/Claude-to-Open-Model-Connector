@@ -35,7 +35,7 @@ export interface Model {
   license: License;
   /** Not in Ollama's library as it is. Halfdoor makes it from one file of a model that is, and nothing else is ever used in its place. */
   make?: Recipe;
-  /** Only suggested beside another main model, because we haven't measured how well it finds private details. Anyone may still choose it. */
+  /** Only suggested beside another main model: how well it finds private details isn't measured, or isn't clearly as good as the first suggestion. Anyone may still choose it. */
   second?: true;
 }
 /** `file` is the sha256 of the one file it is made from. `from` is a model in Ollama's library that holds it, or an address on Hugging Face that always gives the same file. */

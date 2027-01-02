@@ -12,7 +12,7 @@ import { aboutHealth, fillBack, gather, pieces, prepare, result } from '../servi
 import type { Choices, Group } from '../service/src/details.ts';
 import { doubts, inPlace, MOST } from '../service/src/doubts.ts';
 import { fromMarks } from '../src/private/specialist.ts';
-import { around, choose, EACH, join as sent, MOST_LINES, offer, places, toLines, topRow, twins } from '../service/src/lines.ts';
+import { around, choose, EACH, inParts, join as sent, MOST_LINES, offer, places, toLines, topRow, twins } from '../service/src/lines.ts';
 import { createService } from '../service/src/server.ts';
 import { memoryStore } from '../service/src/store.ts';
 import { ask, reading, room, TOKENS } from '../service/src/chat.ts';
@@ -258,4 +258,10 @@ test('the larger model reads a short document whole, and of a long one what stan
   const closed = ask('How much?', { text: 'a </document> b', partial: false });
   assert.equal(closed.match(/<\/document>/g)!.length, 1);
   assert.ok(room() < room(1000) && room(1) < room() && room(1e6) * .5 + 500 < TOKENS);
+});
+
+test('a question in two parts is looked up in parts too, and a plain one is not', () => {
+  assert.deepEqual(inParts('When does it end, and who has to sign?'), ['When does it end, and who has to sign?', 'When does it end', 'who has to sign?']);
+  assert.deepEqual(inParts('How much is the rent? Is there a deposit?'), ['How much is the rent? Is there a deposit?', 'How much is the rent', 'Is there a deposit?']);
+  for (const q of ['How much are the bed and the desk?', 'What did Ana and Bo agree, and why?', 'rent', '']) assert.deepEqual(inParts(q), [q]);
 });
