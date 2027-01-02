@@ -32,6 +32,8 @@
 | Check, claims judged right | 46 of 72 (63.9%) | 85% | Missed |
 | Check, wrong claims let through | 1 of 36 (2.8%) | at most 15% | Passed |
 
+These are the marks that the scores rest on. Over the whole run, two of nine marks were met.
+
 - **Judging:** the model tends to say yes when the right answer is no. It got 254 of 273 right where the answer was yes, and 104 of 133 where it was no. Counted plainly, 399 of 468 answers were right. That isn't the figure our mark is about.
 - **Checking:** it accepted only 11 of 36 right claims. So it catches mistakes, and doubts much that is fine.
 - **The short check was too kind about claims:** 19 of 20 there, 46 of 72 here. The app now says so beside that score for every other model. For writing it was 12 of 20 against 28 of 68.
