@@ -103,11 +103,14 @@ export function gather(text: string): Secret[] {
     .filter(s => !(s.kind === 'phone' && figures(s.value)) && !(s.kind === 'id' && (ordinaryDate(text, s.value) || stamp(text, s.value))))];
 }
 
+/** The small model sometimes runs from the end of one line into the name that starts the next, as in "by the 12th / mark h". Each line then counts alone. */
+const oneLine = (d: Secret): Secret[] => d.kind !== 'name' || !d.value.includes('\n') ? [d] : d.value.split('\n').map(v => v.trim()).filter(v => /\p{L}{2}/u.test(v) && !/^(?:the |on |by )?\d{1,2}(?:st|nd|rd|th)$/iu.test(v)).map(value => ({ kind: d.kind, value }));
+
 /** Splits text into plain pieces and private details. `text` must come from prepare(). */
 export function pieces(text: string, { groups, words: own, shown, found = [] }: Choices): Piece[] {
   const secrets = new Map<string, Secret>();
   const guess = guessNames(text);
-  for (const s of [...found, ...gather(text)].filter(d => !((d.kind === 'name' || d.kind === 'organisation' || d.kind === 'address') && noDetail(d.value))).map(d => d.kind === 'name' ? { ...d, value: d.value.replace(/['’]s$/, '') } : d).sort((a, b) => b.value.length - a.value.length)) {
+  for (const s of [...found, ...gather(text)].flatMap(oneLine).filter(d => !((d.kind === 'name' || d.kind === 'organisation' || d.kind === 'address') && noDetail(d.value))).map(d => d.kind === 'name' ? { ...d, value: d.value.replace(/['’]s$/, '') } : d).sort((a, b) => b.value.length - a.value.length)) {
     const key = words(s.value).join(' ');
     if (key && !secrets.has(key)) secrets.set(key, s);
   }

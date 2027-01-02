@@ -38,6 +38,8 @@ const EVERYDAY = /(?:ings?|ed|ers?|ors?|ies|[^s]s|tion|ment|ness|ly|able|ful|['â
 /** Short capitals that are nobody's initials. */
 const SHORT = /^(?:OK|PM|AM|HR|IT|TV|ID|DJ|TBC|TBA|GST|VAT|PIN|PDF|ETA|FYI|ASAP|DIY|RE|REF|NB|PO|QTY|CO|LTD|INC|UK|US|USA|EU|NHS|NDIS|BBQ|CCTV|LED|PAT|MOT|PAYE|PTO|AGM|EGM|CEO|CFO|FAQ|RSVP|DOB|TO|NO|YES|THE|AND|FOR|NOT|ALL|ANY|DUE|NEW|OLD|OUT|OFF|PER|WIFI|USB|MON|TUE|WED|THU|FRI|SAT|SUN|[IVX]+)$/;
 
+const CHAT = /^(?:btw|lol|haha+|omg|idk|tbh|imo|thx|ty|pls|plz|u|ur|r|k|ive|dont|cant|wont|didnt|doesnt|isnt|wasnt|im|ill|youre|theyre|thats|whats|gonna|wanna|gotta|yeah|yep|yup|nah|nope|hmm+|ugh|ffs|wtf|xx+|xo+)$/i;
+
 /** Whether a low score is worth a question. Without this, people would be asked about boilers and padlocks. */
 function worth(value: string, about: Doubt['about'], score: number, { health, low }: { health: number; low: boolean }): boolean {
   if (about === 'health') return score >= health;
@@ -47,7 +49,7 @@ function worth(value: string, about: Doubt['about'], score: number, { health, lo
   const name = words.some(w => {
     if (/^\p{Lu}{2,3}$/u.test(w)) return !SHORT.test(w);
     if (wordName(w)) return low || /^\p{Lu}/u.test(w);
-    if (/^\p{Ll}/u.test(w)) return low && unusual(w) && w.length < 9 && !EVERYDAY.test(w);
+    if (/^\p{Ll}/u.test(w)) return low && !SHORT.test(w.toUpperCase()) && !CHAT.test(w) && unusual(w) && w.length < 9 && !EVERYDAY.test(w);
     return unusual(w) && !/^\p{Lu}+$/u.test(w) && !EVERYDAY.test(w);
   });
   return name || (about === 'place' && HOME.test(value) && words.length > 1 && (low || (/\p{Lu}|\p{N}/u.test(value) && /\p{Ll}/u.test(value))));
