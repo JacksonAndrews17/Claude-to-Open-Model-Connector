@@ -34,10 +34,10 @@ function count(text: string, word: string): number {
 const typeOf = (rel: string) => /\.([^./]+)$/.exec(rel)?.[1]?.toLowerCase() ?? '';
 
 /** Judges one file by its name and folders and, if given, its text. A name needs every part of a phrase, in any order and anywhere. */
-export function tester(find: Find) {
+export function tester(find: Find, /** Real details in the place of labels. A match with a name Claude may see would tell it what a label stands for. */ textOnly: ReadonlySet<string> = new Set()) {
   // Two spellings of one word count once, or "all" would be impossible to explain.
   const words = [...new Map(find.words.map(w => [fold(w), w])).entries()].filter(([w]) => w)
-    .map(([w, asked]) => ({ asked, text: single(w), name: (w.match(/[\p{L}\p{N}]+/gu) ?? []).map(single) }));
+    .map(([w, asked]) => ({ asked, text: single(w), name: textOnly.has(asked) ? [] : (w.match(/[\p{L}\p{N}]+/gu) ?? []).map(single) }));
   const types = find.file_types && new Set(find.file_types);
   return {
     wanted: (rel: string) => !types || types.has(typeOf(rel)),
@@ -78,8 +78,9 @@ export interface Search {
 export function startSearch(o: {
   find: Find; files: () => Promise<SourceFile[]>; /** `unread` when part of the file, such as a scanned page, was left out. */ read: (rel: string) => Promise<{ text: string; unread?: boolean }>;
   /** What counts as the file's name. Left out, its real one. */ nameOf?: (rel: string) => string;
+  /** Words that are looked for in the text and never in a name. */ textOnly?: ReadonlySet<string>;
 }): Search {
-  const { find, nameOf = rel => rel } = o, t = tester(find);
+  const { find, nameOf = rel => rel } = o, t = tester(find, o.textOnly);
   let stopped = false, next = 0;
   const s: Search = { hits: new Map(), searched: 0, of: 0, done: false, unread: 0, away: 0, finished: Promise.resolve(), stop() { stopped = true } };
   async function run() {

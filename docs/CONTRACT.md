@@ -241,11 +241,13 @@ Every protection is a starting point. The person can change it, and Claude, a fi
 - **A looser value needs `confirm: true`,** after one warning that says what could happen. A stricter one applies at once. They are kept in `agreed.json`, and damage there counts as never chosen. The settings file can't set them. A new limit is a line in `LIMITS` in [`agreed.ts`](../src/private/agreed.ts) and a row in `63-settings.js`.
 - **`level` is not "send it".** The answer then follows the folder's approval level, and is still flagged, so only `auto` and a pause let it go unread.
 - **`files: all`** reads hidden files and files named like passwords. `.git` and `node_modules` stay out, and so do hidden and system places in a broad folder.
-- **`keep_results: disk`** puts jobs in `kept-results` in the data folder, readable only by this account. A file goes with its job, its folder, "delete old records", or this choice. It never changes how long Halfdoor keeps running, because that would show.
-- **`follow` is fixed when a job starts** and tied to the folder's place on the disk. Loosening never opens a job that began closed. Tightening stops progress and doubts at once. It ends when the folder opens, moves or is removed.
+- **`keep_results: disk`** puts jobs in `kept-results` in the data folder, readable only by this account. A file goes with its job, its folder, "delete old records", or this choice. The log doesn't say that such a file was deleted, because Claude can read it. It never changes how long Halfdoor keeps running, because that would show.
+- **`follow` is fixed when a job starts** and tied to the folder's place on the disk. Loosening never opens a job that began closed. Tightening stops progress and doubts at once, and every answer that is still to come then waits for the person. It ends when the folder opens, moves or is removed.
   - `progress`: Claude can start the job and gets the counts.
   - `answers`: they go through the approval desk like any other. An answer made from all files is searched against all of them, up to 4,000,000 characters.
   - `doubts`: the same, with one fixed sentence on a doubtful answer and never the reason, and `redo` works.
+  - What the person does after the first run is theirs. The counts and doubts Claude gets, and the answers its own `redo` starts from, are those of the moment that run ended, and the person's rounds are counted apart.
+- **A label in a search** is looked for in the text only, and only where Claude may pick. A match with a name that Claude can see would say who the label stands for.
 - **Mail is apart.** The person always picks the messages, results are never on the disk, and there is no `doubts`. The privacy page promises that.
 
 These stay as they are, because lifting them would not give the person anything they can't have another way, or would hurt someone who never chose it:

@@ -245,3 +245,71 @@ test('a plain job is as it was', () => using({}, async m => {
   await until(() => m.core.desk.jobs().flatMap(x => x.items).length === 3);
   assert.deepEqual((await check(m, j.job_id)).results, []);
 }));
+
+test('a label in a search never matches a name Claude can see', () => using({ files: { 'Ada Quill bill.md': 'Client: Ada Quill', 'note.md': 'Ada Quill called.', 'other.md': 'Client: Bo Marsh' } }, async m => {
+  level(m, 'auto'); m.core.levels.changePrivacy('docs', { file_names: 'shown' }, yes);
+  const first = await finish(m.core, (await m.core.startJob(me, ask([COPY], { trial: 3 }))).job_id);
+  const label = /\[name \d+\]/.exec(JSON.stringify(first.results.find(r => r.file.includes('bill'))))![0];
+  const by = (look_in: string) => m.core.startJob(me, ask(undefined, { instruction: 'Say what this is.', find: { words: [label], look_in } }));
+  await assert.rejects(by('names'), code('nothing_to_do'), 'with the person picking');
+  changeLimit(m.home, 'picking', 'claude', true);
+  await assert.rejects(by('names'), code('nothing_to_do'), 'and with Claude picking');
+  assert.equal((await by('text_and_names')).units, 2, 'the text still counts');
+}));
+
+test('what the person does after a job they share stays theirs', () => using({}, async m => {
+  const look = async (id: string) => { const { results, progress } = await check(m, id); return { results, progress } };
+  follow(m, 'doubts'); level(m, 'auto');
+  const r = await finish(m.core, (await m.core.startJob(me, ask([COPY, LOOK]))).job_id), was = await look(r.job_id);
+  m.core.work.edit(r.job_id, 'u2', 0, { values: { client: 'Someone Else' } });
+  await m.core.work.redo(r.job_id, ['u1', 'u2'], 'Look again.'); await settled(m, r.job_id);
+  assert.deepEqual(await look(r.job_id), was);
+  m.core.work.discard(r.job_id);
+  const asked = m.fake.requests.length;
+  assert.deepEqual(await look(r.job_id), was);
+  const again = await finish(m.core, (await m.core.startJob(me, ask(undefined, { redo: { job_id: r.job_id, units: ['u2'], note: 'Look again.' } }))).job_id);
+  assert.equal(again.results.length, 1, 'its own first round is still there');
+  assert.ok(!m.fake.requests.slice(asked).some(q => JSON.stringify(q).includes('Someone Else')), 'and starts from what Claude was told about');
+}));
+
+test('progress is fixed when the first run ends, and Claude can\'t stop what the person starts later', () => using({ model: { answer: worker, delayMs: 40 } }, async m => {
+  follow(m, 'progress');
+  const { job_id } = await m.core.startJob(me, ask([COPY]));
+  await settled(m, job_id);
+  const was = (await check(m, job_id)).progress;
+  await m.core.work.redo(job_id, ['u1', 'u2', 'u3'], 'Look again.');
+  assert.deepEqual((await check(m, job_id)).progress, was);
+  await m.core.cancelJob(me, { job_id });
+  assert.equal(state(m, job_id), 'running');
+  await settled(m, job_id); assert.equal(state(m, job_id), 'done');
+  m.core.work.discard(job_id);
+  assert.deepEqual((await check(m, job_id)).progress, was);
+  // Its own first run it may stop.
+  const mine = await m.core.startJob(me, ask([COPY]));
+  await m.core.cancelJob(me, { job_id: mine.job_id });
+  assert.equal(state(m, mine.job_id), 'stopped');
+}));
+
+for (const l of ['auto', 'bypass'] as const) test(`tightening in the middle of a shared job holds every answer still to come, at ${l}`, () => using({ files: files(7), model: { answer: worker, delayMs: 15 } }, async m => {
+  follow(m, 'answers'); m.core.levels.change('docs', l, { confirm: true, minutes: 5 });
+  const { job_id } = await m.core.startJob(me, ask([COPY]));
+  await until(() => m.core.desk.results(job_id).length);
+  changeFollow(m.home, 'docs', m.docs, 'nothing');
+  const sent = m.core.desk.results(job_id).length;
+  await until(() => m.core.desk.results(job_id).length + m.core.desk.jobs().flatMap(j => j.items).length === 7);
+  assert.equal(m.core.desk.results(job_id).length, sent);
+  assert.ok(sent < 7);
+}));
+
+test('deleting results the person kept to themselves leaves no trace Claude could read', () => using({}, async m => {
+  changeLimit(m.home, 'keep_results', 'disk', true);
+  const { job_id } = await m.core.startJob(me, ask([COPY]));
+  await m.core.work.start(job_id); await settled(m, job_id);
+  await m.restart();
+  await later(20);
+  const before = new Date().toISOString(), n = (await m.events()).length;
+  assert.equal(m.core.records.plan(0, ['results']).counts.results, 1);
+  m.core.records.remove(before, ['results'], true);
+  assert.equal(readdirSync(storedDir(m.home)).length, 0); assert.equal(state(m, job_id), undefined);
+  assert.ok(!(await m.events()).slice(n).some(e => e.type === 'records.deleted'));
+}));

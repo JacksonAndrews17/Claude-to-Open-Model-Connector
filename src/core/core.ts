@@ -56,7 +56,7 @@ import { UNCHOSEN } from '../setup.ts';
 import { budget, split, splitPages, tokens } from './split.ts';
 import { fits } from '../work/ask.ts';
 import { ALL_FILES, createWork, newPiece } from '../work/work.ts';
-import type { Engine, Piece, Plan } from '../work/work.ts';
+import type { Engine, Piece, Plan, Shown } from '../work/work.ts';
 import { createStored } from '../work/stored.ts';
 import { createUnseen } from '../work/unseen.ts';
 import { toCheck } from '../work/to-check.ts';
@@ -75,6 +75,8 @@ interface Job {
   again?: { run: Run; units: Unit[]; rounds: Map<string, number> };
   /** A private job with steps whose doubtful answers Claude hears about, as the person had chosen when it began. */
   doubts?: true;
+  /** Such a job as it was when it ended. What the person does with it afterwards is theirs, so Claude's view and its own rounds rest on this. */
+  then?: Plan;
   /** Missing for a job read back from the log after a restart. */
   run?: Run;
   wake: Set<() => void>;
@@ -84,7 +86,7 @@ interface Run {
   /** A job with steps, and the texts of a private job while it runs, for an answer made from all of them. */ plan?: Plan; texts?: { rel: string; text: string; known: Secret[]; scanned?: boolean }[]; length?: string; /** Every file is read and the plan has its outcome. */ settled?: true; /** The piece that puts all files together. It waits for the others. */ last?: Unit;
 }
 /** A job whose results stay with the person. This is all Claude gets to see of it, so nothing in it changes, unless the person had chosen to show progress when it began. */
-interface Kept { id: string; source: string; mode: Mode; progress?: true }
+interface Kept { id: string; source: string; mode: Mode; progress?: Shown }
 interface Slot { n: number; state: 'idle' | 'working' | 'retrying'; since: string; role?: string; job?: string; unit?: { id: string; index: number; of: number } }
 
 const ENDED: ReadonlySet<JobStatus> = new Set(['done', 'failed', 'cancelled']);
@@ -254,14 +256,14 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const SEARCH_KEEP_MS = 10 * 60_000, MOST_OPEN_SEARCHES = 3;
   const forget = (k: string) => { searches.get(k)?.search.stop(); searches.delete(k) };
   const sweepSearches = () => { for (const [k, s] of searches) if (Date.now() >= s.until) forget(k) };
-  async function searchFor(s: ReadySource, find: Find, nameOf: (rel: string) => string, signal?: AbortSignal) {
+  async function searchFor(s: ReadySource, find: Find, nameOf: (rel: string) => string, signal?: AbortSignal, textOnly?: ReadonlySet<string>) {
     sweepSearches();
-    const k = JSON.stringify([s.id, s.root, s.mode, find]), until = Date.now() + SEARCH_KEEP_MS;
+    const k = JSON.stringify([s.id, s.root, s.mode, find, [...textOnly ?? []]]), until = Date.now() + SEARCH_KEEP_MS;
     let held = searches.get(k);
     if (!held) {
       if (searches.size >= MOST_OPEN_SEARCHES) throw new LwError('still_searching', 'Several searches are already running. Finish those first.');
       const read = async (rel: string) => { const now = sources.get(s.id); if (now.root !== s.root || now.mode !== s.mode) throw new LwError('path_blocked', 'That folder has changed.'); return typedText(sources, s.id, rel) };
-      searches.set(k, held = { search: startSearch({ find, files: async () => (await sources.list(s.id)).files, read, nameOf }), until });
+      searches.set(k, held = { search: startSearch({ find, files: async () => (await sources.list(s.id)).files, read, nameOf, ...(textOnly && { textOnly }) }), until });
     }
     held.until = until;
     const { search } = held;
@@ -277,7 +279,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   }
   /** Nothing about a source that is gone stays in memory. Its id may be used again. */
   function removed(source: string) {
-    for (const j of jobs.values()) if (j.source === source) { end(j, 'cancelled', { kind: 'person' }); delete j.again }
+    for (const j of jobs.values()) if (j.source === source) { end(j, 'cancelled', { kind: 'person' }); delete j.again; delete j.then }
     work.dropSource(source); tried.delete(source); asks.drop(source); for (const k of searches.keys()) if (JSON.parse(k)[0] === source) forget(k);
     desk.forgetNames(source); copies.clear(source); preview.forget(); chat.clear();
   }
@@ -382,6 +384,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       // Claude wrote the checks of a private job. Unless the person lets it know what they find, they run after everything it could notice, so they can't change any of that.
       if (j.mode === 'private' && !j.doubts && j.done && work.hasChecks(plan)) unseen.add({ plan, pieces: plan.pieces.filter(x => !x.fail), checks: true, run: { model, modelName, context, wishes, root } });
       else work.ended(plan, j.done ? 'done' : 'failed', j.done ? undefined : plan.pieces.find(x => x.fail)?.fail);
+      if (j.doubts) j.then = work.branch(plan, j.id);
     }
     if (j.mode === 'private') {
       desk.unitsDone(j.id);
@@ -573,7 +576,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     if (j.mode === 'private') {
       if (!s?.ready) throw new LwError(s?.not_ready_reason ?? 'unknown_source', 'This folder is not available any more, so its results are held.');
       if (!desk.has(j.id)) throw new LwError('server_restarted', 'Results from private folders are kept in memory only. They are gone because Halfdoor restarted or the person deleted old records. Run the job again if you still need them.');
-      const p = told(j) ? work.get(j.id) : undefined;
+      const p = told(j) ? j.then ?? work.get(j.id) : undefined;
       return p ? desk.results(j.id).map(r => { const x = [...p.pieces, p.all].find(y => y.id === r.unit_id); return x && work.doubts(p, x).length ? { ...r, doubts: [DOUBTFUL] } : r }) : desk.results(j.id);
     }
     if (!s || s.mode === 'private') throw new LwError('private_mode_unavailable', 'This folder is private now, so its results are held.');
@@ -586,6 +589,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
 
   /** What the person chose for this folder's full jobs, now. */
   const follows = (source: string): Follow => { const s = sources.all().find(x => x.id === source); return s?.mode === 'private' ? followOf(home, s.id, s.root) : 'nothing' };
+  /** Answers from every file reach Claude only while the person allows it. After that each new one waits for them. */
+  const heldFor = (source: string) => () => !atLeast(follows(source), 'answers');
   /** Whether Claude hears about doubts in this private job: only if that was allowed when it began and still is. */
   const told = (j: Job) => !!j.doubts && follows(j.source) === 'doubts';
 
@@ -631,7 +636,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     if (old.source !== s.id) throw new LwError('bad_input', 'That job was about another source.');
     if (old.mode !== s.mode || (s.mode === 'private' && !told(old))) throw new LwError('private_mode_unavailable', 'In a private folder only the person can have pieces of a job done again. Start a new job instead.');
     if (!ENDED.has(old.status)) throw new LwError('bad_input', 'This job is still running. Wait until it has finished.');
-    const was = work.get(job_id), plain = old.again;
+    const was = old.then ?? work.get(job_id), plain = old.again;
     if (!was && !plain) throw new LwError('server_restarted', 'Halfdoor has no memory of how this job was done, because it restarted or the job is old. Start a new job with find to pick the files.');
     const wanted = [...new Set(ids)], id = nextId(), label = safeLine(i.label, 120), missing = () => new LwError('bad_input', 'That job has no such units. Take unit_id from its results.');
     const context = (await model.probe().catch((e: unknown) => { if (mustChoose()) core.onWaiting?.(); throw e })).context_tokens, now = sources.get(s.id);
@@ -647,7 +652,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       work.again(plan, pieces, filled.text, 'claude');
       if (secret) {
         stay();
-        desk.open({ job_id: id, label, instruction: `Done again, because: ${note}`, source: s.id, named: [...plan.steps.flatMap(x => book.fill(x.instruction ?? '').used), ...filled.used].map(u => u.secret), stands_for: filled.used.map(({ label: l, value }) => ({ label: l, value })), wishes });
+        desk.open({ job_id: id, label, instruction: `Done again, because: ${note}`, source: s.id, named: [...plan.steps.flatMap(x => book.fill(x.instruction ?? '').used), ...filled.used].map(u => u.secret), stands_for: filled.used.map(({ label: l, value }) => ({ label: l, value })), wishes, held: heldFor(s.id) });
       }
       plan.title = label; plan.model = cfg.model.name; work.add(plan);
       enqueue(c, newJob(c, id, s, label, units, { role: loadRoles(home).get('reader')!, instruction: '', root: s.root, model, modelName: cfg.model.name, context, wishes: wishText(wishes), length: lengthRule(home), plan, ...(all && { last: units.at(-1)! }) }, secret), units, 0);
@@ -695,7 +700,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     onDeleted({ jobs: gone, names }) {
       if (names) lastNames = '';
       // What is still in memory goes too, or Claude could fetch it again.
-      for (const id of gone) { const j = jobs.get(id); if (j) j.results = []; desk.forget(id); const p = work.get(id); if (p && !p.seen && p.state !== 'running') work.discard(id) }
+      for (const id of gone) { const j = jobs.get(id); if (j) { j.results = []; delete j.then } desk.forget(id); const p = work.get(id); if (p && !p.seen && p.state !== 'running') work.discard(id) }
     },
   });
 
@@ -792,9 +797,10 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         let search: ToolOutput<'start_job'>['search'];
         if (!pick) {
           // Matched against what Claude may see of a name, so a match can't confirm a hidden word.
-          // Where the person lets Claude pick, a label from an earlier result works as a search word here too.
-          const look = i.find && hush ? { ...i.find, words: i.find.words.map(w => numbers.of(s.id).fill(w).text) } : i.find;
-          const found = look && await searchFor(s, look, rel => hush ? safeName(hush, rel) : rel, signal);
+          // Where the person lets Claude pick, a label from an earlier result works as a search word for the text, and never for names.
+          const fills = !!hush && limits.picking === 'claude' && s.kind !== 'mail' && i.find?.look_in === 'text_and_names', real = new Set<string>();
+          const look = i.find && fills ? { ...i.find, words: i.find.words.map(w => { const f = numbers.of(s.id).fill(w); if (f.used.length) real.add(f.text); return f.text }) } : i.find;
+          const found = look && await searchFor(s, look, rel => hush ? safeName(hush, rel) : rel, signal, real);
           const all = found ? undefined : await sources.list(s.id, pickWaitMs);
           if (all?.counting) throw new LwError('too_large', 'This folder is big and is still being looked through. Try again in a minute.');
           files = found ? best(found.hits.values(), i.find!.max_files).map(h => h.rel) : all!.files.map(f => f.rel);
@@ -837,16 +843,16 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
             id, source: s.id, root: s.root, mode: s.mode, title: label, ...(i.trial && { trial: files.length }), results_to: to, steps, ...(i.result && { wanted: i.result }), seen, pool, state: 'to_start', model: use.name,
             asked: new Map(steps.flatMap(x => x.instruction ? [[x.id, s.mode === 'private' ? book.fill(x.instruction).text : x.instruction]] : [])),
             shapes: new Map(steps.flatMap(x => x.output_schema ? [[x.id, listShape(x.output_schema, x.instruction)]] : [])),
-            chosen: new Map(), marks: new Map(), saved: false, rounds: { count: new Map(), better: 0 },
+            chosen: new Map(), marks: new Map(), saved: false, rounds: { count: new Map(), better: 0, claude: new Map(), helped: 0 },
             pieces: files.map((rel, k) => newPiece(`u${k + 1}`, rel, seen && s.mode === 'private' ? book.file(rel) : rel)), all: newPiece(`u${files.length + 1}`, ALL_FILES, ALL_FILES),
           };
           work.output(plan); checkRoom(plan, context, wishText(wishes));
           if (s.mode === 'private') stay();
           const common = { job_id: id, skipped, mode: s.mode, ...(search && { search }), plan: shownPlan(plan) };
           if (!seen) {
-            const shows = s.mode === 'private' && atLeast(follow, 'progress');
-            kept.set(id, { id, source: s.id, mode: s.mode, ...(shows && { progress: true }) });
-            if (shows) plan.shows = true;
+            const shows: Shown | undefined = s.mode === 'private' && atLeast(follow, 'progress') ? {} : undefined;
+            kept.set(id, { id, source: s.id, mode: s.mode, ...(shows && { progress: shows }) });
+            if (shows) plan.shows = shows;
             called(c, 'start_job', id); logged = true;
             log.append({ type: 'job.with_person', job_id: id, mode: s.mode, actor: c.person ? { kind: 'person' } : claude(c), source_id: s.id, label });
             work.add(plan); stay();
@@ -857,7 +863,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
           }
           for (const x of [...plan.pieces, ...needsAll(plan) ? [plan.all] : []]) units.push({ id: x.id, index: units.length + 1, rel: x.rel, tries: 0, ...(s.mode === 'private' && { alias: x.label }), piece: x });
           plan.state = 'running'; work.add(plan);
-          if (s.mode === 'private') desk.open({ job_id: id, label, instruction, source: s.id, named: asked.used.map(u => u.secret), stands_for, wishes });
+          if (s.mode === 'private') desk.open({ job_id: id, label, instruction, source: s.id, named: asked.used.map(u => u.secret), stands_for, wishes, ...(full && { held: heldFor(s.id) }) });
           logged = true;
           enqueue(c, newJob(c, id, s, label, units, { role, instruction: '', root: s.root, model: use.model, modelName: use.name, context, wishes: wishText(wishes), length: lengthRule(home), plan, ...(needsAll(plan) && { last: units.at(-1)! }) }, full && follow === 'doubts'), units, skipped);
           return { ...common, units: units.length };
@@ -888,10 +894,9 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     async checkJob(c, i, signal) {
       reload(); called(c, 'check_job', i.job_id);
       const own = kept.get(i.job_id);
-      const at = own?.progress && atLeast(follows(own.source), 'progress') ? work.jobs().find(x => x.job_id === own.id) : undefined;
-      if (own && at) {
-        const ended = at.state !== 'running' && at.state !== 'to_start', left = at.files - at.done - at.failed;
-        return { job_id: own.id, status: 'with_person', mode: own.mode, progress: { ...nothing, units: at.files, done: at.done, failed: at.failed, [ended ? 'cancelled' : 'queued']: left }, note: UNTRUSTED_NOTE, say: WITH_PERSON_PROGRESS_NOTE, results: [], next_after: 0, more: false, failed_units: [] };
+      if (own?.progress && atLeast(follows(own.source), 'progress')) {
+        const { end } = own.progress, now = end ? undefined : work.get(own.id), done = end?.done ?? now?.pieces.filter(x => x.done && !x.fail).length ?? 0, failed = end?.failed ?? now?.pieces.filter(x => x.fail).length ?? 0, left = end?.left ?? (now ? now.pieces.length - done - failed : 0);
+        return { job_id: own.id, status: 'with_person', mode: own.mode, progress: { ...nothing, units: done + failed + left, done, failed, [end ? 'cancelled' : 'queued']: left }, note: UNTRUSTED_NOTE, say: WITH_PERSON_PROGRESS_NOTE, results: [], next_after: 0, more: false, failed_units: [] };
       }
       if (own) return { job_id: own.id, status: 'with_person', mode: own.mode, progress: nothing, note: UNTRUSTED_NOTE, say: WITH_PERSON_NOTE, results: [], next_after: 0, more: false, failed_units: [] };
       const j = getJob(i.job_id);
@@ -935,9 +940,9 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       called(c, 'cancel_job', i.job_id);
       const own = kept.get(i.job_id);
       if (own) {
-        // Only what the person has not started is called off, or what Claude started itself and may follow. The answer is the same either way.
+        // Only what the person has not started is called off, or the first run of what Claude started itself and may follow. The answer is the same either way.
         const p = work.get(own.id);
-        if (p?.state === 'to_start' || (p?.state === 'running' && own.progress && atLeast(follows(own.source), 'progress'))) work.stop(p.id);
+        if (p?.state === 'to_start' || (p?.state === 'running' && own.progress && !own.progress.end && atLeast(follows(own.source), 'progress'))) work.stop(p.id);
         return { job_id: own.id, status: 'with_person', progress: nothing };
       }
       const j = getJob(i.job_id);
