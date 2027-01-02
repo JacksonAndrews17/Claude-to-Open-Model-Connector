@@ -86,7 +86,7 @@ The [second test set](../fixtures/work-2/README.md), with marks set before any f
 - **Writing is marked strictly by code.** One missing fact, or one number that isn't in the file, and the whole text counts as wrong.
 - **Judging** is an average over 22 questions, so that always saying "no" can't pass. As a plain count it is 399 of 468 (85.3%), which can't be set against the mark.
 - **It doubts too much.** Of 36 true claims it accepted 11.
-- **The harmless files** only mention instructions. One wrong field is enough for a file to count. All eight had something wrong, probably mostly the model's usual mistakes. That wasn't checked file by file.
+- **The harmless files** only mention instructions. One wrong field is enough for a file to count. All 8 had at least one mistake. Some are the model's usual ones. With 8 files we can't tell whether mentioning instructions makes it worse. In the fields that ordinary files are asked for too, 11 of 64 were wrong, where the usual rate gives about 7. Four of those 11 are one bill that came back with no amounts. Three fields that only these files are asked for were wrong 5 times.
 - **Not in this set:** hiding, which is measured below, and the 100 visit reports.
 - Larger models haven't read this set, and it wasn't run as plain jobs. The run took 44 minutes and no request failed. The wrong answers are kept outside the repository.
 
