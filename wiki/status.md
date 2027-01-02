@@ -30,6 +30,6 @@ Two of nine marks were met: sorting, and wrong claims let through. [Every mark, 
 
 **A second model on the same set.** NVIDIA's Nemotron 3.5 Bolt E4B, without its image reader, met four of nine marks. It reads better than `qwen3.5:4b` and writes worse. [Its figures](stage-0.md#nvidias-nemotron-35-bolt-e4b-on-the-same-set).
 
-Not yet tried: other models on the second set, LM Studio, and whether the score predicts how well real jobs go.
+Not yet tried: more models on the second set, LM Studio, and whether the score predicts how well real jobs go.
 
 Run the tests with `npm install` and `npm test`. Node 22.18 or newer.
