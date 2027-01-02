@@ -34,6 +34,11 @@ const gapsIn = (d: WorkDocument) => d.edited ? d.gaps.filter(g => d.text.include
 const doubts = (m: { doubts: { code: string; why: string }[] }, skip?: string) => [...new Set(m.doubts.filter(d => d.code !== skip).map(d => oneLine(d.why)))];
 
 /** A file that gave nothing is never passed over in silence. */
+/** What a doubt of the model's own check is worth is said beside each, because a saved row travels alone. */
+const withWorth = (r: WorkResult, m: { doubts?: { code: string; why: string; by_model?: true }[] }) => r.about_checks && m.doubts?.some(d => d.by_model) ? [r.about_checks] : [];
+/** Why a file behind one answer about all files is named with it. */
+const asideWhy = (f: NonNullable<WorkResult['aside']>[number]) => f.why === 'nothing_found' ? 'The model found nothing in this file, so nothing from it is in the result. Look whether that is right.'
+  : `${f.total === 'left_out' ? 'Left out of the total. The' : f.total === 'counted' ? 'Counted in the total, though the' : 'May not belong here. The'} model took this for another kind of file than the job asks about. Look whether that is right.`;
 const nothing = (f: WorkResult['empty'][number]) => ['Nothing was found in this file. A model can miss things, so look whether that is right.', ...doubts({ doubts: (f.doubts ?? []).filter(d => d.code !== 'nothing_found') })].join(' ');
 /** A name no column of the result has. */
 const unused = (taken: string[], ...names: string[]) => names.find(n => !taken.some(t => t.toLowerCase() === n.toLowerCase())) ?? names.at(-1)!;
@@ -48,11 +53,12 @@ export function asTable(r: WorkResult): Table {
     columns: [{ title: unused(titles, 'File', 'From file', 'File it came from'), type: 'text' }, ...columns, { title: unused(titles, 'To check', 'Check this', 'Halfdoor: to check'), type: 'text' }],
     rows: [
       ...made.map(m => {
-        const why = [...doubts(m, 'gap'), ...m.gaps.map(g => `Still to fill in: ${g}.`)];
+        const why = [...doubts(m, 'gap'), ...withWorth(r, m), ...m.gaps.map(g => `Still to fill in: ${g}.`)];
         return { cells: [m.file ?? NO_FILE, ...columns.map(c => m.values[c.key]), why.join(' ')], mark: why.length > 0 };
       }),
       ...r.failures.map(f => without(f.file, failedWhy(f.why))),
-      ...r.empty.map(f => without(f.file, nothing(f))),
+      ...r.empty.map(f => without(f.file, [nothing(f), ...withWorth(r, f)].join(' '))),
+      ...(r.aside ?? []).map(f => without(f.file, asideWhy(f))),
     ],
   };
 }
@@ -73,9 +79,10 @@ function notes(r: WorkResult, docs: { d: WorkDocument; name: string }[]): string
   const part = (title: string, lines: string[]) => lines.length ? [`## ${title}`, lines.map(l => `- ${l}`).join('\n')] : [];
   const out = [
     ...part('Files with no answer', r.failures.map(f => `${oneLine(f.file)}: ${failedWhy(f.why).slice('No answer: '.length)}`)),
-    ...part('Files where nothing was found', r.empty.map(f => `${oneLine(f.file)}: ${nothing(f).slice('Nothing was found in this file. '.length)}`)),
+    ...part('Files where nothing was found', r.empty.map(f => `${oneLine(f.file)}: ${[nothing(f).slice('Nothing was found in this file. '.length), ...withWorth(r, f)].join(' ')}`)),
+    ...part('Files that gave nothing to the result, or may not belong in it', (r.aside ?? []).map(f => `${oneLine(f.file)}: ${asideWhy(f)}`)),
     ...part('Documents to check', docs.flatMap(({ d, name }) => {
-      const why = [...doubts(d, 'gap'), ...gapsIn(d).map(g => `Still to fill in: ${g}.`)];
+      const why = [...doubts(d, 'gap'), ...withWorth(r, d), ...gapsIn(d).map(g => `Still to fill in: ${g}.`)];
       return why.length ? [`${name}${d.file && stem(d.file) !== name ? ` (from ${d.file})` : ''}: ${why.join(' ')}`] : [];
     })),
   ];
@@ -155,7 +162,7 @@ export function createSaver(o: {
       const all = [`${bare(`# ${oneLine(r.title)}`)}\n\n${first}`, ...rest];
       return [{ file: `${safeStem(name)}.${format}`, bytes: one([...all.slice(0, -1), signed(all.at(-1)!)]) }];
     }
-    const only = docs.length === 1 && !r.failures.length && !r.empty.length, free = names();
+    const only = docs.length === 1 && !r.failures.length && !r.empty.length && !r.aside?.length, free = names();
     // A single text is saved exactly as the person read it.
     const whole = (t: string) => format === 'docx' ? docx(signed(t), note) : Buffer.from(signed(t));
     const named = docs.map(d => ({ d, file: free(only ? name : d.title.trim() || basename(stem(d.file ?? name)), format) }));
