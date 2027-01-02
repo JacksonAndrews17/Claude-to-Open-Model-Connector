@@ -36,22 +36,25 @@ export interface Steer {
 export function createSteer(o: { home: string; on: () => boolean; files?: ModelFiles; script?: string; quietMs?: number; list?: readonly { name: string; url: string; bytes: number; sha256: string }[] }): Steer {
   const list = o.list ?? STEER_FILES, here = o.files ?? (() => { const f = present(modelsDir(o.home), list); return f && { model: f[0]!, words: f[1]! } });
   const runner = createRunner<number>(here, 'steer-child', r => typeof r === 'number' && r >= 0 && r <= 1, { ...(o.script && { script: o.script }), ...(o.quietMs && { quietMs: o.quietMs }) });
-  let getting: { abort: AbortController; done: number } | undefined, failed = false;
+  let getting: { abort: AbortController; done: number } | undefined, failed = false, before: Promise<void> = Promise.resolve();
   return {
     get ready() { return o.on() && !!here() },
     async look(text, signal) {
       let found = false;
       const complete = await runner.each(text, pieces(text, PIECE), signal, sure => { found ||= sure > SURE });
-      return { found, complete };
+      // Files that went away in the meantime looked at nothing.
+      return { found, complete: complete && !!here() };
     },
     state: () => getting ? { state: 'downloading', mb: STEER_MB, done: getting.done } : { state: here() ? 'here' : failed ? 'failed' : 'missing', mb: STEER_MB },
     add() {
       if (getting || here()) return;
       const g = getting = { abort: new AbortController(), done: 0 };
       failed = false;
-      void download(modelsDir(o.home), list, { signal: g.abort.signal, progress: n => { g.done = n } }).catch(() => { failed = !g.abort.signal.aborted }).finally(() => { if (getting === g) getting = undefined });
+      // One that was just stopped first clears up after itself.
+      before = before.then(() => { g.abort.signal.throwIfAborted(); return download(modelsDir(o.home), list, { signal: g.abort.signal, progress: n => { g.done = n } }) })
+        .catch(() => { if (getting === g) failed = true }).finally(() => { if (getting === g) getting = undefined });
     },
-    stop() { getting?.abort.abort() },
+    stop() { getting?.abort.abort(); getting = undefined },
     remove() {
       if (getting) throw new LwError('bad_input', 'It is still downloading. Stop that first.');
       runner.rest();

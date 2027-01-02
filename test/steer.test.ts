@@ -41,6 +41,11 @@ test('when it breaks, hangs or answers nonsense, that is an unfinished check', a
   for (const [body, ms] of [['process.exit(1)'], ['', 400], ['say({ id: r.id, marks: 7 })'], ['say({ id: r.id, marks: "yes" })']] as [string, number?][]) assert.deepEqual(await helper(t, body, ms).look('Some text.', signal), { found: false, complete: false }, body);
 });
 
+test('files that went away count as an unfinished check', async t => {
+  const s = createSteer({ home: dir(t), on: () => true }); t.after(() => s.close());
+  assert.deepEqual(await s.look('Some text.', signal), { found: false, complete: false });
+});
+
 test('it is added with one press, kept only if it is exactly the expected file, and can be removed', async t => {
   const home = dir(t), good = Buffer.from('the model'), sha256 = createHash('sha256').update(good).digest('hex');
   let hold = false;
@@ -55,7 +60,8 @@ test('it is added with one press, kept only if it is exactly the expected file, 
   assert.throws(() => s.remove(), { code: 'bad_input' });
   await new Promise(ok => setTimeout(ok, 50)); s.stop();
   assert.equal(await done(s), 'missing', 'stopping is not a failure');
-  hold = false; s.add();
+  s.add(); await new Promise(ok => setTimeout(ok, 50)); s.stop();
+  hold = false; s.add(); assert.equal(s.state().state, 'downloading', 'also right after a stop');
   assert.equal(await done(s), 'here'); assert.equal(s.ready, true);
   s.remove();
   assert.deepEqual([s.state().state, s.ready, existsSync(join(home, 'models', 'b'))], ['missing', false, false]);

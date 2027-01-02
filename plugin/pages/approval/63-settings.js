@@ -78,7 +78,7 @@
       const off = data.limits.steer_check === 'off', pct = s.done ? Math.min(99, Math.round(s.done / s.mb / 10000)) : 0;
       const text = s.state === 'here' ? (off ? 'It is off. Remove it to get ' + s.mb + ' MB back' : 'It warns you about a file. It misses some, and is sometimes wrong')
         : s.state === 'downloading' ? 'Downloading, ' + pct + '%'
-        : (s.state === 'failed' ? 'The download did not finish. ' : '') + 'A small model that warns you about more files. It misses some, and is sometimes wrong. It downloads once from huggingface.co, then works on this computer, and each file takes a little longer';
+        : (s.state === 'failed' ? 'The download did not finish. ' : '') + 'A small model that warns you about more files. It misses some, and is sometimes wrong. It downloads once from huggingface.co, then works on this computer, and adds a second or two for each page';
       return ['steer_check', '', text, () => (s.state === 'here' ? el('div', { class: 'row' }, limitRow('steer_check', [['on', 'On'], ['off', 'Off']]), off ? button('Remove', press('/api/steer-remove', 'Removed.', 'steer-add'), { class: 'quiet', fid: 'steer-remove' }) : null)
         : s.state === 'downloading' ? button('Stop', press('/api/steer-stop', 'Stopped.', 'steer-add'), { class: 'quiet', fid: 'steer-stop' })
         : button('Add, ' + s.mb + ' MB', press('/api/steer-add', 'The download has started.', 'steer-stop'), { fid: 'steer-add' })), 'Extra check for text that gives an AI orders', 'prompt injection planted hidden instruction attack small model specialist'];
