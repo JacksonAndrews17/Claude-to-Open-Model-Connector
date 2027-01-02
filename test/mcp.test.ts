@@ -48,7 +48,7 @@ const core: Core = {
   }),
   cancelJob: async () => { throw new LwError('unknown_job', 'There is no job called job_7.') },
   floorStatus: async () => ({
-    server_time: '2026-01-01T00:00:00.000Z', last_seq: 1, stopped: false, model: { name: 'stub', online: true, max_parallel: 2 },
+    server_time: '2026-01-01T00:00:00.000Z', last_seq: 1, stopped: false, paused: false, model: { name: 'stub', online: true, max_parallel: 2 },
     running: 0, queued: 0, chars_to_claude: 0, workers: [], jobs: [], sources: [],
   }),
   floorEvents: async () => ({ events: [{ v: 1, seq: 1, ts: '2026-01-01T00:00:00.000Z', type: 'floor.stopped', actor: { kind: 'person' } }], last_seq: 1, more: false }),
@@ -61,11 +61,17 @@ const core: Core = {
   stopEverything: async () => {}, resume: async () => {}, busy: () => false, close: async () => {},
 };
 
+const pressed: string[] = [];
+Object.assign(core, { view: {
+  state: async () => ({ floor: await core.floorStatus(), may_start: false, with_you: [], kept: [] }),
+  press: async (p: { press: string; id?: string }) => { pressed.push(p.press); return p.press === 'open_job' ? { open: `work:${p.id}` } : {} },
+} });
+
 let daemon: Daemon;
 const realError = console.error;
 const opened: string[] = [];
 const setup = { ready: false, next: 'practice', say: 'x', computer: { system: 'mac', memory_gb: 16 }, app: { state: 'open', name: 'Ollama' }, privacy_check: 'ready', practice: 'not_run', folders: 0 };
-const page = { setup: { status: async () => setup, step: async (i: { step: string }) => { opened.push(i.step); return setup } }, openFloor: () => opened.push('floor'), openSetup: () => opened.push('setup'), nudge: () => opened.push('nudge'), open: () => opened.push('open'), close: async () => {} } as unknown as Page;
+const page = { bring: (show?: string) => opened.push(show ?? 'bring'), setup: { status: async () => setup, step: async (i: { step: string }) => { opened.push(i.step); return setup } }, openFloor: () => opened.push('floor'), openSetup: () => opened.push('setup'), nudge: () => opened.push('nudge'), open: () => opened.push('open'), close: async () => {} } as unknown as Page;
 
 before(async () => {
   console.error = () => {};
@@ -177,6 +183,24 @@ for (const [era, mode] of [['modern', { pin: '2026-07-28' }], ['legacy', 'legacy
       const r = await client.callTool({ name: 'show_floor', arguments: {} });
       assert.equal((r.structuredContent as { shown: string }).shown, 'chat');
       assert.deepEqual(opened, []);
+      assert.match((r.structuredContent as { say: string }).say, /^No job is running\. Claude has received nothing so far\./);
+
+      // The page carries the key for its buttons. Claude may be able to read it, so what the buttons may do is tested in view.test.ts.
+      const [page, ui] = await client.readResource({ uri: 'ui://halfdoor/room' }).then(x => [(x.contents[0] as { text: string }).text, (x.contents[0] as any)._meta.ui]);
+      assert.equal(ui.preferredDisplayMode, 'fullscreen');
+      const key = /const KEY = '([\w-]{32})'/.exec(page)![1]!;
+      const own = (await client.listTools()).tools.filter(t => t.name.startsWith('view_'));
+      assert.deepEqual(own.map(t => [t.name, (t._meta as any).ui.visibility]), [['view_state', ['app']], ['view_press', ['app']]]);
+      for (const [name, args] of [['view_state', {}], ['view_press', { press: 'stop_all' }]] as const) {
+        assert.equal((await client.callTool({ name, arguments: { key: 'x'.repeat(32), ...args } })).isError, true);
+      }
+      assert.deepEqual(pressed, []);
+      assert.equal(((await client.callTool({ name: 'view_state', arguments: { key } })).structuredContent as any).may_start, false);
+      assert.deepEqual((await client.callTool({ name: 'view_press', arguments: { key, press: 'stop_all' } })).structuredContent, { did: 'done' });
+      assert.deepEqual((await client.callTool({ name: 'view_press', arguments: { key, press: 'open_job', id: 'job_2' } })).structuredContent, { did: 'opened' });
+      assert.deepEqual([pressed.splice(0), opened.splice(0)], [['stop_all', 'open_job'], ['work:job_2']]);
+      assert.equal((await client.callTool({ name: 'view_press', arguments: { key, press: 'approve' } })).isError, true);
+      assert.equal((await client.callTool({ name: 'view_press', arguments: { key, press: 'stop_job' } })).isError, true);
     } finally { await client.close() }
   });
 }

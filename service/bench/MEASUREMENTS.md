@@ -270,3 +270,17 @@ Split by kind after the run, so this explains the result and doesn't replace it:
 - The writers were told to list homes described in words and family words used as names. Some of these say little alone ("next door"). They count all the same, because the marks were written first and together such words can point to a person.
 
 The writers' lists call a birth date `birthdate`, and the script only knew `dob`. Without that correction the figures were 72 and 51 of 1,560 (4.6% and 3.3%), which miss as well. No rule was changed after this run.
+
+## Looking only around the chosen lines, 2027-01-02
+
+The page shows the lines first and then looks for private details, in parts of 2,400 characters. The person can choose to have only the parts read that hold a chosen line. The fixed rules always read everything. Measured with `QUICK=1 node service/bench/measure.ts <set>`, on sets that were already seen, so this compares two ways and is no new leak figure.
+
+| | Parts read | Readable with no help, whole document read | Readable, only those parts read |
+|---|---|---|---|
+| `sets/ninth` | 147 of 180 | 0 of 511 | 0 of 511 |
+| `sets/tenth` | 123 of 177 | 19 of 443 | 19 of 443 |
+| `sets/eleventh` | 114 of 174 | 9 of 405 | 12 of 405 |
+
+On the other seven sets nearly every part holds a chosen line, and nothing changed. After good answers to the questions there was no difference on any set. **These files have three parts at most.** In a long document far more is skipped, and that has not been measured.
+
+One file of 110,000 characters (about 37 pages) in headless Chrome on a 4-core cloud machine: 35 seconds until the lines showed, then about 50 more for private details in all of it, or 6 seconds for only the parts with a chosen line. A photo of a page took 5 seconds until the lines showed, and a three-page scan 13.

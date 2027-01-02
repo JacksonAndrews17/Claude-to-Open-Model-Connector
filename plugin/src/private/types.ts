@@ -1,4 +1,6 @@
 /** What the approval page and the private-mode code agree on. Everything here stays on this computer. */
+import type { PageActs } from '../act/page.ts';
+import type { Offer } from '../guide/offers.ts';
 import type { Follow, Limits, StartLevel } from './agreed.ts';
 import type { Choices, WorkChoices } from './choices.ts';
 import type { Preset } from './presets.ts';
@@ -111,11 +113,12 @@ export interface PagePlace { label: string; paths: string[]; broad: boolean; add
 export interface PageBrowse { path: string; parent?: string; folders: { name: string; path: string; added: boolean }[]; more: number }
 
 export interface PageState {
-  server_time: string; stopped: boolean; model: string;
+  server_time: string; stopped: boolean; /** The person paused all jobs. */ paused?: true; model: string;
   /** Goes up when the person asks for the window while it is already open. */
   show: number;
   /** Where the floor asked the open window to go. Same values as SHOW in page.ts. */
   show_first?: string;
+  /** A button inside Claude asked for it. */ show_from_claude?: true;
   approval: { bypass_minutes: number; max_release_chars: number };
   /** Starting choices by kind of paperwork, and the sentence shown with them. */
   presets: readonly Preset[]; preset_note: string;
@@ -128,6 +131,7 @@ export interface PageState {
   /** The person's own words, hidden in every private folder. */
   everywhere: string[];
   /** How a folder that is added from now on starts. */ start_level: StartLevel;
+  /** Newer versions. `ask`: the person has not said yet whether Halfdoor may look. */ news?: PageNews & { ask?: true };
   /** The newest job failed as a whole. */ ended_early?: { label: string; model_off: boolean };
   /** The model app is not answering, so a running job waits for it. */ model_off?: true;
   /** The model is not on this computer. Shown on every screen. `agreed`: private folders may use it. */
@@ -139,6 +143,7 @@ export interface PageState {
   form_gone?: string[];
   /** The real details behind stand-ins Claude was given are still in memory. */
   names_kept: boolean;
+  /** Acting on websites: the choices, the sites and the tasks. */ acts?: PageActs;
   /** Jobs with steps, newest first. */ work?: PageWork[]; /** And those kept for next time. */ kept?: PageKept[];
   /** Mailboxes, which are in `folders` too. */
   mail?: MailState;
@@ -156,6 +161,23 @@ export interface PageWorkJob { job: WorkJob; result?: WorkResult; /** Ways to sa
 export type PageKept = Pick<KeptJob, 'id' | 'title' | 'for_what'>;
 /** `where` is the folder's own name. */
 export type PageSaved = Saved & { where: string };
+
+/** Newer versions. Nothing here came from the web as text: only checked version numbers. */
+export interface PageNews {
+  version: string; /** When it last got an answer. */ looked_at?: string;
+  /** `how`: the download for this computer, the release page, or Claude Code's own update. `later`: the person put it off. */
+  newer?: { version: string; security: boolean; how: 'file' | 'page' | 'plugin'; later?: true };
+}
+/** What Halfdoor keeps, for the page that can delete it. */
+export interface PageKeeps {
+  bytes: Record<'history' | 'results' | 'jobs' | 'choices' | 'mail' | 'programs', number>;
+  /** Things in the data folder that Halfdoor did not make. They stay. */ others: number; /** Part of it is somewhere else, through a link the person made. */ linked: boolean;
+  folders: number; mailboxes: number; /** Halfdoor is in the person's apps. */ app: boolean; /** The made-up letters are in the home folder. */ practice: boolean;
+  /** Claude Code was told to stay out of private folders. Those lines stay. */ blocked: boolean;
+  /** In Ollama, and of the kinds Halfdoor downloads. Each is only deleted if ticked. */ models: { name: string; title: string; gb: number }[];
+}
+/** What was left after deleting everything. */
+export interface PageErased { ok: true; /** Something could not be deleted. */ files: boolean; /** What is behind a link stays. */ linked: boolean; /** The window's own files go once it is closed. */ window: boolean; models: string[]; /** Has to be withdrawn at Microsoft. */ outlook: boolean; /** The mailbox could not be signed out. */ mail: boolean; app: boolean }
 
 /** All a terminal gets: what waits, and how many other things wait that only the window can show. */
 export interface TerminalState { server_time: string; elsewhere: number; jobs: Pick<PageJob, 'job_id' | 'label' | 'running' | 'items'>[] }
@@ -214,7 +236,7 @@ export interface JobSummary {
 }
 /** Everything the Settings screen shows. */
 export interface PageSettings {
-  choices: Choices; work: WorkChoices;
+  choices: Choices; work: WorkChoices; /** What this computer's region puts first in a date. */ dates_here?: 'day' | 'month';
   /** These two loosen a rule, so a looser one is refused without `confirm`. */ start_level: StartLevel; unread_chars: number; limits: Limits;
   /** What this computer can do. */ can: { icon: boolean };
   /** Only with `?models=1`, because looking for them takes a moment. */ models?: PageModels;
@@ -222,7 +244,8 @@ export interface PageSettings {
 export interface PageModels {
   chosen?: { name: string; app?: string; ready: boolean }; memory_gb: number;
   apps: { app: string; models: string[] }[];
-  offers: { name: string; tier: string; gb: number; about: string; suggested: boolean; fits: boolean; installed: boolean }[];
+  /** Memory of a separate graphics card. */ card_gb?: number;
+  /** Halfdoor's whole list, the two to four that suit this computer first. */ offers: Offer[];
   /** Exact names, in Ollama, of the models we tested for finding private details. */ hiding_tested: string[];
   download?: { name: string; state: 'running' | 'done' | 'failed' | 'cancelled'; done: number; total: number; message?: string };
 }
@@ -266,6 +289,10 @@ export interface ClaudeRecord {
  *                                                             first choice, need confirm: true. read can only go from full to details here
  *   POST /api/mail-signout  {source}                  -> {ok}
  *   POST /api/mail-disconnect {source}                -> {ok}      signs out and forgets the mailbox's settings
+ *   GET  /api/keeps                                   -> PageKeeps
+ *   POST /api/erase         {models, confirm: true}   -> PageErased   deletes everything Halfdoor keeps, then it closes
+ *   GET  /api/support                                 -> {text, email?}
+ *   POST /api/news-look | news-later | news-get | news-notes | ask-help   {} -> {ok}
  *   GET  /api/settings                                -> PageSettings
  *   POST /api/settings      {any of Change in choices.ts} -> {ok}  none of these lets Claude see more
  *   POST /api/settings-reset {}                       -> {ok}      back to the first day, which is never looser
@@ -304,6 +331,7 @@ export interface ClaudeRecord {
  *   POST /api/pick          {id, paths, matching?}    -> {ok, files}  paths of folders or files. matching: only files that match
  *   POST /api/pick-none     {id}                      -> {ok}      turns the job down
  *   POST /api/copy-save     {copy_id, values: {label: value}, text?, name, folder} -> {ok, saved}   saved is the full path
+ *   POST /api/mail-draft {title, text, confirm}     -> {ok}      a new message in the person's mail app, without a receiver. Needs confirm: true
  *   POST /api/copy-discard  {copy_id}                 -> {ok}
  *   POST /api/forget-names  {}                        -> {ok}      forgets what every stand-in stood for, and drops waiting drafts
  *   GET  /api/files?source=docs&find=lease             -> {files: string[], total}   real names, first 200
@@ -329,6 +357,7 @@ export interface ClaudeRecord {
  *   POST /api/online-folder {source, choice, confirm} -> {ok}      what the model may do on the web. Anything looser needs confirm: true
  *   POST /api/online-job    {job_id, choice, confirm} -> {ok}      the same for one job. null goes back to the folder's setting
  *   POST /api/online-answer {id, send, words?}        -> {ok}      words that wait to go out. `words` are the person's own version
+ *   POST /api/acts-*: acting on websites. Each body is in src/act/page.ts. GET /api/acts-history -> {lines: ActLine[]}
  *   GET  /api/online                                  -> {lines: OnlineLine[]}   everything that went out, newest first
  *   POST /api/online-clear  {confirm}                 -> {ok}      deletes that list. Always needs confirm: true
  *   POST /api/terminal-allow {id}                     -> {ok}      lets the terminal that is asking show what waits

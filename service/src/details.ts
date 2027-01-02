@@ -97,12 +97,12 @@ function ordinaryDate(text: string, value: string): boolean {
 }
 /** A guess at a name is dropped when the model trained for Halfdoor read every place it stands in and gave it less than this. */
 const CALM = 0.1;
-/** The guessed names of a whole document that are ordinary words, by the marks of that model. Without its marks there are none. */
-export function calm(text: string, marks: readonly Mark[]): Set<string> {
+/** The guessed names of a whole document that are ordinary words, by the marks of that model. `read` is which parts it read, if not all: a name that also stands elsewhere stays hidden. */
+export function calm(text: string, marks: readonly Mark[], read?: readonly (readonly [number, number])[]): Set<string> {
   const own = marks.filter(m => m.own && m.score >= CALM), out = new Set<string>();
   for (const { value } of guessNames(text).names) {
     let clear = true;
-    for (let at = text.indexOf(value); clear && at >= 0; at = text.indexOf(value, at + 1)) clear = !own.some(m => m.start < at + value.length && at < m.end);
+    for (let at = text.indexOf(value); clear && at >= 0; at = text.indexOf(value, at + 1)) clear = (!read || read.some(([s, e]) => at >= s && at + value.length <= e)) && !own.some(m => m.start < at + value.length && at < m.end);
     if (clear) out.add(value);
   }
   return out;

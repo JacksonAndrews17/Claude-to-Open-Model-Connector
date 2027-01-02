@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 // @ts-expect-error plain JavaScript, inlined into the page
-import { cardUnread, cardView, hostLink } from '../dashboard/chat.js';
+import { cardUnread, cardView, hostLink, roomView } from '../dashboard/chat.js';
 
 const zero = { units: 5, queued: 0, running: 0, done: 0, failed: 0, cancelled: 0, waiting_approval: 0, withheld: 0 };
 const job = (status: string, progress = {}, id = 'job_1') => ({ job_id: id, source: 's', mode: 'private', label: `Label ${id}`, status, progress: { ...zero, ...progress } });
@@ -56,4 +56,16 @@ test('it listens only to the app around it, and turns an error answer into a fai
   await assert.rejects(no);
   say({ id: 7, method: 'ui/resource-teardown' });
   assert.deepEqual(sent.at(-1), { jsonrpc: '2.0', id: 7, result: {} });
+});
+
+test('the control room says no more of a private job than it was told, and offers to start only when allowed', () => {
+  const p = (o: object) => ({ ...zero, units: 6, ...o });
+  const view = (may_start: boolean) => roomView({ floor: { ...floor([job('running', { done: 2, queued: 3 })]), paused: false, chars_to_claude: 1200 }, may_start, kept: [{ kept: 'kept_1', title: 'Bills' }],
+    with_you: [{ job_id: 'job_2', label: 'A private job' }, { job_id: 'job_3', label: 'Letters', progress: p({ done: 1, queued: 5 }) }, { job_id: 'job_4', label: 'Letters', progress: p({ done: 6 }) }] });
+  const v = view(false);
+  assert.deepEqual(v.yours.map((j: any) => [j.start, j.stop]), [[false, false], [false, true], [false, false]]);
+  assert.deepEqual(v.yours.map((j: any) => j.text), ['How it goes is shown only in Halfdoor.', '1 of 6 files done.', 'Finished. The results are in Halfdoor.']);
+  assert.deepEqual([v.received, v.again[0].title, v.jobs[0].share], ['1,200 characters so far.', 'Bills', 40]);
+  assert.deepEqual(view(true).yours.map((j: any) => [j.start, j.stop]), [[true, true], [false, true], [false, false]]);
+  assert.match(cardView({ ...floor([job('running', { done: 2, queued: 3 })]), paused: true }, 'job_1').line, /^Paused\. 3 files left to read/);
 });

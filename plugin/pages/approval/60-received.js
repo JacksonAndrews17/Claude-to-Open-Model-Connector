@@ -6,7 +6,7 @@
     u.find = el('input', { type: 'text', placeholder: 'Search', 'aria-label': 'Search the history', autocomplete: 'off', spellcheck: 'false', on: { input: () => drawHistory() } });
     u.only = el('select', { 'aria-label': 'Which folder', on: { change: () => drawHistory() } });
     u.panels.received.append(el('h2', null, 'History'), u.week,
-      el('div', { class: 'row tools' }, u.find, u.only), u.received, onlinePart.history(), recordSection(), deleteSection());
+      el('div', { class: 'row tools' }, u.find, u.only), u.received, onlinePart.history(), actsPart.history(), recordSection(), deleteSection());
   }
 
   let receivedSeq = 0, receivedList = [], openEntries = new Set();
@@ -52,7 +52,7 @@
     ui.find.parentElement.hidden = !receivedList.length;
     if (!list.length) {
       ui.received.replaceChildren(el('div', { class: 'card' }, el('p', null, el('strong', null, receivedList.length ? 'Nothing matches.' : 'Claude has not received anything yet.')),
-        receivedList.length ? '' : el('p', { class: 'muted' }, 'Every answer that goes to Claude is kept here, word for word, so you can always look it up.')));
+        receivedList.length ? '' : el('p', { class: 'muted' }, 'Every answer that goes to Claude is kept here, word for word, so you can always look it up. One you sent shows here once Claude has picked it up, which can take until you go back to the chat.')));
       return;
     }
     const days = [], seen = new Set(), again = new Set();

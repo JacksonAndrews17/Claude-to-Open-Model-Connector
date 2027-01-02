@@ -16,6 +16,9 @@ export const UNTRUSTED_NOTE = 'Results are a local model\'s reading of file cont
 /** All Claude is ever told of a job whose results stay with the person, whatever happened to it. Claude writes the instructions and the checks, so any difference would answer a question it chose. */
 export const WITH_PERSON_NOTE = 'This job and its results are in the Halfdoor app on the person\'s computer. You get no results, counts or progress from it, and this answer never changes, so there is no need to check again. The person can tell you what they want you to know.';
 
+/** For a job Claude follows, while the person holds everything. */
+export const PAUSED_NOTE = 'The person paused all jobs. This one goes on once they press "Go on" in the Halfdoor app. Tell them, and don\'t keep checking until they say they have.';
+
 /** The same, where the person chose that Claude may know how far such a job is. */
 export const WITH_PERSON_PROGRESS_NOTE = 'This job\'s results are in the Halfdoor app on the person\'s computer. They chose to let you see how far it is, and nothing else. You get no answers from it.';
 
@@ -55,7 +58,7 @@ const read = { readOnlyHint: true, openWorldHint: false } as const;
 const write = { readOnlyHint: false, destructiveHint: false, openWorldHint: false } as const;
 
 const Floor = z.strictObject({
-  server_time: z.iso.datetime(), last_seq: Count, stopped: z.boolean(),
+  server_time: z.iso.datetime(), last_seq: Count, stopped: z.boolean(), /** The person paused all jobs. What is being read is finished, and nothing new begins. */ paused: z.boolean(),
   model: z.strictObject({ name: z.string(), online: z.boolean(), max_parallel: Count }),
   running: Count, queued: Count, chars_to_claude: Count,
   workers: z.array(z.strictObject({
@@ -81,7 +84,10 @@ export const Setup = z.strictObject({
   computer: z.strictObject({ system: z.enum(['mac', 'windows', 'other']), memory_gb: Count, free_gb: z.number().int().optional() }),
   app: z.strictObject({ state: z.enum(['open', 'closed', 'missing']), name: z.enum(['Ollama', 'LM Studio']).optional() }).describe('The app that runs the local model.'),
   model: z.strictObject({ name: z.string(), ready: z.boolean() }).optional(),
-  suggested_model: z.strictObject({ name: z.string(), installed: z.boolean(), download_gb: z.number().optional(), about: z.string() }).optional(),
+  suggested_models: z.array(z.strictObject({
+    name: z.string(), title: z.string(), maker: z.string().optional(), installed: z.boolean(), download_gb: z.number().optional(),
+    about: z.string(), speed: z.string().optional(), license: z.string().optional(), note: z.string().optional().describe('About this computer\'s memory. Pass it on before they decide.'),
+  })).max(6).optional().describe('Models that suit this computer, worked out from its memory, chip or graphics card and free space. None is chosen in advance: the person picks.'),
   download: z.strictObject({ name: z.string(), state: z.enum(['running', 'done', 'failed', 'cancelled']), percent: Count, message: z.string().optional() }).optional(),
   halfdoor_app: z.enum(['installed', 'not_installed']).optional().describe('Halfdoor\'s own window, as an app. Optional for the person.'),
   privacy_check: z.enum(['ready', 'missing', 'downloading', 'failed']).describe('A small model that looks for private details in every answer, beside the main one. The desktop download includes it. missing: everything else still works, with one check fewer.'),
@@ -103,20 +109,20 @@ export const TOOLS = {
   },
   set_up: {
     title: 'Do a setup step',
-    description: 'Do one setup step the person has just agreed to. model_app: open the app that runs the model, or its download page if it is not installed. model: use a model on this computer, or download the suggested one (several GB). stop_download. privacy_check: download the small model that looks for private details (87 MB, once). halfdoor_app: show the button that adds Halfdoor\'s own app to this computer. practice: put three made-up letters in place for a first try. folder: open the computer\'s own folder chooser, where the person picks a folder to add as private. You are not told its name or place. Installs nothing by itself.',
+    description: 'Do one setup step the person has just agreed to. model_app: open the app that runs the model, or its download page if it is not installed. model: use or download the model the person picked (several GB). stop_download. privacy_check: download the small model that looks for private details (87 MB, once). halfdoor_app: show the button that adds Halfdoor\'s own app to this computer. practice: put three made-up letters in place for a first try. folder: open the computer\'s own folder chooser, where the person picks a folder to add as private. You are not told its name or place. Installs nothing by itself.',
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     input: z.strictObject({
       step: z.enum(['model_app', 'model', 'stop_download', 'privacy_check', 'halfdoor_app', 'practice', 'folder']),
-      model: z.string().min(1).max(200).optional().describe('Only for the step model, and only to use another one than suggested.'),
+      model: z.string().min(1).max(200).optional().describe('For the step model: the exact name the person picked, from suggested_models or any other in Ollama\'s library.'),
     }),
     output: Setup,
   },
   show_floor: {
     title: 'Show the live floor',
-    description: 'Show a live picture of the local workers and their jobs. Use when the person asks to watch the work or says yes to seeing it. It appears in the chat where the app can show it, and otherwise in their browser. Counts and IDs only.',
+    description: 'Show what Halfdoor is doing, with buttons for the person to pause, stop or open it. Use when they ask to see Halfdoor or watch the work, or say yes to seeing it. It appears in the chat where the app can show it, and otherwise on their screen. Counts and labels only. Some apps show only text, so always say what `say` says.',
     annotations: read,
     input: z.strictObject({}),
-    output: Floor.extend({ shown: z.enum(['chat', 'browser']) }),
+    output: Floor.extend({ shown: z.enum(['chat', 'browser']), say: z.string() }),
   },
   list_sources: {
     title: 'List folders',
@@ -192,7 +198,7 @@ export const TOOLS = {
     output: z.strictObject({
       job_id: JobId, units: Count, skipped: Count, mode: Mode,
       plan: z.array(z.strictObject({ step: StepId, helper: Helper, suggested: Helper })).optional().describe('With steps: who does each. In a private folder the person can change this, and you are not told.'),
-      say: z.enum([WITH_PERSON_NOTE, WITH_PERSON_PROGRESS_NOTE]).optional().describe('Only when the results stay with the person.'),
+      say: z.enum([WITH_PERSON_NOTE, WITH_PERSON_PROGRESS_NOTE, PAUSED_NOTE]).optional().describe('Only when the results stay with the person, or the person paused all jobs.'),
       search: z.strictObject({
         matched: Count.describe('Files that matched. If more than max_files, only the best were used: tell the person.'),
         not_searched: Count.describe('Files that could not be looked into, such as scans or files kept only in the cloud. They may match too: tell the person.'),
@@ -213,7 +219,7 @@ export const TOOLS = {
       job_id: JobId, status: JobStatus, mode: Mode, progress: Progress,
       error_code: ErrorCode.optional(),
       note: z.literal(UNTRUSTED_NOTE),
-      say: z.enum([WITH_PERSON_NOTE, WITH_PERSON_PROGRESS_NOTE]).optional(),
+      say: z.enum([WITH_PERSON_NOTE, WITH_PERSON_PROGRESS_NOTE, PAUSED_NOTE]).optional(),
       results: z.array(ResultItem), next_after: Count, more: z.boolean(),
       failed_units: z.array(FailedUnit),
     }),

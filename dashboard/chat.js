@@ -24,7 +24,8 @@ export function cardView(status, jobId, unread = null) {
   const way = { files: sum('queued'), reading, waiting, sent: ready,
     workers: status.workers.filter(w => w.state !== 'idle' && w.state !== 'offline' && jobs.some(j => j.job_id === w.job_id)).slice(0, 3).map(w => w.role ?? 'reader'), asleep: !status.model.online };
   const on = { title, way, live: true }, over = { title, way: null, live: false };
-  if (status.stopped && busy.length) return { ...over, line: 'You stopped everything. Nothing more is read or sent.', acts: [] };
+  if (status.paused && busy.length) return { ...over, title, way, line: `Paused. ${some(Math.max(0, units - read), 'file')} left to read.${waiting ? ` ${some(waiting, 'answer waits', 'answers wait')} for you.` : ''}`, acts: waiting ? ['review', 'floor'] : ['floor'], live: true };
+  if (status.stopped) return { ...over, line: 'You stopped everything. Nothing more is read or sent.', acts: [] };
   if (busy.length) {
     const left = read < units;
     if (waiting) return { ...on, line: `${some(waiting, 'answer is', 'answers are')} waiting for you. Claude can’t see ${waiting === 1 ? 'it' : 'them'} yet.${left ? ` ${read} of ${some(units, 'file')} read so far.` : ''}`, acts: ['review', 'floor'] };
@@ -37,6 +38,32 @@ export function cardView(status, jobId, unread = null) {
   if (last.status === 'failed') return { ...over, line: 'This did not work. Ask Claude what went wrong.', acts: [] };
   const sent = !ready ? 'No answers went to Claude.' : unread === 0 ? `Claude has ${some(ready, 'answer')}.` : `${some(ready, 'answer')} can go to Claude.`;
   return { ...over, line: `Done. ${sent} ${bits}`.trim(), acts: jobId && unread ? ['tell'] : [], live: jobId !== null && unread !== 0 && ready > 0 };
+}
+
+const OVER = { done: 'Done', failed: 'Did not work', cancelled: 'Stopped' };
+/**
+ * The control room: what the view shows under the card when there is room for it, or when the person asked for it.
+ * `state` is the answer of `view_state`. It holds labels and counts only, because Claude's company may see anything shown here.
+ * @returns {{jobs: object[], yours: object[], again: object[], received: string, paused: boolean, stopped: boolean, busy: boolean}}
+ */
+export function roomView({ floor, with_you, kept, may_start }) {
+  const jobs = floor.jobs.slice(-6).reverse().map(j => {
+    const p = j.progress, read = p.done + p.failed, on = CARD_BUSY.includes(j.status), sent = Math.max(0, p.done - p.waiting_approval - p.withheld);
+    const bits = on ? [`${read} of ${some(p.units, 'file')} read`, p.waiting_approval && `${p.waiting_approval} waiting for you`]
+      : [OVER[j.status], sent ? `${some(sent, 'answer')} for Claude` : 'nothing went to Claude', p.withheld && `${p.withheld} not sent`, p.failed && `${some(p.failed, 'file')} not read`];
+    return { id: j.job_id, label: j.label, on, share: p.units ? Math.round(100 * read / p.units) : 0, text: `${bits.filter(Boolean).join(', ')}.` };
+  });
+  // How a private job goes is shown only where the person lets Claude follow it. Otherwise it looks the same whatever happens.
+  const yours = with_you.slice(0, 4).map(({ job_id: id, label, progress: p }) => {
+    const going = !!p?.queued;
+    return { id, label, text: !p?.units ? 'How it goes is shown only in Halfdoor.' : going ? `${p.done + p.failed} of ${some(p.units, 'file')} done.` : p.cancelled ? `Stopped. ${p.done} of ${some(p.units, 'file')} done.` : 'Finished. The results are in Halfdoor.',
+      start: may_start && !p, stop: going || (may_start && !p) };
+  });
+  return { jobs, yours, again: kept.slice(0, 4).map(k => ({ id: k.kept, title: k.title })), paused: floor.paused === true, stopped: floor.stopped,
+    mayStart: may_start,
+    // A private job may be at work without showing it, so the buttons are there whenever there is one.
+    busy: jobs.some(j => j.on) || yours.length > 0,
+    received: floor.chars_to_claude ? `${floor.chars_to_claude.toLocaleString('en-US')} characters so far.` : 'Nothing so far.' };
 }
 
 /** Released results Claude has not collected yet, from this job's events. */

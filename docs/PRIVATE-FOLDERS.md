@@ -154,6 +154,7 @@ Under **Settings**, **Advanced**:
 | Where unsaved results are kept | In memory | On the disk they survive a restart. They hold real names, and programs you run could open them |
 | Saving under a name that is taken | Keep both | The earlier file is gone, with any changes you made in it |
 | Claude may have an answer done again | A few times | Your computer can be busy for a long time |
+| What buttons inside Claude may do | Stop, pause and open | They can also start a private job and go on. Claude could press them, and could tell that a private job was started |
 | Longest answer that may go unread | About 800 words | A long answer has more places for a missed detail |
 | How long a waiting answer is kept | An hour | Private text stays in memory for longer, up to a week |
 

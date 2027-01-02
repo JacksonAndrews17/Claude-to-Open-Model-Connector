@@ -12,9 +12,12 @@ import { askCheck, askStep, notCopied } from './ask.ts';
 import type { Ask, ReadyStep } from './ask.ts';
 import { gapsIn, rowsOf, runCode } from './code.ts';
 import type { Found, Out, Row } from './code.ts';
+import { sayCode } from './say.ts';
 import { pagesText, planLook, WEB } from './look-up.ts';
 import type { LookState } from './look-up.ts';
 import type { Stored } from './stored.ts';
+import type { DateOrder } from '../core/region.ts';
+import { orderFor, orderIn } from './stands.ts';
 import { standsIn } from './values.ts';
 
 /** What Claude calls the piece that puts all files together. */
@@ -29,6 +32,7 @@ export interface Piece {
   /** Values that stand in the file. */ quotes: string[]; edited: Set<number>;
   /** For doing it again: what was wrong, and the answer that was about. */ note?: string; last?: string;
   /** What each step looked up, by its id. */ looks?: Map<string, LookState>;
+  /** Whether its own dates have the day or the month first. */ dates?: DateOrder | 'mixed';
 }
 /** Which files were done again how often, shared by all the jobs that came out of one. */
 interface Rounds { count: Map<string, number>; better: number; /** Claude's own, counted apart, or it could tell that the person had one. */ claude: Map<string, number>; helped: number }
@@ -54,7 +58,7 @@ const makes = (s: Step) => s.kind !== 'check';
 const count = (o: Out | undefined) => !o ? 0 : 'rows' in o ? o.rows.length : o.texts.length;
 
 export interface WorkParts {
-  scores: Scores; model: () => string;
+  scores: Scores; model: () => string; /** How dates such as 03/04/2026 are usually meant here. */ dates?: () => DateOrder | undefined;
   /** Puts pieces in the queue, unseen by Claude. Throws if the folder or the model can't be used now. */
   launch(p: Plan, pieces: Piece[]): Promise<void>;
   /** Ends whatever still runs for it. */ halt(p: Plan): void;
@@ -115,7 +119,7 @@ export function createWork(o: WorkParts): Engine {
       const asked = choice?.who ?? (s.helper && { who: s.helper }.who), who = asked === undefined ? suggested : asked === 'claude' && !away.includes('claude') ? 'person' : asked;
       return {
         ...s, who, suggested, chosen_by: choice?.by === 'person' ? 'person' : asked ? 'claude' : 'halfdoor',
-        ...(score && !s.code && { score }), can: s.code ? ['code'] : HELPERS.filter(h => h === 'local' || (free && away.includes(h))),
+        ...(score && !s.code && { score }), ...(s.code && { says: sayCode(s.code) }), can: s.code ? ['code'] : HELPERS.filter(h => h === 'local' || (free && away.includes(h))),
       };
     });
     // Suggestions alone never leave this computer without a part in the result.
@@ -161,8 +165,16 @@ export function createWork(o: WorkParts): Engine {
     return found.map(f => ({ ...f, step: s.id, ...(looked !== undefined && { looked, rows }) }));
   };
 
+  /** How 03/04/2026 is meant in a file. For all files together only if none of them has it another way, or a date would be moved without a word. */
+  function orderHere(p: Plan, x: Piece, text: string): DateOrder | undefined {
+    const usual = o.dates?.();
+    if (x !== p.all) { x.dates = orderIn(text); return orderFor(x.dates, usual) }
+    const all = new Set(p.pieces.filter(y => y.done && !y.fail).map(y => y.dates === 'mixed' ? undefined : y.dates ?? usual));
+    return all.size === 1 ? [...all][0] : undefined;
+  }
+
   async function make(p: Plan, x: Piece, text: string, ask: Ask, { scanned, hint, again }: { scanned?: boolean; hint?: string; again: boolean }) {
-    const together = x === p.all;
+    const together = x === p.all, order = orderHere(p, x, text);
     // A second try after a bad answer goes on where the first stopped.
     if (!again) { x.outs = new Map(); x.doubts = []; x.edited = new Set(); x.quotes = []; delete x.fail; x.done = false }
     if (scanned && !again) x.doubts.push({ step: '', code: 'scanned', why: 'This file was read from a picture, so letters and numbers can be wrong.' });
@@ -170,7 +182,7 @@ export function createWork(o: WorkParts): Engine {
       if (!makes(s) || (s.over === 'all_together') !== together || x.outs.has(s.id)) continue;
       const outs = together ? gathered(p) : x.outs;
       if (s.code) {
-        const r = runCode(s.code, outs, text, false, name(p));
+        const r = runCode(s.code, outs, text, false, name(p), order);
         x.outs.set(s.id, r.out); x.doubts.push(...note(s, r.found, count(outs.get(lookedAt(s)!))));
         continue;
       }
@@ -180,7 +192,7 @@ export function createWork(o: WorkParts): Engine {
       ask.signal.throwIfAborted();
       x.outs.set(s.id, r.out);
       if (r.cut) x.doubts.push({ step: s.id, code: 'cut_up', why: 'There was too much to read at once, so it was read in parts.' });
-      if (!together && s.uses.includes('file')) x.doubts.push(...note(s, notCopied(s, r.out, [text, ...web?.map(w => w.text) ?? []].join('\n\n')), count(r.out)));
+      if (!together && s.uses.includes('file')) x.doubts.push(...note(s, notCopied(s, r.out, [text, ...web?.map(w => w.text) ?? []].join('\n\n'), order), count(r.out)));
     }
     if (!together) { const has = standsIn(text); x.quotes = [...new Set([...x.outs.values()].flatMap(v => 'rows' in v ? strings(v.rows) : []))].filter(v => v.trim().length >= 3 && has(v)) }
     x.done = true;
@@ -204,12 +216,12 @@ export function createWork(o: WorkParts): Engine {
   }
 
   async function check(p: Plan, x: Piece, text: string, ask: Ask) {
-    const together = x === p.all, checks = new Set(p.steps.filter(s => !makes(s)).map(s => s.id));
+    const order = orderHere(p, x, text), together = x === p.all, checks = new Set(p.steps.filter(s => !makes(s)).map(s => s.id));
     for (const y of together ? [x, ...p.pieces] : [x]) y.doubts = y.doubts.filter(d => !checks.has(d.step) || (together && y !== x && p.steps.find(s => s.id === d.step)?.over === 'each_file'));
     for (const s of here(p)) {
       if (makes(s) || (s.over === 'all_together') !== together) continue;
       const outs = together ? gathered(p) : x.outs, looked = lookedAt(s);
-      const found = s.code ? runCode(s.code, outs, text, true, name(p)).found
+      const found = s.code ? runCode(s.code, outs, text, true, name(p), order).found
         : await askCheck(s, ask, { ...(s.uses.includes('file') && !together && { text }), earlier: lines(p, s, outs, together) }, together);
       ask.signal.throwIfAborted();
       const from = looked === undefined ? undefined : outs.get(looked)?.from;

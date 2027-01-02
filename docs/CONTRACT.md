@@ -84,7 +84,13 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 The shapes are in [`work.ts`](../src/contract/work.ts). The engine is in [`src/work`](../src/work), and [stand-ins](../src/fake-model/work.ts) give fixed answers in the same shapes.
 
 - **A step** names a kind of work (`copy`, `sort`, `judge`, `write` or `check`) and never a model. Who does it is the most local helper likely to do it well: the local model, Halfdoor's own code, Claude, then the person. Claude's choice beats that suggestion, and the person's choice beats both.
-- **Code** is a closed list with settings: `sum`, `compare`, `date_difference`, `duplicates`, `in_file`, `sort_rows`, `join` and `fill_template`. There is no way to give it a formula or a program. Labels such as `[amount 2]` are refused in it, because comparing a hidden amount with a number would reveal it.
+- **Code** is a closed list with settings: `sum`, `compare`, `date_difference`, `shift_date`, `conditions`, `changes`, `duplicates`, `in_file`, `sort_rows`, `join` and `fill_template`. There is no way to give it a formula or a program. Labels such as `[amount 2]` are refused in it, because comparing a hidden amount with a number would reveal it.
+- **What a `copy` step wrote has to stand in the file**, and `in_file` looks for the same. Dates, times and amounts are matched by what they mean (`src/work/stands.ts`): 2026-11-17 stands in "17 November 2026", 14:00 in "2pm" and 1200 in "£1,200.00". A currency on its own stands there as its sign: GBP in "£90", and any of the dollars in "$90" unless the file names another one ([`money.ts`](../src/work/money.ts)). Where the file can be read in two ways, such as 03/04/2026, 2:00 or a day without a year, the doubt is `unreadable_value` and says what the file has. It is never `not_in_file`.
+- **A date such as 03/04/2026** is read the way the other dates in its file are written (17/11/2026 has the day first). If they don't say, `dates` in `choices.json` decides, which starts from the computer's region ([`region.ts`](../src/core/region.ts)). If the file's own dates disagree, or the region says nothing, it stays unclear. A code step over all files reads such dates only when every file is read the same way. A fixed date in a code step has to be written as 2026-04-03.
+- **`shift_date`** moves a date by calendar days, weeks, months or years. A month that is too short ends on its last day, or goes on to the first of the next, as the step says. A length of time copied from a file keeps its own unit. Working days are not read, because holidays differ by place.
+- **`conditions`** gives yes or no from several conditions: all, any or none of them. One that settles it is enough. Otherwise, if something is not stated, the answer stays empty with a doubt that names it.
+- **`changes`** compares rows with values the person gave, another step, or the row before it about the same thing. It says `same`, `different`, `missing` or `new`, and what changed in a field that ends in `_note`. That note never holds a file's name, because Claude may get it. The doubt of a check does, and is for the person.
+- **Two values are the same** if they match as numbers, dates or text. 12 EUR is not 12 USD, and "Flat 12" is not "House 12". The plan screen says what each code step does in a sentence ([`say.ts`](../src/work/say.ts)).
 - **Checks feed nothing.** No other step can use one, so a check can never change an answer.
 - **Steps for Claude or the person come last.** In a private folder, one for Claude can only mean work from text that was released. Nothing is sent for it.
 - **`results_to`.** `claude` is what every job did before: answers go to Claude, in a private folder through the approval desk. `person` keeps them in the Halfdoor app. Left out, it is:
@@ -156,6 +162,20 @@ The Jobs screen ([`67-jobs.js`](../pages/approval/67-jobs.js), with its calls in
 - **Who searches** is the person's pick, in [`services.ts`](../src/online/services.ts): `parallel`, `brave` with their own key, or `own`, a SearXNG address. Nothing is picked at first, and no choice but `off` is taken until something is. It is kept as `search` in `agreed.json`. The key is kept like a mailbox sign-in, in `search-key.json`, or only in memory. It never comes back out to the window, the log or Claude. Their own server may be on this computer or the home network, because the person typed the address. Redirects are refused.
 - **Gmail is left out.** Google and the person were told that those messages are only read on this computer. Outlook has the same choices as a folder.
 
+### Acting on websites
+
+[`src/act`](../src/act) and [`act.ts`](../src/contract/act.ts) in the contract. The design and its reasons are in [`wiki/acting-online.md`](../wiki/acting-online.md). No tool, event, status or receipt mentions it, so Claude learns nothing of it, for an open folder too.
+
+- **The choice** (`ActChoice`) starts at `NO_ACTS` and is in `acts.json`. It holds for everything, or for the tasks of one job. Anything looser needs `confirm: true`. Anything stricter counts at once.
+- **The model names one next step,** and code decides. It gives a whole form as a plan. Nothing is typed before the plan may go out, and the page is checked again just before the press.
+- **`senseOf`** in [`signs.ts`](../src/act/signs.ts) says what a button means: `plain`, `unclear`, `buys` or `agrees`. Only whole labels on a list are plain. Fields for a card, a total, or a price beside the button make it `buys`, and so does "Checkout" on a page that takes payment. `linkSense` judges links beside a total or a payment field the same way. Text in a long box makes a form a message, whatever its button says. No code presses `buys` or `agrees`: Halfdoor disconnects from the page and the person goes on. `unclear` waits at every level.
+- **Signing in** happens in a browser started without any connection. Each named site has its own profile folder. All traffic goes through a gate on this computer that refuses the home network unless it is allowed. Halfdoor's own pages and the model app stay closed even then (`closePort`, `own`). A new window is held before its first request and its address is checked like any other.
+- **What the page filled in itself** is in the question too (`by_page`), and the press is called off if it changes. Where a form sends is read from the button as well. A site the person did not name is refused.
+- **An address can carry words.** A longer address, or an unusual name under a named site, waits at `ask_each`, and at `ask_if_unsure` when it holds private details, or words from a file or another site.
+- **Results of a job** go in with `acts-from-job`. Each file becomes a task with only its own results, as data. It always needs `confirm: true`. Claude can suggest it as a last step with `helper: person`. Its words fill the box, and the person can change them and has to start it.
+- **Each thing is written in `acts.jsonl` before it happens.** If that fails, it doesn't happen.
+- **Gmail is left out,** its website and results from a Gmail mailbox, as above.
+
 ### Saving results
 
 [`src/files`](../src/files) turns a finished job into new files, when the person asks for it in the app. `createSaver` is the `Saver` of `work.ts`.
@@ -176,8 +196,9 @@ The Jobs screen ([`67-jobs.js`](../pages/approval/67-jobs.js), with its calls in
 [`src/guide/chat.ts`](../src/guide/chat.ts). `setup_status` changes nothing and says what is left. `set_up` does one step, after the person agrees to it.
 
 - **Claude learns** whether a model app is open, the model's name, memory and free space, how a download is going, whether the practice ran and how many folders there are. Never a folder's name or place, also not in an error.
+- **Suggestions** come from a list and fixed rules: [`catalog.ts`](../src/guide/catalog.ts) has each model with its size, license and where the figures come from, and [`fit.ts`](../src/guide/fit.ts) decides which suit a computer. Halfdoor online uses the same two files. None is the default. Claude sees the suggestions, which show roughly what kind of computer it is, but not the exact chip or graphics card. Until a model is chosen, `setup_status` also names the models on the list that are installed, and the first installed one that isn't on it.
 - **`model_app`** opens an installed Ollama or LM Studio, or Ollama's download page. Programs and addresses are fixed in the code. Halfdoor installs nothing.
-- **`model`** uses a model that is already there, or asks Ollama for one on the same short list as the setup page.
+- **`model`** uses a model that is already there, or asks Ollama to download one the person picked. For a model that isn't on the list, Claude first gets a note that Halfdoor knows nothing about it, and has to ask again. That works only while no model is chosen. After that, a name that isn't on the list and isn't on the computer changes nothing and opens Halfdoor at the choice of model, because the model also looks for private details. A name from outside Ollama's own library can only be typed by the person, on the setup page or in Settings.
 - **`halfdoor_app`** opens Halfdoor's own window, where the person can install it as an app. It is missing until this version has one.
 - **`practice`** writes three made-up letters. Claude then starts an ordinary private job on them and gets only what the person approves. A practice started in setup still belongs to the person, and Claude can't get its results. The letters are removed when the first real folder is added.
 - **`folder`** opens the computer's own folder chooser. Only the person can pick. Claude can't suggest a path, and learns only what came of it, such as `added` or `cancelled`. The folder is private and asks about every answer. A whole home folder, drive or computer is refused here and needs the page.
@@ -212,7 +233,9 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 - **The table for big jobs.** Once a job has five or more short answers waiting, the page shows them as rows, flagged ones first. A row shows all of the text Claude would get. An answer that a row can't show in full stays a full card. A tick keeps the hash of the text in that row, and a row that changes loses its tick. The page sends the ticked hashes, and if one no longer matches, nothing is released. There is no "tick all".
 - **Ollama can save what it reads** ([what we know](../LIMITATIONS.md)). Before every send, Halfdoor asks the Ollama in the settings for the model's format. For any format but `gguf`, the text goes only to Halfdoor's own Ollama ([`own-ollama.ts`](../src/core/own-ollama.ts)).
   - It is the installed program, started with `OLLAMA_KV_CACHE_DISK_SIZE=0`, no cloud models and no tidying of the shared model folder. It listens on `127.0.0.1` at a free port that it names itself.
-  - It takes as many questions at a time as `max_parallel`, and lets go of the model after 2 quiet minutes. Before it loads the model, the ordinary Ollama is asked to let go of its copy.
+  - It takes as many questions at a time as `max_parallel`, and lets go of the model after 2 quiet minutes. Left out, `max_parallel` is 1 on a computer with 16 GB of memory or less, and 2 otherwise.
+  - Its engine for these formats keeps every text it read in memory until the computer runs short, and no setting changes that. So once the model has grown by more than 15% of the computer's memory, Halfdoor has it closed between two answers ([`model.ts`](../src/core/model.ts)). The next question opens it again.
+  - Before it loads the model, the ordinary Ollama is asked to let go of its copy.
   - A small keeper process stops it when Halfdoor ends, also after a crash.
   - Jobs, the privacy check, previews and the private chat all use it.
   - If it can't be used, `start_job` fails with `needs_confirmation` and a running job waits, without a time limit. `model_saves` in the page's state is then `ask`. Only the person can agree, in the app. Claude can't.
@@ -238,6 +261,19 @@ Every answer goes to the approval desk ([`src/private`](../src/private)) before 
 - **The summary after a job** holds counts only. It comes from the event log and from text that Claude may already have.
 - **Do this again** copies a sentence for the chat with the job's name and the folder's id, both of which Claude already has. Nothing starts by itself.
 
+### The live view inside Claude, and pause
+
+The view is a page that the Claude app draws in the chat ([`chat-page.js`](../dashboard/chat-page.js)). It talks to Halfdoor through two tools, `view_state` and `view_press` ([`contract/view.ts`](../src/contract/view.ts), [`core/view.ts`](../src/core/view.ts)). They are marked as not for the model, listed only for apps that say they can draw the page, and need a key that is written into the page each time it is handed out.
+
+- **None of that proves that a person pressed.** An app may let Claude read the page, and the press passes through the app. So a button does only what is harmless if Claude had pressed it: stop a job, stop everything, pause, or open one of Halfdoor's own screens.
+- **Starting a private job, going on and allowing work again** open the right screen in Halfdoor instead, unless the person chose `in_chat: start`.
+- **It shows only what Claude can get another way.** Labels, counts and titles of kept jobs. A job the person began is called "A private job". No file name, no answer, no reason. Nothing can be approved, edited or loosened there.
+- **A job that stays with the person** looks the same whatever becomes of it, and every press on it gets the same answer at the same speed, also when the job is gone. Its progress shows only where `follow` is `progress` or more.
+- **A window in use keeps its screen.** Anything Claude could have asked for, such as `view_press` and `open_page`, is ignored while Halfdoor's window has the focus or an editor is open, so no button moves under the person's hand.
+- **The log** marks these presses with `from: "view"`.
+
+**Pause** (`floor.paused`, `floor.went_on`) holds every job, seen and unseen. Files being read are finished, no other is begun, and nothing is lost. It outlasts a restart. Time spent paused doesn't count as time without the model app. Stop everything ends a pause. The private chat, previews and the short check go on. Claude is told that work is paused, and nothing about what was under way out of its sight.
+
 ### Limits the person can lift
 
 Every protection is a starting point. The person can change it, and Claude, a file, a web page and a connected terminal can't. The careful value comes first and is in force until they choose.
@@ -251,6 +287,7 @@ Every protection is a starting point. The person can change it, and Claude, a fi
 | `same_name` when saving | `both`, `replace` | `/api/limits` |
 | `keep_results` not saved yet | `memory`, `disk` | `/api/limits` |
 | `rounds` Claude may ask for | `few`, `any` | `/api/limits` |
+| `in_chat`: what buttons in the view inside Claude may do | `stop`, `start` | `/api/limits` |
 | What Claude gets from a full job with steps | `nothing`, `progress`, `answers`, `doubts` | `/api/follow`, for each private folder |
 
 - **A looser value needs `confirm: true`,** after one warning that says what could happen. A stricter one applies at once. They are kept in `agreed.json`, and damage there counts as never chosen. The settings file can't set them. A new limit is a line in `LIMITS` in [`agreed.ts`](../src/private/agreed.ts) and a row in `63-settings.js`.
@@ -267,7 +304,7 @@ Every protection is a starting point. The person can change it, and Claude, a fi
 
 These stay as they are, because lifting them would not give the person anything they can't have another way, or would hurt someone who never chose it:
 
-- Only the person changes settings, and only they start work again after Stop everything.
+- Only the person changes settings. Only they start work again after Stop everything, unless they let buttons inside Claude do that too (`in_chat`).
 - No tool changes or deletes the person's own files, and a label can't be used in a code step.
 - System places and other people's accounts are not read.
 - Mail is read only, on this computer.
@@ -338,6 +375,10 @@ Claude can write a letter with labels in it. The person gets it with the real de
 - **Kept in memory only:** waiting drafts go after 24 hours, when the helper ends, or on Stop everything. "Forget real details now" drops them and everything the labels stand for.
 - **Note about AI help:** follows `attribution.documents`. `visible` adds a last line, and `properties` adds a property to a Word file and nothing to the other two.
 - **Events:** `copy.waiting`, `copy.saved` and `copy.discarded` hold `source_id` and `copy_id`. Claude can read them, so it can tell whether a draft was saved.
+
+### Into the person's mail app
+
+`POST /api/mail-draft` opens a `mailto:` address with a title and a text, and no receiver ([`mail-draft.ts`](../src/private/mail-draft.ts)). Only the person's page can call it, each time with `confirm: true`. Everything is encoded, so the text can't add a receiver. There is no event and no tool, so Claude can't ask for it or see it. A draft stays in Review until it is saved or discarded. No note about AI help is added.
 
 ### What Claude can see
 
@@ -435,6 +476,24 @@ Only the Halfdoor app reaches these. Claude has no tool for them.
 - **When:** `auto` and `ask` are checked at start, every hour while the helper runs, and when the rule changes. Nothing happens while Halfdoor is closed.
 - **Events:** `records.deleted` holds the cut-off, the kinds and counts. `records.rule_changed` holds the rule.
 
+## Deleting everything
+
+Only the Halfdoor app reaches this ([`care.ts`](../src/private/care.ts), [`erase.ts`](../src/private/erase.ts)). Claude has no tool for it.
+
+- **By name and content.** Only what is listed in `erase.ts` is deleted from the data folder. A new file there needs a line in that list, and a test fails without it. In Halfdoor's own subfolders only the files it writes go, and the subfolder only if nothing else is in it. `HALFDOOR_HOME` can name a folder with the person's own files, so unless the folder is called `.halfdoor`, a file's content has to look like Halfdoor's too. Anything else stays, such as `roles/`, and the app says how many things that is.
+- **Links** are never followed. What is behind one stays, and the app says so.
+- **Order:** mailboxes are disconnected while their sign-ins exist, a search company's key leaves the system's key store, then ticked Ollama models go, then all jobs stop, then the files go. The helper ends, and deletes again under its lock what was written meanwhile.
+- **Never touched:** the person's folders, finished copies, and Claude Code's settings. Practice letters go only if they are unchanged.
+- **Ollama models** go only if the person ticked each one, and only the ones Halfdoor offers.
+
+## New versions
+
+[`news.ts`](../src/private/news.ts) asks GitHub's public list of releases, at most once a day, and only when `updates` in `choices.json` is `on`. It starts as `ask`, and only the person answers. The request holds no version and nothing about the person. A release counts as a security fix if its notes have a heading that starts with "Security". The link the button opens is built from a checked version number, never taken from the answer. Nothing is downloaded or installed by Halfdoor. Claude is not told.
+
+## Details for support
+
+[`support.ts`](../src/private/support.ts) puts in only numbers, versions and words from fixed lists. A model's name is given only if Halfdoor offers it. Nothing from `daemon.log` goes in, because it can hold a path.
+
 ## Data folder
 
 `~/.halfdoor`, or `HALFDOOR_HOME`. Readable only by the person's own account.
@@ -456,6 +515,7 @@ Only the Halfdoor app reaches these. Claude has no tool for them.
 | `received.jsonl` | The exact text Claude received, with time, job and size. Names shown by `list_sources` have no job |
 | `receipts/` | One file per receipt |
 | `records.json` | When to delete old records. Missing until the person chooses |
+| `news.json` | When Halfdoor last looked for a new version, and what it found |
 | `run.sock` | How each Claude window reaches the background process |
 | `daemon.lock` | Keeps a second background process from starting |
 | `daemon.log` | Start-up and crash messages from the background process |

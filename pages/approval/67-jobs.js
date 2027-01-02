@@ -128,15 +128,15 @@
       pageSig = sig;
       const res = data.result, full = res && (res.rows.length || res.documents.length || res.failures.length || res.empty.length);
       const again = j.state === 'running' && Object.keys(j.rounds).length > 0;
-      box.classList.toggle('wide', !!full && !['save', 'saved', 'note', 'keep'].includes(view) && (ended(j) || again) && !(view === '' && j.trial && !units().length));
+      box.classList.toggle('wide', !!full && !['save', 'saved', 'note', 'keep', 'act'].includes(view) && (ended(j) || again) && !(view === '' && j.trial && !units().length));
       const kids = j.state === 'to_start' ? plan(j) : j.state === 'running' && !again ? running(j)
         : !full ? nothing(j)
-        : view === 'save' ? saving(j) : view === 'saved' ? afterSave(j) : view === 'note' ? note(j) : view === 'keep' ? keeping(j)
+        : view === 'save' ? saving(j) : view === 'saved' ? afterSave(j) : view === 'note' ? note(j) : view === 'keep' ? keeping(j) : view === 'act' ? acting(j)
         : view === 'one' || view === 'walk' ? one(j) : view === 'table' || (!j.trial && view === '') ? table(j)
         : view === 'sum' || !nextOpen(j) ? trialDone(j) : one(j, nextOpen(j));
       const had = page.contains(document.activeElement);
       const y = first ? null : window.scrollY, unfolded = new Map([...page.querySelectorAll('summary[data-fid]')].map((s) => [s.dataset.fid, s.parentElement.open]));
-      const web = j.online && !['save', 'saved', 'note', 'keep'].includes(view) && j.state !== 'to_start';
+      const web = j.online && !['save', 'saved', 'note', 'keep', 'act'].includes(view) && j.state !== 'to_start';
       swap(page, [back(), again ? working(j) : null, web ? onlinePart.asks(j) : null, kids, web && asking !== 'remove' ? online(j) : null]);
       // One way back at a time, to the screen before this one.
       if (page.querySelector('[data-fid=up].back')) page.firstChild.remove();
@@ -187,7 +187,7 @@
     function step(j, s) {
       const warn = s.who !== 'local' || !s.score ? '' : s.score.suggestion === 'better_elsewhere' ? 'Your model often gets this kind of work wrong. Check every one.' : s.score.suggestion === 'not_tried' ? 'Your model hasn\u2019t been tried on this kind of work. Check these with care.' : '';
       const say = s.who === 'local' ? (s.score && s.score.suggestion !== 'not_tried' ? 'Likely ' + outOf(s.score) + (s.score.suggestion === 'check_more' ? ', so check some of them' : '') : '')
-        : s.who === 'code' ? 'Worked out by fixed rules, not by a model' : s.who === 'person' ? 'For you to do at the end, with the results in front of you'
+        : s.who === 'code' ? (s.says ? safe(s.says) + ' ' : '') + 'Worked out by fixed rules, not by a model' : s.who === 'person' ? 'For you to do at the end, with the results in front of you'
         : j.mode === 'private' ? 'Claude works only from what you choose to send' : 'Claude does this from the answers';
       const id = 'who-' + s.id;
       const pick = change && s.can.length > 1 ? el('select', { id, 'data-fid': id, on: { change: async (e) => { const to = e.target.value; e.target.blur(); await tell('/api/work-assign', { step: s.id, who: to }, 'Changed.'); } } },
@@ -289,7 +289,7 @@
       const editing = asking === 'edit', busy = j.state === 'running', marked = j.marked[u.id], step = (by) => { const n = us[k + by]; if (n) go(inLine ? 'walk' : 'one', n.key || n.id); };
       const head = el('div', { class: 'item-head' }, el('h2', null, fileOf(j, u.file)), us.length > 1 ? el('span', { class: 'muted' }, (k + 1) + ' of ' + us.length) : null);
       const answer = el('section', { class: 'panel' }, el('h3', null, 'The answer' + (u.made.some((m) => m.edited) ? ', changed by you' : '')),
-        editing ? editor(j, u) : el('div', { class: 'text' }, u.made.map((m) => (m.text !== undefined ? el('div', { class: 'jobs-doc' }, docText(m))
+        editing ? editor(j, u) : el('div', { class: 'text' }, u.made.map((m) => (m.text !== undefined ? [el('div', { class: 'jobs-doc' }, docText(m)), inLine ? null : mailDraft(() => m, 'mail-' + u.id + '-' + m.n)]
           : el('dl', { class: 'finding' }, data.result.columns.map((c) => [el('dt', null, safe(c.title)), el('dd', null, cell(m, c))]))))));
       const file = el('section', { class: 'panel' }, el('h3', null, 'Your file'), u.file && !u.many ? source(u) : el('div', { class: 'text' }, el('p', { class: 'muted' }, 'This was made from the answers of all the files, so there is no single file to show.'), (data.others || []).length ? [el('p', null, 'See what it was made from:'), data.others.map((o) => btn(o.title, () => look(o), { class: 'quiet jobs-from', fid: 'from-' + o.step, needs: '' }))] : null));
       const out = [
@@ -423,13 +423,13 @@
         picking ? [redoForm(j, [...picked]), el('div', { class: 'row' }, bad ? btn('Choose the ones with a warning', () => tickAll(us.filter((u) => u.doubts.length && !spent(j, u.id)).map((u) => u.id), true), { class: 'quiet', needs: '' }) : null, picked.size ? btn('Clear', () => tickAll([...picked], false), { class: 'quiet', needs: '' }) : null, el('span', { class: 'muted' }, 'Tick the ones to do again.'))] : null,
         !picking && mine2.length && !j.trial ? el('div', { class: 'card' }, el('h3', null, 'Still to do'), el('ul', { class: 'plain' }, mine2.map((s) => el('li', null, bdi(s.title), el('span', { class: 'muted' }, s.who === 'person' ? ' \u00b7 you' : j.mode === 'private' ? ' \u00b7 Claude, from what you choose to send' : ' \u00b7 Claude'))))) : null,
         picking ? null : [behind(), parts2(j)],
-        part && docs ? r.documents.map((d) => el('section', { class: 'card' }, el('h3', null, bdi(d.title)), el('div', { class: 'text jobs-doc' }, docText(d)))) : us.length ? el('div', { class: 'card jobs-table' }, el('table', null, el('thead', null, el('tr', null, picking ? el('th', { scope: 'col' }, el('span', { class: 'sr' }, 'Do again')) : null, el('th', { scope: 'col' }, docs ? 'Document' : 'File'), cols.map((c) => el('th', { scope: 'col', class: c.type === 'number' ? 'num' : null }, safe(c.title))), el('th', { scope: 'col' }, 'Halfdoor\u2019s checks'))), el('tbody', null, body))) : null,
+        part && docs ? r.documents.map((d) => el('section', { class: 'card' }, el('h3', null, bdi(d.title)), el('div', { class: 'text jobs-doc' }, docText(d)), mailDraft(() => d, 'mail-' + d.unit_id + '-' + d.n))) : us.length ? el('div', { class: 'card jobs-table' }, el('table', null, el('thead', null, el('tr', null, picking ? el('th', { scope: 'col' }, el('span', { class: 'sr' }, 'Do again')) : null, el('th', { scope: 'col' }, docs ? 'Document' : 'File'), cols.map((c) => el('th', { scope: 'col', class: c.type === 'number' ? 'num' : null }, safe(c.title))), el('th', { scope: 'col' }, 'Halfdoor\u2019s checks'))), el('tbody', null, body))) : null,
         us.length > all ? el('div', { class: 'row' }, btn('Show ' + Math.min(AT_ONCE, us.length - all) + ' more', () => { all += AT_ONCE; again('more'); }, { fid: 'more', needs: '' }), el('span', { class: 'muted' }, all + ' of ' + number(us.length) + ' are shown.')) : null,
         picking ? null : failures(j, true), empty(j),
         picking ? null
           : [el('div', { class: 'decide jobs-save' + (part ? ' only' : '') }, us.length && !part ? btn('Do some again\u2026', () => { picked = new Set(us.filter((u) => u.doubts.length && !spent(j, u.id)).map((u) => u.id)); asking = 'pick'; again('why'); }, { fid: 'pick', needs: busy ? 'never' : 'release' }) : el('span'),
             btn(fixed(part ? 'Save this part as a new file' : j.unsaved || !ended(j) ? 'Save as a new file' : 'Save again'), () => go('save'), { class: 'primary', fid: 'save', needs: busy || !us.length || !data.save?.length ? 'never' : 'live' })),
-          el('p', { class: 'muted small' }, 'Your own files aren\u2019t changed.' + (j.unsaved && quiet(j) && fleeting(j) ? ' These results are only in memory until you save them.' : '')), asking === 'remove' ? removing(j) : el('div', { class: 'row' }, us.length ? btn('Keep this job for next time', () => go('keep'), { class: 'quiet', fid: 'keep' }) : null, removeRow(j))]];
+          el('p', { class: 'muted small' }, 'Your own files aren\u2019t changed.' + (j.unsaved && quiet(j) && fleeting(j) ? ' These results are only in memory until you save them.' : '')), asking === 'remove' ? removing(j) : el('div', { class: 'row' }, us.length ? btn('Keep this job for next time', () => go('keep'), { class: 'quiet', fid: 'keep' }) : null, us.length && ended(j) && canAct(j) ? btn('Use these on a website\u2026', () => go('act'), { class: 'quiet', fid: 'act', needs: '' }) : null, removeRow(j))]];
     }
     const look = (o) => { part = o.step; all = AT_ONCE; dataSig = ''; go('table'); load(now()); };
     /** A total can look fine while a file behind it has a warning, such as a bill that was counted twice. */
@@ -479,6 +479,38 @@
     function empty(j) {
       const list = data.result.empty;
       return list.length ? el('details', { class: 'card' }, el('summary', { 'data-fid': 'empty' }, 'Nothing was found in ' + count(list.length, 'file', 'files')), names(j, list)) : null;
+    }
+
+    /* ----- using results on websites ----- */
+
+    const canAct = (j) => !!state.acts && !((state.folders.find((f) => f.source === j.source) || {}).path || '').startsWith('mail:google:');
+    function acting(j) {
+      const a = state.acts, us = entries(), good = us.filter((u) => !u.doubts.length), bad = us.length - good.length, one1 = us.length === 1;
+      if (form.task === undefined) {
+        // What Claude planned for the person to do is a start. Labels in it mean nothing to a website.
+        const s = data.job.steps.filter((x) => x.who === 'person' && x.kind !== 'check').pop(), t = s ? s.instruction || s.title : '';
+        Object.assign(form, { task: /\[[a-z]+(?: \d+)?\]/i.test(t) ? '' : plain(t), together: false, doubtful: !good.length, level: '' });
+      }
+      const use = form.doubtful ? us : good, to = form.level ? Object.assign({}, a.choice, { forms: form.level, messages: form.level }) : null, none = !a.sites.length && a.choice.sites !== 'any', shut = a.choice.forms === 'off' && a.choice.messages === 'off' && !form.level;
+      const box2 = el('textarea', { id: 'job-act', maxlength: '4000', 'data-fid': 'act-task', placeholder: 'For example: fill in the form on portal.example.com with the number, date and amount.', on: { input: () => { form.task = box2.value; } } });
+      box2.value = form.task;
+      const level = el('select', { id: 'job-act-level', 'data-fid': 'act-level', on: { change: () => { form.level = level.value; level.blur(); again('act-level'); } } }, el('option', { value: '' }, 'As chosen on the Online screen'), ['ask_each', 'ask_if_unsure', 'allow'].map((l) => el('option', { value: l }, actsPart.LEVELS[l])));
+      level.value = form.level;
+      const pick = (fid, on, title, note) => { const b = el('input', { type: 'radio', name: 'act-how', 'data-fid': fid, on: { change: () => { form.together = fid === 'act-all'; again(fid); } } }); b.checked = on; return el('label', { class: 'choice' + (on ? ' on' : '') }, b, el('span', null, el('strong', null, title), el('span', { class: 'muted' }, note))); };
+      const more = el('input', { type: 'checkbox', 'data-fid': 'act-bad', on: { change: () => { form.doubtful = more.checked; again('act-bad'); } } });
+      more.checked = form.doubtful;
+      return [btn(toTable(), () => go('table'), { class: 'quiet back', fid: 'up', needs: '' }), el('h2', null, 'Use these results on a website'), el('p', { class: 'lead' }, 'Your model does this in a browser window of its own. Claude isn\u2019t told.'),
+        none ? el('p', { class: 'box warn' }, 'Your model has no website it may open yet. ', btn('Choose on the Online screen', () => showTab('online'), { needs: '' })) : null,
+        el('section', { class: 'card acts-task' }, el('label', { for: 'job-act' }, el('strong', null, 'What should it do?')), box2,
+          one1 ? null : el('fieldset', null, el('legend', { class: 'sr' }, 'How many tasks'), el('div', { class: 'choices' }, pick('act-each', !form.together, 'The same for each one', number(use.length) + ' in all, one after another. It sees only the one it works on.'), pick('act-all', form.together, 'Once, with all of them', 'It sees them all at the same time.'))),
+          bad && good.length ? el('label', { class: 'choice' + (form.doubtful ? ' on' : '') }, more, el('span', null, el('strong', null, 'Also ' + (bad === 1 ? 'the one that needs' : 'the ' + number(bad) + ' that need') + ' a look'), el('span', { class: 'muted' }, 'Left out unless you say so.'))) : null,
+          el('div', { class: 'field' }, el('label', { for: 'job-act-level' }, 'Before it sends anything'), level, shut ? el('p', { class: 'muted small' }, 'Now it may only read. Forms and messages are off there.') : null)),
+        el('div', { class: 'box warn' }, el('p', null, el('strong', null, 'What these results hold can go to the websites your model opens, and can\u2019t be taken back.'), ' It may open ' + (a.choice.sites === 'any' ? 'any website.' : 'only the sites on your list.') + ' Anything that buys, pays or agrees still waits for you.'),
+          to && actsPart.looser(a.choice, to) ? el('p', null, actsPart.RISK.messages) : null, to && to.forms === 'allow' && a.choice.sites === 'any' ? el('p', null, el('strong', null, actsPart.BOTH)) : null),
+        el('div', { class: 'decide' }, btn('Cancel', () => go('table'), { needs: '' }), el('span'), btn('Start', async () => {
+          if (!form.task.trim()) { problem = 'Say what it should do first.'; again('act-task'); return; }
+          if (await tell('/api/acts-from-job', Object.assign({ task: form.task, together: form.together, units: use.map((u) => u.key), confirm: true }, part ? { step: part } : null, to ? { choice: to } : null), 'Started.', 60000)) { go('table'); showTab('online'); }
+        }, { class: 'loosen', fid: 'act-go', needs: none || !use.length ? 'never' : 'release' }))];
     }
 
     /* ----- saving ----- */

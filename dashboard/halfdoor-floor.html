@@ -156,23 +156,24 @@ ol.steps{list-style:none;padding:0;counter-reset:s;display:grid;grid-template-co
   </div>
   <div class="cols">
     <div><h3>From an open folder, Claude gets</h3><ul><li>Results, directly</li><li>Real file names</li><li>Full error messages</li></ul><p>Good for public documents and other files that are not sensitive.</p></div>
-    <div><h3>From a private folder, Claude gets</h3><ul><li>Only the text you send, or let Halfdoor send</li><li>Nothing from a full job with steps. Those results stay with you</li><li>Stand-in names such as file_012, unless you choose to show real ones</li><li>A general error with no details</li></ul><p>Everything you type to Claude still reaches Claude, whatever the folder.</p></div>
+    <div><h3>From a private folder, Claude gets</h3><ul><li>Only the text you send, or let Halfdoor send</li><li>Nothing from a full job with steps. Those results stay with you unless you choose otherwise</li><li>Stand-in names such as file_012, unless you choose to show real ones</li><li>A general error with no details</li></ul><p>Everything you type to Claude still reaches Claude, whatever the folder.</p></div>
   </div>
 </section>
 <section class="band"><h2>What you can do with it</h2>
   <p class="sub">Most of this is new. It has passed automated tests with invented files, and has not been used in the Claude app yet. This demo shows only part of it.</p>
-  <ul class="s-can"><li><h3>Add what you want it to read</h3><p>One folder, several, a whole drive or the whole computer. New ones start as private, and you choose the files for each job.</p></li><li><h3>Choose what is hidden</h3><p>Names, contact details, account numbers and health details start hidden, and you can add your own words. Each hidden detail gets a label such as [name 3], so Claude can still follow who is who. Presets give you a starting point, not legal compliance.</p></li><li><h3>See it before Claude does</h3><p>Preview a file with its details hidden, or see an answer as Claude would get it. Nothing is sent.</p></li><li><h3>Start from a ready-made task</h3><p>There are 13, for legal, accounting, health and household paperwork. Each says what to check afterwards. We tried 12 of them on short invented files, and a small model got 67 of 72 answers fully right.</p></li><li><h3>Find the right files first</h3><p>Halfdoor looks for words on your own computer, and you pick which of the matches the model reads.</p></li><li><h3>Use more kinds of file</h3><p>Text, Markdown, Word, PDF, Excel and saved emails, plus clear scans and photos of printed English.</p></li><li><h3>Review a big job in one table</h3><p>Short answers sit together with the flagged ones at the top. You tick each one that may go to Claude.</p></li><li><h3>Put the real names back in</h3><p>Claude writes a letter with the stand-in labels. Your computer fills in the real details and saves it in your private folder. Claude never gets that version.</p></li><li><h3>Keep a record, or delete it</h3><p>See word for word what Claude received, and make a one-page record to print. Old records can be deleted when you choose, or after a number of days.</p></li><li><h3>Chat with it privately</h3><p>Talk to the model that reads your files, in a bar at the bottom of the app. Ask about them, have an answer changed before Claude gets it, or say how you want answers written. Claude can’t see the chat. A small model can misunderstand, so check what it says against the file.</p></li><li><h3>Use another computer at home</h3><p>You can choose to let a model on another computer in your home read private files. It is off until you turn it on. Those files then travel over your home network, usually without encryption, so don’t use it on shared or public Wi-Fi. Mail is never sent there.</p></li><li><h3>Keep a job for next time</h3><p>Ask for the same job again next month. Halfdoor keeps the steps, never the files or answers. Claude can read the jobs you keep. There are eight to start from, for law, accounting, teaching, charities, research, home and office.</p></li><li><h3>See what your model is good at</h3><p>Settings shows how well your model is likely to copy, sort, judge, write and check. It starts as a guess from the model’s size, and a short check makes it better. It is a suggestion, and nothing is locked.</p></li><li><h3>Have private details checked twice</h3><p>A second, smaller model looks only for private details, beside the main one. It comes with the download. It still misses some, above all health details, so read each answer before you send it.</p></li><li><h3>Leave less behind on a Mac</h3><p>With some models on a Mac, Ollama saves the text it reads. For those, Halfdoor runs its own copy of Ollama with saving turned off. Text saved by an older version, or by your own use of Ollama, is not removed.</p></li></ul>
+  <ul class="s-can"><li><h3>Add what you want it to read</h3><p>One folder, several, a whole drive or the whole computer. New ones start as private, and in a whole drive you choose the files for each job unless you let Claude.</p></li><li><h3>Choose what is hidden</h3><p>Names, contact details, account numbers and health details start hidden, and you can add your own words. Each hidden detail gets a label such as [name 3], so Claude can still follow who is who. Presets give you a starting point, not legal compliance.</p></li><li><h3>See it before Claude does</h3><p>Preview a file with its details hidden, or see an answer as Claude would get it. Nothing is sent.</p></li><li><h3>Start from a ready-made task</h3><p>There are 13, for legal, accounting, health and household paperwork. Each says what to check afterwards. We tried 12 of them on short invented files, and a small model got 67 of 72 answers fully right.</p></li><li><h3>Find the right files first</h3><p>Halfdoor looks for words on your own computer, and you pick which of the matches the model reads, unless you let Claude pick.</p></li><li><h3>Use more kinds of file</h3><p>Text, Markdown, Word, PDF, Excel and saved emails, plus clear scans and photos of printed English.</p></li><li><h3>Review a big job in one table</h3><p>Short answers sit together with the flagged ones at the top. You tick each one that may go to Claude.</p></li><li><h3>Put the real names back in</h3><p>Claude writes a letter with the stand-in labels. Your computer fills in the real details and saves it in your private folder. Claude never gets that version.</p></li><li><h3>Keep a record, or delete it</h3><p>See word for word what Claude received, and make a one-page record to print. Old records can be deleted when you choose, or after a number of days.</p></li><li><h3>Chat with it privately</h3><p>Talk to the model that reads your files, in a bar at the bottom of the app. Ask about them, have an answer changed before Claude gets it, or say how you want answers written. Claude can’t see the chat. A small model can misunderstand, so check what it says against the file.</p></li><li><h3>Use another computer at home</h3><p>You can choose to let a model on another computer in your home read private files. It is off until you turn it on. Those files then travel over your home network, usually without encryption, so don’t use it on shared or public Wi-Fi. Mail is never sent there.</p></li><li><h3>Keep a job for next time</h3><p>Ask for the same job again next month. Halfdoor keeps the steps, never the files or answers. Claude can read the jobs you keep. There are eight to start from, for law, accounting, teaching, charities, research, home and office.</p></li><li><h3>See what your model is good at</h3><p>Settings shows how well your model is likely to copy, sort, judge, write and check. It starts as a guess from the model’s size, and a short check makes it better. It is a suggestion, and nothing is locked.</p></li><li><h3>Have private details checked twice</h3><p>A second, smaller model looks only for private details, beside the main one. It comes with the download. It still misses some, above all health details, so read each answer before you send it.</p></li><li><h3>Leave less behind on a Mac</h3><p>With some models on a Mac, Ollama saves the text it reads. For those, Halfdoor runs its own copy of Ollama with saving turned off. Text saved by an older version, or by your own use of Ollama, is not removed.</p></li><li><h3>Let it look things up online</h3><p>Some jobs need a fact that isn’t in your files, such as today’s tax rate. Your model stays offline until you choose otherwise, for a folder or for one job. You can see the search words each time, be asked only when they look private, or let it search freely. The words go to the search company or server you pick, and History lists them all. It has not been tried in real use yet.</p></li><li><h3>Let it do things on websites</h3><p>Your own model can fill in forms, send messages and get an order ready, on sites you choose. It starts switched off, and you sign in yourself. With “Ask me each time” you see everything before it goes. You can let it go ahead without asking, but a web page can trick a model, so start with “Ask me each time”. When something buys, pays or agrees, the last press is always yours. It needs Chrome, Edge or Brave, and has not been tried on real websites yet.</p></li><li><h3>Change any limit</h3><p>Halfdoor starts careful, and every protection on its settings screens is yours to loosen. It says once what could go wrong, then does what you chose. Going back takes one press. Claude can’t change any of them.</p></li></ul>
 </section>
 <section class="band"><h2>Set it up on your computer</h2>
   <p class="sub"><strong>Halfdoor is new.</strong> It has been tested on one Mac with Apple silicon, using Ollama. An earlier version installed in the Claude app there, and with five invented contracts only the answers we approved reached Claude. The newest features have passed automated tests only. Local models make mistakes: of 40 invented contracts, qwen3.5:9b got 38 fully right and qwen3.5:4b got 33, in one run each. The smallest one it offers, qwen3.5:2b, got about half. The Windows version is experimental: it has passed automated tests, but nobody has tried it in the Claude app on a real Windows PC yet. Intel Macs and other models have not been tested, and nobody outside the project has reviewed Halfdoor. Use invented or public files only for now. GitHub has <a href="https://github.com/JacksonAndrews17/Halfdoor#what-has-been-tested">the full list of what was tested</a> and <a href="https://github.com/JacksonAndrews17/Halfdoor#remove-it">how to remove it</a>.</p>
   <ol class="steps"><li><strong>Get a local model.</strong> Install Ollama or LM Studio and leave it open. We tested with Ollama.</li><li><strong>Install Halfdoor.</strong> Download the file for your computer from the project page and open it.</li><li><strong>Say to Claude “Set up Halfdoor”.</strong> Claude walks you through it in the chat and asks before each step: a model that suits your computer, a practice run on made-up letters, and your first folder. On a Mac, a message may say “node” wants to access your files. That is Halfdoor.</li><li><strong>Block the other ways in.</strong> Claude can have other routes to a private folder. The <a href="https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md">private folder guide</a> closes them and ends with a test. Don’t skip it.</li><li><strong>Ask Claude.</strong> For example: “Use Halfdoor to tell me what each letter in my folder asks for.”</li></ol>
   <div class="row"><a class="btn main" href="https://github.com/JacksonAndrews17/Halfdoor#install">Install from GitHub</a></div>
-  <div class="cols"><div><h3>See your own</h3><p class="sub">The Halfdoor app on your computer opens on this same room, with your real jobs. There you can follow the work and stop it. Its other screens are where you send answers and change what Claude may see. This public page is a demo and cannot reach your computer.</p></div>
+  <div class="cols"><div><h3>See your own</h3><p class="sub">The Halfdoor app on your computer opens on this same room, with your real jobs. There you can follow the work and stop it. Its other screens are where you send answers and change what Claude may see. This public page is a demo and cannot reach your computer.</p><p class="sub"><strong>You don’t need both open.</strong> Ask Claude “Show me what Halfdoor is doing”, and your jobs appear in the chat, with buttons to pause, stop or open them. You send answers from the app. Private work starts there too, unless you let these buttons do it. New, and not yet tried in the Claude app itself.</p></div>
   <div><h3>Open a saved log</h3><p class="sub">This plays a past run from the events.jsonl file in the Halfdoor data folder. The file is read inside this page and is not uploaded.</p><div class="row"><button id="b-file">Choose a file</button><input type="file" id="file" accept=".jsonl,.txt" hidden aria-label="Saved log file"></div></div></div>
 </section>
 <section class="band yellow"><h2>What it cannot protect</h2>
   <div class="cols"><ul><li><strong>Other routes to a folder.</strong> If Claude can open a folder another way, it can read the files there.</li><li><strong>Details that stay visible.</strong> Hiding misses things. It helps you review. It does not make text anonymous. In early tests on invented files, health details were the most serious thing it let through, so read each answer yourself before you send it.</li></ul>
-  <ul><li><strong>Mistakes by small models.</strong> They miss things and get details wrong, so check results that matter.</li><li><strong>What Claude already has.</strong> Making a folder private later takes nothing back.</li></ul></div>
+  <ul><li><strong>Words it searches for online.</strong> Looking things up is off unless you turn it on. Then search words leave your computer, and Halfdoor can miss a private fact put in other words. Only “Ask me each time” shows you every search first. Web pages can also be wrong or try to mislead the model.</li>
+    <li><strong>Websites it acts on.</strong> If you let your model do things on websites, a page can mislead it into sending what you didn’t mean to send. Only “Ask me each time” shows you everything first.</li><li><strong>Mistakes by small models.</strong> They miss things and get details wrong, so check results that matter.</li><li><strong>What Claude already has.</strong> Making a folder private later takes nothing back.</li></ul></div>
   <p class="sub"><a href="https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md">Read the full list of limits</a>. Halfdoor is an independent project and is not made or endorsed by Anthropic.</p>
 </section>
 </div>
@@ -236,7 +237,7 @@ function duration(ms) {
 /** @returns an empty floor. */
 function createFloor() {
   return {
-    seq: 0, lastEventAt: null, stopped: false, model: { name: null, online: null, maxParallel: 0 },
+    seq: 0, lastEventAt: null, stopped: false, paused: false, model: { name: null, online: null, maxParallel: 0 },
     running: 0, queued: 0, charsToClaude: 0, workers: [], jobs: new Map(), sources: new Map(),
     desk: { app: null, asked: null, received: null, says: null, listed: null, checked: new Set(), from: new Set(), opened: new Map(), had: new Set() },
     door: { items: new Map(), waiting: 0, approved: 0, edited: 0, rejected: 0, expired: 0, auto: 0 },
@@ -452,12 +453,15 @@ function reduce(state, event) {
     for (const w of state.workers) if (!w.unit) setState(w, 'offline', at);
   } else if (type === 'floor.stopped' || type === 'server.started') {
     state.stopped = type === 'floor.stopped';
+    if (state.stopped) state.paused = false;
     for (const j of state.jobs.values()) halt(state, j, at, true);
     for (const w of state.workers) free(state, w, at);
     door.items.clear();
     door.waiting = 0;
   } else if (type === 'floor.resumed') {
-    state.stopped = false;
+    state.stopped = state.paused = false;
+  } else if (type === 'floor.paused' || type === 'floor.went_on') {
+    state.paused = type === 'floor.paused';
   }
   finish(state, event);
 }
@@ -501,6 +505,7 @@ const byFile = (a, b) => Number(a.jobId.slice(4)) - Number(b.jobId.slice(4)) || 
 function applyStatus(state, status) {
   nameFolders(status.folder_names);
   state.stopped = status.stopped;
+  state.paused = status.paused === true;
   state.model = { name: status.model.name, online: status.model.online, maxParallel: status.model.max_parallel };
   state.charsToClaude = status.chars_to_claude;
   state.workers = status.workers.map(s => {
@@ -531,6 +536,9 @@ function applyStatus(state, status) {
 }
 
 /** @returns one plain sentence about the event, or null for noise. */
+/** A button in the view inside Claude. Claude's app passed it on, so it doesn't say "you". */
+const fromView = event => event.actor.from === 'view';
+
 function describe(event, state) {
   const { type, actor, unit, item, job_id: jobId } = event;
   const label = state.jobs.get(jobId)?.label ?? jobId;
@@ -544,7 +552,7 @@ function describe(event, state) {
     case 'job.with_person': return `${actor?.kind === 'person' ? 'You started' : 'Claude asked for'} a job whose results stay with you: ${event.label}. Its progress is in the Halfdoor app only.`;
     case 'job.done': return `Job "${label}" finished: ${tally}.`;
     case 'job.failed': return `Job "${label}" failed because ${plainError(event.error_code)}: ${tally}.`;
-    case 'job.cancelled': return `${{ person: 'You', claude: 'Claude', server: 'The server' }[actor.kind]} cancelled job "${label}": ${tally}.`;
+    case 'job.cancelled': return fromView(event) ? `Job "${label}" was cancelled from the view in Claude: ${tally}.` : `${{ person: 'You', claude: 'Claude', server: 'The server' }[actor.kind]} cancelled job "${label}": ${tally}.`;
     case 'unit.started': return `${who} started file ${unit.index} of ${unit.of}.`;
     case 'unit.done': {
       const ms = took(event, state);
@@ -589,8 +597,10 @@ function describe(event, state) {
     case 'model.online': return `Your model is ready with ${event.max_parallel} ${event.max_parallel === 1 ? 'worker' : 'workers'}.`;
     case 'model.offline': return unchosen(event.model) ? 'No model chosen yet.' : 'Your model stopped responding.';
     case 'server.started': return 'The local server started.';
-    case 'floor.stopped': return 'You stopped all work.';
-    case 'floor.resumed': return 'You let work start again.';
+    case 'floor.stopped': return fromView(event) ? 'All work was stopped from the view in Claude.' : 'You stopped all work.';
+    case 'floor.resumed': return fromView(event) ? 'Work was allowed again from the view in Claude.' : 'You let work start again.';
+    case 'floor.paused': return fromView(event) ? 'Work was paused from the view in Claude.' : 'You paused all work.';
+    case 'floor.went_on': return fromView(event) ? 'Work went on, from the view in Claude.' : 'You let work go on.';
     default: return null;
   }
 }
@@ -1058,7 +1068,7 @@ function playSource(on, { clock, startedAt = Date.now() } = {}) {
     start: act(() => {
       anchor = t.now(); playing = true;
       on.batch({ events: [], reset: true, status: {
-        server_time: new Date(startedAt).toISOString(), last_seq: 0, stopped: false, model: { name: 'pretend-model', online: true, max_parallel: 3 },
+        server_time: new Date(startedAt).toISOString(), last_seq: 0, stopped: false, paused: false, model: { name: 'pretend-model', online: true, max_parallel: 3 },
         running: 0, queued: 0, chars_to_claude: 0, workers: workers.map(w => ({ id: w.id, state: 'idle', since: new Date(startedAt).toISOString() })), jobs: [],
         sources: PLAY_FOLDERS.map(f => ({ source: f.id, mode: f.mode, ...(f.level && { approval_level: f.level }) })),
       } });
@@ -1299,6 +1309,7 @@ const openButton = (text, show = '', hot = false) => canOpen() ? `<div>${act('pa
 function summary() {
   const f = floor, busy = f.workers.filter(w => w.unit), n = f.door.waiting;
   if (f.stopped) return 'Everything is stopped.';
+  if (f.paused) return 'Work is paused.';
   if (f.model.online === false) return unchosen(f.model.name) ? 'No model chosen yet. Say “Set up Halfdoor” to Claude.' : 'Your model is not answering, so work is on hold until it is back.';
   const work = busy.length ? `${plural(busy.length, 'worker is', 'workers are')} reading${f.queued ? `, and ${plural(f.queued, 'file waits', 'files wait')} in line` : ''}.` : f.workers.length ? 'The workers have nothing to do.' : 'No workers have started yet.';
   return `${work} ${n ? '' : 'Nothing waits for you.'}`;
@@ -1338,7 +1349,7 @@ function home() {
   if (kind === 'play' && !jobs.length) return ['You are in charge here', `<p>Pretend you asked Claude for help with some files. Local workers read them, and Claude only sees what you allow. Results from a private folder wait for you. Everything here is invented, and nothing leaves this page.</p><h3>What should Claude do?</h3>${ASKS()}`];
   if (kind === 'live' && contact !== null && !jobs.length && !f.stopped) return ['Ready when you are', `<p>You work in the chat with Claude. When it starts a job, you can watch it here.</p><h3>Try saying this to Claude</h3>${SAY.map(t => act('copy', `<b>${esc(t)}</b><span>${copied === t ? 'Copied. Paste it into the chat.' : 'Copy'}</span>`, 'ask', t)).join('')}`];
   const says = f.desk.says, finished = !n && !now.length && !f.stopped && jobs.at(-1)?.status === 'done';
-  return [n ? `${plural(n, 'result waits', 'results wait')} for you` : f.stopped ? 'Everything is stopped' : now.length ? (f.model.online === false ? 'On hold' : 'Working') : jobs.length ? ({ cancelled: 'Cancelled', failed: 'The job failed' }[jobs.at(-1).status] ?? 'All done') : 'Nothing is running',
+  return [n ? `${plural(n, 'result waits', 'results wait')} for you` : f.stopped ? 'Everything is stopped' : now.length ? (f.paused ? 'Paused' : f.model.online === false ? 'On hold' : 'Working') : jobs.length ? ({ cancelled: 'Cancelled', failed: 'The job failed' }[jobs.at(-1).status] ?? 'All done') : 'Nothing is running',
     `${n ? `<p>Claude cannot see ${n === 1 ? 'it' : 'them'} until you decide.</p>${openButton('Review', 'tab:waiting', true) || go('door', kind === 'play' ? 'Review now' : 'See what waits', 'main hot')}` : ''}<p>${kind === 'live' && finished ? 'Go back to Claude to see the answer.' : summary()}</p>
     ${f.stopped && kind === 'play' ? act('resume', 'Let work start again', 'main') : ''}${!now.length && jobs.length ? answerCard(jobs.at(-1)) : ''}
     ${stepsCard()}${list.map(jobCard).join('')}${says && !(kind === 'play' && (!now.length || says.at < Math.min(...filesOf(jobs.at(-1).id).map(x => x.steps[0]?.at ?? 0)))) ? `<p class="soft">Claude says: “${esc(says.text)}”</p>` : ''}
@@ -1650,6 +1661,7 @@ function tick() {
     alerts.push(`<div class="band alert"><p>Checks are off for the folder ${folderName(s.id)}. Its results go to Claude without your review.${left}</p></div>`);
   }
   if (sure === 'all') alerts.push(`<div class="band alert plain"><p>Stop everything? Every job is cancelled, and nothing that waits is sent.</p><div class="row">${act('stop', 'Yes, stop everything')}${act('unsure', 'Keep going')}</div></div>`);
+  if (floor.paused) alerts.push(`<div class="band alert plain"><p>Work is paused. Files being read now are finished, and no others are started.</p>${canOpen() ? act('page', 'Open the Halfdoor app') : ''}</div>`);
   if (floor.stopped) alerts.push(`<div class="band alert plain"><p>Everything is stopped. ${kind === 'live' ? 'To start again, open the Halfdoor app.' : 'No job runs until you let work start again.'}</p>${kind === 'play' ? act('resume', 'Start again') : canOpen() ? act('page', 'Open the Halfdoor app') : ''}</div>`);
   if (trouble || old) alerts.push(`<div class="band alert plain"><p>${esc(trouble?.message ?? 'No news from Halfdoor.')} ${contact ? `This is how it was ${duration(Date.now() - contact)} ago.` : ''}${trouble?.retrying ? ' Trying again.' : ''}</p></div>`);
   put('alerts', alerts.join(''));

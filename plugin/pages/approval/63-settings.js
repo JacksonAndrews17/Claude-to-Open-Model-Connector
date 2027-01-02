@@ -5,12 +5,12 @@
    * here: it opens the part that asks for a yes. Only the person can use this screen, because Claude has no tool for it.
    */
   const settings = (function () {
-    const PARENT = { main: null, checking: 'main', hiding: 'main', models: 'main', app: 'main', advanced: 'main', guard: 'advanced', wishes: 'advanced', pause: 'advanced' };
-    const TITLE = { main: 'Settings', checking: 'When Halfdoor checks with you', hiding: 'What is hidden from Claude', models: 'The model that reads your files', app: 'Halfdoor in your apps', advanced: 'Advanced', guard: 'Keep Claude Code out', wishes: 'How answers are written', pause: 'Pause protection' };
-    const LEAD = { main: 'Halfdoor works well without changing anything here.', advanced: 'For when you want it exactly your way.' };
-    const DEFAULTS = { look: 'auto', home: '3d', waiting: 'open', front: false, key_send: 'enter', key_reject: 'off', length: 'as_asked', away_seen: '', saves_seen: false };
+    const PARENT = { main: null, checking: 'main', hiding: 'main', models: 'main', app: 'main', keeps: 'main', advanced: 'main', guard: 'advanced', wishes: 'advanced', pause: 'advanced' };
+    const TITLE = { main: 'Settings', checking: 'When Halfdoor checks with you', hiding: 'What is hidden from Claude', models: 'The model that reads your files', app: 'Halfdoor in your apps', keeps: 'What Halfdoor keeps', advanced: 'Advanced', guard: 'Keep Claude Code out', wishes: 'How answers are written', pause: 'Pause protection' };
+    const LEAD = { main: 'Halfdoor works well without changing anything here.', keeps: 'All of this is on this computer only.', advanced: 'For when you want it exactly your way.' };
+    const DEFAULTS = { look: 'auto', home: '3d', waiting: 'open', front: false, key_send: 'enter', key_reject: 'off', length: 'as_asked', dates: 'auto', away_seen: '', saves_seen: false };
     const CMD = MAC ? '\u2318' : 'Ctrl+', KEYS = MAC ? { enter: 'Return', shift: 'Shift ', back: 'Delete' } : { enter: 'Enter', shift: 'Shift+', back: 'Backspace' };
-    let page = 'main', data = null, models = null, rule = null, asking = false, words = '', view = null, timer = 0, seq = 0, trouble = '', scores = null, scoreTimer = 0, scoreSeq = 0;
+    let typed = '', whole = false, page = 'main', data = null, models = null, rule = null, asking = false, words = '', view = null, timer = 0, seq = 0, trouble = '', scores = null, scoreTimer = 0, scoreSeq = 0;
     /** A looser choice that waits for a yes, and what is going on with another computer. */
     let loosen = null, far = { typed: '', found: null, model: '', error: '', busy: false, sure: false };
 
@@ -61,10 +61,11 @@
       keep_results: () => ['Keep unsaved results on the disk?', ['A restart then doesn\u2019t lose them. They hold real names and details, in a folder only your account can open. Programs you run could open it too, and Claude Code is one of them.', 'They go when you remove the job, or change this back.']],
       same_name: () => ['Replace the earlier file?', ['When you save a result under a name you used before, the earlier file is gone, with any changes you made in it. Only files in \u201cHalfdoor finished copies\u201d are ever replaced. A set of documents still gets its own new folder.']],
       rounds: () => ['Let Claude try as often as it likes?', ['Your computer can then be busy for a long time with answers that seldom get better.']],
+      in_chat: () => ['Let buttons inside Claude start work?', ['They could then start a private job, stop one, go on after a pause, and let work start again after \u201cStop everything\u201d. The Claude app passes each press on, so Claude could press them too, and could tell that a private job was started.', 'What goes to Claude is still decided only here.']],
       start: (l) => ['Start new folders with \u201c' + l.to[1] + '\u201d?', [STOPS_CHECKING[l.to[0]], 'This is for folders you add from now on. The ones you have stay as they are.']],
       chars: (l) => ['Let longer answers go unread?', ['Where you chose not to read every answer, one of up to ' + l.to[1].toLowerCase() + ' can then go to Claude without you seeing it. A longer answer has more room for a private detail that Halfdoor missed.']]
     };
-    const looseBox = () => { const l = loosen, [title, text] = LOOSER[l.kind](l); const yes = { files: 'Yes, read them', keep_results: 'Yes, keep them', same_name: 'Yes, replace it', picking: 'Yes, let Claude pick', rounds: 'Yes, allow it' }[l.kind]; return yesNo(yes ? 'Confirm this choice' : 'Confirm checking less', el('strong', null, title), text, yes || 'Yes, check less', () => setLoose(l, true), () => { loosen = null; paint('s-' + l.kind); }); };
+    const looseBox = () => { const l = loosen, [title, text] = LOOSER[l.kind](l); const yes = { files: 'Yes, read them', keep_results: 'Yes, keep them', same_name: 'Yes, replace it', picking: 'Yes, let Claude pick', rounds: 'Yes, allow it', in_chat: 'Yes, allow it' }[l.kind]; return yesNo(yes ? 'Confirm this choice' : 'Confirm checking less', el('strong', null, title), text, yes || 'Yes, check less', () => setLoose(l, true), () => { loosen = null; paint('s-' + l.kind); }); };
     /** Opens a page, or does something. The whole row is the button. */
     const go = (to, value) => ({ to, value });
 
@@ -82,21 +83,24 @@
             ['level', checks(), 'For all your folders and mailboxes', go('checking'), 'When Halfdoor checks with you', 'approve review ask'],
             ['hide', '', 'Names, addresses, numbers' + (n ? ' and ' + (n === 1 ? '1 word' : number(n) + ' words') + ' of your own' : ', and any words you add'), go('hiding'), 'What is hidden from Claude', 'redact words']]],
           ['This computer', [
-            ['parallel', '', 'Balanced leaves room for your other programs', () => few('parallel', [[1, 'Light'], [2, 'Balanced'], [4, 'Full']]), 'How much power Halfdoor may use', 'speed slow fast'],
+            ['parallel', '', 'Light reads one file at a time and uses the least memory. Balanced reads two, which is quicker', () => few('parallel', [[1, 'Light'], [2, 'Balanced'], [4, 'Full']]), 'How much power Halfdoor may use', 'speed slow fast'],
             ['model', chosen ? '' : 'Choose one', chosen ? (state.other_computer ? 'On another computer at home' : 'On this computer, not on the internet') : 'Halfdoor needs one to read your files', go('models'), 'The model that reads your files', 'download ollama lm studio another computer network score confidence check test']]],
           ['The app', [
             ['waiting', '', '', () => many('waiting', [['open', 'Open the window'], data.can.icon ? ['icon', 'Only show the icon at the top'] : null, ['nothing', 'Do nothing']].filter(Boolean)), 'When an answer waits for you', 'notify popup icon menu bar tray'],
             ['look', '', '', () => few('look', [['auto', 'Like my computer'], ['light', 'Light'], ['dark', 'Dark']]), 'Appearance', 'theme color dark mode'],
             ['home', '', '', () => few('home', [['3d', '3D view'], ['simple', 'Simple']]), 'Home', '3d floor'],
-            state.app && (state.app.can_install || state.app.installed) ? ['app', state.app.installed ? 'Added' : 'Not added', state.app.installed ? 'You can open it without Claude' : 'So you can open it without Claude', go('app'), 'Halfdoor in your apps', 'install remove dock'] : null]],
-          ['Records', [['records', kept(), 'It stays on this computer only', go(() => { showTab('received'); ui.records.open = true; ui.records.scrollIntoView({ block: 'start' }); ui.records.querySelector('summary').focus({ preventScroll: true }); }), 'How long your history is kept', 'delete old history']]],
+            state.app && (state.app.can_install || state.app.installed) ? ['app', state.app.installed ? 'Added' : 'Not added', state.app.installed ? 'You can open it without Claude' : 'So you can open it without Claude', go('app'), 'Halfdoor in your apps', 'install remove dock'] : null,
+            ['updates', '', 'Asks GitHub once a day. Nothing about you or your files is sent', () => few('updates', [['on', 'On'], ['off', 'Off']]), 'Look for new versions', 'update upgrade security github']]],
+          ['Records', [['records', kept(), 'It stays on this computer only', go(() => { showTab('received'); ui.records.open = true; ui.records.scrollIntoView({ block: 'start' }); ui.records.querySelector('summary').focus({ preventScroll: true }); }), 'How long your history is kept', 'delete old history'],
+            ['keeps', '', 'See all of it, or delete everything', go('keeps'), 'What Halfdoor keeps', 'delete everything erase remove uninstall storage']]],
           ['', [['advanced', '', 'Every limit, and the keys', go('advanced'), 'Advanced', '']]]],
         advanced: [
           ['Reading', [
-            ['parallel2', '', 'More is faster, and slows down your other programs', () => many('parallel', [1, 2, 3, 4, 6, 8].map((v) => [v, String(v)])), 'Files read at the same time', 'speed power parallel'],
+            ['parallel2', '', 'More is quicker, needs more memory, and slows down your other programs', () => many('parallel', [1, 2, 3, 4, 6, 8].map((v) => [v, String(v)])), 'Files read at the same time', 'speed power parallel'],
             ['timeout_seconds', '', 'After this, Halfdoor gives up on that file', () => many('timeout_seconds', [60, 120, 180, 240, 290].map((v) => [v, seconds(v)]), seconds), 'Longest time for one file', 'timeout slow'],
             ['wishes', '', 'In your own words, such as \u201cuse plain English\u201d', go('wishes'), 'How answers are written', 'preferences style tone language'],
             ['length', '', 'Claude can still ask for something else', () => many('length', [['as_asked', 'What Claude asks for'], ['short', 'Short'], ['full', 'Detailed']]), 'Usual length of an answer', 'short long detailed'],
+            ['dates', '', 'When nothing else in the file settles it. ' + (data.dates_here ? 'In this computer\u2019s region the ' + data.dates_here + ' comes first' : 'This computer doesn\u2019t say what is usual here'), () => many('dates', [['auto', 'As in this region'], ['day', '3 April'], ['month', 'March 4'], ['ask', 'Always point it out']]), 'A date like 03/04/2026 means', 'day month first american european format'],
             state.model_saves === 'agreed' ? ['saves', 'Allowed', 'Stop this, and no file is read while Ollama would save it', go(() => act('saves', '/api/model-saves', { agree: false }, 'No file is read while Ollama would save it.')), 'Ollama saves what it reads', 'cache disk'] : null]],
           ['Checking and hiding', [
             ['start', '', 'A whole drive always starts with every answer read', () => loose('start', LEVELS.slice(0, 4).map((l) => [l, LEVEL_NAME[l]]), data.start_level, '/api/start-level', 'level'), 'New folders start with', 'default level approve'],
@@ -111,7 +115,8 @@
           ['Jobs', [
             ['keep_results', '', 'Results that stay with you, until you save them. Mail is never kept on the disk', () => limitRow('keep_results', [['memory', 'Only in memory'], ['disk', 'On this computer\u2019s disk']]), 'Where unsaved results are kept', 'restart lose disk memory'],
             ['same_name', '', 'For one file with a job\u2019s results', () => limitRow('same_name', [['both', 'Keep both'], ['replace', 'Replace the old one']]), 'Saving under a name that is taken', 'overwrite replace duplicate'],
-            ['rounds', '', 'You can always do that yourself, as often as you like', () => limitRow('rounds', [['few', 'A few times'], ['any', 'As often as it likes']]), 'Claude may have an answer done again', 'redo retry rounds']]],
+            ['rounds', '', 'You can always do that yourself, as often as you like', () => limitRow('rounds', [['few', 'A few times'], ['any', 'As often as it likes']]), 'Claude may have an answer done again', 'redo retry rounds'],
+            ['in_chat', '', 'In the live view that Claude can show in the chat', () => limitRow('in_chat', [['stop', 'Stop, pause and open'], ['start', 'Start and go on too']]), 'What buttons inside Claude may do', 'live view chat card pause resume start control']]],
           ['Documents', [
             ['documents', '', 'For copies you save with Halfdoor', () => many('documents', [['visible', 'In a line you can see'], ['properties', 'In the file\u2019s details'], ['log_only', 'Only in your history']]), 'Say that AI helped', 'attribution mark stamp']]],
           ['Window and keys', [
@@ -145,18 +150,24 @@
       const line = (name, text, side) => el('div', { class: 'line set' }, el('span', { class: 'grow' }, el('strong', null, bdi(name)), [].concat(text).filter(Boolean).map((t) => el('span', { class: 'muted' }, t))), side);
       const inUse = () => el('span', { class: 'pill on' }, 'In use');
       const missing = models.chosen && !models.chosen.ready && !state.other_computer;
-      const offers = models.offers.filter((o) => !o.installed);
+      const offers = models.offers.filter((o) => !o.installed), fitting = offers.filter((o) => o.suggested), others = offers.filter((o) => !o.suggested);
+      const offerLine = (o) => line(o.title, ['By ' + o.maker + '. ' + o.about, o.speed + ' ' + o.gb + ' GB to download.' + (o.room ? '' : ' There isn\u2019t enough free space for it now.'), 'License: ' + o.license, o.note],
+        !going && o.room ? button(o.fits ? 'Download' : 'Download anyway', () => choose('/api/model-get', { name: o.name }, 'The download has started.'), { fid: 'm-get' + o.name }) : null);
+      const own = el('input', { type: 'text', 'data-fid': 'm-own', 'aria-label': 'Name of another model', placeholder: 'Such as gemma4:12b', autocomplete: 'off', spellcheck: 'false', maxlength: '200', on: { input: () => { typed = own.value; } } });
+      own.value = typed;
       return [
         missing ? el('p', { class: 'box warn' }, 'The model Halfdoor uses, ', bdi(models.chosen.name), ', can\u2019t be reached now. Open ', models.chosen.app ? bdi(models.chosen.app) : 'the app it is in', ', or choose another one.') : null,
         going ? el('div', { class: 'card' }, el('p', null, el('strong', null, 'Downloading ', bdi(d.name))), el('progress', { max: 100, value: d.total ? Math.round(d.done / d.total * 100) : 0, 'aria-label': 'Download' }),
           el('p', { class: 'muted' }, d.total ? Math.round(d.done / d.total * 100) + '% of ' + (d.total / 1e9).toFixed(1) + ' GB. You can leave this screen.' : 'Starting\u2026'), button('Stop the download', () => choose('/api/model-stop', {}, 'Stopped.'), { class: 'quiet', fid: 'm-stop' })) : null,
         d && d.state === 'failed' ? el('p', { class: 'box bad', role: 'alert' }, 'The download did not finish. ', d.message ? safe(d.message) : '') : null,
-        el('section', null, el('h3', { class: 'day' }, 'On this computer'), el('div', { class: 'card lines' }, here.length ? here.map(([app, name]) => line(offerOf(app, name)?.tier || name, [(offerOf(app, name) ? plain(name) + ', in ' : 'In ') + plain(app), tested(app, name) ? '' : UNTESTED], isChosen(app, name) ? inUse() : button('Use this one', () => choose('/api/model', { app, name }, 'Halfdoor uses this model from now on.'), { fid: 'm-' + app + name })))
+        el('section', null, el('h3', { class: 'day' }, 'On this computer'), el('div', { class: 'card lines' }, here.length ? here.map(([app, name]) => line(offerOf(app, name)?.title || name, [(offerOf(app, name) ? plain(name) + ', in ' : 'In ') + plain(app), tested(app, name) ? '' : UNTESTED], isChosen(app, name) ? inUse() : button('Use this one', () => choose('/api/model', { app, name }, 'Halfdoor uses this model from now on.'), { fid: 'm-' + app + name })))
           : line('None found', 'Open Ollama or LM Studio, or ask Claude: \u201cSet up Halfdoor for me.\u201d', button('Look again', loadModels, { fid: 'm-look' })))),
         scorePart(),
-        offers.length ? el('section', null, el('h3', { class: 'day' }, 'Good ones to add'), el('div', { class: 'card lines' }, offers.map((o) => line(o.tier, [o.name + (o.suggested ? ', suggested for this computer' : ''), [o.about, ' ', o.gb + ' GB to download.', o.fits ? '' : ' Too large for this computer.'].join(''), tested('Ollama', o.name) ? '' : UNTESTED],
-          o.fits && !going ? button('Download', () => choose('/api/model-get', { name: o.name }, 'The download has started.'), { fid: 'm-get' + o.name }) : null)))) : null,
-        el('p', { class: 'muted' }, 'This computer has ' + models.memory_gb + ' GB of memory. A larger model makes fewer mistakes and is slower. The models above run on this computer.'),
+        el('section', null, el('h3', { class: 'day' }, 'Models that suit this computer'), el('div', { class: 'card lines' }, fitting.length ? fitting.map(offerLine) : line('You have them all', 'The ones we suggest are on this computer already.')),
+          others.length ? el('details', { class: 'more', open: whole, on: { toggle: (e) => { whole = e.target.open; } } }, el('summary', null, 'See the other ' + others.length + ' on our list'), el('div', { class: 'card lines' }, others.map(offerLine))) : null,
+          el('div', { class: 'card' }, el('p', null, el('strong', null, 'Use any other model')), el('p', { class: 'muted' }, 'Copy its name from ollama.com/library. We know nothing about its size, license or quality, so read its page there first.'),
+            el('div', { class: 'row' }, own, button('Download', () => { if (typed.trim()) choose('/api/model-get', { name: typed.trim() }, 'The download has started.'); }, { fid: 'm-own-get', class: 'quiet' })))),
+        el('p', { class: 'muted' }, 'This computer has ' + models.memory_gb + ' GB of memory' + (models.card_gb ? ' and a graphics card with ' + models.card_gb + ' GB' : '') + '. Larger models usually make fewer mistakes and are slower. Speeds are estimates. All of these run on this computer.'),
         farPart()];
     }
     /* How well the model is likely to do */
@@ -298,6 +309,7 @@
       if (page === 'main') ask('GET', '/api/records').then((r) => { if (r.data) { rule = r.data.rule; paint(); } });
       if (page === 'models') { loadModels(); loadScores(); }
       if (page === 'guard') loadGuard();
+      if (page === 'keeps') keepsPart.shown();
       paint();
     }
     return {
@@ -310,7 +322,7 @@
           hiding: el('div', null, el('div', { class: 'card where' },
             el('div', null, el('strong', null, 'Stays on this computer'), u.stays = el('p')),
             el('div', null, el('strong', null, 'Goes to Claude'), el('p', null, 'Answers you send, and answers your choices let through. Nothing else from your private folders.'))), u.everywhere, el('section', { class: 'card' }, el('h3', null, 'Kinds of detail'), el('p', null, 'Each folder has its own list, so a folder of recipes can hide less than one of contracts. Names, addresses, numbers and health details are hidden to begin with.'), el('div', { class: 'row' }, button('Choose a folder', () => showTab('folders'), { needs: '' }))), u.forget),
-          guard: u.guard, wishes: u.wishes, app: u.appCard };
+          guard: u.guard, wishes: u.wishes, app: u.appCard, keeps: keepsPart.build(u) };
         view = { fixed, title: el('h2', { tabindex: '-1' }), lead: el('p', { class: 'lead muted' }), list: el('div'), back: button([el('span', { 'aria-hidden': 'true' }, '\u2039 '), el('span')], () => open(PARENT[page]), { class: 'quiet back', needs: '' }),
           find: el('input', { type: 'text', class: 'find', placeholder: 'Find a setting', 'aria-label': 'Find a setting', autocomplete: 'off', spellcheck: 'false', on: { input: () => { words = view.find.value; paint(); } } }),
           foot: el('p', { class: 'muted' }, 'Only you can change these, not Claude. If you let Claude control your screen or browser it could press these buttons too, so close this window first.') };
@@ -318,7 +330,7 @@
         u.panels.settings.append(view.back, view.title, view.lead, view.find, ...Object.values(fixed), view.list, view.foot);
         load();
       },
-      go: open, shown, save,
+      go: open, shown, save, reload: load,
       draw() { setText(ui.stays, state.other_computer ? 'Your files and the real names behind the labels. While your other computer does the reading, the text of files you use also goes there.' : 'Your files, the real names behind the labels, and the model that reads them.'); renderOverall(); dress(); paint(); },
       /** Nothing until it is known, so Home is not drawn twice. */
       chosen: () => (data ? data.choices : trouble ? DEFAULTS : null)

@@ -4,12 +4,17 @@ A website and a connector, for asking Claude about a private document without in
 
 Claude calls `ask_private_document` with a question and gets a link. The person opens it and picks a document. Two small models in their browser pick out the lines that bear on the question and find private details to hide, and the person checks the lines and sends them. Claude calls `get_private_lines` to collect them and works out the answer.
 
+It also helps people find a model for their own computer. `ask_about_computer` gives a link to a page that shows the few facts it would send. `suggest_models` turns them, or what the person said in the chat, into two to four suggestions, with the same list and rules as the desktop version.
+
 | Part | What it does |
 |---|---|
 | `page/` | The page, and the worker that runs the two models |
 | `src/lines.ts`, `src/ranker.ts` | Splits a document into lines and picks the ones that matter, with ms-marco-MiniLM-L6-v2 |
 | `src/spot.ts` | Rules for what the private-detail model misses |
-| `src/server.ts` | The two tools, and the one address the page sends to |
+| `page/computer.ts`, `src/computer.ts` | The page about the person's computer, and the exact text it can send |
+| `src/server.ts` | The four tools, and the one address the page sends to |
+| `src/card.ts` | The card in the chat: opens the page, and one tap to carry on |
+| `src/work.ts` | What has been read of each document, time left, and when the app is suggested |
 | `src/box.ts` | Makes links, and locks and unlocks text |
 | `src/store.ts` | Holds locked text for 10 minutes |
 | `src/details.ts` | Finds and labels private details, with the desktop version's rules |

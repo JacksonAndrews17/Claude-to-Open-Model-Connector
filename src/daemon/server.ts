@@ -5,13 +5,16 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
-import { LwError, TOOLS } from '../contract/index.ts';
+import { LwError, TOOLS, ViewPress } from '../contract/index.ts';
 import type { ToolName } from '../contract/index.ts';
 import type { Caller, Core, LocalCore } from '../core/api.ts';
 import { floorRoutes } from '../dashboard/serve.ts';
 import type { Chat } from '../guide/chat.ts';
 import { createGuide } from '../guide/guide.ts';
-import { appInstalled, refreshApp } from '../private/install.ts';
+import { createCare } from '../private/care.ts';
+import { eraseFiles, eraseFolder, eraseWindow } from '../private/erase.ts';
+import { createNews } from '../private/news.ts';
+import { appFor, appInstalled, refreshApp } from '../private/install.ts';
 import { startPage } from '../private/page.ts';
 import { createKeptJobs } from '../tasks/kept.ts';
 import type { Page, PageOptions } from '../private/page.ts';
@@ -131,6 +134,16 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
         try { return send(res, 200, { ok: true, result: TERMINAL[asked.data.method]!(page, asked.data.params) }) }
         catch (e) { throw e instanceof z.ZodError ? new LwError('bad_input', 'The request did not have the expected fields.') : e }
       }
+      if (asked.success && (asked.data.method === 'viewState' || asked.data.method === 'viewPress')) {
+        if (!('view' in core) || !page) throw new LwError('internal', 'The local pages are not running.');
+        const { view } = core as LocalCore;
+        if (asked.data.method === 'viewState') return send(res, 200, { ok: true, result: await view.state() });
+        const press = ViewPress.safeParse(asked.data.params);
+        if (!press.success) throw new LwError('bad_input', 'The request did not have the expected fields.');
+        const { open } = await view.press(press.data);
+        if (open) page.bring(open, { fromClaude: true });
+        return send(res, 200, { ok: true, result: { did: open ? 'opened' : 'done' } });
+      }
       if (asked.success && (asked.data.method === 'setupStatus' || asked.data.method === 'setUp')) {
         if (!page?.setup) throw new LwError('internal', 'The local pages are not running.');
         const given = <T>(s: z.ZodType<T>) => { const p = s.safeParse(asked.data.params ?? {}); if (!p.success) throw new LwError('bad_input', 'The request did not have the expected fields.'); return p.data };
@@ -197,7 +210,7 @@ export async function startDaemon(o: { core: Core; socketPath: string; version: 
 }
 
 /** The one web server on this computer: the approval page, and room for the dashboard. */
-async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions['openBrowser']): Promise<Pages> {
+async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions['openBrowser'], erased: () => void): Promise<Pages> {
   const guide = createGuide({
     home, core, port: () => page.port, openApproval: show => page.bring(show), openFloor: () => page.openFloor(),
     halfdoorApp: () => ({ open: () => page.bring('tab:app'), installed: () => appInstalled({ home }) }), ...(openBrowser && { openBrowser }),
@@ -205,16 +218,24 @@ async function serveWeb(core: LocalCore, home: string, openBrowser: PageOptions[
   const floor = floorRoutes({ core, openApproval: show => page.bring(show) });
   // Only for a real person at this computer: tests bring their own browser.
   const tray = createTray(what => page.bring(what === 'review' ? page.due() ?? 'tab:waiting' : 'tab:home'), openBrowser ? { home, platform: 'linux' } : { home });
+  const news = createNews({ home, version: VERSION, ...(openBrowser && { openSite: openBrowser }) });
+  const care = createCare({
+    home, version: VERSION, news, app: appFor(home), mail: core.mail, models: guide.models, blocked: () => guide.guard.plan().covered > 0, forgetKey: () => core.online.forgetKey(),
+    async shut() { await core.stopEverything(); tray.close(); guide.close(); await core.close() }, ended: erased, ...(openBrowser && { openSite: openBrowser }),
+  });
+  void news.tick();
   const page: Page = await startPage({
-    home, desk: core.desk, levels: core.levels, copies: core.copies, mail: core.mail, preview: core.preview, chat: core.chat, scores: core.scores, records: core.records, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, askModelAgain: core.askModelAgain, stop: core.stopEverything, resume: core.resume, guard: guide.guard, models: guide.models, icon: tray.can,
-    work: core.work, online: core.online, saver: core.saver, ...(core.kept && { kept: core.kept }), ...(openBrowser && { openBrowser }),
+    care,
+    home, desk: core.desk, levels: core.levels, copies: core.copies, mail: core.mail, preview: core.preview, chat: core.chat, scores: core.scores, records: core.records, asks: core.asks, folders: core.folders, about: core.about, settings: core.settings, askModelAgain: core.askModelAgain, stop: core.stopEverything, resume: core.resume, hold: core, guard: guide.guard, models: guide.models, icon: tray.can,
+    work: core.work, online: core.online, acts: core.acts, saver: core.saver, ...(core.kept && { kept: core.kept }), ...(openBrowser && { openBrowser }),
     also: (req, res) => guide.handle(req, res) || floor(req, res),
   });
+  core.acts.closePort(page.port);
   let look: NodeJS.Timeout | undefined;
   /** Looks again while something waits, and stops once nothing does. */
   const count = () => { clearTimeout(look); const n = page.waiting(); tray.show(readChoices(home).waiting === 'nothing' ? 0 : n); if (n) look = setTimeout(count, 2000).unref() };
   core.onWaiting = () => { const { waiting } = readChoices(home); if (waiting === 'open' || (waiting === 'icon' && !tray.can)) page.nudge(); if (tray.can) count() };
-  return { ...page, openInstall: () => page.bring('tab:app'), installed: () => appInstalled({ home }), openSetup: guide.open, setup: guide.chat, busy: guide.busy, close: () => { clearTimeout(look); tray.close(); guide.close(); return page.close() } };
+  return { ...page, openInstall: () => page.bring('tab:app'), installed: () => appInstalled({ home }), openSetup: guide.open, setup: guide.chat, busy: guide.busy, close: () => { clearTimeout(look); tray.close(); guide.close(); care.close(); return page.close() } };
 }
 
 /**
@@ -253,16 +274,16 @@ export async function runDaemon(o: {
   const release = acquireLock(home);
   if (!release) return;
   const report = join(home, START_ERROR_FILE);
-  let core: Core | LocalCore | undefined, page: Pages | undefined, failure: string | undefined;
+  let core: Core | LocalCore | undefined, page: Pages | undefined, failure: string | undefined, erased = false, end = () => { /* not listening yet */ };
   try {
     core = await makeCore({ home, version });
     core.kept ??= createKeptJobs({ home });
-    if ('desk' in core) page = await serveWeb(core, home, o.openBrowser);
+    if ('desk' in core) page = await serveWeb(core, home, o.openBrowser, () => { erased = true; end() });
     // After an update, the app in the Applications folder or Start menu still points at the old copy.
     if (page) setImmediate(() => { try { refreshApp({ home }) } catch { console.error('the app could not be updated') } if (!o.openBrowser) void makeWindowApp(home).then(() => makeTrayApp(home)) });
     const daemon = await startDaemon({ core, ...(page && { page }), socketPath: newSocketPath(home), version, ...(idleMs !== undefined && { idleMs }) });
     rmSync(report, { force: true });
-    const end = () => void daemon.close();
+    end = () => void daemon.close();
     process.once('SIGTERM', end).once('SIGINT', end);
     const unwatch = whenRemoved(installed, installedCheckMs, end);
     await daemon.closed;
@@ -274,9 +295,14 @@ export async function runDaemon(o: {
     throw e;
   } finally {
     try { await page?.close(); await core?.close() } finally {
-      forgetSocketPath(home); release();
+      forgetSocketPath(home);
+      // Once more, for what was written while it closed. Still under the lock, so a new helper can't have started.
+      if (erased) eraseFiles(home);
+      release();
+      if (erased) eraseFolder(home);
       // The waiting client reads this, so the person learns why. Last, so that the lock is gone by the time it does.
-      if (failure) writeFileSync(report, failure, { mode: 0o600 });
+      if (erased) await eraseWindow(home);
+      else if (failure) writeFileSync(report, failure, { mode: 0o600 });
     }
   }
 }

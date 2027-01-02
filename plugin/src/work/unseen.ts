@@ -27,6 +27,7 @@ export interface Unseen {
   add(j: UnseenJob): void;
   /** Ends what runs for this job. Answers that are finished stay. */
   halt(p: Plan): void; stop(): void; close(): void;
+  /** After a pause, which doesn't count as time without the model. */ wentOn(): void;
   /** Something could start now. */ readonly ready: boolean;
   /** Places taken at the model. */ readonly running: number;
   readonly active: boolean;
@@ -45,7 +46,8 @@ export function createUnseen(o: {
     if (!going.delete(g)) return;
     clearTimeout(g.waiting);
     for (const a of g.running.values()) a.abort();
-    restore(g);
+    // Where Claude can follow the job, a failure is a failure. An earlier answer was made from what the file said then.
+    if (!g.then) restore(g);
     for (const x of g.pieces) { delete x.note; delete x.last }
     if (!g.then) o.work().ended(g.plan, status, error); else if (status !== 'cancelled') g.then(error);
   }
@@ -59,8 +61,8 @@ export function createUnseen(o: {
   }
   function step(g: Going) {
     if (!going.has(g) || g.queue.length || g.running.size || g.parked.size) return;
-    restore(g);
     if (g.then) { end(g, 'done'); return }
+    restore(g);
     const { plan } = g, some = plan.pieces.some(x => x.done && !x.fail);
     if (g.all && some) { g.all = false; g.queue.push(plan.all); return }
     if (some && !plan.all.fail) end(g, 'done'); else end(g, 'failed', plan.all.fail ?? plan.pieces.findLast(x => x.fail)?.fail ?? 'internal');
@@ -117,6 +119,7 @@ export function createUnseen(o: {
     halt(p) { for (const g of going) if (g.plan === p) end(g, 'cancelled'); o.onFree() },
     stop() { for (const g of going) end(g, 'cancelled') },
     close() { for (const g of going) end(g, 'cancelled') },
+    wentOn() { for (const g of going) delete g.since },
     get ready() { return ready().length > 0 },
     get running() { return [...going].reduce((n, g) => n + g.running.size, 0) },
     get active() { return going.size > 0 },
