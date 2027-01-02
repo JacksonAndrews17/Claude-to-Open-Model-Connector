@@ -216,6 +216,13 @@ test('an open window is brought forward, and is only replaced when it cannot be 
   page.bring('tab:folders');
   const after = await own.state();
   assert.deepEqual([opened.length, after.show, after.show_first], [1, before + 1, 'tab:folders']);
+  // Claude may be the one asking. Someone at work in the window keeps their screen.
+  await own.state('?focused=1');
+  page.bring('tab:home', { fromClaude: true }); page.openFloor(); page.nudge(true);
+  assert.deepEqual([(await own.state()).show, opened.length], [before + 1, 1]);
+  page.bring('tab:home', { fromClaude: true });
+  const asked = await own.state();
+  assert.deepEqual([asked.show, asked.show_first, asked.show_from_claude], [before + 2, 'tab:home', true]);
   await own.post('bye');
   page.nudge();
   assert.equal(opened.length, 2, 'a closed window is not waited for');
