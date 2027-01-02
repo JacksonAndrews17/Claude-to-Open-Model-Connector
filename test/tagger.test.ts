@@ -90,3 +90,10 @@ test('an ordinary word or a short number is hidden only where it was marked, a n
   // Lines taken out of the document still know their places.
   assert.match(result(pieces('Bring 12 eggs to mum.\n[…]\nAs for bells, we are at 12, top bell.', { groups: new Set(['names', 'contact']), words: [], shown: new Set(), found: fromMarks(text, marks) })), /^Bring 12 eggs to \[name 1\]\.\n\[…\]\nAs for bells, we are at \[address 1\], top bell\.$/);
 });
+
+test('a marked word stays hidden when the same word is also a name with a capital', () => {
+  const text = 'Invoice from Rose for the fence.\nplease ask for rose at the gate.\nFinished chemo in oct. Back on 8 Oct.';
+  const out = result(pieces(text, { groups: new Set(['names', 'health']), words: [], shown: new Set(), found: fromMarks(text, [own(text, 'rose', 'name', .9), own(text, 'oct', 'condition', .9)]) }));
+  assert.ok(!/rose/i.test(out), out);
+  assert.match(out, /in oct\. Back on 8 Oct\./);
+});

@@ -137,9 +137,12 @@ function marked(text: string, { value, near: [before, after] = ['', ''] }: Secre
   return out;
 }
 
+/** "Oct" in "finished chemo in Oct" says nothing by itself, and hiding it takes the month out of every date. */
+const CALENDAR = /^(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?)$/iu;
+
 /** Splits text into plain pieces and private details. `text` must come from prepare(). */
 export function pieces(text: string, { groups, words: own, shown, found = [], calm }: Choices): Piece[] {
-  const secrets = new Map<string, Secret>(), worth = (d: Secret) => !((d.kind === 'name' || d.kind === 'organisation' || d.kind === 'address') && !d.sure && noDetail(d.value)), here = found.filter(s => s.near && worth(s));
+  const secrets = new Map<string, Secret>(), worth = (d: Secret) => !((d.kind === 'name' || d.kind === 'organisation' || d.kind === 'address') && !d.sure && noDetail(d.value)) && !(d.kind === 'health' && CALENDAR.test(d.value)), here = found.filter(s => s.near && worth(s));
   const guess = guessNames(text);
   if (calm) guess.maybe.push(...guess.names.filter(n => calm.has(n.value)).map(n => n.value));
   for (const s of [...found.filter(s => !s.near), ...gather(text, calm)].flatMap(oneLine).filter(worth).map(d => d.kind === 'name' ? { ...d, value: d.value.replace(/['’]s$/, '') } : d).sort((a, b) => b.value.length - a.value.length)) {
@@ -167,7 +170,7 @@ export function pieces(text: string, { groups, words: own, shown, found = [], ca
     if (group && !groups.has(group)) continue;
     for (const p of s.value.length === 1 ? letter(text, s.value) : locate(text, s)) spans.push({ ...p, kind: shownKind(s), key: home.get(key) ?? key });
   }
-  for (const s of here) if (!GROUP[s.kind] || groups.has(GROUP[s.kind]!)) { const key = words(s.value).join(' '); if (!secrets.has(key)) for (const p of marked(text, s)) spans.push({ ...p, kind: s.kind, key }) }
+  for (const s of here) if (!GROUP[s.kind] || groups.has(GROUP[s.kind]!)) for (const p of marked(text, s)) spans.push({ ...p, kind: s.kind, key: home.get(words(s.value).join(' ')) ?? words(s.value).join(' ') });
   for (const e of finder({ dates: groups.has('dates'), amounts: groups.has('amounts'), words: [...own], source: text })(text)) spans.push({ start: e.start, end: e.end, kind: e.kind, key: `${e.kind}:${e.key}` });
   for (const p of loose(text)) if (groups.has(GROUP[p.kind]!)) spans.push({ ...p, key: `${p.kind}:${words(text.slice(p.start, p.end)).join(' ')}` });
   // The person's own words win over a guess. After that the longest wins, as in the desktop version.

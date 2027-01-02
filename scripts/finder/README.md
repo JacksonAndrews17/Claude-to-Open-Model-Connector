@@ -12,13 +12,12 @@ The browser version has its own small models for finding names, places, numbers,
 | `tagger.py`, `train.py` | The model and its training |
 | `export.py` | Writes the file the page loads. Weights are kept in 8 bits and widened when the model loads |
 
-## The three models
+## The models
 
 | Level | Starts from | Training, on 4 cores |
 |---|---|---|
 | Light | `ettin-encoder-17m` | 25 minutes, then 20 more with the health texts. The two results are averaged |
 | Standard | The encoder inside GLiNER PII Edge, itself an `ettin-encoder-32m` | 60 minutes, then 35 more, then 30 with the health texts. The last two results are averaged |
-| Strong | `ettin-encoder-150m` | 150 minutes, all texts at once |
 
 ```
 train.py --init enc/17m --out light1 --minutes 25 --lr 1e-4 --qwen data/texts.jsonl
@@ -26,8 +25,9 @@ train.py --init enc/17m --from_ light1.pt --out light2 --minutes 20 --lr 7e-5 --
 train.py --init enc/edge --out small1 --minutes 60 --qwen data/texts.jsonl
 train.py --init enc/edge --from_ small1.pt --out small2 --minutes 35 --qwen data/texts.jsonl
 train.py --init enc/edge --from_ small2.pt --out small3 --minutes 30 --lr 4e-5 --qshare .5 --qwen data/texts.jsonl --health data/health-texts.jsonl
-train.py --init enc/150m --out strong --minutes 150 --lr 5e-5 --qshare .45 --qwen data/texts.jsonl --health data/health-texts.jsonl
 ```
+
+A third one from `ettin-encoder-150m` was trained for 150 minutes and left out. It needs more training than a processor gives it. The figures are in `service/bench/MEASUREMENTS.md`.
 
 Averaging means the mean of every weight. Here it was as good as the better of the two on every set. Training runs against the clock, so another computer gives another model. The checksums in `service/src/files.ts` name the tested ones.
 

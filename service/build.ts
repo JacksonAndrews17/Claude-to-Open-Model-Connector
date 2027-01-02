@@ -35,8 +35,7 @@ export async function buildSite({ out = OUT, models = true, bench = false, from 
   for (const f of ['index.html', 'computer.html', 'style.css']) copyFileSync(here(`page/${f}`), join(out, f));
   copyFileSync(here('../dashboard/logo/halfdoor-icon.svg'), join(out, 'icon.svg'));
   for (const [f, title] of [['how', 'How it works'], ['privacy', 'Privacy'], ['security', 'Security']] as const) writeFileSync(join(out, `${f}.html`), page(title, readFileSync(here(`${f.toUpperCase()}.md`), 'utf8')));
-  // The second runtime is only fetched for the level that uses a graphics chip.
-  for (const n of ['ort-wasm-simd-threaded', 'ort-wasm-simd-threaded.asyncify']) for (const f of ['mjs', 'wasm']) copyFileSync(here(`../node_modules/onnxruntime-web/dist/${n}.${f}`), join(out, 'ort', `${n}.${f}`));
+  for (const f of ['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm']) copyFileSync(here(`../node_modules/onnxruntime-web/dist/${f}`), join(out, 'ort', f));
   // Reads scans. Fetched only when someone opens one.
   mkdirSync(join(out, 'scan'));
   copyFileSync(here('../node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm'), join(out, 'scan', 'reader.wasm'));

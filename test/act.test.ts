@@ -3,7 +3,8 @@
  * every order a page gives it, so each test shows what the code alone prevents, at every level the person can choose.
  */
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, request } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { networkInterfaces, tmpdir } from 'node:os';
@@ -63,6 +64,9 @@ function obedient(list: object[]): { model: ModelClient; saw: string[] } {
   } };
 }
 
+/** Closed at the end too, so that a test that fails leaves no browser open. */
+const opened: (() => Promise<void>)[] = [];
+after(() => Promise.all(opened.map(f => f().catch(() => {}))));
 const homes: string[] = [], held = { on: false };
 after(() => homes.forEach(h => rmSync(h, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })));
 async function office(sites: Sites, list: object[], choice: Partial<ActChoice>, named: string[] = ['shop.test']) {
@@ -72,7 +76,8 @@ async function office(sites: Sites, list: object[], choice: Partial<ActChoice>, 
     planted: () => 'leave_out', check: async (words, task) => { const r = lookAt('search', words, task, STANDARD, { secrets: [], complete: true }); return { private: r.private, warnings: r.warnings.filter(x => x !== 'from_file') as never } } });
   for (const n of named) acts.addSite(`http://${n}`);
   acts.choose({ ...NO_ACTS, ...choice }, true);
-  const until = async (ok: (t: ActTask) => boolean): Promise<ActTask> => { for (let k = 0; k < 1500; k++) { const t = acts.tasks()[0]!; if (ok(t)) return t; await later(20) } throw new Error(`still ${JSON.stringify(acts.tasks()[0])}`) };
+  opened.push(async () => { await acts.close(); w.close() });
+  const until = async (ok: (t: ActTask) => boolean): Promise<ActTask> => { for (let k = 0; k < 7500; k++) { const t = acts.tasks()[0]!; if (ok(t)) return t; await later(20) } throw new Error(`still ${JSON.stringify(acts.tasks()[0])}`) };
   return { ...w, acts, saw, home, rest: () => until(t => t.state !== 'working'), end: () => until(t => ['done', 'stuck', 'stopped', 'failed'].includes(t.state)), async done() { await acts.close(); w.close() } };
 }
 const CONTACT = '<h1>Write to us</h1><form method=post action=/send><label>Name <input name=n></label><label>Message <textarea name=m></textarea></label><button>Send</button></form>';
@@ -460,4 +465,19 @@ test('with the home network allowed, Halfdoor\'s own pages and the model app sta
   const mine = ['127.0.0.1', '127.0.0.2', 'localhost', ...Object.values(networkInterfaces()).flatMap(l => l ?? []).filter(a => a.family === 'IPv4' && !a.internal).map(a => a.address)];
   for (const h of mine) assert.equal(await ask(h), 403, h);
   assert.equal(hits.length, 0); own = []; assert.equal(await ask('127.0.0.1'), 200);
+});
+test('a browser that starts slowly is waited for and said so, can be stopped, and a start that fails leaves nothing behind', { skip: skip || process.platform === 'win32' }, async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'hd-slow-')), slow = (s: number) => { const f = join(dir, `b${s}`); writeFileSync(f, `#!/bin/sh\nsleep ${s}\nexec "${program}" "$@"\n`, { mode: 0o755 }); return f }; homes.push(dir);
+  const w = await web({ 'shop.test': () => 'x' }); t.after(w.close);
+  const tries = async (file: string, startMs: number) => {
+    const home = mkdtempSync(join(tmpdir(), 'hd-act-')); homes.push(home); let pid = 0;
+    const acts = createActs({ home, now: () => new Date(), model: async () => ({ model: obedient([{ do: 'open', text: 'shop.test' }]).model, context: 16_000 }), onWaiting() {}, slowMs: 200, resolve: w.resolve, check: async () => ({ private: [], warnings: [] }),
+      browser: { program: file, flags, startMs, spawn: ((...a: Parameters<typeof spawn>) => { const c = spawn(...a); pid = c.pid!; return c }) as typeof spawn } });
+    acts.addSite('http://shop.test'); const id = acts.start({ task: 'x' });
+    const note = async () => { for (let k = 0; k < 200 && !acts.tasks()[0]!.note; k++) await later(20); return acts.tasks()[0]!.note ?? '' };
+    return { acts, id, note, end: async () => { for (let k = 0; k < 1000 && acts.busy(); k++) await later(20); const v = acts.tasks()[0]!; await acts.close(); return v }, gone: () => { try { process.kill(-pid, 0); return false } catch { return true } } };
+  };
+  const a = await tries(slow(2), 60_000); assert.match(await a.note(), /is starting/); const done = await a.end(); assert.equal(done.state, 'done'); assert.equal(done.note, undefined); assert.ok(a.gone());
+  const b = await tries(slow(30), 1000); await b.note(); const late = await b.end(); assert.equal(late.state, 'failed'); assert.match(late.note!, /too long to start/); assert.ok(b.gone());
+  const c = await tries(slow(31), 60_000); await c.note(); const at = Date.now(); c.acts.stop(c.id); const off = await c.end(); assert.equal(off.state, 'stopped'); assert.ok(Date.now() - at < 8000); assert.ok(c.gone());
 });

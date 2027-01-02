@@ -9,14 +9,6 @@ export class Stopped extends Error {}
 /** Lines read at a time. After each lot the page can change its mind, and what was read is kept. */
 const LOT = 160;
 
-/** Whether this browser can use a real graphics chip with room for the strong level. Asks the browser only, and downloads nothing. */
-export async function graphicsChip(): Promise<boolean> {
-  type Chip = { isFallbackAdapter?: boolean; info?: { isFallbackAdapter?: boolean }; limits: { maxBufferSize: number; maxStorageBufferBindingSize: number } };
-  const gpu = (navigator as { gpu?: { requestAdapter(o: object): Promise<Chip | null> } }).gpu;
-  const chip = await gpu?.requestAdapter({ powerPreference: 'high-performance' }).catch(() => null);
-  return !!chip && !chip.isFallbackAdapter && !chip.info?.isFallbackAdapter && Math.min(chip.limits.maxBufferSize, chip.limits.maxStorageBufferBindingSize) >= 2 ** 27;
-}
-
 export class Helper {
   /** How far the download has got, from 0 to 1. */
   onload: (done: number) => void = () => {};

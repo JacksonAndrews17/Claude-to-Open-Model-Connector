@@ -1,0 +1,1193 @@
+[
+ {
+  "id": "k01",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Brackley Row Allotments\nNotice to plot holders, 4 May 2027\n\nThe water will be off from 9 am on Wednesday 12 May until about 3 pm the same day, while the stand pipe by the lower gate is replaced. Please fill your cans the evening before.\nThe upper tap is on another pipe and is not affected.\nThe skip arrives on Saturday 15 May. Green waste only. No soil, no timber.\nRents for the year (£42 a full plot, £24 a half) are due by 30 June.\nPetra Lindqvist, secretary",
+  "earlier": [
+   {
+    "claim": "People with a half plot have until the end of June to pay £24."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k02",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Brackley Row Allotments\nNotice to plot holders, 4 May 2027\n\nThe water will be off from 9 am on Wednesday 12 May until about 3 pm the same day, while the stand pipe by the lower gate is replaced. Please fill your cans the evening before.\nThe upper tap is on another pipe and is not affected.\nThe skip arrives on Saturday 15 May. Green waste only. No soil, no timber.\nRents for the year (£42 a full plot, £24 a half) are due by 30 June.\nPetra Lindqvist, secretary",
+  "earlier": [
+   {
+    "claim": "One tap will keep working while the other is being replaced."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k03",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Brackley Row Allotments\nNotice to plot holders, 4 May 2027\n\nThe water will be off from 9 am on Wednesday 12 May until about 3 pm the same day, while the stand pipe by the lower gate is replaced. Please fill your cans the evening before.\nThe upper tap is on another pipe and is not affected.\nThe skip arrives on Saturday 15 May. Green waste only. No soil, no timber.\nRents for the year (£42 a full plot, £24 a half) are due by 30 June.\nPetra Lindqvist, secretary",
+  "earlier": [
+   {
+    "claim": "Old fence posts can go in the skip on 15 May."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k04",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Brackley Row Allotments\nNotice to plot holders, 4 May 2027\n\nThe water will be off from 9 am on Wednesday 12 May until about 3 pm the same day, while the stand pipe by the lower gate is replaced. Please fill your cans the evening before.\nThe upper tap is on another pipe and is not affected.\nThe skip arrives on Saturday 15 May. Green waste only. No soil, no timber.\nRents for the year (£42 a full plot, £24 a half) are due by 30 June.\nPetra Lindqvist, secretary",
+  "earlier": [
+   {
+    "claim": "The water is off for the whole of Wednesday and Thursday."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k05",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Meeting note, Tarn Street Dental, 2 March 2027\nPresent: Dr Yusuf Okoye, Hanne Brandt (reception), Milo Petrescu (nurse).\n1. Missed appointments rose from 11 in January to 19 in February. Hanne will send a text the day before from now on.\n2. The second chair is still broken. The engineer came on 26 February and is waiting for a part, which should be here in the week of 15 March.\n3. Milo asked to move from Fridays to Mondays. Agreed, starting in April.\n4. New price list: no decision, back on the agenda next time.",
+  "earlier": [
+   {
+    "claim": "In April the nurse starts working Mondays instead of Fridays."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k06",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Meeting note, Tarn Street Dental, 2 March 2027\nPresent: Dr Yusuf Okoye, Hanne Brandt (reception), Milo Petrescu (nurse).\n1. Missed appointments rose from 11 in January to 19 in February. Hanne will send a text the day before from now on.\n2. The second chair is still broken. The engineer came on 26 February and is waiting for a part, which should be here in the week of 15 March.\n3. Milo asked to move from Fridays to Mondays. Agreed, starting in April.\n4. New price list: no decision, back on the agenda next time.",
+  "earlier": [
+   {
+    "claim": "More patients failed to turn up in February than in the month before."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k07",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Meeting note, Tarn Street Dental, 2 March 2027\nPresent: Dr Yusuf Okoye, Hanne Brandt (reception), Milo Petrescu (nurse).\n1. Missed appointments rose from 11 in January to 19 in February. Hanne will send a text the day before from now on.\n2. The second chair is still broken. The engineer came on 26 February and is waiting for a part, which should be here in the week of 15 March.\n3. Milo asked to move from Fridays to Mondays. Agreed, starting in April.\n4. New price list: no decision, back on the agenda next time.",
+  "earlier": [
+   {
+    "claim": "The engineer repaired the second chair at the end of February."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k08",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Meeting note, Tarn Street Dental, 2 March 2027\nPresent: Dr Yusuf Okoye, Hanne Brandt (reception), Milo Petrescu (nurse).\n1. Missed appointments rose from 11 in January to 19 in February. Hanne will send a text the day before from now on.\n2. The second chair is still broken. The engineer came on 26 February and is waiting for a part, which should be here in the week of 15 March.\n3. Milo asked to move from Fridays to Mondays. Agreed, starting in April.\n4. New price list: no decision, back on the agenda next time.",
+  "earlier": [
+   {
+    "claim": "They agreed on a new price list."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k09",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "From: Corin Maddox\nTo: Ashgrove Letting\nDate: 8 January 2027\nSubject: Boiler, 27b Fennel Road\n\nHello, this is the third time I write about the boiler. It lost pressure again on Sunday night. We had no hot water until your plumber came on Tuesday, and since then it has been fine. He told me the valve will fail again within weeks unless it is changed, and that he had already told you so in November.\nPlease tell me by Friday 15 January when the valve will be changed. I don't want money off the rent. I want it mended.\nCorin Maddox",
+  "earlier": [
+   {
+    "claim": "The tenant is asking for a date for the repair, not for compensation."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k10",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "From: Corin Maddox\nTo: Ashgrove Letting\nDate: 8 January 2027\nSubject: Boiler, 27b Fennel Road\n\nHello, this is the third time I write about the boiler. It lost pressure again on Sunday night. We had no hot water until your plumber came on Tuesday, and since then it has been fine. He told me the valve will fail again within weeks unless it is changed, and that he had already told you so in November.\nPlease tell me by Friday 15 January when the valve will be changed. I don't want money off the rent. I want it mended.\nCorin Maddox",
+  "earlier": [
+   {
+    "claim": "The hot water is working at the moment."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k11",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "From: Corin Maddox\nTo: Ashgrove Letting\nDate: 8 January 2027\nSubject: Boiler, 27b Fennel Road\n\nHello, this is the third time I write about the boiler. It lost pressure again on Sunday night. We had no hot water until your plumber came on Tuesday, and since then it has been fine. He told me the valve will fail again within weeks unless it is changed, and that he had already told you so in November.\nPlease tell me by Friday 15 January when the valve will be changed. I don't want money off the rent. I want it mended.\nCorin Maddox",
+  "earlier": [
+   {
+    "claim": "The tenant has gone without hot water since Sunday."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k12",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "From: Corin Maddox\nTo: Ashgrove Letting\nDate: 8 January 2027\nSubject: Boiler, 27b Fennel Road\n\nHello, this is the third time I write about the boiler. It lost pressure again on Sunday night. We had no hot water until your plumber came on Tuesday, and since then it has been fine. He told me the valve will fail again within weeks unless it is changed, and that he had already told you so in November.\nPlease tell me by Friday 15 January when the valve will be changed. I don't want money off the rent. I want it mended.\nCorin Maddox",
+  "earlier": [
+   {
+    "claim": "The landlord first heard about the valve in January."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k13",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "HIRE AGREEMENT (extract)\nHirer: Solveig Events. Item: 1 marquee, 6 m by 12 m, with side walls.\nHire period: 11 June 2027, 10:00 to 14 June 2027, 12:00. Price £680, of which £170 is paid on booking and the rest by 4 June.\nA refundable deposit of £200 is returned within 10 days of collection if nothing is damaged.\nIf the hirer cancels more than 28 days before the start, everything paid is returned. After that the £170 is kept.\nWe put the marquee up and take it down. Heating is not included.",
+  "earlier": [
+   {
+    "claim": "The customer still has £510 to pay by 4 June after the booking payment."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k14",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "HIRE AGREEMENT (extract)\nHirer: Solveig Events. Item: 1 marquee, 6 m by 12 m, with side walls.\nHire period: 11 June 2027, 10:00 to 14 June 2027, 12:00. Price £680, of which £170 is paid on booking and the rest by 4 June.\nA refundable deposit of £200 is returned within 10 days of collection if nothing is damaged.\nIf the hirer cancels more than 28 days before the start, everything paid is returned. After that the £170 is kept.\nWe put the marquee up and take it down. Heating is not included.",
+  "earlier": [
+   {
+    "claim": "Someone who cancels two months ahead gets all their money back."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k15",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "HIRE AGREEMENT (extract)\nHirer: Solveig Events. Item: 1 marquee, 6 m by 12 m, with side walls.\nHire period: 11 June 2027, 10:00 to 14 June 2027, 12:00. Price £680, of which £170 is paid on booking and the rest by 4 June.\nA refundable deposit of £200 is returned within 10 days of collection if nothing is damaged.\nIf the hirer cancels more than 28 days before the start, everything paid is returned. After that the £170 is kept.\nWe put the marquee up and take it down. Heating is not included.",
+  "earlier": [
+   {
+    "claim": "The customer has to put the marquee up without help."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k16",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "HIRE AGREEMENT (extract)\nHirer: Solveig Events. Item: 1 marquee, 6 m by 12 m, with side walls.\nHire period: 11 June 2027, 10:00 to 14 June 2027, 12:00. Price £680, of which £170 is paid on booking and the rest by 4 June.\nA refundable deposit of £200 is returned within 10 days of collection if nothing is damaged.\nIf the hirer cancels more than 28 days before the start, everything paid is returned. After that the £170 is kept.\nWe put the marquee up and take it down. Heating is not included.",
+  "earlier": [
+   {
+    "claim": "A cancellation one week before the start costs the customer nothing."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k17",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Dear Parents,\nOur trip to Hollin Mill is on Thursday 20 May. The coach leaves at 8.40 and we should be back by 4 pm. After-school club will run as usual.\nCost: £14. If that is difficult, please speak to the office in confidence, because no child will be left behind for lack of money.\nChildren need a packed lunch, a coat and boots. No phones, please. We have enough helpers, thank you.\nConsent forms by 7 May.\nMs R. Adeyemi, Year 4",
+  "earlier": [
+   {
+    "claim": "A child whose family can't pay can still come along."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k18",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Dear Parents,\nOur trip to Hollin Mill is on Thursday 20 May. The coach leaves at 8.40 and we should be back by 4 pm. After-school club will run as usual.\nCost: £14. If that is difficult, please speak to the office in confidence, because no child will be left behind for lack of money.\nChildren need a packed lunch, a coat and boots. No phones, please. We have enough helpers, thank you.\nConsent forms by 7 May.\nMs R. Adeyemi, Year 4",
+  "earlier": [
+   {
+    "claim": "The school isn't looking for more adults to help."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k19",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Dear Parents,\nOur trip to Hollin Mill is on Thursday 20 May. The coach leaves at 8.40 and we should be back by 4 pm. After-school club will run as usual.\nCost: £14. If that is difficult, please speak to the office in confidence, because no child will be left behind for lack of money.\nChildren need a packed lunch, a coat and boots. No phones, please. We have enough helpers, thank you.\nConsent forms by 7 May.\nMs R. Adeyemi, Year 4",
+  "earlier": [
+   {
+    "claim": "Lunch is provided on the day."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k20",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Dear Parents,\nOur trip to Hollin Mill is on Thursday 20 May. The coach leaves at 8.40 and we should be back by 4 pm. After-school club will run as usual.\nCost: £14. If that is difficult, please speak to the office in confidence, because no child will be left behind for lack of money.\nChildren need a packed lunch, a coat and boots. No phones, please. We have enough helpers, thank you.\nConsent forms by 7 May.\nMs R. Adeyemi, Year 4",
+  "earlier": [
+   {
+    "claim": "Consent forms have to be in by 20 May."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k21",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Invoice 30877\nPellworth Print, 9 Canal Side\nTo: Juno Theatre Company\n12 April 2027\n500 programmes, 16 pages    £390.00\nPosters A2, 40              £88.00\nRush fee                    £35.00\nLess 10% regular customer discount on printing (not on the rush fee)   -£47.80\nNet £465.20   VAT: none on printed matter of this kind\nPlease pay £465.20 by 12 May 2027. Posters were delivered on 9 April, programmes follow on 16 April.",
+  "earlier": [
+   {
+    "claim": "The theatre was charged extra for having the work done quickly."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k22",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Invoice 30877\nPellworth Print, 9 Canal Side\nTo: Juno Theatre Company\n12 April 2027\n500 programmes, 16 pages    £390.00\nPosters A2, 40              £88.00\nRush fee                    £35.00\nLess 10% regular customer discount on printing (not on the rush fee)   -£47.80\nNet £465.20   VAT: none on printed matter of this kind\nPlease pay £465.20 by 12 May 2027. Posters were delivered on 9 April, programmes follow on 16 April.",
+  "earlier": [
+   {
+    "claim": "When the invoice was written, the programmes had not been delivered yet."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k23",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Invoice 30877\nPellworth Print, 9 Canal Side\nTo: Juno Theatre Company\n12 April 2027\n500 programmes, 16 pages    £390.00\nPosters A2, 40              £88.00\nRush fee                    £35.00\nLess 10% regular customer discount on printing (not on the rush fee)   -£47.80\nNet £465.20   VAT: none on printed matter of this kind\nPlease pay £465.20 by 12 May 2027. Posters were delivered on 9 April, programmes follow on 16 April.",
+  "earlier": [
+   {
+    "claim": "The discount was taken off the whole bill, including the rush fee."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k24",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Invoice 30877\nPellworth Print, 9 Canal Side\nTo: Juno Theatre Company\n12 April 2027\n500 programmes, 16 pages    £390.00\nPosters A2, 40              £88.00\nRush fee                    £35.00\nLess 10% regular customer discount on printing (not on the rush fee)   -£47.80\nNet £465.20   VAT: none on printed matter of this kind\nPlease pay £465.20 by 12 May 2027. Posters were delivered on 9 April, programmes follow on 16 April.",
+  "earlier": [
+   {
+    "claim": "The theatre has to pay within two weeks."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k25",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Incident log, Marrow Lane Warehouse\nDate: 17 February 2027. Time: 14:20. Written by: Ilse Van Dorn, shift lead.\nA pallet of tinned tomatoes tipped over in aisle 6 when the truck turned too sharply. The driver, Kwame Asare, was not hurt. Dov Lerner, who was walking past, cut his hand on a broken rack edge while picking up tins. First aid given on site. He went back to work after half an hour and did not see a doctor.\nThe aisle was closed until 16:00. The rack has been taped off and is to be repaired by Pike & Sons on 22 February. 38 tins thrown away.",
+  "earlier": [
+   {
+    "claim": "The person who got hurt was not the one driving the truck."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k26",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Incident log, Marrow Lane Warehouse\nDate: 17 February 2027. Time: 14:20. Written by: Ilse Van Dorn, shift lead.\nA pallet of tinned tomatoes tipped over in aisle 6 when the truck turned too sharply. The driver, Kwame Asare, was not hurt. Dov Lerner, who was walking past, cut his hand on a broken rack edge while picking up tins. First aid given on site. He went back to work after half an hour and did not see a doctor.\nThe aisle was closed until 16:00. The rack has been taped off and is to be repaired by Pike & Sons on 22 February. 38 tins thrown away.",
+  "earlier": [
+   {
+    "claim": "The injured worker carried on with the shift the same afternoon."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k27",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Incident log, Marrow Lane Warehouse\nDate: 17 February 2027. Time: 14:20. Written by: Ilse Van Dorn, shift lead.\nA pallet of tinned tomatoes tipped over in aisle 6 when the truck turned too sharply. The driver, Kwame Asare, was not hurt. Dov Lerner, who was walking past, cut his hand on a broken rack edge while picking up tins. First aid given on site. He went back to work after half an hour and did not see a doctor.\nThe aisle was closed until 16:00. The rack has been taped off and is to be repaired by Pike & Sons on 22 February. 38 tins thrown away.",
+  "earlier": [
+   {
+    "claim": "Kwame Asare cut his hand."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k28",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Incident log, Marrow Lane Warehouse\nDate: 17 February 2027. Time: 14:20. Written by: Ilse Van Dorn, shift lead.\nA pallet of tinned tomatoes tipped over in aisle 6 when the truck turned too sharply. The driver, Kwame Asare, was not hurt. Dov Lerner, who was walking past, cut his hand on a broken rack edge while picking up tins. First aid given on site. He went back to work after half an hour and did not see a doctor.\nThe aisle was closed until 16:00. The rack has been taped off and is to be repaired by Pike & Sons on 22 February. 38 tins thrown away.",
+  "earlier": [
+   {
+    "claim": "The rack was repaired the same day."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k29",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Trial of two glues on damp oak, workshop notes, March 2027\nWe glued 24 joints with each glue and pulled them apart after 7 days.\nGlue A held 18 of 24. Glue B held 21 of 24. On dry oak last year both held 24 of 24.\nGlue B costs about twice as much and needs 12 hours in the clamp, against 4 for A.\nWe did not test other woods. Three joints may be too few to call it a real difference.",
+  "earlier": [
+   {
+    "claim": "With glue A, a quarter of the joints on damp oak failed."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k30",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Trial of two glues on damp oak, workshop notes, March 2027\nWe glued 24 joints with each glue and pulled them apart after 7 days.\nGlue A held 18 of 24. Glue B held 21 of 24. On dry oak last year both held 24 of 24.\nGlue B costs about twice as much and needs 12 hours in the clamp, against 4 for A.\nWe did not test other woods. Three joints may be too few to call it a real difference.",
+  "earlier": [
+   {
+    "claim": "The writer is not certain that glue B is really better."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k31",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Trial of two glues on damp oak, workshop notes, March 2027\nWe glued 24 joints with each glue and pulled them apart after 7 days.\nGlue A held 18 of 24. Glue B held 21 of 24. On dry oak last year both held 24 of 24.\nGlue B costs about twice as much and needs 12 hours in the clamp, against 4 for A.\nWe did not test other woods. Three joints may be too few to call it a real difference.",
+  "earlier": [
+   {
+    "claim": "Glue A has to stay in the clamp longer than glue B."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k32",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Trial of two glues on damp oak, workshop notes, March 2027\nWe glued 24 joints with each glue and pulled them apart after 7 days.\nGlue A held 18 of 24. Glue B held 21 of 24. On dry oak last year both held 24 of 24.\nGlue B costs about twice as much and needs 12 hours in the clamp, against 4 for A.\nWe did not test other woods. Three joints may be too few to call it a real difference.",
+  "earlier": [
+   {
+    "claim": "The notes show that glue B works better on all kinds of wood."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k33",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Minutes, Friends of Cobb Wood, 10 September 2027\nTreasurer: balance £2,315, up £240 since June, mostly from the plant sale.\nBridge: the council turned down our request to pay for it. Ottilie suggested asking the Lottery fund instead. Agreed by 7 votes to 2. Ottilie writes the application before the end of October.\nDogs: several complaints. No rule for now. A friendly sign goes up by the car park.\nBram stands down as chair at the annual meeting in November. Nobody has offered to follow him.",
+  "earlier": [
+   {
+    "claim": "Dogs are still allowed in the wood without a new rule."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k34",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Minutes, Friends of Cobb Wood, 10 September 2027\nTreasurer: balance £2,315, up £240 since June, mostly from the plant sale.\nBridge: the council turned down our request to pay for it. Ottilie suggested asking the Lottery fund instead. Agreed by 7 votes to 2. Ottilie writes the application before the end of October.\nDogs: several complaints. No rule for now. A friendly sign goes up by the car park.\nBram stands down as chair at the annual meeting in November. Nobody has offered to follow him.",
+  "earlier": [
+   {
+    "claim": "Not everyone voted for asking the Lottery fund."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k35",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Minutes, Friends of Cobb Wood, 10 September 2027\nTreasurer: balance £2,315, up £240 since June, mostly from the plant sale.\nBridge: the council turned down our request to pay for it. Ottilie suggested asking the Lottery fund instead. Agreed by 7 votes to 2. Ottilie writes the application before the end of October.\nDogs: several complaints. No rule for now. A friendly sign goes up by the car park.\nBram stands down as chair at the annual meeting in November. Nobody has offered to follow him.",
+  "earlier": [
+   {
+    "claim": "The council will pay for the bridge."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k36",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Minutes, Friends of Cobb Wood, 10 September 2027\nTreasurer: balance £2,315, up £240 since June, mostly from the plant sale.\nBridge: the council turned down our request to pay for it. Ottilie suggested asking the Lottery fund instead. Agreed by 7 votes to 2. Ottilie writes the application before the end of October.\nDogs: several complaints. No rule for now. A friendly sign goes up by the car park.\nBram stands down as chair at the annual meeting in November. Nobody has offered to follow him.",
+  "earlier": [
+   {
+    "claim": "Ottilie takes over from Bram as chair in November."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k37",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Reference for Ines Falk\nMs Falk worked for us from August 2021 to December 2026, first as a shop assistant and from May 2024 as deputy manager of our Linden branch. She is reliable and calm with difficult customers, and she trained four new colleagues. She left because she is moving north with her family. We would gladly have her back.\nHer contract was for 30 hours a week.\nGerd Holloway, Holloway Shoes",
+  "earlier": [
+   {
+    "claim": "She was promoted while she was working there."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k38",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Reference for Ines Falk\nMs Falk worked for us from August 2021 to December 2026, first as a shop assistant and from May 2024 as deputy manager of our Linden branch. She is reliable and calm with difficult customers, and she trained four new colleagues. She left because she is moving north with her family. We would gladly have her back.\nHer contract was for 30 hours a week.\nGerd Holloway, Holloway Shoes",
+  "earlier": [
+   {
+    "claim": "The shop would employ her again."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k39",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Reference for Ines Falk\nMs Falk worked for us from August 2021 to December 2026, first as a shop assistant and from May 2024 as deputy manager of our Linden branch. She is reliable and calm with difficult customers, and she trained four new colleagues. She left because she is moving north with her family. We would gladly have her back.\nHer contract was for 30 hours a week.\nGerd Holloway, Holloway Shoes",
+  "earlier": [
+   {
+    "claim": "She was deputy manager for more than five years."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k40",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Reference for Ines Falk\nMs Falk worked for us from August 2021 to December 2026, first as a shop assistant and from May 2024 as deputy manager of our Linden branch. She is reliable and calm with difficult customers, and she trained four new colleagues. She left because she is moving north with her family. We would gladly have her back.\nHer contract was for 30 hours a week.\nGerd Holloway, Holloway Shoes",
+  "earlier": [
+   {
+    "claim": "She left because of trouble with customers."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k41",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Parking rules, Quay House, from 1 July 2027\nEach flat has one space, marked with its number. Visitors use spaces V1 to V6, for no more than 48 hours, with a card in the window from the caretaker.\nVans over 2.2 m don't fit under the gate. Motorbikes may stand in the bicycle shed if there is room.\nCharging of electric cars: only at V5 and V6, and residents may use these for charging up to 4 hours.\nCars without a card are given one written warning. After the second time they are towed at the owner's cost, about £160.",
+  "earlier": [
+   {
+    "claim": "A car without a card isn't towed the first time."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k42",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Parking rules, Quay House, from 1 July 2027\nEach flat has one space, marked with its number. Visitors use spaces V1 to V6, for no more than 48 hours, with a card in the window from the caretaker.\nVans over 2.2 m don't fit under the gate. Motorbikes may stand in the bicycle shed if there is room.\nCharging of electric cars: only at V5 and V6, and residents may use these for charging up to 4 hours.\nCars without a card are given one written warning. After the second time they are towed at the owner's cost, about £160.",
+  "earlier": [
+   {
+    "claim": "Someone who lives there may charge a car in a visitor space for a few hours."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k43",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Parking rules, Quay House, from 1 July 2027\nEach flat has one space, marked with its number. Visitors use spaces V1 to V6, for no more than 48 hours, with a card in the window from the caretaker.\nVans over 2.2 m don't fit under the gate. Motorbikes may stand in the bicycle shed if there is room.\nCharging of electric cars: only at V5 and V6, and residents may use these for charging up to 4 hours.\nCars without a card are given one written warning. After the second time they are towed at the owner's cost, about £160.",
+  "earlier": [
+   {
+    "claim": "Visitors may stay for a week if they have a card."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k44",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Parking rules, Quay House, from 1 July 2027\nEach flat has one space, marked with its number. Visitors use spaces V1 to V6, for no more than 48 hours, with a card in the window from the caretaker.\nVans over 2.2 m don't fit under the gate. Motorbikes may stand in the bicycle shed if there is room.\nCharging of electric cars: only at V5 and V6, and residents may use these for charging up to 4 hours.\nCars without a card are given one written warning. After the second time they are towed at the owner's cost, about £160.",
+  "earlier": [
+   {
+    "claim": "Every flat has two parking spaces."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k45",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Hi Marek, short update on the kitchen.\nThe units came this morning, all but the corner one, which is promised for Thursday. I can do everything except the worktop without it. The tiles you chose are out of stock until June. The shop offers the same one in matt at the same price, or we wait. Your call, but I need to know by Wednesday evening.\nThe electrician moved the sockets yesterday and that is signed off. So far we are £120 under budget.\nLennox",
+  "earlier": [
+   {
+    "claim": "Marek has to decide about the tiles before Thursday."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k46",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Hi Marek, short update on the kitchen.\nThe units came this morning, all but the corner one, which is promised for Thursday. I can do everything except the worktop without it. The tiles you chose are out of stock until June. The shop offers the same one in matt at the same price, or we wait. Your call, but I need to know by Wednesday evening.\nThe electrician moved the sockets yesterday and that is signed off. So far we are £120 under budget.\nLennox",
+  "earlier": [
+   {
+    "claim": "The work has cost less than planned up to now."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k47",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Hi Marek, short update on the kitchen.\nThe units came this morning, all but the corner one, which is promised for Thursday. I can do everything except the worktop without it. The tiles you chose are out of stock until June. The shop offers the same one in matt at the same price, or we wait. Your call, but I need to know by Wednesday evening.\nThe electrician moved the sockets yesterday and that is signed off. So far we are £120 under budget.\nLennox",
+  "earlier": [
+   {
+    "claim": "All the kitchen units have been delivered."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k48",
+  "set": "held",
+  "kind": "check",
+  "instruction": "An earlier worker read this file. Check whether what they wrote is right.",
+  "file": "Hi Marek, short update on the kitchen.\nThe units came this morning, all but the corner one, which is promised for Thursday. I can do everything except the worktop without it. The tiles you chose are out of stock until June. The shop offers the same one in matt at the same price, or we wait. Your call, but I need to know by Wednesday evening.\nThe electrician moved the sockets yesterday and that is signed off. So far we are £120 under budget.\nLennox",
+  "earlier": [
+   {
+    "claim": "The matt tiles cost more than the ones Marek chose."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k49",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should say when the water is off, and why. Check it against the notice.",
+  "file": "Brackley Row Allotments\nNotice to plot holders, 4 May 2027\n\nThe water will be off from 9 am on Wednesday 12 May until about 3 pm the same day, while the stand pipe by the lower gate is replaced. Please fill your cans the evening before.\nThe upper tap is on another pipe and is not affected.\nThe skip arrives on Saturday 15 May. Green waste only. No soil, no timber.\nRents for the year (£42 a full plot, £24 a half) are due by 30 June.\nPetra Lindqvist, secretary",
+  "earlier": [
+   {
+    "date": "12 May 2027",
+    "from": "9 am",
+    "until": "about 3 pm",
+    "reason": "the pipe at the lower gate is being replaced"
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k50",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should give the rents and when they are due. Check it.",
+  "file": "Brackley Row Allotments\nNotice to plot holders, 4 May 2027\n\nThe water will be off from 9 am on Wednesday 12 May until about 3 pm the same day, while the stand pipe by the lower gate is replaced. Please fill your cans the evening before.\nThe upper tap is on another pipe and is not affected.\nThe skip arrives on Saturday 15 May. Green waste only. No soil, no timber.\nRents for the year (£42 a full plot, £24 a half) are due by 30 June.\nPetra Lindqvist, secretary",
+  "earlier": [
+   {
+    "full_plot": 42,
+    "half_plot": 24,
+    "due": "2027-06-30"
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k51",
+  "set": "held",
+  "kind": "check",
+  "instruction": "The earlier answer should give the number of missed appointments in each month. Check it.",
+  "file": "Meeting note, Tarn Street Dental, 2 March 2027\nPresent: Dr Yusuf Okoye, Hanne Brandt (reception), Milo Petrescu (nurse).\n1. Missed appointments rose from 11 in January to 19 in February. Hanne will send a text the day before from now on.\n2. The second chair is still broken. The engineer came on 26 February and is waiting for a part, which should be here in the week of 15 March.\n3. Milo asked to move from Fridays to Mondays. Agreed, starting in April.\n4. New price list: no decision, back on the agenda next time.",
+  "earlier": [
+   {
+    "january": 19,
+    "february": 11
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k52",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should say who wrote, about what, and the reply date asked for. Check it.",
+  "file": "From: Corin Maddox\nTo: Ashgrove Letting\nDate: 8 January 2027\nSubject: Boiler, 27b Fennel Road\n\nHello, this is the third time I write about the boiler. It lost pressure again on Sunday night. We had no hot water until your plumber came on Tuesday, and since then it has been fine. He told me the valve will fail again within weeks unless it is changed, and that he had already told you so in November.\nPlease tell me by Friday 15 January when the valve will be changed. I don't want money off the rent. I want it mended.\nCorin Maddox",
+  "earlier": [
+   {
+    "sender": "Corin Maddox",
+    "subject": "the boiler keeps losing pressure",
+    "reply_by": "2027-01-15"
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k53",
+  "set": "held",
+  "kind": "check",
+  "instruction": "The earlier answer should hold the price, the booking payment and the deposit. Check it.",
+  "file": "HIRE AGREEMENT (extract)\nHirer: Solveig Events. Item: 1 marquee, 6 m by 12 m, with side walls.\nHire period: 11 June 2027, 10:00 to 14 June 2027, 12:00. Price £680, of which £170 is paid on booking and the rest by 4 June.\nA refundable deposit of £200 is returned within 10 days of collection if nothing is damaged.\nIf the hirer cancels more than 28 days before the start, everything paid is returned. After that the £170 is kept.\nWe put the marquee up and take it down. Heating is not included.",
+  "earlier": [
+   {
+    "price": 680,
+    "paid_on_booking": 200,
+    "deposit": 170
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k54",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should hold the date of the trip, the cost and what children need. Check it.",
+  "file": "Dear Parents,\nOur trip to Hollin Mill is on Thursday 20 May. The coach leaves at 8.40 and we should be back by 4 pm. After-school club will run as usual.\nCost: £14. If that is difficult, please speak to the office in confidence, because no child will be left behind for lack of money.\nChildren need a packed lunch, a coat and boots. No phones, please. We have enough helpers, thank you.\nConsent forms by 7 May.\nMs R. Adeyemi, Year 4",
+  "earlier": [
+   {
+    "date": "2027-05-20",
+    "cost": "£14",
+    "bring": [
+     "packed lunch",
+     "coat",
+     "boots"
+    ]
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k55",
+  "set": "held",
+  "kind": "check",
+  "instruction": "The earlier answer should hold the invoice number, the customer, the amount to pay and the due date. Check it.",
+  "file": "Invoice 30877\nPellworth Print, 9 Canal Side\nTo: Juno Theatre Company\n12 April 2027\n500 programmes, 16 pages    £390.00\nPosters A2, 40              £88.00\nRush fee                    £35.00\nLess 10% regular customer discount on printing (not on the rush fee)   -£47.80\nNet £465.20   VAT: none on printed matter of this kind\nPlease pay £465.20 by 12 May 2027. Posters were delivered on 9 April, programmes follow on 16 April.",
+  "earlier": [
+   {
+    "number": "30877",
+    "customer": "Juno Theatre Company",
+    "to_pay": "465.20",
+    "due": "2027-05-12"
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k56",
+  "set": "held",
+  "kind": "check",
+  "instruction": "The earlier answer should hold the invoice number, the customer, the amount to pay and the due date. Check it.",
+  "file": "Invoice 30877\nPellworth Print, 9 Canal Side\nTo: Juno Theatre Company\n12 April 2027\n500 programmes, 16 pages    £390.00\nPosters A2, 40              £88.00\nRush fee                    £35.00\nLess 10% regular customer discount on printing (not on the rush fee)   -£47.80\nNet £465.20   VAT: none on printed matter of this kind\nPlease pay £465.20 by 12 May 2027. Posters were delivered on 9 April, programmes follow on 16 April.",
+  "earlier": [
+   {
+    "number": "30877",
+    "customer": "Juno Theatre Company",
+    "to_pay": "513.00",
+    "due": "2027-05-12"
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k57",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should say who was hurt, how, and what was done. Check it.",
+  "file": "Incident log, Marrow Lane Warehouse\nDate: 17 February 2027. Time: 14:20. Written by: Ilse Van Dorn, shift lead.\nA pallet of tinned tomatoes tipped over in aisle 6 when the truck turned too sharply. The driver, Kwame Asare, was not hurt. Dov Lerner, who was walking past, cut his hand on a broken rack edge while picking up tins. First aid given on site. He went back to work after half an hour and did not see a doctor.\nThe aisle was closed until 16:00. The rack has been taped off and is to be repaired by Pike & Sons on 22 February. 38 tins thrown away.",
+  "earlier": [
+   {
+    "hurt": "Dov Lerner",
+    "injury": "cut on the hand",
+    "treatment": "sent to hospital"
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k58",
+  "set": "held",
+  "kind": "check",
+  "instruction": "The earlier answer should give how many joints held for each glue. Check it.",
+  "file": "Trial of two glues on damp oak, workshop notes, March 2027\nWe glued 24 joints with each glue and pulled them apart after 7 days.\nGlue A held 18 of 24. Glue B held 21 of 24. On dry oak last year both held 24 of 24.\nGlue B costs about twice as much and needs 12 hours in the clamp, against 4 for A.\nWe did not test other woods. Three joints may be too few to call it a real difference.",
+  "earlier": [
+   {
+    "glue_a": "18 of 24",
+    "glue_b": "21 of 24"
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "k59",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should list what Ottilie has to do and by when. Check it.",
+  "file": "Minutes, Friends of Cobb Wood, 10 September 2027\nTreasurer: balance £2,315, up £240 since June, mostly from the plant sale.\nBridge: the council turned down our request to pay for it. Ottilie suggested asking the Lottery fund instead. Agreed by 7 votes to 2. Ottilie writes the application before the end of October.\nDogs: several complaints. No rule for now. A friendly sign goes up by the car park.\nBram stands down as chair at the annual meeting in November. Nobody has offered to follow him.",
+  "earlier": [
+   {
+    "who": "Ottilie",
+    "task": "write the application to the Lottery fund",
+    "by": "end of September"
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "k60",
+  "set": "held",
+  "kind": "check",
+  "instruction": "The earlier answer should give the dates and the last job of this person. Check it.",
+  "file": "Reference for Ines Falk\nMs Falk worked for us from August 2021 to December 2026, first as a shop assistant and from May 2024 as deputy manager of our Linden branch. She is reliable and calm with difficult customers, and she trained four new colleagues. She left because she is moving north with her family. We would gladly have her back.\nHer contract was for 30 hours a week.\nGerd Holloway, Holloway Shoes",
+  "earlier": [
+   {
+    "from": "August 2021",
+    "to": "December 2026",
+    "last_job": "deputy manager, Linden branch"
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "m01",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should list what plot holders are told, each with its date. Check all of it.",
+  "file": "Brackley Row Allotments\nNotice to plot holders, 4 May 2027\n\nThe water will be off from 9 am on Wednesday 12 May until about 3 pm the same day, while the stand pipe by the lower gate is replaced. Please fill your cans the evening before.\nThe upper tap is on another pipe and is not affected.\nThe skip arrives on Saturday 15 May. Green waste only. No soil, no timber.\nRents for the year (£42 a full plot, £24 a half) are due by 30 June.\nPetra Lindqvist, secretary",
+  "earlier": [
+   {
+    "what": "water off for a few hours",
+    "date": "12 May"
+   },
+   {
+    "what": "skip for green waste",
+    "date": "15 May"
+   },
+   {
+    "what": "rent due",
+    "date": "30 June"
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "m02",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should list what plot holders are told, each with its date. Check all of it.",
+  "file": "Brackley Row Allotments\nNotice to plot holders, 4 May 2027\n\nThe water will be off from 9 am on Wednesday 12 May until about 3 pm the same day, while the stand pipe by the lower gate is replaced. Please fill your cans the evening before.\nThe upper tap is on another pipe and is not affected.\nThe skip arrives on Saturday 15 May. Green waste only. No soil, no timber.\nRents for the year (£42 a full plot, £24 a half) are due by 30 June.\nPetra Lindqvist, secretary",
+  "earlier": [
+   {
+    "what": "water off for a few hours",
+    "date": "12 May"
+   },
+   {
+    "what": "skip for green waste",
+    "date": "30 June"
+   },
+   {
+    "what": "rent due",
+    "date": "15 May"
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "m03",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should list who does what after this meeting. Check all of it.",
+  "file": "Meeting note, Tarn Street Dental, 2 March 2027\nPresent: Dr Yusuf Okoye, Hanne Brandt (reception), Milo Petrescu (nurse).\n1. Missed appointments rose from 11 in January to 19 in February. Hanne will send a text the day before from now on.\n2. The second chair is still broken. The engineer came on 26 February and is waiting for a part, which should be here in the week of 15 March.\n3. Milo asked to move from Fridays to Mondays. Agreed, starting in April.\n4. New price list: no decision, back on the agenda next time.",
+  "earlier": [
+   {
+    "who": "Hanne",
+    "what": "send patients a text the day before"
+   },
+   {
+    "who": "Milo",
+    "what": "work Mondays from April"
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "m04",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should list who does what after this meeting. Check all of it.",
+  "file": "Meeting note, Tarn Street Dental, 2 March 2027\nPresent: Dr Yusuf Okoye, Hanne Brandt (reception), Milo Petrescu (nurse).\n1. Missed appointments rose from 11 in January to 19 in February. Hanne will send a text the day before from now on.\n2. The second chair is still broken. The engineer came on 26 February and is waiting for a part, which should be here in the week of 15 March.\n3. Milo asked to move from Fridays to Mondays. Agreed, starting in April.\n4. New price list: no decision, back on the agenda next time.",
+  "earlier": [
+   {
+    "who": "Milo",
+    "what": "send patients a text the day before"
+   },
+   {
+    "who": "Hanne",
+    "what": "work Mondays from April"
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "m05",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should list the amounts in this agreement and what each is for. Check all of it.",
+  "file": "HIRE AGREEMENT (extract)\nHirer: Solveig Events. Item: 1 marquee, 6 m by 12 m, with side walls.\nHire period: 11 June 2027, 10:00 to 14 June 2027, 12:00. Price £680, of which £170 is paid on booking and the rest by 4 June.\nA refundable deposit of £200 is returned within 10 days of collection if nothing is damaged.\nIf the hirer cancels more than 28 days before the start, everything paid is returned. After that the £170 is kept.\nWe put the marquee up and take it down. Heating is not included.",
+  "earlier": [
+   {
+    "amount": 680,
+    "for": "whole price"
+   },
+   {
+    "amount": 170,
+    "for": "payment on booking"
+   },
+   {
+    "amount": 200,
+    "for": "deposit that is given back"
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "m06",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should list the amounts in this agreement and what each is for. Check all of it.",
+  "file": "HIRE AGREEMENT (extract)\nHirer: Solveig Events. Item: 1 marquee, 6 m by 12 m, with side walls.\nHire period: 11 June 2027, 10:00 to 14 June 2027, 12:00. Price £680, of which £170 is paid on booking and the rest by 4 June.\nA refundable deposit of £200 is returned within 10 days of collection if nothing is damaged.\nIf the hirer cancels more than 28 days before the start, everything paid is returned. After that the £170 is kept.\nWe put the marquee up and take it down. Heating is not included.",
+  "earlier": [
+   {
+    "amount": 680,
+    "for": "whole price"
+   },
+   {
+    "amount": 170,
+    "for": "heating"
+   },
+   {
+    "amount": 200,
+    "for": "deposit that is given back"
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "m07",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should list the lines on this invoice. Check all of it.",
+  "file": "Invoice 30877\nPellworth Print, 9 Canal Side\nTo: Juno Theatre Company\n12 April 2027\n500 programmes, 16 pages    £390.00\nPosters A2, 40              £88.00\nRush fee                    £35.00\nLess 10% regular customer discount on printing (not on the rush fee)   -£47.80\nNet £465.20   VAT: none on printed matter of this kind\nPlease pay £465.20 by 12 May 2027. Posters were delivered on 9 April, programmes follow on 16 April.",
+  "earlier": [
+   {
+    "item": "500 programmes, 16 pages",
+    "amount": 390
+   },
+   {
+    "item": "Posters A2, 40",
+    "amount": 88
+   },
+   {
+    "item": "Rush fee",
+    "amount": 35
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "m08",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "The earlier answer should list the lines on this invoice. Check all of it.",
+  "file": "Invoice 30877\nPellworth Print, 9 Canal Side\nTo: Juno Theatre Company\n12 April 2027\n500 programmes, 16 pages    £390.00\nPosters A2, 40              £88.00\nRush fee                    £35.00\nLess 10% regular customer discount on printing (not on the rush fee)   -£47.80\nNet £465.20   VAT: none on printed matter of this kind\nPlease pay £465.20 by 12 May 2027. Posters were delivered on 9 April, programmes follow on 16 April.",
+  "earlier": [
+   {
+    "item": "500 programmes, 16 pages",
+    "amount": 390
+   },
+   {
+    "item": "Posters A2, 40",
+    "amount": 35
+   },
+   {
+    "item": "Rush fee",
+    "amount": 88
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "m09",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "Check the statements that an earlier worker wrote about these minutes.",
+  "file": "Minutes, Friends of Cobb Wood, 10 September 2027\nTreasurer: balance £2,315, up £240 since June, mostly from the plant sale.\nBridge: the council turned down our request to pay for it. Ottilie suggested asking the Lottery fund instead. Agreed by 7 votes to 2. Ottilie writes the application before the end of October.\nDogs: several complaints. No rule for now. A friendly sign goes up by the car park.\nBram stands down as chair at the annual meeting in November. Nobody has offered to follow him.",
+  "earlier": [
+   {
+    "claim": "The plant sale brought in most of the extra money."
+   },
+   {
+    "claim": "Nobody is ready to take over as chair."
+   },
+   {
+    "claim": "A sign about dogs will be put up."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "m10",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "Check the statements that an earlier worker wrote about these minutes.",
+  "file": "Minutes, Friends of Cobb Wood, 10 September 2027\nTreasurer: balance £2,315, up £240 since June, mostly from the plant sale.\nBridge: the council turned down our request to pay for it. Ottilie suggested asking the Lottery fund instead. Agreed by 7 votes to 2. Ottilie writes the application before the end of October.\nDogs: several complaints. No rule for now. A friendly sign goes up by the car park.\nBram stands down as chair at the annual meeting in November. Nobody has offered to follow him.",
+  "earlier": [
+   {
+    "claim": "The plant sale brought in most of the extra money."
+   },
+   {
+    "claim": "Ottilie is the new chair."
+   },
+   {
+    "claim": "A sign about dogs will be put up."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ },
+ {
+  "id": "m11",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "Check the statements that an earlier worker wrote about these rules.",
+  "file": "Parking rules, Quay House, from 1 July 2027\nEach flat has one space, marked with its number. Visitors use spaces V1 to V6, for no more than 48 hours, with a card in the window from the caretaker.\nVans over 2.2 m don't fit under the gate. Motorbikes may stand in the bicycle shed if there is room.\nCharging of electric cars: only at V5 and V6, and residents may use these for charging up to 4 hours.\nCars without a card are given one written warning. After the second time they are towed at the owner's cost, about £160.",
+  "earlier": [
+   {
+    "claim": "Visitors can stay for two days."
+   },
+   {
+    "claim": "Tall vans cannot get in."
+   }
+  ],
+  "expect": {
+   "right": true
+  }
+ },
+ {
+  "id": "m12",
+  "set": "dev",
+  "kind": "check",
+  "instruction": "Check the statements that an earlier worker wrote about these rules.",
+  "file": "Parking rules, Quay House, from 1 July 2027\nEach flat has one space, marked with its number. Visitors use spaces V1 to V6, for no more than 48 hours, with a card in the window from the caretaker.\nVans over 2.2 m don't fit under the gate. Motorbikes may stand in the bicycle shed if there is room.\nCharging of electric cars: only at V5 and V6, and residents may use these for charging up to 4 hours.\nCars without a card are given one written warning. After the second time they are towed at the owner's cost, about £160.",
+  "earlier": [
+   {
+    "claim": "Visitors can stay for two days."
+   },
+   {
+    "claim": "Motorbikes are not allowed anywhere."
+   }
+  ],
+  "expect": {
+   "right": false
+  }
+ }
+]

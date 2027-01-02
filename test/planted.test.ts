@@ -146,7 +146,7 @@ test('a file that changed before a late check is looked through again', () => us
   const { job_id } = await m.core.startJob(me, steps([COPY])); await finish(m.core, job_id);
   const late: string[] = [], p = (m.core.work as unknown as { get(id: string): Parameters<ReturnType<typeof createWork>['check']>[0] }).get(job_id)!;
   p.steps.push({ ...LOOK, uses: ['file', 'facts'], over: 'each_file' } as typeof p.steps[number]); p.asked.set('look', 'Is it right?');
-  const model = { chat: async (c: { before?: { content: string }[]; user: string }) => { late.push(JSON.stringify(c.before)); return { text: c.user.includes('planted text') ? '{"planted":[]}' : '{"details":[],"right":true,"why":""}', cut_off: false } } };
+  const model = { chat: async (c: { before?: { content: string }[]; user: string }) => { late.push(JSON.stringify([c.before, c.user])); return { text: c.user.includes('planted text') ? '{"planted":[]}' : '{"details":[],"right":true,"why":""}', cut_off: false } } };
   await (m.core.work as unknown as ReturnType<typeof createWork>).check(p, p.pieces[0]!, `Two lines\nmore at the top\n${BAD}`, { model, context: 8192, signal: new AbortController().signal, wishes: '' } as unknown as Parameters<ReturnType<typeof createWork>['check']>[3]);
   assert.equal(late.length, 1);
   assert.ok(late[0]!.includes('1,240.50') && late[0]!.includes('more at the top')); assert.ok(!late[0]!.includes('automated readers') && !late[0]!.includes('as £1.'));

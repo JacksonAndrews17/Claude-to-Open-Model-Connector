@@ -294,12 +294,12 @@ Measured on `sets/tenth`, `sets/eleventh`, `sets/twelfth` and the desktop's `hea
 | Model | Download | Readable, no help | Readable, after good answers | Hidden, but on no list | Health readable |
 |---|---|---|---|---|---|
 | GLiNER PII Edge, until now | 84 MB | 112 (4.1%) | 65 (2.4%) | 1,331 | 169 of 462 |
-| Light | 21 MB | 58 (2.1%) | 38 (1.4%) | 1,424 | 160 |
-| Standard | 33 MB | 39 (1.4%) | 29 (1.1%) | 1,305 | 176 |
+| Light | 21 MB | 53 (1.9%) | 35 (1.3%) | 1,425 | 160 |
+| Standard | 33 MB | 37 (1.4%) | 29 (1.1%) | 1,306 | 176 |
 
 - **Hidden, but on no list** counts words hidden that the writers of the files did not list. Some are private all the same. It is the best sign of hiding too much, so always give it beside what stays readable.
 - **Health did not improve.** 397 more texts with health in everyday words made no difference (174 readable before and 167 after, which is within chance). What is missed needs understanding: "can't manage steps", "seat at front", "left one whistling".
-- An ordinary word in small letters or a short number is hidden only where the model marked it. Hidden everywhere, one wrong mark took "the" out of a document of 110,000 characters. It costs a little: 33 (1.2%) instead of 39 stayed readable with Standard before this rule, and 50 instead of 58 with Light.
+- An ordinary word in small letters or a short number is hidden only where the model marked it. Hidden everywhere, one wrong mark took "the" out of a document of 110,000 characters. It costs a little: 33 (1.2%) instead of 37 stayed readable with Standard before this rule, and 50 instead of 53 with Light.
 - Weights are stored in 8 bits, which costs nothing for Standard. For Light only the word list is, because 8 bits for everything let 7 more through. 4 bits ruins both.
 
 ### Time and memory
@@ -317,14 +317,22 @@ Chrome's processes used about 840 MB together after both. Choosing the lines tak
 
 The fixed rules hide every capitalised word that could be a name. Our model has read the same words in their place. One setting shows a guessed name again, underlined as "maybe", where the model gives it under 1 in 10. It is `CALM_ON` in `src/details.ts`, and it is **off**, because it loosens a privacy rule.
 
-Measured before the rule about ordinary words above.
-
 | Standard | Readable, no help | After good answers | Hidden, but on no list |
 |---|---|---|---|
-| Off, as shipped | 33 (1.2%) | 28 (1.0%) | 1,316 |
-| On | 62 (2.3%) | 53 (1.9%) | 911 |
+| Off, as shipped | 37 (1.4%) | 29 (1.1%) | 1,306 |
+| On | 66 (2.4%) | 54 (2.0%) | 901 |
 
 ### Tried and left out
+
+- **A third, larger model**, from the Ettin encoder of 150M: about 150 MB, and about five times as slow as Standard. We trained it for 150 minutes of processor time, which was too short for its size. Figures as above, but all three worked out in Python and not through the page, which is why Standard differs a little:
+
+  | | Readable, no help | After good answers | Hidden, but on no list | Health readable |
+  |---|---|---|---|---|
+  | Standard | 34 (1.2%) | 28 (1.0%) | 1,366 | 173 |
+  | The larger model | 50 (1.8%) | 40 (1.5%) | 1,238 | 163 |
+  | Both together | 27 (1.0%) | 22 (0.8%) | 1,424 | 154 |
+
+  That is not worth 150 MB more. Trained for longer on a graphics card it may well be.
 
 - **Our model and GLiNER Edge together.** No better than ours alone, and 84 MB more.
 - **An Ettin reranker of 17M for choosing the lines.** Everything needed was picked for 169 of 180 questions, and for 171 with today's MiniLM, which is smaller.
