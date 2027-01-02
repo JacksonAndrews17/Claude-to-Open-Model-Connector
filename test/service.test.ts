@@ -9,7 +9,9 @@ import { buildSite } from '../service/build.ts';
 import { serve } from '../service/serve.ts';
 import { fromLink, LINK_MINUTES, lock, matchCode, newSession, parts, toLink, unlock, validId } from '../service/src/box.ts';
 import { aboutHealth, fillBack, gather, pieces, prepare, result } from '../service/src/details.ts';
-import type { Choices } from '../service/src/details.ts';
+import type { Choices, Group } from '../service/src/details.ts';
+import { doubts, inPlace, MOST } from '../service/src/doubts.ts';
+import { fromMarks } from '../src/private/specialist.ts';
 import { around, choose, EACH, join as sent, MOST_LINES, offer, toLines, topRow, twins } from '../service/src/lines.ts';
 import { createService } from '../service/src/server.ts';
 import { memoryStore } from '../service/src/store.ts';
@@ -167,6 +169,26 @@ test('text typed without capitals, places, and codes are hidden', () => {
   const chat = out('hi its me\nmr pryces said drop it at nans on pinfold street\nmy booking is QX7M2L\nborn on the 2nd of February 1938');
   for (const s of ['pryces', 'pinfold', 'QX7M2L', '1938']) assert.ok(!chat.includes(s), `${s}: ${chat}`);
   assert.match(out('The tenant must pay by Monday. The Engineer comes on Tue.'), /tenant.*Monday.*Engineer.*Tue/);
+});
+
+test('initials in a log and both sides of a match are hidden', () => {
+  const out = (t: string) => result(pieces(prepare(t), { groups: new Set(['names', 'contact', 'numbers', 'health']), words: [], shown: new Set() }));
+  const log = out('04/10 0715 TB  Routine walk round.\n11/10 1400 TB/KW  Changed both belts.\nAsk KW for the key.');
+  assert.doesNotMatch(log, /TB|KW/); assert.match(log, /walk round/);
+  const match = out('Old Station     3  -  5   Green Lane\nThe pitch at Old Station is closed on Monday.\nNext week: Bridge End v Old Station.');
+  assert.doesNotMatch(match, /Old Station|Bridge End/); assert.match(match, /closed on Monday/);
+});
+
+test('doubtful words are asked about, and a low score alone hides nothing', () => {
+  const groups = new Set<Group>(['names', 'contact', 'numbers', 'health']), text = prepare('grace is fine with it.\nwe need to fix the boiler by friday.\nthe fence next to the corner house is down.\nR said so.');
+  const at = (v: string, score: number) => ({ start: text.indexOf(v), end: text.indexOf(v) + v.length, label: 'name', score }), marks = [at('grace', .2), at('boiler', .2)];
+  const list = pieces(text, { groups, words: [], shown: new Set(), found: fromMarks(text, marks) }), asked = doubts(list, text, marks, groups).map(d => d.text);
+  assert.match(result(list), /grace is fine/);
+  assert.deepEqual(asked.sort(), ['R', 'grace', 'the corner house']);
+  assert.doesNotMatch(result(pieces(text, { groups, words: asked, shown: new Set() })), /grace|corner house|\bR\b/);
+  assert.deepEqual(inPlace(text, 'grace'), ['', 'grace', ' is fine with it.']);
+  const many = prepare(Array.from({ length: 9 }, (_, i) => `the ${['red', 'blue', 'tall', 'end', 'brick', 'stone', 'pink', 'low', 'grey'][i]} house is for sale.`).join('\n'));
+  assert.equal(doubts(pieces(many, { groups, words: [], shown: new Set() }), many, [], groups).length, MOST);
 });
 
 test('a question about health is noticed, and others are not', () => {

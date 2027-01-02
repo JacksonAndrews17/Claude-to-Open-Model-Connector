@@ -6,6 +6,7 @@ import type { Secret } from '../../src/private/redact.ts';
 import { fromMarks } from '../../src/private/specialist.ts';
 import type { Mark } from '../../src/private/specialist.ts';
 import { loadSpecialist, pieces } from '../../src/private/specialist-model.ts';
+import { FLOOR } from '../src/doubts.ts';
 import { MODELS } from '../src/files.ts';
 import type { ModelFile } from '../src/files.ts';
 import { raised } from '../src/spot.ts';
@@ -46,7 +47,7 @@ const words = (b: Uint8Array) => new Tokenizer(JSON.parse(new TextDecoder().deco
 async function load() {
   loaded = 0;
   const [r, rw, d, dw] = await Promise.all([get(MODELS.ranker), get(MODELS.rankerWords), get(MODELS.details), get(MODELS.detailsWords)]);
-  return { rank: await loadRanker(ort, r, words(rw)), mark: await loadSpecialist(ort, d, words(dw)) };
+  return { rank: await loadRanker(ort, r, words(rw)), mark: await loadSpecialist(ort, d, words(dw), FLOOR) };
 }
 let ready: ReturnType<typeof load> | undefined;
 
@@ -57,7 +58,7 @@ addEventListener('message', async ({ data }: MessageEvent<Ask>) => {
     const { rank, mark } = await (ready ??= load()), start = performance.now();
     if ('asks' in data) return postMessage({ id, scores: await rank(data.asks, data.texts, step), ms: Math.round(performance.now() - start) });
     if (!('text' in data)) return postMessage({ id, ms: 0 });
-    const text = clean(data.text), high = raised(text), copies = high ? [text, high] : [text], found: Secret[] = [], all = copies.map(t => pieces(t)), total = all.reduce((n, p) => n + p.length, 0);
+    const text = clean(data.text), high = raised(text), copies = high ? [text, high] : [text], found: Secret[] = [], unsure: Mark[] = [], all = copies.map(t => pieces(t)), total = all.reduce((n, p) => n + p.length, 0);
     let at = 0;
     for (const [c, copy] of copies.entries()) {
       const marks: Mark[] = [];
@@ -65,8 +66,8 @@ addEventListener('message', async ({ data }: MessageEvent<Ask>) => {
         for (const m of await mark(copy.slice(from, to))) marks.push({ ...m, start: m.start + from, end: m.end + from });
         step(++at / total);
       }
-      found.push(...fromMarks(text, marks));
+      found.push(...fromMarks(text, marks)); unsure.push(...marks);
     }
-    postMessage({ id, found, ms: Math.round(performance.now() - start) });
+    postMessage({ id, found, marks: unsure, ms: Math.round(performance.now() - start) });
   } catch (e) { ready = undefined; postMessage({ id, error: String((e as Error)?.message ?? e).slice(0, 300) }) }
 });
