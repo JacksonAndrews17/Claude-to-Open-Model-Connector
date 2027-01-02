@@ -129,6 +129,7 @@ export interface PageState {
   /** The person's own words, hidden in every private folder. */
   everywhere: string[];
   /** How a folder that is added from now on starts. */ start_level: StartLevel;
+  /** Newer versions. `ask`: the person has not said yet whether Halfdoor may look. */ news?: PageNews & { ask?: true };
   /** The newest job failed as a whole. */ ended_early?: { label: string; model_off: boolean };
   /** The model app is not answering, so a running job waits for it. */ model_off?: true;
   /** The model is not on this computer. Shown on every screen. `agreed`: private folders may use it. */
@@ -158,6 +159,23 @@ export interface PageWorkJob { job: WorkJob; result?: WorkResult; /** Ways to sa
 export type PageKept = Pick<KeptJob, 'id' | 'title' | 'for_what'>;
 /** `where` is the folder's own name. */
 export type PageSaved = Saved & { where: string };
+
+/** Newer versions. Nothing here came from the web as text: only checked version numbers. */
+export interface PageNews {
+  version: string; /** When it last got an answer. */ looked_at?: string;
+  /** `how`: the download for this computer, the release page, or Claude Code's own update. `later`: the person put it off. */
+  newer?: { version: string; security: boolean; how: 'file' | 'page' | 'plugin'; later?: true };
+}
+/** What Halfdoor keeps, for the page that can delete it. */
+export interface PageKeeps {
+  bytes: Record<'history' | 'results' | 'jobs' | 'choices' | 'mail' | 'programs', number>;
+  /** Things in the data folder that Halfdoor did not make. They stay. */ others: number; /** Part of it is somewhere else, through a link the person made. */ linked: boolean;
+  folders: number; mailboxes: number; /** Halfdoor is in the person's apps. */ app: boolean; /** The made-up letters are in the home folder. */ practice: boolean;
+  /** Claude Code was told to stay out of private folders. Those lines stay. */ blocked: boolean;
+  /** In Ollama, and of the kinds Halfdoor downloads. Each is only deleted if ticked. */ models: { name: string; tier: string; gb: number }[];
+}
+/** What was left after deleting everything. */
+export interface PageErased { ok: true; /** Something could not be deleted. */ files: boolean; /** What is behind a link stays. */ linked: boolean; /** The window's own files go once it is closed. */ window: boolean; models: string[]; /** Has to be withdrawn at Microsoft. */ outlook: boolean; /** The mailbox could not be signed out. */ mail: boolean; app: boolean }
 
 /** All a terminal gets: what waits, and how many other things wait that only the window can show. */
 export interface TerminalState { server_time: string; elsewhere: number; jobs: Pick<PageJob, 'job_id' | 'label' | 'running' | 'items'>[] }
@@ -224,7 +242,7 @@ export interface PageSettings {
 export interface PageModels {
   chosen?: { name: string; app?: string; ready: boolean }; memory_gb: number;
   apps: { app: string; models: string[] }[];
-  offers: { name: string; tier: string; gb: number; about: string; suggested: boolean; fits: boolean; installed: boolean }[];
+  offers: { name: string; tier: string; gb: number; about: string; suggested: boolean; fits: boolean; installed: boolean; /** About this computer's memory, to read before a download. */ note?: string }[];
   /** Exact names, in Ollama, of the models we tested for finding private details. */ hiding_tested: string[];
   download?: { name: string; state: 'running' | 'done' | 'failed' | 'cancelled'; done: number; total: number; message?: string };
 }
@@ -268,6 +286,10 @@ export interface ClaudeRecord {
  *                                                             first choice, need confirm: true. read can only go from full to details here
  *   POST /api/mail-signout  {source}                  -> {ok}
  *   POST /api/mail-disconnect {source}                -> {ok}      signs out and forgets the mailbox's settings
+ *   GET  /api/keeps                                   -> PageKeeps
+ *   POST /api/erase         {models, confirm: true}   -> PageErased   deletes everything Halfdoor keeps, then it closes
+ *   GET  /api/support                                 -> {text, email?}
+ *   POST /api/news-look | news-later | news-get | news-notes | ask-help   {} -> {ok}
  *   GET  /api/settings                                -> PageSettings
  *   POST /api/settings      {any of Change in choices.ts} -> {ok}  none of these lets Claude see more
  *   POST /api/settings-reset {}                       -> {ok}      back to the first day, which is never looser

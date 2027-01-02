@@ -149,6 +149,10 @@
 | 2027-01-02 | What Claude gets from a full private job is chosen for each folder, and fixed when a job starts | The risk depends on the files. Loosening later must not open a job that began closed |
 | 2027-01-02 | Claude hears that an answer is doubtful, never why | The reason can hold a real name, and the person has it on their screen |
 | 2027-01-02 | Mail keeps its stricter rules: the person picks the messages, and nothing is kept on the disk | The privacy page promises it, and Google reviews that promise |
+| 2027-01-02 | Halfdoor asks before it looks for new versions, and nothing is asked of GitHub until the person says yes | People choose it for privacy, so even a harmless request is theirs to allow. The cost is that someone who says no can miss a security fix, and the app says so in its limits |
+| 2027-01-02 | "Delete everything" works from a list of names, and a test checks that the list is complete | Deleting the whole folder could take something the person put there. A forgotten file would break the promise |
+| 2027-01-02 | The details for support are built from fixed words and numbers, never by cleaning a log | Cleaning can miss something. What was never put in can't leak |
+| 2027-01-02 | Little memory leads to advice before a download, and never to a refusal | The figures come from one Mac, and the person may know better |
 | 2027-01-02 | A local model may search the web and read pages, if the person allows it. Replaces "no model goes online". The owner asked for it | Some jobs need more than the files, and it is the person's model. It starts off, and every level is theirs to pick |
 | 2027-01-02 | All words are planned and sent before the model sees any page | A page can then spoil an answer but never cause a search. Filters for planted instructions miss too many to rely on |
 | 2027-01-02 | The pages to open are picked by the search company's order, not by the model | A model that picks could be talked into it by a title in the list |

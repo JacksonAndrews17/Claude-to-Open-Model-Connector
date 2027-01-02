@@ -26,7 +26,7 @@ import { applyBlock, planBlock } from './block.ts';
 import type { BlockOptions, BlockPlan } from './block.ts';
 import { createChat } from './chat.ts';
 import type { Chat, HalfdoorApp, PrivacyCheck } from './chat.ts';
-import { createPuller, HIDING_TESTED, isFallback, OFFERS, suggest } from './models.ts';
+import { createPuller, fitsIn, HIDING_TESTED, isFallback, memoryNote, OFFERS, removeModel, suggest } from './models.ts';
 import { downloadSpecialist, specialistFiles } from '../private/specialist-files.ts';
 import type { Download } from './models.ts';
 import { PRACTICE_ID, PRACTICE_JOB, practicePath, removeLetters, writeLetters } from './practice.ts';
@@ -39,7 +39,7 @@ export interface GuideState {
   platform: 'mac' | 'windows' | 'other'; stopped: boolean;
   memory_gb: number; free_gb?: number;
   apps: Found[];
-  offers: { name: string; tier: string; gb: number; about: string; suggested: boolean; fits: boolean; installed: boolean }[];
+  offers: { name: string; tier: string; gb: number; about: string; suggested: boolean; fits: boolean; installed: boolean; /** About this computer's memory, to read before a download. */ note?: string }[];
   download?: Download;
   /** `ready` is false when the chosen model is not in any app that is open now. */
   model?: { name: string; app?: string; ready: boolean };
@@ -64,7 +64,7 @@ export interface GuideOptions extends BlockOptions {
   /** For tests: a stand-in for the download of the small private-detail model. */
   privacyCheck?: PrivacyCheck;
 }
-export interface GuideModels { state(): Promise<PageModels>; choose(app: string, name: string): Promise<void>; download(name: string): Promise<void>; cancel(): void }
+export interface GuideModels { state(): Promise<PageModels>; choose(app: string, name: string): Promise<void>; download(name: string): Promise<void>; cancel(): void; /** Deletes one of the models Halfdoor offers from Ollama. */ remove(name: string): Promise<void> }
 export interface Guide { handle(req: IncomingMessage, res: ServerResponse): boolean; open(): void; /** Keeps Claude Code out of private folders, for the app's Settings screen. */ guard: { plan(): BlockPlan; add(sandbox: boolean): void }; /** The models on this computer, for the app's Settings screen. */ models: GuideModels; /** Setup from the chat. */ chat: Chat; /** A page is up or a download is running, so the helper must not stop. */ busy(): boolean; close(): void }
 
 const Body = {
@@ -146,7 +146,7 @@ export function createGuide(o: GuideOptions): Guide {
     return {
       platform: platform === 'darwin' ? 'mac' : platform === 'win32' ? 'windows' : 'other', stopped: core.desk.stopped,
       memory_gb: Math.round(memory), ...(free !== undefined && { free_gb: Math.floor(free) }), apps: list,
-      offers: OFFERS.map(({ name, tier, gb, memory: needs, about }) => ({ name, tier, gb, about, suggested: name === best, fits: memory >= needs, installed: list.some(f => f.app === 'Ollama' && has(f, name)) }))
+      offers: OFFERS.map(x => { const { name, tier, gb, about } = x, note = memoryNote(x, memory); return { name, tier, gb, about, suggested: name === best, fits: fitsIn(x, memory), installed: list.some(f => f.app === 'Ollama' && has(f, name)), ...(note && { note }) } })
         .filter(x => x.installed || !isFallback(x.name, memory)),
       ...(download && { download }),
       ...(model.name !== UNCHOSEN && { model: { name: model.name, ...(app && { app: app.app }), ready: !!app } }),
@@ -278,6 +278,11 @@ export function createGuide(o: GuideOptions): Guide {
     models: {
       async state() { const s = await state(); return { memory_gb: s.memory_gb, apps: s.apps.map(({ app, models }) => ({ app, models })), offers: s.offers, hiding_tested: [...HIDING_TESTED], ...(s.model && { chosen: s.model }), ...(s.download && { download: s.download }) } },
       choose, download, cancel: () => pull.cancel(),
+      async remove(name) {
+        const ollama = (await apps(true)).find(a => a.app === 'Ollama'), exact = ollama && OFFERS.some(x => x.name === name) && has(ollama, name);
+        if (!exact) throw new LwError('model_offline', 'That model could not be found in Ollama.');
+        await removeModel(new URL(ollama.base_url).origin, exact);
+      },
     },
     guard: { plan: () => planBlock(roots(), o), add: sandbox => applyBlock(roots(), sandbox, o) },
     busy: () => pull.busy() || privacyCheck.state() === 'downloading' || chat.busy() || now() - seen < SEEN_MS * 6,

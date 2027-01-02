@@ -496,7 +496,7 @@ export function createActs(o: ActDeps): Acts {
       const temp = `${list}.${process.pid}.tmp`;
       writeFileSync(temp, keep.map(l => JSON.stringify(l) + '\n').join(''), { mode: 0o600 }); replaceFile(temp, list);
     },
-    async close() { gone = true; for (const id of tasks.keys()) acts.stop(id); await shut(); await turn },
+    async close() { gone = true; const open = [...tasks.values()].flatMap(r => [...r.pages.values()]); for (const id of tasks.keys()) acts.stop(id); await shut(); await turn; await Promise.all(open.map(p => p.close().catch(() => {}))) },
   };
   return acts;
 }

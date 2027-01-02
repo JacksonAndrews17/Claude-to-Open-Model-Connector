@@ -1,11 +1,15 @@
 /** Acting online through the window: only the person's own page can use it, loosening needs a yes, and Claude learns nothing. */
 import assert from 'node:assert/strict';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { setTimeout as later } from 'node:timers/promises';
 import { findBrowser } from '../src/act/browser.ts';
 import { NO_ACTS, TOOLS } from '../src/contract/index.ts';
+import { eraseFiles } from '../src/private/erase.ts';
 import { me, setup } from './helpers.ts';
 import { call, office, signIn } from './private-helpers.ts';
 
@@ -56,4 +60,13 @@ for (const mode of ['private', 'open'] as const) test(`a job's results on a webs
   assert.deepEqual(lines.filter((l: any) => l.did === 'filled').map((l: any) => l.about).sort(), ['a.md', 'b.md']);
   assert.equal(await claude(), before, 'Claude sees the same as before');
   assert.ok(!JSON.stringify(o.events).includes('portal'));
+});
+
+test('"Delete everything" takes the sites, their sign-ins and the list along, and leaves what isn\'t Halfdoor\'s', () => {
+  const home = mkdtempSync(join(tmpdir(), 'hd-gone-')), site = join(home, 'online-browser', 'a'.repeat(20)), own = join(home, 'online-browser', 'My photos');
+  mkdirSync(site, { recursive: true }); mkdirSync(own); writeFileSync(join(site, 'Cookies'), 'x');
+  writeFileSync(join(home, 'acts.json'), JSON.stringify({ choice: NO_ACTS, sites: [], known: [] }));
+  writeFileSync(join(home, 'acts.jsonl'), JSON.stringify({ ts: 't', task_id: 'x', did: 'opened' }) + '\n');
+  assert.deepEqual(eraseFiles(home).failed, []);
+  assert.deepEqual([site, join(home, 'acts.json'), join(home, 'acts.jsonl'), own].map(f => existsSync(f)), [false, false, false, true]);
 });
