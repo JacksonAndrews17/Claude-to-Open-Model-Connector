@@ -189,14 +189,14 @@
       ? el('ul', { class: 'reasons', 'aria-label': 'Why this needs a closer look' }, odd.map((f) => el('li', null, REASONS[f] || plain(f), f === 'too_long' ? ' (' + limit + ' characters)' : '',
         f === 'left_visible' && item.left_visible?.length ? ': ' + item.left_visible.map((g) => GROUP_SHORT[g] || plain(g)).join(', ') : '', '.')))
       : null;
-    const steers = item.planted ? el('p', { class: 'box' }, item.planted === 'read' ? 'Your file has text that looks like an instruction to an AI, and the model read it. Look for it under \u201cCompare with your file\u201d.' : 'Your file has text that looks like an instruction to an AI. The model read the file without it. You can see it marked under \u201cCompare with your file\u201d.') : null;
+    const steers = item.planted ? el('p', { class: 'box warn' }, item.planted === 'read' ? 'Your file has text that looks like an instruction to an AI, and the model read it. Look for it under \u201cCompare with your file\u201d.' : 'Your file has text that looks like an instruction to an AI. The model read the file without it. You can see it marked under \u201cCompare with your file\u201d.') : null;
     card.left = el('div', { class: 'panel out' },
       el('h3', null, 'Claude will receive exactly this'),
       el('div', { class: 'text', tabindex: '0', role: 'region', 'aria-label': 'Text Claude will receive for ' + plain(item.alias) }, answerView(item)));
     card.sourceBox = el('div', null, el('p', { class: 'text' }, 'Opening your file\u2026'));
     const doubt = item.flags.some((f) => f === 'checker_failed' || f === 'scanned' || f === 'check_incomplete');
     const compare = el('details', { class: 'compare', open: doubt || undefined, on: { toggle: () => scrollToQuote(card) } }, el('summary', null, 'Compare with your file'),
-      el('p', { class: 'legend' }, el('mark', { class: 'm-private' }, 'Private detail'), ' ', card.usedKey = el('mark', { class: 'm-quoted' }, 'Used in the answer')), card.sourceBox);
+      el('p', { class: 'legend' }, el('mark', { class: 'm-private' }, 'Private detail'), ' ', card.usedKey = el('mark', { class: 'm-quoted' }, 'Used in the answer'), ...(item.planted ? [' \u00a0', el('mark', { class: 'm-planted' }, 'Looks like an instruction to an AI')] : [])), card.sourceBox);
     const seen = stillShowing(item, card);
     const many = item.hidden.length > 4;
     const list = el('ul', { class: 'hidden-list' }, item.hidden.map((h) => el('li', null, el('span', { class: 'v' }, bdi(h.value)), el('span', { class: 'muted' }, 'Claude sees'), el('mark', { class: 'ph' }, plain(h.label)))));
