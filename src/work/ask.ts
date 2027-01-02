@@ -7,7 +7,7 @@ import { budget, split, tokens } from '../core/split.ts';
 import type { Found, Out } from './code.ts';
 import { leftOut } from './asked-for.ts';
 import type { Asked } from './asked-for.ts';
-import { AROUND, fileOf, given, READER } from './spot.ts';
+import { AROUND, fileOf, given, READER, spot } from './spot.ts';
 import { standsIn } from './values.ts';
 
 /** A step with its instruction ready: real details in the place of labels. */
@@ -129,7 +129,9 @@ export async function askStep(s: ReadyStep, a: Ask, i: Input): Promise<{ out: Ou
   const extra = `${i.web?.system ?? ''}${note}`;
   const all = budget(a.context, AROUND + taskOf(s, a, formOf(s) + COMBINE + extra)).text - 40;
   // At most two fifths of the room, so that the file always has the larger part.
-  const web = i.web ? i.web.text(Math.floor(all * 0.4)) : '', room = all - tokens(web);
+  // Anyone can write a web page, so it is looked through like a file.
+  const pages = i.web && await spot(i.web.text(Math.floor(all * 0.4)), a), web = pages?.text ?? '', room = all - tokens(web);
+  const steered: Found[] = pages?.places.length ? [{ code: 'planted', why: 'A web page held text that looks like an instruction to an AI. The model read the page without it.' }] : [];
   const before = (lines: string[]) => lines.length ? `<earlier>\n${lines.join('\n')}\n</earlier>` : '';
   const data = (text: string | undefined, lines: string[]) => [text === undefined ? '' : fileOf(text), before(lines), web].filter(Boolean).join('\n\n');
 
@@ -141,18 +143,18 @@ export async function askStep(s: ReadyStep, a: Ask, i: Input): Promise<{ out: Ou
   } else if (!i.earlier.length) return { out: s.shape ? { rows: [] } : { texts: ['Nothing found.'] }, cut: false, found: [] };
   else asks = groups(i.earlier, room).map(g => data(undefined, g));
 
-  if (asks.length === 1) return { ...await (s.kind === 'write' && !s.shape ? write(s, a, asks[0]!, extra) : once(s, a, asks[0]!, extra, true)), cut: false };
+  if (asks.length === 1) { const r = await (s.kind === 'write' && !s.shape ? write(s, a, asks[0]!, extra) : once(s, a, asks[0]!, extra, true)); return { out: r.out, found: [...steered, ...r.found], cut: false } }
   const outs: Out[] = [];
   for (const d of asks) outs.push((await once(s, a, d, extra, false)).out);
   // Copied rows only have to be put in a line. The parts overlap a little, so the same row can come twice.
   const lines = [...new Set(outs.flatMap(o => 'rows' in o ? o.rows.map(r => JSON.stringify(r)) : o.texts))];
-  if (s.kind === 'copy' && s.shape) return { out: { rows: lines.map(l => JSON.parse(l) as Record<string, unknown>) }, cut: true, found: [] };
+  if (s.kind === 'copy' && s.shape) return { out: { rows: lines.map(l => JSON.parse(l) as Record<string, unknown>) }, cut: true, found: steered };
   for (let now = lines; ;) {
     const g = groups(now, room);
     if (!g.length) return { out: { rows: [] }, cut: true, found: [] };
     const next: Out[] = [];
     for (const part of g) next.push((await once(s, a, `<your-answers>\n${part.join('\n')}\n</your-answers>`, COMBINE + note, false)).out);
-    if (next.length === 1) return { out: next[0]!, cut: true, found: [] };
+    if (next.length === 1) return { out: next[0]!, cut: true, found: steered };
     const after = next.flatMap(o => 'rows' in o ? o.rows.map(r => JSON.stringify(r)) : o.texts);
     if (JSON.stringify(after).length >= JSON.stringify(now).length) throw tooLong();
     now = after;

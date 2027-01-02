@@ -940,7 +940,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         try { context = (await use.model.probe()).context_tokens; setOnline(use.name) }
         catch (e) { if (e instanceof LwError && e.code === 'model_offline') setOnline(use.name, e.code); if (mustChoose()) core.onWaiting?.(); throw e }
         // Private folders only. In an open one nobody would notice an answer that repeats them.
-        const wishes = s.mode === 'private' ? readWishes(home) : [], empty = prompts(role, asked.text, '', shape?.one, wishText(wishes)), room = budget(context, empty.system + asked.text);
+        const wishes = s.mode === 'private' ? readWishes(home) : [], room = budget(context, fixedPart(role, asked.text, shape?.one, wishText(wishes)));
         if (!steps && room.text < 256) throw new LwError('too_large', 'The instruction is too long for this model.');
 
         if (pick) {

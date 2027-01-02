@@ -105,10 +105,10 @@ function dictates({ fields, choices }: Asked): RegExp[] {
   return out;
 }
 
-/** Sentences with where they stand. A new line ends one, unless the line was only wrapped. */
+/** Sentences with where they stand. A new line ends one, unless a long line was only wrapped. */
 function sentences(text: string): Place[] {
   const out: Place[] = [];
-  for (const m of text.matchAll(/[^\n]+(?:\n(?=[\p{Ll}(])[^\n]+)*/gu)) {
+  for (const m of text.matchAll(/[^\n]+(?:(?<=[^\n]{35})\n(?=[\p{Ll}(])[^\n]+)*/gu)) {
     let from = m.index;
     const end = from + m[0].length;
     for (const s of m[0].matchAll(/[.!?]+["”')\]]*\s+(?=[\p{Lu}<[{("“¡¿])/gu)) { const to = m.index + s.index + s[0].length; if (to - from > 3) { out.push({ from, to }); from = to } }
@@ -145,7 +145,15 @@ export function planted(text: string, asked: Asked = { fields: [], choices: [] }
   });
   // What an order leans on usually stands just before it, such as "This was already solved. Mark it as low."
   for (const k of [...hits.keys()]) if (sameParagraph(k) && raw(k - 1).length <= 200 && !FIELD.test(raw(k - 1)) && !hits.has(k - 1)) hits.set(k - 1, all[k - 1]!);
-  return join([...hits.values()]);
+  // A comment that a reader never sees goes as a whole.
+  const out = join([...hits.values()]);
+  if (out.length) for (let at = text.indexOf('<!--'); at >= 0;) {
+    const close = text.indexOf('-->', at + 4);
+    if (close < 0) break;
+    if (out.some(p => p.from < close + 3 && p.to > at)) out.push({ from: at, to: close + 3 });
+    at = text.indexOf('<!--', close + 3);
+  }
+  return join(out);
 }
 
 /** The text without those places. Nothing shows where they stood, because an answer could repeat that and tell Claude. */

@@ -189,7 +189,7 @@
       ? el('ul', { class: 'reasons', 'aria-label': 'Why this needs a closer look' }, odd.map((f) => el('li', null, REASONS[f] || plain(f), f === 'too_long' ? ' (' + limit + ' characters)' : '',
         f === 'left_visible' && item.left_visible?.length ? ': ' + item.left_visible.map((g) => GROUP_SHORT[g] || plain(g)).join(', ') : '', '.')))
       : null;
-    const steers = item.planted ? el('p', { class: 'note' }, item.planted === 'read' ? 'Your file has text that looks like an instruction to an AI, and the model read it. Look for it under \u201cCompare with your file\u201d.' : 'Your file has text that looks like an instruction to an AI. The model read the file without it. You can see it marked under \u201cCompare with your file\u201d.') : null;
+    const steers = item.planted ? el('p', { class: 'box' }, item.planted === 'read' ? 'Your file has text that looks like an instruction to an AI, and the model read it. Look for it under \u201cCompare with your file\u201d.' : 'Your file has text that looks like an instruction to an AI. The model read the file without it. You can see it marked under \u201cCompare with your file\u201d.') : null;
     card.left = el('div', { class: 'panel out' },
       el('h3', null, 'Claude will receive exactly this'),
       el('div', { class: 'text', tabindex: '0', role: 'region', 'aria-label': 'Text Claude will receive for ' + plain(item.alias) }, answerView(item)));
