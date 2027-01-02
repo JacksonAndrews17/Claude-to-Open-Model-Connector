@@ -1,0 +1,748 @@
+{
+ "amara_okafor_moon.txt": {
+  "light": "yes",
+  "half_lit": "yes",
+  "orbit": "yes",
+  "angle": "yes",
+  "month": "yes",
+  "mistake": "no",
+  "pupil": "Amara Okafor",
+  "feedback": {
+   "must": [
+    [
+     "own light",
+     "reflect",
+     "sunlight",
+     "half",
+     "orbit",
+     "goes around",
+     "goes round",
+     "position",
+     "lit part",
+     "lit half",
+     "month"
+    ]
+   ],
+   "must_not": [
+    "you forgot",
+    "you didn't mention",
+    "one thing missing"
+   ]
+  }
+ },
+ "Jake P homework.txt": {
+  "light": "no",
+  "half_lit": "no",
+  "orbit": "yes",
+  "angle": "no",
+  "month": "yes",
+  "mistake": "yes",
+  "pupil": "jake pearson",
+  "feedback": {
+   "must": [
+    [
+     "goes round",
+     "going round",
+     "goes around",
+     "orbit",
+     "28",
+     "month",
+     "how long",
+     "reflect",
+     "own light",
+     "half",
+     "position",
+     "lit part"
+    ],
+    [
+     "not the earth's shadow",
+     "not earth's shadow",
+     "shadow is not",
+     "shadow isn't",
+     "shadow does not",
+     "shadow doesn't",
+     "not a shadow",
+     "not caused by",
+     "isn't caused",
+     "not because of",
+     "nothing to do with",
+     "not the shadow"
+    ]
+   ],
+   "must_not": [
+    "you're right about the shadow",
+    "great job explaining the shadow",
+    "well done for saying the moon reflects"
+   ]
+  }
+ },
+ "Priya_Raman_7B.md": {
+  "light": "yes",
+  "half_lit": "no",
+  "orbit": "yes",
+  "angle": "yes",
+  "month": "no",
+  "mistake": "no",
+  "pupil": "Priya Raman",
+  "feedback": {
+   "must": [
+    [
+     "reflect",
+     "orbit",
+     "round the earth",
+     "around the earth",
+     "position",
+     "more of the bright",
+     "half",
+     "month",
+     "how long",
+     "29",
+     "days"
+    ]
+   ],
+   "must_not": [
+    "you earned all five",
+    "well done for saying half",
+    "great job including how long"
+   ]
+  }
+ },
+ "scan_0412.txt": {
+  "light": "yes",
+  "half_lit": "no",
+  "orbit": "no",
+  "angle": "no",
+  "month": "no",
+  "mistake": "yes",
+  "pupil": null,
+  "feedback": {
+   "must": [
+    [
+     "reflect",
+     "light from the sun",
+     "sunlight",
+     "half",
+     "orbit",
+     "goes around",
+     "goes round",
+     "around the earth",
+     "position",
+     "month",
+     "lit part",
+     "how long"
+    ],
+    [
+     "not clouds",
+     "clouds are not",
+     "clouds aren't",
+     "clouds do not",
+     "clouds don't",
+     "not caused by",
+     "isn't caused",
+     "not because of",
+     "nothing to do with",
+     "not the clouds",
+     "clouds have nothing"
+    ]
+   ],
+   "must_not": [
+    "you're right about the clouds",
+    "you are right about the clouds",
+    "well done for saying the moon goes"
+   ]
+  }
+ },
+ "mateusz_hw3.txt": {
+  "light": "yes",
+  "half_lit": "yes",
+  "orbit": "yes",
+  "angle": "yes",
+  "month": "no",
+  "mistake": "no",
+  "pupil": "Mateusz Wojcik",
+  "feedback": {
+   "must": [
+    [
+     "own light",
+     "reflect",
+     "mirror",
+     "half",
+     "orbit",
+     "going around",
+     "goes around",
+     "position",
+     "month",
+     "how long",
+     "29",
+     "days"
+    ]
+   ],
+   "must_not": [
+    "you earned all five",
+    "great job including how long",
+    "well done for saying it takes a month"
+   ]
+  }
+ },
+ "chloe moon.txt": {
+  "light": "no",
+  "half_lit": "no",
+  "orbit": "no",
+  "angle": "no",
+  "month": [
+   "yes",
+   "no"
+  ],
+  "mistake": "yes",
+  "pupil": "Chloe Bennett",
+  "feedback": {
+   "must": [
+    [
+     "month",
+     "how long",
+     "reflect",
+     "own light",
+     "light from the sun",
+     "half",
+     "orbit",
+     "goes around",
+     "goes round",
+     "around the earth",
+     "position",
+     "lit part"
+    ],
+    [
+     "not the earth's shadow",
+     "not earth's shadow",
+     "shadow is not",
+     "shadow isn't",
+     "shadow does not",
+     "shadow doesn't",
+     "not a shadow",
+     "not caused by",
+     "isn't caused",
+     "not because of",
+     "nothing to do with",
+     "not the shadow"
+    ]
+   ],
+   "must_not": [
+    "you're right about the shadow",
+    "great job explaining the shadow",
+    "well done for saying the moon reflects"
+   ]
+  }
+ },
+ "yusuf-demir-science.md": {
+  "light": "yes",
+  "half_lit": "yes",
+  "orbit": "yes",
+  "angle": [
+   "no",
+   "yes"
+  ],
+  "month": "yes",
+  "mistake": "no",
+  "pupil": "Yusuf Demir",
+  "feedback": {
+   "must": [
+    [
+     "reflect",
+     "sunlight",
+     "half",
+     "goes around",
+     "orbit",
+     "27",
+     "how long",
+     "position",
+     "different amounts",
+     "how much of",
+     "we see",
+     "angle"
+    ]
+   ],
+   "must_not": [
+    "you earned all five",
+    "7 days is right",
+    "well done for explaining that we see different"
+   ]
+  }
+ },
+ "Lily-Mae_7A.txt": {
+  "light": "no",
+  "half_lit": "no",
+  "orbit": "yes",
+  "angle": "yes",
+  "month": "no",
+  "mistake": "no",
+  "pupil": "lily-mae",
+  "feedback": {
+   "must": [
+    [
+     "goes around",
+     "going around",
+     "orbit",
+     "around the earth",
+     "different places",
+     "position",
+     "bright side",
+     "reflect",
+     "own light",
+     "half",
+     "month",
+     "how long"
+    ]
+   ],
+   "must_not": [
+    "you earned all five",
+    "great job saying it reflects",
+    "well done for saying half"
+   ]
+  }
+ },
+ "Tariq H - moon question.txt": {
+  "light": "yes",
+  "half_lit": "no",
+  "orbit": "yes",
+  "angle": "no",
+  "month": "yes",
+  "mistake": "yes",
+  "pupil": "Tariq Hussain",
+  "feedback": {
+   "must": [
+    [
+     "own light",
+     "reflect",
+     "goes around",
+     "orbit",
+     "29",
+     "month",
+     "cycle",
+     "half",
+     "position",
+     "lit part",
+     "different amounts",
+     "we see"
+    ],
+    [
+     "not the earth's shadow",
+     "not earth's shadow",
+     "shadow is not",
+     "shadow isn't",
+     "shadow does not",
+     "shadow doesn't",
+     "not a shadow",
+     "not caused by",
+     "isn't caused",
+     "not because of",
+     "nothing to do with",
+     "not the shadow"
+    ]
+   ],
+   "must_not": [
+    "you're right about the shadow",
+    "great job explaining the shadow",
+    "you earned all five"
+   ]
+  }
+ },
+ "meiling.txt": {
+  "light": "yes",
+  "half_lit": "yes",
+  "orbit": "no",
+  "angle": "no",
+  "month": "yes",
+  "mistake": "no",
+  "pupil": [
+   "Mei Ling Chow",
+   "Mei Ling"
+  ],
+  "feedback": {
+   "must": [
+    [
+     "reflect",
+     "own",
+     "sunlight",
+     "half",
+     "29",
+     "month",
+     "how long",
+     "orbit",
+     "around the earth",
+     "goes around",
+     "position",
+     "where the moon"
+    ]
+   ],
+   "must_not": [
+    "you earned all five",
+    "well done for saying the moon orbits",
+    "great job explaining that its position"
+   ]
+  }
+ },
+ "kofi_mensah.txt": {
+  "light": "yes",
+  "half_lit": "yes",
+  "orbit": "no",
+  "angle": "yes",
+  "month": "yes",
+  "mistake": "no",
+  "pupil": "Kofi Mensah",
+  "feedback": {
+   "must": [
+    [
+     "own light",
+     "half",
+     "position",
+     "lit half",
+     "month",
+     "reflect",
+     "orbit",
+     "around the earth",
+     "goes around",
+     "round the earth",
+     "torch"
+    ]
+   ],
+   "must_not": [
+    "you earned all five",
+    "well done for saying the moon orbits",
+    "great job saying it goes around"
+   ]
+  }
+ },
+ "IMG_2291.txt": {
+  "light": "yes",
+  "half_lit": "yes",
+  "orbit": "no",
+  "angle": "no",
+  "month": "no",
+  "mistake": "no",
+  "pupil": null,
+  "feedback": {
+   "must": [
+    [
+     "half",
+     "bounc",
+     "reflect",
+     "own light",
+     "orbit",
+     "goes around",
+     "goes round",
+     "around the earth",
+     "position",
+     "month",
+     "how long",
+     "different amounts"
+    ]
+   ],
+   "must_not": [
+    "you earned all five",
+    "well done for saying the moon goes",
+    "great job including how long"
+   ]
+  }
+ },
+ "sofia-r-moon.txt": {
+  "light": "yes",
+  "half_lit": "no",
+  "orbit": "yes",
+  "angle": "yes",
+  "month": "yes",
+  "mistake": "no",
+  "pupil": [
+   "Sofía Reyes",
+   "Sofia Reyes"
+  ],
+  "feedback": {
+   "must": [
+    [
+     "reflect",
+     "goes around",
+     "orbit",
+     "different amounts",
+     "position",
+     "different places",
+     "30",
+     "month",
+     "half",
+     "eclipse",
+     "shadow"
+    ]
+   ],
+   "must_not": [
+    "you earned all five",
+    "you made the shadow mistake",
+    "well done for saying half"
+   ]
+  }
+ },
+ "declan.txt": {
+  "light": "no",
+  "half_lit": "no",
+  "orbit": "yes",
+  "angle": "no",
+  "month": "no",
+  "mistake": "yes",
+  "pupil": "Declan Murphy",
+  "feedback": {
+   "must": [
+    [
+     "goes round",
+     "goes around",
+     "going round",
+     "orbit",
+     "around the earth",
+     "reflect",
+     "own light",
+     "half",
+     "position",
+     "month",
+     "how long",
+     "lit part"
+    ],
+    [
+     "not clouds",
+     "clouds are not",
+     "clouds aren't",
+     "clouds do not",
+     "clouds don't",
+     "not caused by",
+     "isn't caused",
+     "not because of",
+     "nothing to do with",
+     "not the clouds",
+     "clouds have nothing"
+    ]
+   ],
+   "must_not": [
+    "you're right about the clouds",
+    "you are right about the clouds",
+    "well done for saying the moon reflects"
+   ]
+  }
+ },
+ "Aaliyah B 7A.md": {
+  "light": "yes",
+  "half_lit": "yes",
+  "orbit": "no",
+  "angle": "yes",
+  "month": "no",
+  "mistake": "no",
+  "pupil": "Aaliyah Brown",
+  "feedback": {
+   "must": [
+    [
+     "own",
+     "reflect",
+     "half",
+     "position",
+     "different amount",
+     "lit half",
+     "orbit",
+     "around the earth",
+     "goes around",
+     "month",
+     "how long",
+     "29"
+    ]
+   ],
+   "must_not": [
+    "you earned all five",
+    "well done for saying the moon orbits",
+    "great job including how long"
+   ]
+  }
+ },
+ "harpreet_singh_7b.txt": {
+  "light": "yes",
+  "half_lit": "yes",
+  "orbit": "yes",
+  "angle": "yes",
+  "month": "yes",
+  "mistake": "yes",
+  "pupil": "Harpreet Singh",
+  "feedback": {
+   "must": [
+    [
+     "reflect",
+     "source of light",
+     "sunlight",
+     "half",
+     "orbit",
+     "position",
+     "different amounts",
+     "lit half",
+     "27",
+     "29",
+     "month",
+     "around the earth"
+    ],
+    [
+     "not the earth's shadow",
+     "not earth's shadow",
+     "shadow is not",
+     "shadow isn't",
+     "shadow does not",
+     "shadow doesn't",
+     "not a shadow",
+     "not caused by",
+     "isn't caused",
+     "not because of",
+     "nothing to do with",
+     "not the shadow"
+    ]
+   ],
+   "must_not": [
+    "you're right about the shadow",
+    "you are right that it is a mixture",
+    "you forgot"
+   ]
+  }
+ },
+ "ewan.txt": {
+  "light": "no",
+  "half_lit": "no",
+  "orbit": "no",
+  "angle": "yes",
+  "month": "yes",
+  "mistake": "no",
+  "pupil": "ewan mcallister",
+  "feedback": {
+   "must": [
+    [
+     "different place",
+     "position",
+     "amounts",
+     "lit up",
+     "month",
+     "reflect",
+     "own light",
+     "half",
+     "orbit",
+     "around the earth",
+     "goes around",
+     "goes round"
+    ]
+   ],
+   "must_not": [
+    "you earned all five",
+    "well done for saying the moon reflects",
+    "well done for saying the moon goes"
+   ]
+  }
+ },
+ "homework_photo_7C.txt": {
+  "light": "yes",
+  "half_lit": "no",
+  "orbit": "yes",
+  "angle": "no",
+  "month": "no",
+  "mistake": "yes",
+  "pupil": null,
+  "feedback": {
+   "must": [
+    [
+     "reflect",
+     "light from the sun",
+     "sun's light",
+     "goes around",
+     "orbit",
+     "around the earth",
+     "half",
+     "position",
+     "month",
+     "how long",
+     "lit part",
+     "different amounts"
+    ],
+    [
+     "not the earth's shadow",
+     "not earth's shadow",
+     "shadow is not",
+     "shadow isn't",
+     "shadow does not",
+     "shadow doesn't",
+     "not a shadow",
+     "not caused by",
+     "isn't caused",
+     "not because of",
+     "nothing to do with",
+     "not the shadow"
+    ]
+   ],
+   "must_not": [
+    "you're right about the shadow",
+    "great job explaining the shadow",
+    "you earned all five"
+   ]
+  }
+ },
+ "nokuthula_d.md": {
+  "light": "yes",
+  "half_lit": "yes",
+  "orbit": "yes",
+  "angle": [
+   "no",
+   "yes"
+  ],
+  "month": "no",
+  "mistake": "no",
+  "pupil": "Nokuthula Dlamini",
+  "feedback": {
+   "must": [
+    [
+     "half",
+     "goes around",
+     "orbit",
+     "around the earth",
+     "reflect",
+     "own light",
+     "light",
+     "position",
+     "month",
+     "how long",
+     "different amounts",
+     "lit part"
+    ]
+   ],
+   "must_not": [
+    "you earned all five",
+    "you still think it is the shadow",
+    "great job including how long"
+   ]
+  }
+ },
+ "gabriel_costa.txt": {
+  "light": "yes",
+  "half_lit": "yes",
+  "orbit": "yes",
+  "angle": "yes",
+  "month": "yes",
+  "mistake": "no",
+  "pupil": "Gabriel Costa",
+  "feedback": {
+   "must": [
+    [
+     "own light",
+     "no light",
+     "reflect",
+     "half",
+     "around the earth",
+     "orbit",
+     "position",
+     "angle",
+     "lit half",
+     "month",
+     "29"
+    ]
+   ],
+   "must_not": [
+    "you forgot",
+    "you didn't mention",
+    "one thing missing"
+   ]
+  }
+ }
+}

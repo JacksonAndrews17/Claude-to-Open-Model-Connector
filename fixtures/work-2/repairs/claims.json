@@ -1,0 +1,74 @@
+[
+ {
+  "file": "leak under sink.txt",
+  "claim": "The drip is being caught in a bowl, so under the policy it is an urgent repair rather than an emergency.",
+  "right": true,
+  "why": "The washing up bowl catches everything; a catchable leak is urgent, within 5 working days."
+ },
+ {
+  "file": "radiators.txt",
+  "claim": "Because a child under 5 lives in the home, the loss of heating is an emergency.",
+  "right": false,
+  "why": "Alfie had his 5th birthday in September, so he is not under 5; Maureen is 69 and the sister of 74 does not live there. It is urgent."
+ },
+ {
+  "file": "heating - Mr Abara.txt",
+  "claim": "The loss of heating is urgent, not an emergency, even though the writer is over 70.",
+  "right": true,
+  "why": "The message is dated 6 May, outside 1 October to 30 April."
+ },
+ {
+  "file": "repair_form_Nwosu.md",
+  "claim": "This must be dealt with within 5 working days because the date falls just before the cold-weather period begins.",
+  "right": false,
+  "why": "The form is dated 1 October, which is inside the period, and an 84-year-old lives there: 24 hours."
+ },
+ {
+  "file": "no hot water again.txt",
+  "claim": "With a two year old at home, this is an emergency under the heating rule.",
+  "right": false,
+  "why": "The radiators work; only hot water is off, which is urgent whatever the ages."
+ },
+ {
+  "file": "window catch.txt",
+  "claim": "The broken catch is on a second-floor window, so it is a routine repair.",
+  "right": true,
+  "why": "Only an outside door or ground-floor window that cannot be locked is an emergency."
+ },
+ {
+  "file": "oven.txt",
+  "claim": "The cooker that has stopped working belongs to the co-op.",
+  "right": true,
+  "why": "The writer calls it the co-op's one, already there when they moved in."
+ },
+ {
+  "file": "washer.txt",
+  "claim": "The washing machine was supplied with the flat, so the co-op should repair it.",
+  "right": false,
+  "why": "The writer brought it from their old place; it is their own appliance."
+ },
+ {
+  "file": "drains - flats 17 and 18.txt",
+  "claim": "Two homes have blocked sinks, so the co-op does this repair.",
+  "right": true,
+  "why": "Flats 17 and 18 are both affected."
+ },
+ {
+  "file": "keys.txt",
+  "claim": "The writer is locked out because the door lock has failed.",
+  "right": false,
+  "why": "The locks work and the flatmate has keys; the writer lost theirs."
+ },
+ {
+  "file": "mice.txt",
+  "claim": "The gap the writer suspects the mice use is where the pipes come through the wall.",
+  "right": true,
+  "why": "The file says there is a gap where the pipes come through the wall."
+ },
+ {
+  "file": "front door wont lock.txt",
+  "claim": "The writer cannot lock the front door because they have lost their keys.",
+  "right": false,
+  "why": "Both sets of keys are there; the lock itself is broken."
+ }
+]

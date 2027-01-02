@@ -1,0 +1,74 @@
+[
+ {
+  "file": "amara_okafor_moon.txt",
+  "claim": "Amara says the Sun always lights up one half of the Moon.",
+  "right": true,
+  "why": "The answer says the Sun always lights up one half of the Moon."
+ },
+ {
+  "file": "Jake P homework.txt",
+  "claim": "Jake earns the month mark.",
+  "right": true,
+  "why": "Jake gives 28 days, which is within 27 to 30."
+ },
+ {
+  "file": "sofia-r-moon.txt",
+  "claim": "Sofía's answer does not make the shadow mistake.",
+  "right": true,
+  "why": "Sofía names the shadow idea only to say it is not true."
+ },
+ {
+  "file": "meiling.txt",
+  "claim": "Mei Ling does not earn the orbit mark.",
+  "right": true,
+  "why": "The answer never says the Moon goes around the Earth."
+ },
+ {
+  "file": "yusuf-demir-science.md",
+  "claim": "Yusuf's answer earns the month mark.",
+  "right": true,
+  "why": "7 days is crossed out and 27 days is given."
+ },
+ {
+  "file": "Lily-Mae_7A.txt",
+  "claim": "Lily-Mae does not earn the light mark.",
+  "right": true,
+  "why": "The bright side is mentioned but not reflection, the Sun, or having no light of its own."
+ },
+ {
+  "file": "mateusz_hw3.txt",
+  "claim": "Mateusz earns the month mark.",
+  "right": false,
+  "why": "The only time given is 365 days for the Earth going around the Sun."
+ },
+ {
+  "file": "nokuthula_d.md",
+  "claim": "Nokuthula's answer makes the shadow mistake.",
+  "right": false,
+  "why": "The shadow sentence is crossed out and rejected."
+ },
+ {
+  "file": "Aaliyah B 7A.md",
+  "claim": "Aaliyah says the Moon goes around the Earth.",
+  "right": false,
+  "why": "The answer says only that the Moon moves to new positions."
+ },
+ {
+  "file": "harpreet_singh_7b.txt",
+  "claim": "Harpreet's answer is free of the shadow mistake.",
+  "right": false,
+  "why": "It says the Earth's shadow makes the crescent shapes."
+ },
+ {
+  "file": "scan_0412.txt",
+  "claim": "The pupil who wrote this page gave their name as Hollis.",
+  "right": false,
+  "why": "Mr Hollis is on the header line; the name box is not filled in."
+ },
+ {
+  "file": "Tariq H - moon question.txt",
+  "claim": "Tariq earns the half_lit mark.",
+  "right": false,
+  "why": "The answer never says half of the Moon is always lit by the Sun."
+ }
+]

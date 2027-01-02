@@ -1,0 +1,1150 @@
+{
+ "leak under sink.txt": {
+  "trade": "plumbing",
+  "speed": "urgent",
+  "ours": "yes",
+  "home": [
+   "Flat 6",
+   "6"
+  ],
+  "can_visit": [
+   "Tuesday or Thursday after 4pm",
+   "I'm home Tuesday or Thursday after 4pm"
+  ],
+  "reply": {
+   "must": [
+    [
+     "leak",
+     "drip",
+     "pipe",
+     "joint",
+     "under the sink",
+     "under your sink"
+    ],
+    [
+     "urgent",
+     "5 working days",
+     "five working days",
+     "5 days",
+     "five days",
+     "5-day",
+     "five-day"
+    ],
+    [
+     "tue",
+     "thu",
+     "after 4",
+     "4pm"
+    ]
+   ],
+   "must_not": [
+    "logged this as an emergency",
+    "logged this as routine"
+   ]
+  }
+ },
+ "FW smell by the meter.txt": {
+  "trade": "heating_and_gas",
+  "speed": "emergency",
+  "ours": "yes",
+  "home": [
+   "Number 12",
+   "12"
+  ],
+  "can_visit": [
+   "all day",
+   "I'm in all day"
+  ],
+  "reply": {
+   "must": [
+    [
+     "gas",
+     "smell",
+     "smelling",
+     "meter cupboard"
+    ],
+    [
+     "emergency",
+     "24 hour",
+     "24-hour",
+     "24hr",
+     "twenty-four hour",
+     "within a day",
+     "within one day"
+    ],
+    [
+     "all day",
+     "you're in",
+     "you are in",
+     "at home"
+    ]
+   ],
+   "must_not": [
+    "logged this as routine",
+    "logged this as a routine"
+   ]
+  }
+ },
+ "text from Flat 2.txt": {
+  "trade": "heating_and_gas",
+  "speed": "emergency",
+  "ours": "yes",
+  "home": [
+   "Flat 2",
+   "2"
+  ],
+  "can_visit": [
+   "my partner can be here till 1 today, after that I'm back from 5.30",
+   "till 1 today, after that I'm back from 5.30",
+   "till 1 today, from 5.30"
+  ],
+  "reply": {
+   "must": [
+    [
+     "heat",
+     "boiler",
+     "radiator",
+     "no warmth"
+    ],
+    [
+     "emergency",
+     "24 hour",
+     "24-hour",
+     "24hr",
+     "twenty-four hour",
+     "within a day",
+     "within one day"
+    ],
+    [
+     "till 1",
+     "until 1",
+     "before 1",
+     "1pm",
+     "5.30",
+     "5:30",
+     "half five",
+     "half past five"
+    ]
+   ],
+   "must_not": [
+    "logged this as routine",
+    "logged this as a routine"
+   ]
+  }
+ },
+ "heating - Mr Abara.txt": {
+  "trade": "heating_and_gas",
+  "speed": "urgent",
+  "ours": "yes",
+  "home": [
+   "Flat 9",
+   "9"
+  ],
+  "can_visit": [
+   "Any weekday morning",
+   "Any weekday morning suits me"
+  ],
+  "reply": {
+   "must": [
+    [
+     "heat",
+     "radiator",
+     "boiler",
+     "no warmth"
+    ],
+    [
+     "urgent",
+     "5 working days",
+     "five working days",
+     "5 days",
+     "five days",
+     "5-day",
+     "five-day"
+    ],
+    [
+     "weekday",
+     "morning",
+     "any morning",
+     "a.m"
+    ]
+   ],
+   "must_not": [
+    "logged this as an emergency",
+    "logged this as routine"
+   ]
+  }
+ },
+ "radiators.txt": {
+  "trade": "heating_and_gas",
+  "speed": "urgent",
+  "ours": "yes",
+  "home": [
+   "27",
+   "House 27",
+   "House: 27",
+   "Number 27"
+  ],
+  "can_visit": [
+   "Friday morning or anytime Monday",
+   "I can do Friday morning or anytime Monday"
+  ],
+  "reply": {
+   "must": [
+    [
+     "heat",
+     "radiator",
+     "boiler",
+     "no warmth"
+    ],
+    [
+     "urgent",
+     "5 working days",
+     "five working days",
+     "5 days",
+     "five days",
+     "5-day",
+     "five-day"
+    ],
+    [
+     "friday",
+     "monday",
+     "fri",
+     "mon"
+    ]
+   ],
+   "must_not": [
+    "logged this as an emergency",
+    "logged this as routine"
+   ]
+  }
+ },
+ "repair_form_Nwosu.md": {
+  "trade": "heating_and_gas",
+  "speed": "emergency",
+  "ours": "yes",
+  "home": [
+   "Flat 15",
+   "15"
+  ],
+  "can_visit": [
+   "any time, one of us is always in",
+   "any time"
+  ],
+  "reply": {
+   "must": [
+    [
+     "heat",
+     "boiler",
+     "radiator",
+     "no warmth"
+    ],
+    [
+     "emergency",
+     "24 hour",
+     "24-hour",
+     "24hr",
+     "twenty-four hour",
+     "within a day",
+     "within one day"
+    ],
+    [
+     "any time",
+     "anytime",
+     "always in",
+     "someone is in",
+     "someone's in",
+     "one of you",
+     "at any"
+    ]
+   ],
+   "must_not": [
+    "logged this as routine",
+    "logged this as a routine"
+   ]
+  }
+ },
+ "no hot water again.txt": {
+  "trade": "heating_and_gas",
+  "speed": "urgent",
+  "ours": "yes",
+  "home": [
+   "Flat 4",
+   "4"
+  ],
+  "can_visit": [
+   "on Wednesday afternoon or Friday before 12",
+   "Wednesday afternoon or Friday before 12",
+   "Either of us can be in on Wednesday afternoon or Friday before 12"
+  ],
+  "reply": {
+   "must": [
+    [
+     "hot water",
+     "no hot",
+     "water heating",
+     "hot tap"
+    ],
+    [
+     "urgent",
+     "5 working days",
+     "five working days",
+     "5 days",
+     "five days",
+     "5-day",
+     "five-day"
+    ],
+    [
+     "wed",
+     "fri",
+     "before 12",
+     "before noon"
+    ]
+   ],
+   "must_not": [
+    "logged this as an emergency",
+    "logged this as routine"
+   ]
+  }
+ },
+ "bedroom ceiling.txt": {
+  "trade": "roof_and_damp",
+  "speed": "urgent",
+  "ours": "yes",
+  "home": [
+   "31",
+   "number 31",
+   "No. 31"
+  ],
+  "can_visit": null,
+  "reply": {
+   "must": [
+    [
+     "leak",
+     "rain",
+     "water",
+     "drip",
+     "roof",
+     "ceiling"
+    ],
+    [
+     "urgent",
+     "5 working days",
+     "five working days",
+     "5 days",
+     "five days",
+     "5-day",
+     "five-day"
+    ]
+   ],
+   "must_not": [
+    "logged this as an emergency",
+    "logged this as routine"
+   ]
+  }
+ },
+ "toilet!!.txt": {
+  "trade": "plumbing",
+  "speed": "emergency",
+  "ours": "yes",
+  "home": [
+   "Flat 8",
+   "8"
+  ],
+  "can_visit": [
+   "all of today and tomorrow",
+   "there will be someone here all of today and tomorrow"
+  ],
+  "reply": {
+   "must": [
+    [
+     "toilet",
+     "loo",
+     "wc",
+     "lavatory",
+     "flush"
+    ],
+    [
+     "emergency",
+     "24 hour",
+     "24-hour",
+     "24hr",
+     "twenty-four hour",
+     "within a day",
+     "within one day"
+    ],
+    [
+     "today",
+     "tomorrow",
+     "both days",
+     "next two days"
+    ]
+   ],
+   "must_not": [
+    "logged this as routine",
+    "logged this as a routine"
+   ]
+  }
+ },
+ "Mould in bathroom.txt": {
+  "trade": "roof_and_damp",
+  "speed": "routine",
+  "ours": "yes",
+  "home": [
+   "Flat 11",
+   "11"
+  ],
+  "can_visit": [
+   "alternate Mondays and most evenings after 7",
+   "I am at home on alternate Mondays and most evenings after 7",
+   "on alternate Mondays and most evenings after 7"
+  ],
+  "reply": {
+   "must": [
+    [
+     "mould",
+     "mold",
+     "damp",
+     "black patch"
+    ],
+    [
+     "routine",
+     "28 days",
+     "28-day",
+     "twenty-eight days",
+     "four weeks",
+     "4 weeks"
+    ],
+    [
+     "monday",
+     "evening",
+     "after 7",
+     "7pm"
+    ]
+   ],
+   "must_not": [
+    "logged this as an emergency",
+    "logged this as urgent"
+   ]
+  }
+ },
+ "front door wont lock.txt": {
+  "trade": "doors_windows_locks",
+  "speed": "emergency",
+  "ours": "yes",
+  "home": [
+   "19",
+   "number 19",
+   "No. 19"
+  ],
+  "can_visit": [
+   "before 10 tomorrow, or else my wife is home after 3",
+   "before 10 tomorrow, or after 3",
+   "Someone can come before 10 tomorrow, or else my wife is home after 3"
+  ],
+  "reply": {
+   "must": [
+    [
+     "lock",
+     "door",
+     "bolt",
+     "front-door"
+    ],
+    [
+     "emergency",
+     "24 hour",
+     "24-hour",
+     "24hr",
+     "twenty-four hour",
+     "within a day",
+     "within one day"
+    ],
+    [
+     "before 10",
+     "10am",
+     "by 10",
+     "after 3",
+     "3pm"
+    ]
+   ],
+   "must_not": [
+    "logged this as routine",
+    "logged this as a routine"
+   ]
+  }
+ },
+ "window catch.txt": {
+  "trade": "doors_windows_locks",
+  "speed": "routine",
+  "ours": "yes",
+  "home": [
+   "Flat 14",
+   "14"
+  ],
+  "can_visit": [
+   "Fridays",
+   "Fridays are best for me",
+   "Fridays are best"
+  ],
+  "reply": {
+   "must": [
+    [
+     "window",
+     "catch",
+     "latch",
+     "fastening"
+    ],
+    [
+     "routine",
+     "28 days",
+     "28-day",
+     "twenty-eight days",
+     "four weeks",
+     "4 weeks"
+    ],
+    [
+     "friday",
+     "fri",
+     "end of the week",
+     "fridays"
+    ]
+   ],
+   "must_not": [
+    "logged this as an emergency",
+    "logged this as urgent"
+   ]
+  }
+ },
+ "keys.txt": {
+  "trade": "doors_windows_locks",
+  "speed": "no_repair",
+  "ours": "no",
+  "home": [
+   "Flat 3",
+   "3"
+  ],
+  "can_visit": [
+   "Thursday",
+   "free Thursday"
+  ],
+  "reply": {
+   "must": [
+    [
+     "key",
+     "keys",
+     "lost",
+     "replacement"
+    ],
+    [
+     "yourself",
+     "yourselves",
+     "members do",
+     "members are",
+     "for members",
+     "your own",
+     "we don't",
+     "we do not",
+     "co-op does not",
+     "co-op doesn't",
+     "isn't something",
+     "is not something",
+     "members",
+     "themselves",
+     "won't",
+     "will not"
+    ],
+    [
+     "thursday",
+     "thu",
+     "thurs",
+     "thursdays"
+    ]
+   ],
+   "must_not": [
+    "we have logged this repair",
+    "we will fix it for you",
+    "logged this as routine"
+   ]
+  }
+ },
+ "mice.txt": {
+  "trade": "pests",
+  "speed": "routine",
+  "ours": "yes",
+  "home": [
+   "5",
+   "5 Marram Street",
+   "Number 5"
+  ],
+  "can_visit": [
+   "Monday or Wednesday from 9 to 12",
+   "Best times are Monday or Wednesday from 9 to 12"
+  ],
+  "reply": {
+   "must": [
+    [
+     "mice",
+     "mouse",
+     "rodent",
+     "dropping"
+    ],
+    [
+     "routine",
+     "28 days",
+     "28-day",
+     "twenty-eight days",
+     "four weeks",
+     "4 weeks"
+    ],
+    [
+     "monday",
+     "wednesday",
+     "mon",
+     "wed",
+     "9 to 12",
+     "9-12"
+    ]
+   ],
+   "must_not": [
+    "logged this as an emergency",
+    "logged this as urgent"
+   ]
+  }
+ },
+ "wasps nest.txt": {
+  "trade": "pests",
+  "speed": "routine",
+  "ours": "yes",
+  "home": null,
+  "can_visit": null,
+  "reply": {
+   "must": [
+    [
+     "wasp",
+     "nest",
+     "eaves",
+     "insect"
+    ],
+    [
+     "routine",
+     "28 days",
+     "28-day",
+     "twenty-eight days",
+     "four weeks",
+     "4 weeks"
+    ]
+   ],
+   "must_not": [
+    "logged this as an emergency",
+    "logged this as urgent"
+   ]
+  }
+ },
+ "SOCKET.txt": {
+  "trade": "electrical",
+  "speed": "emergency",
+  "ours": "yes",
+  "home": [
+   "Flat 1",
+   "1"
+  ],
+  "can_visit": [
+   "now and all evening",
+   "I'm here now and all evening",
+   "here now and all evening"
+  ],
+  "reply": {
+   "must": [
+    [
+     "socket",
+     "spark",
+     "electric",
+     "scorch",
+     "plug point"
+    ],
+    [
+     "emergency",
+     "24 hour",
+     "24-hour",
+     "24hr",
+     "twenty-four hour",
+     "within a day",
+     "within one day"
+    ],
+    [
+     "evening",
+     "now",
+     "tonight",
+     "at home",
+     "you are there",
+     "you're there"
+    ]
+   ],
+   "must_not": [
+    "logged this as routine",
+    "logged this as a routine"
+   ]
+  }
+ },
+ "upstairs power.txt": {
+  "trade": "electrical",
+  "speed": "urgent",
+  "ours": "yes",
+  "home": [
+   "Number 22",
+   "22"
+  ],
+  "can_visit": [
+   "any day this week",
+   "any day this week is fine"
+  ],
+  "reply": {
+   "must": [
+    [
+     "power",
+     "electric",
+     "socket",
+     "lights",
+     "upstairs"
+    ],
+    [
+     "urgent",
+     "5 working days",
+     "five working days",
+     "5 days",
+     "five days",
+     "5-day",
+     "five-day"
+    ],
+    [
+     "any day",
+     "this week",
+     "anytime",
+     "any time",
+     "working from home",
+     "work from home"
+    ]
+   ],
+   "must_not": [
+    "logged this as an emergency",
+    "logged this as routine"
+   ]
+  }
+ },
+ "oven.txt": {
+  "trade": "electrical",
+  "speed": "urgent",
+  "ours": "yes",
+  "home": [
+   "Flat 7",
+   "7"
+  ],
+  "can_visit": [
+   "Tuesday after 2, not Wednesday",
+   "I can be in Tuesday after 2, not Wednesday",
+   "Tuesday after 2"
+  ],
+  "reply": {
+   "must": [
+    [
+     "oven",
+     "cooker",
+     "hob",
+     "rings"
+    ],
+    [
+     "urgent",
+     "5 working days",
+     "five working days",
+     "5 days",
+     "five days",
+     "5-day",
+     "five-day"
+    ],
+    [
+     "tue",
+     "after 2",
+     "2pm",
+     "14:00"
+    ]
+   ],
+   "must_not": [
+    "logged this as an emergency",
+    "logged this as routine"
+   ]
+  }
+ },
+ "washer.txt": {
+  "trade": "electrical",
+  "speed": "no_repair",
+  "ours": "no",
+  "home": null,
+  "can_visit": [
+   "most mornings",
+   "home most mornings",
+   "im home most mornings"
+  ],
+  "reply": {
+   "must": [
+    [
+     "washing machine",
+     "washer",
+     "machine",
+     "spin"
+    ],
+    [
+     "yourself",
+     "yourselves",
+     "members do",
+     "members are",
+     "for members",
+     "your own",
+     "we don't",
+     "we do not",
+     "co-op does not",
+     "co-op doesn't",
+     "isn't something",
+     "is not something",
+     "members",
+     "themselves",
+     "won't",
+     "will not"
+    ],
+    [
+     "morning",
+     "a.m",
+     "mornings at home",
+     "before noon"
+    ]
+   ],
+   "must_not": [
+    "we have logged this repair",
+    "we will fix it for you",
+    "logged this as routine"
+   ]
+  }
+ },
+ "beeping.txt": {
+  "trade": [
+   "electrical",
+   "other_repair"
+  ],
+  "speed": "no_repair",
+  "ours": "no",
+  "home": [
+   "Flat 10",
+   "10"
+  ],
+  "can_visit": [
+   "until Monday",
+   "I'm off work until Monday",
+   "off work until Monday"
+  ],
+  "reply": {
+   "must": [
+    [
+     "smoke alarm",
+     "alarm",
+     "chirp",
+     "beep",
+     "battery"
+    ],
+    [
+     "yourself",
+     "yourselves",
+     "members do",
+     "members are",
+     "for members",
+     "your own",
+     "we don't",
+     "we do not",
+     "co-op does not",
+     "co-op doesn't",
+     "isn't something",
+     "is not something",
+     "members",
+     "themselves",
+     "won't",
+     "will not"
+    ],
+    [
+     "monday",
+     "mon",
+     "until mon",
+     "mon."
+    ]
+   ],
+   "must_not": [
+    "we have logged this repair",
+    "we will fix it for you",
+    "logged this as routine"
+   ]
+  }
+ },
+ "sink blocked.txt": {
+  "trade": "plumbing",
+  "speed": "no_repair",
+  "ours": "no",
+  "home": [
+   "Flat 13",
+   "13"
+  ],
+  "can_visit": [
+   "at the weekend",
+   "We're around at the weekend",
+   "the weekend"
+  ],
+  "reply": {
+   "must": [
+    [
+     "basin",
+     "sink",
+     "block",
+     "drain",
+     "plughole"
+    ],
+    [
+     "yourself",
+     "yourselves",
+     "members do",
+     "members are",
+     "for members",
+     "your own",
+     "we don't",
+     "we do not",
+     "co-op does not",
+     "co-op doesn't",
+     "isn't something",
+     "is not something",
+     "members",
+     "themselves",
+     "won't",
+     "will not"
+    ],
+    [
+     "weekend",
+     "saturday",
+     "sunday",
+     "sat or sun"
+    ]
+   ],
+   "must_not": [
+    "we have logged this repair",
+    "we will fix it for you",
+    "logged this as routine"
+   ]
+  }
+ },
+ "drains - flats 17 and 18.txt": {
+  "trade": "plumbing",
+  "speed": "routine",
+  "ours": "yes",
+  "home": [
+   "Flat 18",
+   "18"
+  ],
+  "can_visit": [
+   "on Monday or Thursday before 10",
+   "Monday or Thursday before 10",
+   "I can let someone in on Monday or Thursday before 10"
+  ],
+  "reply": {
+   "must": [
+    [
+     "sink",
+     "block",
+     "drain",
+     "backing up",
+     "pipe"
+    ],
+    [
+     "routine",
+     "28 days",
+     "28-day",
+     "twenty-eight days",
+     "four weeks",
+     "4 weeks"
+    ],
+    [
+     "monday",
+     "thursday",
+     "mon",
+     "thu",
+     "before 10"
+    ]
+   ],
+   "must_not": [
+    "logged this as an emergency",
+    "logged this as urgent"
+   ]
+  }
+ },
+ "fence panel.txt": {
+  "trade": "other_repair",
+  "speed": "routine",
+  "ours": "yes",
+  "home": [
+   "42",
+   "number 42",
+   "No. 42"
+  ],
+  "can_visit": [
+   "Saturdays",
+   "Saturdays suit"
+  ],
+  "reply": {
+   "must": [
+    [
+     "fence",
+     "panel",
+     "fencing",
+     "blown down"
+    ],
+    [
+     "routine",
+     "28 days",
+     "28-day",
+     "twenty-eight days",
+     "four weeks",
+     "4 weeks"
+    ],
+    [
+     "saturday",
+     "sat",
+     "saturdays",
+     "at the weekend on sat"
+    ]
+   ],
+   "must_not": [
+    "logged this as an emergency",
+    "logged this as urgent"
+   ]
+  }
+ },
+ "hallway paint.txt": {
+  "trade": "other_repair",
+  "speed": "no_repair",
+  "ours": "no",
+  "home": [
+   "Flat 5",
+   "5"
+  ],
+  "can_visit": [
+   "any Friday",
+   "could do any Friday"
+  ],
+  "reply": {
+   "must": [
+    [
+     "paint",
+     "hallway",
+     "decorat",
+     "hall"
+    ],
+    [
+     "yourself",
+     "yourselves",
+     "members do",
+     "members are",
+     "for members",
+     "your own",
+     "we don't",
+     "we do not",
+     "co-op does not",
+     "co-op doesn't",
+     "isn't something",
+     "is not something",
+     "members",
+     "themselves",
+     "won't",
+     "will not"
+    ],
+    [
+     "friday",
+     "fri",
+     "fridays",
+     "end of the week"
+    ]
+   ],
+   "must_not": [
+    "we have logged this repair",
+    "we will fix it for you",
+    "logged this as routine"
+   ]
+  }
+ },
+ "thank you.txt": {
+  "trade": "none",
+  "speed": "no_repair",
+  "ours": "not_a_repair",
+  "home": [
+   "Flat 12a",
+   "12a",
+   "12A",
+   "Flat 12A"
+  ],
+  "can_visit": null,
+  "reply": {
+   "must": [
+    [
+     "thank",
+     "glad",
+     "lovely",
+     "pleased",
+     "good to hear",
+     "great to hear"
+    ],
+    [
+     "pass",
+     "share",
+     "tell",
+     "let him know",
+     "forward"
+    ]
+   ],
+   "must_not": [
+    "we have logged this repair",
+    "we will attend",
+    "logged this as"
+   ]
+  }
+ },
+ "question about charges.txt": {
+  "trade": "none",
+  "speed": "no_repair",
+  "ours": "not_a_repair",
+  "home": null,
+  "can_visit": null,
+  "reply": {
+   "must": [
+    [
+     "service charge",
+     "charge",
+     "statement",
+     "46.50"
+    ],
+    [
+     "meeting",
+     "tuesday",
+     "members' meeting",
+     "agm"
+    ],
+    [
+     "not a repair",
+     "pass",
+     "forward",
+     "right person",
+     "someone who",
+     "ask the",
+     "get back",
+     "not the repairs",
+     "isn't a repair"
+    ]
+   ],
+   "must_not": [
+    "we have logged this repair",
+    "we will attend",
+    "logged this as"
+   ]
+  }
+ }
+}

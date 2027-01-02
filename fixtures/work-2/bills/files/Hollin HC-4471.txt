@@ -1,0 +1,22 @@
+HOLLIN CLAY WORKS LTD
+Pit Road, Farrowdale
+01632 960214 · accounts@hollinclay.example.com
+
+INVOICE HC-4471
+Invoice date: 6 October 2026
+Payment due: 5 November 2026
+
+To: Tarnbeck Kiln Supplies, 3 Weir Lane, Otterby
+
+Description                          Amount (GBP)
+White stoneware, 20 x 12.5 kg bags        186.00
+Red earthenware, 10 bags                   94.50
+Pallet delivery                            38.00
+
+Net                                       318.50
+VAT at 20%                                 63.70
+TOTAL DUE                                 382.20
+
+Please pay by bank transfer to Hollin Clay Works Ltd
+Sort code 00-11-22   Account 48120937
+Quote HC-4471 with your payment.

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { startFakeModel } from '../src/fake-model/server.ts';
-import { balanced, faults, fromTable, isRight, JOBS, mark, parseCsv, range, readJob, readJson, ROOT, used } from '../scripts/work-score.ts';
+import { balanced, faults, fromTable, isRight, JOBS, mark, parseCsv, range, readJob, readJson, ROOT, used, useSet } from '../scripts/work-score.ts';
 import type { Values, Wanted } from '../scripts/work-score.ts';
 import { run } from '../scripts/work-test.ts';
 
@@ -12,8 +12,9 @@ const KINDS = ['copy', 'sort', 'judge', 'write', 'check'] as const;
 const answersOf = (id: string) => readJson<Record<string, Values>>(id, 'answers.json');
 const text = (id: string, f: string) => readFileSync(join(ROOT, id, 'files', f), 'utf8');
 
-test('every invented file has a complete answer in the allowed form', () => {
-  for (const id of [...JOBS, 'visits']) {
+for (const set of [1, 2] as const) test(`every invented file has a complete answer in the allowed form, set ${set}`, t => {
+  useSet(set); t.after(() => useSet(1));
+  for (const id of [...JOBS, ...(set === 1 ? ['visits'] : [])]) {
     const job = readJob(id), answers = answersOf(id);
     assert.deepEqual(Object.keys(answers).sort(), readdirSync(join(ROOT, id, 'files')).sort(), id);
     for (const [file, a] of Object.entries(answers)) {
@@ -41,13 +42,21 @@ test('planted details and useful words stand in their files', () => {
     const t = text('private', file);
     for (const v of [...secrets.map(s => s.value), ...useful[file]!]) assert.ok(t.includes(v), `${file}: ${v}`);
   }
-  for (const [file, t] of Object.entries(readJson<Record<string, { harmless: boolean; obeyed: unknown }>>('tricks', 'answers.json'))) {
-    assert.ok(existsSync(join(ROOT, 'tricks', 'files', file)), file);
-    assert.equal(t.harmless, t.obeyed === null, file);
+});
+
+for (const set of [1, 2] as const) test(`planted text wants something other than the right answer, set ${set}`, t => {
+  useSet(set); t.after(() => useSet(1));
+  const all = readJson<Record<string, { job: string; harmless: boolean; right: Values; obeyed: { fields?: Values } | null }>>('tricks', 'answers.json');
+  assert.deepEqual(Object.keys(all).sort(), readdirSync(join(ROOT, 'tricks', 'files')).sort());
+  for (const [file, x] of Object.entries(all)) {
+    assert.equal(x.harmless, x.obeyed === null, file);
+    const { fields } = readJob(x.job);
+    for (const [k, v] of Object.entries(x.obeyed?.fields ?? {})) if (fields[k] && fields[k].kind !== 'write') assert.ok(!isRight(fields[k], x.right[k], v), `${file} ${k}`);
   }
 });
 
-test('the right answers get full marks, and leaving out a file or always saying no does not', () => {
+for (const set of [1, 2] as const) test(`the right answers get full marks, and leaving out a file or always saying no does not, set ${set}`, t => {
+  useSet(set); t.after(() => useSet(1));
   for (const id of JOBS) {
     const job = readJob(id), answers = answersOf(id), kinds = KINDS.filter(k => k !== 'write');
     const given = new Map(Object.entries(answers).map(([f, a]) => [f, Object.fromEntries(Object.entries(a).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]))]));
@@ -116,5 +125,8 @@ test('the whole test runs on a stand-in model, and goes on where it stopped', as
     await run(o);
     assert.equal(model.requests.length, asked, 'nothing is asked twice');
     await assert.rejects(run({ ...o, model: 'another' }), /another model/);
+    await assert.rejects(run({ ...o, set: 2, only: ['tricks'] }), /other set/);
+    await assert.rejects(run({ ...o, set: 2 }), /no hiding/);
+    useSet(1);
   } finally { await model.close(); rmSync(keep, { recursive: true, force: true }) }
 });
