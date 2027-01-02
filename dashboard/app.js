@@ -110,6 +110,7 @@ const openButton = (text, show = '', hot = false) => canOpen() ? `<div>${act('pa
 function summary() {
   const f = floor, busy = f.workers.filter(w => w.unit), n = f.door.waiting;
   if (f.stopped) return 'Everything is stopped.';
+  if (f.paused) return 'Work is paused.';
   if (f.model.online === false) return unchosen(f.model.name) ? 'No model chosen yet. Say “Set up Halfdoor” to Claude.' : 'Your model is not answering, so work is on hold until it is back.';
   const work = busy.length ? `${plural(busy.length, 'worker is', 'workers are')} reading${f.queued ? `, and ${plural(f.queued, 'file waits', 'files wait')} in line` : ''}.` : f.workers.length ? 'The workers have nothing to do.' : 'No workers have started yet.';
   return `${work} ${n ? '' : 'Nothing waits for you.'}`;
@@ -149,7 +150,7 @@ function home() {
   if (kind === 'play' && !jobs.length) return ['You are in charge here', `<p>Pretend you asked Claude for help with some files. Local workers read them, and Claude only sees what you allow. Results from a private folder wait for you. Everything here is invented, and nothing leaves this page.</p><h3>What should Claude do?</h3>${ASKS()}`];
   if (kind === 'live' && contact !== null && !jobs.length && !f.stopped) return ['Ready when you are', `<p>You work in the chat with Claude. When it starts a job, you can watch it here.</p><h3>Try saying this to Claude</h3>${SAY.map(t => act('copy', `<b>${esc(t)}</b><span>${copied === t ? 'Copied. Paste it into the chat.' : 'Copy'}</span>`, 'ask', t)).join('')}`];
   const says = f.desk.says, finished = !n && !now.length && !f.stopped && jobs.at(-1)?.status === 'done';
-  return [n ? `${plural(n, 'result waits', 'results wait')} for you` : f.stopped ? 'Everything is stopped' : now.length ? (f.model.online === false ? 'On hold' : 'Working') : jobs.length ? ({ cancelled: 'Cancelled', failed: 'The job failed' }[jobs.at(-1).status] ?? 'All done') : 'Nothing is running',
+  return [n ? `${plural(n, 'result waits', 'results wait')} for you` : f.stopped ? 'Everything is stopped' : now.length ? (f.paused ? 'Paused' : f.model.online === false ? 'On hold' : 'Working') : jobs.length ? ({ cancelled: 'Cancelled', failed: 'The job failed' }[jobs.at(-1).status] ?? 'All done') : 'Nothing is running',
     `${n ? `<p>Claude cannot see ${n === 1 ? 'it' : 'them'} until you decide.</p>${openButton('Review', 'tab:waiting', true) || go('door', kind === 'play' ? 'Review now' : 'See what waits', 'main hot')}` : ''}<p>${kind === 'live' && finished ? 'Go back to Claude to see the answer.' : summary()}</p>
     ${f.stopped && kind === 'play' ? act('resume', 'Let work start again', 'main') : ''}${!now.length && jobs.length ? answerCard(jobs.at(-1)) : ''}
     ${stepsCard()}${list.map(jobCard).join('')}${says && !(kind === 'play' && (!now.length || says.at < Math.min(...filesOf(jobs.at(-1).id).map(x => x.steps[0]?.at ?? 0)))) ? `<p class="soft">Claude says: “${esc(says.text)}”</p>` : ''}
@@ -461,6 +462,7 @@ function tick() {
     alerts.push(`<div class="band alert"><p>Checks are off for the folder ${folderName(s.id)}. Its results go to Claude without your review.${left}</p></div>`);
   }
   if (sure === 'all') alerts.push(`<div class="band alert plain"><p>Stop everything? Every job is cancelled, and nothing that waits is sent.</p><div class="row">${act('stop', 'Yes, stop everything')}${act('unsure', 'Keep going')}</div></div>`);
+  if (floor.paused) alerts.push(`<div class="band alert plain"><p>Work is paused. Files being read now are finished, and no others are started.</p>${canOpen() ? act('page', 'Open the Halfdoor app') : ''}</div>`);
   if (floor.stopped) alerts.push(`<div class="band alert plain"><p>Everything is stopped. ${kind === 'live' ? 'To start again, open the Halfdoor app.' : 'No job runs until you let work start again.'}</p>${kind === 'play' ? act('resume', 'Start again') : canOpen() ? act('page', 'Open the Halfdoor app') : ''}</div>`);
   if (trouble || old) alerts.push(`<div class="band alert plain"><p>${esc(trouble?.message ?? 'No news from Halfdoor.')} ${contact ? `This is how it was ${duration(Date.now() - contact)} ago.` : ''}${trouble?.retrying ? ' Trying again.' : ''}</p></div>`);
   put('alerts', alerts.join(''));

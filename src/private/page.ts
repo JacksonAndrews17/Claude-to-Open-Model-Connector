@@ -69,6 +69,7 @@ export interface PageOptions {
   askModelAgain?: () => Promise<void>;
   /** The person's stop and start buttons. */
   stop: () => Promise<void>; resume: () => Promise<void>;
+  /** Holding all jobs for a while, without losing any. */ hold?: { readonly paused: boolean; pause(): void; goOn(): void };
   /** Rules that keep Claude Code out of private folders. */
   guard?: { plan(): BlockPlan; add(sandbox: boolean): void };
   /** The models on this computer, and choosing one. */
@@ -212,7 +213,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
     return {
       ...(terminal && { terminal }), ...(early && { ended_early: early }), ...(pairing.on && { terminal_on: true as const }),
       ...(due && { records_due: due }),
-      server_time: new Date(now()).toISOString(), show, started: started ||= records.events().some(e => e.type === 'job.queued'), ...(wish && { show_first: wish }), ...(s.model_off && { model_off: true as const }), ...(s.model_saves && { model_saves: s.model_saves }), ...(s.saved_at && { saved_at: s.saved_at }), stopped: desk.stopped, model: s.model, ...(o.online && { search: o.online.company() }),
+      server_time: new Date(now()).toISOString(), show, started: started ||= records.events().some(e => e.type === 'job.queued'), ...(wish && { show_first: wish }), ...(s.model_off && { model_off: true as const }), ...(s.model_saves && { model_saves: s.model_saves }), ...(s.saved_at && { saved_at: s.saved_at }), stopped: desk.stopped, ...(o.hold?.paused && { paused: true as const }), model: s.model, ...(o.online && { search: o.online.company() }),
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
       limits: readLimits(o.home), start_level: startLevel(o.home), presets: PRESETS, preset_note: PRESET_NOTE,
       app: { installed: app.installed(), can_install: app.canInstall() },
@@ -478,6 +479,8 @@ export async function startPage(o: PageOptions): Promise<Page> {
       case 'app-remove': app.remove(); break;
       case 'stop': await o.stop(); break;
       case 'resume': await o.resume(); break;
+      case 'pause': need(o.hold).pause(); break;
+      case 'go-on': need(o.hold).goOn(); break;
       default: return refuse(res, 404, 'There is nothing here.');
     }
     send(res, 200, { ok: true });

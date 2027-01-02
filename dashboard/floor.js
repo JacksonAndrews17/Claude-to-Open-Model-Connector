@@ -55,7 +55,7 @@ export function duration(ms) {
 /** @returns an empty floor. */
 export function createFloor() {
   return {
-    seq: 0, lastEventAt: null, stopped: false, model: { name: null, online: null, maxParallel: 0 },
+    seq: 0, lastEventAt: null, stopped: false, paused: false, model: { name: null, online: null, maxParallel: 0 },
     running: 0, queued: 0, charsToClaude: 0, workers: [], jobs: new Map(), sources: new Map(),
     desk: { app: null, asked: null, received: null, says: null, listed: null, checked: new Set(), from: new Set(), opened: new Map(), had: new Set() },
     door: { items: new Map(), waiting: 0, approved: 0, edited: 0, rejected: 0, expired: 0, auto: 0 },
@@ -271,12 +271,15 @@ export function reduce(state, event) {
     for (const w of state.workers) if (!w.unit) setState(w, 'offline', at);
   } else if (type === 'floor.stopped' || type === 'server.started') {
     state.stopped = type === 'floor.stopped';
+    if (state.stopped) state.paused = false;
     for (const j of state.jobs.values()) halt(state, j, at, true);
     for (const w of state.workers) free(state, w, at);
     door.items.clear();
     door.waiting = 0;
   } else if (type === 'floor.resumed') {
-    state.stopped = false;
+    state.stopped = state.paused = false;
+  } else if (type === 'floor.paused' || type === 'floor.went_on') {
+    state.paused = type === 'floor.paused';
   }
   finish(state, event);
 }
@@ -320,6 +323,7 @@ export const byFile = (a, b) => Number(a.jobId.slice(4)) - Number(b.jobId.slice(
 export function applyStatus(state, status) {
   nameFolders(status.folder_names);
   state.stopped = status.stopped;
+  state.paused = status.paused === true;
   state.model = { name: status.model.name, online: status.model.online, maxParallel: status.model.max_parallel };
   state.charsToClaude = status.chars_to_claude;
   state.workers = status.workers.map(s => {
@@ -350,6 +354,9 @@ export function applyStatus(state, status) {
 }
 
 /** @returns one plain sentence about the event, or null for noise. */
+/** A button in the view inside Claude. Claude's app passed it on, so it doesn't say "you". */
+const fromView = event => event.actor.from === 'view';
+
 export function describe(event, state) {
   const { type, actor, unit, item, job_id: jobId } = event;
   const label = state.jobs.get(jobId)?.label ?? jobId;
@@ -363,7 +370,7 @@ export function describe(event, state) {
     case 'job.with_person': return `${actor?.kind === 'person' ? 'You started' : 'Claude asked for'} a job whose results stay with you: ${event.label}. Its progress is in the Halfdoor app only.`;
     case 'job.done': return `Job "${label}" finished: ${tally}.`;
     case 'job.failed': return `Job "${label}" failed because ${plainError(event.error_code)}: ${tally}.`;
-    case 'job.cancelled': return `${{ person: 'You', claude: 'Claude', server: 'The server' }[actor.kind]} cancelled job "${label}": ${tally}.`;
+    case 'job.cancelled': return fromView(event) ? `Job "${label}" was cancelled from the view in Claude: ${tally}.` : `${{ person: 'You', claude: 'Claude', server: 'The server' }[actor.kind]} cancelled job "${label}": ${tally}.`;
     case 'unit.started': return `${who} started file ${unit.index} of ${unit.of}.`;
     case 'unit.done': {
       const ms = took(event, state);
@@ -408,8 +415,10 @@ export function describe(event, state) {
     case 'model.online': return `Your model is ready with ${event.max_parallel} ${event.max_parallel === 1 ? 'worker' : 'workers'}.`;
     case 'model.offline': return unchosen(event.model) ? 'No model chosen yet.' : 'Your model stopped responding.';
     case 'server.started': return 'The local server started.';
-    case 'floor.stopped': return 'You stopped all work.';
-    case 'floor.resumed': return 'You let work start again.';
+    case 'floor.stopped': return fromView(event) ? 'All work was stopped from the view in Claude.' : 'You stopped all work.';
+    case 'floor.resumed': return fromView(event) ? 'Work was allowed again from the view in Claude.' : 'You let work start again.';
+    case 'floor.paused': return fromView(event) ? 'Work was paused from the view in Claude.' : 'You paused all work.';
+    case 'floor.went_on': return fromView(event) ? 'Work went on, from the view in Claude.' : 'You let work go on.';
     default: return null;
   }
 }

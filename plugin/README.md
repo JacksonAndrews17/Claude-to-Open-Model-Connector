@@ -80,7 +80,7 @@ You can keep a job and ask for it again next month. Halfdoor keeps the steps, an
 - "What ready-made tasks are there for bills?" There are 13 simple ones, for legal, accounting, health and household paperwork. Each tells you what to check afterwards.
 - "Write a thank-you letter to each donor in my private folder. Use the same wording for everyone."
 - "Do the bills job we kept, on my open folder."
-- "Show me the live view." You see who is working on what.
+- "Show me what Halfdoor is doing." You see your jobs in the chat, and can pause or stop them there.
 
 ## Install
 
@@ -160,6 +160,7 @@ Don't use Claude Code on Windows with a private folder. The protection that keep
 - **Doing things on websites.** Your model can fill in forms, send messages through a site and prepare orders, also with a job's results, one file at a time. It all starts off, and each part is yours to turn on: see everything first, be asked only when something is new or unclear, or let it go ahead. You sign in yourself, in a separate browser window. You always press the button that buys, pays or agrees. Needs Chrome, Edge or Brave. [What leaves your computer](https://github.com/JacksonAndrews17/Halfdoor/blob/main/PRIVACY.md#doing-things-on-websites).
 - **From letter to mail.** A finished letter can open in your own mail app as a new message. You add who it is for and press Send there. Your mail app may save it online as soon as it opens.
 - **Private chat.** A bar at the bottom of the app lets you talk to the model that reads your files. Ask about your own files, have an answer changed before Claude gets it, or say how you want answers written. Claude can't see the chat, and nothing in it is sent unless you send it.
+- **Pause.** Files being read are finished and no others are started, until you press **Go on**.
 - **Stop everything.** One button in the app stops every job. Answers that were waiting for you are dropped, not sent.
 - **How often it checks with you.** You read every answer until you choose otherwise, for one folder or all of them. Only you can change it, also for folders you add later. Answers from scans wait for you until you change that too. [What each choice does](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#how-often-halfdoor-checks-with-you).
 - **Every limit is yours.** The careful choice is where you start, not a lock. Halfdoor says once what could go wrong, and then does what you chose. Claude can't change any of it. [Every limit you can change](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#change-any-limit).

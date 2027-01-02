@@ -15,7 +15,7 @@ Your document. Your browser opens it, and small models running in your browser r
 | A few facts about your computer, if you ask which models it can run: kind of computer, Apple chip, memory, graphics card memory and free space | When you press Send to Claude on that page | The same: 10 minutes, or until you take it back |
 | The same facts, if you tell Claude in the chat instead | When Claude asks us for suggestions | We don't keep them |
 
-Your browser locks the text before it leaves. We store it locked, without the key. The key is in your link, and Claude shows it to our server when it collects the text. So for that moment our server can read it. We don't record it.
+Your browser locks the text before it leaves. We store it locked, without the key. The key is in your link, and Claude shows it to our server when it collects the text. The card in the chat only asks whether something was sent, and does that without the key. So for that moment our server can read it. We don't record it.
 
 ## What we don't do
 
@@ -31,7 +31,7 @@ Your browser locks the text before it leaves. We store it locked, without the ke
 
 ## On your own device
 
-The models stay in your browser's storage so they don't have to be downloaded again, with a note that they are there. If you turn off the questions about doubtful words, your browser keeps that choice too. Clearing this site's data in your browser removes all of it. Your link stays in your browser's history. It stops working after an hour.
+The models stay in your browser's storage so they don't have to be downloaded again, with a note that they are there. If you turn off the questions about doubtful words, your browser keeps that choice too. It also counts your first few documents and notes which suggestions about the app you have seen, so the page doesn't repeat them. None of this is sent anywhere. Clearing this site's data in your browser removes all of it. Your link stays in your browser's history. It stops working after an hour.
 
 ## Your choices
 

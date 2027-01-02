@@ -6,3 +6,4 @@ export * from './online.ts';
 export * from './act.ts';
 export * from './work.ts';
 export * from './tools.ts';
+export * from './view.ts';

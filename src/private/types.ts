@@ -113,7 +113,7 @@ export interface PagePlace { label: string; paths: string[]; broad: boolean; add
 export interface PageBrowse { path: string; parent?: string; folders: { name: string; path: string; added: boolean }[]; more: number }
 
 export interface PageState {
-  server_time: string; stopped: boolean; model: string;
+  server_time: string; stopped: boolean; /** The person paused all jobs. */ paused?: true; model: string;
   /** Goes up when the person asks for the window while it is already open. */
   show: number;
   /** Where the floor asked the open window to go. Same values as SHOW in page.ts. */

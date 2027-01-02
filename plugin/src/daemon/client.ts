@@ -7,7 +7,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { LwError } from '../contract/index.ts';
-import type { ErrorCode, KeptJob, ToolInput, ToolOutput } from '../contract/index.ts';
+import type { ErrorCode, KeptJob, ToolInput, ToolOutput, ViewPress, ViewState } from '../contract/index.ts';
 import type { Core } from '../core/api.ts';
 import type { Claim } from '../private/pairing.ts';
 import { ensureHome, replaceFile } from '../core/home.ts';
@@ -28,7 +28,7 @@ export const START_ERROR_FILE = 'daemon.error.json';
 const WAIT_MS = process.platform === 'win32' ? 30_000 : 10_000;
 const NO_START = 'The Halfdoor background helper did not start. Ask the person to quit this app completely, open it again and try once more. If that doesn\'t help, restarting the computer usually does.';
 /** Safe to send twice. The others may have been carried out before the connection dropped. */
-const REPEATABLE = new Set(['listSources', 'checkJob', 'listScores', 'listKept', 'floorStatus', 'floorEvents', 'setupStatus']);
+const REPEATABLE = new Set(['listSources', 'checkJob', 'listScores', 'listKept', 'floorStatus', 'floorEvents', 'setupStatus', 'viewState']);
 
 /**
  * The Node.js that runs the helper. Windows can't delete a program that is running, so a helper
@@ -79,6 +79,9 @@ export interface Client extends Core {
   cancelTerminal(i: { id: string; secret: string }): Promise<void>;
   /** Opens the setup page. Works before anything is set up. */
   openSetup(): Promise<void>;
+  /** The live view inside Claude. */
+  viewState(): Promise<ViewState>;
+  viewPress(p: ViewPress): Promise<{ did: 'done' | 'opened' }>;
   /** Setup from the chat. These work before anything is set up too. */
   listKept(): Promise<KeptJob[]>;
   keepJob(i: ToolInput<'keep_job'>): Promise<ToolOutput<'keep_job'>>;
@@ -194,6 +197,8 @@ export function createClient(o: ConnectOptions): Client {
     pairTerminal: i => call('pairTerminal', i),
     claimTerminal: i => call('claimTerminal', i),
     cancelTerminal: async i => { await call('cancelTerminal', i) },
+    viewState: () => call('viewState', {}),
+    viewPress: p => call('viewPress', p),
     openSetup: async () => { starter(home); await call('openSetup', {}) },
     setupStatus: async i => { starter(home); return call('setupStatus', i) },
     setUp: async i => { starter(home); return call('setUp', i) },

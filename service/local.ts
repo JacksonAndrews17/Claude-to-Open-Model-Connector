@@ -10,4 +10,4 @@ import { serve } from './serve.ts';
 const dir = fileURLToPath(new URL('./site/', import.meta.url));
 // The same address each time, so the browser keeps what it downloaded. A second copy of the app gets another one.
 const here = await serve({ port: 8791, dir }).catch(() => serve({ dir }));
-serveStdio(() => connector(here));
+serveStdio(() => connector({ ...here, trial: true }));
