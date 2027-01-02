@@ -37,7 +37,7 @@ test('a preset only ever adds hiding', async () => {
     assert.equal((await call(o.page.port, 'POST', '/api/preset', { source: 'docs', preset: 'law' })).status, 401);
     assert.equal((await page.post('/api/preset', { source: 'docs', preset: 'law' })).status, 200);
     const now = o.levels.privacy('docs');
-    assert.deepEqual(now, { folder_name: 'hidden', file_names: 'hidden', hide: ['people', 'organisations', 'contact', 'numbers', 'health', 'amounts'], words: ['Bluebird'] });
+    assert.deepEqual(now, { folder_name: 'hidden', file_names: 'hidden', hide: ['people', 'organisations', 'contact', 'numbers', 'health', 'amounts'], words: ['Bluebird'], codes: 'hidden' });
     assert.equal(o.levels.of('docs'), 'ask_per_job');
     assert.equal((await page.post('/api/preset', { source: 'docs', preset: 'nope' })).status, 400);
     assert.throws(() => applyPreset(o.levels, 'docs', 'nope'), /no preset/);

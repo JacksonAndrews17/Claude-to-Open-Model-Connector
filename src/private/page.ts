@@ -22,7 +22,8 @@ import type { AppInstaller } from './install.ts';
 import type { Asks } from './asks.ts';
 import { Change, changeChoices, readChoices, readWork, resetChoices } from './choices.ts';
 import type { Copies } from './copies.ts';
-import { changeStart, changeUnread, MOST_CHARS, startLevel, StartLevel, writeAgreed } from './agreed.ts';
+import { changeFollow, changeLimit, changeStart, changeUnread, Follow, followOf, LIMITS, MOST_CHARS, readLimits, startLevel, StartLevel, writeAgreed } from './agreed.ts';
+import type { LimitName } from './agreed.ts';
 import { goneFromForm, settleForm } from './form.ts';
 import { createOther, otherInUse } from './other-computer.ts';
 import type { OtherDeps } from './other-computer.ts';
@@ -104,7 +105,7 @@ const Body = {
   level: z.strictObject({ source, level: ApprovalLevel, confirm: z.boolean().default(false), minutes: z.number().optional() }),
   privacy: z.strictObject({
     source, confirm: z.boolean().default(false),
-    change: z.strictObject({ folder_name: Naming, file_names: Naming, hide: z.array(DetailGroup).max(20), words: z.array(PrivateWord).max(1000) }).partial(),
+    change: z.strictObject({ folder_name: Naming, file_names: Naming, codes: Naming, hide: z.array(DetailGroup).max(20), words: z.array(PrivateWord).max(1000) }).partial(),
   }),
   preset: z.strictObject({ source, preset: z.string().max(40) }),
   'mail-connect': z.strictObject({ provider: MailProvider, read: MailScope.shape.read.unwrap().optional(), keep: z.boolean().default(false), source: source.optional() }),
@@ -132,6 +133,8 @@ const Body = {
   model: z.strictObject({ app: z.string().max(40), name: z.string().min(1).max(200) }),
   'start-level': z.strictObject({ level: StartLevel, confirm: z.boolean().optional() }),
   'unread-chars': z.strictObject({ chars: z.number().int().min(1000).max(MOST_CHARS), confirm: z.boolean().optional() }),
+  limits: z.strictObject({ name: z.enum(Object.keys(LIMITS) as [LimitName, ...LimitName[]]), value: z.string().max(40), confirm: z.boolean().optional() }),
+  follow: z.strictObject({ source, to: Follow, confirm: z.boolean().optional() }),
   'other-look': z.strictObject({ address: z.string().min(1).max(200) }),
   'other-use': z.strictObject({ origin: z.string().max(200), name: z.string().min(1).max(200), confirm: z.boolean().optional() }),
   'form-folders': z.strictObject({ keep: z.boolean() }),
@@ -202,10 +205,10 @@ export async function startPage(o: PageOptions): Promise<Page> {
       ...(due && { records_due: due }),
       server_time: new Date(now()).toISOString(), show, started: started ||= records.events().some(e => e.type === 'job.queued'), ...(wish && { show_first: wish }), ...(s.model_off && { model_off: true as const }), ...(s.model_saves && { model_saves: s.model_saves }), ...(s.saved_at && { saved_at: s.saved_at }), stopped: desk.stopped, model: s.model,
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
-      start_level: startLevel(o.home), presets: PRESETS, preset_note: PRESET_NOTE,
+      limits: readLimits(o.home), start_level: startLevel(o.home), presets: PRESETS, preset_note: PRESET_NOTE,
       app: { installed: app.installed(), can_install: app.canInstall() },
       jobs: desk.jobs(), copies: copies.list(), names_kept: desk.namesKept, asks: o.asks?.waiting() ?? [], everywhere: levels.everywhere(), form_gone: goneFromForm(o.home), ...(away && { other_computer: away }),
-      folders: levels.folders().map(f => ({ ...f, broad: false, left_out: [], ...o.about?.(f.source), kind: f.path.startsWith('mail:') ? 'mail' as const : 'folder' as const, warnings: f.mode === 'private' && !f.path.startsWith('mail:') && f.source !== 'practice' ? warnings(f.path) : [] })),
+      folders: levels.folders().map(f => ({ ...f, broad: false, left_out: [], ...o.about?.(f.source), follow: f.mode === 'private' ? followOf(o.home, f.source, f.path) : 'nothing' as const, kind: f.path.startsWith('mail:') ? 'mail' as const : 'folder' as const, warnings: f.mode === 'private' && !f.path.startsWith('mail:') && f.source !== 'practice' ? warnings(f.path) : [] })),
       ...(work && { work: work.list(), kept: work.kept() }),
       ...(o.mail && { mail: await o.mail.state() }),
     };
@@ -338,7 +341,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       if (name === 'chat' && o.chat) return send(res, 200, o.chat.state());
       if (name === 'scores' && o.scores) { await o.scores.refresh(); const scores = o.scores.page(); return send(res, 200, { ...(scores && { scores }) }) }
       if (name === 'guard' && o.guard) return send(res, 200, o.guard.plan());
-      if (name === 'settings') return send(res, 200, { choices: readChoices(o.home), work: readWork(o.home), start_level: startLevel(o.home), unread_chars: o.settings().max_release_chars, can: { icon: !!o.icon }, ...(o.models && url.searchParams.has('models') && { models: await o.models.state() }) } satisfies PageSettings);
+      if (name === 'settings') return send(res, 200, { choices: readChoices(o.home), work: readWork(o.home), start_level: startLevel(o.home), unread_chars: o.settings().max_release_chars, limits: readLimits(o.home), can: { icon: !!o.icon }, ...(o.models && url.searchParams.has('models') && { models: await o.models.state() }) } satisfies PageSettings);
       if (name === 'summary') { const summary = summaryOf(ask('job')); return send(res, 200, { ...(summary && { summary }) }) }
       if (name === 'received') return send(res, 200, { entries: received() });
       if (name === 'record') return send(res, 200, buildRecord(records.events(), o.home, checked(Query.record, query), new Date(now())));
@@ -411,6 +414,15 @@ export async function startPage(o: PageOptions): Promise<Page> {
       case 'scores-forget': need(o.scores).forget(); break;
       case 'start-level': { const b = read(Body['start-level']); changeStart(o.home, b.level, b.confirm); break }
       case 'unread-chars': { const b = read(Body['unread-chars']); changeUnread(o.home, b.chars, b.confirm); break }
+      // Asking for the settings makes the core read them again, so that a stricter one counts at once.
+      case 'limits': { const b = read(Body.limits); changeLimit(o.home, b.name, b.value, b.confirm); o.settings(); break }
+      case 'follow': {
+        const b = read(Body.follow), f = levels.folders().find(x => x.source === b.source);
+        if (!f) throw new LwError('unknown_source', 'That folder is not here any more.');
+        if (f.mode !== 'private') throw new LwError('bad_input', 'This folder is open, so Claude gets its answers anyway.');
+        changeFollow(o.home, b.source, f.path, b.to, b.confirm);
+        break;
+      }
       case 'other-look': return send(res, 200, { ok: true, ...await other.look(read(Body['other-look']).address) });
       case 'other-use': { const b = read(Body['other-use']); await other.use(b.origin, b.name, b.confirm); o.chat?.clear(); break }
       case 'other-stop': other.stop(); break;
@@ -418,6 +430,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
         const b = read(Body['model-saves']);
         if (b.agree && !b.confirm) throw new LwError('needs_confirmation', 'The model app would save your files\' text, so it needs your confirmation.');
         writeAgreed(o.home, { saved: b.agree ? true : undefined });
+        changeChoices(o.home, { saves_seen: false });
         break;
       }
       case 'model-again': await o.askModelAgain?.(); break;

@@ -11,8 +11,9 @@ import { LwError, RECORD_KINDS, RecordKind } from '../contract/index.ts';
 import type { Event } from '../contract/index.ts';
 import type { DeletePlan, DeleteRule, RecordsState } from '../private/types.ts';
 import type { EventLog } from './api.ts';
-import { jobsDir, receiptsDir, receivedPath, recordsRulePath, replaceFile } from './home.ts';
+import { jobsDir, receiptsDir, receivedPath, recordsRulePath, replaceFile, storedDir } from './home.ts';
 import { readReceived } from './record.ts';
+import { STORED } from '../work/stored.ts';
 
 const DAY = 86_400_000, CHECK_MS = 3_600_000, LATER_MS = 7 * DAY;
 const Saved = z.strictObject({
@@ -87,15 +88,15 @@ export function createRecords(o: {
         if (line?.job_id !== undefined) gone.jobs.add(line.job_id); else gone.names = true;
       } else keep.push(raw);
     }
-    const results = kinds.includes('results') ? files(jobsDir(home), /^(job_\d+)\.jsonl$/, oldJob) : [];
+    const results = kinds.includes('results') ? files(jobsDir(home), /^(job_\d+)\.jsonl$/, oldJob) : [], kept = kinds.includes('results') ? files(storedDir(home), STORED, (_, m) => m < cut) : [];
     const receipts = kinds.includes('receipts') ? files(receiptsDir(home), /^(rcpt_\d+)\.json$/, (id, m) => (made.get(id) ?? m) < cut) : [];
-    for (const r of results) gone.jobs.add(r.id);
-    return { keep: keep.reverse(), received, results, receipts, gone };
+    for (const r of [...results, ...kept]) gone.jobs.add(r.id);
+    return { keep: keep.reverse(), received, results, /** Results the person keeps to themselves. They see these counted, and the log doesn't say, because Claude reads it. */ kept, receipts, gone };
   }
 
   function plan(before: string, kinds: RecordKind[]): DeletePlan {
     const f = find(before, kinds);
-    return { before, kinds, counts: { received: f.received, results: f.results.length, receipts: f.receipts.length } };
+    return { before, kinds, counts: { received: f.received, results: f.results.length + f.kept.length, receipts: f.receipts.length } };
   }
   const total = (p: DeletePlan) => RECORD_KINDS.reduce((n, k) => n + p.counts[k], 0);
   const cutoff = (days: number) => new Date(now().getTime() - days * DAY).toISOString();
@@ -105,10 +106,12 @@ export function createRecords(o: {
     try {
       if (f.received) { write(receivedPath(home), f.keep.map(l => l + '\n').join('')); counts.received = f.received }
       for (const k of ['results', 'receipts'] as const) for (const { path } of f[k]) { rmSync(path, { force: true }); counts[k]++ }
+      for (const { path } of f.kept) rmSync(path, { force: true });
     } finally {
       // Logged with what really went, even if it stopped half way.
-      if (counts.received + counts.results + counts.receipts) {
-        o.onDeleted(f.gone);
+      const any = counts.received + counts.results + counts.receipts;
+      if (any || f.kept.length) o.onDeleted(f.gone);
+      if (any) {
         log.append({ type: 'records.deleted', actor: { kind: by }, before, kinds: [...kinds], counts });
       }
     }

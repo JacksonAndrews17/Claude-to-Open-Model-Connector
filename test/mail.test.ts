@@ -1,12 +1,15 @@
 /** Mailboxes end to end against stand-ins for Google and Microsoft: nothing read without the person, and nothing leaked. */
 import assert from 'node:assert/strict';
-import { realpathSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { test } from 'node:test';
+import { Find, Steps } from '../src/contract/index.ts';
 import { editConfig } from '../src/core/config.ts';
+import { storedDir } from '../src/core/home.ts';
 import { createGuide } from '../src/guide/guide.ts';
 import type { GuideState } from '../src/guide/guide.ts';
+import { changeFollow, changeLimit } from '../src/private/agreed.ts';
 import { startPage } from '../src/private/page.ts';
 import { BART, blindModel, code, FOLDERS, jobFor, me, OWNER, PRIYA, room, SEUN, until, yes } from './fake-mail.ts';
 import type { Room } from './fake-mail.ts';
@@ -398,4 +401,20 @@ test('the setup page lists folders only, so it never writes a rule for a mailbox
   const { token } = (await call(port, 'POST', '/setup/api/session', { code: urls[0]!.split('#')[1] })).json as { token: string };
   const s = (await call(port, 'GET', '/setup/api/state', undefined, { 'x-lw-token': token })).json as GuideState;
   assert.deepEqual([s.folders, s.block.rules], [[], []]);
+});
+
+test('the looser limits never reach mail: the person still picks, nothing is kept on the disk, and doubts stay here', async t => {
+  const r = await room(t);
+  await r.ready('google'); r.choose('google', { days: 30, most: 100, only: [], never: [] });
+  changeLimit(r.home, 'picking', 'claude', true); changeLimit(r.home, 'keep_results', 'disk', true);
+  const path = r.core.levels.folders().find(f => f.source === 'mail-1')!.path;
+  assert.throws(() => changeFollow(r.home, 'mail-1', path, 'doubts', true), code('bad_input'));
+  const waits = r.core.startJob(me, { ...jobFor(), find: Find.parse({ words: ['walrus'], look_in: 'text_and_names' }) }).catch(() => {});
+  await until(() => r.core.asks.waiting().length === 1);
+  r.core.asks.drop(); await waits;
+  const { job_id } = await r.core.startJob(me, { source: 'mail-1', label: 'Mail', role: 'reader', split: 'per_file', steps: Steps.parse([{ id: 'a', title: 'Say who', kind: 'copy', instruction: 'Say who wrote.' }]) });
+  await r.core.work.start(job_id);
+  await until(() => !['to_start', 'running'].includes(r.core.work.jobs().find(j => j.job_id === job_id)!.state));
+  await r.core.close();
+  assert.ok(!existsSync(storedDir(r.home)));
 });

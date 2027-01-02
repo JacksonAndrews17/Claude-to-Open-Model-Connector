@@ -8,7 +8,7 @@
     const PARENT = { main: null, checking: 'main', hiding: 'main', models: 'main', app: 'main', advanced: 'main', guard: 'advanced', wishes: 'advanced', pause: 'advanced' };
     const TITLE = { main: 'Settings', checking: 'When Halfdoor checks with you', hiding: 'What is hidden from Claude', models: 'The model that reads your files', app: 'Halfdoor in your apps', advanced: 'Advanced', guard: 'Keep Claude Code out', wishes: 'How answers are written', pause: 'Pause protection' };
     const LEAD = { main: 'Halfdoor works well without changing anything here.', advanced: 'For when you want it exactly your way.' };
-    const DEFAULTS = { look: 'auto', home: '3d', waiting: 'open', front: false, key_send: 'enter', key_reject: 'off', length: 'as_asked' };
+    const DEFAULTS = { look: 'auto', home: '3d', waiting: 'open', front: false, key_send: 'enter', key_reject: 'off', length: 'as_asked', away_seen: '', saves_seen: false };
     const CMD = MAC ? '\u2318' : 'Ctrl+', KEYS = MAC ? { enter: 'Return', shift: 'Shift ', back: 'Delete' } : { enter: 'Enter', shift: 'Shift+', back: 'Backspace' };
     let page = 'main', data = null, models = null, rule = null, asking = false, words = '', view = null, timer = 0, seq = 0, trouble = '', scores = null, scoreTimer = 0, scoreSeq = 0;
     /** A looser choice that waits for a yes, and what is going on with another computer. */
@@ -16,8 +16,9 @@
 
     /* Controls */
     const save = async (change, done) => {
+      if (!data) return;
       if (await act('settings', '/api/settings', change, done || 'Saved.')) { data = { ...data, choices: { ...data.choices }, work: { ...data.work } }; for (const [k, v] of Object.entries(change)) (k in data.work ? data.work : data.choices)[k] = v; }
-      paint(); home.draw();
+      paint(); home.draw(); if (state) { renderAway(); renderSaves(); applyEnabled(); }
     };
     const now = (k) => (k in data.work ? data.work : data.choices)[k];
     const named = (k) => ({ 'aria-labelledby': 'set-' + k });
@@ -39,26 +40,36 @@
       return b;
     };
     /** A choice that can loosen a rule. The stricter way counts at once, and the looser way asks first. */
-    const loose = (kind, list, value, path, field) => {
+    const loose = (kind, list, value, path, field, more) => {
       const all = list.some(([v]) => v === value) ? list : [...list, [value, 'About ' + number(Math.round(value / 5)) + ' words']];
       const at = (v) => all.findIndex(([x]) => x === v), s = el('select', { 'data-fid': 's-' + kind, ...named(kind), on: { change: () => {
         const to = all[s.selectedIndex];
-        if (kind === 'start' ? at(to[0]) > at(value) : to[0] > value) { loosen = { kind, to, path, field }; paint('back'); } else setLoose({ to, path, field }, false);
+        if (kind === 'chars' ? to[0] > value : at(to[0]) > at(value)) { loosen = { kind, to, path, field, more }; paint('back'); } else setLoose({ to, path, field, more }, false);
       } } }, all.map(([v, label]) => option(String(v), label)));
       s.selectedIndex = at(loosen && loosen.kind === kind ? loosen.to[0] : value);
       return s;
     };
-    async function setLoose(l, confirm) { loosen = null; if (await act('settings', l.path, { [l.field]: l.to[0], confirm }, 'Saved.')) await load(); view.list.dataset.v = ''; paint(); }
+    async function setLoose(l, confirm) { loosen = null; if (await act('settings', l.path, { ...l.more, [l.field]: l.to[0], confirm }, 'Saved.')) await load(); view.list.dataset.v = ''; paint(); }
+    /** One of the limits that count for everything. The careful choice is the first. */
+    const limitRow = (name, list) => loose(name, list, data.limits[name], '/api/limits', 'value', { name });
     const LOOSER = {
+      scans: () => ['Treat scans like other answers?', ['A misread name may not be recognized, and then it is not hidden. Where you chose \u201c' + LEVEL_NAME.auto + '\u201d, such an answer goes to Claude without you seeing it. \u201c' + LEVEL_NAME.ask_if_flagged + '\u201d still asks.']],
+      unfinished: () => ['Let an answer go when a check did not finish?', ['Part of it may then not have been searched for private details. Where you chose \u201c' + LEVEL_NAME.auto + '\u201d, it goes to Claude as it is. So does an answer that repeats how you like answers written.']],
+      picking: () => ['Let Claude pick the files?', ['Claude can then search inside your private files, and is told how many match. That alone can give something away, such as whether a name is in any of them.', 'It can also start a job on a whole home folder or drive without asking you which files.']],
+      files: (l) => (l.to[0] === 'copies' ? ['Read Halfdoor\u2019s finished copies too?', ['They hold real details, and words that Claude or your model wrote. A later job can take those for facts from your own files.']]
+        : ['Leave nothing out?', ['Files named like passwords, keys or logins are then read as well, and hidden files. Halfdoor hides passwords and long codes in answers, but it misses some.', 'In a whole home folder or drive, hidden files and system folders still stay out.']]),
+      keep_results: () => ['Keep unsaved results on the disk?', ['A restart then doesn\u2019t lose them. They hold real names and details, in a folder only your account can open. Programs you run could open it too, and Claude Code is one of them.', 'They go when you remove the job, or change this back.']],
+      same_name: () => ['Replace the earlier file?', ['When you save a result under a name you used before, the earlier file is gone, with any changes you made in it. Only files in \u201cHalfdoor finished copies\u201d are ever replaced. A set of documents still gets its own new folder.']],
+      rounds: () => ['Let Claude try as often as it likes?', ['Your computer can then be busy for a long time with answers that seldom get better.']],
       start: (l) => ['Start new folders with \u201c' + l.to[1] + '\u201d?', [STOPS_CHECKING[l.to[0]], 'This is for folders you add from now on. The ones you have stay as they are.']],
       chars: (l) => ['Let longer answers go unread?', ['Where you chose not to read every answer, one of up to ' + l.to[1].toLowerCase() + ' can then go to Claude without you seeing it. A longer answer has more room for a private detail that Halfdoor missed.']]
     };
-    const looseBox = () => { const l = loosen, [title, text] = LOOSER[l.kind](l); return yesNo('Confirm checking less', el('strong', null, title), text, 'Yes, check less', () => setLoose(l, true), () => { loosen = null; paint('s-' + l.kind); }); };
+    const looseBox = () => { const l = loosen, [title, text] = LOOSER[l.kind](l); const yes = { files: 'Yes, read them', keep_results: 'Yes, keep them', same_name: 'Yes, replace it', picking: 'Yes, let Claude pick', rounds: 'Yes, allow it' }[l.kind]; return yesNo(yes ? 'Confirm this choice' : 'Confirm checking less', el('strong', null, title), text, yes || 'Yes, check less', () => setLoose(l, true), () => { loosen = null; paint('s-' + l.kind); }); };
     /** Opens a page, or does something. The whole row is the button. */
     const go = (to, value) => ({ to, value });
 
     /* What is on the two pages */
-    const minutes = (m) => (m === 1 ? '1 minute' : m < 60 ? m + ' minutes' : m === 60 ? '1 hour' : m % 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m / 60 + ' hours');
+    const minutes = (m) => (m === 1 ? '1 minute' : m < 60 ? m + ' minutes' : m === 60 ? '1 hour' : m > 1440 && m % 1440 === 0 ? m / 1440 + ' days' : m % 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m / 60 + ' hours');
     const seconds = (s) => (s === 290 ? 'Almost 5 minutes' : s % 60 ? s + ' seconds' : s === 60 ? '1 minute' : s / 60 + ' minutes');
     const secret = () => state.folders.filter((f) => f.mode === 'private');
     const checks = () => { const list = secret(), l = new Set(list.map((f) => f.level)); return !list.length ? LEVEL_NAME.ask_every : l.size === 1 ? LEVEL_NAME[[...l][0]] : 'Different for each folder'; };
@@ -79,19 +90,28 @@
             ['home', '', '', () => few('home', [['3d', '3D view'], ['simple', 'Simple']]), 'Home', '3d floor'],
             state.app && (state.app.can_install || state.app.installed) ? ['app', state.app.installed ? 'Added' : 'Not added', state.app.installed ? 'You can open it without Claude' : 'So you can open it without Claude', go('app'), 'Halfdoor in your apps', 'install remove dock'] : null]],
           ['Records', [['records', kept(), 'It stays on this computer only', go(() => { showTab('received'); ui.records.open = true; ui.records.scrollIntoView({ block: 'start' }); ui.records.querySelector('summary').focus({ preventScroll: true }); }), 'How long your history is kept', 'delete old history']]],
-          ['', [['advanced', '', 'Speed and time limits, answers, documents, keys', go('advanced'), 'Advanced', '']]]],
+          ['', [['advanced', '', 'Every limit, and the keys', go('advanced'), 'Advanced', '']]]],
         advanced: [
           ['Reading', [
             ['parallel2', '', 'More is faster, and slows down your other programs', () => many('parallel', [1, 2, 3, 4, 6, 8].map((v) => [v, String(v)])), 'Files read at the same time', 'speed power parallel'],
             ['timeout_seconds', '', 'After this, Halfdoor gives up on that file', () => many('timeout_seconds', [60, 120, 180, 240, 290].map((v) => [v, seconds(v)]), seconds), 'Longest time for one file', 'timeout slow'],
             ['wishes', '', 'In your own words, such as \u201cuse plain English\u201d', go('wishes'), 'How answers are written', 'preferences style tone language'],
-            ['length', '', 'Claude can still ask for something else', () => many('length', [['as_asked', 'What Claude asks for'], ['short', 'Short'], ['full', 'Detailed']]), 'Usual length of an answer', 'short long detailed']]],
+            ['length', '', 'Claude can still ask for something else', () => many('length', [['as_asked', 'What Claude asks for'], ['short', 'Short'], ['full', 'Detailed']]), 'Usual length of an answer', 'short long detailed'],
+            state.model_saves === 'agreed' ? ['saves', 'Allowed', 'Stop this, and no file is read while Ollama would save it', go(() => act('saves', '/api/model-saves', { agree: false }, 'No file is read while Ollama would save it.')), 'Ollama saves what it reads', 'cache disk'] : null]],
           ['Checking and hiding', [
             ['start', '', 'A whole drive always starts with every answer read', () => loose('start', LEVELS.slice(0, 4).map((l) => [l, LEVEL_NAME[l]]), data.start_level, '/api/start-level', 'level'), 'New folders start with', 'default level approve'],
-            ['chars', '', 'Longer ones always wait for you, whatever you chose', () => loose('chars', [1000, 2000, 4000, 8000, 16000].map((n) => [n, 'About ' + number(n / 5) + ' words']), data.unread_chars, '/api/unread-chars', 'chars'), 'Longest answer that may go unread', 'limit characters length size'],
-            ['expires_minutes', '', 'They are then gone, and Claude never gets them', () => many('expires_minutes', [15, 30, 60, 120, 240, 480, 1440].map((v) => [v, minutes(v)]), minutes), 'Unread answers are dropped after', 'expire waiting'],
+            ['chars', '', 'Longer ones always wait for you, whatever you chose', () => loose('chars', [1000, 2000, 4000, 8000, 16000, 30000, 60000].map((n) => [n, 'About ' + number(n / 5) + ' words']), data.unread_chars, '/api/unread-chars', 'chars'), 'Longest answer that may go unread', 'limit characters length size'],
+            ['scans', '', 'Letters in a scan or photo can be misread', () => limitRow('scans', [['wait', 'Always wait for you'], ['level', 'Like other answers']]), 'Answers read from scans', 'picture photo ocr wait'],
+            ['unfinished', '', 'So not all of it was searched for private details', () => limitRow('unfinished', [['wait', 'Always wait for you'], ['level', 'Like other answers']]), 'Answers a check could not finish', 'incomplete wait'],
+            ['picking', '', 'In private folders, and in a whole home folder or drive. For mail you always pick', () => limitRow('picking', [['person', 'I pick them'], ['claude', 'Claude may']]), 'When a job needs only some files', 'search find pick choose files'],
+            ['files', '', data.limits.files === 'all' ? 'Every file it can read counts' : 'They are not read, in any folder', () => limitRow('files', [['usual', 'Hidden, passwords, own copies'], ['copies', 'Hidden and passwords'], ['all', 'Nothing']]), 'Files that are left out', 'hidden password keys finished copies skip'],
+            ['expires_minutes', '', 'They are then gone, and Claude never gets them', () => many('expires_minutes', [15, 30, 60, 120, 240, 480, 1440, 4320, 10080].map((v) => [v, minutes(v)]), minutes), 'Unread answers are dropped after', 'expire waiting'],
             ['guard', '', 'So it can\u2019t open your private folders by itself', go('guard'), 'Keep Claude Code out', 'coding terminal sandbox'],
             ['pause', state.folders.some((f) => f.level === 'bypass' || f.bypass_ends_at) ? 'Paused now' : '', 'For one folder and a short time. Asks you to confirm', go('pause'), 'Pause protection', 'bypass off']]],
+          ['Jobs', [
+            ['keep_results', '', 'Results that stay with you, until you save them. Mail is never kept on the disk', () => limitRow('keep_results', [['memory', 'Only in memory'], ['disk', 'On this computer\u2019s disk']]), 'Where unsaved results are kept', 'restart lose disk memory'],
+            ['same_name', '', 'For one file with a job\u2019s results', () => limitRow('same_name', [['both', 'Keep both'], ['replace', 'Replace the old one']]), 'Saving under a name that is taken', 'overwrite replace duplicate'],
+            ['rounds', '', 'You can always do that yourself, as often as you like', () => limitRow('rounds', [['few', 'A few times'], ['any', 'As often as it likes']]), 'Claude may have an answer done again', 'redo retry rounds']]],
           ['Documents', [
             ['documents', '', 'For copies you save with Halfdoor', () => many('documents', [['visible', 'In a line you can see'], ['properties', 'In the file\u2019s details'], ['log_only', 'Only in your history']]), 'Say that AI helped', 'attribution mark stamp']]],
           ['Window and keys', [
@@ -201,7 +221,7 @@
           f.found && !f.sure ? el('div', { class: 'row tools' }, pick, button('Use this model\u2026', () => { f.sure = true; redo('back'); }, { fid: 'far-use' })) : null,
           f.found && f.sure ? yesNo('Confirm reading on another computer', el('strong', null, 'Read your files on ', bdi(f.found.address), '?'), [
             'The full text of your private files, before anything is hidden, will go to that computer. ' + (f.found.encrypted ? 'The connection is encrypted.' : 'The connection is not encrypted, so someone else on your network, or who controls your router, could read it.'),
-            'Its model app may keep a copy, which anyone who uses that computer may see and Halfdoor can\u2019t delete. Use only a computer and a network you trust, never shared or public Wi-Fi.', 'Mail is not read there. It waits until you read on this computer again.', 'Claude still gets only what you allow. A notice stays on every screen while this is on.'],
+            'Its model app may keep a copy, which anyone who uses that computer may see and Halfdoor can\u2019t delete. Use only a computer and a network you trust, never shared or public Wi-Fi.', 'Mail is not read there. It waits until you read on this computer again.', 'Claude still gets only what you allow. A notice stays on every screen until you hide it.'],
             'Yes, use that computer', async () => { const done = await act('model', '/api/other-use', { origin: f.found.origin, name: f.model, confirm: true }, 'That computer reads your files from now on.'); if (done) far = { typed: '', found: null, model: '', error: '', busy: false, sure: false }; else f.sure = false; await loadModels(); redo(); }, () => { f.sure = false; redo('far-use'); }) : null)));
     }
     const line2 = (name, text, side) => el('div', { class: 'line set' }, el('span', { class: 'grow' }, el('strong', null, bdi(name)), el('span', { class: 'muted' }, text)), side);
@@ -233,7 +253,7 @@
       if (!data && (page === 'main' || page === 'advanced')) { swap(view.list, [el('p', { class: 'muted' }, trouble || 'Loading\u2026')]); return; }
       if (page === 'main' || page === 'advanced') {
         // A list that is open would close if it were drawn again.
-        const sig = JSON.stringify([page, words, asking, loosen, !!state.other_computer, data, rule, checks(), state.everywhere.length, state.model, state.app, state.folders.map((f) => [f.level, f.bypass_ends_at])]);
+        const sig = JSON.stringify([page, words, asking, loosen, !!state.other_computer, state.model_saves, data, rule, checks(), state.everywhere.length, state.model, state.app, state.folders.map((f) => [f.level, f.bypass_ends_at])]);
         if (!fid && view.list.dataset.v === sig) return;
         view.list.dataset.v = sig;
         const all = rows(), find = page === 'advanced' ? words.trim().toLowerCase() : '';
@@ -298,7 +318,7 @@
         u.panels.settings.append(view.back, view.title, view.lead, view.find, ...Object.values(fixed), view.list, view.foot);
         load();
       },
-      go: open, shown,
+      go: open, shown, save,
       draw() { setText(ui.stays, state.other_computer ? 'Your files and the real names behind the labels. While your other computer does the reading, the text of files you use also goes there.' : 'Your files, the real names behind the labels, and the model that reads them.'); renderOverall(); dress(); paint(); },
       /** Nothing until it is known, so Home is not drawn twice. */
       chosen: () => (data ? data.choices : trouble ? DEFAULTS : null)

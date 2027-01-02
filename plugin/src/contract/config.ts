@@ -16,6 +16,8 @@ export const Privacy = z.strictObject({
   file_names: Naming.default('hidden'),
   hide: z.array(DetailGroup).max(20).default([...HIDDEN_BY_DEFAULT]),
   words: z.array(PrivateWord).max(1000).default([]),
+  /** Passwords, long codes, and anything found to be private without a clear kind. */
+  codes: Naming.default('hidden'),
 });
 export type Privacy = z.infer<typeof Privacy>;
 
@@ -77,7 +79,7 @@ export const Config = z.strictObject({
   /** The person's own words to hide in every private folder. */
   words_everywhere: z.array(PrivateWord).max(1000).default([]),
   approval: z.strictObject({
-    expires_minutes: z.number().int().min(1).max(1440).default(60),
+    expires_minutes: z.number().int().min(1).max(10_080).default(60),
     max_release_chars: z.number().int().min(100).max(60_000).default(4000),
     bypass_minutes: z.number().int().min(1).max(480).default(30),
   }).prefault({}),

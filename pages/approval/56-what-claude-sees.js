@@ -13,6 +13,7 @@
       const moot = what === 'hide' ? !pv.hide.includes(value) : what === 'words' ? !pv.words.includes(value) : pv[what] === 'shown';
       if (moot) { pending.delete(f.source); p = null; }
     } else p = null;
+    const asked = pending.get(f.source), follow = asked && asked.kind === 'follow' ? asked : null;
     const open = view.open || (view.open = {});
 
     const part = (id, summary, ...kids) => {
@@ -57,7 +58,7 @@
           name('file_names', 'File names', 'Claude sees numbers such as file_001 instead.', 'Claude sees real file names, including subfolder names.'))),
 
       part('hide', 'Details to hide in answers: ' + (shownGroups.length ? 'all but ' + shownGroups.map((g) => GROUP_SHORT[g]).join(', ').replace(/, ([^,]*)$/, ' and $1') : 'all'),
-        el('p', { class: 'muted' }, 'Hiding misses things, so this lowers what gets through and does not make text safe. Passwords and long codes, and anything the model marks as private without a clear kind, are hidden whatever is chosen here.'),
+        el('p', { class: 'muted' }, 'Hiding misses things, so this lowers what gets through and does not make text safe. Your own words are always hidden.'),
         el('ul', { class: 'levels' }, groups.map((g) => {
           const hidden = pv.hide.includes(g);
           return setting({
@@ -65,12 +66,27 @@
             state: hidden ? 'Hidden where it is found.' : 'Claude can see these in answers.',
             hide: () => savePrivacy(f, { hide: groups.filter((x) => x === g || pv.hide.includes(x)) }, false, 'Now hidden.')
           });
+        }), name('codes', 'Passwords, long codes, and private details of no clear kind', 'Hidden where it is found.', 'Claude can see these in answers.'))),
+
+      part('follow', 'A job with steps on all files: Claude gets ' + FOLLOW[f.follow][0].replace(/^./, (c) => c.toLowerCase()),
+        el('p', { class: 'muted' }, 'This is for bigger jobs under Jobs, and counts for ones that start from now on.'),
+        el('fieldset', { class: 'choices' }, el('legend', { class: 'sr' }, 'What should Claude get from a job on all files?'), Object.keys(FOLLOW).filter((to) => to !== 'doubts' || f.kind !== 'mail').map((to) => {
+          const all = Object.keys(FOLLOW), fid = 'fo-' + to, on = to === f.follow, input = el('input', { type: 'radio', name: 'follow-' + f.source, 'data-fid': fid, on: { change: () => {
+            if (all.indexOf(to) > all.indexOf(f.follow)) { choose({ kind: 'follow', to }, 'back'); return; }
+            pending.delete(f.source); redraw(fid); setFollow(f, to, false);
+          } } });
+          input.checked = follow ? follow.to === to : on;
+          return [el('label', { class: 'choice' + (on ? ' on' : '') + (follow && follow.to === to ? ' asking' : '') }, input, el('span', null, el('strong', null, FOLLOW[to][0]), on ? el('span', { class: 'pill on' }, 'On now') : null, el('span', { class: 'muted' }, FOLLOW[to][1]))),
+            follow && follow.to === to ? yesNo('Confirm telling Claude more', el('strong', null, 'Let Claude have \u201c' + FOLLOW[to][0].replace(/^./, (c) => c.toLowerCase()) + '\u201d?'), FOLLOW_WARNING[to], 'Yes, tell Claude more',
+              () => { pending.delete(f.source); redraw(fid); setFollow(f, to, true); }, () => { pending.delete(f.source); redraw('fo-' + f.follow); }) : null];
         }))),
 
       part('words', 'Your own words to always hide: ' + (pv.words.length || 'none yet'),
         ...wordsEditor(view, f, p, redraw, choose))
     ].filter(Boolean);
   }
+
+  const setFollow = (f, to, confirm) => act('fo' + f.source, '/api/follow', { source: f.source, to, confirm }, 'Changed.');
 
   const sameWord = (w) => w.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
 
@@ -147,6 +163,10 @@
       title = ['Remove \u201c', bdi(value), '\u201d from your words?'];
       text = 'It will no longer be hidden as one of your words, so Claude may see it in answers and in shown names.';
       change = { words: pv.words.filter((w) => w !== value) };
+    } else if (what === 'codes') {
+      title = ['Stop hiding passwords, long codes and unclear private details?'];
+      text = 'Claude will be able to see these in answers. A password or key that Claude has seen is best changed afterwards.';
+      change = { codes: 'shown' };
     } else {
       title = [what === 'folder_name' ? 'Show Claude this folder\'s name?' : 'Show Claude file names, including subfolder names?'];
       text = NAMES_WARNING;

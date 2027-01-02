@@ -110,7 +110,7 @@ Halfdoor shows your private text so you can check it. **Do not let Claude contro
 
 ## How often Halfdoor checks with you
 
-You choose for each private folder, or for all of them at once in **Settings**. The first choice is where every new folder starts, unless you pick another start under **Settings**, **Advanced**. A whole drive or home folder always starts with the first. Answers from scans and photos wait for you whatever you choose.
+You choose for each private folder, or for all of them at once in **Settings**. The first choice is where every new folder starts, unless you pick another start under **Settings**, **Advanced**. A whole drive or home folder always starts with the first. Answers from scans and photos wait for you whatever you choose here. You can [change that too](#change-any-limit).
 
 | Choice | What goes to Claude | Suits |
 |---|---|---|
@@ -119,9 +119,9 @@ You choose for each private folder, or for all of them at once in **Settings**. 
 | **Ask me only when something looks private** | Answers with nothing flagged go by themselves. The rest wait for you | Routine jobs |
 | **Don't ask me** | Everything, with the details Halfdoor finds hidden | Low-risk files |
 
-The last two rely on automatic hiding to catch everything, and it will not. Checking less needs your confirmation in the app. Checking more applies at once. Claude has no tool to change either. An answer longer than about 800 words waits for you in any case. You can raise that in the same place, to about 3,200 words at most.
+The last two rely on automatic hiding to catch everything, and it will not. Checking less needs your confirmation in the app. Checking more applies at once. Claude has no tool to change either. An answer longer than about 800 words waits for you in any case. You can raise that in the same place, to about 12,000 words.
 
-Under **Advanced** in a folder you can also **pause protection** for a set time (30 minutes unless changed, 8 hours at most). Nothing is hidden or held then, except answers from scans. Use it only with invented files.
+Under **Advanced** in a folder you can also **pause protection** for a set time (30 minutes unless changed, 8 hours at most). Nothing is hidden or held then, except answers from scans, which wait unless you changed that. Use it only with invented files.
 
 In the settings file these are `ask_every`, `ask_per_job`, `ask_if_flagged`, `auto` and `bypass`.
 
@@ -139,19 +139,50 @@ Every screen then shows that your files are read there, with a button to go back
 
 If you would rather stay in a terminal, run `halfdoor review --here` in your own terminal window, not inside Claude Code. Halfdoor asks you to allow it in its window, with a matching number. Then **s** sends an answer to Claude, **d** holds it back, **c** compares it with your file and **q** quits. Editing and settings stay in the app.
 
+## Change any limit
+
+Halfdoor starts careful. Every choice below is yours to change, in the Halfdoor window. A looser one shows one warning and needs your yes. After that Halfdoor does what you chose and doesn't ask again. Going back to the careful one is one press. Claude, a file or a web page can't change any of them.
+
+Under **Settings**, **Advanced**:
+
+| Choice | Starts as | What could happen if you change it |
+|---|---|---|
+| Answers read from scans | Always wait for you | A misread name may not be recognized, and then goes to Claude unhidden where you chose not to be asked |
+| Answers a check could not finish | Always wait for you | Part of the answer may not have been searched for private details |
+| When a job needs only some files | You pick them | Claude can search inside your private files and is told how many match. That alone can say something, such as whether a name is in any of them |
+| Files that are left out | Hidden files, files named like passwords, and Halfdoor's own copies | Passwords in those files can end up in an answer, and a draft can be taken for one of your own papers |
+| Where unsaved results are kept | In memory | On the disk they survive a restart. They hold real names, and programs you run could open them |
+| Saving under a name that is taken | Keep both | The earlier file is gone, with any changes you made in it |
+| Claude may have an answer done again | A few times | Your computer can be busy for a long time |
+| Longest answer that may go unread | About 800 words | A long answer has more places for a missed detail |
+| How long a waiting answer is kept | An hour | Private text stays in memory for longer, up to a week |
+
+On a private folder's own page, under **What Claude can see**, you choose what Claude gets from a job with steps on all files:
+
+| Choice | What Claude gets |
+|---|---|
+| **Nothing** (the start) | One fixed sentence, whatever happens |
+| **How far it is** | It can start the job, and sees how many files are done |
+| **The answers** | Also the answers, checked the way you chose for the folder |
+| **The answers, and which ones look doubtful** | Also which answers a check doubted, and it can have those done again |
+
+Claude writes the steps and the checks. From the second choice on, it can learn a yes or no about a file from how the job goes. A job that has started keeps what it started with, unless you choose something stricter.
+
+Mail has fewer choices: you always pick the messages, and mail is never kept on the disk.
+
 ## Add more folders, a drive or the whole computer
 
 In Halfdoor, choose **Folders** and press **Add a folder**. Tick usual places such as Documents, find other folders, or choose your home folder, a drive or the whole computer. You can tick several at once. Everything you add starts private and, unless you chose another start, asks about every item.
 
 For a whole home folder, drive or computer:
 
-- **You pick the files for each job.** Claude can suggest words to look for in names. You see what matches, and choose. Claude learns only how many files you gave it.
+- **You pick the files for each job,** unless you let Claude. Claude can suggest words to look for in names. You see what matches, and choose. Claude learns only how many files you gave it.
 - **It reads documents only:** text, CSV, PDF, Word and Excel files, and saved emails. Photos are left out, so add their own folder if you want those read.
 - **Left out:** system folders, app data, hidden files and other people's accounts.
 - **It always stays private.** It can't be made open, and its protection can't be paused.
 - **A deny rule for all of it would stop Claude Code from working.** In step 1, add a rule for each folder inside it that matters, such as Documents.
 
-In every folder, files and folders named like passwords or keys are never read. Halfdoor goes by the name only, so a password inside an ordinary document is not noticed.
+In every folder, files and folders named like passwords or keys are not read, unless you choose that. Halfdoor goes by the name only, so a password inside an ordinary document is not noticed.
 
 **Give one folder stricter rules.** Add the big folder, then add the folder inside it as well. The inner one gets its own settings.
 
@@ -187,7 +218,7 @@ Each private folder has its own choices. In Halfdoor, open the folder and find *
 | Your own words | None | A list you write, hidden wherever a word appears. Press **Add your own words to hide** at the top of the folder's page. Removing a word lets Claude see it |
 
 - **Hidden details get a number,** such as `[name 3]`. One detail keeps its number in the whole folder, so Claude can tell that two files are about the same person without learning who. Claude can also use the number in a later request, and only the model on your computer gets the real name.
-- **Passwords and other codes** are always hidden where found, and so are finds with no clear kind.
+- **Passwords and other codes** are hidden where found, and so are finds with no clear kind. You can show them, with their own button. Change a password that Claude has seen.
 - **The model sometimes files a detail under the wrong kind.** So turning one kind off can show details of another.
 - **A name can give away who an answer is about,** even when names in the text are hidden. In a shown name, only your own words and details with a fixed pattern, such as an email address, are hidden. The model does not check names. In a large folder, the list of folders gives the first 200 or so names.
 - **Words for every folder.** Use **Words to always hide** in **Settings**, **What is hidden from Claude**. They count in every private folder, including ones you add later.
