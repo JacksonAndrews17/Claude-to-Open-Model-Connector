@@ -82,11 +82,11 @@ test('an answer that is not a number is an error, never a page with nothing priv
 });
 
 test('an ordinary word or a short number is hidden only where it was marked, a name everywhere', () => {
-  const text = 'We live at the back of the yard.\nMind the yard gate.\nMooring 12, top bell.\nBring 12 eggs to mum.\nmum is late. Ask brannoch.\nbrannoch knows.';
+  const text = 'We live at the back of the yard.\nMind the yard gate.\nAs for bells, we are at 12, top bell.\nBring 12 eggs to mum.\nmum is late. Ask brannoch.\nbrannoch knows.';
   const marks = [own(text, 'yard', 'location address', .9), own(text, '12', 'location address', .9), own(text, 'mum', 'name', .9), own(text, 'brannoch', 'name', .9)];
   const out = result(pieces(text, { groups: new Set(['names', 'contact']), words: [], shown: new Set(), found: fromMarks(text, marks) }));
-  assert.match(out, /back of the \[address \d\]\.\nMind the yard gate\.\nMooring \[address \d\], top bell\.\nBring 12 eggs/);
+  assert.match(out, /back of the \[address \d\]\.\nMind the yard gate\.\nAs for bells, we are at \[address \d\], top bell\.\nBring 12 eggs/);
   assert.ok(!/mum|brannoch/i.test(out), out);
   // Lines taken out of the document still know their places.
-  assert.match(result(pieces('Bring 12 eggs to mum.\n[…]\nMooring 12, top bell.', { groups: new Set(['names', 'contact']), words: [], shown: new Set(), found: fromMarks(text, marks) })), /^Bring 12 eggs to \[name 1\]\.\n\[…\]\nMooring \[address 1\], top bell\.$/);
+  assert.match(result(pieces('Bring 12 eggs to mum.\n[…]\nAs for bells, we are at 12, top bell.', { groups: new Set(['names', 'contact']), words: [], shown: new Set(), found: fromMarks(text, marks) })), /^Bring 12 eggs to \[name 1\]\.\n\[…\]\nAs for bells, we are at \[address 1\], top bell\.$/);
 });
