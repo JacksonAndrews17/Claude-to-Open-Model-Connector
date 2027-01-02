@@ -64,15 +64,20 @@ const SHORTENED = /(?<!\p{L}|\p{Lu}[\p{L}'’-]* )(\p{Lu}\p{Ll}{1,14}) \p{Lu}\.(
 const NOT_FIRST = /^(?:plan|grade|class|type|vitamin|section|appendix|schedule|part|option|block|hepatitis|level|group|annex|exhibit|category|form|ward|zone|size|clause|figure|table|item|lot|stage|gate|set|team|column|party|band|unit|room|flat|building|mr|mrs|ms|miss|mx|dr|prof|and|or|the|see|question|answer|row|seat|platform|terminal|model|version|phase|tier|team|route|line|point)$/i;
 /** Names that are also everyday words. With a capital letter inside a sentence they are nearly always the name. */
 const WORD_NAME = /(?<![\p{L}\p{N}])(?:Will|Grace|Hope|Faith|Joy|Blessing|Sunny|April|May|June|Hunter|Mark|Rose|Lily|Daisy|Ivy|Bill|Jack|Frank|Art|Dawn|Summer|Autumn|Harmony|Melody|Honou?r|Noel|Carol|Gloria|Precious|Patience|Prudence|Mercy|Charity|Destiny|Angel|Chase|Pat|Sue|Rob|Bob|Nick|Rich|Dean|Drew|Grant|Miles|Victor|Max|Ray|Gene|Guy|Jay|Jean|Penny|Ruby|Pearl|Amber|Crystal|Olive|Holly|Heather|Iris|Violet|Ginger|Jade|Sandy|Christian|Duke|Earl|Skip|Buddy|Bear|Rocky|Lucky|Biscuit|Tank|Sky|River|Robin|Jasmine|Basil|Herb|Stu|Dale|Glen|Cliff|Clay|Reed|Wade|Lance|Marina|Trinity|Felicity|Constance|Verity|Chance|Ace|Junior|Jun|Kit|Gale|Gail|Merry|Star|Ash|Forest|Mason|Carter|Cooper|Tanner|Porter|Taylor|Parker|Baker|Cook)(?![\p{L}\p{N}-])/gu;
+/** An everyday word that is also a first name. */
+export const wordName = (w: string): boolean => { WORD_NAME.lastIndex = 0; return WORD_NAME.test(w[0]!.toUpperCase() + w.slice(1).toLowerCase()) };
 const HELLO = /^(hi|hey|hello|dear|morning|good morning|afternoon)?[ \t]*(\p{L}[\p{L}\p{M}'’-]{1,14})[ \t]*[,!]/gimu;
 const BYE = /(?:^|\n)(?:(?:many |with |kind |best |warm )*(?:thanks|thank you|regards|cheers|ta|best|love|sincerely|wishes)[^\n]{0,12}\n+)([^\n]{1,30})(?=\n|$)/giu;
 
+/** Senders in a chat that are not a person's name. */
+const NOBODY = /^(?:me|you|admin|system|customer|agent|advis[eo]r|support|operator|engineer|user|visitor|bot|assistant)$/i;
+/** A word for a relative, used as that person's name: "Mum: yes" or "ask Dad". With a small letter, as in "my mum", it is left alone. */
+const RELATIVE = /(?<![\p{L}\p{N}'’-])(?:M[uoa]m(?:my|m?a)?|Mother|Dad(?:dy|a)?|Father|Papa|Pops|Nan(?:a|na|ny|i|u)?|Gran(?:ny|ma|dma|dad|ddad|dpa|dpop|dmother|dfather)?|Gramps|Aunt(?:ie|y)?|Uncle|Amma|Ammi|Appa|Abba|Abbu|Baba|Dadi|Oma|Opa|Nonna|Nonno|Abuel[ao]|T[ií][ao]|Yiayia|Pappou|Babcia|Dziadek|Babushka|Maman|Mamie|Papi|Papy|Mamá|Papá|Mutti|Vati|Halmoni|Didi|Bhai(?:ya)?|Nain|Taid|Koro|Seanmháthair|Lola|Lolo|Bibi|Babu|Sis)(?![\p{L}\p{N}-])(?!['’]?s? (?:Day|Nature|Christmas|Superior|tongue|bread|flat|annexe?|pig)(?!\p{L})|['’]s the word)/gu;
 function smallNames(text: string): Secret[] {
   const out = new Set<string>(), speakers = [...text.matchAll(SPEAKER), ...text.matchAll(STAMPED)].map(m => m[1]!.replace(/[^\p{L}\p{M}'’ .-]/gu, '').trim()).filter(Boolean);
   const chat = speakers.length >= 4 && new Set(speakers).size < speakers.length;
-  const KIN = /^(?:mum|mom|mam|dad|nan|gran|me|you|admin|system)$/i;
   if (chat) {
-    for (const s of speakers) if (!KIN.test(s)) { out.add(s); for (const w of s.split(/\s+/)) if (w.length > 2 && unusual(w)) out.add(w.toLowerCase()) }
+    for (const s of speakers) if (!NOBODY.test(s)) { out.add(s); for (const w of s.split(/\s+/)) if (w.length > 2 && unusual(w)) out.add(w.toLowerCase()) }
     for (const m of text.matchAll(AFTER)) { const w = m[1]!.replace(/['’]s$/, ''); if (unusual(w)) out.add(w) }
   }
   for (const m of text.matchAll(HELLO)) { const w = m[2]!; if (unusual(w) || (m[1] && !/^(?:all|there|team|everyone|everybody|both|folks|sir|sirs|madam|again|guys|class|parents?|parent|customer|tenant|resident|colleagues?|friends?|neighbou?rs?|to|from)$/i.test(w))) out.add(w) }
@@ -112,10 +117,28 @@ export function loose(text: string): { start: number; end: number; kind: Kind }[
   add(/(?<![\p{L}\p{N}£$€.'’-])(?=[A-Z\d]*[A-Z])(?=[A-Z\d]*\d)(?!\d+(?:ST|ND|RD|TH|AM|PM|KG|G|MG|ML|KM|M|CM|MM|GB|MB|TB|KWH|W|V|A|HZ|K|BN|X|D|P)(?![A-Z\d]))[A-Z\d]{5,20}(?![\p{L}\p{N}])/gu, 'id');
   add(/(?<![\p{N}.])\d{2,6}(?:\.\d{2,6}){2,4}(?![\p{N}])(?<!\d\d\.\d\d\.(?:\d\d|\d{4}))/gu, 'number');
   add(/#\d{1,6}(?!\p{N})/gu, 'id');
+  add(RELATIVE, 'name');
+  add(/(?<=(?<![\p{L}\p{N}])(?:[Uu]ncle|[Aa]unt(?:ie|y)?|[Cc]ousin|[Ss]ister|[Bb]rother|[Nn]ana?|[Gg]ran(?:dad|dma|ny)?|[Tt][ií][ao]) )\p{Lu}\p{Ll}+(?![\p{L}\p{N}])/gu, 'name');
+  // A birth date with spaces in it, as in "DOB 5 / 2 / 2010".
+  add(/(?<=(?<!\p{L})(?:dob|d\.o\.b\.?|born|birth|birthday)(?!\p{L})[^\n\d]{0,20})\d{1,4} ?[-/.] ?\d{1,2} ?[-/.] ?\d{2,4}(?!\d)/giu, 'id');
+  // Whoever writes in a chat is a person, also when the name is an ordinary word.
+  const turns = [...text.matchAll(SPEAKER), ...text.matchAll(STAMPED)];
+  if (turns.length >= 4 && new Set(turns.map(m => m[1])).size < turns.length) for (const m of turns) {
+    const from = m.index + m[0].indexOf(m[1]!), who = m[1]!.trim();
+    if (!NOBODY.test(who)) out.push({ start: from, end: from + who.length, kind: 'name' });
+  }
   add(/(?<![\p{L}\p{N}])(?:[Nn]o|[Nn]umber)\.? ?\d{1,4}[a-z]?(?![\p{L}\p{N}%]|[.,:]\d| (?:of|more|longer|hours?|days?|weeks?|minutes?)(?!\p{L}))/gu, 'address');
   return out;
 }
-export const spot = (text: string): Secret[] => [...tables(text), ...[STREET, SMALL_STREET].flatMap(re => [...text.matchAll(re)].map(m => ({ kind: 'address' as const, value: m[0] }))), ...[...text.matchAll(PLACE)].map(m => ({ kind: 'organisation' as const, value: m[0] })), ...NUMBERS.flatMap(([re, kind]) => [...text.matchAll(re)].map(m => ({ kind, value: m[0].trim() }))), ...smallNames(text)];
+/** Who wrote each entry of a log, as in "12/10 0900 MR  Pulled strainer" or "DK/MR". Two entries or more must look like that. */
+const LOG = /^[ \t]*\d{1,4}[./-]\d{1,2}(?:[./-]\d{2,4})?,?[ \t]+(?:\d{1,2}[:.]?\d{2}(?:[ \t]?[ap]m)?,?[ \t]+)(\p{Lu}{2,3}(?:\/\p{Lu}{2,3})*)[ \t]{1,}(?=\p{L})/gmu;
+/** Both sides of a match, as in "Marsh Lane v Copperfield" or "Old Station  3 - 5  Hartswell". A side is often an ordinary word or a place. */
+const SIDE = "\\p{Lu}[\\p{L}'’.&-]+(?: \\p{Lu}[\\p{L}'’.&-]+){0,3}", MATCHES = [new RegExp(`(?<![\\p{L}\\p{N}])(${SIDE}) (?:v|vs)\\.? (${SIDE})`, 'gu'), new RegExp(`^[ \\t]*(${SIDE})[ \\t]+\\d{1,3}[ \\t]*[-–][ \\t]*\\d{1,3}[ \\t]+(${SIDE})[ \\t]*$`, 'gmu')];
+const turns = (text: string): Secret[] => {
+  const log = [...text.matchAll(LOG)].map(m => m[1]!);
+  return [...(log.length > 1 ? log.flatMap(w => w.split('/')).map(value => ({ kind: 'name' as const, value })) : []), ...MATCHES.flatMap(re => [...text.matchAll(re)].flatMap(m => [m[1]!, m[2]!])).map(value => ({ kind: 'organisation' as const, value }))];
+};
+export const spot = (text: string): Secret[] => [...tables(text), ...[STREET, SMALL_STREET].flatMap(re => [...text.matchAll(re)].map(m => ({ kind: 'address' as const, value: m[0] }))), ...[...text.matchAll(PLACE)].map(m => ({ kind: 'organisation' as const, value: m[0] })), ...NUMBERS.flatMap(([re, kind]) => [...text.matchAll(re)].map(m => ({ kind, value: m[0].trim() }))), ...smallNames(text), ...turns(text)];
 
 /** Letters that stand for a person whose name is in the file, as in "signed: NC". */
 export const initials = (text: string, names: readonly Secret[]): Secret[] => {

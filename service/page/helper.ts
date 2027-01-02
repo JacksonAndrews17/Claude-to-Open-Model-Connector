@@ -2,8 +2,9 @@
 import { around, offer, toLines } from '../src/lines.ts';
 import { TOTAL } from '../src/files.ts';
 import type { Secret } from '../../src/private/redact.ts';
+import type { Mark } from '../../src/private/specialist.ts';
 
-type Note = { id?: number; loaded?: number; done?: number; error?: string; scores?: number[][]; found?: Secret[]; ms?: number };
+type Note = { id?: number; loaded?: number; done?: number; error?: string; scores?: number[][]; found?: Secret[]; marks?: Mark[]; ms?: number };
 export class Stopped extends Error {}
 
 export class Helper {
@@ -42,7 +43,7 @@ export class Helper {
     const { scores } = await this.#ask({ asks, texts: lines.map((_, i) => around(lines, i)) }, step);
     return { lines, picked: offer(lines, scores!) };
   }
-  /** Private details the second small model finds. The fixed rules add theirs later. */
-  async find(text: string, step?: (done: number) => void): Promise<Secret[]> { return text.trim() ? (await this.#ask({ text }, step)).found! : [] }
+  /** Private details the second small model finds, and everything it thought possible. The fixed rules add theirs later. */
+  async find(text: string, step?: (done: number) => void): Promise<{ found: Secret[]; marks: Mark[] }> { const n = text.trim() ? await this.#ask({ text }, step) : {}; return { found: n.found ?? [], marks: n.marks ?? [] } }
   stop(): void { this.#fail(new Stopped()) }
 }

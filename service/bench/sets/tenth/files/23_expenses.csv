@@ -1,0 +1,37 @@
+Gastos / Expense claim,,,,,,
+Employee,María Fernanda Ríos Ocampo,Employee no.,EMP-0931,Period,January 2027,
+Department,Field installations,Manager,Lic. Arturo Peña,Company,Soluciones Nopal S.A. de C.V.,
+Date,Vendor,Category,Description,Amount (MXN),Receipt,Notes
+04/01/2027,Pemex,Fuel,"Van, Guadalajara to Tepatitlán and back",1150.00,Y,
+04/01/2027,La Güera,Meals,"Lunch, MF + Chuy",286.00,Y,
+05/01/2027,Ferretería El Sol,Materials,"Anchors, 40 pcs and cable ties",412.50,Y,Client: Granja Los Altos
+06/01/2027,OXXO,Meals,Water and snacks for roof crew,138.00,N,"No receipt, MFR paid cash"
+07/01/2027,Hotel Real de Lagos,Lodging,"2 rooms, 1 night (M. Ríos / J. Bañuelos)",1980.00,Y,
+08/01/2027,Caseta,Tolls,Autopista León-Aguascalientes,324.00,Y,
+11/01/2027,Don Beto,Vehicle,Tyre repair on the road,250.00,N,"Puncture outside Jalos, Don Beto gave a handwritten note"
+12/01/2027,Steren,Materials,MC4 connectors x20,690.00,Y,
+13/01/2027,Farmacia Guadalajara,Other,"Burn gel and dressings, Chuy's hand",214.80,Y,Incident form IF-27-003 filed
+13/01/2027,Clínica Santa Rita,Medical,"Consultation, J. Bañuelos, second degree burn",900.00,Y,Reclaim from insurer
+14/01/2027,Telcel,Phone,Top up work phone 33 0000 4127,200.00,Y,
+15/01/2027,Tacos Memo,Meals,"Team lunch, 5 people",745.00,Y,"Approved by A. Peña in advance"
+18/01/2027,Pemex,Fuel,Van,1200.00,Y,
+19/01/2027,Home Depot,Tools,Replacement drill battery,1459.00,Y,Old one failed
+20/01/2027,Parking,Parking,"Plaza del Sol, permit meeting",60.00,N,
+21/01/2027,Ayuntamiento de Zapopan,Permits,"Permit for the Sra. Lupita job, Calle Encino 228",2310.00,Y,Folio ZAP/2027/00871
+22/01/2027,Copias Rosy,Other,"Plans printed, 3 sets",96.00,Y,
+25/01/2027,Pemex,Fuel,Van,1100.00,Y,
+26/01/2027,Uber,Transport,Van in workshop (to Nopal office),143.60,Y,
+27/01/2027,Taller Hnos. Ruvalcaba,Vehicle,"Brake pads, van plate JLM-48-27",2870.00,Y,Factura requested
+28/01/2027,Mariscos El Güero,Meals,"Client dinner, Ing. Salcedo and wife",1685.00,Y,"Over the per person limit, explained to Arturo"
+29/01/2027,Amazon,Office,Label printer rolls,329.00,Y,
+,,,,,,
+Comments,"Mileage is not claimed this month because the company van was used for all site visits. Hotel rate was agreed by phone in advance and includes breakfast for two.",,,,,
+Comments,"The fuel receipt for 18 January is faded; a photo was taken the same day and is in the shared folder. Please return the originals to me after scanning, as the insurer may ask for them again.",,,,,
+,,,,,,
+,,,SUBTOTAL,20542.40,,
+,,,Less cash advance (04/01),-8000.00,,
+,,,Less clinic (paid direct by insurer),-900.00,,
+,,,DUE TO EMPLOYEE,11642.40,,
+,,,,,,
+Pay to,BBVA,CLABE,012320004567891234,,,
+Notes,"Fer: please attach the toll tickets scan. Missing receipts total 448.00, needs Arturo's signature before Friday 5 February or it moves to the March payroll.",,,,,

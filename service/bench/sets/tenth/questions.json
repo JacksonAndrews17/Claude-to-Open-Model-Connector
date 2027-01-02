@@ -1,0 +1,1085 @@
+[
+ {
+  "file": "01_family_chat.txt",
+  "question": "How much does each adult need to pay for Christmas, and what reference should be used?",
+  "look_for": [
+   "£45 each",
+   "Reference XMAS"
+  ],
+  "needed": [
+   "£45 each for the adults",
+   "Reference XMAS and your name"
+  ],
+  "answer": "£45 each, reference XMAS plus your name"
+ },
+ {
+  "file": "01_family_chat.txt",
+  "question": "When should Grandma be collected?",
+  "look_for": [
+   "Thursday morning"
+  ],
+  "needed": [
+   "pick her up Thursday morning, not before"
+  ],
+  "answer": "Thursday morning, not before (after Wednesday dialysis)"
+ },
+ {
+  "file": "01_family_chat.txt",
+  "question": "What food restriction applies to the cooking?",
+  "look_for": [
+   "allergic",
+   "No nuts"
+  ],
+  "needed": [
+   "No nuts in anything, not even the stuffing."
+  ],
+  "answer": "No nuts in anything, including the stuffing"
+ },
+ {
+  "file": "02_street_chat.txt",
+  "question": "What are the two fence quotes?",
+  "look_for": [
+   "two quotes"
+  ],
+  "needed": [
+   "is $2,340 and the other mob is $3,100"
+  ],
+  "answer": "$2,340 and $3,100"
+ },
+ {
+  "file": "02_street_chat.txt",
+  "question": "When is the street party and when is the road closure form due?",
+  "look_for": [
+   "street party",
+   "form has to be in"
+  ],
+  "needed": [
+   "sat 30th jan from 4pm",
+   "form has to be in by the 15th apparently"
+  ],
+  "answer": "30 January from 4pm; form due by the 15th"
+ },
+ {
+  "file": "02_street_chat.txt",
+  "question": "From when can the fence work start?",
+  "look_for": [
+   "after the 18th",
+   "the 20th"
+  ],
+  "needed": [
+   "can he start after the 18th?",
+   "of course. i'll tell him the 20th"
+  ],
+  "answer": "The 20th"
+ },
+ {
+  "file": "03_school_letter.md",
+  "question": "How much is still to pay after the deposit and by when?",
+  "look_for": [
+   "balance",
+   "deposit"
+  ],
+  "needed": [
+   "the balance of €135 by Friday 26th February"
+  ],
+  "answer": "€135 by 26 February"
+ },
+ {
+  "file": "03_school_letter.md",
+  "question": "What do I need to send back about the medical care plan, and by when?",
+  "look_for": [
+   "care plan"
+  ],
+  "needed": [
+   "Please return the enclosed care plan, signed, by 5th February",
+   "send two spare sets of supplies in a labelled bag"
+  ],
+  "answer": "Signed care plan by 5 February, plus two spare sets of supplies"
+ },
+ {
+  "file": "03_school_letter.md",
+  "question": "When is our parent-teacher meeting?",
+  "look_for": [
+   "Parent–teacher",
+   "Your slot"
+  ],
+  "needed": [
+   "Your slot is Monday at 2.40 p.m. in the Junior Room.",
+   "Monday 8th and Tuesday 9th February"
+  ],
+  "answer": "Monday 8 February at 2.40 p.m."
+ },
+ {
+  "file": "04_tenancy_emails.txt",
+  "question": "When is the roofer coming?",
+  "look_for": [
+   "roofer will attend"
+  ],
+  "needed": [
+   "a roofer will attend on Tuesday 12 January between 8am and 1pm"
+  ],
+  "answer": "Tuesday 12 January, 8am-1pm"
+ },
+ {
+  "file": "04_tenancy_emails.txt",
+  "question": "How much is the February rent after the goodwill credit?",
+  "look_for": [
+   "goodwill credit"
+  ],
+  "needed": [
+   "goodwill credit of £200 against February's rent",
+   "will be £675"
+  ],
+  "answer": "£675"
+ },
+ {
+  "file": "04_tenancy_emails.txt",
+  "question": "Did the agency agree the mould won't come out of the deposit?",
+  "look_for": [
+   "Regarding your deposit",
+   "check-out"
+  ],
+  "needed": [
+   "I am not able to confirm anything until the check-out inspection has taken place."
+  ],
+  "answer": "No; they can't confirm until the check-out inspection"
+ },
+ {
+  "file": "05_allotment_minutes.md",
+  "question": "What are the plot fees and when are they due?",
+  "look_for": [
+   "fee remains"
+  ],
+  "needed": [
+   "The fee remains $65 for a full plot and $40 for a half plot, due by **28 February**."
+  ],
+  "answer": "$65 full, $40 half, by 28 February"
+ },
+ {
+  "file": "05_allotment_minutes.md",
+  "question": "What was agreed about the shed break-in?",
+  "look_for": [
+   "claim to be made",
+   "padlock"
+  ],
+  "needed": [
+   "**Agreed:** claim to be made. New padlock code to be given out in person only"
+  ],
+  "answer": "Make an insurance claim; new code given in person only"
+ },
+ {
+  "file": "05_allotment_minutes.md",
+  "question": "When are the seed swap and working bee?",
+  "look_for": [
+   "Seed swap",
+   "working bee"
+  ],
+  "needed": [
+   "Seed swap: Saturday 6 February, 10 am to noon.",
+   "Working bee: Sunday 21 February."
+  ],
+  "answer": "6 February 10-noon; 21 February"
+ },
+ {
+  "file": "06_softball_sheet.txt",
+  "question": "What is the fee and the deadline to pay?",
+  "look_for": [
+   "Fees are $85"
+  ],
+  "needed": [
+   "Fees are $85 per player. Anyone not paid by March 19 does not take the field."
+  ],
+  "answer": "$85 by March 19"
+ },
+ {
+  "file": "06_softball_sheet.txt",
+  "question": "Who still hasn't paid in full?",
+  "look_for": [
+   "FEE PAID",
+   "this means you"
+  ],
+  "needed": [
+   "Tiny, Summer, Bo: this means you."
+  ],
+  "answer": "Tiny, Summer and Bo"
+ },
+ {
+  "file": "06_softball_sheet.txt",
+  "question": "When is the first game and against whom?",
+  "look_for": [
+   "SCHEDULE",
+   "Mar 27"
+  ],
+  "needed": [
+   "Mar 27     10:00    Rosie's Diner Sluggers    D2"
+  ],
+  "answer": "March 27 at 10:00 v Rosie's Diner Sluggers"
+ },
+ {
+  "file": "07_foodbank_rota.csv",
+  "question": "Which shift still needs a lead?",
+  "look_for": [
+   "VACANT"
+  ],
+  "needed": [
+   "2027-02-02,Tue,PM,13:00,16:00,Lead,VACANT,,Mei-Lin away - need cover"
+  ],
+  "answer": "Tuesday 2 February PM"
+ },
+ {
+  "file": "07_foodbank_rota.csv",
+  "question": "When is the distribution and how many households are expected?",
+  "look_for": [
+   "doors open"
+  ],
+  "needed": [
+   "doors open 14:00; expect about 120 households"
+  ],
+  "answer": "Thursday 4 February, doors 14:00, about 120 households"
+ },
+ {
+  "file": "07_foodbank_rota.csv",
+  "question": "By when do I hand in receipts and what is the mileage rate?",
+  "look_for": [
+   "Receipts",
+   "Mileage"
+  ],
+  "needed": [
+   "by Feb 12 for reimbursement. Mileage is 0.61 per km."
+  ],
+  "answer": "By 12 February; 0.61 per km"
+ },
+ {
+  "file": "08_maintenance_log.txt",
+  "question": "What did management approve for the laundry room?",
+  "look_for": [
+   "approve",
+   "SE-0043"
+  ],
+  "needed": [
+   "approve PS quote SE-0043 (EUR 520) for laundry room rewiring."
+  ],
+  "answer": "The EUR 520 rewiring quote"
+ },
+ {
+  "file": "08_maintenance_log.txt",
+  "question": "When are the flat smoke alarm checks?",
+  "look_for": [
+   "Smoke alarm"
+  ],
+  "needed": [
+   "Flats to be done 25.01.–27.01., notices posted."
+  ],
+  "answer": "25 to 27 January"
+ },
+ {
+  "file": "08_maintenance_log.txt",
+  "question": "When is the caretaker away and for how long is cover needed?",
+  "look_for": [
+   "I am off"
+  ],
+  "needed": [
+   "I am off 1–12 February (knee)."
+  ],
+  "answer": "1-12 February"
+ },
+ {
+  "file": "09_invoice.txt",
+  "question": "What is the balance due and by when?",
+  "look_for": [
+   "BALANCE DUE",
+   "Due Date"
+  ],
+  "needed": [
+   "BALANCE DUE   R 10,122.50",
+   "Due Date: 1 February 2027"
+  ],
+  "answer": "R 10,122.50 by 1 February 2027"
+ },
+ {
+  "file": "09_invoice.txt",
+  "question": "Is the ceiling repair included?",
+  "look_for": [
+   "ceiling"
+  ],
+  "needed": [
+   "The ceiling is not included in this quote or invoice."
+  ],
+  "answer": "No"
+ },
+ {
+  "file": "09_invoice.txt",
+  "question": "How long is the warranty on the geyser and the work?",
+  "look_for": [
+   "warranty",
+   "guaranteed"
+  ],
+  "needed": [
+   "The geyser itself carries a 5 year manufacturer's warranty; our workmanship is guaranteed for 12 months."
+  ],
+  "answer": "5 years on geyser, 12 months on workmanship"
+ },
+ {
+  "file": "10_bank_letter.txt",
+  "question": "How much will the bank refund and by when?",
+  "look_for": [
+   "We will refund"
+  ],
+  "needed": [
+   "We will refund £4,050.00 in full to your account by 28 January."
+  ],
+  "answer": "£4,050.00 by 28 January"
+ },
+ {
+  "file": "10_bank_letter.txt",
+  "question": "What needs doing so my daughter can speak to the bank for me?",
+  "look_for": [
+   "form TP1",
+   "third party"
+  ],
+  "needed": [
+   "complete form TP1 and bring it to any branch with photo identification"
+  ],
+  "answer": "Both complete form TP1 and take it to a branch with photo ID"
+ },
+ {
+  "file": "10_bank_letter.txt",
+  "question": "How long do I have to take a complaint to the ombudsman?",
+  "look_for": [
+   "Ombudsman"
+  ],
+  "needed": [
+   "within six months of the date of this letter, free of charge"
+  ],
+  "answer": "Six months from 21 January 2027"
+ },
+ {
+  "file": "11_job_offer.md",
+  "question": "What is the monthly salary and the sign-on bonus terms?",
+  "look_for": [
+   "monthly salary",
+   "sign-on"
+  ],
+  "needed": [
+   "Your basic monthly salary will be S$7,800",
+   "repayable in full if you resign within twelve months"
+  ],
+  "answer": "S$7,800; S$3,000 sign-on, repayable if leaving within 12 months"
+ },
+ {
+  "file": "11_job_offer.md",
+  "question": "When do I need to accept by?",
+  "look_for": [
+   "sign and return"
+  ],
+  "needed": [
+   "Please sign and return a copy of this letter by **Friday, 5 February 2027**"
+  ],
+  "answer": "5 February 2027"
+ },
+ {
+  "file": "11_job_offer.md",
+  "question": "How much notice applies during probation and after?",
+  "look_for": [
+   "notice"
+  ],
+  "needed": [
+   "During probation either party may end the employment with two weeks' notice; after confirmation the notice period is two months."
+  ],
+  "answer": "Two weeks; two months"
+ },
+ {
+  "file": "12_babysitter_note.txt",
+  "question": "What time do the children go to bed?",
+  "look_for": [
+   "bed at"
+  ],
+  "needed": [
+   "bed at 8:30. He'll say 9. It's 8:30.",
+   "bed at 7:30. Two books, not three."
+  ],
+  "answer": "7-year-old 8:30, younger 7:30"
+ },
+ {
+  "file": "12_babysitter_note.txt",
+  "question": "What do I do if the little one has an allergic reaction?",
+  "look_for": [
+   "EpiPen",
+   "lips swell"
+  ],
+  "needed": [
+   "If lips swell or she's wheezy: EpiPen in the thigh, then 911, then us, in that order."
+  ],
+  "answer": "EpiPen in thigh, call 911, then parents"
+ },
+ {
+  "file": "12_babysitter_note.txt",
+  "question": "How much am I owed tonight?",
+  "look_for": [
+   "an hour",
+   "I owe you"
+  ],
+  "needed": [
+   "$18 an hour like usual, plus I owe you $12 from last time."
+  ],
+  "answer": "$18 per hour plus $12"
+ },
+ {
+  "file": "13_eulogy.md",
+  "question": "How long did he work at the boatyard?",
+  "look_for": [
+   "forty-three years"
+  ],
+  "needed": [
+   "for forty-three years"
+  ],
+  "answer": "43 years"
+ },
+ {
+  "file": "13_eulogy.md",
+  "question": "What is happening after the service?",
+  "look_for": [
+   "After the service",
+   "collection"
+  ],
+  "needed": [
+   "There's soup and sandwiches, and a dram for those who want one.",
+   "there's a collection at the door for the lifeboat"
+  ],
+  "answer": "Soup, sandwiches and a dram at the inn; collection for the lifeboat"
+ },
+ {
+  "file": "13_eulogy.md",
+  "question": "Which line should I drop if my uncle isn't coming?",
+  "look_for": [
+   "early ferry",
+   "Aberdeen line"
+  ],
+  "needed": [
+   "if not, drop the Aberdeen line."
+  ],
+  "answer": "The Aberdeen line"
+ },
+ {
+  "file": "14_cake_customers.csv",
+  "question": "How much is still owed on the 3-tier wedding cake, counting the tasting box?",
+  "look_for": [
+   "3-tier",
+   "tasting box"
+  ],
+  "needed": [
+   "2027-05-15,385.00,100.00",
+   "take off final balance"
+  ],
+  "answer": "£270"
+ },
+ {
+  "file": "14_cake_customers.csv",
+  "question": "What price changes start in April?",
+  "look_for": [
+   "put prices up"
+  ],
+  "needed": [
+   "put prices up from 1 April: tiers +£20, cupcakes £2.25 each"
+  ],
+  "answer": "Tiers +£20, cupcakes £2.25 each"
+ },
+ {
+  "file": "14_cake_customers.csv",
+  "question": "Which invoice is overdue and by how long?",
+  "look_for": [
+   "chase",
+   "5 weeks late"
+  ],
+  "needed": [
+   "for December invoice (£54), now 5 weeks late"
+  ],
+  "answer": "The £54 December nursery invoice, 5 weeks late"
+ },
+ {
+  "file": "15_solicitor_letter.txt",
+  "question": "What do I need to send and by when?",
+  "look_for": [
+   "by 24 February"
+  ],
+  "needed": [
+   "Please send us, by 24 February 2027:",
+   "(a) certified copies of your driver licence;",
+   "(b) your tax file number;"
+  ],
+  "answer": "Certified licence copies, TFN, intention about the share, statements, by 24 February 2027"
+ },
+ {
+  "file": "15_solicitor_letter.txt",
+  "question": "What is the house estimated to be worth and should we get a valuation?",
+  "look_for": [
+   "appraisal",
+   "sworn valuation"
+  ],
+  "needed": [
+   "suggests a value of between $1,150,000 and $1,250,000",
+   "We strongly recommend a sworn valuation, at a cost of approximately $660"
+  ],
+  "answer": "$1.15m-$1.25m; yes, about $660"
+ },
+ {
+  "file": "15_solicitor_letter.txt",
+  "question": "When can we distribute the estate?",
+  "look_for": [
+   "six months",
+   "distribution"
+  ],
+  "needed": [
+   "A creditor has six months from the date of the grant to make a claim"
+  ],
+  "answer": "Not before six months from 27 January 2027, and after liabilities are settled"
+ },
+ {
+  "file": "16_sibling_chat_mum.txt",
+  "question": "When is the memory clinic appointment and what do we need to take?",
+  "look_for": [
+   "memory clinic",
+   "cancellation"
+  ],
+  "needed": [
+   "Thursday 19 November, 10:20",
+   "Bring all her tablets in the bag, not just a list."
+  ],
+  "answer": "Thursday 19 November at 10:20; bring all her tablets in the bag."
+ },
+ {
+  "file": "16_sibling_chat_mum.txt",
+  "question": "How much are we each putting in a month towards care?",
+  "look_for": [
+   "I can put in",
+   "I'll do"
+  ],
+  "needed": [
+   "I can put in £200 a month.",
+   "I'll do £400."
+  ],
+  "answer": "Meenu £200 and Karthik £400."
+ },
+ {
+  "file": "16_sibling_chat_mum.txt",
+  "question": "What's the problem with the power of attorney?",
+  "look_for": [
+   "power of attorney",
+   "registered"
+  ],
+  "needed": [
+   "says the health one was never registered. Only the finance one."
+  ],
+  "answer": "The health one was never registered; only the finance one."
+ },
+ {
+  "file": "17_team_chat_export.txt",
+  "question": "When is the client walkthrough and what has to happen before the panels are ordered?",
+  "look_for": [
+   "walkthrough",
+   "variation 7"
+  ],
+  "needed": [
+   "Client walkthrough moved to Fri 12 Feb 2pm.",
+   "Do not order until it's signed."
+  ],
+  "answer": "Fri 12 Feb at 2pm; variation 7 must be signed before ordering."
+ },
+ {
+  "file": "17_team_chat_export.txt",
+  "question": "How long will the supplier hold the panel stock?",
+  "look_for": [
+   "hold",
+   "deposit"
+  ],
+  "needed": [
+   "They'll hold till Tuesday 16th. No deposit."
+  ],
+  "answer": "Until Tuesday 16th, with no deposit."
+ },
+ {
+  "file": "17_team_chat_export.txt",
+  "question": "When do timesheets close?",
+  "look_for": [
+   "timesheets"
+  ],
+  "needed": [
+   "reminder timesheets close Wed noon or you get paid next fortnight."
+  ],
+  "answer": "Wednesday noon."
+ },
+ {
+  "file": "18_inspection_notes.txt",
+  "question": "What needs doing first and by when?",
+  "look_for": [
+   "window catch",
+   "Priority"
+  ],
+  "needed": [
+   "1. Window catch - GP to fit this week (by Fri 9 Oct)"
+  ],
+  "answer": "Fit the window catch by Friday 9 October."
+ },
+ {
+  "file": "18_inspection_notes.txt",
+  "question": "When does the gas safety certificate run out and when should I book?",
+  "look_for": [
+   "gas safety",
+   "Gas certificate"
+  ],
+  "needed": [
+   "Gas safety certificate expires 2 December 2026, book before mid November."
+  ],
+  "answer": "Expires 2 December 2026; book by 13 November."
+ },
+ {
+  "file": "18_inspection_notes.txt",
+  "question": "What did I promise to confirm about the rent payment date?",
+  "look_for": [
+   "pay on the 5th",
+   "in writing"
+  ],
+  "needed": [
+   "asked if they could pay on the 5th instead of the 1st for a few months. Said I would confirm in writing."
+  ],
+  "answer": "Whether they can pay on the 5th instead of the 1st for a few months."
+ },
+ {
+  "file": "19_claim_letter.txt",
+  "question": "How far apart are the insurer's estimate and my contractors' bids?",
+  "look_for": [
+   "estimate comes to",
+   "bids"
+  ],
+  "needed": [
+   "The estimate comes to $6,212.40. The two written bids I have obtained are $14,880 and $15,350."
+  ],
+  "answer": "Estimate $6,212.40 against bids of $14,880 and $15,350."
+ },
+ {
+  "file": "19_claim_letter.txt",
+  "question": "What deadline did I give them before complaining?",
+  "look_for": [
+   "March 17",
+   "complaint"
+  ],
+  "needed": [
+   "If I have not heard from you by March 17, I intend to file a complaint"
+  ],
+  "answer": "March 17."
+ },
+ {
+  "file": "19_claim_letter.txt",
+  "question": "What am I asking the insurer to do?",
+  "look_for": [
+   "I am asking",
+   "advance"
+  ],
+  "needed": [
+   "send a second adjuster within 14 days",
+   "advance $5,000 so that the drying and tear-out can begin"
+  ],
+  "answer": "Second adjuster within 14 days, mold testing, advance $5,000, confirm daily living expense limit."
+ },
+ {
+  "file": "20_parish_newsletter.txt",
+  "question": "How much is still to be raised for the hall heating and how can I pay?",
+  "look_for": [
+   "still need to raise",
+   "Envelopes"
+  ],
+  "needed": [
+   "We still need to raise €6,640.",
+   "Envelopes are at the back of the church, or donate by bank transfer"
+  ],
+  "answer": "€6,640; envelopes at the back of the church or bank transfer."
+ },
+ {
+  "file": "20_parish_newsletter.txt",
+  "question": "When is the Tidy Towns meeting?",
+  "look_for": [
+   "Tidy Towns",
+   "First meeting"
+  ],
+  "needed": [
+   "First meeting of the season is Monday 22 March at 8pm in the hall."
+  ],
+  "answer": "Monday 22 March at 8pm in the hall."
+ },
+ {
+  "file": "20_parish_newsletter.txt",
+  "question": "When do school enrolments close?",
+  "look_for": [
+   "Enrolment"
+  ],
+  "needed": [
+   "Enrolment for September closes on 31 March."
+  ],
+  "answer": "31 March."
+ },
+ {
+  "file": "21_travel_itinerary.txt",
+  "question": "How much is still to pay and by when?",
+  "look_for": [
+   "Balance",
+   "Deposit"
+  ],
+  "needed": [
+   "Balance of 6,726.00 EUR is due by 19 February"
+  ],
+  "answer": "6,726.00 EUR by 19 February."
+ },
+ {
+  "file": "21_travel_itinerary.txt",
+  "question": "What time is the train to Kyoto and what should we do with the big cases?",
+  "look_for": [
+   "Shinkansen",
+   "suitcases"
+  ],
+  "needed": [
+   "Shinkansen to Kyoto, 10.03, car 7",
+   "Send the large suitcases ahead by courier the night before"
+  ],
+  "answer": "10.03; send large cases ahead by courier the night before."
+ },
+ {
+  "file": "21_travel_itinerary.txt",
+  "question": "Whose passport needs renewing and when does it expire?",
+  "look_for": [
+   "Passports",
+   "runs out"
+  ],
+  "needed": [
+   "runs out in June, which is fine for Japan but renew it after."
+  ],
+  "answer": "Mats's expires in June; renew after the trip."
+ },
+ {
+  "file": "22_meeting_notes.md",
+  "question": "When does the grant application close and who is doing it?",
+  "look_for": [
+   "grant",
+   "accessible beds"
+  ],
+  "needed": [
+   "application closes **1 April**. Sanne to draft, Fatima to do the budget."
+  ],
+  "answer": "1 April; Sanne drafts, Fatima does the budget."
+ },
+ {
+  "file": "22_meeting_notes.md",
+  "question": "What is the current balance?",
+  "look_for": [
+   "balance"
+  ],
+  "needed": [
+   "Fatima reported a balance of **€2,314.75**."
+  ],
+  "answer": "€2,314.75."
+ },
+ {
+  "file": "22_meeting_notes.md",
+  "question": "What was taken in the shed break-in?",
+  "look_for": [
+   "Shed break-in",
+   "Missing"
+  ],
+  "needed": [
+   "Missing: one strimmer, two spades, the petty cash tin (about €35)."
+  ],
+  "answer": "A strimmer, two spades and the petty cash tin (about €35)."
+ },
+ {
+  "file": "23_expenses.csv",
+  "question": "How much am I owed after the advance?",
+  "look_for": [
+   "DUE TO EMPLOYEE",
+   "SUBTOTAL"
+  ],
+  "needed": [
+   "DUE TO EMPLOYEE,11642.40"
+  ],
+  "answer": "11,642.40 MXN."
+ },
+ {
+  "file": "23_expenses.csv",
+  "question": "What is the deadline for Arturo's signature on the missing receipts?",
+  "look_for": [
+   "signature",
+   "Missing receipts"
+  ],
+  "needed": [
+   "needs Arturo's signature before Friday 5 February or it moves to the March payroll."
+  ],
+  "answer": "Before Friday 5 February, otherwise March payroll."
+ },
+ {
+  "file": "23_expenses.csv",
+  "question": "How much was the brake work on the van?",
+  "look_for": [
+   "Brake pads"
+  ],
+  "needed": [
+   "\"Brake pads, van plate JLM-48-27\",2870.00"
+  ],
+  "answer": "2,870.00 MXN."
+ },
+ {
+  "file": "24_complaint_builder.txt",
+  "question": "How much have we paid and how much are we holding back?",
+  "look_for": [
+   "We've paid",
+   "final"
+  ],
+  "needed": [
+   "We've paid $38,880",
+   "I am keeping the final $9,720 until the list is done"
+  ],
+  "answer": "Paid $38,880; holding $9,720."
+ },
+ {
+  "file": "24_complaint_builder.txt",
+  "question": "By when must the balustrade be made safe?",
+  "look_for": [
+   "Balustrade",
+   "made safe"
+  ],
+  "needed": [
+   "Balustrade made safe by Friday 19 March."
+  ],
+  "answer": "Friday 19 March."
+ },
+ {
+  "file": "24_complaint_builder.txt",
+  "question": "What clause lets me withhold the last payment?",
+  "look_for": [
+   "clause",
+   "contract allows"
+  ],
+  "needed": [
+   "which the contract allows (clause 11.4)."
+  ],
+  "answer": "Clause 11.4."
+ },
+ {
+  "file": "25_performance_review.md",
+  "question": "What is my new salary and when does it start?",
+  "look_for": [
+   "New base",
+   "Merit increase"
+  ],
+  "needed": [
+   "Merit increase: 4.25%, effective April 1, 2027",
+   "New base: $81,836"
+  ],
+  "answer": "$81,836 from April 1, 2027."
+ },
+ {
+  "file": "25_performance_review.md",
+  "question": "Which goal was only partly met?",
+  "look_for": [
+   "Partially achieved",
+   "CIP"
+  ],
+  "needed": [
+   "**4. Complete the CIP Level 2 modules.**",
+   "Partially achieved. Two of three done."
+  ],
+  "answer": "The CIP Level 2 modules: two of three done."
+ },
+ {
+  "file": "25_performance_review.md",
+  "question": "What are my goals for next year and their deadlines?",
+  "look_for": [
+   "Goals for 2027"
+  ],
+  "needed": [
+   "Finish the remaining CIP module by June 30.",
+   "Hand over routine reassessments to Priyesh by end of March."
+  ],
+  "answer": "Deputy lead from Q2, finish CIP by June 30, hand over reassessments by end of March, three weeks' vacation."
+ },
+ {
+  "file": "26_grant_application.md",
+  "question": "How much are we asking for and what is the total cost?",
+  "look_for": [
+   "Amount requested",
+   "Total project cost"
+  ],
+  "needed": [
+   "**Amount requested:** £7,450",
+   "**Total project cost:** £11,200"
+  ],
+  "answer": "£7,450 of £11,200."
+ },
+ {
+  "file": "26_grant_application.md",
+  "question": "What is the closing date for the application?",
+  "look_for": [
+   "return by",
+   "Late applications"
+  ],
+  "needed": [
+   "*Please return by 5pm on Friday 7 May 2027."
+  ],
+  "answer": "5pm Friday 7 May 2027."
+ },
+ {
+  "file": "26_grant_application.md",
+  "question": "Which match funding is confirmed and which is only an estimate?",
+  "look_for": [
+   "Match funding"
+  ],
+  "needed": [
+   "Match funding: Co-op community fund £1,500 (confirmed), raffle and plant sale £900 (estimate)"
+  ],
+  "answer": "Co-op £1,500 confirmed; raffle and plant sale £900 estimate."
+ },
+ {
+  "file": "27_diary.txt",
+  "question": "When and where is my biometrics appointment?",
+  "look_for": [
+   "biometrics",
+   "appointment"
+  ],
+  "needed": [
+   "biometrics appointment is 26 january, 9.15, in croydon."
+  ],
+  "answer": "26 January at 9.15 in Croydon."
+ },
+ {
+  "file": "27_diary.txt",
+  "question": "How much did I borrow and how am I paying it back?",
+  "look_for": [
+   "borrowed",
+   "a month"
+  ],
+  "needed": [
+   "so i've borrowed £900",
+   "pay it back at £150 a month from february."
+  ],
+  "answer": "£900, at £150 a month from February."
+ },
+ {
+  "file": "27_diary.txt",
+  "question": "What do I need to do before the 26th?",
+  "look_for": [
+   "to do before",
+   "payslips"
+  ],
+  "needed": [
+   "- two payslips and the letter from hr at the trust",
+   "- print the confirmation at the library"
+  ],
+  "answer": "Find passport, get two payslips and HR letter, ask for the day off, print confirmation."
+ },
+ {
+  "file": "28_wedding_plan.md",
+  "question": "When is the balance for the reception venue due and how much is it?",
+  "look_for": [
+   "Granary",
+   "Balance"
+  ],
+  "needed": [
+   "| The Granary (120 guests) | £9,800 | £2,450 | £7,350 due 21 June | Both mums |"
+  ],
+  "answer": "£7,350 due 21 June."
+ },
+ {
+  "file": "28_wedding_plan.md",
+  "question": "By when do we need to give final numbers?",
+  "look_for": [
+   "Final numbers"
+  ],
+  "needed": [
+   "Final numbers to The Granary by **7 July**"
+  ],
+  "answer": "7 July."
+ },
+ {
+  "file": "28_wedding_plan.md",
+  "question": "What dietary needs must the caterers know about?",
+  "look_for": [
+   "Dietary",
+   "allergy"
+  ],
+  "needed": [
+   "severe nut allergy. Tell BOTH caterers.",
+   "- 9 vegetarians, 2 vegans."
+  ],
+  "answer": "A severe nut allergy, a diabetic guest, 9 vegetarians and 2 vegans."
+ },
+ {
+  "file": "29_garage_invoice.txt",
+  "question": "How much do I still owe and when is it due?",
+  "look_for": [
+   "BALANCE",
+   "AMOUNT DUE"
+  ],
+  "needed": [
+   "BALANCE ......................... $728.18, due by 05/15/2027"
+  ],
+  "answer": "$728.18 by 05/15/2027."
+ },
+ {
+  "file": "29_garage_invoice.txt",
+  "question": "What is the warranty on the work?",
+  "look_for": [
+   "Warranty"
+  ],
+  "needed": [
+   "Warranty: 24 months / 24,000 miles on parts and labor listed above, except customer supplied parts."
+  ],
+  "answer": "24 months or 24,000 miles, except customer supplied parts."
+ },
+ {
+  "file": "29_garage_invoice.txt",
+  "question": "What will need doing later on the car?",
+  "look_for": [
+   "rear brakes",
+   "Registration"
+  ],
+  "needed": [
+   "Your rear brakes have maybe 30% left, plan on those by fall.",
+   "Registration sticker on the plate expires in June."
+  ],
+  "answer": "Rear brakes by fall; registration renewal in June."
+ },
+ {
+  "file": "30_witness_statement.txt",
+  "question": "What time did I ring 999 and when did the police arrive?",
+  "look_for": [
+   "rang 999",
+   "police arrived"
+  ],
+  "needed": [
+   "at 10.44pm.",
+   "I stayed until the police arrived at about 11.05pm."
+  ],
+  "answer": "Rang at 10.44pm; police arrived about 11.05pm."
+ },
+ {
+  "file": "30_witness_statement.txt",
+  "question": "Which dates am I unavailable to attend court?",
+  "look_for": [
+   "willing to attend",
+   "not available"
+  ],
+  "needed": [
+   "I am not available from 2 to 16 August as I am away."
+  ],
+  "answer": "2 to 16 August."
+ },
+ {
+  "file": "30_witness_statement.txt",
+  "question": "What reference has the dashcam footage been saved under?",
+  "look_for": [
+   "dashcam",
+   "footage"
+  ],
+  "needed": [
+   "he has saved the footage under reference FL-0706-14B."
+  ],
+  "answer": "FL-0706-14B."
+ }
+]
