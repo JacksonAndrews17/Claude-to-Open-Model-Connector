@@ -197,7 +197,8 @@
     const basisOf = (s, note) => [
       s.basis === 'guess' ? (scores.billions ? 'A first guess from its size' : 'A first guess, and its size isn\u2019t known') : s.basis === 'short_check' ? 'Short check, ' + s.tasks + ' small made-up tasks' : s.basis === 'tested_by_us' ? 'Tested by Halfdoor on ' + note.on : number(s.tasks) + ' answers you marked',
       note.marked ? 'You marked ' + (note.marked === 1 ? '1 answer' : number(note.marked) + ' answers') + '. From 10, yours count instead.' : '',
-      s.kind === 'write' && s.basis === 'short_check' ? 'This checks that everything asked for is there and nothing is made up, not how well it reads.' : ''].filter(Boolean);
+      s.kind === 'write' && s.basis === 'short_check' ? 'This checks that everything asked for is there and nothing is made up, not how well it reads.' : '',
+      s.note || ''].filter(Boolean);
     const spell = (m) => (m.from === m.to ? 'about ' + minutes(m.to) : m.to < 60 ? 'about ' + m.from + ' to ' + m.to + ' minutes' : 'up to ' + Math.ceil(m.to / 60) + ' hours');
     function scorePart() {
       const s = scores;

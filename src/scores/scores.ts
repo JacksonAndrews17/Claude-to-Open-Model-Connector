@@ -79,6 +79,8 @@ interface Run { name: string; print: string; abort: AbortController; done: numbe
 const FRESH_MS = 10_000;
 /** So many failures in a row mean the model app has a problem, and say nothing about the model. */
 const TOO_MANY = 3;
+/** Measured with one model only: wiki/status.md. */
+const CHECK_TOO_KIND = 'This score can be too high. The one model we compared got 19 of 20 here, but 46 of 72 in our larger test, where it doubted many right answers.';
 /** These end the check. The rest count as a wrong answer, as they would spoil a real one. */
 const ENDS: ReadonlySet<string> = new Set(['model_offline', 'model_timeout', 'cloud_model_refused', 'needs_confirmation', 'private_mode_unavailable', 'cancelled']);
 
@@ -114,7 +116,7 @@ export function createScores(o: ScoresOptions): LocalScores {
     if (t) return measured(kind, 'tested_by_us', t);
     // Claude gets a check once it has ended. Its pace would show when the model is busy with something else.
     const c = (person && run?.print === print ? run.kinds[kind] : undefined) ?? checkOf(print)?.kinds[kind];
-    return c ? measured(kind, 'short_check', c) : guess(kind, m?.facts.billions);
+    return c ? measured(kind, 'short_check', { ...c, ...(kind === 'check' && { note: CHECK_TOO_KIND }) }) : guess(kind, m?.facts.billions);
   }
   const testOf = (name: string, kind: WorkKind) => {
     const f = about(name)?.facts;

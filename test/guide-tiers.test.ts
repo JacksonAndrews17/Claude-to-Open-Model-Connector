@@ -54,7 +54,7 @@ test('advice on memory: none when it fits, and never a refusal', () => {
   assert.match(of(mac(16, 'm3'), 'gpt-oss:20b').note!, /by our estimate.*too little/);
   assert.match(of(pc(4), 'granite4.2:3b').note!, /too little.*another|too little.*16 GB works better/);
   assert.equal(offersFor(pc(4), () => false).length, MODELS.length, 'the whole list is there on any computer');
-  for (const o of offersFor(mac(16, 'm3'), () => false)) assert.match(o.about, tested(o.name) ? /Our test: \d+ of \d+/ : /haven't tested this one/);
+  for (const o of offersFor(mac(16, 'm3'), () => false)) assert.match(o.about, tested(o.name) ? /Our test: \d+ of \d+|Our tests on invented files: \d+%/ : /haven't tested this one/);
 });
 
 test('any name from the library or Hugging Face can be typed, and no cloud model or other address', () => {
