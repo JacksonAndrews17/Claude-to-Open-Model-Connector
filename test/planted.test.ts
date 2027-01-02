@@ -173,6 +173,8 @@ async function seen(text: string, level: ApprovalLevel, more: Partial<SetupOptio
     if (level !== 'ask_every') m.core.levels.change('docs', level, { confirm: true });
     const { job_id } = await m.core.startJob(me, list ? steps(list, { trial: 2 }) : { ...job, output_schema: SHAPE });
     for (let k = 0; k < 500; k++) { const s = (await m.core.floorStatus()).jobs?.find((j: { job_id: string }) => j.job_id === job_id)?.status; if (s === 'done' || s === 'waiting_approval') break; await new Promise(ok => setTimeout(ok, 10)) }
+    // What Claude is told can be finished a little before the last question is.
+    for (let k = 0; k < 500 && m.core.work.jobs().some(j => j.state === 'running'); k++) await new Promise(ok => setTimeout(ok, 10));
     await new Promise(ok => setTimeout(ok, 50));
     const r = await m.core.checkJob(me, { job_id, after: 0, wait_seconds: 0 });
     page = JSON.stringify(m.core.desk.jobs().flatMap(j => j.items.map(i => i.planted ?? null)));

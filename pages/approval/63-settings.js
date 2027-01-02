@@ -178,11 +178,11 @@
     }
     /* How well the model is likely to do */
     const WORK = { copy: ['Copying details', 'Names, dates and amounts, as they stand in a file'], sort: ['Sorting', 'Putting files or messages into groups'], judge: ['Weighing things up', 'Questions that take some thought'], write: ['Writing', 'Letters, summaries and notes'], check: ['Checking answers', 'Saying whether an answer is right'] };
-    const SUGGEST = { good: 'Suggested', check_more: 'Check its answers', better_elsewhere: 'Claude may do this better', not_tried: 'Not tried yet' };
+    const SUGGEST = { good: 'Suggested. Still check a few', check_more: 'Check its answers', better_elsewhere: 'Claude may do this better', not_tried: 'Not tried yet' };
     const basisOf = (s, note) => [
       s.basis === 'guess' ? (scores.billions ? 'A first guess from its size' : 'A first guess, and its size isn\u2019t known') : s.basis === 'short_check' ? 'Short check, ' + s.tasks + ' small made-up tasks' : s.basis === 'tested_by_us' ? 'Tested by Halfdoor on ' + note.on : number(s.tasks) + ' answers you marked',
       note.marked ? 'You marked ' + (note.marked === 1 ? '1 answer' : number(note.marked) + ' answers') + '. From 10, yours count instead.' : '',
-      s.kind === 'write' && s.basis === 'short_check' ? 'This checks facts and length, not how well it reads.' : ''].filter(Boolean);
+      s.kind === 'write' && s.basis === 'short_check' ? 'This checks that everything asked for is there and nothing is made up, not how well it reads.' : ''].filter(Boolean);
     const spell = (m) => (m.from === m.to ? 'about ' + minutes(m.to) : m.to < 60 ? 'about ' + m.from + ' to ' + m.to + ' minutes' : 'up to ' + Math.ceil(m.to / 60) + ' hours');
     function scorePart() {
       const s = scores;
