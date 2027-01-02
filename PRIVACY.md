@@ -2,7 +2,7 @@
 
 Halfdoor, in effect from 1 January 2027.
 
-**The short version:** Halfdoor runs on your computer. The people who make it receive no files, no messages and no error reports. If you connect a mailbox, Google and Microsoft can show them totals, such as how many people signed in. Text you release goes to Claude, and from then on Anthropic's terms apply to it. Your local model stays offline unless you let it look things up.
+**The short version:** Halfdoor runs on your computer. It sends the people who make it no files, no messages and no error reports. If you connect a mailbox, Google and Microsoft can show them totals, such as how many people signed in. Text you release goes to Claude, and from then on Anthropic's terms apply to it. Your local model stays offline unless you let it look things up.
 
 ## What it handles
 
@@ -132,4 +132,4 @@ Halfdoor is not intended for people under 18.
 
 ## Changes and contact
 
-Changes to this policy appear in [this file's history](https://github.com/JacksonAndrews17/Halfdoor/commits/main/PRIVACY.md). For questions, [open an issue](https://github.com/JacksonAndrews17/Halfdoor/issues), without private details because issues are public. For something sensitive, use the [private report form](https://github.com/JacksonAndrews17/Halfdoor/security/advisories/new).
+Changes to this policy appear in [this file's history](https://github.com/JacksonAndrews17/Halfdoor/commits/main/PRIVACY.md). For questions, write to [jacksonandrews569@gmail.com](mailto:jacksonandrews569@gmail.com). Your message reaches the person who makes Halfdoor through Gmail, so leave private details out of it. You can also [open an issue](https://github.com/JacksonAndrews17/Halfdoor/issues), which is public. For something sensitive, use the [private report form](https://github.com/JacksonAndrews17/Halfdoor/security/advisories/new).

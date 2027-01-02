@@ -134,6 +134,7 @@ export interface PageState {
   everywhere: string[];
   /** How a folder that is added from now on starts. */ start_level: StartLevel;
   /** Newer versions. `ask`: the person has not said yet whether Halfdoor may look. */ news?: PageNews & { ask?: true };
+  /** Where the person can write for help. */ support_email?: string;
   /** The newest job failed as a whole. */ ended_early?: { label: string; model_off: boolean };
   /** The model app is not answering, so a running job waits for it. */ model_off?: true;
   /** The model is not on this computer. Shown on every screen. `agreed`: private folders may use it. */
@@ -297,7 +298,7 @@ export interface ClaudeRecord {
  *   POST /api/mail-disconnect {source}                -> {ok}      signs out and forgets the mailbox's settings
  *   GET  /api/keeps                                   -> PageKeeps
  *   POST /api/erase         {models, confirm: true}   -> PageErased   deletes everything Halfdoor keeps, then it closes
- *   GET  /api/support                                 -> {text, email?}
+ *   GET  /api/support                                 -> {text}
  *   POST /api/news-look | news-later | news-get | news-notes | ask-help   {} -> {ok}
  *   GET  /api/settings                                -> PageSettings
  *   POST /api/settings      {any of Change in choices.ts} -> {ok}  none of these lets Claude see more

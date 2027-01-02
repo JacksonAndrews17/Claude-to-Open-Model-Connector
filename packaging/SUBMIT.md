@@ -26,7 +26,7 @@ Open [claude.ai/directory/manage](https://claude.ai/directory/manage), choose **
 | Name | Halfdoor |
 | Short description | Work with Claude privately. An AI model on your own computer reads your private files, and Claude only sees what you allow. For Claude Code. For normal chats, use the download at halfdoor.app. |
 | Documentation, support, privacy policy | Filled in from `plugin.json` |
-| Contact email | Yours. It is not in this repository |
+| Contact email | jacksonandrews569@gmail.com |
 
 **Where the plugin works.** It works in Claude Code. Claude's [platform page](https://claude.com/docs/plugins/platform-support) says Cowork can run it in a session on the person's own computer, which we haven't tried. In normal chats the plugin's local server is ignored, so this listing does not bring Halfdoor into chats. Chats need the desktop download. Don't tick chat as a supported place if the form asks.
 

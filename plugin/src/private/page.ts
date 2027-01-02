@@ -50,6 +50,7 @@ import { createActsPage } from '../act/page.ts';
 import type { Online } from '../online/online.ts';
 import { createWorkPage, showFolder } from './work-page.ts';
 import type { PageFolder, PageModels, PageSettings, PageState, Received, TerminalState } from './types.ts';
+import { SUPPORT_EMAIL } from './support.ts';
 
 const PAGES = fileURLToPath(new URL('../../pages/', import.meta.url));
 /** The page's script and some of its styles are kept in parts, joined in the order of their names. The scripts share one scope. */
@@ -222,7 +223,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
       limits: readLimits(o.home), start_level: startLevel(o.home), presets: PRESETS, preset_note: PRESET_NOTE,
       app: { installed: app.installed(), can_install: app.canInstall() },
-      ...(o.care && { news: o.care.news() }),
+      ...(o.care && { news: o.care.news(), ...((SUPPORT_EMAIL as string) ? { support_email: SUPPORT_EMAIL } : {}) }),
       jobs: desk.jobs(), copies: copies.list(), names_kept: desk.namesKept, asks: o.asks?.waiting() ?? [], everywhere: levels.everywhere(), form_gone: goneFromForm(o.home), ...(away && { other_computer: away }),
       folders: levels.folders().map(f => ({ ...f, broad: false, left_out: [], ...o.about?.(f.source), ...(o.online && !f.path.startsWith('mail:google:') && { online: o.online.folder(f.source) }), follow: f.mode === 'private' ? followOf(o.home, f.source, f.path) : 'nothing' as const, kind: f.path.startsWith('mail:') ? 'mail' as const : 'folder' as const, warnings: f.mode === 'private' && !f.path.startsWith('mail:') && f.source !== 'practice' ? warnings(f.path) : [] })),
       ...(work && { work: work.list(), kept: work.kept() }),

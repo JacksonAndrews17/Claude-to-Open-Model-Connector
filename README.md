@@ -280,7 +280,7 @@ Halfdoor answers more questions under **Help**. There, **Copy details for suppor
 
 If you're comfortable with a terminal, there is a [full check](docs/CHECK.md).
 
-Still stuck? [Open an issue](https://github.com/JacksonAndrews17/Halfdoor/issues). Leave out client names, file names and anything private, because issues are public.
+Still stuck? Write to [jacksonandrews569@gmail.com](mailto:jacksonandrews569@gmail.com), or [open an issue](https://github.com/JacksonAndrews17/Halfdoor/issues). Issues are public. Leave out client names, file names and anything private either way.
 
 ## Update it
 

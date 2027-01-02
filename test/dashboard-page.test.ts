@@ -36,7 +36,7 @@ test('the privacy page has the whole policy, and its links lead somewhere', () =
   const plain = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\W+/g, '');
   const source = policy.replace(/\]\([^)]+\)/g, '').replace(/^\|[|\s:-]+$/gm, '').replace(/^\d+\. /gm, '').replace(/[*`]/g, '');
   assert.equal(plain(main), plain(source));
-  for (const [, to] of main.matchAll(/href="([^"]+)"/g)) assert.match(to!, /^(https:\/\/|#)/);
+  for (const [, to] of main.matchAll(/href="([^"]+)"/g)) assert.match(to!, /^(https:\/\/|#|mailto:)/);
   assert.match(readFileSync(PAGES.site, 'utf8'), /<a href="privacy\.html">Privacy policy<\/a>/);
 });
 
