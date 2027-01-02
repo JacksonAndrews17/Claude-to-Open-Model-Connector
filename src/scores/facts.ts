@@ -1,11 +1,13 @@
 /** What the model app says about a model: its size, how much it can read at once, and something to recognize a changed one by. Asks for facts only and sends nothing but the model's name. */
 import { z } from 'zod';
+import { isMade, known } from '../guide/catalog.ts';
 
 export const Facts = z.strictObject({
   origin: z.string(), app: z.enum(['ollama', 'lmstudio', 'other']),
   /** The same while the model is the same, as far as the app lets us tell. */
   print: z.string(),
   bytes: z.number().positive().optional(), /** Of parameters. */ billions: z.number().positive().optional(),
+  /** One that Halfdoor made, and still just as it was made. */ made: z.literal(true).optional(),
   /** The most it can read at once, in tokens. */ context: z.number().int().positive().optional(),
 });
 export type Facts = z.infer<typeof Facts>;
@@ -41,10 +43,11 @@ export async function readFacts(origin: string, name: string, wait = 3000): Prom
   const tags = await get('/api/tags'), t = list(tags?.models).find(m => names.includes(String(m.name)));
   const digest = str(t?.digest);
   if (t && digest) {
-    const info = obj((await get('/api/show', { model: name }))?.model_info), bytes = size(t.size);
+    const show = await get('/api/show', { model: name }), info = obj(show?.model_info), recipe = known(name)?.make, bytes = size(t.size);
     const count = size(info['general.parameter_count']);
     return make({
       app: 'ollama', print: `ollama:${digest}`, bytes, billions: count ? count / 1e9 : billions(str(obj(t.details).parameter_size)) ?? billions(name) ?? fromBytes(bytes),
+      ...(recipe && isMade(recipe, str(show?.modelfile) ?? '') && { made: true as const }),
       context: whole(info[`${str(info['general.architecture'])}.context_length`]),
     });
   }

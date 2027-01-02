@@ -3,8 +3,9 @@ import type { PageActs } from '../act/page.ts';
 import type { Offer } from '../guide/offers.ts';
 import type { Follow, Limits, StartLevel } from './agreed.ts';
 import type { Choices, WorkChoices } from './choices.ts';
+import type { Better } from '../scores/team.ts';
 import type { Preset } from './presets.ts';
-import type { ApprovalLevel, DetailGroup, ErrorCode, Find, KeptJob, Mode, OnlineChoice, Privacy, RecordKind, SaveAs, Saved, SearchState, SourceKind, WorkJob, WorkResult } from '../contract/index.ts';
+import type { ApprovalLevel, DetailGroup, ErrorCode, Find, KeptJob, KindScore, Mode, OnlineChoice, Privacy, RecordKind, SaveAs, Saved, SearchState, SourceKind, WorkJob, WorkKind, WorkResult } from '../contract/index.ts';
 import type { MailState } from '../mail/mail.ts';
 import type { TerminalAsk } from './pairing.ts';
 
@@ -256,6 +257,16 @@ export interface PageModels {
   /** Exact names, in Ollama, of the models we tested for finding private details. */ hiding_tested: string[];
   download?: { name: string; state: 'running' | 'done' | 'failed' | 'cancelled'; done: number; total: number; message?: string };
 }
+/** More than one model: who does which kind of step. Nothing where that isn't possible. */
+export interface PageTeam {
+  main: string; /** As chosen. */ on: Partial<Record<WorkKind, string>>;
+  /** Chosen, and not in the model app now. */ missing: string[];
+  /** In the same app. */ others: { model: string; title?: string; scores: KindScore[]; /** Every kind was measured here. */ checked: boolean; minutes?: { from: number; to: number }; /** Why the last check of it did not finish. */ failed?: string }[];
+  scores: KindScore[];
+  /** Measured to be clearly better than the main one, and here. */ better: Better[];
+  /** The same by our own tests, for models that are not here yet. */ worth: (Better & { title: string; gb: number })[];
+  check?: { model: string; done: number; of: number; waiting: boolean };
+}
 /** The one-page record. Counts come from the activity log, so they survive deleting the text. */
 export interface ClaudeRecord {
   made_at: string; from: string; to: string; source?: string; job_id?: string;
@@ -306,8 +317,11 @@ export interface ClaudeRecord {
  *   POST /api/model         {app, name}               -> {ok}      a model that an app on this computer has now
  *   POST /api/model-get     {name}                    -> {ok}      Ollama downloads one of the offered models, which is then used
  *   POST /api/model-stop    {}                        -> {ok}      stops that download
+ *   GET  /api/team                                    -> {team: PageTeam | null}   other models for single kinds of steps
+ *   POST /api/team          {kinds, name | null}      -> {ok}      that model does these steps, or the main one again
+ *   POST /api/team-get      {kinds, name}             -> {ok}      the same, after Ollama has downloaded it
  *   GET  /api/scores                                  -> {scores?: PageScores}   in src/scores. Missing when no model is chosen
- *   POST /api/scores-check  {}                        -> {ok}      starts the short check. Watch `check` in the scores
+ *   POST /api/scores-check  {name?}                      -> {ok}      starts the short check. Watch `check` in the scores
  *   POST /api/steer-add     {}                        -> {ok}      downloads the small model that warns about text meant to steer an AI
  *   POST /api/steer-stop    {}                        -> {ok}      stops that download
  *   POST /api/steer-remove  {}                        -> {ok}      deletes it. Refused while it is on, because turning it off asks for a yes

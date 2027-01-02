@@ -18,7 +18,9 @@ import { missing, standing } from './stands.ts';
 
 /** A step with its instruction ready: real details in the place of labels. */
 export type ReadyStep = Step & { asked: string; shape?: Shape };
-export interface Ask { model: ModelClient; context: number; signal: AbortSignal; /** How the person asked for answers to be written. */ wishes: string; /** How long an answer in words should be. Not for a finished text, such as a letter. */ length?: string; /** Every file has to take the same number of questions, so nothing is asked again. */ even?: boolean; /** How dates such as 03/04/2026 are meant in this file. */ dates?: DateOrder; /** A written text is checked for what was asked for. It takes about three times as long. */ letters?: boolean; /** The model itself looks for planted text too, and not only code. */ steering?: boolean; /** The name of the job, which may say what kind of files it is for. */ job?: string }
+/** Who does a kind of step where that isn't the main model. */
+export type Crew = ReadonlyMap<WorkKind, { name: string; model: ModelClient; context: number }>;
+export interface Ask { model: ModelClient; context: number; /** Another model for some kinds of steps. */ crew?: Crew; signal: AbortSignal; /** How the person asked for answers to be written. */ wishes: string; /** How long an answer in words should be. Not for a finished text, such as a letter. */ length?: string; /** Every file has to take the same number of questions, so nothing is asked again. */ even?: boolean; /** How dates such as 03/04/2026 are meant in this file. */ dates?: DateOrder; /** A written text is checked for what was asked for. It takes about three times as long. */ letters?: boolean; /** The model itself looks for planted text too, and not only code. */ steering?: boolean; /** The name of the job, which may say what kind of files it is for. */ job?: string }
 export interface Input {
   /** The file, for a step that reads it. */ text?: string;
   /** What earlier steps found, a line for each row. */ earlier: string[];

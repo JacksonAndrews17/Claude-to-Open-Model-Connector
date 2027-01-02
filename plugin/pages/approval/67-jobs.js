@@ -186,7 +186,7 @@
 
     function step(j, s) {
       const warn = s.who !== 'local' || !s.score ? '' : s.score.suggestion === 'better_elsewhere' ? 'Your model often gets this kind of work wrong. Check every one.' : s.score.suggestion === 'not_tried' ? 'Your model hasn\u2019t been tried on this kind of work. Check these with care.' : '';
-      const say = s.who === 'local' ? (s.score && s.score.suggestion !== 'not_tried' ? 'Likely ' + outOf(s.score) + (s.score.suggestion === 'check_more' ? ', so check some of them' : '') : '')
+      const say = s.who === 'local' ? (s.score && s.score.suggestion !== 'not_tried' ? 'Likely ' + outOf(s.score) + (s.score.suggestion === 'check_more' ? ', so check some of them' : '') : '') + (s.model ? (s.score && s.score.suggestion !== 'not_tried' ? '. ' : '') + 'Another of your models does this' + (change ? ': ' + plain(s.model) : '') : '')
         : s.who === 'code' ? (s.says ? safe(s.says) + ' ' : '') + 'Worked out by fixed rules, not by a model' : s.who === 'person' ? 'For you to do at the end, with the results in front of you'
         : j.mode === 'private' ? 'Claude works only from what you choose to send' : 'Claude does this from the answers';
       const id = 'who-' + s.id;
@@ -231,6 +231,7 @@
         el('p', { class: 'lead' }, j.online && j.online.waiting.length ? 'Waiting for you before something is looked up.' : state.model_saves === 'ask' ? 'On hold. Nothing is read until you answer the first note above.' : state.model_off ? (state.other_computer ? 'On hold, because the model on your other computer is not answering. Check that it is on.' : 'On hold, because your model is not answering. Open Ollama or LM Studio, and it goes on by itself.') : ModelWhere() + ' is reading ' + (j.trial ? 'a few files as a trial.' : 'your files.')),
         el('section', { class: 'card' }, bar(j), el('div', { class: 'item-head' }, el('strong', null, number(j.done + j.failed) + ' of ' + number(j.files) + (j.files === 1 ? ' file' : ' files')), el('span', { class: 'muted' }, left0(j))),
           el('p', { class: 'muted' }, quiet(j) ? (followed(j) ? 'Claude sees how many files are done, and nothing else.' : j.mode === 'private' ? 'Claude can\u2019t see any of this.' : 'Claude gets none of these answers.') : j.mode === 'private' ? (read1st(j) ? 'Each answer waits for you before Claude can have it.' : 'Claude gets the answers that pass what you chose for this folder.') : 'Claude gets the answers, because this is an open folder.')),
+        j.turn ? el('p', { class: 'muted' }, 'Your models take turns. Turn ' + j.turn.n + ' of ' + j.turn.of + ': ' + number(j.turn.done) + ' of ' + number(j.turn.files) + ' files done. They count as finished after the last turn.') : null,
         failures(j, false),
         quiet(j) && fleeting(j) ? el('p', { class: 'box warn' }, '\u26a0 You can close this window. Don\u2019t restart the computer before you have saved, because the results are only in its memory until then.') : null,
         asking === 'stop' ? el('div', { class: 'box warn', role: 'group', 'aria-label': 'Confirm stopping' }, el('p', null, el('strong', null, 'Stop this job?')), el('p', null, 'You keep what is done so far. The other files are not read.'),

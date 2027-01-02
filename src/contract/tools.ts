@@ -19,6 +19,8 @@ export const WITH_PERSON_NOTE = 'This job and its results are in the Halfdoor ap
 /** For a job Claude follows, while the person holds everything. */
 export const PAUSED_NOTE = 'The person paused all jobs. This one goes on once they press "Go on" in the Halfdoor app. Tell them, and don\'t keep checking until they say they have.';
 
+/** For open jobs and private trials. Rests on the settings alone, never on what is in a file. */
+export const TURNS_NOTE = 'Several local models take turns on this job, each for all the files, so the first results come late and then close together. It is working. Check again in a few minutes.';
 /** The same, where the person chose that Claude may know how far such a job is. */
 export const WITH_PERSON_PROGRESS_NOTE = 'This job\'s results are in the Halfdoor app on the person\'s computer. They chose to let you see how far it is, and nothing else. You get no answers from it.';
 
@@ -219,7 +221,7 @@ export const TOOLS = {
       job_id: JobId, status: JobStatus, mode: Mode, progress: Progress,
       error_code: ErrorCode.optional(),
       note: z.literal(UNTRUSTED_NOTE),
-      say: z.enum([WITH_PERSON_NOTE, WITH_PERSON_PROGRESS_NOTE, PAUSED_NOTE]).optional(),
+      say: z.enum([WITH_PERSON_NOTE, WITH_PERSON_PROGRESS_NOTE, PAUSED_NOTE, TURNS_NOTE]).optional(),
       results: z.array(ResultItem), next_after: Count, more: z.boolean(),
       failed_units: z.array(FailedUnit),
     }),
@@ -229,7 +231,7 @@ export const TOOLS = {
     description: 'How well the model on this computer is likely to do each kind of work: copy, sort, judge, write and check. It may be small or very capable, so look here before you plan a job with steps, and don\'t assume. A suggestion, not proof, and never a reason to refuse: the person may still choose the local model for a step it scores low on.',
     annotations: read,
     input: z.strictObject({}),
-    output: z.strictObject({ model: z.string(), scores: z.array(KindScore) }),
+    output: z.strictObject({ model: z.string(), scores: z.array(KindScore.extend({ model: z.string().optional().describe('Another local model that the person chose for this kind of step. Left out where the main one does it.') })) }),
   },
   cancel_job: {
     title: 'Cancel a job',

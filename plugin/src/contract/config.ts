@@ -1,5 +1,6 @@
 import { totalmem } from 'node:os';
 import { z } from 'zod';
+import { WorkKind } from './work.ts';
 import { ApprovalLevel, DetailGroup, HIDDEN_BY_DEFAULT, Mode, Naming, SourceId } from './common.ts';
 
 /**
@@ -79,6 +80,8 @@ export const Config = z.strictObject({
     context_tokens: z.number().int().min(1024).max(1_000_000).optional(),
     /** A model server elsewhere on the home network. Off unless the person turns it on. */
     allow_local_network: z.boolean().default(false),
+    /** Other models in the same app for single kinds of steps. The main one does the rest, and alone finds private details. */
+    team: z.partialRecord(WorkKind, z.string().min(1).max(200)).optional(),
   }),
   sources: z.array(SourceConfig).default([]),
   /** The person's own words to hide in every private folder. */

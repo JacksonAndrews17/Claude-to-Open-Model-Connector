@@ -69,7 +69,7 @@ const TOO_SLOW = 2;
 /** Two to four models from at least two makers, the best match first. Fewer, or none, only if the free disk space leaves no more. */
 export function suggest(c: Computer): Suggestion[] {
   const all = MODELS.map(m => judge(m, c)).filter(j => j.room);
-  const can = all.filter(j => j.fit !== 'too_large' && j.words >= TOO_SLOW);
+  const can = all.filter(j => !j.model.second && j.fit !== 'too_large' && j.words >= TOO_SLOW);
   const out: Suggestion[] = [];
   const makers = () => new Set(out.map(s => s.model.maker));
   const add = (role: Suggestion['role'], from: Judged[]) => { const free = from.filter(j => !out.some(s => s.model === j.model)), j = free.find(x => !makers().has(x.model.maker)) ?? free[0]; if (j) out.push({ ...j, role, why: WHY[role] }) };
@@ -77,7 +77,7 @@ export function suggest(c: Computer): Suggestion[] {
   const strongest = (a: Judged, b: Judged) => b.model.level - a.model.level || Number(!!tested(b.model.name)) - Number(!!tested(a.model.name)) || b.words - a.words;
 
   const fits = can.filter(j => j.fit === 'comfortable').sort(strongest), brisk = fits.filter(j => j.pace !== 'slow'), easy = brisk.length ? brisk : fits, top = easy[0];
-  const small = [...all].sort((a, b) => needs(a.model) - needs(b.model));
+  const small = all.filter(j => !j.model.second).sort((a, b) => needs(a.model) - needs(b.model));
   if (!top) {
     add('smallest', small); add('smallest', small);
     return out;

@@ -98,24 +98,25 @@ test('saved texts are found only where there are some', () => {
 });
 
 /** An Ollama with one model in the given format. Counts the texts it was sent. */
-async function ollama(format?: string) {
+async function ollama(given?: string | ((model: string) => string)) {
   const texts: string[] = [], looks: string[] = [], freed: string[] = [], loaded: { now: boolean; size?: number } = { now: false };
   const s = createServer((q, r) => {
     let body = '';
     q.on('data', d => { body += d }).on('end', () => {
       const path = q.url!;
+      const format = typeof given === 'function' ? given((JSON.parse(body || '{}') as { model?: string }).model ?? '') : given;
       // Questions that come before the real one go to the same place, and are counted apart.
       const look = /look only for planted text|Only list what the task asks/.test(body);
       if (path === '/v1/chat/completions') { (look ? looks : texts).push(body); loaded.now = true }
       if (path === '/api/generate') { freed.push(body); loaded.now = false }
-      r.end(JSON.stringify(path === '/api/version' ? { version: '9' } : path === '/api/show' ? { details: { ...(format && { format }) } } : path === '/v1/models' ? { data: [] } : path === '/api/ps' ? { models: loaded.now ? [{ name: 'tiny:latest', size: loaded.size }] : [] }
+      r.end(JSON.stringify(path === '/api/version' ? { version: '9' } : path === '/api/show' ? { details: { ...(format && { format }) } } : path === '/v1/models' ? { data: [] } : path === '/api/tags' ? { models: ['tiny', 'other'].map(name => ({ name, digest: name, size: 1e9 })) } : path === '/api/ps' ? { models: loaded.now ? [{ name: 'tiny:latest', size: loaded.size }] : [] }
         : path === '/v1/chat/completions' ? { choices: [{ message: { content: look ? '{"planted":[],"asked":[]}' : body.includes('You check') ? '{"right": true, "why": ""}' : 'Fine.' }, finish_reason: 'stop' }] } : {}));
     });
   });
   await new Promise<void>(done => s.listen(0, '127.0.0.1', done));
   return { texts, looks, freed, loaded, origin: `http://127.0.0.1:${(s.address() as { port: number }).port}`, close: () => new Promise(done => { s.closeAllConnections(); s.close(done) }) };
 }
-async function withOllama(format: string | undefined, own: { at?: string }, run: (s: Awaited<ReturnType<typeof setup>>, usual: Awaited<ReturnType<typeof ollama>>) => Promise<void>, more: SetupOptions = {}) {
+async function withOllama(format: Parameters<typeof ollama>[0], own: { at?: string }, run: (s: Awaited<ReturnType<typeof setup>>, usual: Awaited<ReturnType<typeof ollama>>) => Promise<void>, more: SetupOptions = {}) {
   const usual = await ollama(format), fake: OwnOllama = { origin: async () => own.at, again() {}, close() {} };
   const s = await setup({ ...more, core: { own: fake, savedAt: () => undefined } });
   s.writeConfig({ model: { base_url: `${usual.origin}/v1`, name: 'tiny', context_tokens: 8192 } });
@@ -250,4 +251,32 @@ for (const trial of [undefined, 1]) test(`a private ${trial ? 'trial' : 'job'} w
     const why = (await s.core.floorEvents({ after: 0, limit: 200 } as never)).events.filter(e => e.type === 'unit.retried').map(e => e.error_code);
     assert.ok(why.length > 0 && why.every(c => c === 'withheld'), String(why));
   }, { files: { 'a.md': 'One short file.' }, mode: 'private' });
+});
+
+const mixed = (model: string) => model === 'other' ? 'safetensors' : 'gguf';
+test('checking how good another model is never puts the main one on hold', async () => {
+  await withOllama(mixed, {}, async (s, usual) => {
+    const core = s.core as Awaited<ReturnType<typeof import('../src/core/core.ts').createCore>>;
+    let called = 0; core.onWaiting = () => { called++ };
+    await core.scores.refresh(['other']); core.scores.start('other');
+    for (let k = 0; k < 300 && core.scores.running; k++) await sleep(10);
+    const check = core.scores.page('other')!.check!;
+    assert.equal(check.state, 'failed'); assert.match(check.why!, /would save a readable copy/);
+    assert.equal(core.settings().model_saves, undefined); assert.equal(called, 0); assert.deepEqual(usual.texts, []);
+    assert.equal((await finish(core, (await core.startJob(me, job)).job_id)).status, 'done');
+    assert.equal(core.settings().model_saves, undefined);
+  });
+});
+
+test('the person is asked when a model of the team would have its text saved', async () => {
+  await withOllama(mixed, {}, async (s, usual) => {
+    let called = 0; s.core.onWaiting = () => { called++ };
+    s.writeConfig({ model: { base_url: `${usual.origin}/v1`, name: 'tiny', context_tokens: 8192, team: { write: 'other' } } });
+    const note = TOOLS.start_job.input.parse({ source: 'docs', label: 'Notes', steps: [{ id: 'note', title: 'Write a note', kind: 'write', instruction: 'Write a note.' }] }) as never;
+    await assert.rejects(s.core.startJob(me, note), { code: 'needs_confirmation' });
+    assert.equal(called, 1); assert.equal((s.core as unknown as { settings(): { model_saves?: string } }).settings().model_saves, 'ask');
+    assert.deepEqual(usual.texts, []);
+    writeAgreed(s.home, { saved: true });
+    assert.equal((await finish(s.core, (await s.core.startJob(me, note)).job_id)).status, 'done');
+  });
 });

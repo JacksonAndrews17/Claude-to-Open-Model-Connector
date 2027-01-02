@@ -10,7 +10,7 @@
     const LEAD = { main: 'Halfdoor works well without changing anything here.', keeps: 'All of this is on this computer only.', advanced: 'For when you want it exactly your way.' };
     const DEFAULTS = { look: 'auto', home: '3d', waiting: 'open', front: false, key_send: 'enter', key_reject: 'off', length: 'as_asked', dates: 'auto', away_seen: '', saves_seen: false };
     const CMD = MAC ? '\u2318' : 'Ctrl+', KEYS = MAC ? { enter: 'Return', shift: 'Shift ', back: 'Delete' } : { enter: 'Enter', shift: 'Shift+', back: 'Backspace' };
-    let typed = '', whole = false, page = 'main', data = null, models = null, rule = null, asking = false, words = '', view = null, timer = 0, seq = 0, trouble = '', scores = null, scoreTimer = 0, scoreSeq = 0;
+    let typed = '', whole = false, page = 'main', data = null, models = null, rule = null, asking = false, words = '', view = null, timer = 0, seq = 0, trouble = '', scores = null, scoreTimer = 0, scoreSeq = 0, team = null, teamTimer = 0, teamSeq = 0, tryMore = false;
     /** A looser choice that waits for a yes, and what is going on with another computer. */
     let loosen = null, far = { typed: '', found: null, model: '', error: '', busy: false, sure: false };
 
@@ -164,7 +164,7 @@
     const offerOf = (app, name) => (app === 'Ollama' && models.offers.find((o) => o.name === name || o.name + ':latest' === name)) || null;
     const UNTESTED = 'We haven\u2019t tested how well this one finds private details.';
     const tested = (app, name) => app === 'Ollama' && models.hiding_tested.includes(name);
-    async function choose(path, body, done) { if (await act('model', path, body, done)) { scores = null; await Promise.all([loadModels(), loadScores()]); } }
+    async function choose(path, body, done) { if (await act('model', path, body, done)) { scores = null; await Promise.all([loadModels(), loadScores(), loadTeam()]); } }
     function modelsPage() {
       if (!models) return [el('div', { class: 'card' }, trouble ? [el('p', null, safe(trouble)), button('Try again', loadModels)] : el('p', { class: 'muted' }, 'Looking for models on this computer\u2026'))];
       const d = models.download, going = d && d.state === 'running', here = models.apps.flatMap((a) => a.models.map((name) => [a.app, name]));
@@ -184,6 +184,7 @@
         el('section', null, el('h3', { class: 'day' }, 'On this computer'), el('div', { class: 'card lines' }, here.length ? here.map(([app, name]) => line(offerOf(app, name)?.title || name, [(offerOf(app, name) ? plain(name) + ', in ' : 'In ') + plain(app), tested(app, name) ? '' : UNTESTED], isChosen(app, name) ? inUse() : button('Use this one', () => choose('/api/model', { app, name }, 'Halfdoor uses this model from now on.'), { fid: 'm-' + app + name })))
           : line('None found', 'Open Ollama or LM Studio, or ask Claude: \u201cSet up Halfdoor for me.\u201d', button('Look again', loadModels, { fid: 'm-look' })))),
         scorePart(),
+        teamPart(going),
         el('section', null, el('h3', { class: 'day' }, 'Models that suit this computer'), el('div', { class: 'card lines' }, fitting.length ? fitting.map(offerLine) : line('You have them all', 'The ones we suggest are on this computer already.')),
           others.length ? el('details', { class: 'more', open: whole, on: { toggle: (e) => { whole = e.target.open; } } }, el('summary', null, 'See the other ' + others.length + ' on our list'), el('div', { class: 'card lines' }, others.map(offerLine))) : null,
           el('div', { class: 'card' }, el('p', null, el('strong', null, 'Use any other model')), el('p', { class: 'muted' }, 'Copy its name from ollama.com/library. We know nothing about its size, license or quality, so read its page there first.'),
@@ -227,6 +228,45 @@
           el('p', { class: 'muted' }, 'Your own work goes first, and you can stop it at any time. ' + (s.notices === 'yes' ? 'If this model changes later, Halfdoor checks it again by itself.' : s.notices === 'partly' ? 'If its size or format changes later, Halfdoor checks it again by itself. This model app doesn\u2019t report smaller changes, so run it again after an update.' : 'This model app doesn\u2019t say when a model changes, so run it again after an update.')),
           button(s.checked ? 'Run the short check again' : 'Run the short check', () => press('/api/scores-check', 'The check has started.', 's-stop'), { fid: 's-run' })),
         s.marks ? el('p', { class: 'muted' }, 'The answers you marked are kept on this computer as counts, without any text. Claude never gets counts from private folders. ', button('Forget my marks', () => press('/api/scores-forget', 'Forgotten.', 's-run'), { class: 'quiet', fid: 's-forget' })) : null);
+    }
+    /* Other models for single kinds of work. The main one does the rest, and it alone finds private details. */
+    const inTen = (n) => 'about ' + Math.round(n * 100) + ' in 100';
+    function teamPart(going) {
+      const t = team;
+      if (!t || !(t.others.length || t.worth.length || Object.keys(t.on).length)) return null;
+      const title = (m) => (t.others.find((o) => o.model === m) || t.worth.find((o) => o.model === m) || {}).title || m, kinds = Object.keys(WORK), any = Object.keys(t.on).length > 0, run = t.check;
+      const give = async (list, name, done, fid) => { if (await act('model', '/api/team', { kinds: list, name }, done)) await loadTeam(fid); };
+      const row = (k) => {
+        const on = t.on[k], names = t.others.map((o) => o.model), pick = el('select', { 'data-fid': 't-' + k, 'aria-label': 'Model for: ' + WORK[k][0], on: { change: () => { const to = pick.value; pick.blur(); give([k], to || null, 'Changed. Jobs you start from now on use it.', 't-' + k); } } },
+          option('', 'Main model'), names.concat(on && !names.includes(on) ? [on] : []).map((m) => option(m, title(m) + (t.missing.includes(m) ? ' (missing)' : ''))));
+        pick.value = on || '';
+        return el('div', { class: 'line set' }, el('span', { class: 'grow' }, el('strong', null, WORK[k][0]), el('span', { class: 'muted' }, WORK[k][1])), pick);
+      };
+      const why = (b) => WORK[b.kind][0] + ': ' + inTen(b.right) + ' right, and your main model ' + inTen(b.main_right) + '. ' + (b.basis === 'tested_by_us' ? 'Both tested by Halfdoor on the same made-up files.' : b.basis === 'short_check' ? 'From the short check, ' + b.tasks + ' small made-up tasks, so this is a rough guide.' : 'From answers you marked.') + (b.note ? ' ' + b.note : '');
+      const byModel = (list) => [...new Set(list.map((b) => b.model))].map((m) => list.filter((b) => b.model === m));
+      const offer = (bs, text, press) => el('div', { class: 'card' }, el('p', null, el('strong', null, bdi(title(bs[0].model)), ' may do some work better')), el('ul', { class: 'sums' }, bs.map((b) => el('li', null, safe(why(b))))), el('p', { class: 'muted' }, text), press);
+      const fresh = t.better.filter((b) => t.on[b.kind] !== b.model), checkable = t.others.filter((o) => !run || run.model !== o.model);
+      return el('section', null, el('h3', { class: 'day' }, 'Use more than one model'),
+        el('p', { class: 'muted' }, 'Models are good at different things. You can give a kind of work to another model on this computer. They take turns, so a small computer only holds one at a time. Each change of turn takes a little longer.'),
+        el('p', { class: 'muted' }, 'Your main model still finds the private details in every file before Claude gets anything.'),
+        t.missing.length ? el('p', { class: 'box warn' }, t.missing.map((m, k) => [k ? ', ' : '', bdi(m)]), t.missing.length === 1 ? ' isn\u2019t on this computer any more.' : ' aren\u2019t on this computer any more.', ' Jobs that need it can\u2019t start. Choose another model for that work below.') : null,
+        byModel(fresh).map((bs) => offer(bs, 'It is on this computer already.', button(bs.length === 1 ? 'Use it for this' : 'Use it for these', () => give(bs.map((b) => b.kind), bs[0].model, 'Changed. Jobs you start from now on use it.', 't-' + bs[0].kind), { fid: 't-use' + bs[0].model }))),
+        byModel(t.worth).map((bs) => offer(bs, bs[0].gb + ' GB to download. Your main model stays.', going ? null : button('Download and use it for ' + (bs.length === 1 ? 'this' : 'these'), () => choose('/api/team-get', { kinds: bs.map((b) => b.kind), name: bs[0].model }, 'The download has started.'), { fid: 't-get' + bs[0].model }))),
+        t.others.length || any ? el('div', { class: 'card lines' }, kinds.map(row)) : null,
+        any ? el('div', { class: 'row' }, button('Use one model for everything', () => give(kinds, null, 'Your main model does everything again.', 't-copy'), { class: 'quiet', fid: 't-off' })) : null,
+        run ? el('div', { class: 'card' }, el('p', null, el('strong', null, run.waiting ? 'The check is waiting: ' : 'Checking ', bdi(title(run.model)))), el('progress', { max: run.of, value: run.done, 'aria-label': 'Short check of another model' }), el('p', { class: 'muted' }, run.waiting ? 'Your own work goes first. The check carries on by itself.' : run.done + ' of ' + run.of + ' tasks. You can leave this screen.'),
+          button('Stop the check', async () => { await act('scores', '/api/scores-stop', {}, 'Stopped.'); await loadTeam('t-more'); }, { class: 'quiet', fid: 't-stop' })) : null,
+        checkable.length ? el('details', { class: 'more', open: tryMore, on: { toggle: (e) => { tryMore = e.target.open; } } }, el('summary', { 'data-fid': 't-more' }, 'Find out what your other models are good at'),
+          el('p', { class: 'muted' }, 'The short check gives a model 100 small made-up tasks. None of your files are used. Halfdoor suggests a model here only when it does clearly better than your main one, so check your main model too.'),
+          el('div', { class: 'card lines' }, checkable.map((o) => el('div', { class: 'line set' }, el('span', { class: 'grow' }, el('strong', null, bdi(title(o.model))), el('span', { class: 'muted' }, o.checked ? 'Right out of 100: ' + o.scores.map((k) => WORK[k.kind][0].toLowerCase() + ' ' + Math.round(k.right * 100)).join(', ') : 'Not checked yet' + (o.minutes ? '. It usually takes ' + spell(o.minutes) : '')), o.failed === undefined ? null : el('span', { class: 'hint warn' }, 'The last check did not finish. ', safe(o.failed))),
+            run || (scores && scores.check && scores.check.state === 'running') ? null : button(o.checked ? 'Check again' : 'Check it', async () => { await act('scores', '/api/scores-check', { name: o.model }, 'The check has started.'); await loadTeam('t-stop'); }, { fid: 't-check' + o.model }))))) : null);
+    }
+    async function loadTeam(fid) {
+      clearTimeout(teamTimer);
+      const gen = generation, mine = ++teamSeq, r = await ask('GET', '/api/team');
+      if (gen !== generation || mine !== teamSeq) return;
+      if (r.data) team = r.data.team;
+      if (page === 'models' && tab === 'settings') { paint(fid); if (team && team.check) teamTimer = setTimeout(loadTeam, 3000); }
     }
     async function loadScores(fid) {
       clearTimeout(scoreTimer);
@@ -332,7 +372,7 @@
     function shown() {
       load();
       if (page === 'main') ask('GET', '/api/records').then((r) => { if (r.data) { rule = r.data.rule; paint(); } });
-      if (page === 'models') { loadModels(); loadScores(); }
+      if (page === 'models') { loadModels(); loadScores(); loadTeam(); }
       if (page === 'guard') loadGuard();
       if (page === 'keeps') keepsPart.shown();
       paint();
@@ -351,7 +391,7 @@
         view = { fixed, title: el('h2', { tabindex: '-1' }), lead: el('p', { class: 'lead muted' }), list: el('div'), back: button([el('span', { 'aria-hidden': 'true' }, '\u2039 '), el('span')], () => open(PARENT[page]), { class: 'quiet back', needs: '' }),
           find: el('input', { type: 'text', class: 'find', placeholder: 'Find a setting', 'aria-label': 'Find a setting', autocomplete: 'off', spellcheck: 'false', on: { input: () => { words = view.find.value; paint(); } } }),
           foot: el('p', { class: 'muted' }, 'Only you can change these, not Claude. If you let Claude control your screen or browser it could press these buttons too, so close this window first.') };
-        data = models = rule = scores = null; page = 'main'; worn = ''; pinned = false;
+        data = models = rule = scores = team = null; page = 'main'; worn = ''; pinned = false;
         u.panels.settings.append(view.back, view.title, view.lead, view.find, ...Object.values(fixed), view.list, view.foot);
         load();
       },

@@ -7,7 +7,7 @@ import type { AddressInfo } from 'node:net';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
-import { ApprovalLevel, DetailGroup, LwError, MailProvider, MailScope, Mode, Naming, PrivateWord, RecordKind, RECORD_KINDS } from '../contract/index.ts';
+import { ApprovalLevel, DetailGroup, LwError, MailProvider, MailScope, Mode, Naming, PrivateWord, RecordKind, RECORD_KINDS, WorkKind } from '../contract/index.ts';
 import type { KeptJobs, Work } from '../contract/index.ts';
 import type { FileSaver } from '../files/saver.ts';
 import { receivedPath } from '../core/home.ts';
@@ -49,8 +49,10 @@ import type { Acts } from '../act/act.ts';
 import { createActsPage } from '../act/page.ts';
 import type { Online } from '../online/online.ts';
 import { createWorkPage, showFolder } from './work-page.ts';
-import type { PageFolder, PageModels, PageSettings, PageState, Received, TerminalState } from './types.ts';
+import type { PageFolder, PageSettings, PageState, Received, TerminalState } from './types.ts';
 import { SUPPORT_EMAIL } from './support.ts';
+import { teamFor } from './team-page.ts';
+import type { GuideModels } from '../guide/guide.ts';
 
 const PAGES = fileURLToPath(new URL('../../pages/', import.meta.url));
 /** The page's script and some of its styles are kept in parts, joined in the order of their names. The scripts share one scope. */
@@ -75,7 +77,7 @@ export interface PageOptions {
   /** Rules that keep Claude Code out of private folders. */
   guard?: { plan(): BlockPlan; add(sandbox: boolean): void };
   /** The models on this computer, and choosing one. */
-  models?: { state(): Promise<PageModels>; choose(app: string, name: string): Promise<void>; download(name: string): Promise<void>; cancel(): void };
+  models?: Omit<GuideModels, 'remove'>;
   /** For tests. */ other?: OtherDeps;
   /** True where an icon can show that something waits. */ icon?: boolean;
   openBrowser?: (url: string) => void; now?: () => number;
@@ -141,6 +143,9 @@ const Body = {
   chat: z.strictObject({ text: z.string().trim().min(1).max(MAX_ASK_CHARS), about: Pick.optional(), source: source.optional(), as: z.enum(KINDS_OF_ASK).optional() }),
   wishes: z.strictObject({ wishes: z.array(z.string().trim().min(1).max(MAX_WISH_CHARS)).max(50) }),
   guard: z.strictObject({ sandbox: z.boolean() }),
+  team: z.strictObject({ kinds: z.array(WorkKind).min(1).max(5), name: z.string().min(1).max(200).nullable() }),
+  'team-get': z.strictObject({ kinds: z.array(WorkKind).min(1).max(5), name: z.string().min(1).max(200) }),
+  'scores-check': z.strictObject({ name: z.string().min(1).max(200).optional() }),
   model: z.strictObject({ app: z.string().max(40), name: z.string().min(1).max(200) }),
   'start-level': z.strictObject({ level: StartLevel, confirm: z.boolean().optional() }),
   'unread-chars': z.strictObject({ chars: z.number().int().min(1000).max(MOST_CHARS), confirm: z.boolean().optional() }),
@@ -358,6 +363,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       if (name === 'pick' && o.asks) return send(res, 200, await o.asks.look(ask('id'), ask('at')));
       if (name === 'files' && o.preview) return send(res, 200, await o.preview.files(url.searchParams.get('source') ?? '', url.searchParams.get('find') ?? ''));
       if (name === 'chat' && o.chat) return send(res, 200, o.chat.state());
+      if (name === 'team' && o.scores && o.models) return send(res, 200, { team: await teamFor(o.home, o.scores, o.models) ?? null });
       if (name === 'scores' && o.scores) { await o.scores.refresh(); const scores = o.scores.page(); return send(res, 200, { ...(scores && { scores }) }) }
       if (name === 'guard' && o.guard) return send(res, 200, o.guard.plan());
       if (name === 'settings') return send(res, 200, { choices: readChoices(o.home), work: readWork(o.home), start_level: startLevel(o.home), unread_chars: o.settings().max_release_chars, limits: readLimits(o.home), ...(o.steer && { steer: o.steer.state() }), ...(usualHere() && { dates_here: usualHere()! }), can: { icon: !!o.icon }, ...(o.models && url.searchParams.has('models') && { models: await o.models.state() }) } satisfies PageSettings);
@@ -441,9 +447,11 @@ export async function startPage(o: PageOptions): Promise<Page> {
       case 'settings': changeChoices(o.home, read(Change)); break;
       case 'settings-reset': resetChoices(o.home, levels); break;
       case 'model': { const b = read(Body.model); await need(o.models).choose(b.app, b.name); break }
+      case 'team': { const b = read(Body.team); await need(o.models).team(b.kinds, b.name ?? undefined); break }
+      case 'team-get': { const b = read(Body['team-get']); await need(o.models).download(b.name, b.kinds); break }
       case 'model-get': await need(o.models).download(read(Body['model-get']).name); break;
       case 'model-stop': need(o.models).cancel(); break;
-      case 'scores-check': { const s = need(o.scores); await s.refresh(); s.start(); break }
+      case 'scores-check': { const s = need(o.scores), { name: which } = read(Body['scores-check']); await s.refresh(which === undefined ? [] : [which]); s.start(which); break }
       case 'scores-stop': need(o.scores).stop(); break;
       case 'scores-forget': need(o.scores).forget(); break;
       case 'steer-add': need(o.steer).add(); break;

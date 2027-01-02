@@ -140,5 +140,5 @@ export interface Turn { role: 'user' | 'assistant'; content: string }
 export interface ModelClient {
   chat(r: { system: string; before?: Turn[]; user: string; schema?: object; max_tokens: number; signal: AbortSignal }): Promise<ModelReply>;
   /** Throws model_offline, or cloud_model_refused when the name would run on someone else's computer. */
-  probe(): Promise<{ context_tokens: number }>;
+  probe(): Promise<{ context_tokens: number; /** False where the model app says that it doesn't have this model. */ installed?: boolean }>;
 }
