@@ -41,7 +41,7 @@ The 3D view draws a frame only when an event, a click or a resize changes someth
 | Demo | Anywhere. You start a job, approve, edit or reject, and change settings. Nothing is real | At once |
 | Saved log | On the public demo page, choose any `events.jsonl`. It is read in the page and not uploaded | Plays by itself |
 | Local page | The Home screen of the Halfdoor app, in a sandboxed frame. Also `/floor` on your own computer, from [`serve.ts`](../src/dashboard/serve.ts) | Every second |
-| Claude artifact | A Live button appears for the artifact's owner inside the Claude app. It reconnects by itself next time. **Not tested yet** | Every 30 seconds |
+| Claude artifact | **Switched off** until someone has seen it work in the Claude app: `LIVE_BUTTON` in `app.js`. When on, a Live button appears for the artifact's owner and reconnects by itself next time | Every 30 seconds |
 
 On your own computer the page shows only your work. The guide is folded away at the bottom. Before the first job it offers two sentences to copy into the chat.
 
