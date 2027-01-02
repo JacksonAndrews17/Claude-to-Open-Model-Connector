@@ -137,11 +137,18 @@ export function pieces(text: string, { groups, words: own, shown, found = [], ca
     if (key && (!secrets.has(key) || (/^\p{Lu}/u.test(secrets.get(key)!.value) && /^\p{Ll}/u.test(s.value)))) secrets.set(key, s);
   }
   // "Ms Abara" and "Hana Abara" are one person, unless two longer names could both be meant.
-  const home = new Map<string, string>();
+  const home = new Map<string, string>(), holding = new Map<string, { key: string; words: Set<string>; length: number }[]>();
+  // Every name under each of its words, because comparing all names with each other took minutes in a long document.
+  for (const [key, s] of secrets) if (s.kind === 'name') {
+    const all = key.split(' '), name = { key, words: new Set(all), length: all.length };
+    for (const w of name.words) { const list = holding.get(w); if (list) list.push(name); else holding.set(w, [name]) }
+  }
   for (const [key, s] of secrets) {
     if (s.kind !== 'name') continue;
-    const mine = key.split(' ').filter(w => !NOT_NAMES.has(w)), fits = [...secrets].filter(([k, o]) => o.kind === 'name' && k !== key && !home.has(k) && mine.length > 0 && k.split(' ').length > mine.length && mine.every(w => k.split(' ').includes(w)));
-    if (fits.length === 1) home.set(key, fits[0]![0]);
+    const mine = key.split(' ').filter(w => !NOT_NAMES.has(w));
+    if (!mine.length) continue;
+    const fits = holding.get(mine[0]!)!.filter(o => o.key !== key && !home.has(o.key) && o.length > mine.length && mine.every(w => o.words.has(w)));
+    if (fits.length === 1) home.set(key, fits[0]!.key);
   }
   const spans: { start: number; end: number; kind: Kind; key: string }[] = [];
   for (const [key, s] of secrets) {
