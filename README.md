@@ -11,7 +11,7 @@ Halfdoor is for people who have held back from using Claude because of where the
 
 Free and open source. An independent project, not made or endorsed by Anthropic.
 
-> **Early version. Use invented or public files only for now.** Nobody outside the project has reviewed its security yet. What you type to Claude and what you release does go to Claude, hiding details can miss some, and Halfdoor controls only what goes through it. See [what it can't protect](LIMITATIONS.md).
+> **Early version. Use it at your own risk.** Nobody outside the project has reviewed its security yet. What you type to Claude and what you release does go to Claude, hiding details can miss some, and Halfdoor controls only what goes through it. See [what it can't protect](LIMITATIONS.md).
 
 ## What it's for
 
@@ -194,7 +194,7 @@ One run through the steps of a job, with `qwen3.5:4b` on a Mac laptop. It used o
 
 Writing is marked strictly: one missing fact or one made-up number counts as a fault. When it checks, it doubts too much: it caught 35 of 36 wrong claims, and also doubted 25 of 36 that were true. So a warning is a reason to look, not proof of a mistake. [All results](wiki/stage-0.md#kinds-of-work-through-steps).
 
-**An older test** asked one question, without steps. It wanted every short-notice clause in 40 invented contracts:
+**An older test**, with version 0.2.0 on a laptop with an M-series chip, asked one question without steps. The times are rough. It wanted every short-notice clause in 40 invented contracts:
 
 | Model | Time | Contracts fully right | Clauses missed | Wrongly added |
 |---|---|---|---|---|
@@ -235,7 +235,7 @@ What still got through in the older test with `qwen3.5:4b` and the check: short 
 |---|---|
 | The desktop file as it is now: started and run up to your review on GitHub's own Mac and Windows computers, and a whole private job on Linux, all with a stand-in model | This version in the Claude app, or used by a person outside the project |
 | Jobs with steps, from the plan to saved files, with a stand-in model. The saved files opened in LibreOffice. One whole job with a real `qwen3.5:4b` on a Mac, up to saved Word files, and each kind of step in our larger test. All files were invented | Larger models in these jobs, a person using the Jobs screen on a Mac or PC, and the files in Word, Excel or Numbers |
-| Acting on websites, with made-up websites and a stand-in for the model, attacks included. A few tasks with a real 4B model on made-up websites. On a Mac it found opening hours and filled in an order up to the last button, but didn't manage a sign-up form. It followed planted orders wherever the settings let it | A real model on real websites, signing in by hand on a Mac, or Windows |
+| Acting on websites, with made-up websites and a stand-in for the model, attacks included. A few tasks with a real 4B model on made-up websites. On a Mac, on one practice website, it could read pages. It mostly filled in an order up to the last button, and failed at a sign-up form. It followed planted orders wherever the settings let it | A real model on real websites, signing in by hand on a Mac, or Windows |
 | Looking things up online, with stand-ins for the model and the websites, attacks included. Tried on a Mac with `qwen3.5:4b` and the real Parallel search: two lookups from made-up files, both answered correctly. Too few to say how often it works | Real files, how good the answers are in daily use, or Brave and SearXNG themselves |
 | How good your model is: the whole short check with one real 4B model, and our larger test with the same model. The short check was too kind about checking answers | Other models, LM Studio, and whether scores hold for real jobs |
 | The new Halfdoor window on one Mac, with `qwen3.5:4b` and invented files | The window on a real Windows PC |
@@ -280,7 +280,7 @@ Halfdoor answers more questions under **Help**. There, **Copy details for suppor
 
 If you're comfortable with a terminal, there is a [full check](docs/CHECK.md).
 
-Still stuck? [Open an issue](https://github.com/JacksonAndrews17/Halfdoor/issues). Leave out client names, file names and anything private, because issues are public.
+Still stuck? Write to [jacksonandrews569@gmail.com](mailto:jacksonandrews569@gmail.com), or [open an issue](https://github.com/JacksonAndrews17/Halfdoor/issues). Issues are public. Leave out client names, file names and anything private either way.
 
 ## Update it
 

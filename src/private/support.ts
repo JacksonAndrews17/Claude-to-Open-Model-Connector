@@ -10,8 +10,8 @@ import { known } from '../guide/catalog.ts';
 import { fromFile } from './news.ts';
 import type { PageModels, PageState } from './types.ts';
 
-/** Where people can write to. Empty until there is an address: the app then points to the public page for questions. */
-export const SUPPORT_EMAIL = '';
+/** Where people can write to. If it is empty, the app points to the public page for questions. */
+export const SUPPORT_EMAIL = 'jacksonandrews569@gmail.com';
 export const ISSUES = 'https://github.com/JacksonAndrews17/Halfdoor/issues';
 
 const SYSTEM: Partial<Record<NodeJS.Platform, string>> = { darwin: 'Mac', win32: 'Windows', linux: 'Linux' };

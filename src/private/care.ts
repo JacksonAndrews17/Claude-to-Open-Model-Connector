@@ -14,7 +14,7 @@ import { eraseFiles, measure } from './erase.ts';
 import type { AppInstaller } from './install.ts';
 import type { News } from './news.ts';
 import { specialistFiles } from './specialist-files.ts';
-import { ISSUES, SUPPORT_EMAIL, supportText } from './support.ts';
+import { ISSUES, supportText } from './support.ts';
 import type { PageErased, PageKeeps, PageModels, PageNews, PageState } from './types.ts';
 
 const MAIL_MS = 10_000;
@@ -86,7 +86,7 @@ export function createCare(o: CareOptions): Care {
       if (name === 'keeps') return state().then(keeps);
       if (name === 'support') return (async () => {
         const [page, models] = await Promise.all([state(), o.models?.state().catch(() => undefined)]);
-        return { text: supportText({ version: o.version, now: now(), events: events(), page, ...(models && { models }), check: !!specialistFiles(home), updates: readChoices(home).updates }), ...((SUPPORT_EMAIL as string) ? { email: SUPPORT_EMAIL } : {}) };
+        return { text: supportText({ version: o.version, now: now(), events: events(), page, ...(models && { models }), check: !!specialistFiles(home), updates: readChoices(home).updates }) };
       })();
       return undefined;
     },

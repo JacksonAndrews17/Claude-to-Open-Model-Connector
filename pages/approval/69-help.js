@@ -86,13 +86,13 @@
         el('h3', { class: 'day' }, 'Common problems'),
         el('div', { class: 'card lines answers' }, ANSWERS.map(([q, a]) => el('details', { class: 'line', 'data-q': q, open: open.has(q) }, el('summary', null, el('strong', { class: 'grow' }, q), icon('M6 9l6 6 6-6')), a.map((t) => el('p', null, t))))),
         el('section', { class: 'card' }, el('h3', null, 'Still stuck?'),
-          details && details.email ? el('p', null, 'Write to ', el('strong', null, bdi(details.email)), '. Say what you did and what happened.')
+          state.support_email ? el('p', null, 'Write to ', el('strong', null, bdi(state.support_email)), '. Say what you did and what happened, and leave out anything private.')
             : el('p', null, 'You can ask on Halfdoor\u2019s page on GitHub, which needs a free account there. Anyone can read it, so leave out names, file names and anything private.'),
           el('p', null, 'It helps to add a few details about this computer and Halfdoor. They hold no text from your files, no file or folder names and nothing that was hidden. You see them first, and nothing is sent from here.'),
           trouble ? el('p', { class: 'box bad', role: 'alert' }, safe(trouble)) : null,
           details ? el('div', { class: 'text file', tabindex: '0', role: 'region', 'aria-label': 'Details for support' }, safe(details.text)) : null,
           el('div', { class: 'row' }, details ? button('Copy details for support', copy, { fid: 'h-copy' }) : button('Show details for support', show, { fid: 'h-see' }),
-            details && details.email ? null : button('Ask on GitHub', () => act('askhelp', '/api/ask-help', {}, 'Open in your browser.'), { class: 'quiet', fid: 'h-ask' }))),
+            state.support_email ? null : button('Ask on GitHub', () => act('askhelp', '/api/ask-help', {}, 'Open in your browser.'), { class: 'quiet', fid: 'h-ask' }))),
         el('section', { class: 'card' }, el('h3', null, 'This version'),
           el('p', null, 'You have Halfdoor ' + plain(n.version || '') + '. ' + (n.newer ? 'Version ' + plain(n.newer.version) + ' is out' + (n.newer.security ? ', with a security fix.' : '.') : looked ? 'That is the newest.' : n.looked_at ? 'It was the newest on ' + clock(n.looked_at) + '.' : '')),
           el('p', { class: 'muted' }, 'Looking asks GitHub for the list of versions. Nothing about you or your files is sent.'),

@@ -31,7 +31,7 @@ const REPO = 'https://github.com/JacksonAndrews17/Halfdoor';
 /** The Markdown that PRIVACY.md uses. Anything else throws, so the page never shows half-converted text. */
 export function markdown(md: string): string {
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const href = (to: string) => /^(https:\/\/|#)/.test(to) ? to : /^[\w./-]+(#[\w-]+)?$/.test(to) ? `${REPO}/blob/main/${to}` : bad(to);
+  const href = (to: string) => /^(https:\/\/|#|mailto:[\w.+-]+@[\w.-]+$)/.test(to) ? to : /^[\w./-]+(#[\w-]+)?$/.test(to) ? `${REPO}/blob/main/${to}` : bad(to);
   const bad = (what: string): never => { throw new Error(`The privacy page can't show this Markdown: ${what}`); };
   const words = (s: string) => esc(s).split(/(`[^`]+`)/).map(part => {
     if (/^`[^`]+`$/.test(part)) return `<code>${part.slice(1, -1)}</code>`;

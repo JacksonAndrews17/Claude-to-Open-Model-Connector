@@ -17,13 +17,13 @@
     ask_per_job: 'Answers wait until the job is done. Then you read them together and send them with one press.',
     ask_if_flagged: 'Answers that look fine go straight to Claude. Halfdoor can miss things, so a private detail may go without you seeing it.',
     get auto() { return 'Every answer goes straight to Claude, with the details Halfdoor finds hidden. What it misses goes too. Only ' + (scansWait() ? 'scans and ' : '') + 'very long answers' + (limit('unfinished') === 'level' ? '' : ', and ones a check could not finish,') + ' wait for you.'; },
-    get bypass() { return 'Nothing is hidden or checked until the time you choose. ' + (scansWait() ? 'Only answers from scans wait for you. ' : '') + 'Use it only with invented files.'; }
+    get bypass() { return 'Nothing is hidden or checked until the time you choose. ' + (scansWait() ? 'Only answers from scans wait for you. ' : '') + 'Use it at your own risk.'; }
   };
   const STOPS_CHECKING = {
     ask_per_job: 'You will no longer see answers one at a time as they arrive. You read them together at the end, and one button can send them all.',
     ask_if_flagged: 'Answers that look fine will go to Claude without you reading them. The checks miss things.',
     auto: 'You will no longer read anything first, even answers with warnings. Only the automatic hiding stands between your files and Claude, and it misses things.',
-    get bypass() { return 'Nothing will be hidden, checked or held. Claude receives full answers until the time runs out. ' + (scansWait() ? 'Only answers from scans still wait for you. ' : '') + 'Use this only with invented files.'; }
+    get bypass() { return 'Nothing will be hidden, checked or held. Claude receives full answers until the time runs out. ' + (scansWait() ? 'Only answers from scans still wait for you. ' : '') + 'Use it at your own risk.'; }
   };
   const OPEN_WARNING = 'Claude will receive real file names and full answers from this folder. Nothing will be hidden or held for you.';
   const REASONS = {

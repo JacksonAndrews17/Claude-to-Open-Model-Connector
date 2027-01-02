@@ -214,6 +214,7 @@ test('only the signed-in window can delete, and after that it answers nothing', 
   const keeps = (await page.get('/api/keeps')).json;
   assert.deepEqual([keeps.folders, keeps.models], [1, []]);
   assert.doesNotMatch((await page.get('/api/support')).json.text, /docs|lw-private/);
+  assert.match((await page.get('/api/state')).json.support_email, /^[^@\s]+@[^@\s]+$/, 'Help names the address to write to');
   assert.equal((await page.post('/api/erase', { confirm: true })).json.ok, true);
   assert.equal((await page.get('/api/state')).status, 401);
   assert.equal(ended, 1);
