@@ -194,6 +194,7 @@ export const KindScore = z.strictObject({
   basis: z.enum(['guess', 'short_check', 'tested_by_us', 'own_files']).describe('guess: only from the model\'s size. short_check: small made-up tasks on this computer. tested_by_us: measured before release. own_files: answers the person marked.'),
   tasks: Count.describe('How many answers it rests on. 0 for a guess.'),
   when: z.iso.date().optional(),
+  note: z.string().max(300).optional().describe('What the share alone does not show. Take it into account.'),
   suggestion: z.enum(['good', 'check_more', 'better_elsewhere', 'not_tried']),
   doubted_right: z.strictObject({ doubted: Count, of: Count }).optional().describe('For check only: how many right answers the model did not accept in our own test. Missing if that was never measured. Many means that a doubt says little.'),
 });

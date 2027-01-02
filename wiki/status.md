@@ -20,6 +20,24 @@
 - **How a check is asked matters more than how hard it is.** Asked with a plain job and a form that holds only yes or no, the same model got 11 of those 20 claims, and let 6 of 10 wrong ones through. So a score is about jobs with steps, not about every way to ask.
 - **Are the tasks fair?** A Claude model that had seen only the questions did all 40 new ones. Its verdicts on the 20 claims matched ours. Of its 20 texts, the code first marked 17 as right, and the other three showed rules that were too strict. We then read every text the small model wrote, and corrected the marking in both directions: some rules were too strict, and one let a missing count through.
 
-Not yet tried: these scores beside our full test for jobs with steps, other models, LM Studio, and whether the score predicts how well real jobs go.
+**The final run.** On 2 January 2027, `qwen3.5:4b` (Ollama's ID 7f3251fa6878) ran the [second set](../fixtures/work-2/README.md) once, through steps, on a Mac, with version 45f9874. These figures now stand in Settings for exactly those model files, in place of the short check.
+
+| Work | Result | Pass mark | |
+|---|---|---|---|
+| Copy, fields | 493 of 546 (90.3%) | 95% | Missed |
+| Copy, whole files | 104 of 138 (75.4%) | 80% | Missed |
+| Sort | 115 of 118 (97.5%) | 90% | Passed |
+| Judge, averaged over each possible answer, then over 22 questions | 78.6% | 85% | Missed |
+| Write, texts without a fault found by code | 28 of 68 (41.2%) | 90% | Missed |
+| Check, claims judged right | 46 of 72 (63.9%) | 85% | Missed |
+| Check, wrong claims let through | 1 of 36 (2.8%) | at most 15% | Passed |
+
+These are the marks that the scores rest on. Over the whole run, two of nine marks were met.
+
+- **Judging:** the model tends to say yes when the right answer is no. It got 254 of 273 right where the answer was yes, and 104 of 133 where it was no. Counted plainly, 399 of 468 answers were right. That isn't the figure our mark is about.
+- **Checking:** it accepted only 11 of 36 right claims. So it catches mistakes, and doubts much that is fine.
+- **The short check was too kind about claims:** 19 of 20 there, 46 of 72 here. The app now says so beside that score for every other model. For writing it was 12 of 20 against 28 of 68.
+
+Not yet tried: other models on the second set, LM Studio, and whether the score predicts how well real jobs go.
 
 Run the tests with `npm install` and `npm test`. Node 22.18 or newer.

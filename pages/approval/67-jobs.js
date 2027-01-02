@@ -201,7 +201,7 @@
       const pc = (n) => Math.round(n * 100) + '%', known = s.suggestion !== 'not_tried', bar = el('span', { class: 'jobs-band' }, el('i'), el('b'));
       bar.firstChild.style.left = pc(s.low); bar.firstChild.style.width = pc(s.high - s.low); bar.lastChild.style.left = pc(s.right);
       const lo = Math.round(s.low * 10), hi = Math.round(s.high * 10);
-      return el('div', { class: 'jobs-meter' }, el('div', null, el('strong', null, KIND[s.kind]), el('span', { class: 'muted' }, BASIS[s.basis](s.tasks))), el('span', { 'aria-hidden': 'true' }, bar),
+      return el('div', { class: 'jobs-meter' }, el('div', null, el('strong', null, KIND[s.kind]), el('span', { class: 'muted' }, BASIS[s.basis](s.tasks)), s.note ? el('span', { class: 'muted' }, s.note) : null), el('span', { 'aria-hidden': 'true' }, bar),
         el('span', null, known ? outOf(s).replace(/^./, (c) => c.toUpperCase()) : 'Not sure yet', known && hi > lo ? el('span', { class: 'muted' }, 'Could be ' + lo + ' to ' + hi) : null));
     }
 

@@ -358,7 +358,7 @@ test('the suggested model is downloaded and then used', async t => {
   const list = s.suggested_models!, first = list[0]!;
   assert.ok(list.length >= 2 && list.length <= 4); assert.ok(new Set(list.map(m => m.maker)).size >= 2);
   assert.deepEqual([first.name, first.download_gb], ['qwen3.5:4b', 4]);
-  assert.match(first.about, /Our test: 33 of 40/); assert.match(first.speed!, /our estimate/); assert.match(first.license!, /Apache 2\.0/);
+  assert.match(first.about, /Our tests on invented files: 90% .*caught 35 of 36 wrong answers, but also doubted 25 of 36/); assert.match(first.speed!, /our estimate/); assert.match(first.license!, /Apache 2\.0/);
   assert.doesNotMatch(JSON.stringify(s), /m3|chip/i, 'the parts themselves are not passed on');
   // One that isn't on the list: said once, then done.
   s = await p.chat.step({ step: 'model', model: 'some-model' });
