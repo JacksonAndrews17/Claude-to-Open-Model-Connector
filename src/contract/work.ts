@@ -37,6 +37,15 @@ export const Value = z.union([
 ]);
 export type Value = z.infer<typeof Value>;
 
+/** One thing that holds, doesn't hold, or can't be told because it is not stated. */
+const Condition = z.strictObject({
+  value: z.strictObject({ step: StepId, field: Field }),
+  is: z.enum(['yes', 'no', 'stated', 'not_stated', '=', '!=', '<', '<=', '>', '>=']),
+  to: Value.optional().describe('Needed for =, !=, <, <=, > and >=, and only for those.'),
+  within: z.number().nonnegative().default(0),
+});
+export type Condition = z.infer<typeof Condition>;
+
 /**
  * What Halfdoor's own code can do. A closed list with settings, never code or a formula.
  * `of` names the earlier step whose rows it works on. A value it can't read as a number or a date is a doubt, never a guess.
@@ -48,6 +57,26 @@ export const CodeStep = z.discriminatedUnion('do', [
     within: z.number().nonnegative().default(0).describe('How far apart two numbers may be and still count as equal.'), into: Into.default('matches'),
   }),
   z.strictObject({ do: z.literal('date_difference'), from: Value, to: Value, unit: z.enum(['days', 'months', 'years']).default('days'), into: Into.default('days') }),
+  z.strictObject({
+    do: z.literal('shift_date'), from: Value.describe('The date to start from.'), by: Value.describe('A whole number. Text from a file such as "three (3) months" works too, and its own unit then counts.'),
+    unit: z.enum(['days', 'weeks', 'months', 'years']).default('days'), direction: z.enum(['later', 'earlier']).default('later'),
+    month_end: z.enum(['last_day', 'next_day']).default('last_day').describe('31 January and one month: last_day gives the last day of February, next_day gives 1 March.'), into: Into.default('date'),
+  }).describe('Works out a date, such as the last day to give notice. Counts calendar days.'),
+  z.strictObject({
+    do: z.literal('conditions'), need: z.enum(['all', 'any', 'none']), of: z.array(Condition).min(1).max(12), into: Into.default('holds'),
+  }).describe('Yes or no from several conditions. When something that matters is not stated, the answer stays empty and says so.'),
+  z.strictObject({
+    do: z.literal('changes'), of: StepId, match: z.array(Field).max(5).default([]).describe('Fields that say which rows are about the same thing, such as a contract number.'),
+    fields: z.array(Field).max(20).default([]).describe('What to compare. Left out, it only says whether the row is known.'),
+    against: z.union([
+      z.literal('earlier').describe('The row before it about the same thing, from any file. Needs all_together.'),
+      z.strictObject({ step: StepId }),
+      z.strictObject({ rows: z.array(z.record(z.string().min(1).max(80), z.union([z.string().max(200), z.number(), z.boolean()]))).min(1).max(500) }).describe('A list or values the person gave you, with the same field names.'),
+    ]),
+    order_by: Field.optional().describe('For earlier: the date or number that puts rows in order. Left out, the order of the files counts.'),
+    all_expected: z.boolean().default(false).describe('Every entry it is compared with should turn up. One that doesn\'t becomes a row that says missing.'),
+    into: Into.default('change'),
+  }).describe('Says same, different, missing or new for each row, and what changed in a second field that ends in _note.'),
   z.strictObject({ do: z.literal('duplicates'), of: StepId, fields: z.array(Field).min(1).max(10).describe('Rows that agree in all of these are duplicates.'), into: Into.default('duplicate') }),
   z.strictObject({ do: z.literal('in_file'), of: StepId, fields: z.array(Field).min(1).max(20).describe('Each of these has to stand in the file, word for word.'), into: Into.default('in_file') }),
   z.strictObject({ do: z.literal('sort_rows'), of: StepId, by: Field, order: z.enum(['up', 'down']).default('up') }),
@@ -62,10 +91,35 @@ export const codeReads = (c: CodeStep): string[] => {
   switch (c.do) {
     case 'compare': return of(c.left, c.right);
     case 'date_difference': return of(c.from, c.to);
+    case 'shift_date': return of(c.from, c.by);
+    case 'conditions': return c.of.flatMap(x => of(x.value, ...x.to ? [x.to] : []));
+    case 'changes': return [c.of, ...typeof c.against === 'object' && 'step' in c.against ? [c.against.step] : []];
     case 'join': return [c.left, c.right];
     default: return [c.of];
   }
 };
+
+/** What is wrong with the settings of a code step, beyond their form. */
+function codeProblem(c: CodeStep, over: 'each_file' | 'all_together'): string | undefined {
+  if (c.do === 'shift_date' && !codeReads(c).length) return 'it works out a date from two fixed values.';
+  if (c.do === 'conditions') for (const x of c.of) {
+    const asks = ['yes', 'no', 'stated', 'not_stated'].includes(x.is);
+    if (asks === (x.to !== undefined)) return asks ? `"${x.is}" looks at one value, so leave \`to\` out.` : `"${x.is}" needs \`to\`, the value to compare with.`;
+  }
+  if (c.do !== 'changes') return undefined;
+  if (!c.match.length && !c.fields.length) return 'say what to compare in `match` or `fields`.';
+  if (c.against === 'earlier') {
+    if (over !== 'all_together') return 'a file sees only itself, so comparing with earlier files needs `over: "all_together"`.';
+    if (!c.fields.length) return 'name the `fields` that may have changed.';
+    return c.all_expected ? 'all_expected is for a list or another step.' : undefined;
+  }
+  if (c.order_by) return 'order_by is only for `against: "earlier"`.';
+  if (c.all_expected && !c.match.length) return 'all_expected needs `match`.';
+  if ('step' in c.against) return c.against.step === c.of ? 'it compares a step with itself.' : undefined;
+  const { rows } = c.against, gap = [...c.match, ...c.fields].find(f => !rows.some(r => f in r)) ?? c.match.find(f => rows.some(r => !(f in r)));
+  if (gap) return `the rows in \`against\` have no "${gap}".`;
+  return !c.match.length && rows.length > 1 ? 'with more than one row in `against`, `match` has to say which belongs to what.' : undefined;
+}
 
 /** One step. It names the kind of work and never a model. */
 export const Step = z.strictObject({
@@ -102,6 +156,8 @@ export function stepsProblem(steps: readonly Step[]): string | undefined {
     together ||= s.over === 'all_together';
     if (together && s.uses.includes('file') && !s.code) return say('a step over all files together reads earlier steps, not files. Set `uses`.');
     if (together && s.code?.do === 'in_file') return say('in_file looks in one file, so it has to run for each file.');
+    const wrong = s.code && codeProblem(s.code, s.over);
+    if (wrong) return say(wrong);
     if (s.code?.do === 'compare' && s.kind !== 'check' && !codeReads(s.code).length) return say('it compares two fixed values.');
     for (const id of new Set([...s.uses, ...s.code ? codeReads(s.code) : []])) {
       if (id === 'file') continue;
@@ -229,6 +285,7 @@ export interface PlannedStep extends Step {
   chosen_by: 'person' | 'claude' | 'halfdoor';
   /** The model's score for this kind of work. Missing for code. */ score?: KindScore;
   /** Who else can do it. */ can: Helper[];
+  /** For code: what it does, in a sentence. */ says?: string;
 }
 export interface WorkJob {
   job_id: string; source: string; mode: Mode; title: string; /** How many files, if this is a trial. */ trial?: number; results_to: ResultsTo; /** Claude may see how far it is, as the person had chosen when it began. */ shows_progress?: true;

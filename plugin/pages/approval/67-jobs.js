@@ -187,7 +187,7 @@
     function step(j, s) {
       const warn = s.who !== 'local' || !s.score ? '' : s.score.suggestion === 'better_elsewhere' ? 'Your model often gets this kind of work wrong. Check every one.' : s.score.suggestion === 'not_tried' ? 'Your model hasn\u2019t been tried on this kind of work. Check these with care.' : '';
       const say = s.who === 'local' ? (s.score && s.score.suggestion !== 'not_tried' ? 'Likely ' + outOf(s.score) + (s.score.suggestion === 'check_more' ? ', so check some of them' : '') : '')
-        : s.who === 'code' ? 'Worked out by fixed rules, not by a model' : s.who === 'person' ? 'For you to do at the end, with the results in front of you'
+        : s.who === 'code' ? (s.says ? safe(s.says) + ' ' : '') + 'Worked out by fixed rules, not by a model' : s.who === 'person' ? 'For you to do at the end, with the results in front of you'
         : j.mode === 'private' ? 'Claude works only from what you choose to send' : 'Claude does this from the answers';
       const id = 'who-' + s.id;
       const pick = change && s.can.length > 1 ? el('select', { id, 'data-fid': id, on: { change: async (e) => { const to = e.target.value; e.target.blur(); await tell('/api/work-assign', { step: s.id, who: to }, 'Changed.'); } } },
