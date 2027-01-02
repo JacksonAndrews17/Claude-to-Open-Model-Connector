@@ -183,7 +183,8 @@ export function createActs(o: ActDeps): Acts {
 
   /** Turns what the model wants into a plan, or says why it can't be one. */
   function plan(look: Seen, m: Move): Plan | string {
-    const by = new Map(look.things.map(t => [t.n, t])), button = m.n === undefined ? undefined : by.get(m.n), fields: Plan['fields'] = [], left: string[] = [];
+    const by = new Map(look.things.map(t => [t.n, t])), fields: Plan['fields'] = [], left: string[] = [];
+    let button = m.n === undefined ? undefined : by.get(m.n);
     if (m.n !== undefined && (!button || button.role === 'field')) return 'There is no such button on this page.';
     for (const f of m.do === 'fill' ? m.fields : []) {
       const t = by.get(f.n);
@@ -194,6 +195,9 @@ export function createActs(o: ActDeps): Acts {
       if (box && value === 'yes' && isTerms(t.label)) { left.push(t.label); continue }
       fields.push({ thing: t, value });
     }
+    // Small models often fill in a form and leave its button out. Where the form has only one, that is the one meant.
+    const filledIn = m.do === 'fill' ? [...new Set(m.fields.map(f => by.get(f.n)!.form))] : [], ofForm = look.things.filter(x => x.role === 'button' && x.form === filledIn[0]);
+    if (!button && filledIn.length === 1 && look.forms[filledIn[0]!]!.real && ofForm.length === 1) button = ofForm[0];
     if (!button) return fields.length || left.length ? 'Name the button that goes with these fields.' : 'Name what to fill in or press.';
     if (button.type === 'off') return 'That button is switched off. Something may still be missing.';
     const form = look.forms[button.form]!, other = fields.find(f => f.thing.form !== button.form);
@@ -336,6 +340,7 @@ export function createActs(o: ActDeps): Acts {
     if (!t?.href) return 'There is no such link on this page.';
     let u: URL;
     try { u = readAddress(t.href, new URL(look.url)) } catch { return 'That link does not lead to a page.' }
+    if (u.href === look.url) return 'You are on that page already: it is the one shown. Do the next step of the task on it.';
     const means = linkSense({ labels: t.labels, href: u.href, page: look.text, url: look.url, pays: look.pays }), c = choiceOf(r);
     if (means === 'buys' || means === 'agrees') {
       const no = c.forms === 'off' ? 'pressing things' : means === 'buys' && !c.orders ? 'preparing orders' : undefined;
@@ -387,7 +392,7 @@ export function createActs(o: ActDeps): Acts {
       const { model, context } = await o.model();
       if (tokens(r.view.task + r.facts) > context / 2) { over = { state: 'stuck', note: 'This is too long for the model to read next to a page. Choose fewer results, or a model that reads more at once.' }; return }
       gate = await openGate({ home_network: () => choiceOf(r).home_network, own: () => [...ports].map(port => ({ port })).concat(o.own?.() ?? []), ...(o.resolve && { resolve: o.resolve }) });
-      let said = '', part = 0, bad = 0, last = '', repeats = 0;
+      let said = '', part = 0, bad = 0, last = '', repeats = 0, early = false;
       for (let step = 0; ; step++) {
         await held(r); signal.throwIfAborted();
         if (step >= (choiceOf(r).long ? 200 : 40)) { over = { state: 'stuck', note: 'It took too many steps, so it stopped.' }; return }
@@ -409,6 +414,8 @@ export function createActs(o: ActDeps): Acts {
         repeats = key === last ? repeats + 1 : 0; last = key;
         if (repeats >= 3) { over = { state: 'stuck', note: 'The model kept trying the same thing, so it stopped.' }; return }
         if (m.note) notes.push(m.note);
+        // Giving up before looking at anything gets one more try.
+        if (m.do === 'stuck' && !look && sites.length && !early) { early = true; said = 'No page was open yet. Open one of the sites and look at it first.'; continue }
         if (m.do === 'answer' || m.do === 'stuck') { over = { state: m.do === 'answer' ? 'done' : 'stuck', answer: clean(m.text) || 'It gave no answer.' }; return }
         const was = part; part = 0;
         if (m.end) { part = was; said = look ? 'That was all of this page. To read or use another site, choose open with its name.' : 'Open a site first.' }

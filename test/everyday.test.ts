@@ -103,12 +103,12 @@ test('the details for support hold no name, path, address or text, whatever thos
   const S = 'PURPLEWORD', e = (o: object) => ({ v: 1, seq: 1, ts: '2027-02-01T08:00:00Z', ...o }) as never;
   const text = supportText({
     version: '1.0.0', now: Date.parse('2027-02-01T09:00:00Z'), check: true, updates: 'on', platform: 'darwin', arch: 'arm64', system: `6.8.0-${S}-laptop`, node: 'v22.20.0', memoryGb: 16, file: true,
-    events: [e({ type: 'job.failed', job_id: S, error_code: 'model_offline', label: S, message: S }), e({ type: 'job.failed', job_id: S, error_code: S }), e({ type: 'job.done', job_id: S })],
+    events: [e({ type: 'job.failed', job_id: S, error_code: 'model_offline', label: S, message: S }), e({ type: 'job.failed', job_id: S, error_code: S }), e({ type: 'job.done', job_id: S }), e({ type: 'job.with_person', job_id: S, label: S })],
     page: { folders: [{ source: S, path: `/Users/${S}`, mode: 'private', level: 'ask_every' }, { source: S, kind: 'mail', mode: 'private', level: 'ask_every' }], jobs: [{ label: S, items: [{ text: S }] }], form_gone: [{ source: S, path: S }], stopped: false, model_off: true, other_computer: S } as never,
     models: { chosen: { name: `${S}:7b`, ready: false }, apps: [{ app: 'Ollama', models: [S, S] }], offers: [] } as never,
   });
   assert.doesNotMatch(text, /PURPLEWORD|Users/);
-  for (const line of ['Halfdoor 1.0.0, desktop download', 'Mac', '16 GB', 'Ollama with 2 models', 'not in Halfdoor\'s list, can\'t be reached', 'Model on another computer: yes', 'Private folders: 1, open folders: 0, mailboxes: 1', 'Answers waiting: 1', 'finished 1', 'stopped early 2', 'model_offline 1']) assert.ok(text.includes(line), `${line} in\n${text}`);
+  for (const line of ['Halfdoor 1.0.0, desktop download', 'Mac', '16 GB', 'Ollama with 2 models', 'not in Halfdoor\'s list, can\'t be reached', 'Model on another computer: yes', 'Private folders: 1, open folders: 0, mailboxes: 1', 'Answers waiting: 1', 'finished 1', 'kept in Halfdoor 1', 'stopped early 2', 'model_offline 1']) assert.ok(text.includes(line), `${line} in\n${text}`);
 });
 
 /* ---------- deleting everything ---------- */
