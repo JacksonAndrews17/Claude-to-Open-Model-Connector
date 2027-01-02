@@ -30,9 +30,9 @@
     <div class="card" id="drop">
       <div class="open">
         <button class="main" id="choose" type="button">Open a document</button>
-        <p>or drop it here. Word, PDF, text, or a photo or scan of a page. It stays in your browser.</p>
+        <p>or drop it here. Word, Excel, PDF, text, or a photo or scan of a page. It stays in your browser.</p>
       </div>
-      <input id="files" type="file" multiple hidden accept=".docx,.pdf,.txt,.md,.csv,.tsv,.eml,.jpg,.jpeg,.png,.webp,.heic,text/plain,image/*">
+      <input id="files" type="file" multiple hidden accept=".docx,.xlsx,.xlsm,.pdf,.txt,.md,.csv,.tsv,.eml,.jpg,.jpeg,.png,.webp,.heic,text/plain,image/*">
       <details><summary>Paste text instead</summary>
         <label for="paste">Your text</label>
         <textarea id="paste" rows="6" spellcheck="false"></textarea>
@@ -41,9 +41,11 @@
     </div>
     <p class="small" id="first">The first time, your browser downloads what it needs and keeps it. After that it starts in seconds.</p>
     <details id="levels"><summary>How carefully Halfdoor looks for private details: <b id="level-name"></b></summary>
+      <p class="small" id="using-start"><span></span></p>
       <fieldset><legend class="small">You can change this at any time. Each one is downloaded once, when you first use it.</legend><div id="level-list"></div></fieldset>
+      <div class="row" id="kept-chat" hidden><p class="small">The model that answers on this computer is in your browser.</p><button id="drop-chat" type="button">Remove it</button></div>
     </details>
-    <p class="small more">Halfdoor also comes as an app that reads whole folders and mail. <a href="https://halfdoor.app">Get Halfdoor for your computer</a></p>
+    <div class="ask app"><span><b>For more than a document or two, get the app.</b> It reads whole folders and mail, works in the background, and uses a larger model that runs on your own computer.</span><a class="button plain" href="https://halfdoor.app">Get Halfdoor for your computer</a></div>
   </section>
 
   <section id="cannot" hidden>
@@ -112,6 +114,12 @@
           <p id="none" hidden>No lines are chosen. Open your document below and tap the lines Claude may see.</p>
           <p class="small" id="tally"></p>
         </div>
+        <div class="card" id="offer-here" hidden>
+          <h2>Or get the answer here, and send nothing</h2>
+          <p>Your computer can answer this by itself. It suits a fact or a short summary. Claude is better at advice, writing and harder questions.</p>
+          <p class="small" id="offer-size"></p>
+          <div class="row end"><button id="answer-here" type="button">Answer here</button></div>
+        </div>
         <details class="card" id="whole"><summary>Add or take out lines</summary><p class="small">This is your whole document. Only you see it. Tap a line to add it or take it out.</p><div class="row end"><button id="every" type="button"></button></div><div id="source"></div></details>
       </div>
       <aside class="card">
@@ -123,6 +131,8 @@
         </form>
         <ul id="words" aria-label="Words you chose to hide"></ul>
         <label class="switch" id="asks"><input id="ask" type="checkbox">Ask me about words that might be private</label>
+        <div class="part" id="using"><p class="small"><span></span></p><button type="button"></button></div>
+        <p class="small part" id="app-more"><span></span> <a href="https://halfdoor.app" target="_blank" rel="noopener">Get Halfdoor for your computer</a></p>
       </aside>
     </div>
     <p class="caution"><b>Read it before you send it.</b> Hiding can miss things. It misses more than half of health details that are worded indirectly, and descriptions that give someone away. Halfdoor can also leave out a line that matters.</p>
@@ -132,13 +142,31 @@
     </div>
   </section>
 
+  <section id="here" hidden>
+    <h1 id="here-title" tabindex="-1">Answering on this computer</h1>
+    <p class="lead" id="here-question"></p>
+    <div class="card" id="here-busy">
+      <p id="here-state" role="status"></p>
+      <progress id="here-bar" max="100" aria-label="Progress"></progress>
+      <p class="small">Nothing is sent to Claude.</p>
+      <div class="row end"><button id="here-stop" type="button">Stop</button></div>
+    </div>
+    <div class="card"><div id="here-text"></div><p class="small" id="here-part" hidden>This document is long, so only the parts around the lines below were read.</p></div>
+    <div id="here-after" hidden>
+      <p class="caution"><b>Check it against your document.</b> A small model wrote this, and it can be wrong or leave something out. Nothing was sent to Claude.</p>
+      <details class="card" id="here-from"><summary>Lines to check it against</summary><ul id="here-lines"></ul></details>
+      <div class="row end"><button id="here-again" type="button">Open another document</button><button id="here-copy" type="button">Copy</button><button class="main" id="here-claude" type="button">Ask Claude instead</button></div>
+      <p class="small part" id="app-here"><span></span> <a href="https://halfdoor.app" target="_blank" rel="noopener">Get Halfdoor for your computer</a></p>
+    </div>
+  </section>
+
   <section id="done" hidden>
     <div class="card center">
       <svg class="tick" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M15 25l6.5 6.5L34 18"/></svg>
       <h1 id="done-title" tabindex="-1">Done. Go back to Claude and say it's sent.</h1>
       <p id="done-text"></p>
       <div class="row middle"><button id="undo" type="button">Take it back</button><button id="again" type="button">Send something else</button></div>
-      <p class="small" id="app" hidden><span></span> <a href="/computer" target="_blank" rel="noopener">See if it suits your computer</a></p>
+      <p class="small" id="app"><span></span> <a href="https://halfdoor.app" target="_blank" rel="noopener">Get Halfdoor for your computer</a></p>
     </div>
     <div class="card">
       <h2>Put the real details back</h2>

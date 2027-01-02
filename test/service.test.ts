@@ -93,11 +93,11 @@ test('the lines show early, chosen parts are read first, and reading less is onl
   assert.equal(pagesOf({ text: 'x' }).join(''), 'x'); assert.deepEqual(pagesOf({ text: 'a b', pages: ['a', 'b'] }), ['a', 'b']);
 });
 
-test('time left is never promised too short, and the app is suggested only for a reason', () => {
+test('time left is never promised too short, and the app is suggested for the most useful reason', () => {
   assert.deepEqual([3000, 21_000, 60_000, 121_000].map(timeLeft), ['A few seconds left.', 'About 30 seconds left.', 'About a minute left.', 'About 3 minutes left.']);
-  const usual = { files: 1, scanned: false, seconds: 5, times: 1 };
-  assert.equal(appReason(usual), undefined);
-  assert.deepEqual([{ files: 2 }, { scanned: true }, { seconds: 90 }, { times: 3 }].map(x => appReason({ ...usual, ...x })!.why), ['many', 'scan', 'long', 'again']);
+  const usual = { files: 1, scanned: false, health: false, seconds: 5, times: 1 };
+  assert.equal(appReason(usual).why, 'more');
+  assert.deepEqual([{ health: true, files: 2 }, { files: 2 }, { scanned: true }, { seconds: 90 }, { times: 3 }].map(x => appReason({ ...usual, ...x }).why), ['health', 'many', 'scan', 'long', 'again']);
 });
 
 test('the server takes only links it made, small answers, and deletes them after ten minutes', async () => {
@@ -232,4 +232,11 @@ test('doubtful words are asked about, and a low score alone hides nothing', () =
 test('a question about health is noticed, and others are not', () => {
   assert.ok(aboutHealth(['What medicines does the dog need?']));
   assert.ok(!aboutHealth(['How much is the rent?', 'notice period']));
+});
+
+test('rows of a spreadsheet stay whole, and the columns of names and phones in it are hidden', () => {
+  const row = (name: string, phone: string) => `${name} | ${phone} | Paid in full. Wants the early slot again next year, if there is one. ${'Ask again. '.repeat(25).trim()}`, text = `## Sheet: Crew\n\nCrew list\nName | Phone | Notes\n${[row('Oona Vey', '0455 11'), row('Bram Holt', '0455 12'), row('Ife Cole', '0455 13')].join('\n')}`;
+  assert.deepEqual(toLines(text), text.split('\n').filter(Boolean));
+  const out = result(pieces(prepare(text), choices));
+  for (const s of ['Oona', 'Holt', '0455 13']) assert.ok(!out.includes(s), `${s} in: ${out}`);
 });

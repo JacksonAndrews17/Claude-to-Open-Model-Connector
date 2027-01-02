@@ -31,7 +31,7 @@ Your browser locks the text before it leaves. We store it locked, without the ke
 
 ## On your own device
 
-The models stay in your browser's storage so they don't have to be downloaded again, with a note that they are there. Your browser also keeps how carefully you chose to look, and whether you turned off the questions about doubtful words. It also counts your first few documents and notes which suggestions about the app you have seen, so the page doesn't repeat them. None of this is sent anywhere. Clearing this site's data in your browser removes all of it. Your link stays in your browser's history. It stops working after an hour.
+The models stay in your browser's storage so they don't have to be downloaded again, with a note that they are there. Your browser also keeps the level you chose, how quickly this computer reads a page, and whether you turned off the questions about doubtful words. It also counts your first few documents, to suggest the app when it would suit you better. To pick a level, the page looks at what your browser says about the computer: whether it is a phone, its memory and its processor cores. None of this is sent anywhere. Clearing this site's data in your browser removes all of it. Your link stays in your browser's history. It stops working after an hour.
 
 ## Your choices
 

@@ -62,13 +62,14 @@ export function timeLeft(ms: number): string {
   return s < 8 ? 'A few seconds left.' : s < 55 ? `About ${Math.ceil(s / 10) * 10} seconds left.` : s < 90 ? 'About a minute left.' : `About ${Math.ceil(s / 60)} minutes left.`;
 }
 
-/** Why Halfdoor for the computer would do better with what the person just did. Without a reason the page doesn't bring it up. */
-export function appReason({ files, scanned, seconds, times }: { files: number; scanned: boolean; seconds: number; times: number }): { why: string; text: string } | undefined {
+/** What Halfdoor for the computer would do better with what the person just did. There is always something, and the most useful comes first. */
+export function appReason({ files, scanned, health, seconds, times }: { files: number; scanned: boolean; health: boolean; seconds: number; times: number }): { why: string; text: string } {
+  if (health) return { why: 'health', text: 'For documents about health, use Halfdoor for your computer. It missed fewer health details in our tests.' };
   if (files > 1) return { why: 'many', text: `You opened ${files} documents. Halfdoor for your computer can work through a whole folder in one go.` };
   if (scanned) return { why: 'scan', text: 'That was a scan. Halfdoor for your computer can read a folder of them by itself while you do something else.' };
   if (seconds >= SLOW) return { why: 'long', text: 'That took a while. Halfdoor for your computer works in the background, so you can close the page and get on.' };
-  if (times === 3) return { why: 'again', text: 'This is your third document here. If you do this often, Halfdoor for your computer can do a whole folder at once and keeps the job for next time.' };
-  return undefined;
+  if (times >= 3) return { why: 'again', text: 'You have used this page a few times. Halfdoor for your computer can do a whole folder at once and keeps the job for next time.' };
+  return { why: 'more', text: 'Halfdoor for your computer does more: whole folders and mail, with a larger model that runs on your own computer.' };
 }
 /** From this many seconds on, the page offers ways to make it shorter. */
 export const SLOW = 30;

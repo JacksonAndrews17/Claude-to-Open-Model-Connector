@@ -5,6 +5,8 @@
 /** A paragraph up to this long stays whole, such as a numbered clause. A longer one is split into sentences. */
 export const WHOLE = 320;
 const ENTRY = /^\s*(?:[-*•>#]|\d{1,3}[.)]\s|\(?[a-z]\)\s|\[?\d{1,2}[:/.]\d{2}|[^\s:]{1,20}:\s)/;
+/** A row of a table, as an Excel sheet or a Markdown table gives it. It is never joined or cut. */
+const ROW = /\|.*\|/;
 const SENTENCE = /.+?(?:(?<!\b(?:Mr|Mrs|Ms|Dr|Prof|St|No|no|vs|etc|e\.g|i\.e|approx|Ltd|Co|Inc))[.!?]["”’)]?(?=\s+["“(]?[\p{Lu}\p{N}])|$)/gsu;
 
 /** Joins lines that were only wrapped. Lists, forms, chats and tables keep one line each. */
@@ -17,8 +19,9 @@ function paragraphs(text: string): string[] {
     for (const [i, l] of lines.entries()) {
       // A wrapped line nearly fills the width, or stops in the middle of a sentence.
       const before = lines[i - 1];
-      const wrapped = !columns && before !== undefined && !ENTRY.test(l) && before.length > 45 && before.length > longest * .7 && !/[.!?:]\s*$/.test(before) && !before.includes(',,') && (before.match(/,/g)?.length ?? 0) < 4;
-      const sameParagraph = !columns && before !== undefined && !ENTRY.test(l) && before.length > 55 && longest < 100 && before.length > longest * .7;
+      const table = before !== undefined && (ROW.test(l) || ROW.test(before));
+      const wrapped = !columns && !table && before !== undefined && !ENTRY.test(l) && before.length > 45 && before.length > longest * .7 && !/[.!?:]\s*$/.test(before) && !before.includes(',,') && (before.match(/,/g)?.length ?? 0) < 4;
+      const sameParagraph = !columns && !table && before !== undefined && !ENTRY.test(l) && before.length > 55 && longest < 100 && before.length > longest * .7;
       if (wrapped || sameParagraph) out[out.length - 1] += ` ${l.trim()}`; else out.push(l.trim());
     }
     return out;
@@ -26,7 +29,7 @@ function paragraphs(text: string): string[] {
 }
 export function toLines(text: string, whole = WHOLE): string[] {
   return paragraphs(text).map(p => p.replace(/[ \t]+/g, ' ').trim()).filter(p => /[\p{L}\p{N}]/u.test(p))
-    .flatMap(p => p.length <= whole ? [p] : (p.match(SENTENCE) ?? [p]).map(s => s.trim()).filter(Boolean));
+    .flatMap(p => p.length <= whole || ROW.test(p) ? [p] : (p.match(SENTENCE) ?? [p]).map(s => s.trim()).filter(Boolean));
 }
 
 /** What the small model reads to judge one line: the line with a little of what stands before and after it. */
