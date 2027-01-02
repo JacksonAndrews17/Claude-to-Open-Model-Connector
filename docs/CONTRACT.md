@@ -60,8 +60,12 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
   empty. A file with no matching clause gives `items: []`, so the model is never forced to
   invent one. A task that wants one row per file never offers that (see `rows` below).
 - **Calendar dates only.** A text field marked `"format": "date"` drops a finding whose date is only a length of
-  time, such as "29 days". The same happens to a field called `date` when the instruction itself says to leave periods
-  or durations out. Anything that could be a date is kept. No other `format` is accepted.
+  time, such as "29 days". The same happens to a field for a date (`date`, `endDate`, `when`, a list called `dates`)
+  when the instruction leaves periods out or asks for calendar dates only. If the finding also holds a real date, only
+  the length of time goes. An answer in words, from a plain job or a step without fields, loses such lines too, but only
+  when the instruction asks for dates and nothing more. If no line is left it says "Nothing found.". Anything that could
+  be a date is kept. This is done by code (`src/core/dates.ts`), reads English words only, and asks the model nothing
+  extra. No other `format` is accepted.
 - **Results are untrusted.** Each page carries a fixed `note` saying so, because file text
   can hold instructions aimed at Claude.
 - **Page size** is 40,000 characters. Claude Code was reported to put a tool result of more than 50,000 in a file, and the rest of the answer needs room too.
