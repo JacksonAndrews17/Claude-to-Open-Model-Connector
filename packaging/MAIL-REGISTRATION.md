@@ -77,7 +77,7 @@ Google says restricted permissions take about six weeks. They may also need a ye
 >
 > Halfdoor does not use Google Workspace data to develop, improve or train any AI or machine learning model.
 >
-> Message text is treated as untrusted. The local model can only return text and has no tools, so instructions hidden in a message cannot make it act.
+> Message text is treated as untrusted. For messages, the local model can only return text. It has no tools and can't look anything up online, so instructions hidden in a message cannot make it act.
 >
 > Sign-in tokens stay on the user's computer, in memory. If the user asks to stay signed in, they are encrypted with AES-256-GCM, with the key held by the operating system. Tokens never reach Claude or a log.
 

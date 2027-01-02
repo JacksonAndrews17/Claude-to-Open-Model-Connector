@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import type { Config } from '../contract/config.ts';
 import { LwError } from '../contract/common.ts';
+import { OnlineChoice } from '../contract/online.ts';
 import { editConfig, loadConfig } from '../core/config.ts';
 import { ensureHome, replaceFile } from '../core/home.ts';
 
@@ -19,8 +20,10 @@ export type StartLevel = z.infer<typeof StartLevel>;
 /** `origin` is the one address agreed to, and `card` the hardware address of the computer that answered there then. */
 const Other = z.strictObject({ origin: z.url(), card: z.string().regex(/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/), before: z.strictObject({ base_url: z.url(), name: z.string() }).optional() });
 export type Other = z.infer<typeof Other>;
-const shape = { start_level: StartLevel, unread_chars: z.number().int().min(USUAL_CHARS).max(MOST_CHARS), other: Other, saved: z.literal(true) };
-export interface Agreed { start_level?: StartLevel; unread_chars?: number; other?: Other; /** Ollama may save what it reads, because Halfdoor can't prevent it here. */ saved?: true }
+/** What the local model may do on the web for one folder, tied to where that folder is. */
+const Web = OnlineChoice.extend({ root: z.string() });
+const shape = { start_level: StartLevel, unread_chars: z.number().int().min(USUAL_CHARS).max(MOST_CHARS), other: Other, saved: z.literal(true), online: z.record(z.string(), Web) };
+export interface Agreed { start_level?: StartLevel; unread_chars?: number; other?: Other; /** Ollama may save what it reads, because Halfdoor can't prevent it here. */ saved?: true; online?: Record<string, z.infer<typeof Web>> }
 
 const path = (home: string) => join(home, 'agreed.json');
 /** Anything missing or damaged counts as never agreed. */

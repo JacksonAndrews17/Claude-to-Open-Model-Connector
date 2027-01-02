@@ -399,3 +399,19 @@ test('the setup page lists folders only, so it never writes a rule for a mailbox
   const s = (await call(port, 'GET', '/setup/api/state', undefined, { 'x-lw-token': token })).json as GuideState;
   assert.deepEqual([s.folders, s.block.rules], [[], []]);
 });
+
+test('words from a mailbox never go online, whatever anyone asks for', async t => {
+  const r = await room(t, { model: blindModel(() => '{"items":[{"rate":"20"}]}') });
+  await r.connect('google');
+  r.choose('google', { days: 5 });
+  const free = { level: 'allow' as const, own_addresses: true, home_network: true };
+  assert.throws(() => r.core.online.setFolder('mail-1', free, true), code('unknown_source'));
+  const { job_id } = await r.core.startJob(me, { ...jobFor(), instruction: undefined, output_schema: undefined, trial: undefined, steps: [{ id: 'a', title: 'A', kind: 'judge', look_up: true, instruction: 'What is the rate?', output_schema: { type: 'object', properties: { rate: { type: 'string' } } } }] } as never);
+  const job = () => r.core.work.jobs().find(j => j.job_id === job_id)!;
+  assert.equal(job().online, undefined, 'the app offers no choice that does nothing');
+  assert.throws(() => r.core.work.goOnline(job_id, free), code('bad_input'));
+  r.core.work.start(job_id);
+  await until(() => job().state === 'done');
+  assert.deepEqual([r.core.online.history(), r.core.online.waiting()], [[], []]);
+  assert.ok(!r.model.requests.some(q => JSON.stringify(q).includes('You prepare')), 'nothing is even planned');
+});

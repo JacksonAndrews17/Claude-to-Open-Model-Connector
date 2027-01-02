@@ -141,6 +141,18 @@ The Jobs screen ([`67-jobs.js`](../pages/approval/67-jobs.js), with its calls in
 - **A trial from a waiting job:** "Read all" then starts that job, so none is left waiting for ever.
 - **Doubtful answers come first,** and a screen with a warning favors no button.
 
+### Looking things up online
+
+[`src/online`](../src/online) and [`look-up.ts`](../src/work/look-up.ts). A step can carry `look_up: true`. That only suggests: the person decides, in the window.
+
+- **The choice** is for a folder or one job: `off` (the start), `ask_each`, `ask_if_private` or `allow`. Two more are off at first: `own_addresses` (open addresses the model wrote) and `home_network` (let those lead to the home network). Anything looser needs `confirm: true`. Anything stricter counts at once, also for what already waits. A folder's choice is in `agreed.json`, tied to the place on disk, so a moved folder starts at `off`.
+- **The order is the protection.** First the model plans searches from the task and the file. Then Halfdoor checks the words, asks if it must, writes the line in `online.jsonl` and sends. Then it opens the first three pages in the search company's own order. Only then does the model see any page, in the question that gives the final answer. Nothing is sent after that, so a page can't start a search, choose a page or change what is sent. For the same reason a step that uses what another looked up can't look anything up itself.
+- **Checks on the words** are the hiding checks for an answer, and a look for four words in a row from the file, long codes, and addresses that carry words. At `allow` nobody is asked and only the quick checks run, for the list.
+- **Claude learns nothing of it.** No tool, event, status, error or receipt says what the choice is or what was looked up. In a private folder, results of a job with `look_up` stay with the person, a trial too, and `results_to: claude` is refused. In an open folder Claude gets the answer, as untrusted as any other.
+- **Pages** are fetched with GET, without cookies or sign-ins, up to 2 MB, 15 seconds and five redirects. Each name is turned into a number once and checked before the connection. Only public addresses on ports 80 and 443 are opened. With `home_network` the first address may be on the home network, but no page can redirect there. This computer itself is never opened.
+- **The search company is one file**, [`search.ts`](../src/online/search.ts). Another needs a `name` and a `search`.
+- **Mailboxes are left out.** Google and the person were told that messages are only read on this computer.
+
 ### Saving results
 
 [`src/files`](../src/files) turns a finished job into new files, when the person asks for it in the app. `createSaver` is the `Saver` of `work.ts`.
@@ -400,6 +412,7 @@ Only the Halfdoor app reaches these. Claude has no tool for them.
 | `jobs/` | Results of open-folder jobs, with origin tags. Private results are never written here |
 | `roles/` | The person's own worker roles. Optional |
 | `numbers.json` | How far the numbers in labels have got. Nothing about what they stand for |
+| `online.jsonl` | Every search and page a local model looked up: time, job, file, words, address and warnings. Real file names, for the person only |
 | `received.jsonl` | The exact text Claude received, with time, job and size. Names shown by `list_sources` have no job |
 | `receipts/` | One file per receipt |
 | `records.json` | When to delete old records. Missing until the person chooses |

@@ -142,3 +142,9 @@
 | 2027-01-01 | Halfdoor's own code is a closed list with settings, and a value it can't read is a doubt | A formula could be used to ask about a hidden amount, and a guess looks as sure as a right answer |
 | 2027-01-01 | Scores and checks only suggest. The suggestion never gives every step away | Local models are getting better, and the person decides |
 | 2027-01-01 | When doing an answer again fails, the earlier one stays | A worse round should never cost the person what they had |
+| 2027-01-02 | A local model may search the web and read pages, if the person allows it. Replaces "no model goes online". The owner asked for it | Some jobs need more than the files, and it is the person's model. It starts off, and every level is theirs to pick |
+| 2027-01-02 | All words are planned and sent before the model sees any page | A page can then spoil an answer but never cause a search. Filters for planted instructions miss too many to rely on |
+| 2027-01-02 | The pages to open are picked by the search company's order, not by the model | A model that picks could be talked into it by a title in the list |
+| 2027-01-02 | Search goes to Parallel for now, behind a small interface | It needs no account or key. Exa says it trains on queries, and Brave, Jina and Ollama need an account |
+| 2027-01-02 | Mailboxes can't look things up | The text for Google's review says messages are only read on this computer |
+| 2027-01-02 | Signing in, forms, sending and buying are not built, and there is no switch for them | A switch that does nothing would mislead |

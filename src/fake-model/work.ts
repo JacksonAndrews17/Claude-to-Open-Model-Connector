@@ -114,6 +114,7 @@ export function standInWork(): Work {
     mark(id, unit, mark: Mark) { job(id).marked[unit] = mark },
     saved(id) { job(id).unsaved = false },
     stop(id) { const j = job(id); if (j.state === 'running' || j.state === 'to_start') j.state = 'stopped' },
+    goOnline() {},
     discard(id) { jobs.splice(jobs.indexOf(job(id)), 1); results.delete(id) },
   };
 }

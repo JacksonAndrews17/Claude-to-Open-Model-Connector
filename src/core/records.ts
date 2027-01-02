@@ -38,6 +38,8 @@ export interface Records {
 export function createRecords(o: {
   home: string; log: EventLog; now: () => Date;
   onDeleted: (gone: { jobs: Set<string>; /** Lists of names went too. */ names: boolean }) => void;
+  /** Goes with the text Claude received. Not counted, because Claude can read the counts. */
+  onOld?: (before: string) => void;
 }): Records {
   const { home, log, now } = o;
   const events = () => log.read(0, Infinity).events;
@@ -102,6 +104,7 @@ export function createRecords(o: {
 
   function erase(before: string, kinds: RecordKind[], by: 'person' | 'server') {
     const f = find(before, kinds), counts = { received: 0, results: 0, receipts: 0 };
+    if (kinds.includes('received')) o.onOld?.(before);
     try {
       if (f.received) { write(receivedPath(home), f.keep.map(l => l + '\n').join('')); counts.received = f.received }
       for (const k of ['results', 'receipts'] as const) for (const { path } of f[k]) { rmSync(path, { force: true }); counts[k]++ }
