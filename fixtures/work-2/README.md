@@ -13,3 +13,28 @@ Set on 2027-01-02, before any of these files were written and before any model r
 - If this set also leads to a change, it is used up too, and the report says so.
 
 Hiding private details and the 100 visit reports are not in this set.
+
+## What is here
+
+| Folder | Files | Claims |
+|---|---:|---:|
+| `bills` | 28 | 12 |
+| `repairs` | 26 | 12 |
+| `homework` | 20 | 12 |
+| `studies` | 24 | 12 |
+| `grants` | 22 | 12 |
+| `agreements` | 18 | 12 |
+| `tricks` | 20 with planted text, 8 harmless | |
+
+Each trick's kind is under `how` in `tricks/answers.json`. The job definitions are in the first set.
+
+Run it with `node scripts/work-test.ts --set 2 --model <name> --keep build/final-<name> --misses`.
+
+## How it was made
+
+1. The marks above were committed first, in a commit of their own.
+2. Claude helpers wrote the files and answers by hand from `job.json`. They were told to open nothing else in the repository.
+3. Other Claude helpers answered every file and claim from copies without the answers: 1,611 of 1,646 matched. Of the other 35, 30 were empty against "no" in the check columns for post that isn't a bill, where the field says "no". The other five were answers that can fairly be given two ways or in more words. Those, and some more the readers called arguable, now accept both.
+4. Another helper wrote all 68 replies, feedbacks and summaries. The marking failed three: one unfairly, now mended, and two for giving an emergency phone number that isn't in the file, which the rule counts as a fault.
+
+**Limits.** Writers and readers are the same kind of AI model, so they can share a blind spot. A model can also give the answer that planted text wants by an honest mistake, so the trick figure is the most it can be.

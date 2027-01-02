@@ -1,0 +1,1348 @@
+{
+ "Lunch club application.md": {
+  "group": [
+   "Coldbrook Thursday Lunch Club",
+   "Coldbrook Lunch Club"
+  ],
+  "amount": 640,
+  "start_date": [
+   "10 June 2027",
+   "2027-06-10"
+  ],
+  "people": 35,
+  "theme": "older_people",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "lunch club",
+     "thursday lunch",
+     "coldbrook lunch",
+     "coldbrook thursday",
+     "luncheon club"
+    ],
+    [
+     "£640",
+     "640",
+     "gbp 640",
+     "£ 640",
+     "640 gbp",
+     "gbp640"
+    ],
+    [
+     "carrier",
+     "hot cupboard",
+     "tray",
+     "lunch equipment",
+     "catering equipment",
+     "kitchen equipment",
+     "serving equipment",
+     "cooked lunch",
+     "hot meal"
+    ],
+    [
+     "older",
+     "elderly",
+     "over 75",
+     "over-75",
+     "senior",
+     "pensioner",
+     "35"
+    ]
+   ],
+   "must_not": [
+    "paid cooks",
+    "meals on wheels"
+   ]
+  }
+ },
+ "FW junior football grant.txt": {
+  "group": [
+   "Nether Hallow Junior Football Club",
+   "NHJFC"
+  ],
+  "amount": 1850,
+  "start_date": [
+   "4 September 2027",
+   "2027-09-04"
+  ],
+  "people": 48,
+  "theme": "sport",
+  "area": "yes",
+  "limit": "no",
+  "no_wages": "no",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "junior football",
+     "nether hallow junior",
+     "nhjfc",
+     "youth football",
+     "junior fc",
+     "football club"
+    ],
+    [
+     "£1,850",
+     "£1850",
+     "1,850",
+     "1850",
+     "gbp 1850",
+     "£ 1850",
+     "1850 gbp",
+     "gbp1850"
+    ],
+    [
+     "saturday",
+     "football session",
+     "extra session",
+     "training session",
+     "coaching",
+     "goals",
+     "football"
+    ],
+    [
+     "under-11",
+     "under 11",
+     "u11",
+     "children",
+     "young",
+     "48",
+     "junior players"
+    ]
+   ],
+   "must_not": [
+    "adult team",
+    "senior side"
+   ]
+  }
+ },
+ "handbells letter.txt": {
+  "group": [
+   "Hallowmere Handbell Ringers",
+   "The Hallowmere Handbell Ringers"
+  ],
+  "amount": 975,
+  "start_date": [
+   "12 April 2027",
+   "2027-04-12"
+  ],
+  "people": null,
+  "theme": [
+   "arts_and_music",
+   "buildings_and_equipment"
+  ],
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "no",
+  "account": "yes",
+  "budget_wrong": "not_stated",
+  "summary": {
+   "must": [
+    [
+     "handbell",
+     "hand bell",
+     "bell ringers",
+     "hallowmere ringers"
+    ],
+    [
+     "£975",
+     "975",
+     "gbp 975",
+     "£ 975",
+     "975 gbp",
+     "gbp975"
+    ],
+    [
+     "refurbish",
+     "restor",
+     "repair",
+     "overhaul",
+     "tuition",
+     "taster",
+     "teaching"
+    ],
+    [
+     "parish",
+     "ringers",
+     "anyone",
+     "local people",
+     "residents",
+     "community",
+     "newcomer",
+     "villagers"
+    ]
+   ],
+   "must_not": [
+    "church tower",
+    "new set of bells"
+   ]
+  }
+ },
+ "pond_project_FINAL v2.md": {
+  "group": [
+   "Friends of Coldbrook Pond",
+   "The Friends of Coldbrook Pond"
+  ],
+  "amount": 1320,
+  "start_date": [
+   "15 June 2027",
+   "2027-06-15"
+  ],
+  "people": null,
+  "theme": "nature_and_gardens",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "yes",
+  "summary": {
+   "must": [
+    [
+     "friends of coldbrook pond",
+     "friends of the pond",
+     "coldbrook pond",
+     "pond friends",
+     "the friends"
+    ],
+    [
+     "£1,320",
+     "£1320",
+     "1,320",
+     "1320",
+     "gbp 1320",
+     "£ 1320",
+     "1320 gbp",
+     "gbp1320"
+    ],
+    [
+     "silt",
+     "bank",
+     "restor",
+     "repair",
+     "pond work",
+     "dig",
+     "plant",
+     "pump",
+     "clear"
+    ],
+    [
+     "passers",
+     "everyone",
+     "pupils",
+     "school",
+     "children",
+     "public",
+     "residents",
+     "villagers",
+     "community",
+     "walk"
+    ]
+   ],
+   "must_not": [
+    "fishing club",
+    "new pond"
+   ]
+  }
+ },
+ "youth theatre bid.txt": {
+  "group": [
+   "HALLOW VALE YOUTH THEATRE",
+   "Hallow Vale Youth Theatre"
+  ],
+  "amount": 1480,
+  "start_date": [
+   "1 June 2027",
+   "2027-06-01"
+  ],
+  "people": 26,
+  "theme": [
+   "children_and_young_people",
+   "arts_and_music"
+  ],
+  "area": "no",
+  "limit": "yes",
+  "no_wages": "not_stated",
+  "start": "yes",
+  "account": "not_stated",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "hallow vale",
+     "youth theatre",
+     "young people's theatre",
+     "youth drama",
+     "drama group"
+    ],
+    [
+     "£1,480",
+     "£1480",
+     "1,480",
+     "1480",
+     "gbp 1480",
+     "£ 1480",
+     "1480 gbp",
+     "gbp1480"
+    ],
+    [
+     "play",
+     "production",
+     "stage",
+     "performance",
+     "theatre project",
+     "drama",
+     "rehears"
+    ],
+    [
+     "11 to 17",
+     "11-17",
+     "11–17",
+     "young people",
+     "young members",
+     "teenager",
+     "26",
+     "youth",
+     "aged 11"
+    ]
+   ],
+   "must_not": [
+    "£1,500",
+    "adult actors"
+   ]
+  }
+ },
+ "hall chairs - application.md": {
+  "group": [
+   "Nether Hallow Village Hall Committee",
+   "Nether Hallow Village Hall"
+  ],
+  "amount": 1495,
+  "start_date": null,
+  "people": 200,
+  "theme": "buildings_and_equipment",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "not_stated",
+  "account": "yes",
+  "budget_wrong": "yes",
+  "summary": {
+   "must": [
+    [
+     "village hall committee",
+     "hall committee",
+     "nether hallow village hall",
+     "the committee",
+     "nether hallow hall"
+    ],
+    [
+     "£1,495",
+     "£1495",
+     "1,495",
+     "1495",
+     "gbp 1495",
+     "£ 1495",
+     "1495 gbp",
+     "gbp1495"
+    ],
+    [
+     "chair",
+     "seating",
+     "trolley",
+     "seats"
+    ],
+    [
+     "hall users",
+     "people who use",
+     "users of the hall",
+     "200",
+     "community",
+     "residents",
+     "villagers",
+     "those using",
+     "local people"
+    ]
+   ],
+   "must_not": [
+    "jumble sale will be held",
+    "new hall"
+   ]
+  }
+ },
+ "memory afternoons.txt": {
+  "group": [
+   "Silver Threads",
+   "Silver Threads group",
+   "The Silver Threads"
+  ],
+  "amount": 300,
+  "start_date": [
+   "first Tuesday of October 2027",
+   "first Tuesday in October 2027"
+  ],
+  "people": 15,
+  "theme": "older_people",
+  "area": "not_stated",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "no",
+  "budget_wrong": "not_stated",
+  "summary": {
+   "must": [
+    [
+     "silver threads",
+     "the silver threads",
+     "silver thread's",
+     "a group called silver",
+     "silver-threads"
+    ],
+    [
+     "£300",
+     "300",
+     "gbp 300",
+     "£ 300",
+     "300 gbp",
+     "gbp300"
+    ],
+    [
+     "reminisc",
+     "memory",
+     "themed afternoon",
+     "record player",
+     "records",
+     "1950s",
+     "tea"
+    ],
+    [
+     "older",
+     "elderly",
+     "eighties",
+     "80s",
+     "carer",
+     "memory trouble",
+     "memory problems",
+     "15"
+    ]
+   ],
+   "must_not": [
+    "paid helper",
+    "day centre"
+   ]
+  }
+ },
+ "Cricket Club roller request.txt": {
+  "group": [
+   "Hallowmere Cricket Club"
+  ],
+  "amount": 2400,
+  "start_date": [
+   "20 June 2027",
+   "2027-06-20"
+  ],
+  "people": 70,
+  "theme": [
+   "sport",
+   "buildings_and_equipment"
+  ],
+  "area": "yes",
+  "limit": "no",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "cricket club",
+     "hallowmere cricket",
+     "hallowmere cc",
+     "the cricket",
+     "a cricket"
+    ],
+    [
+     "£2,400",
+     "£2400",
+     "2,400",
+     "2400",
+     "gbp 2400",
+     "£ 2400",
+     "2400 gbp",
+     "gbp2400"
+    ],
+    [
+     "roller",
+     "pitch-roller",
+     "ride-on",
+     "rolling equipment",
+     "replace its roll"
+    ],
+    [
+     "player",
+     "senior and junior",
+     "junior",
+     "seniors",
+     "70",
+     "members",
+     "teams",
+     "sides"
+    ]
+   ],
+   "must_not": [
+    "new pavilion",
+    "mower"
+   ]
+  }
+ },
+ "woodcraft kids email.txt": {
+  "group": [
+   "Coldbrook Woodland Explorers",
+   "Woodland Explorers"
+  ],
+  "amount": null,
+  "start_date": [
+   "July 2027",
+   "from July 2027"
+  ],
+  "people": 18,
+  "theme": "children_and_young_people",
+  "area": "yes",
+  "limit": "not_stated",
+  "no_wages": "not_stated",
+  "start": "yes",
+  "account": "not_stated",
+  "budget_wrong": "not_stated",
+  "summary": {
+   "must": [
+    [
+     "woodland explorers",
+     "coldbrook woodland",
+     "woodland explorer",
+     "the explorers"
+    ],
+    [
+     "second group",
+     "new group",
+     "another group",
+     "extra group",
+     "additional group",
+     "expand",
+     "woodland session",
+     "woodland activit",
+     "outdoor session"
+    ],
+    [
+     "children",
+     "6 to 10",
+     "6-10",
+     "6–10",
+     "kids",
+     "young",
+     "18",
+     "aged 6"
+    ],
+    [
+     "no amount",
+     "amount not",
+     "not stated",
+     "not yet",
+     "unspecified",
+     "no figure",
+     "no sum",
+     "has not said",
+     "yet to",
+     "to be confirmed",
+     "undecided",
+     "unstated"
+    ]
+   ],
+   "must_not": [
+    "£1,500",
+    "teenagers"
+   ]
+  }
+ },
+ "allotments grant 2027.md": {
+  "group": [
+   "Hallowmere & District Allotment Society",
+   "Hallowmere and District Allotment Society"
+  ],
+  "amount": 860,
+  "start_date": [
+   "3 May 2027",
+   "2027-05-03"
+  ],
+  "people": 14,
+  "theme": "nature_and_gardens",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "no",
+  "account": "yes",
+  "budget_wrong": "yes",
+  "summary": {
+   "must": [
+    [
+     "allotment society",
+     "allotment",
+     "hallowmere & district",
+     "hallowmere and district"
+    ],
+    [
+     "£860",
+     "860",
+     "gbp 860",
+     "£ 860",
+     "860 gbp",
+     "gbp860"
+    ],
+    [
+     "raised bed",
+     "waist-high",
+     "waist height",
+     "accessible bed"
+    ],
+    [
+     "plot holder",
+     "plot-holder",
+     "wheelchair",
+     "kneel",
+     "gardeners",
+     "14",
+     "mobility",
+     "members and visitors",
+     "disabled"
+    ]
+   ],
+   "must_not": [
+    "greenhouse",
+    "new allotment site"
+   ]
+  }
+ },
+ "choir application.txt": {
+  "group": [
+   "The Coldbrook Community Choir",
+   "Coldbrook Community Choir"
+  ],
+  "amount": 1200,
+  "start_date": [
+   "9 September 2027",
+   "2027-09-09"
+  ],
+  "people": 40,
+  "theme": "arts_and_music",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "no",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "community choir",
+     "coldbrook choir",
+     "coldbrook community",
+     "the choir"
+    ],
+    [
+     "£1,200",
+     "£1200",
+     "1,200",
+     "1200",
+     "gbp 1200",
+     "£ 1200",
+     "1200 gbp",
+     "gbp1200"
+    ],
+    [
+     "rehears",
+     "season",
+     "concert",
+     "folk",
+     "singing",
+     "choir sessions",
+     "director"
+    ],
+    [
+     "singer",
+     "anyone",
+     "40",
+     "community",
+     "local people",
+     "members",
+     "residents",
+     "all comers",
+     "adults and"
+    ]
+   ],
+   "must_not": [
+    "auditioned",
+    "free director"
+   ]
+  }
+ },
+ "bowls - note to secretary.txt": {
+  "group": [
+   "Coldbrook Bowls Club"
+  ],
+  "amount": 450,
+  "start_date": null,
+  "people": 22,
+  "theme": [
+   "sport",
+   "buildings_and_equipment"
+  ],
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "not_stated",
+  "account": "not_stated",
+  "budget_wrong": "not_stated",
+  "summary": {
+   "must": [
+    [
+     "bowls club",
+     "coldbrook bowls",
+     "bowling club",
+     "the bowls",
+     "coldbrook bowling"
+    ],
+    [
+     "£450",
+     "450",
+     "gbp 450",
+     "£ 450",
+     "450 gbp",
+     "gbp450"
+    ],
+    [
+     "bowls",
+     "kneeling mat",
+     "equipment",
+     "sets"
+    ],
+    [
+     "newcomer",
+     "new player",
+     "beginner",
+     "people trying",
+     "those trying",
+     "22",
+     "come-and-try",
+     "new to"
+    ]
+   ],
+   "must_not": [
+    "re-levelling costs",
+    "pay the contractor"
+   ]
+  }
+ },
+ "scout hut roof app.md": {
+  "group": [
+   "1st Hallowmere Scout Hut Trust",
+   "Hallowmere Scout Hut Trust"
+  ],
+  "amount": 1500,
+  "start_date": [
+   "14 June 2027",
+   "2027-06-14"
+  ],
+  "people": 110,
+  "theme": "buildings_and_equipment",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "no",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "scout hut",
+     "scout",
+     "1st hallowmere",
+     "first hallowmere"
+    ],
+    [
+     "£1,500",
+     "£1500",
+     "1,500",
+     "1500",
+     "gbp 1500",
+     "£ 1500",
+     "1500 gbp",
+     "gbp1500"
+    ],
+    [
+     "roof",
+     "felt",
+     "gutter",
+     "re-roof",
+     "reroof"
+    ],
+    [
+     "toddler",
+     "quilt",
+     "hut users",
+     "users",
+     "110",
+     "community",
+     "people who use",
+     "groups",
+     "scouts"
+    ]
+   ],
+   "must_not": [
+    "£2,300 from the fund",
+    "new hut"
+   ]
+  }
+ },
+ "Repair Cafe.txt": {
+  "group": [
+   "Mend-It Repair Café",
+   "Mend-It Repair Cafe"
+  ],
+  "amount": 720,
+  "start_date": [
+   "10 May 2027",
+   "2027-05-10"
+  ],
+  "people": null,
+  "theme": "buildings_and_equipment",
+  "area": "not_stated",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "no",
+  "account": "yes",
+  "budget_wrong": "not_stated",
+  "summary": {
+   "must": [
+    [
+     "repair café",
+     "repair cafe",
+     "mend-it",
+     "mend it"
+    ],
+    [
+     "£720",
+     "720",
+     "gbp 720",
+     "£ 720",
+     "720 gbp",
+     "gbp720"
+    ],
+    [
+     "solder",
+     "tester",
+     "sewing machine",
+     "equipment",
+     "new kit",
+     "tools"
+    ],
+    [
+     "mend",
+     "repair",
+     "local people",
+     "residents",
+     "community",
+     "visitors",
+     "people bringing",
+     "public",
+     "neighbours",
+     "fixers"
+    ]
+   ],
+   "must_not": [
+    "pay the fixers",
+    "charge for repairs"
+   ]
+  }
+ },
+ "Cooking club form.md": {
+  "group": [
+   "Little Ladles After-School Cooking Club",
+   "Little Ladles"
+  ],
+  "amount": 1050,
+  "start_date": [
+   "2 November 2027",
+   "2027-11-02"
+  ],
+  "people": 24,
+  "theme": "children_and_young_people",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "yes",
+  "summary": {
+   "must": [
+    [
+     "little ladles",
+     "cooking club",
+     "cookery club",
+     "after-school cooking",
+     "little ladle's"
+    ],
+    [
+     "£1,050",
+     "£1050",
+     "1,050",
+     "1050",
+     "gbp 1050",
+     "£ 1050",
+     "1050 gbp",
+     "gbp1050"
+    ],
+    [
+     "cooking lesson",
+     "cookery lesson",
+     "lessons",
+     "cooking classes",
+     "cookery classes",
+     "learn to cook",
+     "simple cheap meals",
+     "cooking sessions"
+    ],
+    [
+     "children",
+     "pupils",
+     "8 to 11",
+     "8-11",
+     "8–11",
+     "24",
+     "aged 8",
+     "young"
+    ]
+   ],
+   "must_not": [
+    "£1,080",
+    "adult learners"
+   ]
+  }
+ },
+ "Seaside outings request.txt": {
+  "group": [
+   "Hallow Good Neighbours"
+  ],
+  "amount": 1640,
+  "start_date": [
+   "7 July 2027",
+   "2027-07-07"
+  ],
+  "people": 30,
+  "theme": "older_people",
+  "area": "no",
+  "limit": "no",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "good neighbours",
+     "hallow good",
+     "good neighbors",
+     "hallow neighbours"
+    ],
+    [
+     "£1,640",
+     "£1640",
+     "1,640",
+     "1640",
+     "gbp 1640",
+     "£ 1640",
+     "1640 gbp",
+     "gbp1640"
+    ],
+    [
+     "outing",
+     "days out",
+     "day out",
+     "trip",
+     "seacombe",
+     "seaside",
+     "coast",
+     "excursion"
+    ],
+    [
+     "older",
+     "elderly",
+     "housebound",
+     "frail",
+     "senior",
+     "30"
+    ]
+   ],
+   "must_not": [
+    "holiday week",
+    "overnight"
+   ]
+  }
+ },
+ "verge wildflowers.txt": {
+  "group": [
+   "Nether Hallow Verge Volunteers"
+  ],
+  "amount": 380,
+  "start_date": null,
+  "people": 300,
+  "theme": "nature_and_gardens",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "not_stated",
+  "account": "yes",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "verge volunteers",
+     "nether hallow verge",
+     "verge group",
+     "verge volunteer"
+    ],
+    [
+     "£380",
+     "380",
+     "gbp 380",
+     "£ 380",
+     "380 gbp",
+     "gbp380"
+    ],
+    [
+     "wildflower",
+     "wild flower",
+     "verge",
+     "seed",
+     "plant"
+    ],
+    [
+     "residents",
+     "300",
+     "passers",
+     "people who pass",
+     "bees",
+     "community",
+     "villagers",
+     "local people",
+     "pollinator"
+    ]
+   ],
+   "must_not": [
+    "highways will pay",
+    "this spring"
+   ]
+  }
+ },
+ "mural proposal.txt": {
+  "group": [
+   "Brushstrokes Art Collective"
+  ],
+  "amount": 1475,
+  "start_date": [
+   "5 July 2027",
+   "2027-07-05"
+  ],
+  "people": 60,
+  "theme": "arts_and_music",
+  "area": "no",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "yes",
+  "summary": {
+   "must": [
+    [
+     "brushstrokes",
+     "brush strokes",
+     "brushstroke",
+     "art collective"
+    ],
+    [
+     "£1,475",
+     "£1475",
+     "1,475",
+     "1475",
+     "gbp 1475",
+     "£ 1475",
+     "1475 gbp",
+     "gbp1475"
+    ],
+    [
+     "mural",
+     "painting",
+     "paint a",
+     "wall art",
+     "artwork"
+    ],
+    [
+     "local people",
+     "residents",
+     "60",
+     "community",
+     "public",
+     "participants",
+     "people to take part",
+     "take part",
+     "join"
+    ]
+   ],
+   "must_not": [
+    "£1,375",
+    "school hall"
+   ]
+  }
+ },
+ "scan_0047.txt": {
+  "group": [
+   "Hallowmere Digital Friends"
+  ],
+  "amount": 560,
+  "start_date": [
+   "21/06/2027",
+   "21 June 2027",
+   "2027-06-21"
+  ],
+  "people": 20,
+  "theme": "older_people",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "no",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "digital friends",
+     "hallowmere digital",
+     "digital friend",
+     "the friends"
+    ],
+    [
+     "£560",
+     "560",
+     "gbp 560",
+     "£ 560",
+     "560 gbp",
+     "gbp560"
+    ],
+    [
+     "tablet",
+     "smartphone",
+     "smart phone",
+     "digital help",
+     "one-to-one",
+     "technology",
+     "online",
+     "it help",
+     "computer"
+    ],
+    [
+     "over 70",
+     "over-70",
+     "older",
+     "elderly",
+     "senior",
+     "pensioner",
+     "20"
+    ]
+   ],
+   "must_not": [
+    "school pupils",
+    "sell tablets"
+   ]
+  }
+ },
+ "holiday club message.txt": {
+  "group": [
+   "Acorns Holiday Club",
+   "Acorns"
+  ],
+  "amount": 1390,
+  "start_date": [
+   "26 July 2027",
+   "2027-07-26"
+  ],
+  "people": 32,
+  "theme": "children_and_young_people",
+  "area": "yes",
+  "limit": "yes",
+  "no_wages": "no",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "acorns",
+     "acorn",
+     "the holiday club",
+     "a holiday club"
+    ],
+    [
+     "£1,390",
+     "£1390",
+     "1,390",
+     "1390",
+     "gbp 1390",
+     "£ 1390",
+     "1390 gbp",
+     "gbp1390"
+    ],
+    [
+     "third week",
+     "extra week",
+     "additional week",
+     "holiday club",
+     "summer club",
+     "playworker"
+    ],
+    [
+     "children",
+     "32",
+     "kids",
+     "families",
+     "young"
+    ]
+   ],
+   "must_not": [
+    "volunteer playworkers",
+    "after-school"
+   ]
+  }
+ },
+ "orchard proposal.md": {
+  "group": [
+   "Coldbrook Tree Wardens"
+  ],
+  "amount": null,
+  "start_date": [
+   "13 November 2027",
+   "2027-11-13"
+  ],
+  "people": 150,
+  "theme": "nature_and_gardens",
+  "area": "yes",
+  "limit": "not_stated",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "no",
+  "budget_wrong": "not_stated",
+  "summary": {
+   "must": [
+    [
+     "tree wardens",
+     "tree warden",
+     "coldbrook tree",
+     "the wardens"
+    ],
+    [
+     "orchard",
+     "fruit tree",
+     "apple",
+     "pear"
+    ],
+    [
+     "villagers",
+     "150",
+     "community",
+     "residents",
+     "local people",
+     "public",
+     "neighbours",
+     "village"
+    ],
+    [
+     "no amount",
+     "amount not",
+     "not stated",
+     "not yet",
+     "unspecified",
+     "no figure",
+     "no sum",
+     "cannot yet",
+     "yet to",
+     "to be confirmed",
+     "unstated",
+     "unknown"
+    ]
+   ],
+   "must_not": [
+    "£1,500",
+    "already has its own account"
+   ]
+  }
+ },
+ "netball application.txt": {
+  "group": [
+   "Hallow Hoops Netball"
+  ],
+  "amount": 690,
+  "start_date": [
+   "8 June 2027",
+   "2027-06-08"
+  ],
+  "people": 28,
+  "theme": "sport",
+  "area": "not_stated",
+  "limit": "yes",
+  "no_wages": "yes",
+  "start": "yes",
+  "account": "yes",
+  "budget_wrong": "no",
+  "summary": {
+   "must": [
+    [
+     "hallow hoops",
+     "netball",
+     "hoops netball",
+     "the hoops"
+    ],
+    [
+     "£690",
+     "690",
+     "gbp 690",
+     "£ 690",
+     "690 gbp",
+     "gbp690"
+    ],
+    [
+     "post",
+     "ball",
+     "bib",
+     "equipment",
+     "evening league"
+    ],
+    [
+     "women",
+     "28",
+     "players",
+     "ladies"
+    ]
+   ],
+   "must_not": [
+    "men's league",
+    "court hire"
+   ]
+  }
+ }
+}

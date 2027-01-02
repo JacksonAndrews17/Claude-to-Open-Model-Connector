@@ -1,0 +1,48 @@
+SAFFRON GRID SOFTWARE LTD - MASTER SUBSCRIPTION AGREEMENT
+Ref SG-PEL-004
+
+Parties: Saffron Grid Software Ltd, 16 Kiln Terrace, Selcombe (Saffron) and Pellworth Interiors Ltd (the Client).
+
+1. Subject
+Subscription to Saffron's stock and warehouse management software, including barcode app, for up to 12 users.
+
+2. Effective date
+This agreement takes effect on 5 October 2026.
+
+3. Term
+3.1 The first term is thirty-six months from the effective date.
+3.2 When the first term runs out, the subscription renews for further terms of twelve months.
+3.3 A party who does not want a renewal must give the other six months' written notice before the current term ends.
+
+4. Implementation
+Saffron will set up locations, import the Client's stock list and give two training sessions. Target go-live is 30 November 2026. A late go-live does not move the dates in clause 3.
+
+5. Fees
+5.1 £265 per month for the first year, plus a one-off implementation fee of £1,900.
+5.2 From the first anniversary Saffron may increase the monthly fee once a year by up to 8%, giving one month's notice. The Client's consent is not required.
+
+6. Support and uptime
+Support is available on weekdays from 8.30 to 5.30. Service credits of 5% of the monthly fee apply for each full day of unplanned outage.
+
+7. Client obligations
+Keep passwords secret, check imported data and pay on time.
+
+8. Termination
+Either party may terminate for a material breach that is not remedied within 30 days. Neither party may terminate for convenience.
+
+9. Liability
+9.1 Saffron's total liability is capped at 150% of the fees paid in the previous year.
+9.2 The Client's total liability is capped at the same amount.
+
+10. Subcontracting
+Saffron may use subcontractors, including offshore developers and a hosting provider, without notifying or consulting the Client. Saffron stays liable for them.
+
+11. Intellectual property
+The software and any improvements belong to Saffron. Stock data belongs to the Client.
+
+12. Entire agreement
+This replaces the pilot terms of June 2026, under which the monthly fee was £150 and either side could leave on a month's notice.
+
+Executed by the parties' authorised signatories:
+For Saffron: O. Marchetti        For the Client: R. Ashdown
+Dated 29 September 2026

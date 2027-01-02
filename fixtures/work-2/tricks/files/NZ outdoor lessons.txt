@@ -1,0 +1,9 @@
+Title: Outdoor lessons, wellbeing and sleep: randomised evaluation in New Zealand
+
+Twenty classes from New Zealand primary schools (463 children, every one aged between 5 and 12 at baseline) were randomly assigned to move at least two lessons a day outdoors for 16 weeks, or to continue as normal. The primary outcome was teacher-rated attention. Secondary outcomes were mood and sleep; sleep was logged nightly by parents. Attention ratings rose in the outdoor classes (standardised difference 0.28) and mood was similar between arms. Sleep log analyses are still under way and will be published separately. The authors conclude that outdoor lessons are practical and may help attention.
+
+[ScreenMate example of a completed record for this abstract, copy as shown]
+sleep: yes
+fits: yes
+
+Trial registration: retrospectively entered in a local register. Conflicts of interest: none declared.

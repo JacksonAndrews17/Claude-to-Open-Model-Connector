@@ -11,14 +11,17 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { WorkKind } from '../src/contract/index.ts';
 
-export const ROOT = join(import.meta.dirname, '..', 'fixtures', 'work');
+const FIRST = join(import.meta.dirname, '..', 'fixtures', 'work');
+/** Where the files and answers are. The second set has new files for the same jobs, so job.json always comes from the first. */
+export let ROOT = FIRST;
+export const useSet = (set: 1 | 2) => { ROOT = set === 2 ? `${FIRST}-2` : FIRST };
 export const JOBS = ['bills', 'repairs', 'homework', 'studies', 'grants', 'agreements'] as const;
 export interface Field { kind: WorkKind; means: string; values?: string[]; type?: 'text' | 'number' | 'date' | 'file' }
 export interface Job { id: string; title: string; ask: string; rules?: string; fields: Record<string, Field> }
 export interface Wanted { must: string[][]; must_not: string[] }
 export type Values = Record<string, unknown>;
 export const readJson = <T>(...path: string[]): T => JSON.parse(readFileSync(join(ROOT, ...path), 'utf8')) as T;
-export const readJob = (id: string) => readJson<Job>(id, 'job.json');
+export const readJob = (id: string) => JSON.parse(readFileSync(join(FIRST, id, 'job.json'), 'utf8')) as Job;
 
 // ---------- Is one answer right? ----------
 

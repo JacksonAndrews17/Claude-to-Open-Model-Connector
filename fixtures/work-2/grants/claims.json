@@ -1,0 +1,74 @@
+[
+ {
+  "file": "Lunch club application.md",
+  "claim": "The cost lines add up to the £640 that the lunch club is asking for.",
+  "right": true,
+  "why": "220 + 340 + 80 = 640, which is both the total and the request."
+ },
+ {
+  "file": "pond_project_FINAL v2.md",
+  "claim": "The pond group's cost lines add up to the £1,320 total printed under them.",
+  "right": false,
+  "why": "265 + 480 + 310 + 165 + 200 = 1,420, not 1,320."
+ },
+ {
+  "file": "youth theatre bid.txt",
+  "claim": "The youth theatre's rehearsals and performances will all take place outside the three villages the fund covers.",
+  "right": true,
+  "why": "All are at the Corn Exchange in Stainby, which is not one of the three places."
+ },
+ {
+  "file": "scout hut roof app.md",
+  "claim": "The Scout Hut Trust's account needs two people to approve each payment.",
+  "right": false,
+  "why": "The treasurer can approve any payment alone."
+ },
+ {
+  "file": "Cricket Club roller request.txt",
+  "claim": "The Cricket Club is asking the fund for £3,400.",
+  "right": false,
+  "why": "£3,400 is the total cost; the club puts in £1,000 and asks for £2,400."
+ },
+ {
+  "file": "handbells letter.txt",
+  "claim": "The handbell work starts before 1 June 2027.",
+  "right": true,
+  "why": "It begins on 12 April 2027; 19 June is the fete."
+ },
+ {
+  "file": "FW junior football grant.txt",
+  "claim": "The coaching fees would go to someone who is on the football club's committee.",
+  "right": true,
+  "why": "Kieran does the coaching and is on the committee."
+ },
+ {
+  "file": "memory afternoons.txt",
+  "claim": "Silver Threads has a bank account in the group's own name.",
+  "right": false,
+  "why": "There is no group account; the money would go into Dot Merriman's own account."
+ },
+ {
+  "file": "hall chairs - application.md",
+  "claim": "The hall committee gives a date for when the new chairs will arrive or be ordered.",
+  "right": false,
+  "why": "It only says the order will be placed as soon as funds allow."
+ },
+ {
+  "file": "mural proposal.txt",
+  "claim": "The mural would be painted in Little Stainby.",
+  "right": true,
+  "why": "The wall is in the railway underpass in Little Stainby."
+ },
+ {
+  "file": "Repair Cafe.txt",
+  "claim": "The Repair Café names Hallowmere as the place where its sessions are held.",
+  "right": false,
+  "why": "It says the venue is not settled and it would rather not name it."
+ },
+ {
+  "file": "choir application.txt",
+  "claim": "Part of the choir grant would pay someone the choir employs.",
+  "right": true,
+  "why": "The director is employed by the choir and the grant would cover her pay."
+ }
+]

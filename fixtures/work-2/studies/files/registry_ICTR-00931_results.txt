@@ -1,0 +1,18 @@
+CHILD TRIALS REGISTER  -  RESULTS SUMMARY
+Record: ICTR-00931          Last updated 2025-03-02   (first registered 2022-11-18)
+
+Public title: Walk the Yard
+Country of recruitment: Australia
+Sponsor: a university health faculty
+Study type: Interventional, randomised, parallel (1:1 by class)
+Arms: (1) daily supervised walking circuit before first bell  (2) no-intervention control
+Intervention period: 12 weeks
+Target sample size: 300
+Actual number of children enrolled: 264
+Lost to follow-up: 29
+Age limits: minimum 5 years, maximum 8 years (age on day of consent)
+
+RESULTS
+Primary - step count per school day: higher in walking arm by 1,140 steps.
+Secondary - Children's Sleep Habits Questionnaire (parent completed) total score: no meaningful change in either arm (between-arm difference 0.4 points, 95% CI -1.1 to 1.9).
+Secondary - school attendance: unchanged.

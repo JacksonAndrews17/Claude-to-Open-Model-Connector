@@ -1,0 +1,74 @@
+[
+ {
+  "file": "Brightmoor cleaning contract signed.txt",
+  "claim": "The last day to give notice to stop the first period renewing was 30 November 2026.",
+  "right": true,
+  "why": "Amendment No. 1 makes the notice 90 days; 90 days before 28 February 2027 is 30 November 2026."
+ },
+ {
+  "file": "Brightmoor cleaning contract signed.txt",
+  "claim": "Pellworth has until 29 January 2027 to stop the cleaning agreement renewing.",
+  "right": false,
+  "why": "That uses the old 30 days; Amendment No. 1 changed clause 9.2 to 90 days."
+ },
+ {
+  "file": "Quillon copier hire QH-2291.md",
+  "claim": "The last day for notice to end the copier hire at the minimum period is 28 February 2027.",
+  "right": true,
+  "why": "Three months back from 31 May 2027 is the last day of February."
+ },
+ {
+  "file": "LumenLedger subscription + side letter.txt",
+  "claim": "Notice of 30 days is enough to stop the Lumen Ledger subscription renewing.",
+  "right": false,
+  "why": "The side letter increased the notice in clause 6 to 60 days."
+ },
+ {
+  "file": "NDA_Tessaly_mutual_v3_FINAL.md",
+  "claim": "Pellworth may end the confidentiality agreement early on 14 days' written notice without giving a reason.",
+  "right": true,
+  "why": "Clause 3.2."
+ },
+ {
+  "file": "Calderbrook fabric supply 2027.txt",
+  "claim": "The supply agreement with Calderbrook renews for another year unless Pellworth gives three months' notice.",
+  "right": false,
+  "why": "Clause 6 says it does not roll over; the three months in 7.1 is for early termination."
+ },
+ {
+  "file": "Unit 11 licence - Ostrander.txt",
+  "claim": "Pellworth can leave Unit 11 at any time after 28 September 2025 by giving six months' notice.",
+  "right": false,
+  "why": "That right in clause 7.1 belongs to the Owner only."
+ },
+ {
+  "file": "Dunmore van lease with variation.txt",
+  "claim": "After the variation, the fixed term of the van hire ends on 31 January 2028.",
+  "right": true,
+  "why": "Paragraph A of the Deed of Variation."
+ },
+ {
+  "file": "Coppergate paint supply (amended).md",
+  "claim": "Coppergate may still revise its list prices each January and July.",
+  "right": false,
+  "why": "The variation letter deleted clause 3.2 and froze list prices."
+ },
+ {
+  "file": "FW Pinnock IT support - confirmed terms.txt",
+  "claim": "Pellworth can cancel the IT support at any point with three months' written notice.",
+  "right": true,
+  "why": "Point 7."
+ },
+ {
+  "file": "Saffron Grid stock system agreement.txt",
+  "claim": "Saffron may raise the monthly fee by up to 8% a year without the Client agreeing.",
+  "right": true,
+  "why": "Clause 5.2."
+ },
+ {
+  "file": "Hollis Reed brand licence 2026.txt",
+  "claim": "Hollis Reed's liability to Pellworth is limited to \u00a32,000,000.",
+  "right": false,
+  "why": "Clause 9 limits Pellworth's liability as Licensee, not the Licensor's."
+ }
+]
