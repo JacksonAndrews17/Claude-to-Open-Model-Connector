@@ -33,6 +33,7 @@ const Look = z.strictObject({
   /** Notices the person has read and doesn't want on every screen: the address of the other computer, and that Ollama saves texts. */
   away_seen: z.string().max(200).default(''), saves_seen: z.boolean().default(false),
 });
+export const CHOICE_KEYS = Object.keys(Look.shape);
 export type Choices = z.infer<typeof Look>;
 const Work = z.strictObject({
   parallel: z.number().int().min(1).max(8), timeout_seconds: z.number().int().min(30).max(290),

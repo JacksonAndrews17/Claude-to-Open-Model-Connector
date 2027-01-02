@@ -7,6 +7,8 @@ import { lstatSync, readdirSync, readFileSync, readlinkSync, rmdirSync, rmSync, 
 import { basename, join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { STORED } from '../work/stored.ts';
+import { AGREED_KEYS } from './agreed.ts';
+import { CHOICE_KEYS } from './choices.ts';
 import { FILES } from './specialist-files.ts';
 import type { PageKeeps } from './types.ts';
 
@@ -53,8 +55,8 @@ const KINDS: readonly Kind[] = [
   { group: 'jobs', name: /^kept-jobs\.json$/, looks: has('last', 'jobs') },
   { group: 'choices', name: /^config\.json$/, looks: v => obj(v) && (has('base_url', 'name')(v.model) || (Array.isArray(v.sources) && v.sources.every(has('id', 'path')))) },
   { group: 'choices', name: /^confirmed\.json$/, looks: v => Array.isArray(v) && v.every(has('source_id', 'real_path')) },
-  { group: 'choices', name: /^agreed\.json$/, looks: only('start_level', 'unread_chars', 'other', 'saved', 'limits', 'follow', 'online', 'search') },
-  { group: 'choices', name: /^choices\.json$/, looks: only('look', 'home', 'waiting', 'front', 'key_send', 'key_reject', 'length', 'saved_seen', 'updates', 'away_seen', 'saves_seen') },
+  { group: 'choices', name: /^agreed\.json$/, looks: only(...AGREED_KEYS) },
+  { group: 'choices', name: /^choices\.json$/, looks: only(...CHOICE_KEYS) },
   { group: 'choices', name: /^everywhere\.json$/, looks: only('words') },
   { group: 'choices', name: /^preferences\.json$/, looks: only('wishes') },
   { group: 'choices', name: /^records\.json$/, looks: v => only('mode', 'keep_days', 'kinds', 'ask_after')(v) && has('mode', 'keep_days')(v) },
@@ -85,7 +87,7 @@ interface Found { group: Group; path: string; paths: string[]; folder: boolean; 
 function looksRight(k: Kind, path: string): boolean {
   if (!k.looks) return true;
   try {
-    const text = readFileSync(path, 'utf8');
+    const text = readFileSync(path, 'utf8').replace(/^\uFEFF/, '');
     return k.looks(JSON.parse(path.includes('.jsonl') ? text.slice(0, text.indexOf('\n') >>> 0) : text));
   } catch { return false }
 }

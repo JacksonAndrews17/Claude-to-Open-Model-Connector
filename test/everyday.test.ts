@@ -141,7 +141,7 @@ test('every file the program keeps in its folder is listed, so nothing is left b
 const put = (home: string, files: Record<string, string>) => { for (const [f, text] of Object.entries(files)) { mkdirSync(dirname(join(home, f)), { recursive: true }); writeFileSync(join(home, f), text) } };
 const all = (dir: string) => readdirSync(dir, { recursive: true, withFileTypes: true }).filter(f => !f.isDirectory()).map(f => relative(dir, join(f.parentPath, f.name)).replaceAll('\\', '/')).sort();
 const OURS = {
-  'events.jsonl': '{"v":1,"seq":1,"ts":"x","type":"server.started"}\n', 'config.json': '{"model":{"base_url":"http://127.0.0.1:1/v1","name":"m"}}', 'records.json': '{"mode":"off","keep_days":30,"kinds":[]}', 'choices.json': '{"look":"dark"}',
+  'events.jsonl': '{"v":1,"seq":1,"ts":"x","type":"server.started"}\n', 'config.json': '\uFEFF{"model":{"base_url":"http://127.0.0.1:1/v1","name":"m"}}', 'records.json': '{"mode":"off","keep_days":30,"kinds":[]}', 'choices.json': '{"look":"dark"}',
   'choices.json.123.tmp': '{"look":"dark"}', 'jobs/job_1.jsonl': '{}', 'receipts/rcpt_1.json': '{}', 'kept-results/job_2.bin': 'x', 'models/details.onnx.part': 'x', 'runtime/node-v22.20.0.exe': 'x', 'mac-app/mac/Halfdoor.app/Contents/x': 'x', 'mac-app/mac/made-from': 'x', 'window/Local State': '{}', 'window/Default/History': 'x',
 };
 
