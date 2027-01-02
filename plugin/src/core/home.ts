@@ -12,6 +12,8 @@ export const eventsPath = (home: string) => join(home, 'events.jsonl');
 export const receivedPath = (home: string) => join(home, 'received.jsonl');
 export const receiptsDir = (home: string) => join(home, 'receipts');
 export const jobsDir = (home: string) => join(home, 'jobs');
+/** Results that stay with the person, if they chose to keep those on the disk. */
+export const storedDir = (home: string) => join(home, 'kept-results');
 /** When to delete old records. Only the approval page writes it. */
 export const recordsRulePath = (home: string) => join(home, 'records.json');
 export const socketPath = (home: string) => join(home, 'run.sock');

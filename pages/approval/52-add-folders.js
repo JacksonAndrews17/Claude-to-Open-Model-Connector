@@ -38,7 +38,7 @@
       again(a.confirm ? 'back' : 'add');
     };
     swap(ui.adder, [title,
-      el('p', { class: 'muted' }, 'Tick as many as you like. What you add is private: Claude gets nothing from it until you send it. Hidden files, and files and folders named like passwords or keys, are never read.'),
+      el('p', { class: 'muted' }, 'Tick as many as you like. What you add is private: Claude gets nothing from it until you send it. ' + (limit('files') === 'all' ? '' : 'Hidden files, and files and folders named like passwords or keys, are not read.')),
       a.places ? [el('h4', null, 'Usual places'), el('ul', { class: 'picks' }, [...a.places].sort((x, y) => x.broad - y.broad).map((p) => row('place:' + p.label, p.paths, safe(p.label), p.broad, p.added)))] : el('p', null, 'Looking\u2026'),
       b ? [el('h4', null, 'Or find a folder'), el('p', { class: 'muted' }, 'Looking in ', el('strong', null, bdi(parts(b.path).at(-1) || b.path))),
         el('div', { class: 'row' }, b.parent ? button('\u2191 Up one folder', () => go(b.parent, 'up'), { fid: 'up' }) : null),
@@ -47,7 +47,7 @@
       picked.length ? el('p', null, el('strong', null, 'Chosen: '), picked.map((c, i) => [i ? ', ' : '', bdi(c.name.startsWith('place:') ? c.name.slice(6) : parts(c.name).at(-1) || c.name)])) : null,
       a.error ? el('p', { class: 'box bad', role: 'alert' }, safe(a.error)) : null,
       a.confirm ? yesNo('Confirm adding a large area', el('strong', null, 'Let the local model read this much?'), [
-        ModelWhere() + ' may read documents anywhere in it: text, Word, PDF, Excel and CSV files, and saved emails. Claude can\'t. You pick the files for every job, and nothing goes to Claude until you send it, unless you choose otherwise.',
+        ModelWhere() + ' may read documents anywhere in it: text, Word, PDF, Excel and CSV files, and saved emails. Claude can\'t. ' + (limit('picking') === 'claude' ? 'Nothing' : 'You pick the files for every job, and nothing') + ' goes to Claude until you send it, unless you choose otherwise.',
         'Left out: system files, app data, hidden files, other people\'s accounts, and anything named like a password or key. A password written inside an ordinary document is not noticed, so look for those when you review.',
         'Your computer may ask you to allow access to places such as Desktop, Documents and Downloads. The name it shows may be \u201cnode\u201d.'],
         'Yes, add it', () => send(true), () => { a.confirm = false; again('add'); })

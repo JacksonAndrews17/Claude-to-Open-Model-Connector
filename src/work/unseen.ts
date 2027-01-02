@@ -1,6 +1,7 @@
 /**
  * Work that Claude must not notice: whole runs of a private folder, answers the person keeps for themselves, and the
- * checks on a private trial. It writes no event, shows in no status and uses no worker on the floor. It only
+ * checks on a private trial. So is each file's part of a private job that may look things up, even when Claude gets
+ * the answers, so nobody can tell a file that waited or was looked up from one that wasn't. It writes no event, shows in no status and uses no worker on the floor. It only
  * shares the model, so other jobs can be slower while it runs. LIMITATIONS.md says so.
  */
 import { LwError } from '../contract/index.ts';
@@ -10,7 +11,8 @@ import { Paused } from '../online/online.ts';
 import type { Engine, Piece, Plan } from './work.ts';
 
 export interface UnseenRun { root: string; model: ModelClient; modelName: string; context: number; wishes: string; length?: string }
-export interface UnseenJob { plan: Plan; pieces: Piece[]; run: UnseenRun; /** Everything is made already. */ checks?: true }
+export interface UnseenJob { plan: Plan; pieces: Piece[]; run: UnseenRun; /** Everything is made already. */ checks?: true;
+  /** Only the answers from single files are made here. The job goes on where Claude can follow it, and gets a code if the model can't be reached. Not called when it is stopped. */ then?(error?: ErrorCode): void }
 interface Going extends UnseenJob {
   queue: Piece[]; running: Map<Piece, AbortController>; tried: Map<Piece, string>; /** All files together are still to come. */ all: boolean;
   /** How answers were before this, for when doing them again comes to nothing. */ before: Map<Piece, Piece>;
@@ -42,7 +44,7 @@ export function createUnseen(o: {
     for (const a of g.running.values()) a.abort();
     restore(g);
     for (const x of g.pieces) { delete x.note; delete x.last }
-    o.work().ended(g.plan, status, error);
+    if (!g.then) o.work().ended(g.plan, status, error); else if (status !== 'cancelled') g.then(error);
   }
   /** An earlier answer is better than none. */
   function restore(g: Going) {
@@ -55,6 +57,7 @@ export function createUnseen(o: {
   function step(g: Going) {
     if (!going.has(g) || g.queue.length || g.running.size || g.parked.size) return;
     restore(g);
+    if (g.then) { end(g, 'done'); return }
     const { plan } = g, some = plan.pieces.some(x => x.done && !x.fail);
     if (g.all && some) { g.all = false; g.queue.push(plan.all); return }
     if (some && !plan.all.fail) end(g, 'done'); else end(g, 'failed', plan.all.fail ?? plan.pieces.findLast(x => x.fail)?.fail ?? 'internal');
@@ -69,7 +72,7 @@ export function createUnseen(o: {
       if (!live()) return;
       const ask = { ...r, signal: abort.signal };
       if (!g.checks || (all && work.output(p).over !== 'all_together')) await work.make(p, x, text, ask, { ...(scanned && { scanned }), ...(hint && { hint }), again: hint !== undefined || resumed });
-      if (live()) await work.check(p, x, text, ask);
+      if (live() && !g.then) await work.check(p, x, text, ask);
       delete g.since; delete g.told;
     } catch (e) {
       if (!live()) return;
@@ -96,9 +99,9 @@ export function createUnseen(o: {
   }
 
   return {
-    add({ plan, pieces, run, checks }) {
+    add({ plan, pieces, run, checks, then }) {
       const work = o.work(), files = pieces.filter(x => x !== plan.all), g: Going = {
-        plan, pieces, run, ...(checks && { checks }), queue: files, running: new Map(), tried: new Map(), parked: new Set(), resumed: new Set(), all: work.hasAll(plan),
+        plan, pieces, run, ...(checks && { checks }), ...(then && { then }), queue: files, running: new Map(), tried: new Map(), parked: new Set(), resumed: new Set(), all: !then && work.hasAll(plan),
         before: new Map([...pieces, plan.all].filter(x => x.done && !x.fail && !checks).map(x => [x, { ...x, outs: new Map(x.outs), doubts: [...x.doubts], edited: new Set(x.edited) }])),
       };
       if (!checks) plan.model = run.modelName;

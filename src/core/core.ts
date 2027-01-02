@@ -2,7 +2,7 @@ import { randomInt } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import {
-  LwError, MAX_PAGE_CHARS, MAX_UNITS, Steps, UNTRUSTED_NOTE, WITH_PERSON_NOTE,
+  LwError, MAX_PAGE_CHARS, MAX_UNITS, Steps, UNTRUSTED_NOTE, WITH_PERSON_NOTE, WITH_PERSON_PROGRESS_NOTE,
 } from '../contract/index.ts';
 import type { Actor, Config, ErrorCode, Event, Find, JobStatus, Mode, Origin, Progress, ResultItem, Scores, Step, ToolInput, ToolName, ToolOutput } from '../contract/index.ts';
 import type { Caller, LocalCore, ModelClient, ReadySource, Sources } from './api.ts';
@@ -32,7 +32,8 @@ import { createOwnOllama, savedByOllama } from './own-ollama.ts';
 import type { OwnOllama } from './own-ollama.ts';
 import { safeLine } from './patterns.ts';
 import { goneFromForm } from '../private/form.ts';
-import { readAgreed } from '../private/agreed.ts';
+import { atLeast, dropFollow, followOf, readAgreed, readLimits } from '../private/agreed.ts';
+import type { Follow, Limits } from '../private/agreed.ts';
 import { readChoices } from '../private/choices.ts';
 import { unreadChars } from '../private/agreed.ts';
 import { modelPlace, stillTheSame } from '../private/other-computer.ts';
@@ -55,11 +56,13 @@ import { UNCHOSEN } from '../setup.ts';
 import { budget, split, splitPages, tokens } from './split.ts';
 import { fits } from '../work/ask.ts';
 import { ALL_FILES, createWork, newPiece } from '../work/work.ts';
-import type { Piece, Plan } from '../work/work.ts';
+import type { Engine, Piece, Plan, Shown } from '../work/work.ts';
+import { createStored } from '../work/stored.ts';
 import { createUnseen } from '../work/unseen.ts';
 import { createOnline, Paused } from '../online/online.ts';
 import type { PageReader } from '../online/page.ts';
 import type { SearchService } from '../online/search.ts';
+import type { SearchDesk } from '../online/services.ts';
 import { lookAt, spoken } from '../online/words.ts';
 import { toCheck } from '../work/to-check.ts';
 
@@ -75,19 +78,29 @@ interface Job {
   results: ResultItem[]; failures: Failure[]; failed: number; done: number; withheld: number;
   /** Open jobs of one instruction: what doing pieces of it again takes. In memory only. */
   again?: { run: Run; units: Unit[]; rounds: Map<string, number> };
+  /** A private job with steps whose doubtful answers Claude hears about, as the person had chosen when it began. */
+  doubts?: true;
+  /** A private job that may look things up: its files are worked on where Claude can't see it, and then all at once it goes on. */
+  hidden?: 'working' | 'made';
+  /** Such a job as it was when it ended. What the person does with it afterwards is theirs, so Claude's view and its own rounds rest on this. */
+  then?: Plan;
   /** Missing for a job read back from the log after a restart. */
   run?: Run;
   wake: Set<() => void>;
 }
 interface Run {
   role: Role; instruction: string; shape?: Shape; /** The folder on disk when the job began. */ root: string; model: ModelClient; modelName: string; context: number; /** How the person asked for answers to be written, as it was when the job began. */ wishes: string;
-  /** A job with steps, and the texts of a private trial while it runs. */ plan?: Plan; texts?: { text: string; known: Secret[]; scanned?: boolean }[]; length?: string; /** Every file is read and the plan has its outcome. */ settled?: true; /** The piece that puts all files together. It waits for the others. */ last?: Unit;
+  /** A job with steps, and the texts of a private job while it runs, for an answer made from all of them. */ plan?: Plan; texts?: { rel: string; text: string; known: Secret[]; scanned?: boolean }[]; length?: string; /** Every file is read and the plan has its outcome. */ settled?: true; /** The piece that puts all files together. It waits for the others. */ last?: Unit;
 }
-/** A job whose results stay with the person. This is all Claude ever gets to see of it, so nothing in it changes. */
-interface Kept { id: string; source: string; mode: Mode }
+/** A job whose results stay with the person. This is all Claude gets to see of it, so nothing in it changes, unless the person had chosen to show progress when it began. */
+interface Kept { id: string; source: string; mode: Mode; progress?: Shown }
 interface Slot { n: number; state: 'idle' | 'working' | 'retrying'; since: string; role?: string; job?: string; unit?: { id: string; index: number; of: number } }
 
 const ENDED: ReadonlySet<JobStatus> = new Set(['done', 'failed', 'cancelled']);
+/** What Claude hears of a doubt in a private folder. Never why, because that can hold a real name. */
+const DOUBTFUL = 'A check on the person\'s computer found something to look at here.';
+/** Searching more than this for private details would take a local model hours. */
+const MOST_TOGETHER = 4_000_000;
 const OWN_JOBS = 900_000_000, STAY_MS = 24 * 60 * 60_000;
 const server = { kind: 'server' } as const;
 const claude = (c: Caller) => ({ kind: 'claude', id: safeLine(c.app || 'unknown', 64) }) as const;
@@ -110,7 +123,7 @@ export interface CoreOptions {
   /** For tests: fixed scores. */
   scores?: Scores;
   /** For tests: a stand-in for the web. */
-  online?: { search?: SearchService; read?: PageReader };
+  online?: { search?: SearchService | SearchDesk; read?: PageReader };
 }
 
 export async function createCore(o: CoreOptions): Promise<LocalCore> {
@@ -120,8 +133,11 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   for (const d of [jobsDir, receiptsDir]) mkdirSync(d, { recursive: true, mode: 0o700 });
 
   const scans: Scans = new Map(), numbers = createNumbers(home);
+  let limits!: Limits;
   let cfg!: Config, sources!: Sources, model!: ModelClient, levels: Levels | undefined, stamp = '';
   const own = o.own ?? createOwnOllama({ atOnce: () => cfg.model.max_parallel }), savedAt = o.savedAt ?? savedByOllama;
+  let engine: Engine | undefined;
+  const stored = createStored({ home, on: () => limits.keep_results === 'disk' });
   /** The model app here would save what it reads, and Halfdoor's own copy of it can't be used. */
   let saves = false;
   const mustChoose = () => saves && !readAgreed(home).saved;
@@ -131,6 +147,9 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     if (s === stamp) return;
     const next = loadConfig(home);
     if (cfg?.model.base_url !== next.model.base_url || cfg.model.name !== next.model.name) saves = false;
+    const had = (limits as Limits | undefined)?.keep_results;
+    limits = readLimits(home);
+    if (limits.keep_results === 'memory') stored.clear(); else if (had === 'memory') engine?.keepAll();
     cfg = next; sources = createSources(next, home, scans, mail);
     // An open folder can use a computer that only the settings file names, as it always could. A private one is refused then.
     const place = modelPlace(home, next);
@@ -138,6 +157,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       place === 'here' ? { ollama: own, allowed: () => readAgreed(home).saved === true, told: x => { saves = x } } : undefined); stamp = s;
     levels?.folders(); // Notes any setting that became stricter.
   };
+  /** For where a settings file that can't be read must not get in the way. The last good settings stay in force. */
+  const again = () => { try { reload() } catch { /* said where it matters */ } };
   const mail = createMail({ home, now, apps: () => cfg.mail_apps, emit: e => { log.append(e) }, onRemoved: id => { removed(id); reload() }, ...o.mail });
   reload();
 
@@ -147,7 +168,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const gate = levels = createLevels({ home, emit: e => { log.append(e) }, now, onChange: id => desk.levelChanged(id) });
   const specialist = createSpecialist(o.specialist ?? (() => specialistFiles(home)));
   const desk = createDesk({
-    levels: gate, specialist, numbers, emit: e => { log.append(e) }, now, expiresMinutes: () => cfg.approval.expires_minutes, maxChars: () => unreadChars(home, cfg),
+    levels: gate, specialist, numbers, emit: e => { log.append(e) }, now, expiresMinutes: () => cfg.approval.expires_minutes, maxChars: () => unreadChars(home, cfg), limits: () => readLimits(home),
     onWaiting: () => core.onWaiting?.(), onChange: id => { const j = jobs.get(id); if (j) { settle(j); j.wake.forEach(f => f()) } },
   });
   /** On this computer, or on the one other computer the person agreed to. */
@@ -190,7 +211,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     return pool.filter(f => out.includes(f));
   }
   /** Jobs the person starts for themselves. Claude gets no number that would show there was one. */
-  let ownJobs = OWN_JOBS;
+  let ownJobs = Math.max(OWN_JOBS, ...stored.load().map(p => num(p.id)));
   /** Ending the process loses answers that are only in memory. A fixed time, because anything else would tell whether the person saved them. */
   let keepUntil = 0;
   const stay = () => { keepUntil = Date.now() + STAY_MS };
@@ -211,12 +232,13 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       return from.readAll(p.source, rel, { signal });
     },
   });
-  const web = createOnline({ home, now, rootOf: id => { try { reload(); const s = sources.get(id); /* Mail stays out: what Google was told is that messages are only read on this computer. */ return s.ready && s.kind !== 'mail' ? s.root : undefined } catch { return undefined } }, onWaiting: () => core.onWaiting?.(), ...o.online });
-  const inMail = (id: string) => cfg.sources.some(s => s.id === id && s.mail);
+  /** Gmail stays out: the text for Google's review says that its messages are only read on this computer. */
+  const gmail = (id: string) => cfg.sources.some(s => s.id === id && s.mail?.provider === 'google');
+  const web = createOnline({ home, now, rootOf: id => { try { reload(); const s = sources.get(id); return s.ready && !gmail(id) ? s.root : undefined } catch { return undefined } }, onWaiting: () => core.onWaiting?.(), ...o.online });
   const webJob = (p: Plan) => ({ id: p.id, source: p.source, root: p.root, title: p.title });
   const work = createWork({
     web: {
-      of: p => web.of(webJob(p)), set: (p, c) => web.setJob(webJob(p), c), view: p => inMail(p.source) ? undefined : web.view(webJob(p)), copy: web.copy, end: web.end, forget: web.forget,
+      of: p => web.of(webJob(p)), set: (p, c) => web.setJob(webJob(p), c), view: p => gmail(p.source) ? undefined : web.view(webJob(p)), copy: web.copy, again: web.again, end: web.end, forget: web.forget,
       look: (p, x, want, text, ask) => web.look(webJob(p), {
         file: x.rel, ...want, signal: ask.signal,
         // The same search for private details as for an answer that goes to Claude. Nobody is asked at the loosest level, so the model isn't either.
@@ -226,6 +248,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         },
       }),
     },
+    stored, anyRounds: () => limits.rounds === 'any',
     scores, model: () => cfg.model.name, pick: pickFiles, newId: () => `job_${++ownJobs}`,
     halt(p) { unseen.halt(p); const j = jobs.get(p.id); if (j) end(j, 'cancelled', { kind: 'person' }) },
     async readText(source, rel) {
@@ -247,6 +270,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       unseen.add({ plan, pieces, run: { root: plan.root, model: use, modelName: name, context, wishes, length } });
     },
   });
+  engine = work;
   function checkRoom(p: Plan, context: number, wishes: string) {
     for (const s of work.planned(p)) if (s.who === 'local' && !fits({ ...s, asked: p.asked.get(s.id)!, ...(p.shapes.has(s.id) && { shape: p.shapes.get(s.id)! }) }, { context, wishes })) throw new LwError('too_large', `The instruction of step "${s.id}" is too long for this model.`);
   }
@@ -256,14 +280,14 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const SEARCH_KEEP_MS = 10 * 60_000, MOST_OPEN_SEARCHES = 3;
   const forget = (k: string) => { searches.get(k)?.search.stop(); searches.delete(k) };
   const sweepSearches = () => { for (const [k, s] of searches) if (Date.now() >= s.until) forget(k) };
-  async function searchFor(s: ReadySource, find: Find, nameOf: (rel: string) => string, signal?: AbortSignal) {
+  async function searchFor(s: ReadySource, find: Find, nameOf: (rel: string) => string, signal?: AbortSignal, textOnly?: ReadonlySet<string>) {
     sweepSearches();
-    const k = JSON.stringify([s.id, s.root, s.mode, find]), until = Date.now() + SEARCH_KEEP_MS;
+    const k = JSON.stringify([s.id, s.root, s.mode, find, [...textOnly ?? []]]), until = Date.now() + SEARCH_KEEP_MS;
     let held = searches.get(k);
     if (!held) {
       if (searches.size >= MOST_OPEN_SEARCHES) throw new LwError('still_searching', 'Several searches are already running. Finish those first.');
       const read = async (rel: string) => { const now = sources.get(s.id); if (now.root !== s.root || now.mode !== s.mode) throw new LwError('path_blocked', 'That folder has changed.'); return typedText(sources, s.id, rel) };
-      searches.set(k, held = { search: startSearch({ find, files: async () => (await sources.list(s.id)).files, read, nameOf }), until });
+      searches.set(k, held = { search: startSearch({ find, files: async () => (await sources.list(s.id)).files, read, nameOf, ...(textOnly && { textOnly }) }), until });
     }
     held.until = until;
     const { search } = held;
@@ -279,14 +303,14 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   }
   /** Nothing about a source that is gone stays in memory. Its id may be used again. */
   function removed(source: string) {
-    for (const j of jobs.values()) if (j.source === source) { end(j, 'cancelled', { kind: 'person' }); delete j.again }
+    for (const j of jobs.values()) if (j.source === source) { end(j, 'cancelled', { kind: 'person' }); delete j.again; delete j.then }
     work.dropSource(source); web.forgetSource(source); tried.delete(source); asks.drop(source); for (const k of searches.keys()) if (JSON.parse(k)[0] === source) forget(k);
     desk.forgetNames(source); copies.clear(source); preview.forget(); chat.clear();
   }
   const folders = createFolders({
     home, levels: gate, emit: e => { log.append(e) },
     onChange(gone) {
-      if (gone !== undefined) removed(gone);
+      if (gone !== undefined) { dropFollow(home, gone); removed(gone) }
       reload();
       // The person is here now, in case the system asks them whether we may look inside.
       for (const s of sources.all()) if (s.ready && s.kind === 'folder' && !sources.peek(s)) void sources.list(s.id, 0).catch(() => {});
@@ -310,7 +334,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   });
   const saver = createSaver({
     source(id) { reload(); if (stopped) throw new LwError('floor_stopped', 'Everything is stopped. Press Start again first.'); return sources.get(id) },
-    config: () => { reload(); return cfg },
+    config: () => { reload(); return cfg }, replaces: () => limits.same_name === 'replace',
   });
   gate.folders();
   log.append({ type: 'server.started', actor: server, version: o.version ?? '0.0.1' });
@@ -353,6 +377,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
 
   function end(j: Job, status: 'done' | 'failed' | 'cancelled', actor: Exclude<Actor, Local>, error?: ErrorCode) {
     if (ENDED.has(j.status)) return;
+    if (j.hidden === 'working') { delete j.hidden; unseen.halt(j.run!.plan!) }
     j.status = status; j.queue = [];
     if (j.mode === 'private' && j.run) { desk.drop(j.id); j.withheld = desk.counts(j.id).withheld }
     const live = [...j.running.values()];
@@ -363,7 +388,11 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     else if (status === 'cancelled') log.append({ type: 'job.cancelled', ...base, actor });
     else { j.error = error ?? 'internal'; log.append({ type: 'job.failed', ...base, actor: server, error_code: j.error }) }
     live.forEach(a => a.abort());
-    if (j.run?.plan && !j.run.settled) work.ended(j.run.plan, status, j.error);
+    if (j.run?.plan && !j.run.settled) {
+      work.ended(j.run.plan, status, j.error);
+      // A job that stops early has a first run too, and what the person does after it is theirs.
+      if (j.doubts) j.then = work.branch(j.run.plan, j.id);
+    }
     delete j.run;
     j.wake.forEach(f => f());
   }
@@ -381,9 +410,10 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     if (plan && !j.run!.settled) {
       const { model, modelName, context, wishes, root } = j.run!;
       j.run!.settled = true; delete j.run!.texts;
-      // Claude wrote the checks of a private trial. They run after everything it could notice, so they can't change any of that.
-      if (j.mode === 'private' && j.done && work.hasChecks(plan)) unseen.add({ plan, pieces: plan.pieces.filter(x => !x.fail), checks: true, run: { model, modelName, context, wishes, root } });
+      // Claude wrote the checks of a private job. Unless the person lets it know what they find, they run after everything it could notice, so they can't change any of that.
+      if (j.mode === 'private' && !j.doubts && j.done && work.hasChecks(plan)) unseen.add({ plan, pieces: plan.pieces.filter(x => !x.fail), checks: true, run: { model, modelName, context, wishes, root } });
       else work.ended(plan, j.done ? 'done' : 'failed', j.done ? undefined : plan.pieces.find(x => x.fail)?.fail);
+      if (j.doubts) j.then = work.branch(plan, j.id);
     }
     if (j.mode === 'private') {
       desk.unitsDone(j.id);
@@ -451,9 +481,10 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   async function doSteps(j: Job, run: Run, u: Unit, text: string, scanned: boolean | undefined, signal: AbortSignal) {
     const plan = run.plan!, x = u.piece!, ask = { model: run.model, context: run.context, signal, wishes: run.wishes, ...(run.length && { length: run.length }) };
     if (x === plan.all && !plan.pieces.some(y => y.done && !y.fail)) throw new LwError('nothing_to_do', 'No file gave an answer.');
-    await work.make(plan, x, text, ask, { ...(scanned && { scanned }), ...(u.hint && { hint: u.hint }), again: u.tries > 0 || !!u.resumed });
+    if (!j.hidden || x === plan.all) await work.make(plan, x, text, ask, { ...(scanned && { scanned }), ...(u.hint && { hint: u.hint }), again: u.tries > 0 || !!u.resumed });
+    else if (x.fail) { u.tries = 1; throw new LwError(x.fail, 'This file could not be done.') }
     delete u.resumed;
-    if (j.mode === 'open') await work.check(plan, x, text, ask);
+    if (j.mode === 'open' || j.doubts) await work.check(plan, x, text, ask);
     const answer = work.answer(plan, x), doubts = j.mode === 'open' ? work.doubts(plan, x).slice(0, 20).map(d => d.slice(0, 300)) : [];
     return { answer, doubts, chars: answer ? JSON.stringify('items' in answer ? answer.items : answer.text).length : 0 };
   }
@@ -491,13 +522,22 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       const { text: whole, scanned } = all ? { text: '', scanned: undefined } : await from.readAll(j.source, u.rel, { pages: u.part?.pages, signal: abort.signal });
       const known = all ? [] : from.known(j.source, u.rel), sender = all ? undefined : from.sender(j.source, u.rel);
       const text = u.part?.range ? whole.slice(...u.part.range) : whole;
+      // An answer from all the files is held against all of them, also the ones an earlier round read.
+      if (all && j.mode === 'private') {
+        const have = run.texts ??= [];
+        for (const x of plan.pieces) if (x.done && !x.fail && !have.some(h => h.rel === x.rel)) {
+          const r = await from.readAll(j.source, x.rel, { signal: abort.signal });
+          have.push({ rel: x.rel, text: r.text, known: from.known(j.source, x.rel), ...(r.scanned && { scanned: true }) });
+        }
+        if (have.reduce((n, h) => n + h.text.length, 0) > MOST_TOGETHER) throw new LwError('too_large', 'There is too much text to look for private details in all of it at once.');
+      }
       if (!live()) return;
       log.append({ type: 'unit.started', ...base, metrics: { chars_in: text.length } });
       const once = plan ? undefined : await askOnce(run, u, text, abort.signal), steps = plan && await doSteps(j, run, u, text, scanned, abort.signal);
       if (!live()) return;
       setOnline(run.modelName);
       const answer = once ? once.check() : steps!.answer, chars_out = once?.chars ?? steps!.chars;
-      if (plan && j.mode === 'private' && !all) (run.texts ??= []).push({ text, known, ...(scanned && { scanned }) });
+      if (plan && j.mode === 'private' && !all) (run.texts ??= []).push({ rel: u.rel, text, known, ...(scanned && { scanned }) });
       const result: ResultItem | undefined = answer && {
         item_id: `item_${u.index}`, unit_id: u.id, file: shown(j, u), origin: 'local' satisfies Origin,
         ...(u.part && { part: `${u.part.n} of ${u.part.of}` }), ...answer, ...(steps?.doubts.length && { doubts: steps.doubts }),
@@ -505,7 +545,6 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       if (j.mode === 'open' && result) appendFileSync(join(jobsDir, `${j.id}.jsonl`), JSON.stringify(result) + '\n', { mode: 0o600 });
       let decide: (() => void) | undefined;
       if (j.mode === 'private' && result) {
-        // An answer from all the files is held against all of them.
         const read = all ? run.texts ?? [] : [{ text, known, scanned }];
         decide = await desk.review({
           job_id: j.id, unit_id: u.id, item_id: result.item_id, file: u.rel, alias: result.file, ...(result.part && { part: result.part }),
@@ -526,8 +565,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       if (!(e instanceof LwError) && !(e instanceof Paused)) console.error('unit failed:', (e as Error).name);
       j.running.delete(slot.n);
       if (e instanceof Paused) {
-        // Open folders only. The file leaves its place at the model until the person has decided.
-        log.append({ type: 'unit.retried', ...base, error_code: 'needs_confirmation' });
+        // The file leaves its place at the model until the person has decided. Private files wait in the unseen queue instead, so nothing tells Claude.
+        if (j.mode === 'open') log.append({ type: 'unit.retried', ...base, error_code: 'needs_confirmation' });
         void e.until.then(() => { if (closed || ENDED.has(j.status)) return; u.resumed = true; j.queue.unshift(u); pump() });
         return;
       }
@@ -574,7 +613,8 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     if (j.mode === 'private') {
       if (!s?.ready) throw new LwError(s?.not_ready_reason ?? 'unknown_source', 'This folder is not available any more, so its results are held.');
       if (!desk.has(j.id)) throw new LwError('server_restarted', 'Results from private folders are kept in memory only. They are gone because Halfdoor restarted or the person deleted old records. Run the job again if you still need them.');
-      return desk.results(j.id);
+      const p = told(j) ? j.then ?? work.get(j.id) : undefined;
+      return p ? desk.results(j.id).map(r => { const x = [...p.pieces, p.all].find(y => y.id === r.unit_id); return x && work.doubts(p, x).length ? { ...r, doubts: [DOUBTFUL] } : r }) : desk.results(j.id);
     }
     if (!s || s.mode === 'private') throw new LwError('private_mode_unavailable', 'This folder is private now, so its results are held.');
     if (!s.ready) throw new LwError(s.not_ready_reason ?? 'needs_confirmation', 'This folder needs the person\'s confirmation before results can be sent.');
@@ -583,6 +623,13 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     if (!j.results.length && j.done) j.results = readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l) as ResultItem);
     return j.results;
   }
+
+  /** What the person chose for this folder's full jobs, now. */
+  const follows = (source: string): Follow => { const s = sources.all().find(x => x.id === source); return s?.mode === 'private' ? followOf(home, s.id, s.root) : 'nothing' };
+  /** Answers from every file reach Claude only while the person allows it. After that each new one waits for them. */
+  const heldFor = (source: string) => () => !atLeast(follows(source), 'answers');
+  /** Whether Claude hears about doubts in this private job: only if that was allowed when it began and still is. */
+  const told = (j: Job) => !!j.doubts && follows(j.source) === 'doubts';
 
   /** What Claude may see of a private folder. After Stop everything, no real name leaves either. */
   const visible = (id: string) => stopped ? strictest(STANDARD, gate.privacy(id)) : gate.privacy(id);
@@ -611,36 +658,52 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     called(c, 'start_job', j.id);
     log.append({ type: 'job.queued', job_id: j.id, mode: j.mode, actor: c.person ? { kind: 'person' } : claude(c), source_id: j.source, role: j.run!.role.id, label: j.label, units: units.length, skipped, ...(j.mode === 'private' && { approval_level: gate.of(j.source) }) });
     for (const u of units) log.append({ type: 'unit.queued', job_id: j.id, mode: j.mode, actor: server, unit: { id: u.id, index: u.index, of: units.length } });
+    const { plan, ...run } = j.run!, files = units.flatMap(u => u.piece && u.piece !== plan?.all ? [u.piece] : []);
+    // Also when looking things up is off, or Claude could tell that from the order of events.
+    if (j.mode === 'private' && plan?.steps.some(x => x.look_up) && files.length) {
+      const queue = j.queue;
+      j.queue = []; j.hidden = 'working';
+      unseen.add({ plan, pieces: files, run, then(error) {
+        if (ENDED.has(j.status)) return;
+        j.hidden = 'made';
+        if (error) end(j, 'failed', server, error); else { j.queue = queue; pump() }
+      } });
+    }
     pump();
   }
-  const newJob = (c: Caller, id: string, s: ReadySource, label: string, units: Unit[], run: Run): Job => ({
+  const newJob = (c: Caller, id: string, s: ReadySource, label: string, units: Unit[], run: Run, doubts = false): Job => ({
     id, source: s.id, mode: s.mode, label, status: 'queued', total: units.length, queue: units.filter(u => u !== run.last), running: new Map(),
-    cancelled: 0, results: [], failures: [], failed: 0, done: 0, withheld: 0, wake: new Set(), ...(c.person && { person: true }), run,
+    cancelled: 0, results: [], failures: [], failed: 0, done: 0, withheld: 0, wake: new Set(), ...(c.person && { person: true }), ...(doubts && { doubts }), run,
   });
-  /** One more round for pieces of an open job. Claude has read these files' answers already, so this tells it nothing new. */
+  /** One more round for pieces of an open job, or of a private one where the person lets Claude hear about doubts. Claude has read these files' answers already. */
   async function redo(c: Caller, i: ToolInput<'start_job'>): Promise<ToolOutput<'start_job'>> {
     const { job_id, note, units: ids } = i.redo!;
     if (i.instruction || i.steps || i.result || i.trial || i.find || i.output_schema || i.results_to) throw new LwError('bad_input', 'With redo, give only its source and a label.');
     if (kept.has(job_id)) throw new LwError('bad_input', 'Only the person can have pieces of this job done again, in the Halfdoor app.');
     const old = getJob(job_id), s = sources.get(i.source);
     if (old.source !== s.id) throw new LwError('bad_input', 'That job was about another source.');
-    if (old.mode === 'private' || s.mode === 'private') throw new LwError('private_mode_unavailable', 'In a private folder only the person can have pieces of a job done again. Start a new job instead.');
+    if (old.mode !== s.mode || (s.mode === 'private' && !told(old))) throw new LwError('private_mode_unavailable', 'In a private folder only the person can have pieces of a job done again. Start a new job instead.');
     if (!ENDED.has(old.status)) throw new LwError('bad_input', 'This job is still running. Wait until it has finished.');
-    const was = work.get(job_id), plain = old.again;
+    const was = old.then ?? work.get(job_id), plain = old.again;
     if (!was && !plain) throw new LwError('server_restarted', 'Halfdoor has no memory of how this job was done, because it restarted or the job is old. Start a new job with find to pick the files.');
     const wanted = [...new Set(ids)], id = nextId(), label = safeLine(i.label, 120), missing = () => new LwError('bad_input', 'That job has no such units. Take unit_id from its results.');
     const context = (await model.probe().catch((e: unknown) => { if (mustChoose()) core.onWaiting?.(); throw e })).context_tokens, now = sources.get(s.id);
     if (stopped) throw new LwError('floor_stopped', 'The person pressed Stop everything. Only they can start work again.');
-    if (now.root !== s.root || now.mode !== 'open') throw new LwError('path_blocked', 'This folder changed. Start a new job.');
+    if (now.root !== s.root || now.mode !== s.mode || (s.mode === 'private' && !told(old))) throw new LwError('path_blocked', 'This folder changed. Start a new job.');
     if (was) {
       if (was.root !== s.root) throw new LwError('path_blocked', 'This folder has moved since that job. Start a new job.');
       const plan = work.branch(was, id), pieces = wanted.map(u => { const x = [...plan.pieces, plan.all].find(y => y.id === u); if (!x) throw missing(); return x });
       const files = pieces.filter(x => x !== plan.all), all = pieces.includes(plan.all) || needsAll(plan);
-      const units = [...files, ...all ? [plan.all] : []].map((x, k): Unit => ({ id: x.id, index: k + 1, rel: x.rel, tries: 0, piece: x }));
-      checkRoom(plan, context, '');
-      work.again(plan, pieces, note);
+      const units = [...files, ...all ? [plan.all] : []].map((x, k): Unit => ({ id: x.id, index: k + 1, rel: x.rel, tries: 0, ...(s.mode === 'private' && { alias: x.label }), piece: x }));
+      const secret = s.mode === 'private', book = numbers.of(s.id), wishes = secret ? readWishes(home) : [], filled = secret ? book.fill(note) : { text: note, used: [] };
+      checkRoom(plan, context, wishText(wishes));
+      work.again(plan, pieces, filled.text, 'claude');
+      if (secret) {
+        stay();
+        desk.open({ job_id: id, label, instruction: `Done again, because: ${note}`, source: s.id, named: [...plan.steps.flatMap(x => book.fill(x.instruction ?? '').used), ...filled.used].map(u => u.secret), stands_for: filled.used.map(({ label: l, value }) => ({ label: l, value })), wishes, held: heldFor(s.id) });
+      }
       plan.title = label; plan.model = cfg.model.name; work.add(plan);
-      enqueue(c, newJob(c, id, s, label, units, { role: loadRoles(home).get('reader')!, instruction: '', root: s.root, model, modelName: cfg.model.name, context, wishes: '', length: lengthRule(home), plan, ...(all && { last: units.at(-1)! }) }), units, 0);
+      enqueue(c, newJob(c, id, s, label, units, { role: loadRoles(home).get('reader')!, instruction: '', root: s.root, model, modelName: cfg.model.name, context, wishes: wishText(wishes), length: lengthRule(home), plan, ...(all && { last: units.at(-1)! }) }, secret), units, 0);
       return { job_id: id, units: units.length, skipped: 0, mode: s.mode, plan: shownPlan(plan) };
     }
     const { run, units: had, rounds } = plain!, again = wanted.map(u => { const x = had.find(y => y.id === u); if (!x) throw missing(); return x });
@@ -685,7 +748,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     onDeleted({ jobs: gone, names }) {
       if (names) lastNames = '';
       // What is still in memory goes too, or Claude could fetch it again.
-      for (const id of gone) { const j = jobs.get(id); if (j) j.results = []; desk.forget(id) }
+      for (const id of gone) { const j = jobs.get(id); if (j) { j.results = []; delete j.then } desk.forget(id); const p = work.get(id); if (p && !p.seen && p.state !== 'running') work.discard(id) }
     },
   });
 
@@ -699,7 +762,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     work, online: web, saver, kept: createKeptJobs({ home, names: () => work.names() }), desk, levels: gate, preview, chat, scores, copies, records, asks, folders, mail,
     get holding() { return numbers.inUse || copies.size > 0 || mail.holding() },
     about(id) { const s = sources.all().find(x => x.id === id), size = s && sources.peek(s); return { broad: s?.broad ?? false, left_out: s?.left_out ?? [], ...(size && { size }) } },
-    settings: () => ({ model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: unreadChars(home, cfg), ...(online === false && !mustChoose() && { model_off: true }), ...(saves && { model_saves: mustChoose() ? 'ask' as const : 'agreed' as const }), ...(!readChoices(home).saved_seen && savedAt() && { saved_at: savedAt()! }) }),
+    settings: () => (again(), { model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: unreadChars(home, cfg), ...(online === false && !mustChoose() && { model_off: true }), ...(saves && { model_saves: mustChoose() ? 'ask' as const : 'agreed' as const }), ...(!readChoices(home).saved_seen && savedAt() && { saved_at: savedAt()! }) }),
     async askModelAgain() { own.again(); asked = -Infinity; await askModel() },
 
     async listSources(c) {
@@ -719,7 +782,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
           }
           return {
             source: s.id, kind: s.kind, mode: s.mode, ...(s.mode === 'private' && { approval_level: gate.of(s.id) }),
-            ready, ...(!ready && { not_ready_reason: why }), files: l?.files.length ?? 0, file_types: l?.types ?? {}, ...((l?.counting || l?.cut) && { still_counting: true }), ...(s.broad && { person_picks_files: true }),
+            ready, ...(!ready && { not_ready_reason: why }), files: l?.files.length ?? 0, file_types: l?.types ?? {}, ...((l?.counting || l?.cut) && { still_counting: true }), ...(s.broad && (s.mode !== 'private' || limits.picking === 'person') && { person_picks_files: true }),
             ...(p && { file_names: p.file_names, hidden_details: p.hide }),
             ...(p?.folder_name === 'shown' && { folder_name: safeName(p, basename(s.path)) }), ...(names && { names }),
           };
@@ -759,11 +822,10 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
           steps = read.data;
           if (i.result && !steps.some(x => x.id === i.result && x.kind !== 'check')) throw new LwError('bad_input', 'result has to name a step that makes something, not a check.');
         }
-        // Whether something was looked up is for the person to know, so these results stay with them in a trial too.
-        const looks = s.mode === 'private' && !!steps?.some(x => x.look_up);
-        const to = i.results_to ?? (steps && s.mode === 'private' && (!i.trial || looks) ? 'person' : 'claude');
-        if (looks && to === 'claude') throw new LwError('bad_input', 'In a private folder, a job with a look_up step keeps its results with the person, also in a trial. Leave results_to out.');
-        if (steps && s.mode === 'private' && !i.trial && to === 'claude') throw new LwError('bad_input', 'A job with steps over all files of a private folder keeps its results with the person. Leave results_to out, or try it on a few files with trial.');
+        /** What the person lets Claude have of a job with steps over all files of a private folder, or of one that looks things up: whether that happened is for them to know. */
+        const held = !!steps && s.mode === 'private' && (!i.trial || steps.some(x => x.look_up)), full = held && !i.trial, follow = s.mode === 'private' ? followOf(home, s.id, s.root) : 'nothing';
+        const to = i.results_to ?? (held && !atLeast(follow, 'answers') ? 'person' : 'claude');
+        if (held && to === 'claude' && !atLeast(follow, 'answers')) throw new LwError('bad_input', full ? 'A job with steps over all files of a private folder keeps its results with the person. Leave results_to out, or try it on a few files with trial.' : 'In a private folder, a job with a look_up step keeps its results with the person, also in a trial. Leave results_to out.');
         /** What the person is shown. */
         const instruction = steps && i.steps ? steps.map((x, k) => `${k + 1}. ${x.instruction ?? `${x.kind === 'check' ? 'Check' : 'Work out'} with Halfdoor's own code (${x.code!.do.replaceAll('_', ' ')})`}`).join('\n') : i.instruction!;
         const base = loadRoles(home).get(i.role);
@@ -778,11 +840,15 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         // What is inside a private file is for the person to share, even as a count.
         // A message has no file type to go by.
         if (s.kind === 'mail' && i.find?.file_types) { const { file_types: _, ...find } = i.find; i = { ...i, find } }
-        let pick = !!hush && (s.broad || (!!i.find && (hush.file_names === 'hidden' || i.find.look_in === 'text_and_names'))), files: string[] = [], skipped = 0;
+        // Mail keeps its own promise: the person always picks the messages.
+        let pick = !!hush && (limits.picking === 'person' || s.kind === 'mail') && (s.broad || (!!i.find && (hush.file_names === 'hidden' || i.find.look_in === 'text_and_names'))), files: string[] = [], skipped = 0;
         let search: ToolOutput<'start_job'>['search'];
         if (!pick) {
           // Matched against what Claude may see of a name, so a match can't confirm a hidden word.
-          const found = i.find && await searchFor(s, i.find, rel => hush ? safeName(hush, rel) : rel, signal);
+          // Where the person lets Claude pick, a label from an earlier result works as a search word for the text, and never for names.
+          const fills = !!hush && limits.picking === 'claude' && s.kind !== 'mail' && i.find?.look_in === 'text_and_names', real = new Set<string>();
+          const look = i.find && fills ? { ...i.find, words: i.find.words.map(w => { const f = numbers.of(s.id).fill(w); if (f.used.length) real.add(f.text); return f.text }) } : i.find;
+          const found = look && await searchFor(s, look, rel => hush ? safeName(hush, rel) : rel, signal, real);
           const all = found ? undefined : await sources.list(s.id, pickWaitMs);
           if (all?.counting) throw new LwError('too_large', 'This folder is big and is still being looked through. Try again in a minute.');
           files = found ? best(found.hits.values(), i.find!.max_files).map(h => h.rel) : all!.files.map(f => f.rel);
@@ -825,27 +891,29 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
             id, source: s.id, root: s.root, mode: s.mode, title: label, ...(i.trial && { trial: files.length }), results_to: to, steps, ...(i.result && { wanted: i.result }), seen, pool, state: 'to_start', model: use.name,
             asked: new Map(steps.flatMap(x => x.instruction ? [[x.id, s.mode === 'private' ? book.fill(x.instruction).text : x.instruction]] : [])),
             shapes: new Map(steps.flatMap(x => x.output_schema ? [[x.id, listShape(x.output_schema, x.instruction)]] : [])),
-            chosen: new Map(), marks: new Map(), saved: false, rounds: { count: new Map(), better: 0 },
+            chosen: new Map(), marks: new Map(), saved: false, rounds: { count: new Map(), better: 0, claude: new Map(), helped: 0 },
             pieces: files.map((rel, k) => newPiece(`u${k + 1}`, rel, seen && s.mode === 'private' ? book.file(rel) : rel)), all: newPiece(`u${files.length + 1}`, ALL_FILES, ALL_FILES),
           };
           work.output(plan); checkRoom(plan, context, wishText(wishes));
           if (s.mode === 'private') stay();
           const common = { job_id: id, skipped, mode: s.mode, ...(search && { search }), plan: shownPlan(plan) };
           if (!seen) {
-            kept.set(id, { id, source: s.id, mode: s.mode });
+            const shows: Shown | undefined = s.mode === 'private' && atLeast(follow, 'progress') ? {} : undefined;
+            kept.set(id, { id, source: s.id, mode: s.mode, ...(shows && { progress: shows }) });
+            if (shows) plan.shows = shows;
             called(c, 'start_job', id); logged = true;
             log.append({ type: 'job.with_person', job_id: id, mode: s.mode, actor: c.person ? { kind: 'person' } : claude(c), source_id: s.id, label });
             work.add(plan); stay();
-            // Nobody but the person starts on all files of a private folder.
-            if (s.mode === 'private' && !i.trial) core.onWaiting?.();
+            // Nobody but the person starts on all files of a private folder, unless they let Claude follow such jobs.
+            if (full && !shows) core.onWaiting?.();
             else { plan.state = 'running'; unseen.add({ plan, pieces: plan.pieces, run: { root: s.root, model: use.model, modelName: use.name, context, wishes: wishText(wishes), length: lengthRule(home) } }) }
-            return { ...common, units: files.length, say: WITH_PERSON_NOTE };
+            return { ...common, units: files.length, say: shows ? WITH_PERSON_PROGRESS_NOTE : WITH_PERSON_NOTE };
           }
           for (const x of [...plan.pieces, ...needsAll(plan) ? [plan.all] : []]) units.push({ id: x.id, index: units.length + 1, rel: x.rel, tries: 0, ...(s.mode === 'private' && { alias: x.label }), piece: x });
           plan.state = 'running'; work.add(plan);
-          if (s.mode === 'private') desk.open({ job_id: id, label, instruction, source: s.id, named: asked.used.map(u => u.secret), stands_for, wishes });
+          if (s.mode === 'private') desk.open({ job_id: id, label, instruction, source: s.id, named: asked.used.map(u => u.secret), stands_for, wishes, ...(held && { held: heldFor(s.id) }) });
           logged = true;
-          enqueue(c, newJob(c, id, s, label, units, { role, instruction: '', root: s.root, model: use.model, modelName: use.name, context, wishes: wishText(wishes), length: lengthRule(home), plan, ...(needsAll(plan) && { last: units.at(-1)! }) }), units, skipped);
+          enqueue(c, newJob(c, id, s, label, units, { role, instruction: '', root: s.root, model: use.model, modelName: use.name, context, wishes: wishText(wishes), length: lengthRule(home), plan, ...(needsAll(plan) && { last: units.at(-1)! }) }, full && follow === 'doubts'), units, skipped);
           return { ...common, units: units.length };
         }
         const add = (rel: string, part?: Unit['part']) => {
@@ -874,11 +942,17 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     async checkJob(c, i, signal) {
       reload(); called(c, 'check_job', i.job_id);
       const own = kept.get(i.job_id);
+      if (own?.progress && atLeast(follows(own.source), 'progress')) {
+        const { end } = own.progress, now = end ? undefined : work.get(own.id),
+          // A count that stands still would say that a file waits for the person's yes to a search, so then it comes at the end.
+          made = now?.steps.some(x => x.look_up) ? [] : now?.pieces, done = end?.done ?? made?.filter(x => x.done && !x.fail).length ?? 0, failed = end?.failed ?? made?.filter(x => x.fail).length ?? 0, left = end?.left ?? (now ? now.pieces.length - done - failed : 0);
+        return { job_id: own.id, status: 'with_person', mode: own.mode, progress: { ...nothing, units: done + failed + left, done, failed, [end ? 'cancelled' : 'queued']: left }, note: UNTRUSTED_NOTE, say: WITH_PERSON_PROGRESS_NOTE, results: [], next_after: 0, more: false, failed_units: [] };
+      }
       if (own) return { job_id: own.id, status: 'with_person', mode: own.mode, progress: nothing, note: UNTRUSTED_NOTE, say: WITH_PERSON_NOTE, results: [], next_after: 0, more: false, failed_units: [] };
       const j = getJob(i.job_id);
       if (j.person && !c.person) throw new LwError('unknown_job', 'The person started this job for themselves, so its results are not for you.');
       const few = i.view === 'to_check';
-      if (few && (j.mode === 'private' || sources.all().find(s => s.id === j.source)?.mode === 'private')) throw new LwError('private_mode_unavailable', 'Which answers look doubtful is only for the person to see in a private folder.');
+      if (few && (j.mode === 'private' || sources.all().find(s => s.id === j.source)?.mode === 'private') && !told(j)) throw new LwError('private_mode_unavailable', 'Which answers look doubtful is only for the person to see in a private folder.');
       if (few && !ENDED.has(j.status)) throw new LwError('bad_input', 'This job is still running. Look for doubtful answers when it has finished.');
       const until = Date.now() + i.wait_seconds * 1000;
       while (!ENDED.has(j.status) && !signal?.aborted && !page(ready(j), i.after).more) {
@@ -916,9 +990,9 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       called(c, 'cancel_job', i.job_id);
       const own = kept.get(i.job_id);
       if (own) {
-        // Only what the person has not started is called off. The answer is the same either way.
+        // Only what the person has not started is called off, or the first run of what Claude started itself and may follow. The answer is the same either way.
         const p = work.get(own.id);
-        if (p?.state === 'to_start') work.stop(p.id);
+        if (p?.state === 'to_start' || (p?.state === 'running' && own.progress && !own.progress.end && atLeast(follows(own.source), 'progress'))) work.stop(p.id);
         return { job_id: own.id, status: 'with_person', progress: nothing };
       }
       const j = getJob(i.job_id);
@@ -1002,7 +1076,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     async close() {
       if (closed) return;
       for (const j of jobs.values()) end(j, 'failed', server, 'server_restarted');
-      closed = true; scores.close(); unseen.close(); work.clear(); preview.forget(); chat.clear(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); specialist.close(); own.close(); gate.close(); records.close(); mail.close(); log.close();
+      closed = true; scores.close(); unseen.close(); stored.flush(); work.clear(); preview.forget(); chat.clear(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); specialist.close(); own.close(); gate.close(); records.close(); mail.close(); log.close();
     },
   };
   return core;

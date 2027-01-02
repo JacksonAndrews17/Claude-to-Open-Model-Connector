@@ -28,18 +28,20 @@ const Look = z.strictObject({
   length: z.enum(['as_asked', 'short', 'full']).default('as_asked'),
   /** The notice about what Ollama saved earlier was read. */
   saved_seen: z.boolean().default(false),
+  /** Notices the person has read and doesn't want on every screen: the address of the other computer, and that Ollama saves texts. */
+  away_seen: z.string().max(200).default(''), saves_seen: z.boolean().default(false),
 });
 export type Choices = z.infer<typeof Look>;
 const Work = z.strictObject({
   parallel: z.number().int().min(1).max(8), timeout_seconds: z.number().int().min(30).max(290),
-  expires_minutes: z.number().int().min(1).max(1440), documents: z.enum(['visible', 'properties', 'log_only']),
+  expires_minutes: z.number().int().min(1).max(10_080), documents: z.enum(['visible', 'properties', 'log_only']),
 });
 export type WorkChoices = z.infer<typeof Work>;
 // No defaults here, or a change of one thing would reset the rest.
 const shape = Look.shape;
 export const Change = z.strictObject({
   look: shape.look.unwrap(), home: shape.home.unwrap(), waiting: shape.waiting.unwrap(), front: shape.front.unwrap(),
-  key_send: shape.key_send.unwrap(), key_reject: shape.key_reject.unwrap(), length: shape.length.unwrap(), saved_seen: shape.saved_seen.unwrap(), ...Work.shape,
+  key_send: shape.key_send.unwrap(), key_reject: shape.key_reject.unwrap(), length: shape.length.unwrap(), saved_seen: shape.saved_seen.unwrap(), away_seen: shape.away_seen.unwrap(), saves_seen: shape.saves_seen.unwrap(), ...Work.shape,
 }).partial();
 export type Change = z.infer<typeof Change>;
 
@@ -91,12 +93,12 @@ export function resetChoices(home: string, levels: Levels): void {
     if (f.mode !== 'private') continue;
     try {
     levels.change(f.source, 'ask_every', { confirm: false });
-    levels.changePrivacy(f.source, { folder_name: 'hidden', file_names: 'hidden', hide: [...new Set([...f.privacy.hide, ...STANDARD.hide])] }, { confirm: false });
+    levels.changePrivacy(f.source, { folder_name: 'hidden', file_names: 'hidden', codes: 'hidden', hide: [...new Set([...f.privacy.hide, ...STANDARD.hide])] }, { confirm: false });
     } catch (e) { if (!(e instanceof LwError) || e.code !== 'path_blocked') throw e } // On a disk that isn't connected now.
   }
   // The ones that loosen a rule go too. Back to a model here, if there was one.
   if (readAgreed(home).other?.before) createOther(home).stop();
-  writeAgreed(home, { other: undefined, start_level: undefined, unread_chars: undefined, saved: undefined, online: undefined });
+  writeAgreed(home, { other: undefined, start_level: undefined, unread_chars: undefined, saved: undefined, limits: undefined, follow: undefined, online: undefined, search: undefined });
   editConfig(home, raw => {
     for (const [part, keys] of [['model', ['max_parallel', 'timeout_seconds']], ['approval', ['expires_minutes', 'max_release_chars']], ['attribution', ['documents']]] as const) {
       const p = raw[part] as Record<string, unknown> | undefined;

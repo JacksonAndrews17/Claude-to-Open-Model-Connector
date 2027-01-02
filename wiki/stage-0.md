@@ -63,7 +63,7 @@ On 1 January 2027, on a Mac, qwen3.5:4b again got 33 of 40 fully right. qwen3.5:
 
 **Field descriptions.** Model apps use `output_schema` to limit an answer's form, but may not show it to the model. Before we also put it in the prompt, the 4B given a short instruction filled the clause field with only a number in 8 of 41 findings, and quoted the whole sentence in 27 of 41. Afterwards both were right in 47 of 47.
 
-`scripts/cloud-test.sh` runs the same test, and the [0.6.0 tests](../fixtures/work/README.md), on larger models on a rented machine.
+`scripts/cloud-test.sh` runs the same test, and the [0.6.0 tests](../fixtures/work/README.md), on larger models on a borrowed or rented machine. [The steps](../docs/larger-models.md).
 
 Measure your own with `node scripts/bench.ts --model <name> --parallel 4`.
 

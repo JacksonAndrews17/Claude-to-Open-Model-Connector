@@ -42,8 +42,8 @@ If Claude asks for messages with certain words, Halfdoor looks for them on your 
 
 - It can **read**. It asks for no permission to send, change, move or delete mail.
 - **Attachments are never opened.**
-- Messages are fetched when a job or preview needs them and held in memory. They aren't saved.
-- Mail comes from strangers. A message can hold text written to trick a model. That can spoil the answer about that message. The worker can only return text, so it can't make it do anything else. Jobs on a mailbox never look anything up online, also if you allow that for your folders.
+- Messages are fetched when a job or preview needs them and held in memory. They aren't saved, and neither are results from them until you save those yourself.
+- Mail comes from strangers. A message can hold text written to trick a model. That can spoil the answer about that message. The worker can only return text, so it can't make it do anything else. Jobs on a Gmail mailbox never look anything up online. For Outlook you can allow it, and it is off until you do. Then a message can also change what your model searches for, so "Ask me each time" is the safest choice.
 - Letters with the real details filled in can't be saved to a mailbox. That works for folders only.
 
 ## Staying signed in
