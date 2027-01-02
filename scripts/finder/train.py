@@ -1,3 +1,4 @@
+"""train.py --init enc/32m --out small --minutes 60 --qwen data/texts.jsonl : writes small.pt. On a processor, no graphics card needed."""
 import json,random,sys,time,math,argparse,torch,torch.nn as nn
 from transformers import AutoConfig,AutoModel,AutoTokenizer,PreTrainedTokenizerFast
 import prep
