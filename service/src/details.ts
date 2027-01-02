@@ -95,6 +95,10 @@ function ordinaryDate(text: string, value: string): boolean {
   for (let at = text.indexOf(value); at >= 0; at = text.indexOf(value, at + 1)) if (BIRTH.test(text.slice(Math.max(0, at - 40), at + value.length + 12))) return false;
   return true;
 }
+/**
+ * Whether calm() is used. It shows words that are hidden today, so it stays off until the person who owns Halfdoor has decided.
+ */
+export const CALM_ON = false;
 /** A guess at a name is dropped when the model trained for Halfdoor read every place it stands in and gave it less than this. */
 const CALM = 0.1;
 /** The guessed names of a whole document that are ordinary words, by the marks of that model. `read` is which parts it read, if not all: a name that also stands elsewhere stays hidden. */

@@ -3,6 +3,7 @@
  * specialist-model.ts, and the marks have the same shape. This kind of model reads a text once and says for every piece of
  * a word how likely it is that a private detail of each kind goes on there, and that one starts there.
  */
+import { SURE } from './specialist.ts';
 import type { Mark } from './specialist.ts';
 import type { Words } from './specialist-model.ts';
 
@@ -59,8 +60,11 @@ export function marksOf(text: string, all: readonly Bit[], scores: Float32Array,
   return [...best.values()];
 }
 
+/** Puts a score on the scale of specialist.ts, where hiding starts at SURE.usual. `sure` is where it starts for this model, chosen by measuring. Health has its own limits there and keeps its score. */
+const onScale = (m: Mark, sure: number): Mark => m.label === 'condition' ? m : { ...m, score: m.score < sure ? m.score / sure * SURE.usual : SURE.usual + (m.score - sure) / (1 - sure) * (1 - SURE.usual) };
+
 /** `least` is the lowest score that is kept, as in loadSpecialist(). `provider` is webgpu where the computer has a graphics chip for it. */
-export async function loadTagger<T>(runtime: TaggerRuntime<T>, model: Uint8Array, words: Words, least: number, provider: 'wasm' | 'webgpu' = 'wasm'): Promise<(piece: string) => Promise<Mark[]>> {
+export async function loadTagger<T>(runtime: TaggerRuntime<T>, model: Uint8Array, words: Words, { least, sure }: { least: number; sure: number }, provider: 'wasm' | 'webgpu' = 'wasm'): Promise<(piece: string) => Promise<Mark[]>> {
   const session = await runtime.InferenceSession.create(model, { executionProviders: [provider], graphOptimizationLevel: 'all' }), wide = FINDS.length * 2;
   const numbers = (a: number[]) => new runtime.Tensor('int64', BigInt64Array.from(a, BigInt), [1, a.length]);
   return async piece => {
@@ -72,6 +76,6 @@ export async function loadTagger<T>(runtime: TaggerRuntime<T>, model: Uint8Array
       for (let i = 0; i < part.length * wide; i++) scores[from * wide + i] = Math.max(scores[from * wide + i]!, out[wide + i]!);
       if (from + LOOK >= all.length) break;
     }
-    return marksOf(piece, all, scores, least);
+    return marksOf(piece, all, scores, Math.min(least, 0.05)).map(m => onScale(m, sure)).filter(m => m.score >= least);
   };
 }

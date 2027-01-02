@@ -36,9 +36,9 @@ test('a mark covers whole words, and two people side by side stay two', () => {
 test('a long text is read in parts that overlap, and nothing is lost between them', async () => {
   let runs = 0;
   const runtime = { InferenceSession: { create: async () => ({ run: async (f: Record<string, BigInt64Array>) => { runs++; const n = f.input_ids!.length, data = new Float32Array(n * 18); for (let i = 1; i < n - 1; i++) data[i * 18] = .9; return { scores: { data } } } }) }, Tensor: function (_: string, d: BigInt64Array) { return d } as unknown as new (t: 'int64', d: BigInt64Array, n: readonly number[]) => BigInt64Array };
-  const mark = await loadTagger(runtime, new Uint8Array(), words, .08), text = 'word '.repeat(900).trim(), got = await mark(text);
+  const mark = await loadTagger(runtime, new Uint8Array(), words, { least: .08, sure: .5 }), text = 'word '.repeat(900).trim(), got = await mark(text);
   assert.ok(runs > 1); assert.ok(got.some(m => m.start === 0 && m.end === text.length)); assert.deepEqual(await mark(''), []);
-  const wrong = await loadTagger({ ...runtime, InferenceSession: { create: async () => ({ run: async () => ({ scores: { data: new Float32Array(3) } }) }) } }, new Uint8Array(), words, .08);
+  const wrong = await loadTagger({ ...runtime, InferenceSession: { create: async () => ({ run: async () => ({ scores: { data: new Float32Array(3) } }) }) } }, new Uint8Array(), words, { least: .08, sure: .5 });
   await assert.rejects(wrong('hello'), /wrong size/);
 });
 

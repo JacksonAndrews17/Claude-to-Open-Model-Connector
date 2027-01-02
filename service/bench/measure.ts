@@ -7,7 +7,8 @@
  * answer well when the page asks about doubtful words ("asked").
  *
  * What the models said is kept in build/bench, so a change to the rules can be measured again in seconds. Four copies
- * with PART=0/4 to PART=3/4 fill it faster. STORE=folder uses another folder, for example one filled with another model's marks.
+ * with PART=0/4 to PART=3/4 fill it faster. LEVEL=light, standard or strong chooses the finding model. CALM=1 lets a name the rules only guessed stay readable where the model
+ * is sure it is an ordinary word. STORE=folder uses another folder, for example one filled with another model's marks.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -18,11 +19,13 @@ import { makeContracts } from '../../src/fake-model/contracts.ts';
 import type { Secret } from '../../src/private/redact.ts';
 import { fromMarks } from '../../src/private/specialist.ts';
 import type { Mark } from '../../src/private/specialist.ts';
-import { loadSpecialist, pieces as parts } from '../../src/private/specialist-model.ts';
+import { pieces as parts } from '../../src/private/specialist-model.ts';
+import { loadTagger } from '../../src/private/tagger-model.ts';
 import { FILES } from '../build.ts';
 import { aboutHealth, calm, gather, pieces, prepare, result } from '../src/details.ts';
 import { doubts, FLOOR } from '../src/doubts.ts';
-import { MODELS } from '../src/files.ts';
+import { LEVELS, RANKER, START, WORDS } from '../src/files.ts';
+import type { Level } from '../src/files.ts';
 import { raised } from '../src/spot.ts';
 import { around, join, offer, places, toLines } from '../src/lines.ts';
 import { loadRanker } from '../src/ranker.ts';
@@ -38,7 +41,9 @@ async function kept<T>(kind: string, input: unknown, work: () => Promise<T>): Pr
   timing[kind] = (timing[kind] ?? 0) + ms;
   return value;
 }
-const rank = await loadRanker(ort, file(MODELS.ranker), words(MODELS.rankerWords)), mark = await loadSpecialist(ort, file(MODELS.details), words(MODELS.detailsWords), FLOOR);
+const rank = await loadRanker(ort, file(RANKER.ranker), words(RANKER.rankerWords)), level = (process.env.LEVEL ?? START) as Level, MARKS = `marks-${level}`;
+// Measured on the processor at every level. A graphics chip gives the same marks, only sooner.
+const mark = await loadTagger(ort, Buffer.concat(LEVELS[level].finder.map(file)), words(WORDS), { least: FLOOR, sure: LEVELS[level].sure });
 interface Ask { file: string; question: string; look_for: string[]; needed: string[] }
 interface Known { file: string; secrets: { kind: string; value: string }[] }
 const folder = at(set === 'desktop' ? '../../fixtures/private-fresh/' : set === 'health' ? '../../fixtures/health-fresh/' : set === 'health2' ? '../../fixtures/health-fresh-2/' : `sets/${set}/`);
@@ -58,11 +63,11 @@ let hinted = 0, hides = 0; const extra: string[] = [];
 const show = (value: string, text: string, out: string) => flat(text).includes(flat(value)) ? flat(out).includes(flat(value)) : undefined;
 let chars = 0;
 for (const f of names) {
-  const text = read(f), marks = await kept('low', text, async () => { const all = []; for (const [a, b] of parts(text)) for (const m of await mark(text.slice(a, b))) all.push({ ...m, start: m.start + a, end: m.end + a }); return all });
+  const text = read(f), marks = await kept(MARKS, text, async () => { const all = []; for (const [a, b] of parts(text)) for (const m of await mark(text.slice(a, b))) all.push({ ...m, start: m.start + a, end: m.end + a }); return all });
   chars += text.length;
-  const high = raised(text), more = high ? await kept('low', high, async () => { const all = []; for (const [a, b] of parts(high)) for (const m of await mark(high.slice(a, b))) all.push({ ...m, start: m.start + a, end: m.end + a }); return all }) : [];
+  const high = raised(text), more = high ? await kept(MARKS, high, async () => { const all = []; for (const [a, b] of parts(high)) for (const m of await mark(high.slice(a, b))) all.push({ ...m, start: m.start + a, end: m.end + a }); return all }) : [];
   possible.set(f, [...marks, ...more]);
-  const quietNames = process.env.CALM !== '0' && marks.some(m => m.own) ? calm(text, marks) : undefined; calmed.set(f, quietNames);
+  const quietNames = process.env.CALM === '1' && marks.some(m => m.own) ? calm(text, marks) : undefined; calmed.set(f, quietNames);
   found.set(f, [...gather(text, quietNames), ...fromMarks(text, marks), ...fromMarks(text, more)]);
   const all = pieces(text, { groups, words: [], shown: new Set(), found: found.get(f)!, calm: calmed.get(f) }), out = result(all), own = (known.find(k => k.file === f)?.secrets ?? []).map(x => flat(x.value));
   // Hidden although nobody listed it. Some of it is private all the same, so this is only for comparing two versions.
@@ -95,7 +100,7 @@ for (const a of mine) {
 }
 if (mine.length) console.log(`${set}: everything needed was picked for ${whole} of ${mine.length} questions. ${(lines / mine.length).toFixed(1)} lines, ${Math.round(100 * share / mine.length)}% of the document on average.`);
 console.log('Still readable:', Object.entries(count).map(([k, [l, n]]) => `${k} ${l} of ${n} (${(100 * l / n).toFixed(1)}%)`).join(', '), `Of the identifying ones in the lines, ${hinted} were underlined as maybe private.`);
-console.log(`One core: ${Math.round((timing.pick ?? 0) / Math.max(1, mine.length))} ms to pick, ${Math.round((timing.low ?? 0) / chars * 3000)} ms a page to find details.`);
+console.log(`One core: ${Math.round((timing.pick ?? 0) / Math.max(1, mine.length))} ms to pick, ${Math.round((timing[MARKS] ?? 0) / chars * 3000)} ms a page to find details.`);
 console.log(`Hidden without being on the list: ${extra.length} of ${hides}.`);
 if (mine.length) console.log(`Asked about ${(asks_ / mine.length).toFixed(1)} words for each question, at most ${most}, none for ${silent}. ${useful} of ${asks_} were private. "asked" above is what is still readable after good answers.`);
 if (process.env.QUICK) console.log(`Read ${pieces_[0]} of ${pieces_[1]} parts.`);
