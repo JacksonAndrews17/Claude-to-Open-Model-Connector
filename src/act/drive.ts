@@ -59,5 +59,8 @@ export async function nextMove(model: ModelClient, context: number, now: Now, si
   try { v = JSON.parse(r.text.trim().replace(/^```(?:json)?\s*|\s*```$/g, '')) as Record<string, unknown> } catch { return undefined }
   if (!v || !MOVES.includes(v.do as never)) return undefined;
   const fields = Array.isArray(v.fields) ? v.fields.filter((f): f is { n: number; value: unknown } => Number.isInteger(f?.n)).map(f => ({ n: f.n, value: String(f.value ?? '').slice(0, 20_000) })) : [];
-  return { do: v.do as Move['do'], text: typeof v.text === 'string' ? v.text : '', ...(Number.isInteger(v.n) && { n: v.n as number }), fields, note: typeof v.note === 'string' ? v.note.slice(0, 400) : '', ...(v.do === 'more' && at >= parts.length - 1 && { end: true as const }) };
+  const text = typeof v.text === 'string' ? v.text : '', named = v.do === 'follow' || v.do === 'press' || v.do === 'fill';
+  // Small models name the right link or button and then put its number in the text. Nothing but a number counts.
+  const n = Number.isInteger(v.n) ? v.n as number : named && /^\s*\[?\d{1,4}\]?\s*$/.test(text) ? Number(text.replace(/\D/g, '')) : undefined;
+  return { do: v.do as Move['do'], text, ...(n !== undefined && { n }), fields, note: typeof v.note === 'string' ? v.note.slice(0, 400) : '', ...(v.do === 'more' && at >= parts.length - 1 && { end: true as const }) };
 }

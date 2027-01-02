@@ -29,7 +29,7 @@ export function supportText(p: SupportParts): string {
   const { platform = process.platform, arch = process.arch, system = release(), node = process.version, memoryGb = totalmem() / 1024 ** 3, file = fromFile() } = p;
   const since = p.events.filter(e => p.now - Date.parse(e.ts) < WEEK), codes = new Set<string>(Codes.options);
   const problems = since.flatMap(e => 'error_code' in e && typeof e.error_code === 'string' && codes.has(e.error_code) ? [e.error_code as ErrorCode] : []);
-  const ended = since.flatMap(e => e.type === 'job.done' ? ['finished'] : e.type === 'job.failed' ? ['stopped early'] : e.type === 'job.cancelled' ? ['cancelled'] : []);
+  const ended = since.flatMap(e => e.type === 'job.done' ? ['finished'] : e.type === 'job.with_person' ? ['kept in Halfdoor'] : e.type === 'job.failed' ? ['stopped early'] : e.type === 'job.cancelled' ? ['cancelled'] : []);
   // A name the person gave a model can say anything, so only the ones Halfdoor offers are named.
   const chosen = p.models?.chosen, offer = chosen && known(chosen.name), folders = p.page.folders.filter(f => f.kind !== 'mail'), mail = p.page.folders.length - folders.length;
   return [

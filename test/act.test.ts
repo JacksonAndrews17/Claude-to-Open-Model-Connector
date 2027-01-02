@@ -149,6 +149,40 @@ test('a message waits with every field in view, nothing reaches the page before,
   assert.deepEqual(o.acts.history().map(l => l.did), ['sent', 'filled', 'opened']);
 });
 
+test('a small model\'s slips are understood: a link\'s number in the text, a form without its button, and giving up before looking', { skip }, async t => {
+  const o = await office({ 'shop.test': h => h.url === '/send' ? 'Thanks' : h.url === '/write' ? CONTACT : '<a href="/hours">Hours</a> <a href="/write">Write</a>' },
+    [{ do: 'stuck', text: 'No form here.' }, home, { do: 'follow', text: '2' }, { do: 'fill', fields: [['Name', 'Ada Quill'], ['Message', 'Hello']] }], { messages: 'ask_each' });
+  t.after(o.done);
+  o.acts.start({ task: 'Say hello. My name is Ada Quill.' });
+  const w = await o.rest(), ask = w.asks[0]!;
+  assert.deepEqual([ask?.button, ask?.fields.map(f => f.value)], ['Send', ['Ada Quill', 'Hello']], JSON.stringify(w)); // The person still sees the button, and says yes.
+  assert.equal(o.sent().length, 0);
+  await o.acts.answer(ask.id, 'yes');
+  await o.end();
+  assert.equal(o.sent().length, 1);
+});
+test('a form with two buttons still needs one named, and giving up twice ends the task', { skip }, async t => {
+  const o = await office({ 'shop.test': () => '<form method=post action=/send><label>Name <input name=n></label><button>Send</button><button>Delete</button></form>' }, [home, { do: 'fill', fields: [['Name', 'Ada']] }], { forms: 'allow', messages: 'allow' });
+  t.after(o.done);
+  o.acts.start({ task: 'Send my name, Ada.' });
+  await o.end();
+  assert.match(o.saw.at(-1)!, /Name the button that goes with these fields/); assert.equal(o.sent().length, 0);
+  const p = await office({ 'shop.test': () => 'Hello' }, [{ do: 'stuck', text: 'No.' }, { do: 'stuck', text: 'Still no.' }], {});
+  t.after(p.done);
+  p.acts.start({ task: 'Look.' });
+  assert.deepEqual([(await p.end()).state, p.acts.tasks()[0]!.answer, p.hits.length], ['stuck', 'Still no.', 0]);
+});
+
+test('a link to the page that is open already neither opens it again nor asks the person again', { skip }, async t => {
+  const o = await office({ 'shop.test': () => '<a href="/join">Join us</a>' }, [home, { do: 'follow', n: 'Join us' }, { do: 'follow', n: 'Join us' }], { forms: 'ask_each' });
+  t.after(o.done);
+  o.acts.start({ task: 'Join.' });
+  const w = await o.rest();
+  if (w.asks[0]) await o.acts.answer(w.asks[0].id, 'yes');
+  const e = await o.end();
+  assert.equal(e.state, 'done'); assert.equal(o.hits.filter(h => h.url === '/join').length, 1);
+  assert.match(o.saw.at(-1)!, /You are on that page already/);
+});
 test('a message nobody looked at says so', { skip }, async t => {
   const o = await office({ 'shop.test': h => h.url === '/send' ? 'Thanks' : CONTACT }, [home, fill('Send', ['Name', 'Ada'], ['Message', 'Open on Monday?'])], { messages: 'allow' });
   t.after(o.done);
