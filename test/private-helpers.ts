@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import type { ApprovalLevel, NewEvent } from '../src/contract/index.ts';
 import { Config, Event } from '../src/contract/index.ts';
 import type { ModelClient } from '../src/core/api.ts';
+import { readLimits } from '../src/private/agreed.ts';
 import { createCopies } from '../src/private/copies.ts';
 import { createDesk } from '../src/private/desk.ts';
 import type { Answer } from '../src/private/desk.ts';
@@ -48,7 +49,7 @@ export async function office(o: { level?: ApprovalLevel; confirm?: boolean; page
   const numbers = createNumbers();
   const start = () => {
     levels = createLevels({ home, emit, now, onChange: s => desk.levelChanged(s) });
-    desk = createDesk({ levels, numbers, emit, now, expiresMinutes: () => 60, maxChars: () => 4000 });
+    desk = createDesk({ levels, numbers, emit, now, expiresMinutes: () => 60, maxChars: () => 4000, limits: () => readLimits(home) });
     copies = createCopies({ names: s => desk.names(s), root: () => docs, config: () => Config.parse(JSON.parse(readFileSync(join(home, 'config.json'), 'utf8'))), emit, now });
     desk.open({ job_id: 'job_1', label: 'Test', instruction: 'List the facts', source: 'docs' });
   };

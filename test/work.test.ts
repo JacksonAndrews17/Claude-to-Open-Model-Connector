@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { setTimeout as later } from 'node:timers/promises';
 import type { ApprovalLevel, Event, KindScore, LwError, Mode, Scores, ToolInput } from '../src/contract/index.ts';
-import { Steps, TOOLS } from '../src/contract/index.ts';
+import { Steps, TOOLS, WITH_PERSON_NOTE } from '../src/contract/index.ts';
 import type { AnswerRequest } from '../src/fake-model/server.ts';
 import { finish, me, setup } from './helpers.ts';
 import type { SetupOptions } from './helpers.ts';
@@ -74,7 +74,7 @@ test('a step over all files runs once, and a late check reaches the answer it is
 test('a full private run waits for the person, and they get everything', () => using({ mode: 'private' }, async m => {
   let called = 0; m.core.onWaiting = () => { called++ };
   const j = await m.core.startJob(me, ask(ALL));
-  assert.equal(j.say, TOOLS.start_job.output.shape.say.unwrap().value); assert.equal(called, 1);
+  assert.equal(j.say, WITH_PERSON_NOTE); assert.equal(called, 1);
   const before = m.fake.requests.length;
   await later(50);
   assert.equal(m.core.work.jobs()[0]!.state, 'to_start'); assert.equal(m.fake.requests.length, before);
@@ -237,13 +237,14 @@ test('a later trial takes other files, and the person can run it on all of them'
   assert.equal((await m.core.startJob(me, ask([COPY]))).job_id, 'job_4');
 }));
 
-test('doing it again keeps the rest, stops after its rounds and never loses the earlier answer', () => using({ mode: 'private', model: { answer: worker({ letter: u => u.includes('Be warmer') ? 'Dearest!' : u.includes('Break') ? '' : 'Dear client.' }) } }, async m => {
+test('doing it again keeps the rest, is up to the person, and never loses the earlier answer', () => using({ mode: 'private', model: { answer: worker({ letter: u => u.includes('Be warmer') ? 'Dearest!' : u.includes('Break') ? '' : 'Dear client.' }) } }, async m => {
   const { work } = m.core, { job_id } = await m.core.startJob(me, ask(ALL));
   await work.start(job_id); await settled(m, job_id);
   await work.redo(job_id, ['u2'], 'Be warmer.'); await settled(m, job_id);
   assert.deepEqual(work.result(job_id).documents.map(d => d.text), ['Dear client.', 'Dearest!', 'Dear client.']);
   assert.ok(m.fake.requests.some(q => JSON.stringify(q).includes('Your last answer was')));
-  await assert.rejects(work.redo(job_id, ['u2'], 'Be warmer.'), code('bad_input'));
+  await work.redo(job_id, ['u2'], 'Be warmer.'); await settled(m, job_id);
+  assert.ok(work.jobs()[0]!.rounds.u2! > work.jobs()[0]!.most_rounds - 1, 'more than is likely to help, which is the person\'s to decide');
   await work.redo(job_id, ['u1'], 'Break.'); await settled(m, job_id);
   const [first] = work.result(job_id).documents;
   assert.equal(first!.text, 'Dear client.'); assert.match(first!.doubts.at(-1)!.why, /earlier answer/);

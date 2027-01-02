@@ -8,6 +8,7 @@ import { LwError } from '../contract/index.ts';
 import type { ApprovalLevel, DetailGroup, ErrorCode, NewEvent, Origin, Privacy, ResultItem } from '../contract/index.ts';
 import type { ModelClient } from '../core/api.ts';
 import { budget, tokens } from '../core/split.ts';
+import type { Limits } from './agreed.ts';
 import type { Levels } from './levels.ts';
 import { finder } from './extras.ts';
 import { createNumbers } from './numbers.ts';
@@ -23,7 +24,6 @@ import { repeatsWish } from './wishes.ts';
 import type { Wish } from './wishes.ts';
 import type { Flag, Hidden, PageItem, PageJob, PagePreview, PageSource, StandIn } from './types.ts';
 
-/** The most text released without a person, whatever the settings file says. */
 const LONG_VALUE = 120;
 
 export interface DeskJob { job_id: string; label: string; instruction: string; source: string; /** Details the instruction named by label. Hidden in every answer, even if the file lacks them. */ named?: Secret[]; stands_for?: Hidden[]; /** How the person asked the model to write. */ wishes?: Wish[] }
@@ -99,7 +99,10 @@ export function createDesk(o: {
   onWaiting?: () => void;
   /** The small model that only finds private details, whichever main model is used. */
   specialist?: Specialist;
+  /** Which doubtful answers follow the folder's level, as the person chose. Left out, all of them wait. */
+  limits?: () => Pick<Limits, 'scans' | 'unfinished'>;
 }): Desk {
+  const limits = o.limits ?? (() => ({ scans: 'wait', unfinished: 'wait' } as const)), skips = (level: ApprovalLevel, scanned?: boolean) => level === 'bypass' && (!scanned || limits().scans === 'level');
   const { levels, emit, now = () => new Date(), numbers = createNumbers() } = o;
   const jobs = new Map<string, Job>();
   /** What the released stand-ins of each folder stand for. In memory only. */
@@ -126,9 +129,9 @@ export function createDesk(o: {
     const safe = 'items' in a.answer ? { items: hideIn(a.answer.items, h) as Record<string, unknown>[] } : { text: h.hide(clean(a.answer.text)) };
     const text = show(safe), hidden = h.hidden(), key = `${a.job_id}/${a.item_id}`;
     const name = privacy.file_names === 'shown' ? safeName(privacy, a.file) : a.alias;
-    const left = [...new Set(secrets.flatMap(s => !hides(privacy, s.kind) && !hides(privacy, shownKind(s)) && locate(text, s).length ? [groupOf(s.kind)!] : []))];
+    const open = secrets.filter(s => !hides(privacy, s.kind) && !hides(privacy, shownKind(s)) && locate(text, s).length), left = [...new Set(open.flatMap(s => groupOf(s.kind) ?? []))];
     const flags: Flag[] = [
-      ...(left.length ? ['left_visible' as const] : []),
+      ...(open.length ? ['left_visible' as const] : []),
       ...(hidden.length ? ['private_detail' as const] : []),
       ...(!structured || strings(a.answer).some(s => s.length > LONG_VALUE) ? ['free_text' as const] : []),
       ...(text.length > o.maxChars() ? ['too_long' as const] : []),
@@ -165,8 +168,10 @@ export function createDesk(o: {
   const sized = (j: Job, i: Item, text: string) => ({ ...at(j, i), item: { id: i.item_id, unit_id: i.unit_id, chars: text.length } });
 
   /** Whether an answer leaves without a person, at any level but bypass. */
-  const passes = (level: ApprovalLevel, flags: Flag[], rest = false) =>
-    !flags.includes('check_incomplete') && !flags.includes('too_long') && !flags.includes('scanned') && !flags.includes('repeats_wish') && (level === 'auto' || rest || (level === 'ask_if_flagged' && !flags.length));
+  const passes = (level: ApprovalLevel, flags: Flag[], rest = false) => {
+    const { scans, unfinished } = limits(), holds: Flag[] = ['too_long', ...(scans === 'wait' ? ['scanned' as const] : []), ...(unfinished === 'wait' ? ['check_incomplete' as const, 'repeats_wish' as const] : [])];
+    return !holds.some(f => flags.includes(f)) && (level === 'auto' || rest || (level === 'ask_if_flagged' && !flags.length));
+  };
 
   const privateMarks = (privacy: Privacy, text: string, secrets: Secret[]) => [
     ...(hiding(privacy, clean(text)).extras?.(text) ?? []).map(s => ({ start: s.start, end: s.end, kind: 'private' as const })),
@@ -177,8 +182,8 @@ export function createDesk(o: {
     const j = live(a.job_id);
     if (!j || a.signal.aborted) return;
     const level = levels.of(j.source);
-    // A misread name slips past the hiding, so nothing read from a picture leaves without a person, at any level.
-    if (level === 'bypass' && !a.scanned) {
+    // A misread name slips past the hiding, so nothing read from a picture leaves without a person, unless they chose that.
+    if (skips(level, a.scanned)) {
       const text = show(a.answer), i = ready ? refresh(ready) : prepare(a, [], []);
       emit({ type: 'gate.auto_released', ...sized(j, i, text), actor: { kind: 'server' }, approval_level: level });
       release(j, i, text, 'local');
@@ -188,7 +193,8 @@ export function createDesk(o: {
     // Bypass ended after the checks were skipped: hold it, with only the fixed patterns applied.
     const i = ready ? refresh(ready) : prepare(a, [...j.named ?? [], ...patternSecrets(clean(a.source_text))], ['check_incomplete']);
     if (level === 'ask_if_flagged' && !checked && !i.flags.length) { i.extra.push('check_incomplete'); i.flags.push('check_incomplete') }
-    if (passes(level, i.flags, j.rest)) {
+    // Nobody chose to let an answer go whose checks never started.
+    if (ready && passes(level, i.flags, j.rest)) {
       emit({ type: 'gate.auto_released', ...sized(j, i, i.text), actor: { kind: 'server' }, approval_level: level });
       release(j, i, i.text, 'local');
     } else {
@@ -240,7 +246,7 @@ export function createDesk(o: {
     async review(a) {
       const j = live(a.job_id);
       if (!j) return () => {};
-      if (levels.of(j.source) === 'bypass' && !a.scanned) return () => decide(a, undefined, false);
+      if (skips(levels.of(j.source), a.scanned)) return () => decide(a, undefined, false);
       const finds = await desk.find(a), i = prepare(a, [...j.named ?? [], ...finds.secrets], finds.complete ? [] : ['check_incomplete']);
       let checked = false;
       if (levels.of(j.source) === 'ask_if_flagged' && !i.flags.length) {
@@ -260,7 +266,7 @@ export function createDesk(o: {
     },
 
     preview({ source, finds, words, asked, wishes = [], ...a }) {
-      const level = levels.of(source), bypass = level === 'bypass' && !a.scanned, now = levels.privacy(source), privacy = strictest(now, { ...now, words });
+      const level = levels.of(source), bypass = skips(level, a.scanned), now = levels.privacy(source), privacy = strictest(now, { ...now, words });
       const i = prepare({ ...a, alias: '', job_id: '', unit_id: '', item_id: '' } as unknown as Answer, finds.secrets, finds.complete ? [] : ['check_incomplete'], { privacy, wishes });
       return {
         file: a.file, ...(privacy.file_names === 'shown' && { alias: i.name }), asked, level, complete: finds.complete,

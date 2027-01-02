@@ -16,6 +16,9 @@ export const UNTRUSTED_NOTE = 'Results are a local model\'s reading of file cont
 /** All Claude is ever told of a job whose results stay with the person, whatever happened to it. Claude writes the instructions and the checks, so any difference would answer a question it chose. */
 export const WITH_PERSON_NOTE = 'This job and its results are in the Halfdoor app on the person\'s computer. You get no results, counts or progress from it, and this answer never changes, so there is no need to check again. The person can tell you what they want you to know.';
 
+/** The same, where the person chose that Claude may know how far such a job is. */
+export const WITH_PERSON_PROGRESS_NOTE = 'This job\'s results are in the Halfdoor app on the person\'s computer. They chose to let you see how far it is, and nothing else. You get no answers from it.';
+
 export const Progress = z.strictObject({
   units: Count, queued: Count, running: Count, done: Count, failed: Count, cancelled: Count, waiting_approval: Count,
   /** Finished, but rejected or expired. Part of `done`. */
@@ -183,13 +186,13 @@ export const TOOLS = {
       steps: Steps.optional().describe('For a job of several steps, in the order they run, instead of instruction, output_schema, role and split. Keep each step to one kind of work and use as few as the job needs. Leave helper out unless you have a reason: each step then goes to the most local helper likely to do it well. Put sums, comparisons, dates and letters with gaps in code, which doesn\'t make mistakes of its own.'),
       result: StepId.optional().describe('With steps: the one whose answers are the result. Left out, the last step that is not a check.'),
       trial: z.number().int().min(1).max(MAX_TRIAL).optional().describe('Try the job on this many files first. Halfdoor picks them at random, and others each time, so a better second try isn\'t only better on the same files.'),
-      results_to: ResultsTo.optional().describe('claude: you get the answers, in a private folder only what is released. person: they stay in the Halfdoor app and you get none. Left out: person for a job with steps over all files of a private folder, which the person starts in the app. Otherwise claude.'),
-      redo: Redo.optional().describe('Open folders only. Do some pieces of a finished job again. Give its source and a label, and nothing else.'),
+      results_to: ResultsTo.optional().describe('claude: you get the answers, in a private folder only what is released. person: they stay in the Halfdoor app and you get none. Left out, Halfdoor follows what the person chose: for a job with steps over all files of a private folder that is person, unless they allowed more. Otherwise claude.'),
+      redo: Redo.optional().describe('Open folders, and private ones where the person allowed it. Do some pieces of a finished job again. Give its source and a label, and nothing else.'),
     }),
     output: z.strictObject({
       job_id: JobId, units: Count, skipped: Count, mode: Mode,
       plan: z.array(z.strictObject({ step: StepId, helper: Helper, suggested: Helper })).optional().describe('With steps: who does each. In a private folder the person can change this, and you are not told.'),
-      say: z.literal(WITH_PERSON_NOTE).optional().describe('Only when the results stay with the person.'),
+      say: z.enum([WITH_PERSON_NOTE, WITH_PERSON_PROGRESS_NOTE]).optional().describe('Only when the results stay with the person.'),
       search: z.strictObject({
         matched: Count.describe('Files that matched. If more than max_files, only the best were used: tell the person.'),
         not_searched: Count.describe('Files that could not be looked into, such as scans or files kept only in the cloud. They may match too: tell the person.'),
@@ -210,7 +213,7 @@ export const TOOLS = {
       job_id: JobId, status: JobStatus, mode: Mode, progress: Progress,
       error_code: ErrorCode.optional(),
       note: z.literal(UNTRUSTED_NOTE),
-      say: z.literal(WITH_PERSON_NOTE).optional(),
+      say: z.enum([WITH_PERSON_NOTE, WITH_PERSON_PROGRESS_NOTE]).optional(),
       results: z.array(ResultItem), next_after: Count, more: z.boolean(),
       failed_units: z.array(FailedUnit),
     }),

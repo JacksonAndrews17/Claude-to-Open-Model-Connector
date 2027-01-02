@@ -223,7 +223,7 @@ export interface PlannedStep extends Step {
   /** Who else can do it. */ can: Helper[];
 }
 export interface WorkJob {
-  job_id: string; source: string; mode: Mode; title: string; /** How many files, if this is a trial. */ trial?: number; results_to: ResultsTo;
+  job_id: string; source: string; mode: Mode; title: string; /** How many files, if this is a trial. */ trial?: number; results_to: ResultsTo; /** Claude may see how far it is, as the person had chosen when it began. */ shows_progress?: true;
   /** `to_start`: a full run of a private folder, waiting for the person's button. */
   state: 'to_start' | 'running' | 'done' | 'failed' | 'stopped';
   /** Why it failed as a whole. */ error?: ErrorCode;

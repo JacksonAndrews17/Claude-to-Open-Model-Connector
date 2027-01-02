@@ -25,7 +25,7 @@ test('a choice is kept, changes nothing else, and anything unknown is refused', 
   const config = JSON.parse(readFileSync(join(o.home, 'config.json'), 'utf8'));
   assert.equal(config.sources[0].path, o.docs, 'the rest of the settings file stays');
   // What would let Claude see more is not on this call.
-  for (const bad of [{ max_release_chars: 9000 }, { allow_local_network: true }, { level: 'auto' }, { bypass_minutes: 90 }, { look: 'green' }, { parallel: 99 }, { expires_minutes: 9999 }]) assert.equal((await set(bad)).status, 400, JSON.stringify(bad));
+  for (const bad of [{ max_release_chars: 9000 }, { allow_local_network: true }, { level: 'auto' }, { bypass_minutes: 90 }, { look: 'green' }, { parallel: 99 }, { expires_minutes: 99_999 }]) assert.equal((await set(bad)).status, 400, JSON.stringify(bad));
   assert.match((await call(o.page.port, 'GET', '/')).body, /<html lang="en" data-theme="dark">/);
   assert.ok(!o.claudeSees().includes('dark'));
 });

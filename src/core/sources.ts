@@ -4,6 +4,7 @@ import { lstat, open, readdir, realpath, stat } from 'node:fs/promises';
 import { extname, isAbsolute, join, relative, sep } from 'node:path';
 import { LwError } from '../contract/common.ts';
 import type { Config, MailScope } from '../contract/config.ts';
+import { readLimits } from '../private/agreed.ts';
 import type { Secret } from '../private/redact.ts';
 import type { ReadOptions, ReadySource, SourceFile, Sources } from './api.ts';
 import { folderProblem, holds, isBroad, spot, spotter } from './config.ts';
@@ -16,7 +17,7 @@ import { looksSecret, systemPlace, thisMachine } from './protected.ts';
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 export const MAX_DOCUMENT_BYTES = 20 * 1024 * 1024;
 
-/** Where finished letters go, at the top of a private folder. Left out of jobs, so Claude's own draft is never read back as one of the person's files. */
+/** Where finished letters go, at the top of a private folder. Left out of jobs unless the person chose otherwise, so Claude's own draft is not read back as one of the person's files. */
 export const COPIES_FOLDER = 'Halfdoor finished copies';
 
 const TEXT = new Set(('txt md csv tsv json jsonl yaml yml xml html htm log rst tex '
@@ -37,9 +38,9 @@ const OPEN_FLAGS = constants.O_RDONLY | constants.O_NONBLOCK
   | (process.platform === 'darwin' ? 0x20000000 : constants.O_NOFOLLOW);
 
 const extOf = (name: string) => extname(name).slice(1).toLowerCase();
-const hidden = (part: string) => part.startsWith('.') || part.toLowerCase() === 'node_modules';
+/** Kept by programs for themselves, so there is never a paper in them. */
+const MADE_BY_PROGRAMS = new Set(['node_modules', '.git']);
 const readable = (name: string) => TEXT.has(extOf(name)) || DOCUMENTS.has(extOf(name));
-const secret = (parts: string[]) => parts.some((p, i) => looksSecret(p, i < parts.length - 1));
 const byName = (a: SourceFile, b: SourceFile) => a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0;
 const outside = (rel: string) => rel === '' || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel);
 
@@ -75,7 +76,10 @@ export type Scans = Map<string, Scan>;
 interface Place extends ReadySource { /** Other private folders and Halfdoor's own folders inside this one. */ out: Spot[] }
 
 export function createSources(config: Config, home: string, scans: Scans = new Map(), mail?: MailReader): Sources {
-  const machine = thisMachine();
+  const machine = thisMachine(), { files: leftOut } = readLimits(home), everything = leftOut === 'all';
+  /** In a whole home folder or drive, hidden places belong to programs and hold their keys, so they stay out there. */
+  const hidden = (part: string, broad: boolean) => MADE_BY_PROGRAMS.has(part.toLowerCase()) || (part.startsWith('.') && (broad || !everything));
+  const secret = (parts: string[]) => !everything && parts.some((p, i) => looksSecret(p, i < parts.length - 1));
 
   function ready(s: Config['sources'][number], at = spotter(), confirmed = readConfirmed(home)): Place {
     const base = { id: s.id, path: s.path, root: s.path, mode: s.mode, approval_level: s.approval_level, kind: s.mail ? 'mail' as const : 'folder' as const, broad: false, left_out: [] as string[], out: [] as Spot[] };
@@ -111,7 +115,7 @@ export function createSources(config: Config, home: string, scans: Scans = new M
     }
   }
   const counts = (broad: boolean, name: string) => broad ? PAPERS.has(extOf(name)) : readable(name);
-  const key = (p: Place) => JSON.stringify([p.root, p.broad, p.out.map(o => o.real).sort()]);
+  const key = (p: Place) => JSON.stringify([p.root, p.broad, leftOut, p.out.map(o => o.real).sort()]);
 
   function get(id: string): Place {
     const s = config.sources.find(x => x.id === id);
@@ -136,7 +140,7 @@ export function createSources(config: Config, home: string, scans: Scans = new M
     let real: string;
     try { real = await realpath(join(src.root, rel)); } catch { throw unreadable(); }
     const inside = relative(src.root, real), parts = inside.split(sep);
-    if (outside(inside) || parts.some(hidden) || secret(parts)) throw blocked();
+    if (outside(inside) || parts.some(p => hidden(p, src.broad)) || secret(parts)) throw blocked();
     if (src.broad && parts.slice(0, -1).some((_, i) => systemPlace(join(src.root, ...parts.slice(0, i + 1)), machine))) throw blocked();
     if (src.out.length) { const at = spot(real); if (src.out.some(o => holds(o, at))) throw blocked(); }
     if (!counts(src.broad, real)) throw unsupported();
@@ -154,7 +158,7 @@ export function createSources(config: Config, home: string, scans: Scans = new M
       scan.types[type] = (scan.types[type] ?? 0) + 1;
       try {
         if (!readable(e.name)) throw unsupported();
-        if (looksSecret(e.name)) throw blocked();
+        if (secret([e.name])) throw blocked();
         const real = e.isSymbolicLink() ? await resolveFile(src, rel) : join(dir, e.name);
         const s = await stat(real);
         if (!s.isFile() || s.nlink > 1) throw unreadable();
@@ -177,10 +181,10 @@ export function createSources(config: Config, home: string, scans: Scans = new M
       }
       const dirs: string[] = [], files: Dirent[] = [];
       for (const e of entries) {
-        if (hidden(e.name) || e.name.toLowerCase() === COPIES_FOLDER.toLowerCase()) continue;
+        if (hidden(e.name, src.broad) || (leftOut === 'usual' && e.name.toLowerCase() === COPIES_FOLDER.toLowerCase())) continue;
         if (!e.isDirectory()) { files.push(e); continue }
         const full = join(dir, e.name);
-        if (looksSecret(e.name, true) || out.has(full) || (src.broad && systemPlace(full, machine))) continue;
+        if (secret([e.name, '']) || out.has(full) || (src.broad && systemPlace(full, machine))) continue;
         dirs.push(e.name);
       }
       for (let i = 0; i < files.length; i += AT_ONCE) await Promise.all(files.slice(i, i + AT_ONCE).map(e => one(e, dir, prefix)));
@@ -238,7 +242,7 @@ export function createSources(config: Config, home: string, scans: Scans = new M
         : blocked();
     }
     const parts = rel.split('/');
-    if (!rel || rel.includes('\0') || isAbsolute(rel) || parts.some(hidden) || secret(parts)) throw blocked();
+    if (!rel || rel.includes('\0') || isAbsolute(rel) || parts.some(p => hidden(p, src.broad)) || secret(parts)) throw blocked();
     // On Windows, "a.md:b.md" is a hidden second stream inside a.md.
     if (process.platform === 'win32' && rel.includes(':')) throw blocked();
     if (!counts(src.broad, rel)) throw unsupported();
