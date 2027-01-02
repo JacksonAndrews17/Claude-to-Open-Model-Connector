@@ -10,7 +10,7 @@ import type { Secret } from '../../src/private/redact.ts';
 import { LEVELS, lighter, START, totalOf } from '../src/files.ts';
 import type { Level } from '../src/files.ts';
 import { read, Say } from './files.ts';
-import { graphicsChip, Helper, Stopped } from './helper.ts';
+import { Helper, Stopped } from './helper.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const button = (id: string) => $<HTMLButtonElement>(id), box = (id: string) => $<HTMLTextAreaElement>(id);
@@ -60,7 +60,7 @@ const loading = () => { const all = totalOf(helper.level); return `${mb(got * al
 /** Starts the download as soon as it is clear that the person will use the page, so they wait less later. */
 function prepareModels(): Promise<void> {
   if (ready) return ready;
-  const mine: Promise<void> = settled.then(() => helper.start()).then(() => { void helper.details().then(() => { if (ready === mine) { details = true; first() } }, () => {}) });
+  const mine: Promise<void> = helper.start().then(() => { void helper.details().then(() => { if (ready === mine) { details = true; first() } }, () => {}) });
   mine.catch(() => { if (ready === mine) ready = undefined });
   return ready = mine;
 }
@@ -72,25 +72,15 @@ const early = () => { if (!(navigator as { connection?: { saveData?: boolean } }
 // ---------- How carefully to look ----------
 /** From the quickest to the one that misses least. Only the person changes the level, and the page says what a lighter one misses. */
 const ORDER = Object.keys(LEVELS) as Level[], rank = (l: Level) => ORDER.indexOf(l);
-let chip = false;
 /** The levels that read parts of the documents that are open now. */
 const used = new Set<Level>();
 /** The level chosen last time in this browser. */
-const settled = (async () => {
-  let kept: string | null = null;
-  try { kept = localStorage.getItem('halfdoor-level') } catch { /* This browser keeps nothing. */ }
-  chip = await graphicsChip();
-  const level = ORDER.find(l => l === kept) ?? START;
-  if (LEVELS[level].graphics && !chip) $('level-note').textContent = `You chose ${LEVELS[level].name} before, but this browser can't use a graphics chip right now. Halfdoor uses ${LEVELS[START].name} instead.`;
-  else helper.use(level);
-  levels();
-})();
+try { helper.use(ORDER.find(l => l === localStorage.getItem('halfdoor-level')) ?? START) } catch { /* This browser keeps nothing. */ }
 function levels() {
   $('level-name').textContent = LEVELS[helper.level].name;
-  $('level-list').replaceChildren(...ORDER.filter(l => chip || !LEVELS[l].graphics).map(l => make('label', { className: 'level' },
-    make('input', { type: 'radio', name: 'level', checked: l === helper.level, onchange: () => { $('level-note').textContent = ''; const going = !!ready; setLevel(l, true); if (going) early() } }),
-    make('span', {}, make('b', {}, LEVELS[l].name), ` ${LEVELS[l].about} ${mb(totalOf(l))} MB.`))),
-  ...(chip ? [] : [make('p', { className: 'small' }, 'There is a stronger one for computers with a graphics chip that the browser can use. This browser has none.')]));
+  $('level-list').replaceChildren(...ORDER.map(l => make('label', { className: 'level' },
+    make('input', { type: 'radio', name: 'level', checked: l === helper.level, onchange: () => { const going = !!ready; setLevel(l, true); if (going) early() } }),
+    make('span', {}, make('b', {}, LEVELS[l].name), ` ${LEVELS[l].about} ${mb(totalOf(l))} MB.`))));
 }
 /** What was read stays read, except when the person wants a stronger look at it. `keep` makes it the choice for next time too. */
 function setLevel(level: Level, keep: boolean) {
@@ -231,10 +221,8 @@ function takePages() {
 let resume = () => {};
 /** `again` carries on with what was open, once the person has chosen a lighter level. */
 function cannot(why: string, again: () => void) {
-  // The chip ran the model and gave wrong answers, or none. That look doesn't count.
-  const graphics = LEVELS[helper.level].graphics && /^graphics$|not a number/.test(why);
-  resume = again; offerLess('cannot-less', why === 'download' || why === 'wrong-file' ? undefined : lighter(helper.level, Infinity), graphics ? 'Your document is still open here, and nothing was sent.' : 'Or go on with a lighter look, which needs less memory.');
-  $('cannot-text').textContent = graphics ? `${LEVELS[helper.level].name} doesn't work with this computer's graphics chip, so Halfdoor stopped before it could miss something.` : why === 'download' ? 'Part of Halfdoor could not be downloaded. Check your connection and try again. Your document was not sent anywhere.' : why === 'wrong-file' ? 'A downloaded part was not the one we tested, so this page refused it. Try again later. Your document was not sent anywhere.' : 'It stopped, most likely because there was not enough free memory. Closing other tabs can help. Your document was not sent anywhere.';
+  resume = again; offerLess('cannot-less', why === 'download' || why === 'wrong-file' ? undefined : lighter(helper.level, Infinity), 'Or go on with a lighter look, which needs less memory.');
+  $('cannot-text').textContent = why === 'download' ? 'Part of Halfdoor could not be downloaded. Check your connection and try again. Your document was not sent anywhere.' : why === 'wrong-file' ? 'A downloaded part was not the one we tested, so this page refused it. Try again later. Your document was not sent anywhere.' : 'It stopped, most likely because there was not enough free memory. Closing other tabs can help. Your document was not sent anywhere.';
   screen('cannot');
 }
 
@@ -427,5 +415,6 @@ else {
 $('review-title').textContent = 'Copy these lines for Claude?'; document.querySelector('label[for=question]')!.textContent = 'What do you want to know?';
   if (location.hash.length > 1) notice('This link is not complete. Ask Claude for a new one, or carry on here and copy the lines yourself.');
 }
-void settled.then(() => helper.kept()).then(yes => { $('first').hidden = yes; first(); if (link || yes) early(); else box('question').addEventListener('input', early, { once: true }) });
+levels();
+void helper.kept().then(yes => { $('first').hidden = yes; first(); if (link || yes) early(); else box('question').addEventListener('input', early, { once: true }) });
 addEventListener('hashchange', () => location.reload());

@@ -11,7 +11,7 @@ All files are invented, and each set was written by a helper that had not seen H
 | Claude's answers on 40 contracts, from the lines alone | 30 right | 35 right, none wrong. Measured before the last change to how lines are picked |
 | Share of the document offered | | 34% |
 | Time for a one-page letter | | 1.1 to 1.8 seconds on an Apple M3 with 16 GB. 4 to 5 seconds on 4 server cores, with starting |
-| First download | | 111 MB, and about 15 MB of page |
+| First download | | 59 MB (Light: 47 MB), and about 15 MB of page |
 
 Claude's answers were written by Claude Haiku and judged by another Claude against an answer key.
 
@@ -166,7 +166,7 @@ Apple M3, 16 GB, Chrome 159 without a window, five one-page files from `sets/fir
 | Models ready, with the files served from the same computer | 1.2 s | 0.6 s |
 | Each file | 1.1 to 1.5 s | 1.0 to 1.8 s |
 
-A real first visit also downloads 111 MB. Safari and Firefox have not been measured.
+A real first visit also downloads 59 MB (111 MB when this was measured). Safari and Firefox have not been measured.
 
 ## One list of health words for both versions, 2027-01-01
 
@@ -284,6 +284,8 @@ The page shows the lines first and then looks for private details, in parts of 2
 On the other seven sets nearly every part holds a chosen line, and nothing changed. After good answers to the questions there was no difference on any set. **These files have three parts at most.** In a long document far more is skipped, and that has not been measured.
 
 One file of 110,000 characters (about 37 pages) in headless Chrome on a 4-core cloud machine: 35 seconds until the lines showed, then about 50 more for private details in all of it, or 6 seconds for only the parts with a chosen line. A photo of a page took 5 seconds until the lines showed, and a three-page scan 13.
+
+The same file with our own models, through the page on the same kind of machine: 26 seconds until the lines showed, then 33 more with Standard or 16 with Light. Before the page stopped weighing every mark again after each part, Standard took 125.
 
 ## Our own finding models, 2027-01-02
 
