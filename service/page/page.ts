@@ -70,25 +70,21 @@ let onload = () => {};
 const early = () => { if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) prepareModels().catch(() => {}) };
 
 // ---------- How carefully to look ----------
-/** From the quickest to the one that misses least. Only the person changes the level, and the page says what a lighter one misses. */
-const ORDER = Object.keys(LEVELS) as Level[], rank = (l: Level) => ORDER.indexOf(l);
-/** The levels that read parts of the documents that are open now. */
-const used = new Set<Level>();
+/** Only the person changes the level, and the page says what each one is like. */
+const ORDER = Object.keys(LEVELS) as Level[];
 /** The level chosen last time in this browser. */
 try { helper.use(ORDER.find(l => l === localStorage.getItem('halfdoor-level')) ?? START) } catch { /* This browser keeps nothing. */ }
 function levels() {
   $('level-name').textContent = LEVELS[helper.level].name;
   $('level-list').replaceChildren(...ORDER.map(l => make('label', { className: 'level' },
-    make('input', { type: 'radio', name: 'level', checked: l === helper.level, onchange: () => { const going = !!ready; setLevel(l, true); if (going) early() } }),
+    make('input', { type: 'radio', name: 'level', checked: l === helper.level, onchange: () => { const going = !!ready; setLevel(l); if (going) early() } }),
     make('span', {}, make('b', {}, LEVELS[l].name), ` ${LEVELS[l].about} ${mb(totalOf(l))} MB.`))));
 }
-/** What was read stays read, except when the person wants a stronger look at it. `keep` makes it the choice for next time too. */
-function setLevel(level: Level, keep: boolean) {
-  if (keep) try { localStorage.setItem('halfdoor-level', level) } catch { /* Then it lasts until this page is closed. */ }
+/** What was read stays read. The browser keeps the choice for next time. */
+function setLevel(level: Level) {
+  try { localStorage.setItem('halfdoor-level', level) } catch { /* Then it lasts until this page is closed. */ }
   if (level === helper.level) return;
-  const stronger = rank(level) > rank(helper.level);
   helper.use(level); ready = undefined; details = false; got = 0; pace = 0;
-  if (stronger) { docs = docs.map(d => d.again()); used.clear() }
   levels(); void helper.kept().then(yes => { $('first').hidden = yes; first() });
   if (!$('review').hidden) { refresh(); choice(); draw(); void check() }
 }
@@ -153,7 +149,7 @@ async function answer() {
       if (d.lines.length) d.picked = new Set(offer(d.lines, scores));
       next.push(d); before += t.length;
     }
-    docs = next; used.clear(); quick = false; pace = 0; spent = performance.now() - start; answers.clear(); skipped = false; healthy = aboutHealth(asks); shown = new Set(); counted = false;
+    docs = next; quick = false; pace = 0; spent = performance.now() - start; answers.clear(); skipped = false; healthy = aboutHealth(asks); shown = new Set(); counted = false;
     $('asked').textContent = question + (range ? ` (pages ${range.from} to ${range.to} of ${range.of})` : '');
     $('scanned').hidden = !opened.some(d => d.scanned);
     screen('review'); refresh(); choice(); draw(); void check();
@@ -176,7 +172,7 @@ async function check() {
       if (mine !== run || !d || part === undefined) break;
       const start = performance.now(), marks = await helper.find(d.piece(part)), took = performance.now() - start;
       if (mine !== run) break;
-      d.read(part, marks); used.add(helper.level); pace = pace ? .7 * pace + .3 * took : took; spent += took;
+      d.read(part, marks); pace = pace ? .7 * pace + .3 * took : took; spent += took;
       if (left() && performance.now() - drawn > 700) { refresh(); draw(); drawn = performance.now() } else progress();
     }
   } catch (e) { if (mine === run && !(e instanceof Stopped)) { failed = true; console.warn(e); cannot(e instanceof Error ? e.message : '', () => { screen('review'); refresh(); draw(); void check() }) } }
@@ -221,7 +217,7 @@ function takePages() {
 let resume = () => {};
 /** `again` carries on with what was open, once the person has chosen a lighter level. */
 function cannot(why: string, again: () => void) {
-  resume = again; offerLess('cannot-less', why === 'download' || why === 'wrong-file' ? undefined : lighter(helper.level, Infinity), 'Or go on with a lighter look, which needs less memory.');
+  resume = again; offerLess('cannot-less', why === 'download' || why === 'wrong-file' ? undefined : lighter(helper.level, Infinity), 'Or go on with the smaller one, which needs less memory.');
   $('cannot-text').textContent = why === 'download' ? 'Part of Halfdoor could not be downloaded. Check your connection and try again. Your document was not sent anywhere.' : why === 'wrong-file' ? 'A downloaded part was not the one we tested, so this page refused it. Try again later. Your document was not sent anywhere.' : 'It stopped, most likely because there was not enough free memory. Closing other tabs can help. Your document was not sent anywhere.';
   screen('cannot');
 }
@@ -289,9 +285,6 @@ function questions() {
   const done = checked();
   $('sheet-title').textContent = done ? 'Claude will receive exactly this' : 'The lines so far, not finished yet';
   $('quickly').hidden = !quick || !done || !docs.some(d => d.left(false));
-  const light = [...used].sort((a, b) => rank(a) - rank(b))[0];
-  $('lightly').hidden = !done || !light || rank(light) >= rank(START);
-  if (light) { $('lightly').querySelector('span')!.textContent = `Halfdoor used ${LEVELS[light].name} here, as you chose. It misses more than ${LEVELS[START].name}.`; $('lightly').querySelector('button')!.textContent = `Check again with ${LEVELS[START].name}` }
   button('send').disabled = !text || left > 0 || !done;
   button('send').textContent = !done ? 'Looking for private details first' : left ? `Answer ${count(left, 'question')} first` : SEND;
 }
@@ -376,9 +369,8 @@ $('range').onsubmit = e => { e.preventDefault(); takePages() };
 $('from').oninput = $('to').oninput = startsWith;
 button('pages-back').onclick = () => { if (opened[0]!.text.length > MOST) reset(); else { range = undefined; void answer() } };
 button('quick').onclick = () => { quick = true; draw(); void check() };
-$('slower').querySelector('button')!.onclick = e => setLevel((e.currentTarget as HTMLElement).dataset.level as Level, true);
-$('cannot-less').querySelector('button')!.onclick = e => { setLevel((e.currentTarget as HTMLElement).dataset.level as Level, true); resume() };
-$('lightly').querySelector('button')!.onclick = () => { if (helper.level === START) { docs = docs.map(d => d.again()); used.clear(); refresh(); choice(); draw(); void check() } else setLevel(START, false) };
+$('slower').querySelector('button')!.onclick = e => setLevel((e.currentTarget as HTMLElement).dataset.level as Level);
+$('cannot-less').querySelector('button')!.onclick = e => { setLevel((e.currentTarget as HTMLElement).dataset.level as Level); resume() };
 button('thorough').onclick = () => { quick = false; draw(); void check() };
 button('retry').onclick = () => reset();
 $('add').onsubmit = e => { e.preventDefault(); hide($<HTMLInputElement>('word').value); $<HTMLInputElement>('word').value = '' };
