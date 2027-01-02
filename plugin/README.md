@@ -116,6 +116,10 @@ Type it to Claude. Claude checks what your computer has, asks before each step, 
 3. Try it on three made-up letters. You check what Claude would get, then see exactly what it got.
 4. Pick your first folder, in your computer's own folder window. Claude isn't told its name or where it is.
 
+With less than 16 GB of memory, setup says what to expect before it downloads anything. With 8 GB it suggests the smallest model, which makes more mistakes.
+
+The privacy checks were made and tested in English. In other languages they are likely to miss more.
+
 You can skip a step or stop at any point. Setup in the chat is new, and nobody outside the project has used it yet.
 
 **If your Mac says "node" wants to access a folder,** that is Halfdoor. Node is the program inside it that reads your files. Choose **Allow** if the folder you picked is in there. [More about this message](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/PRIVATE-FOLDERS.md#when-your-mac-asks-about-node).
@@ -169,7 +173,7 @@ Don't use Claude Code on Windows with a private folder. The protection that keep
 
 <img src="https://raw.githubusercontent.com/JacksonAndrews17/Halfdoor/main/docs/images/home.png" alt="Halfdoor's Home screen: a small office with two workers at desks, a folder of client letters, one answer waiting at the door for review, and two results on Claude's desk." width="720">
 
-Everything else Halfdoor saves is in a folder called `.halfdoor` in your home folder. Delete that folder to erase it. Letters, tables and documents you saved stay in your own folder, under `Halfdoor finished copies` unless you chose another place.
+Everything else Halfdoor saves is in a folder called `.halfdoor` in your home folder. To see it or erase it, open **Settings**, then **What Halfdoor keeps**. Letters, tables and documents you saved stay in your own folder, under `Halfdoor finished copies` unless you chose another place.
 
 ## How good is it?
 
@@ -253,20 +257,24 @@ When it would help with your next step, Claude may mention another plugin or con
 | A scan or photo fails | It may be too faint, handwritten, or a type Halfdoor can't read, such as HEIC or TIFF. Save it as a PDF, PNG or JPEG |
 | A job seems stuck | Open Halfdoor. It may be waiting for you |
 
+Halfdoor answers more questions under **Help**. There, **Copy details for support** makes a short text about your computer and Halfdoor that you can add when you ask someone. It holds no file text, no file or folder names and nothing that was hidden, and you see it first.
+
 If you're comfortable with a terminal, there is a [full check](https://github.com/JacksonAndrews17/Halfdoor/blob/main/docs/CHECK.md).
 
 Still stuck? [Open an issue](https://github.com/JacksonAndrews17/Halfdoor/issues). Leave out client names, file names and anything private, because issues are public.
 
 ## Update it
 
+Halfdoor can tell you when a new version is out, and when it fixes a security problem. It asks you first, because it then asks GitHub once a day. You can change that in **Settings**. It never installs anything by itself.
+
 Download the newest file and install it over the old one. Your folders and choices stay. If you once chose a folder in the install form and the form comes back empty, Halfdoor asks you whether to keep it.
 
 ## Remove it
 
-1. In Halfdoor, disconnect any mailbox under **Mail**. Deleting files later does not withdraw the permission at Google or Microsoft. If you added Halfdoor to your apps, press **Remove it from my apps** in **Settings**, **Halfdoor in your apps**. Then press **Stop everything**.
+1. Decide whether to delete what Halfdoor keeps. To do that, open **Settings**, then **What Halfdoor keeps**, and press **Delete everything**. It shows what there is and asks you to confirm. It stops all jobs, disconnects mailboxes, takes Halfdoor out of your apps, and deletes your history, settings and folder list. For Outlook, also withdraw the permission in your Microsoft account. Your own files and everything you saved stay. It asks separately about models in Ollama. To keep your settings for later, press **Stop everything** instead.
 2. Remove it. In the Claude app, open Settings, then Extensions, and uninstall Halfdoor. In Claude Code, type `/plugin uninstall halfdoor@halfdoor`. If you installed both, remove both.
 3. The background helper stops by itself: usually within seconds of removing it and closing Claude Code. Text you haven't released is dropped, not sent.
-4. **Your settings, log and receipts stay**, because you may want to keep them. To erase them, delete the `.halfdoor` folder. On a Mac: in Finder choose Go, then Go to Folder, type `~/.halfdoor`, press Return, then go up one level and move `.halfdoor` to the Trash. Press Command, Shift and period if you can't see it. On Windows: in File Explorer click the address bar, type `%USERPROFILE%`, press Enter and delete `.halfdoor`. It also holds a 90 MB copy of Node.js there. Text that Ollama saved by itself is somewhere else. [How to clear it](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md).
+4. **If you didn't press Delete everything, your settings, log and receipts stay.** To erase them afterwards, delete the `.halfdoor` folder. This doesn't withdraw a mailbox's permission at Google or Microsoft. On a Mac: in Finder choose Go, then Go to Folder, type `~/.halfdoor`, press Return, then go up one level and move `.halfdoor` to the Trash. Press Command, Shift and period if you can't see it. On Windows: in File Explorer click the address bar, type `%USERPROFILE%`, press Enter and delete `.halfdoor`. It also holds a 90 MB copy of Node.js there. Text that Ollama saved by itself is somewhere else. [How to clear it](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md).
 5. On a Mac, you can also turn off "node" in System Settings, Privacy & Security, Files & Folders.
 
 Your own documents are never touched.
@@ -274,7 +282,7 @@ Your own documents are never touched.
 ## What it runs, sends and stores
 
 - **Runs:** a small server for each Claude app, and one shared background helper. The helper stops after 15 minutes with nothing running or waiting for you, or a few seconds after its files are removed. After a job with steps in a private folder it stays for a day, because the results are usually only in memory. Everything except plain text is read in a separate locked-down process, scans included. A small model that looks for private details runs in another one while there is work. It needs up to about 1 GB of memory and stops after two quiet minutes. With some models on a Mac with Apple silicon, Ollama saves the text it reads to your computer. For those, Halfdoor starts its own copy of Ollama with saving turned off. If that copy can't start, no file is read until you choose in the app. [What to know about older copies](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md). On a Mac, Halfdoor makes its window and its icon at the top of the screen into small apps, with tools that come with macOS, and keeps them in `.halfdoor`.
-- **Sends:** requests to the model app at the address in your settings, which is on this computer unless you choose another one at home and confirm it. Files then cross your home network, usually not encrypted, and every screen of the app says so. Released results go to Claude. If you agree to download a model, it asks Ollama to fetch that model from Ollama's servers. If you connect a mailbox, it reads mail from Google or Microsoft. If you agree to add the privacy check to the Claude Code plugin, it downloads that once from GitHub. If you let your model look things up, it sends search words to the search company or server you choose, and opens pages it finds. There is no other network traffic, no account, no analytics and no automatic updates.
+- **Sends:** requests to the model app at the address in your settings, which is on this computer unless you choose another one at home and confirm it. Files then cross your home network, usually not encrypted, and every screen of the app says so. Released results go to Claude. If you agree to download a model, it asks Ollama to fetch that model from Ollama's servers. If you connect a mailbox, it reads mail from Google or Microsoft. If you agree to add the privacy check to the Claude Code plugin, it downloads that once from GitHub. If you let your model look things up, it sends search words to the search company or server you choose, and opens pages it finds. If you agree to hear about new versions, or press **Look for a new version**, it asks GitHub for the list of versions. GitHub sees your internet address, as any website does, and nothing about you or your files. There is no other network traffic, no account, no analytics and no automatic updates.
 - **Stores:** settings (including any words you asked to hide, in plain text), an activity log, the text Claude received, receipts, jobs you kept, your model's scores, and what was looked up online if you allowed that, in `.halfdoor`. Tables and documents you save go in your own folder.
 - **Changes outside its own folder, only when you ask for it:** Halfdoor can add rules to Claude Code's settings file when you press the button. It can add itself to your apps: a small starter in your own Applications folder on a Mac, a Start menu shortcut on Windows, or a menu entry on Linux. On Windows and Linux its window is Edge or Chrome with a separate profile, kept in `.halfdoor`. Setup can create and remove a folder of invented letters called `Halfdoor practice` in your home folder. It can also open Ollama or LM Studio, and your computer's folder chooser.
 - **Downloads once:** the Claude Code plugin fetches the packages listed in its lock file from npm when you install it.

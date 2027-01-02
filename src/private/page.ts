@@ -30,6 +30,7 @@ import { goneFromForm, settleForm } from './form.ts';
 import { createOther, otherInUse } from './other-computer.ts';
 import type { OtherDeps } from './other-computer.ts';
 import { MAX_ASK_CHARS } from './chat.ts';
+import type { Care } from './care.ts';
 import type { Chat } from './chat.ts';
 import type { LocalScores } from '../scores/scores.ts';
 import { KINDS_OF_ASK } from './chat-model.ts';
@@ -77,6 +78,7 @@ export interface PageOptions {
   /** Left out: Halfdoor's own window, or only `openBrowser` when that is given. `fallbackMs` is how long a window has to sign in. */
   shell?: Shell; fallbackMs?: number; /** How long an open window may stay quiet when something needs it. */ aliveMs?: number;
   app?: AppInstaller;
+  /** New versions, help, and deleting everything. */ care?: Care;
   routes?: (path: string) => string[];
   /** Other pages on the same local server, such as the dashboard. Returns true if it answered. It gets no access to this page's token. */
   also?: (req: IncomingMessage, res: ServerResponse) => boolean;
@@ -212,6 +214,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       approval: { bypass_minutes: s.bypass_minutes, max_release_chars: s.max_release_chars },
       limits: readLimits(o.home), start_level: startLevel(o.home), presets: PRESETS, preset_note: PRESET_NOTE,
       app: { installed: app.installed(), can_install: app.canInstall() },
+      ...(o.care && { news: o.care.news() }),
       jobs: desk.jobs(), copies: copies.list(), names_kept: desk.namesKept, asks: o.asks?.waiting() ?? [], everywhere: levels.everywhere(), form_gone: goneFromForm(o.home), ...(away && { other_computer: away }),
       folders: levels.folders().map(f => ({ ...f, broad: false, left_out: [], ...o.about?.(f.source), ...(o.online && !f.path.startsWith('mail:google:') && { online: o.online.folder(f.source) }), follow: f.mode === 'private' ? followOf(o.home, f.source, f.path) : 'nothing' as const, kind: f.path.startsWith('mail:') ? 'mail' as const : 'folder' as const, warnings: f.mode === 'private' && !f.path.startsWith('mail:') && f.source !== 'practice' ? warnings(f.path) : [] })),
       ...(work && { work: work.list(), kept: work.kept() }),
@@ -329,6 +332,7 @@ export async function startPage(o: PageOptions): Promise<Page> {
       return send(res, 200, { ok: true });
     }
 
+    if (o.care?.over) return refuse(res, 401, 'Halfdoor was deleted from this computer.');
     const given = req.headers['x-lw-token'];
     if (typeof given === 'string' && pairing.check(given)) return fromTerminal(name, post, url, req, res);
     if (!token || typeof given !== 'string' || !same(given, token)) return refuse(res, 401, 'This page is not signed in.');
@@ -352,10 +356,19 @@ export async function startPage(o: PageOptions): Promise<Page> {
       if (name === 'record') return send(res, 200, buildRecord(records.events(), o.home, checked(Query.record, query), new Date(now())));
       if (name === 'records') return send(res, 200, records.state());
       if (name === 'records-plan') { const q = checked(Query.plan, query); return send(res, 200, records.plan(q.days, q.kinds)) }
+      const cared = o.care?.get(name, state, records.events);
+      if (cared) return send(res, 200, await cared);
       const made = work?.get(name, url.searchParams);
       return made ? send(res, 200, await made) : refuse(res, 404, 'There is nothing here.');
     }
     const raw = await body(req);
+    const cared = o.care?.post(name, raw);
+    if (cared) {
+      const answer = await cared;
+      // Everything is gone, so this page has nothing left to ask. The screen it shows now needs no answer.
+      if (o.care!.over) { token = undefined; seen = 0; if (res.destroyed) o.care!.ended(); else res.on('close', () => o.care!.ended()) }
+      return send(res, 200, answer);
+    }
     const done = work?.post(name, raw);
     if (done) return send(res, 200, await done);
     const read = <T>(s: z.ZodType<T>): T => checked(s, raw);

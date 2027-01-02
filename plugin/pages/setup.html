@@ -189,7 +189,7 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
     if (id === 'model') return s.download && s.download.state === 'running' ? 'Downloading' : s.model ? s.model.name + (s.model.ready ? '' : ' (not answering)') : 'Not chosen yet';
     if (id === 'practice') return s.practice.done ? 'Done' : 'Three invented letters';
     if (id === 'folders') return s.folders.length ? count(s.folders.length, 'folder') : 'None yet';
-    if (id === 'block') return !secret().length ? 'For private folders' : blockDone() ? 'Rules added' : 'Needs a look';
+    if (id === 'block') return !secret().length ? 'For private folders' : blockDone() ? 'Rules added' : state.block.found ? 'Needs a look' : 'Three things to check';
     return 'What to ask Claude';
   }
 
@@ -249,13 +249,14 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
         s.offers.map((o) => el('label', { class: 'choice' },
           el('input', { type: 'radio', name: 'offer', 'data-id': 'o-' + o.name, checked: o === choice, on: { change: () => { picked = o.name; draw(); } } }),
           el('span', null, el('b', null, o.tier), o.suggested ? el('span', { class: 'badge' }, 'Suggested') : null,
-            el('br'), el('span', { class: 'muted' }, o.name + '. ' + o.about + ' ' + (o.installed ? 'Already downloaded.' : o.gb + ' GB to download.') + (o.fits ? '' : ' Probably too large for this computer.')))))));
+            el('br'), el('span', { class: 'muted' }, o.name + '. ' + o.about + ' ' + (o.installed ? 'Already downloaded.' : o.gb + ' GB to download.') + (o.fits ? '' : ' Probably too much for this computer.')))))));
       const tight = !choice.installed && s.free_gb !== undefined && s.free_gb < choice.gb + 2;
       if (tight) out.push(box('warn', p('There isn\'t enough free space for this one. Free some up first, or choose a smaller model.')));
+      if (choice.note && !choice.installed) out.push(box(choice.fits ? 'info' : 'warn', p(choice.note, choice.fits ? '' : ' You can still try it.')));
       const using = s.model && s.model.ready && s.model.app === 'Ollama' && s.model.name === choice.name;
       out.push(el('div', { class: 'row' }, using ? el('span', { class: 'badge' }, '\u2713 In use')
         : choice.installed ? button('use', 'Use this one', () => act('model', { app: 'Ollama', name: choice.name }, 'Model chosen.'), { class: 'primary' })
-        : button('get', 'Download it', () => act('download', { name: choice.name }, 'Download started.'), { class: 'primary', off: tight })));
+        : button('get', choice.fits ? 'Download it' : 'Download it anyway', () => act('download', { name: choice.name }, 'Download started.'), { class: 'primary', off: tight })));
       if (s.platform !== 'mac') out.push(p(el('span', { class: 'muted' }, 'On a PC without a suitable graphics card, models run much more slowly.')));
     }
     const mine = s.apps.flatMap((a) => a.models.map((m) => ({ app: a.app, name: m }))).filter((m) => !(m.app === 'Ollama' && s.offers.some((o) => o.name === m.name)));
@@ -337,6 +338,7 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
       box('warn', p(el('b', null, 'Early version.'), ' Use invented or public files for now. ', link(DOCS + 'LIMITATIONS.md', 'What it can\'t protect'))),
       s.folders.length ? el('ul', { class: 'list' }, s.folders.map((f) => el('li', null, el('b', null, el('bdi', null, folderName(f.path))), el('br'),
         el('span', { class: 'muted' }, f.private ? 'Private. You check every answer, unless you chose otherwise.' : 'Open. Claude gets file names and results without asking you.')))) : p('No folders yet.'),
+      box('info', p(el('b', null, 'Made for English.'), ' The privacy checks were made and tested in English. In other languages they are likely to miss private details more often, so read those answers with extra care.')),
       adder.open ? pickFolders() : el('div', { class: 'row' }, button('choose', s.folders.length ? 'Add more' : 'Choose what to add', () => { adder.open = true; draw(); look(); }, { class: s.folders.length ? '' : 'primary' }),
         s.folders.length ? button('change', 'Change or remove', () => act('open', { page: 'folders' })) : null),
       el('h3', null, 'Not everything needs checking'),
@@ -345,10 +347,9 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
   }
 
   function block() {
-    const s = state, b = s.block, secretNow = secret(), out = [el('h2', { tabindex: '-1' }, 'Block the other way in'),
-      p('Halfdoor controls only what goes through it. Claude Code, Claude\'s coding tool, can open files by itself. You can add rules to its settings that tell it to stay out of your private folders.')];
-    if (!secretNow.length) { out.push(box('info', p('You have no private folders yet, so there is nothing to block.')), el('div', { class: 'row' }, button('tofolders', 'Go to step 3', () => go('folders')))); return out; }
-    if (!b.found) out.push(box('info', p('Claude Code doesn\'t seem to be used on this computer. If you never use it, you can skip this step. Adding the rules now does no harm.')));
+    const s = state, b = s.block, secretNow = secret(), head = el('h2', { tabindex: '-1' }, 'Block the other way in'), out = [];
+    const code = 'Claude Code, Claude\'s coding tool, can open files by itself. You can add rules to its settings that tell it to stay out of your private folders.';
+    if (!secretNow.length) { out.push(box('info', p('You have no private folders yet, so there is nothing to block.')), el('div', { class: 'row' }, button('tofolders', 'Go to step 3', () => go('folders')))); return [head, p('Halfdoor controls only what goes through it. Claude may have other ways to open a file.'), ...out]; }
     if (b.problem) out.push(box('bad', p(b.problem), p(link(GUIDE, 'Open the written guide'))));
     for (const c of b.cannot) out.push(box('warn', p(el('b', null, el('bdi', null, folderName(c.path)))), p(c.why)));
     const canSandbox = b.sandbox === 'off';
@@ -361,12 +362,14 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
     if (b.sandbox === 'unavailable') out.push(box('warn', p(el('b', null, 'On Windows, a rule is not enough.'), ' Commands that Claude Code runs can still open the folder, because the sandbox that limits them doesn\'t run on Windows itself. Don\'t use Claude Code on this computer with a private folder.')));
     const other = [...new Set(s.folders.flatMap((f) => f.warnings))].filter((w) => !/deny rule|sandbox/i.test(w));
     if (other.length) out.push(el('h3', null, 'Also found'), el('ul', { class: 'list' }, other.map((w) => el('li', null, w))));
-    out.push(el('h3', null, 'Check these yourself'), el('ul', { class: 'list' },
-      el('li', null, 'In the Claude app, open Settings, then Extensions, and turn off any that can read your files.'),
+    const check = [el('h3', null, 'Check these yourself'), el('ul', { class: 'list' },
+      el('li', null, 'In the Claude app, open Settings, then Extensions, and turn off any others that can read your files. Keep Halfdoor on.'),
       el('li', null, 'Don\'t attach a private folder or its files to a chat.'),
       el('li', null, 'Don\'t let Claude control your browser or screen while Halfdoor is open.')),
-      p(link(GUIDE, 'The full guide, with a test you can do')));
-    return out;
+      p(link(GUIDE, 'The full guide, with a test you can do'))];
+    // Most people never use Claude Code, so without a trace of it the technical part stays closed.
+    return b.found || b.problem ? [head, p('Halfdoor controls only what goes through it. ' + code), ...out, ...check]
+      : [head, p('Halfdoor controls only what goes through it. Claude may have other ways to open a file, and you can close them.'), ...check, el('details', { 'data-id': 'code' }, el('summary', null, 'Only if you use Claude Code'), p('It doesn\'t seem to be used on this computer. ' + code), ...out)];
   }
 
   function finish() {
@@ -374,7 +377,7 @@ summary{cursor:pointer;padding:.4rem 0;font-weight:600}
     if (!isDone('model')) missing.push(['model', 'Choose a model that is answering']);
     if (!s.practice.done) missing.push(['practice', 'Try the practice (optional)']);
     if (!s.folders.length) missing.push(['folders', 'Add a folder']);
-    else if (secret().length && !blockDone()) missing.push(['block', s.block.sandbox === 'unavailable' && !s.block.rules.length ? 'Read the note about Claude Code on Windows' : 'Look at the Claude Code step']);
+    else if (secret().length && state.block.found && !blockDone()) missing.push(['block', s.block.sandbox === 'unavailable' && !s.block.rules.length ? 'Read the note about Claude Code on Windows' : 'Look at the Claude Code step']);
     const asks = ['What folders can Halfdoor use?',
       'Use Halfdoor to summarize each file in my private folder in two sentences.',
       'Use Halfdoor to pull the dates and deadlines out of every file, then put them in one timeline for me.',

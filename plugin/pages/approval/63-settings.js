@@ -5,9 +5,9 @@
    * here: it opens the part that asks for a yes. Only the person can use this screen, because Claude has no tool for it.
    */
   const settings = (function () {
-    const PARENT = { main: null, checking: 'main', hiding: 'main', models: 'main', app: 'main', advanced: 'main', guard: 'advanced', wishes: 'advanced', pause: 'advanced' };
-    const TITLE = { main: 'Settings', checking: 'When Halfdoor checks with you', hiding: 'What is hidden from Claude', models: 'The model that reads your files', app: 'Halfdoor in your apps', advanced: 'Advanced', guard: 'Keep Claude Code out', wishes: 'How answers are written', pause: 'Pause protection' };
-    const LEAD = { main: 'Halfdoor works well without changing anything here.', advanced: 'For when you want it exactly your way.' };
+    const PARENT = { main: null, checking: 'main', hiding: 'main', models: 'main', app: 'main', keeps: 'main', advanced: 'main', guard: 'advanced', wishes: 'advanced', pause: 'advanced' };
+    const TITLE = { main: 'Settings', checking: 'When Halfdoor checks with you', hiding: 'What is hidden from Claude', models: 'The model that reads your files', app: 'Halfdoor in your apps', keeps: 'What Halfdoor keeps', advanced: 'Advanced', guard: 'Keep Claude Code out', wishes: 'How answers are written', pause: 'Pause protection' };
+    const LEAD = { main: 'Halfdoor works well without changing anything here.', keeps: 'All of this is on this computer only.', advanced: 'For when you want it exactly your way.' };
     const DEFAULTS = { look: 'auto', home: '3d', waiting: 'open', front: false, key_send: 'enter', key_reject: 'off', length: 'as_asked', away_seen: '', saves_seen: false };
     const CMD = MAC ? '\u2318' : 'Ctrl+', KEYS = MAC ? { enter: 'Return', shift: 'Shift ', back: 'Delete' } : { enter: 'Enter', shift: 'Shift+', back: 'Backspace' };
     let page = 'main', data = null, models = null, rule = null, asking = false, words = '', view = null, timer = 0, seq = 0, trouble = '', scores = null, scoreTimer = 0, scoreSeq = 0;
@@ -89,8 +89,10 @@
             ['waiting', '', '', () => many('waiting', [['open', 'Open the window'], data.can.icon ? ['icon', 'Only show the icon at the top'] : null, ['nothing', 'Do nothing']].filter(Boolean)), 'When an answer waits for you', 'notify popup icon menu bar tray'],
             ['look', '', '', () => few('look', [['auto', 'Like my computer'], ['light', 'Light'], ['dark', 'Dark']]), 'Appearance', 'theme color dark mode'],
             ['home', '', '', () => few('home', [['3d', '3D view'], ['simple', 'Simple']]), 'Home', '3d floor'],
-            state.app && (state.app.can_install || state.app.installed) ? ['app', state.app.installed ? 'Added' : 'Not added', state.app.installed ? 'You can open it without Claude' : 'So you can open it without Claude', go('app'), 'Halfdoor in your apps', 'install remove dock'] : null]],
-          ['Records', [['records', kept(), 'It stays on this computer only', go(() => { showTab('received'); ui.records.open = true; ui.records.scrollIntoView({ block: 'start' }); ui.records.querySelector('summary').focus({ preventScroll: true }); }), 'How long your history is kept', 'delete old history']]],
+            state.app && (state.app.can_install || state.app.installed) ? ['app', state.app.installed ? 'Added' : 'Not added', state.app.installed ? 'You can open it without Claude' : 'So you can open it without Claude', go('app'), 'Halfdoor in your apps', 'install remove dock'] : null,
+            ['updates', '', 'Asks GitHub once a day. Nothing about you or your files is sent', () => few('updates', [['on', 'On'], ['off', 'Off']]), 'Look for new versions', 'update upgrade security github']]],
+          ['Records', [['records', kept(), 'It stays on this computer only', go(() => { showTab('received'); ui.records.open = true; ui.records.scrollIntoView({ block: 'start' }); ui.records.querySelector('summary').focus({ preventScroll: true }); }), 'How long your history is kept', 'delete old history'],
+            ['keeps', '', 'See all of it, or delete everything', go('keeps'), 'What Halfdoor keeps', 'delete everything erase remove uninstall storage']]],
           ['', [['advanced', '', 'Every limit, and the keys', go('advanced'), 'Advanced', '']]]],
         advanced: [
           ['Reading', [
@@ -156,8 +158,8 @@
         el('section', null, el('h3', { class: 'day' }, 'On this computer'), el('div', { class: 'card lines' }, here.length ? here.map(([app, name]) => line(offerOf(app, name)?.tier || name, [(offerOf(app, name) ? plain(name) + ', in ' : 'In ') + plain(app), tested(app, name) ? '' : UNTESTED], isChosen(app, name) ? inUse() : button('Use this one', () => choose('/api/model', { app, name }, 'Halfdoor uses this model from now on.'), { fid: 'm-' + app + name })))
           : line('None found', 'Open Ollama or LM Studio, or ask Claude: \u201cSet up Halfdoor for me.\u201d', button('Look again', loadModels, { fid: 'm-look' })))),
         scorePart(),
-        offers.length ? el('section', null, el('h3', { class: 'day' }, 'Good ones to add'), el('div', { class: 'card lines' }, offers.map((o) => line(o.tier, [o.name + (o.suggested ? ', suggested for this computer' : ''), [o.about, ' ', o.gb + ' GB to download.', o.fits ? '' : ' Too large for this computer.'].join(''), tested('Ollama', o.name) ? '' : UNTESTED],
-          o.fits && !going ? button('Download', () => choose('/api/model-get', { name: o.name }, 'The download has started.'), { fid: 'm-get' + o.name }) : null)))) : null,
+        offers.length ? el('section', null, el('h3', { class: 'day' }, 'Good ones to add'), el('div', { class: 'card lines' }, offers.map((o) => line(o.tier, [o.name + (o.suggested ? ', suggested for this computer' : ''), [o.about, ' ', o.gb + ' GB to download.', o.note ? ' ' + o.note : ''].join(''), tested('Ollama', o.name) ? '' : UNTESTED],
+          !going ? button(o.fits ? 'Download' : 'Download anyway', () => choose('/api/model-get', { name: o.name }, 'The download has started.'), { fid: 'm-get' + o.name }) : null)))) : null,
         el('p', { class: 'muted' }, 'This computer has ' + models.memory_gb + ' GB of memory. A larger model makes fewer mistakes and is slower. The models above run on this computer.'),
         farPart()];
     }
@@ -300,6 +302,7 @@
       if (page === 'main') ask('GET', '/api/records').then((r) => { if (r.data) { rule = r.data.rule; paint(); } });
       if (page === 'models') { loadModels(); loadScores(); }
       if (page === 'guard') loadGuard();
+      if (page === 'keeps') keepsPart.shown();
       paint();
     }
     return {
@@ -312,7 +315,7 @@
           hiding: el('div', null, el('div', { class: 'card where' },
             el('div', null, el('strong', null, 'Stays on this computer'), u.stays = el('p')),
             el('div', null, el('strong', null, 'Goes to Claude'), el('p', null, 'Answers you send, and answers your choices let through. Nothing else from your private folders.'))), u.everywhere, el('section', { class: 'card' }, el('h3', null, 'Kinds of detail'), el('p', null, 'Each folder has its own list, so a folder of recipes can hide less than one of contracts. Names, addresses, numbers and health details are hidden to begin with.'), el('div', { class: 'row' }, button('Choose a folder', () => showTab('folders'), { needs: '' }))), u.forget),
-          guard: u.guard, wishes: u.wishes, app: u.appCard };
+          guard: u.guard, wishes: u.wishes, app: u.appCard, keeps: keepsPart.build(u) };
         view = { fixed, title: el('h2', { tabindex: '-1' }), lead: el('p', { class: 'lead muted' }), list: el('div'), back: button([el('span', { 'aria-hidden': 'true' }, '\u2039 '), el('span')], () => open(PARENT[page]), { class: 'quiet back', needs: '' }),
           find: el('input', { type: 'text', class: 'find', placeholder: 'Find a setting', 'aria-label': 'Find a setting', autocomplete: 'off', spellcheck: 'false', on: { input: () => { words = view.find.value; paint(); } } }),
           foot: el('p', { class: 'muted' }, 'Only you can change these, not Claude. If you let Claude control your screen or browser it could press these buttons too, so close this window first.') };
@@ -320,7 +323,7 @@
         u.panels.settings.append(view.back, view.title, view.lead, view.find, ...Object.values(fixed), view.list, view.foot);
         load();
       },
-      go: open, shown, save,
+      go: open, shown, save, reload: load,
       draw() { setText(ui.stays, state.other_computer ? 'Your files and the real names behind the labels. While your other computer does the reading, the text of files you use also goes there.' : 'Your files, the real names behind the labels, and the model that reads them.'); renderOverall(); dress(); paint(); },
       /** Nothing until it is known, so Home is not drawn twice. */
       chosen: () => (data ? data.choices : trouble ? DEFAULTS : null)
