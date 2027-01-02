@@ -87,7 +87,7 @@ export function suggest(c: Computer): Suggestion[] {
   // Only the strongest level, so that a new maker never beats a better model.
   if (best.length) add(best[0]!.fit === 'tight' ? 'stronger' : 'patient', best.filter(j => j.fit === best[0]!.fit));
   add('other', easy.filter(j => j.model.maker !== top.model.maker && level - j.model.level <= 1));
-  add('faster', easy.filter(j => j.model.level < level && j.words >= top.words * 1.3));
+  add('faster', easy.filter(j => j.model.level < level && level - j.model.level <= 3 && j.words >= top.words * 1.3)); // Much weaker isn't a fair swap for speed.
   if (makers().size < 2) add('faster', easy.filter(j => j.model.maker !== top.model.maker));
   // A small graphics card in a computer with little memory can hold one model and no other.
   if (makers().size < 2) add('smallest', small);
