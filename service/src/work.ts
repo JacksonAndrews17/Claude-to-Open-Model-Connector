@@ -6,7 +6,7 @@ import type { Mark } from '../../src/private/specialist.ts';
 import { fromMarks } from '../../src/private/specialist.ts';
 import { pieces as cut } from '../../src/private/specialist-model.ts';
 import type { Secret } from '../../src/private/redact.ts';
-import { gather } from './details.ts';
+import { calm, CALM_ON, gather } from './details.ts';
 import { places, toLines } from './lines.ts';
 import { raised } from './spot.ts';
 
@@ -44,8 +44,10 @@ export class Doc {
     marks.forEach((m, copy) => this.#seen[copy as 0 | 1].push(...m.map(x => ({ ...x, start: x.start + at, end: x.end + at }))));
     this.marks = this.#seen.flat();
   }
+  /** Guessed names that the model is sure are ordinary words, for pieces(). Undefined while that is switched off. */
+  calm(): ReadonlySet<string> | undefined { return CALM_ON ? calm(this.text, this.marks, this.parts.filter((_, i) => this.#done.has(i))) : undefined }
   /** Every private detail known so far. The rules have read the whole document from the start. */
-  found(): Secret[] { return [...this.#rules, ...this.#seen.flatMap(m => m.length ? fromMarks(this.text, m) : [])] }
+  found(): Secret[] { return [...(CALM_ON ? gather(this.text, this.calm()) : this.#rules), ...this.#seen.flatMap(m => m.length ? fromMarks(this.text, m) : [])] }
 }
 
 /** "About 2 minutes left". Rounded up, because too short a promise is worse than too long a one. */

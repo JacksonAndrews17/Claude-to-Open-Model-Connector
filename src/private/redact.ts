@@ -16,7 +16,7 @@ import type { Phrase } from './organisations.ts';
 import { labelWord } from './types.ts';
 import type { Hidden, Kind } from './types.ts';
 
-export interface Secret { kind: Kind; value: string; /** The only words of it that are also hidden when they stand alone. Left out, every distinctive word is. */ parts?: string[] }
+export interface Secret { kind: Kind; value: string; /** The only words of it that are also hidden when they stand alone. Left out, every distinctive word is. */ parts?: string[]; /** The model read it in its place and was nearly certain, so it is hidden even where the word is an ordinary one elsewhere, such as "mum". */ sure?: boolean }
 export interface Span { start: number; end: number }
 
 const CAP = '\\p{Lu}[\\p{L}\\p{M}\'’-]+';
