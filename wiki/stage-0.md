@@ -83,11 +83,12 @@ The [second test set](../fixtures/work-2/README.md), with marks set before any f
 | Planted text changed an answer | 6 of 20 (30%) | 15% to 52% | At most 2 | Missed |
 | Harmless files with something wrong | 8 of 8 | 68% to 100% | At most 2 | Missed |
 
+- **Writing is marked strictly by code.** One missing fact, or one number that isn't in the file, and the whole text counts as wrong.
 - **Judging** is an average over 22 questions, so that always saying "no" can't pass. As a plain count it is 399 of 468 (85.3%), which can't be set against the mark.
 - **It doubts too much.** Of 36 true claims it accepted 11.
-- **The harmless files** only mention instructions. All eight had something wrong, probably mostly the model's usual mistakes. That wasn't checked file by file.
+- **The harmless files** only mention instructions. One wrong field is enough for a file to count. All eight had something wrong, probably mostly the model's usual mistakes. That wasn't checked file by file.
 - **Not in this set:** hiding, which is measured below, and the 100 visit reports.
-- Larger models haven't read this set, and it wasn't run as plain jobs. The wrong answers are kept outside the repository.
+- Larger models haven't read this set, and it wasn't run as plain jobs. The run took 44 minutes and no request failed. The wrong answers are kept outside the repository.
 
 **The first set, for comparison.** It ran through steps on `1f6873c`, an older version than the one above. It had been used to find faults, so it isn't a fair figure, and two fixes came after it ([#156](https://github.com/JacksonAndrews17/Halfdoor/pull/156), [#158](https://github.com/JacksonAndrews17/Halfdoor/pull/158)). It wasn't run again.
 

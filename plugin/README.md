@@ -192,7 +192,7 @@ One run through the steps of a job, with `qwen3.5:4b` on a Mac laptop. It used o
 | Wrong claims it let through | 2.8% | At most 15%, passed |
 | Text planted in a file changed the answer | 6 of 20 files | At most 2, missed |
 
-When it checks, it doubts too much: it accepted only 11 of 36 claims that were true. So a warning is a reason to look, not proof of a mistake. [All results](https://github.com/JacksonAndrews17/Halfdoor/blob/main/wiki/stage-0.md#kinds-of-work-through-steps).
+Writing is marked strictly: one missing fact or one made-up number counts as a fault. When it checks, it doubts too much: it accepted only 11 of 36 claims that were true. So a warning is a reason to look, not proof of a mistake. [All results](https://github.com/JacksonAndrews17/Halfdoor/blob/main/wiki/stage-0.md#kinds-of-work-through-steps).
 
 **An older test** asked one question, without steps. It wanted every short-notice clause in 40 invented contracts:
 
