@@ -19,6 +19,7 @@ import type { Acts } from '../act/act.ts';
 import type { Online } from '../online/online.ts';
 import type { Preview } from '../private/preview.ts';
 import type { LocalScores } from '../scores/scores.ts';
+import type { Steer } from '../private/steer.ts';
 import type { View } from './view.ts';
 
 /** Which Claude app is calling, from the MCP handshake. Such as "claude-code". */
@@ -68,6 +69,8 @@ export interface LocalCore extends Core {
   chat: Chat;
   /** How well the model is likely to do each kind of work, and the short check. Claude gets only `forClaude`. */
   scores: LocalScores;
+  /** The small model that warns about text meant to steer an AI. For the app only. */
+  steer: Steer;
   /** `model_off`: the model app did not answer when it was last asked. */
   settings(): { model: string; model_off?: boolean; model_saves?: 'ask' | 'agreed'; /** Where Ollama saved texts earlier. */ saved_at?: string; bypass_minutes: number; max_release_chars: number };
   /** Asks the model app again now, such as after it was updated. */

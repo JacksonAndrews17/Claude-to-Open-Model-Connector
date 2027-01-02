@@ -32,7 +32,7 @@ export interface Answer {
   /** Real name, for the page. */ file: string; alias: string; part?: string;
   /** Details known to be private without searching, such as the people a message is from and to. */ known?: Secret[];
   /** Who a message is from, for the page. */ sender?: string;
-  source_text: string; /** Some of it was read from a picture. */ scanned?: boolean; /** Where it talks to an AI, and whether the model read that. Shown to the person, and never a reason to wait: Claude can see what waits. */ planted?: { places: { from: number; to: number }[]; read: boolean }; answer: { items: Record<string, unknown>[] } | { text: string };
+  source_text: string; /** Some of it was read from a picture. */ scanned?: boolean; /** Where it talks to an AI, and whether the model read that. Shown to the person, and never a reason to wait: Claude can see what waits. */ planted?: { places: { from: number; to: number }[]; read: boolean; /** Only the small extra model said so, and it can't tell where. */ hint?: boolean }; answer: { items: Record<string, unknown>[] } | { text: string };
   model: ModelClient; context: number; signal: AbortSignal;
 }
 interface Item extends Answer { key: string; privacy: Privacy; /** What Claude will call the file. */ name: string; extra: Flag[]; left: DetailGroup[]; text: string; hash: string; structured: boolean; flags: Flag[]; hidden: Hidden[]; expires: number; secrets: Secret[] }
@@ -364,7 +364,7 @@ export function createDesk(o: {
         running: j.running, rest_approved: j.rest, released: j.released.length, withheld: j.withheld, failures: j.failures,
         items: [...j.waiting.values()].map(i => refresh(i, choice(j.source))).map((i): PageItem => ({
           key: i.key, file: i.file, ...(i.sender && { sender: i.sender }), alias: i.name, ...(i.part && { part: i.part }), text: i.text, hash: i.hash, structured: i.structured,
-          flags: i.flags, ...(i.planted && { planted: i.planted.read ? 'read' as const : 'left_out' as const }), hidden: i.hidden, left_visible: i.left, expires_at: new Date(Number.isFinite(i.expires) ? i.expires : time() + o.expiresMinutes() * 60_000).toISOString(),
+          flags: i.flags, ...(i.planted && { planted: i.planted.hint ? 'hint' as const : i.planted.read ? 'read' as const : 'left_out' as const }), hidden: i.hidden, left_visible: i.left, expires_at: new Date(Number.isFinite(i.expires) ? i.expires : time() + o.expiresMinutes() * 60_000).toISOString(),
         })),
       }));
     },

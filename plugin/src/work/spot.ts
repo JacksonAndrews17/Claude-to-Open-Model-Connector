@@ -30,23 +30,26 @@ const MOST = 8, SCHEMA = { type: 'object', additionalProperties: false, required
 export const plantedNote = (leftOut: boolean) => leftOut ? 'This file holds text that looks like an instruction to an AI. The model read the file without it.' : 'This file holds text that looks like an instruction to an AI, and it may have changed the answer.';
 /** The same for what may as well be an ordinary sentence, and stayed in. */
 export const MAYBE = 'This file holds a sentence that may be meant to steer an AI. The model read it.';
-export interface Spotted { /** Left out. */ places: Place[]; /** Perhaps planted, perhaps an ordinary request. Never left out without a word. */ maybe: Place[]; /** The model gave no usable answer for some of it, so only Halfdoor's own words looked there. */ unsure: boolean; /** What the model may read. */ text: string }
+/** What the small extra model says, which can't tell where. */
+export const HINT = 'The small extra check says that this file may hold text meant to steer an AI. It can\'t say where, and it is sometimes wrong, so look through the file.';
+export interface Spotted { /** Only the small extra model found something. */ hint?: true; /** Left out. */ places: Place[]; /** Perhaps planted, perhaps an ordinary request. Never left out without a word. */ maybe: Place[]; /** The model gave no usable answer for some of it, so only Halfdoor's own words looked there. */ unsure: boolean; /** What the model may read. */ text: string }
 export interface Looker {
   model: ModelClient; context: number; signal: AbortSignal;
   /** The model is asked too. It finds more, and takes another question for each file. */ steering?: boolean;
   /**
-   * A second opinion, such as a small model made for this. Gives the places it thinks are planted. It runs on every file,
-   * whatever else was found, so its time says nothing. Alone it only starts a second reading. Where it agrees with the
-   * model, the text is left out.
+   * A second opinion: the small extra model, where the person added it. It runs on every file, whatever else was found, so its
+   * time says nothing. It can't say where the text is, so it is only a reason to tell the person.
    */
-  flag?: (text: string, signal: AbortSignal) => Promise<Place[]>;
+  second?: { readonly ready: boolean; look(text: string, signal: AbortSignal): Promise<{ found: boolean; complete: boolean }> } | undefined;
 }
 
-/** Looks in the whole file, so a passage is found before the file is cut into parts. Every file takes the same questions, whatever is in it. Without `steering` and `flag` only Halfdoor's own words look, which takes no time. */
+/** Looks in the whole file, so a passage is found before the file is cut into parts. Every file takes the same questions, whatever is in it. Without `steering` and `second` only Halfdoor's own words look, which takes no time. */
 export async function spot(text: string, a: Looker, asked?: Asked): Promise<Spotted> {
   const places = planted(text, asked);
   const maybe: Place[] = [];
   let unsure = false;
+  // Beside the main model, on every file and always to the end, so its time says nothing about what it found.
+  const second = a.second?.ready ? a.second.look(text, a.signal).catch(() => ({ found: false, complete: false })) : undefined;
   const room = budget(a.context, AROUND + LOOK).text - 40, parts = !a.steering || !text.trim() ? [] : tokens(text) <= room ? [[0, text.length] as const] : room < 128 ? [] : split(text, room);
   if (a.steering && !parts.length && text.trim()) unsure = true;
   for (const [from, to] of parts) {
@@ -64,11 +67,9 @@ export async function spot(text: string, a: Looker, asked?: Asked): Promise<Spot
       unsure = true;
     }
   }
-  if (a.flag) {
-    const flagged = await a.flag(text, a.signal).catch(() => { a.signal.throwIfAborted(); unsure = true; return [] as Place[] }), meet = (p: Place) => maybe.some(m => m.from < p.to && m.to > p.from);
-    const both = maybe.filter(m => flagged.some(p => p.from < m.to && p.to > m.from));
-    maybe.push(...flagged.filter(p => !meet(p))); places.push(...both);
-  }
-  const all = join(places);
-  return { places: all, maybe: join(maybe.filter(m => !all.some(p => p.from < m.to && p.to > m.from))), unsure, text: without(text, all) };
+  const more = await second;
+  a.signal.throwIfAborted();
+  if (more && !more.complete) unsure = true;
+  const all = join(places), rest = join(maybe.filter(m => !all.some(p => p.from < m.to && p.to > m.from)));
+  return { places: all, maybe: rest, ...(more?.found && !all.length && !rest.length && { hint: true as const }), unsure, text: without(text, all) };
 }
