@@ -38,8 +38,6 @@ export class Doc {
   /** How many parts still have to be read. */
   left(onlyPicked: boolean): number { return this.parts.filter((_, i) => !this.#done.has(i) && (!onlyPicked || this.#holds(i))).length }
   #holds(part: number): boolean { const [from, to] = this.parts[part]!; return [...this.picked].some(l => this.#spots[l]![0] < to && this.#spots[l]![1] > from) }
-  /** The same document and choices with nothing read yet, for a stronger look. */
-  again(): Doc { const d = new Doc(this.text); d.picked = new Set(this.picked); return d }
   /** What the model has to be given for a part: the text, and the same with capitals if the text has hardly any. */
   piece(part: number): string[] { const [a, b] = this.parts[part]!; return [this.text, this.#high].filter(t => t !== undefined).map(t => t.slice(a, b)) }
   read(part: number, marks: readonly (readonly Mark[])[]): void {
