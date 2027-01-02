@@ -105,6 +105,30 @@ async function five(warm: boolean) {
   if (!ok || me <= 2) { console.log(JSON.stringify({ ok, warm, me, t0, t1, t2, before, open, shut }, null, 1)); for (const k of [1, 2]) { console.log(' window', k); story(`${folder}-${k}.json`, host).slice(0, 30).forEach(e => console.log('   ', e)) } }
   rmSync(folder, { recursive: true, force: true }); for (const k of [1, 2]) rmSync(`${folder}-${k}.json`, { force: true }); return ok;
 }
-const warm = process.argv[2] === 'warm'; let kept = 0, lost = 0;
-for (let k = 0; k < Number(process.argv[3]); k += 3) for (const ok of await Promise.all([1, 2, 3].map(() => five(warm).catch(e => { console.log('ERR', String(e)); return false })))) ok ? kept++ : lost++;
-console.log('SUM', warm ? 'warm' : 'new', 'kept', kept, 'lost', lost); process.exit(0);
+
+/** inproc: the part of Chrome that keeps cookies runs inside the browser itself. commit: waits until the file is written. fixed: always 32 s. */
+const inprocess = ['--enable-features=NetworkServiceInProcess2'];
+async function six(mode: string) {
+  const me = ++n, host = `w${me}.test`, folder = mkdtempSync(join(tmpdir(), 'hd-v-')), flags = ['--headless=new', ...root, ...(mode === 'inproc' ? inprocess : [])];
+  const b = openForPerson({ folder, gate: gate.port }, `http://${host}/`, { program, flags: [...flags, `--log-net-log=${folder}-1.json`, '--net-log-capture-mode=IncludeSensitive'] });
+  for (let k = 0; k < 1500 && !hits.some(h => h.host === host); k++) await later(20);
+  const t0 = Date.now(); await later(1500);
+  const ps = execFileSync('ps', ['-axww', '-o', 'pid,args'], { maxBuffer: 1e8 }).toString().split('\n').filter(l => l.includes(folder)), net = ps.filter(l => l.includes('network.mojom.NetworkService'));
+  const before = cookieFile(folder) as Record<string, string>; let waited = -1, stuck: unknown;
+  const at = () => { try { return statSync(join(folder, 'Default', 'Cookies')).mtimeMs } catch { return 0 } };
+  if (mode === 'commit') {
+    while (at() < t0 && Date.now() - t0 < 42_000) await later(100); waited = Date.now() - t0;
+    if (at() < t0) { let stack = ''; try { stack = execFileSync('sh', ['-c', `sudo sample ${net[0]?.trim().split(' ')[0]} 1 2>&1 | grep -iE "Thread_|sqlite|fcntl|fsync|flock|write" | head -40 | cut -c1-140`]).toString() } catch (e) { stack = String(e).slice(0, 200) } stuck = { file: cookieFile(folder), stack } }
+    await later(300);
+  }
+  if (mode === 'fixed') await later(32_000 - (Date.now() - t0));
+  const t1 = Date.now(); await b.close(); const closed = Date.now() - t1, shut = cookieFile(folder) as Record<string, string>;
+  const p = await openPage({ folder, gate: gate.port }, () => true, { program, flags }); const from = hits.length; await p.go(`http://${host}/`); await p.close();
+  const ok = hits.slice(from).some(h => h.host === host && h.cookie);
+  console.log(JSON.stringify({ mode, ok, me, procs: ps.length, net: net.length, waited, closed, t0: t0 % 1e7 }));
+  if (!ok || stuck) { console.log(JSON.stringify({ before, stuck, shut }, null, 1)); story(`${folder}-1.json`, host).slice(0, 30).forEach(e => console.log('   ', e)) }
+  rmSync(folder, { recursive: true, force: true }); rmSync(`${folder}-1.json`, { force: true }); return ok;
+}
+const mode = process.argv[2]!, each = mode === 'inproc' ? 3 : 6, until = Date.now() + 9.5 * 60_000; let kept = 0, lost = 0;
+for (let k = 0; k < Number(process.argv[3]) && Date.now() < until; k += each) for (const ok of await Promise.all(Array.from({ length: each }, () => six(mode).catch(e => { console.log('ERR', String(e)); return false })))) ok ? kept++ : lost++;
+console.log('SUM', mode, 'kept', kept, 'lost', lost); process.exit(0);
