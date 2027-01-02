@@ -8,6 +8,8 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { LwError } from '../contract/common.ts';
 import { editConfig, loadConfig } from '../core/config.ts';
+import { regionOrder } from '../core/region.ts';
+import type { DateOrder } from '../core/region.ts';
 import { ensureHome, replaceFile } from '../core/home.ts';
 import { readAgreed, writeAgreed } from './agreed.ts';
 import type { Levels } from './levels.ts';
@@ -26,6 +28,8 @@ const Look = z.strictObject({
   key_reject: z.enum(['off', 'backspace', 'shift-backspace']).default('off'),
   /** What the local model is told about the length of a written answer. */
   length: z.enum(['as_asked', 'short', 'full']).default('as_asked'),
+  /** How 03/04/2026 is meant when nothing else in the file says so. `auto` follows the computer's region, and `ask` always points it out. */
+  dates: z.enum(['auto', 'day', 'month', 'ask']).default('auto'),
   /** The notice about what Ollama saved earlier was read. */
   saved_seen: z.boolean().default(false),
   /** Ask GitHub once a day whether a newer version is out. Nothing is asked before the person has chosen. */
@@ -44,7 +48,7 @@ export type WorkChoices = z.infer<typeof Work>;
 const shape = Look.shape;
 export const Change = z.strictObject({
   look: shape.look.unwrap(), home: shape.home.unwrap(), waiting: shape.waiting.unwrap(), front: shape.front.unwrap(),
-  key_send: shape.key_send.unwrap(), key_reject: shape.key_reject.unwrap(), length: shape.length.unwrap(), saved_seen: shape.saved_seen.unwrap(), away_seen: shape.away_seen.unwrap(), saves_seen: shape.saves_seen.unwrap(), updates: z.enum(['on', 'off']), ...Work.shape,
+  key_send: shape.key_send.unwrap(), key_reject: shape.key_reject.unwrap(), length: shape.length.unwrap(), dates: shape.dates.unwrap(), saved_seen: shape.saved_seen.unwrap(), away_seen: shape.away_seen.unwrap(), saves_seen: shape.saves_seen.unwrap(), updates: z.enum(['on', 'off']), ...Work.shape,
 }).partial();
 export type Change = z.infer<typeof Change>;
 
@@ -116,3 +120,7 @@ const LENGTH = {
   full: '\n\nGive a full written answer that covers every point that matters, unless the task asks for another length.',
 };
 export const lengthRule = (home: string): string => LENGTH[readChoices(home).length];
+let region: { order: DateOrder | undefined } | undefined;
+/** What the computer's region does. Asked once. */
+export const usualHere = (): DateOrder | undefined => (region ??= { order: regionOrder() }).order;
+export function dateOrder(home: string): DateOrder | undefined { const { dates } = readChoices(home); return dates === 'auto' ? usualHere() : dates === 'ask' ? undefined : dates }

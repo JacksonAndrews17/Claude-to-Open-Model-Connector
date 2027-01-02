@@ -3,6 +3,7 @@
  * "£1,200.00", 14:00 for "2pm". Where the file itself can be read in two ways, such as 03/04/2026, it says so.
  */
 import type { Found as Doubtful } from './code.ts';
+import type { DateOrder } from '../core/region.ts';
 import { ONES, TENS, around, coin, plain, standsIn, toNumber } from './values.ts';
 
 /** `why` is a sentence for the person, when it is unclear. */
@@ -98,6 +99,7 @@ function amounts(s: string): Found<Amount>[] {
   return out;
 }
 
+const inWords = (d: Day) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, d.m - 1, d.d ?? 1)));
 /** The number a match of WORDS says. */
 const counted = (m: unknown[]): number => { const at = (list: string[], k: number) => list.indexOf(String(m[k]).toLowerCase()); return m[3] ? at(ONES, 3) : (at(TENS, 1) + 2) * 10 + (m[2] ? at(ONES, 2) : 0) };
 /** Each number the same way, however it is written, and the words as `plain` has them. */
@@ -106,16 +108,40 @@ const level = (s: string) => ` ${plain(s.replace(WORDS, (...m) => String(counted
 const LITTLE = /^(?:at|on|from|to|until|till|and|by|the|of|t|z|um|uhr|bis|am|le|el)$/;
 const WEEK = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
-/** Reads a text once, for many values. */
-export function standing(text: string): (v: unknown) => Stands {
+/** What the file's own dates say about the order of day and month: 17/11/2026 has the day first. `mixed` when they disagree. */
+export function orderIn(text: string): DateOrder | 'mixed' | undefined {
+  const seen = new Set<DateOrder>();
+  for (const m of text.normalize('NFKC').matchAll(NUMERIC)) {
+    const a = +m[1]!, b = +m[3]!;
+    // Short ones with dashes can be a bank's sort code or a part number.
+    if (m[4]!.length === 2 && !m[2]!.startsWith('/')) continue;
+    if (a > 12 && a <= 31 && b >= 1 && b <= 12) seen.add('day'); else if (b > 12 && b <= 31 && a >= 1 && a <= 12) seen.add('month');
+  }
+  return seen.size > 1 ? 'mixed' : [...seen][0];
+}
+/** The order to read a file in: its own, or else the usual one. */
+export const orderFor = (own: DateOrder | 'mixed' | undefined, usual: DateOrder | undefined): DateOrder | undefined => own === 'mixed' ? undefined : own ?? usual;
+
+/** Reads a text once, for many values. `order` settles dates such as 03/04/2026. */
+export function standing(text: string, order?: DateOrder): (v: unknown) => Stands {
   const s = text.normalize('NFKC'), literal = standsIn(text), once = <T>(make: () => T) => { let x: T | undefined; return () => x ??= make() };
   const allDays = once(() => days(s)), allTimes = once(() => times(s)), allAmounts = once(() => amounts(s)), flat = once(() => level(s)), monies = once(() => new Set((s.match(/\p{Sc}|\p{L}+/gu) ?? []).map(around)));
   const counts = once(() => new Set([...[...s.matchAll(WORDS)].map(counted), ...allDays().flatMap(d => d.reads.flatMap(r => r.y !== undefined && !r.short ? [r.y] : []))]));
   const years = once(() => new Set((s.match(/(?<!\d)(?:19|20)\d\d(?!\d)/g) ?? []).map(Number)));
 
+  const likely = (f: Found<Day>): Found<Day> => order && f.reads.length > 1 ? { ...f, reads: [f.reads[order === 'day' ? 0 : 1]!] } : f;
   function day(v: Found<Day>): Stands {
+    const first = order ? fits(likely(v), likely) : NO;
+    if (first.is === 'yes') return YES;
+    const open = fits(v, f => f);
+    // It is there in the other order only, or has no year.
+    if (first.is === 'unclear' || !order || open.is === 'no') return first.is === 'unclear' ? first : open;
+    const o = allDays().find(f => f.reads.length > 1 && v.reads.some(r => f.reads.some(q => q.m === r.m && q.d === r.d)));
+    return o ? { is: 'unclear', why: `The file says "${o.as}", which is more likely ${inWords(likely(o).reads[0]!)}.` } : { is: 'unclear', why: 'The answer could be two dates.' };
+  }
+  function fits(v: Found<Day>, as: (f: Found<Day>) => Found<Day>): Stands {
     let best = NO;
-    for (const o of allDays()) for (const r of v.reads) for (const q of o.reads) {
+    for (const o of allDays().map(as)) for (const r of v.reads) for (const q of o.reads) {
       if (r.m !== q.m || (r.d !== undefined && r.d !== q.d)) continue;
       if (r.y !== undefined && q.y !== undefined && (r.short || q.short ? r.y % 100 !== q.y % 100 : r.y !== q.y)) continue;
       const year = r.y === undefined || q.y !== undefined || (years().size === 1 && years().has(r.y));

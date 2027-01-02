@@ -101,6 +101,8 @@ export const codeReads = (c: CodeStep): string[] => {
 
 /** What is wrong with the settings of a code step, beyond their form. */
 function codeProblem(c: CodeStep, over: 'each_file' | 'all_together'): string | undefined {
+  const two = /"((\d{1,2})[./-](\d{1,2})[./-]\d{4})"/.exec(JSON.stringify(c));
+  if (two && Number(two[2]) <= 12 && Number(two[3]) <= 12 && two[2] !== two[3]) return `"${two[1]}" could be two dates. Write it as 2026-04-03.`;
   if (c.do === 'shift_date' && !codeReads(c).length) return 'it works out a date from two fixed values.';
   if (c.do === 'conditions') for (const x of c.of) {
     const asks = ['yes', 'no', 'stated', 'not_stated'].includes(x.is);
