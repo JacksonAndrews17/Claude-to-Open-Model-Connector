@@ -27,8 +27,17 @@ export async function canAnswer(): Promise<{ ok: true } | { ok: false; why: Why 
   return { ok: true };
 }
 export async function kept(): Promise<boolean> { return !!(await getDefaultModelCache()?.list?.().catch(() => []))?.some(m => m.sha256 === MODEL.sha256) }
-/** Half a download is kept too, so that it can go on later. This removes both. */
-export async function forget(): Promise<void> { unload(); await getDefaultModelCache()?.clear?.() }
+type Buckets = { keys(): Promise<string[]>; open(name: string): Promise<{ caches: CacheStorage }>; delete(name: string): Promise<void> };
+const store = () => ({ all: (navigator as Navigator & { storageBuckets?: Buckets }).storageBuckets, name: getDefaultModelCache()?.name });
+/** True for half a download too. That is kept, so that it can go on later. */
+export async function hasSome(): Promise<boolean> {
+  const { all, name } = store();
+  if (!all || !name || !(await all.keys()).includes(name)) return false;
+  const { caches } = await all.open(name);
+  return (await Promise.all((await caches.keys()).map(async k => (await (await caches.open(k)).keys()).length))).some(n => n > 0);
+}
+/** Removes all of it, half a download included. */
+export async function forget(): Promise<void> { unload(); const { all, name } = store(); if (all && name) await all.delete(name) }
 
 type Note = { id: number; got?: number; text?: string; error?: string; end?: { text?: string; speed?: number } };
 let worker: Worker | undefined, ready = false, count = 0;

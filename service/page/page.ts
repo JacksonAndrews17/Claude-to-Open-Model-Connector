@@ -359,9 +359,11 @@ function tellApp(at: 'app' | 'app-more' | 'app-here') {
 /** Nothing from this part goes anywhere. It starts only when the person asks, and a download only after they saw its size. */
 let able: ReturnType<typeof chat.canAnswer> | undefined, answering: AbortController | undefined;
 const gb = (chat.CHAT.bytes / 1e9).toFixed(1);
+/** The button that deletes the model shows for half a download too. */
+async function someKept() { $('kept-chat').hidden = !await chat.hasSome().catch(() => false) }
 async function offerHere() {
   const mine = run, ok = (await (able ??= chat.canAnswer().catch(() => ({ ok: false as const, why: 'browser' as const })))).ok, has = ok && await chat.kept().catch(() => false);
-  $('kept-chat').hidden = !has;
+  void someKept();
   if (mine !== run) return;
   $('offer-here').hidden = !ok;
   $('offer-size').textContent = has ? 'The model is already in your browser.' : `The first time, your browser downloads ${gb} GB and keeps it. That is ${chat.CHAT.name} by ${chat.CHAT.maker}, a free model.`;
@@ -387,6 +389,7 @@ async function answerHere() {
     $('here-text').textContent = out.text; $('here-part').hidden = !out.partial; $('here-busy').hidden = true; $('here-after').hidden = false; $('here-title').textContent = 'The answer, from this computer'; $('here-title').focus();
     $('kept-chat').hidden = false; tellApp('app-here');
   } catch (e) {
+    void someKept();
     if (!going()) return;
     console.warn(e); answering = undefined; screen('review');
     notice((e as Error)?.message === 'download' ? "The model couldn't be downloaded. Check your connection, or send the lines to Claude instead." : (e as Error)?.message === 'wrong-file' ? "The downloaded model was not the one we tested, so this page refused it. You can still send the lines to Claude. Nothing was sent." : "This computer couldn't answer by itself. You can still send the lines to Claude. Nothing was sent.");
@@ -463,6 +466,6 @@ else {
 $('review-title').textContent = 'Copy these lines for Claude?'; document.querySelector('label[for=question]')!.textContent = 'What do you want to know?';
   if (location.hash.length > 1) notice('This link is not complete. Ask Claude for a new one, or carry on here and copy the lines yourself.');
 }
-levels(); void chat.kept().then(has => { $('kept-chat').hidden = !has }, () => {});
+levels(); void someKept();
 void helper.kept().then(yes => { $('first').hidden = yes; first(); if (link || yes) early(); else box('question').addEventListener('input', early, { once: true }) });
 addEventListener('hashchange', () => location.reload());
