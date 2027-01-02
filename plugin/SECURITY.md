@@ -14,7 +14,9 @@ Anything that breaks a promise the project makes, such as:
 
 - private text, or a private file's real name, reaching Claude, the log or the dashboard without release (or, for names, without the person choosing to show them to Claude)
 - Claude approving something or loosening a setting without the person
-- a worker or a crafted file reaching other files, the network or a command
+- a worker or a crafted file reaching other files or a command, or reaching the network beyond what the person allowed
+- a web page starting another search, changing what is sent, or reaching the home network without that choice
+- Claude learning that something was looked up for a job it can't see
 - another website using the approval page
 - a stamp changing an original file
 

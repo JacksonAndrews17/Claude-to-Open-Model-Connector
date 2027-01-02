@@ -98,7 +98,7 @@
   function drawFolder(view) {
     const f = view.folder, mail = f.kind === 'mail';
     const p = pending.get(f.source);
-    const sig = JSON.stringify([f, p && [p.kind, p.level, p.key, p.path], leftAlone.has(f.source + JSON.stringify(f.asked_for)), state.approval.bypass_minutes]);
+    const sig = JSON.stringify([f, p && [p.kind, p.level, p.key, p.path], onlinePart.sig(), leftAlone.has(f.source + JSON.stringify(f.asked_for)), state.approval.bypass_minutes]);
     if (sig === view.sig) return;
     view.sig = sig;
     const had = view.node.contains(document.activeElement) && document.activeElement.getAttribute('data-fid');
@@ -141,6 +141,7 @@
         el('div', { class: 'row' }, button('Make it private', () => { pending.delete(f.source); act('md' + f.source, '/api/mode', { source: f.source, mode: 'private', confirm: false }, 'The folder is now private.'); }, { class: 'primary', fid: 'mode' }))));
     }
 
+    if (f.online) out.push(onlinePart.folder(f, redraw));
     const more = view.more || (view.more = { open: false });
     const advanced = el('details', { class: 'card', open: more.open || (p && (p.kind === 'mode' || p.level === 'bypass')) || undefined }, el('summary', { 'data-fid': 'more' }, 'Advanced'),
       el('dl', { class: 'facts' },
