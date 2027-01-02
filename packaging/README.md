@@ -21,7 +21,7 @@ Both are needed because the Claude app ignores a plugin's local server in ordina
    - `[Halfdoor for Mac](https://github.com/JacksonAndrews17/Halfdoor/releases/latest/download/Halfdoor-Mac.mcpb)`
    - `[Halfdoor for Windows](https://github.com/JacksonAndrews17/Halfdoor/releases/latest/download/Halfdoor-Windows.mcpb)`
 
-   Also take out "isn't out yet" and "once 0.6.0 is out" under "How much does hiding miss?".
+   Also take out "isn't out yet" and "once 1.0.0 is out" under "How much does hiding miss?".
 4. Run `claude plugin validate ./plugin --profile directory --strict`.
 5. Merge to `main`. People with the plugin get the new version from there.
 6. Make the small model for finding private details: `pip install onnx==1.24.0 numpy`, then `python scripts/specialist-model.py`. The next step stops if its files aren't exactly the expected ones.

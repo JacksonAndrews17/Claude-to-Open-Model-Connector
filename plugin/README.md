@@ -204,7 +204,7 @@ We planted 164 private details in 12 invented files, had the model copy each fil
 | You, when an answer looks private (`ask_if_flagged`), with the check | 0 of 164 | 2 of 164 |
 | You, every time (`ask_every`), where every folder starts | You read everything first, so what you miss gets through | The same |
 
-The extra privacy check is new in 0.6.0, which isn't out yet. It comes inside the desktop download. In Claude Code you add it during setup, once 0.6.0 is out.
+The extra privacy check is new in 1.0.0, which isn't out yet. It comes inside the desktop download. In Claude Code you add it during setup, once 1.0.0 is out.
 
 What still got through with `qwen3.5:4b` and the check: short phone numbers such as "(555) 0142", some health details, and descriptions of a person. Look hardest for those.
 

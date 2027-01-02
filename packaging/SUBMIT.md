@@ -5,9 +5,9 @@ Prepared answers for the form. Rules were checked on 31 December 2026. A reviewe
 ## Before you start
 
 - [x] The pull requests are merged, so `main` has `plugin/`
-- [ ] Version 0.6.0 of the desktop file has been tried in the Claude app by a person
+- [ ] Version 1.0.0 of the desktop file has been tried in the Claude app by a person
 - [x] Version 0.1.0 of the desktop file has been tried in the Claude app: one Mac with an M-series chip, `qwen3.5:4b`, five invented contracts. Four answers approved and one rejected, and Claude received only the four
-- [ ] A release exists with the Mac and Windows files. Publish `v0.6.0` before you submit, because the README's download links need it. Windows is marked experimental
+- [ ] A release exists with the Mac and Windows files. Publish `v1.0.0` before you submit, because the README's download links need it. Windows is marked experimental
 - [ ] The release `private-details-1` is public, and adding the privacy check works in a real copy of the plugin. Steps are in [README.md](README.md#the-model-release)
 - [ ] Claude itself has run a job through the plugin in Claude Code on a Mac. This is what the directory lists. So far a test script has asked for the job, on a Mac with `qwen3.5:4b`
 - [ ] The README install steps have been followed by someone who isn't technical
