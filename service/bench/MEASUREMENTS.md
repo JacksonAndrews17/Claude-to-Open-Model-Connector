@@ -231,3 +231,9 @@ The second mark was met, but the questions did little here: they caught one of t
 "Good answers" means that the person hides every word asked about that is, or is part of, a listed detail. A health detail counts as hidden once part of it is, which flatters the second health figure.
 
 A label counted as given if the answer made clear what it stood for, because the page puts the real detail back.
+
+## The marks for the twelfth set, written 2027-01-02 before the set exists
+
+The eleventh set was missed by one detail one way and passed by less than one the other, which is too close to decide anything. `sets/twelfth` is twice the size so that a few details matter less: 60 files and 180 questions, written by six helpers that have not seen the rules or the older sets. It is run once, with the rules as they are when this is written.
+
+The marks stay the same: 2% readable in the lines with no help, 2% after good answers, and at most 5 words asked about for any question and at most 2 on average. Claude's answers are checked on the first 30 files, with the marks from before: at least 68 of 90 right and at most 9 wrong. Health details have no mark, and are published in both ways. Whatever comes out is the figure to quote.
