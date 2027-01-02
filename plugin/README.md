@@ -178,7 +178,9 @@ Everything else Halfdoor saves is in a folder called `.halfdoor` in your home fo
 
 ## How good is it?
 
-Local models make mistakes, and small ones make more. Every figure here is from an older version, a small model and made-up files. Jobs with steps and larger models haven't been measured yet.
+Local models make mistakes, and small ones make more. The figures in the table are from an older version. All are from small models and made-up files, and larger models haven't been measured yet.
+
+In jobs with steps, on new made-up files, `qwen3.5:4b` copied 493 of 546 details right, sorted 115 of 118 right, and wrote 28 of 68 texts without a fault. As a checker it caught 35 of 36 wrong answers, but doubted 25 of 36 right ones. [All figures](https://github.com/JacksonAndrews17/Halfdoor/blob/main/wiki/status.md).
 
 Our test asked for every short-notice clause in 40 invented contracts:
 
@@ -220,7 +222,7 @@ What still got through with `qwen3.5:4b` and the check: short phone numbers such
 | Jobs with steps, from the plan to saved files, with a stand-in model. The saved files opened in LibreOffice | A real model doing these jobs, the Jobs screen on a Mac or PC, and the files in Word, Excel or Numbers |
 | Acting on websites, with made-up websites and a stand-in for the model, attacks included. A few tasks with a real 4B model on made-up websites. It followed planted orders wherever the settings let it | A real model on real websites, a Mac or Windows |
 | Looking things up online, with stand-ins for the model and the websites, attacks included. One search with made-up words on the real Parallel | A real model, real websites, or Brave and SearXNG themselves |
-| How good your model is: the whole short check with one real 4B model, and after that harder tasks for writing and for checking answers | The new scores beside our full test, other models, LM Studio, and whether scores hold for real jobs |
+| How good your model is: the whole short check with one real 4B model, and our larger test with the same model. The short check was too kind about checking answers | Other models, LM Studio, and whether scores hold for real jobs |
 | The new Halfdoor window on one Mac, with `qwen3.5:4b` and invented files | The window on a real Windows PC |
 | Setup in the chat on Linux, with stand-ins for Claude, the download and the folder window | The same with Claude itself on a Mac or PC |
 | Version 0.3.0 from start to finish by a person, with `qwen3.5:4b` and five invented agreements. Claude received only the released answers, but one of five summaries showed two organization names that should have been hidden. [What changed since](https://github.com/JacksonAndrews17/Halfdoor/blob/main/LIMITATIONS.md) | Real agreements, or a larger model on this version |

@@ -36,10 +36,10 @@ export function range(right: number, of: number): { low: number; high: number } 
   return { low: round(Math.max(0, (mid - side) / d)), high: round(Math.min(1, (mid + side) / d)) };
 }
 
-export interface Tally { right: number; of: number; /** Day of the last one. */ when?: string }
+export interface Tally { right: number; of: number; /** Where our pass mark is not the plain share, as for judging. */ share?: number; /** How many averages `share` is made of. The range then rests on these, because many answers to one question say less than they seem to. */ groups?: number; /** What the share alone doesn't show. */ note?: string; /** Day of the last one. */ when?: string }
 export function measured(kind: WorkKind, basis: Exclude<KindScore['basis'], 'guess'>, t: Tally): KindScore {
-  const right = round(t.right / t.of), r = range(t.right, t.of);
-  return { kind, right, ...r, basis, tasks: t.of, ...(t.when && { when: t.when }), suggestion: right < WEAK ? 'better_elsewhere' : right >= GOOD[kind] && r.low >= GOOD_LOW ? 'good' : 'check_more' };
+  const right = round(t.share ?? t.right / t.of), n = t.groups ?? t.of, r = range(right * n, n);
+  return { kind, right, ...r, basis, tasks: t.of, ...(t.when && { when: t.when }), ...(t.note && { note: t.note }), suggestion: right < WEAK ? 'better_elsewhere' : right >= GOOD[kind] && r.low >= GOOD_LOW ? 'good' : 'check_more' };
 }
 /** Always `not_tried`: a size alone is no reason to keep work away from a model. */
 export function guess(kind: WorkKind, billions: number | undefined): KindScore {
