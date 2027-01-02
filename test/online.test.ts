@@ -369,3 +369,17 @@ test('a file that changes while another waits: private details are looked for in
     assert.ok(!/Zelda|Quimby/.test(JSON.stringify(r)), JSON.stringify(r));
   });
 });
+
+test('a shared look_up job done again that fails is told as a failure, and not answered with the earlier answer', () => {
+  let broken = false;
+  const good = gullible(() => ({ searches: [] }));
+  return using({ files: { 'a.md': 'Client: Bo Marsh' }, more: { model: { answer: r => broken && r.system.startsWith('You answer') ? 'nonsense' : good(r) } } }, async m => {
+    share(m, 'doubts'); m.core.levels.change('docs', 'auto', { confirm: true });
+    const run = async (i: ToolInput<'start_job'>) => { const { job_id } = await m.core.startJob(me, i); for (let k = 0; k < 500 && !['done', 'failed'].includes((await look(m, job_id)).status); k++) await later(10); return look(m, job_id) };
+    const first = await run(ask([RATE]));
+    assert.equal(first.results.length, 1);
+    broken = true;
+    const again = await run(TOOLS.start_job.input.parse({ source: 'docs', label: 'Again', redo: { job_id: first.job_id, units: ['u1'], note: 'Look again.' } }) as ToolInput<'start_job'>);
+    assert.deepEqual([again.status, again.results, again.failed_units.length], ['failed', [], 1]);
+  });
+});
