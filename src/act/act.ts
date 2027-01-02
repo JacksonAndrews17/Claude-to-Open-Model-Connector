@@ -387,7 +387,7 @@ export function createActs(o: ActDeps): Acts {
     const old = [...tasks.values()].filter(x => !x.group && !LIVE.has(x.view.state));
     for (const x of old.slice(0, Math.max(0, old.length - MOST_TASKS))) tasks.delete(x.view.id);
     for (const g of [...groups.values()].slice(0, -5)) if (!g.ids.some(k => LIVE.has(tasks.get(k)?.view.state ?? 'done'))) { g.ids.forEach(k => tasks.delete(k)); groups.delete(g.id) }
-    turn = turn.then(async () => { if (r.abort.signal.aborted) return; await shut(); await free(r); change(r, { state: 'working' }); delete r.view.note; await run(r) }).catch(() => {});
+    turn = turn.then(async () => { await shut(); await free(r); delete r.view.note; if (r.abort.signal.aborted) { change(r, { state: 'stopped' }); return } change(r, { state: 'working' }); await run(r) }).catch(() => {});
     return id;
   }
   /** A window the person took over is theirs until they close it. Another task of the same job, or one that needs the same sign-in, waits for that. */

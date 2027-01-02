@@ -99,7 +99,7 @@
     function folder(f, redraw) {
       const where = 'online-' + f.source, c = f.online;
       const d = el('details', { class: 'card', open: unfolded === where || (want && want.at === where) || null }, el('summary', { 'data-fid': 'online' }, 'Looking things up online: ' + (c.level === 'off' ? 'off' : NAME[c.level].toLowerCase())),
-        el('p', { class: 'muted' }, 'Some work needs more than your files, such as today\u2019s tax rate. This is for every job on this ' + (f.kind === 'mail' ? 'mailbox' : 'folder') + '. Only you can change it here. Claude can suggest a look, and can\u2019t turn it on. ' + 'It can search and read pages. It can\u2019t sign in, fill in forms, send or buy anything.'),
+        el('p', { class: 'muted' }, 'Some work needs more than your files, such as today\u2019s tax rate. This is for every job on this ' + (f.kind === 'mail' ? 'mailbox' : 'folder') + '. Only you can change it here. Claude can suggest a look, and can\u2019t turn it on. ' + 'It can search and read pages. Signing in, forms and messages are a separate choice, on the Online screen.'),
         choose({ where, now: c, redraw, mail: f.kind === 'mail', shared: shares(f), save: (choice, confirm) => act('on' + f.source, '/api/online-folder', { source: f.source, choice, confirm }, 'Changed.') }));
       d.addEventListener('toggle', () => { if (d.open) unfolded = where; else if (unfolded === where) unfolded = ''; });
       return d;

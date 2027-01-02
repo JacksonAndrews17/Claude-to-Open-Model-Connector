@@ -1,6 +1,6 @@
 # A local model that acts online: design
 
-Written 2027-01-02, before the build. Signing in, filling in forms, sending messages and preparing orders, for the person's own local model. Everything starts off. Only the person turns it on, in the Halfdoor window.
+Written 2027-01-02, before the build, and updated after it. Signing in, filling in forms, sending messages and preparing orders, for the person's own local model. Everything starts off. Only the person turns it on, in the Halfdoor window.
 
 ## The problem
 
@@ -17,6 +17,8 @@ Looking things up is safe because of its order: every search is sent before the 
 7. **Each site has its own sign-in folder.** A page on one site can't use the sign-in of another.
 8. **The browser goes out through Halfdoor's own gate.** It can't reach this computer or the home network unless the person allowed it.
 9. **Everything is written down before it happens.**
+10. **A page with a price counts as an order.** A total, a payment field or a price beside the button hands over to the person, whatever the button says. A page that only mentions a price somewhere makes an ordinary button wait.
+11. **One file can't give away another.** With a job's results, each file is a task of its own and sees only its own results.
 
 ## What the person chooses
 
@@ -37,7 +39,7 @@ A message nobody looked at ends with a line that says it was sent automatically.
 ## What is left
 
 - At "go ahead", a planted instruction can make the model send something from the task to an allowed site. With "any site", to any site. The warning says so.
-- Telling a binding button from another is a judgment. Unknown words wait, but a site that calls its buy button "Search" would get past it, if the person is signed in there with a saved card.
+- Telling a binding button from another is a judgment. Unknown words wait, but a site that calls its buy button "Search" would get past it, if the person is signed in there with a saved card and the page shows no price. Card saving is switched off in this browser.
 - A page can learn a little from which of its links the model follows.
 - Small models lose their way on busy pages.
 - Attachments, sites drawn as one picture, and sites that refuse automated browsers need the person.
@@ -48,4 +50,4 @@ A message nobody looked at ends with a line that says it was sent automatically.
 1. The browser, sites, signing in and reading.
 2. Forms and messages, with the check for binding buttons.
 3. Orders, up to the person's press.
-4. Steps of a job that act online.
+4. A job's results on websites. It is the person's last step and not one in the middle, so nothing a page says can flow back into the job or to Claude.

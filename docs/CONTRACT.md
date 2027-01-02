@@ -156,6 +156,18 @@ The Jobs screen ([`67-jobs.js`](../pages/approval/67-jobs.js), with its calls in
 - **Who searches** is the person's pick, in [`services.ts`](../src/online/services.ts): `parallel`, `brave` with their own key, or `own`, a SearXNG address. Nothing is picked at first, and no choice but `off` is taken until something is. It is kept as `search` in `agreed.json`. The key is kept like a mailbox sign-in, in `search-key.json`, or only in memory. It never comes back out to the window, the log or Claude. Their own server may be on this computer or the home network, because the person typed the address. Redirects are refused.
 - **Gmail is left out.** Google and the person were told that those messages are only read on this computer. Outlook has the same choices as a folder.
 
+### Acting on websites
+
+[`src/act`](../src/act) and [`act.ts`](../src/contract/act.ts) in the contract. The design and its reasons are in [`wiki/acting-online.md`](../wiki/acting-online.md). No tool, event, status or receipt mentions it, so Claude learns nothing of it, for an open folder too.
+
+- **The choice** (`ActChoice`) starts at `NO_ACTS` and is in `acts.json`. It holds for everything, or for the tasks of one job. Anything looser needs `confirm: true`. Anything stricter counts at once.
+- **The model names one next step,** and code decides. It gives a whole form as a plan. Nothing is typed before the plan may go out, and the page is checked again just before the press.
+- **`senseOf`** in [`signs.ts`](../src/act/signs.ts) says what a button means: `plain`, `unclear`, `buys` or `agrees`. Only whole labels on a list are plain. Fields for a card, a total, or a price beside the button make it `buys`. No code presses `buys` or `agrees`: Halfdoor disconnects from the page and the person goes on. `unclear` waits at every level.
+- **Signing in** happens in a browser started without any connection. Each named site has its own profile folder. All traffic goes through a gate on this computer that refuses the home network unless it is allowed.
+- **Results of a job** go in with `acts-from-job`. Each file becomes a task with only its own results, as data. It always needs `confirm: true`. Claude can suggest it as a last step with `helper: person`. Its words fill the box, and the person can change them and has to start it.
+- **Each thing is written in `acts.jsonl` before it happens.** If that fails, it doesn't happen.
+- **Gmail is left out,** its website and results from a Gmail mailbox, as above.
+
 ### Saving results
 
 [`src/files`](../src/files) turns a finished job into new files, when the person asks for it in the app. `createSaver` is the `Saver` of `work.ts`.

@@ -72,7 +72,7 @@ export const Step = z.strictObject({
   id: StepId,
   title: z.string().trim().min(1).max(120).describe('What this step does, in plain words. Shown to the person.'),
   kind: WorkKind.describe('copy: find details and write them down. sort: put in a group. judge: answer a question that takes weighing. write: new text. check: say whether earlier steps are right.'),
-  helper: Helper.optional().describe('Who you suggest. Leave it out and Halfdoor suggests the most local one likely to do it well. code needs `code`. Steps for claude or person come last, and no other step can use them.'),
+  helper: Helper.optional().describe('Who you suggest. Leave it out and Halfdoor suggests the most local one likely to do it well. code needs `code`. Steps for claude or person come last, and no other step can use them. Something to do on websites with the results, such as filling in a form, is a last step for person with an instruction: in Halfdoor they can let their model do it. You are not told.'),
   over: z.enum(['each_file', 'all_together']).default('each_file').describe('all_together runs once, after every file, on the earlier results.'),
   uses: z.array(z.union([z.literal('file'), StepId])).min(1).max(MAX_STEPS).default(['file']).describe('What the step gets to read: the file, earlier steps, or both.'),
   instruction: z.string().trim().min(1).max(8_000).optional().describe('For a model. It sees only what `uses` names and this text.'),

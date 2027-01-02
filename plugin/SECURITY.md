@@ -17,6 +17,8 @@ Anything that breaks a promise the project makes, such as:
 - a worker or a crafted file reaching other files or a command, or reaching the network beyond what the person allowed
 - a web page starting another search, changing what is sent, or reaching the home network without that choice
 - Claude learning that something was looked up for a job it can't see
+- a web page making the model sign in, buy, agree, or use a site or an action the person didn't allow
+- Halfdoor or a model getting a password or sign-in code
 - another website using the approval page
 - a stamp changing an original file
 
