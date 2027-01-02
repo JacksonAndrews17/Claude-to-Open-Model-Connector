@@ -4,7 +4,7 @@ import { judge, memoryNote, speedText, suggest } from './fit.ts';
 import type { Computer, Judged } from './fit.ts';
 
 /** Models whose misses in finding private details we measured: wiki/stage-0.md, "What gets past redaction". The same model in another app can be packed differently, so only these exact names count. */
-export const HIDING_TESTED: readonly string[] = ['qwen3.5:2b', 'qwen3.5:4b'];
+export const HIDING_TESTED: readonly string[] = ['qwen3.5:2b', 'qwen3.5:4b', 'halfdoor-bolt:e4b'];
 
 /** A model on Halfdoor's list, as the setup page, the app and the chat show it. */
 export interface Offer {
