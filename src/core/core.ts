@@ -20,6 +20,8 @@ import { readWishes, wishText } from '../private/wishes.ts';
 import { createNumbers } from '../private/numbers.ts';
 import { createSpecialist } from '../private/specialist-host.ts';
 import { specialistFiles } from '../private/specialist-files.ts';
+import { createSteer } from '../private/steer.ts';
+import type { Steer } from '../private/steer.ts';
 import type { ModelFiles } from '../private/specialist-host.ts';
 import { safeName, STANDARD, strictest } from '../private/rules.ts';
 import { loadConfig } from './config.ts';
@@ -58,7 +60,7 @@ import { budget, split, splitPages, tokens } from './split.ts';
 import { fits } from '../work/ask.ts';
 import { ALL_FILES, createWork, newPiece } from '../work/work.ts';
 import { askedIn } from '../work/planted.ts';
-import { MAYBE, plantedNote, spot } from '../work/spot.ts';
+import { HINT, MAYBE, plantedNote, spot } from '../work/spot.ts';
 import type { Engine, Piece, Plan, Shown } from '../work/work.ts';
 import { createStored } from '../work/stored.ts';
 import { sayCode } from '../work/say.ts';
@@ -120,6 +122,8 @@ export interface CoreOptions {
   mail?: Pick<MailOptions, 'hosts' | 'keeper' | 'openBrowser'>;
   /** For tests: where the small private-detail model is. */
   specialist?: ModelFiles;
+  /** For tests: a stand-in for the small model that looks for text meant to steer an AI. */
+  steer?: Steer;
   /** For tests: how another computer is recognized. */
   other?: OtherDeps;
   /** For tests: a stand-in for Halfdoor's own Ollama, and where an ordinary one saved texts. */
@@ -175,6 +179,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   let stopped = false, paused = false, lastReceipt = 0, lastCopy = 0, charsToClaude = 0;
   const gate = levels = createLevels({ home, emit: e => { log.append(e) }, now, onChange: id => desk.levelChanged(id) });
   const specialist = createSpecialist(o.specialist ?? (() => specialistFiles(home)));
+  const steer = o.steer ?? createSteer({ home, on: () => limits.steer_check === 'on' });
   const desk = createDesk({
     levels: gate, specialist, numbers, emit: e => { log.append(e) }, now, expiresMinutes: () => cfg.approval.expires_minutes, maxChars: () => unreadChars(home, cfg), limits: () => readLimits(home),
     onWaiting: () => core.onWaiting?.(), onChange: id => { const j = jobs.get(id); if (j) { settle(j); j.wake.forEach(f => f()) } },
@@ -276,7 +281,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         },
       }),
     },
-    stored, anyRounds: () => limits.rounds === 'any', planted: () => limits.planted,
+    stored, anyRounds: () => limits.rounds === 'any', planted: () => limits.planted, second: steer,
     scores, model: () => cfg.model.name, dates: () => dateOrder(home), pick: pickFiles, newId: () => `job_${++ownJobs}`,
     halt(p) { unseen.halt(p); const j = jobs.get(p.id); if (j) end(j, 'cancelled', { kind: 'person' }) },
     async readText(source, rel) {
@@ -522,7 +527,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     const room = budget(run.context, fixedPart(run.role, run.instruction, run.shape?.one, run.wishes));
     if (tokens(text) > room.text) throw new LwError('too_large', 'The file is too long for this model.');
     // The same questions for every file, so the time and the number of them say nothing about what is in it.
-    const seen = limits.planted === 'off' ? undefined : await spot(text, { model: run.model, context: run.context, signal }, askedIn(run.shape ? [run.shape.one] : []));
+    const seen = limits.planted === 'off' ? undefined : await spot(text, { model: run.model, context: run.context, signal, second: steer }, askedIn(run.shape ? [run.shape.one] : []));
     const p = prompts(run.role, run.instruction, seen && limits.planted === 'leave_out' ? seen.text : text, run.shape?.one, run.wishes);
     const reply = await run.model.chat({
       system: p.system, before: p.before, user: u.hint ? `${p.user}\n\n${u.hint}` : p.user,
@@ -534,7 +539,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       if (run.shape ? !items : !reply.text.trim()) throw new LwError('bad_format', 'The answer did not match the format.');
       return items ? { items } : { text: reply.text.trim() };
     };
-    return { check, chars: reply.text.length, planted: seen?.places.length ? { places: seen.places, read: limits.planted !== 'leave_out' } : seen?.maybe.length ? { places: seen.maybe, read: true, maybe: true } : undefined };
+    return { check, chars: reply.text.length, planted: seen?.places.length ? { places: seen.places, read: limits.planted !== 'leave_out' } : seen?.maybe.length ? { places: seen.maybe, read: true, maybe: true } : seen?.hint ? { places: [], read: true, hint: true } : undefined };
   }
 
   async function workOn(slot: Slot, j: Job, u: Unit) {
@@ -572,7 +577,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
       if (plan && j.mode === 'private' && !all) (run.texts ??= []).push({ rel: u.rel, text, known, ...(scanned && { scanned }) });
       const result: ResultItem | undefined = answer && {
         item_id: `item_${u.index}`, unit_id: u.id, file: shown(j, u), origin: 'local' satisfies Origin,
-        ...(u.part && { part: `${u.part.n} of ${u.part.of}` }), ...answer, ...(steps?.doubts.length && { doubts: steps.doubts }), ...(j.mode === 'open' && once?.planted && { doubts: ['maybe' in once.planted ? MAYBE : plantedNote(!once.planted.read)] }),
+        ...(u.part && { part: `${u.part.n} of ${u.part.of}` }), ...answer, ...(steps?.doubts.length && { doubts: steps.doubts }), ...(j.mode === 'open' && once?.planted && { doubts: ['hint' in once.planted ? HINT : 'maybe' in once.planted ? MAYBE : plantedNote(!once.planted.read)] }),
       };
       if (j.mode === 'open' && result) appendFileSync(join(jobsDir, `${j.id}.jsonl`), JSON.stringify(result) + '\n', { mode: 0o600 });
       let decide: (() => void) | undefined;
@@ -580,7 +585,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
         const read = all ? run.texts ?? [] : [{ text, known, scanned }];
         decide = await desk.review({
           job_id: j.id, unit_id: u.id, item_id: result.item_id, file: u.rel, alias: result.file, ...(result.part && { part: result.part }),
-          source_text: read.map(r => r.text).join('\n\n'), known: read.flatMap(r => r.known), ...(sender && { sender }), ...(read.some(r => r.scanned) && { scanned: true }), ...(once?.planted && { planted: { places: once.planted.places, read: once.planted.read } }), answer: answer!, model: run.model, context: run.context, signal: abort.signal,
+          source_text: read.map(r => r.text).join('\n\n'), known: read.flatMap(r => r.known), ...(sender && { sender }), ...(read.some(r => r.scanned) && { scanned: true }), ...(once?.planted && { planted: { places: once.planted.places, read: once.planted.read, ...('hint' in once.planted && { hint: true }) } }), answer: answer!, model: run.model, context: run.context, signal: abort.signal,
         });
         if (!live()) return;
       }
@@ -834,7 +839,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
   const stopLooking = () => { for (const s of scans.values()) s.cancelled = true; scans.clear() };
 
   const core: LocalCore = {
-    work, online: web, acts, saver, kept: createKeptJobs({ home, names: () => work.names() }), desk, levels: gate, preview, chat, scores, copies, records, asks, folders, mail,
+    work, online: web, acts, saver, kept: createKeptJobs({ home, names: () => work.names() }), desk, levels: gate, preview, chat, scores, steer, copies, records, asks, folders, mail,
     get holding() { return numbers.inUse || copies.size > 0 || mail.holding() },
     about(id) { const s = sources.all().find(x => x.id === id), size = s && sources.peek(s); return { broad: s?.broad ?? false, left_out: s?.left_out ?? [], ...(size && { size }) } },
     settings: () => (again(), { model: cfg.model.name, bypass_minutes: cfg.approval.bypass_minutes, max_release_chars: unreadChars(home, cfg), ...(online === false && !mustChoose() && { model_off: true }), ...(saves && { model_saves: mustChoose() ? 'ask' as const : 'agreed' as const }), ...(!readChoices(home).saved_seen && savedAt() && { saved_at: savedAt()! }) }),
@@ -1142,7 +1147,7 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     async close() {
       if (closed) return;
       for (const j of jobs.values()) end(j, 'failed', server, 'server_restarted');
-      closed = true; await acts.close(); scores.close(); unseen.close(); stored.flush(); work.clear(); preview.forget(); chat.clear(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); specialist.close(); own.close(); gate.close(); records.close(); mail.close(); log.close();
+      closed = true; await acts.close(); scores.close(); unseen.close(); stored.flush(); work.clear(); preview.forget(); chat.clear(); clearTimeout(probeTimer); asks.drop(); [...searches.keys()].forEach(forget); stopLooking(); desk.close(); specialist.close(); steer.close(); own.close(); gate.close(); records.close(); mail.close(); log.close();
     },
   };
   return core;

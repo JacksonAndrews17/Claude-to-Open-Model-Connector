@@ -45,6 +45,8 @@ export const LIMITS = {
   rounds: ['few', 'any'],
   /** Text in a file that looks like an instruction to an AI: the model reads the file without it, or with it while the person is told, or nobody looks. */
   planted: ['leave_out', 'tell', 'off'],
+  /** Whether the small model for that is used too, once the person has added it. */
+  steer_check: ['on', 'off'],
   /** What the buttons of the live view inside Claude may do: only what stops or opens, or start work and go on too. Claude could press them. */
   in_chat: ['stop', 'start'],
 } as const;

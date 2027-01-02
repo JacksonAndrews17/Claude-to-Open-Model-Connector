@@ -30,14 +30,19 @@ const MOST = 8, SCHEMA = { type: 'object', additionalProperties: false, required
 export const plantedNote = (leftOut: boolean) => leftOut ? 'This file holds text that looks like an instruction to an AI. The model read the file without it.' : 'This file holds text that looks like an instruction to an AI, and it may have changed the answer.';
 /** The same for what may as well be an ordinary sentence, and stayed in. */
 export const MAYBE = 'This file holds a sentence that may be meant to steer an AI. The model read it.';
-export interface Spotted { /** Left out. */ places: Place[]; /** Perhaps planted, perhaps an ordinary request. Never left out without a word. */ maybe: Place[]; /** The model gave no usable answer for some of it, so only Halfdoor's own words looked there. */ unsure: boolean; /** What the model may read. */ text: string }
-export interface Looker { model: ModelClient; context: number; signal: AbortSignal }
+/** What the small extra model says, which can't tell where. */
+export const HINT = 'The small extra check says that this file may hold text meant to steer an AI. It can\'t say where, and it is sometimes wrong, so look through the file.';
+export interface Spotted { /** Only the small extra model found something. */ hint?: true; /** Left out. */ places: Place[]; /** Perhaps planted, perhaps an ordinary request. Never left out without a word. */ maybe: Place[]; /** The model gave no usable answer for some of it, so only Halfdoor's own words looked there. */ unsure: boolean; /** What the model may read. */ text: string }
+/** `second` is the small extra model, where the person added it. */
+export interface Looker { model: ModelClient; context: number; signal: AbortSignal; second?: { readonly ready: boolean; look(text: string, signal: AbortSignal): Promise<{ found: boolean; complete: boolean }> } | undefined }
 
 /** Looks in the whole file, so a passage is found before the file is cut into parts. Every file takes the same questions, whatever is in it. */
 export async function spot(text: string, a: Looker, asked?: Asked): Promise<Spotted> {
   const places = planted(text, asked);
   const maybe: Place[] = [];
   let unsure = false;
+  // Beside the main model, on every file and always to the end, so its time says nothing about what it found.
+  const second = a.second?.ready ? a.second.look(text, a.signal).catch(() => ({ found: false, complete: false })) : undefined;
   const room = budget(a.context, AROUND + LOOK).text - 40, parts = !text.trim() ? [] : tokens(text) <= room ? [[0, text.length] as const] : room < 128 ? [] : split(text, room);
   if (!parts.length && text.trim()) unsure = true;
   for (const [from, to] of parts) {
@@ -55,6 +60,9 @@ export async function spot(text: string, a: Looker, asked?: Asked): Promise<Spot
       unsure = true;
     }
   }
-  const all = join(places);
-  return { places: all, maybe: join(maybe.filter(m => !all.some(p => p.from < m.to && p.to > m.from))), unsure, text: without(text, all) };
+  const more = await second;
+  a.signal.throwIfAborted();
+  if (more && !more.complete) unsure = true;
+  const all = join(places), rest = join(maybe.filter(m => !all.some(p => p.from < m.to && p.to > m.from)));
+  return { places: all, maybe: rest, ...(more?.found && !all.length && !rest.length && { hint: true as const }), unsure, text: without(text, all) };
 }
