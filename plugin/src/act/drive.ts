@@ -11,6 +11,7 @@ export interface Move {
   do: 'open' | 'follow' | 'fill' | 'press' | 'more' | 'sign_in' | 'answer' | 'stuck';
   /** open: a site or an address. answer, stuck: what to tell the person. */ text: string;
   n?: number; fields: { n: number; value: string }[]; /** To remember from this page. */ note: string;
+  /** It asked for more, and there is none. */ end?: true;
 }
 const MOVES = ['open', 'follow', 'fill', 'press', 'more', 'sign_in', 'answer', 'stuck'] as const;
 const SCHEMA = {
@@ -58,5 +59,5 @@ export async function nextMove(model: ModelClient, context: number, now: Now, si
   try { v = JSON.parse(r.text.trim().replace(/^```(?:json)?\s*|\s*```$/g, '')) as Record<string, unknown> } catch { return undefined }
   if (!v || !MOVES.includes(v.do as never)) return undefined;
   const fields = Array.isArray(v.fields) ? v.fields.filter((f): f is { n: number; value: unknown } => Number.isInteger(f?.n)).map(f => ({ n: f.n, value: String(f.value ?? '').slice(0, 20_000) })) : [];
-  return { do: v.do as Move['do'], text: typeof v.text === 'string' ? v.text : '', ...(Number.isInteger(v.n) && { n: v.n as number }), fields, note: typeof v.note === 'string' ? v.note.slice(0, 400) : '' };
+  return { do: v.do as Move['do'], text: typeof v.text === 'string' ? v.text : '', ...(Number.isInteger(v.n) && { n: v.n as number }), fields, note: typeof v.note === 'string' ? v.note.slice(0, 400) : '', ...(v.do === 'more' && at >= parts.length - 1 && { end: true as const }) };
 }

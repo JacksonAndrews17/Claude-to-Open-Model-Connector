@@ -206,6 +206,8 @@ export function createActs(o: ActDeps): Acts {
     if (goes !== host && !(siteFor(goes)?.host === at.site)) all.add('goes_elsewhere');
     if (s.means === 'unclear' && !isKnown) all.add(look.forms[p.form]!.unread ? 'unread_part' : 'unclear');
     if (!isKnown && !s.looks) all.add('new_form');
+    // A page can send the model to a site the person never heard of.
+    if (!s.looks && !siteFor(host) && !same(r.view.task).includes(host.replace(/^www\./, ''))) all.add('unnamed_site');
     r.abort.signal.throwIfAborted();
     // Without room for the line that says nobody read it, a message waits for the person.
     const long = kind === 'message' ? p.fields.filter(f => (f.thing.type === 'long' || f.thing.type === 'rich') && f.value.trim()).sort((a, b) => b.value.length - a.value.length)[0] : undefined;
@@ -354,13 +356,14 @@ export function createActs(o: ActDeps): Acts {
         await held(r); signal.throwIfAborted();
         if (!m) { if (++bad >= 3) { over = { state: 'stuck', note: 'The model did not give usable answers. Another model may do better.' }; return } said = 'Your answer could not be used. Answer with the JSON asked for.'; continue }
         bad = 0;
-        const key = JSON.stringify([m.do, m.n, m.text, m.fields, look?.text.length, part]);
+        const key = m.end ? 'end' : JSON.stringify([m.do, m.n, m.text, m.fields, look?.text.length, part]);
         repeats = key === last ? repeats + 1 : 0; last = key;
         if (repeats >= 3) { over = { state: 'stuck', note: 'The model kept trying the same thing, so it stopped.' }; return }
         if (m.note) notes.push(m.note);
         if (m.do === 'answer' || m.do === 'stuck') { over = { state: m.do === 'answer' ? 'done' : 'stuck', answer: clean(m.text) || 'It gave no answer.' }; return }
         const was = part; part = 0;
-        if (m.do === 'more') { part = was + 1; said = '' }
+        if (m.end) { part = was; said = look ? 'That was all of this page. To read or use another site, choose open with its name.' : 'Open a site first.' }
+        else if (m.do === 'more') { part = was + 1; said = '' }
         else if (m.do === 'open') said = await open(r, m.text, gate);
         else if (m.do === 'sign_in') said = await askSignIn(r);
         else if (!look) said = 'Open a site first.';

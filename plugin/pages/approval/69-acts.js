@@ -9,7 +9,7 @@
       allow: 'Only buttons Halfdoor can\u2019t read for certain wait for you.'
     };
     const WARN = {
-      new_form: 'You haven\u2019t said yes to this form before', private_detail: 'It holds something that looks private', from_file: 'It copies a line from your file', long_code: 'It holds a long code, which can hide words', not_checked: 'Halfdoor couldn\u2019t check all of it for private details',
+      unnamed_site: 'You didn\u2019t name this site. A page may have sent your model there', new_form: 'You haven\u2019t said yes to this form before', private_detail: 'It holds something that looks private', from_file: 'It copies a line from your file', long_code: 'It holds a long code, which can hide words', not_checked: 'Halfdoor couldn\u2019t check all of it for private details',
       from_page: 'Part of it comes from this page, not from you', from_other_site: 'Part of it was read on another site', goes_elsewhere: 'The form sends to another site', unclear: 'Halfdoor can\u2019t tell what this button does', unread_part: 'Part of this form can\u2019t be read', address: 'The address itself can carry words to the site'
     };
     const DID = { opened: 'Opened', filled: 'Filled in, for the button', pressed: 'Pressed', sent: 'Sent with', handed_over: 'Handed over to you at', signed_in: 'You signed in', not_allowed: 'Not done' };
@@ -25,7 +25,7 @@
       home_network: 'It could open pages of your router, printer or other devices. Some do something when a page is opened.',
       long: 'A task may take up to 200 steps instead of 40, so more can happen before you look.'
     };
-    const BOTH = 'With both \u201cgo ahead\u201d and \u201cany site\u201d on, a page can make your model send out what another page showed, such as a message in your inbox. This happened in our own test. You would only find it in the history.';
+    const BOTH = 'With both \u201cgo ahead\u201d and \u201cany site\u201d on, a page can make your model send out what another page showed, such as a message in your inbox, or your name and address from the task. In our own test a real small model followed such an order. You would only find it in the history.';
 
     let want = null, unfolded = new Set(), task = '', site = '', sig = '', sure = '';
     const typed = new Map();

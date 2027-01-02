@@ -49,7 +49,9 @@ for (const mode of ['private', 'open'] as const) test(`a job's results on a webs
   assert.equal((await s.post('/api/acts-from-job', body)).json.error.code, 'needs_confirmation');
   assert.equal((await s.post('/api/acts-from-job', { ...body, confirm: true })).status, 200);
   for (let k = 0; k < 2; k++) {
-    for (let w = 0; w < 800 && !(m.core.acts.waiting().length && got.length === k); w++) await later(20);
+    // A browser's first start can take long on a busy machine.
+    for (let w = 0; w < 3000 && !(m.core.acts.waiting().length && got.length === k); w++) await later(20);
+    assert.ok(m.core.acts.waiting().length, JSON.stringify(m.core.acts.tasks()));
     const a = (await acts()).tasks.find((x: any) => x.asks.length).asks[0];
     assert.equal(got.length, k); assert.match(a.fields[0].value, /^[AB]-\d{4}$/); if (a.fields[0].value === 'B-2002') assert.deepEqual(a.fields[0].private, ['B-2002']);
     assert.equal(o.page.due(), 'tab:online');

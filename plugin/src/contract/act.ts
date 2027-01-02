@@ -37,7 +37,8 @@ export type ActWarning =
   /** The value stands only in the page, not in the task. A page can plant it. */ | 'from_page'
   /** It was read on another site. */ | 'from_other_site'
   /** The form says it sends to another site. */ | 'goes_elsewhere'
-  /** What the button does is not certain. */ | 'unclear' | 'unread_part' | 'address';
+  /** What the button does is not certain. */ | 'unclear' | 'unread_part' | 'address'
+  /** The person named this site nowhere. The model came to it by itself, or a page sent it. */ | 'unnamed_site';
 export interface ActField { label: string; value: string; /** Parts that look private. */ private: string[]; warnings: ActWarning[]; /** The page had filled it in. It goes along, and can't be changed here. */ by_page?: true }
 /** Something that waits for the person. */
 export interface ActAsk {
