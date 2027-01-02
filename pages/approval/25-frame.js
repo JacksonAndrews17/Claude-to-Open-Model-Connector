@@ -148,6 +148,7 @@
   function showFirst(wish) {
     const at = wish.indexOf(':'), kind = wish.slice(0, at), id = wish.slice(at + 1);
     if (kind === 'tab' && (id === 'drafts' || id === 'privacy' || Object.hasOwn(ui.panels, id))) { showTab(id); return; }
+    if (wish === 'tab:model') { settings.go('models', true); showTab('settings'); return; }
     if (kind === 'work') { if ((state.work || []).some((j) => j.job_id === id)) jobsPart.open(id); else showTab('work'); return; }
     if (kind === 'item' || kind === 'job') {
       if (kind === 'item') table.reveal(cards.get(id));

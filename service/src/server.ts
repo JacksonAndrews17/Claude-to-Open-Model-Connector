@@ -1,10 +1,13 @@
 /**
- * The online Halfdoor: an MCP server with two tools, and the one address the page sends to.
- * It never gets a file. It gets the few lines the person pressed Send on, already locked, and keeps no log of anything.
+ * The online Halfdoor: an MCP server with four tools, and the one address the page sends to.
+ * It never gets a file. It gets the few lines, or the few facts about their computer, that the person pressed Send on, already locked, and keeps no log of anything.
  */
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { ID, KEEP_MINUTES, LINK_MINUTES, matchCode, MAX_CHARS, MAX_LOOK, MAX_QUESTION, MAX_THING, newSession, parts, SESSION, toLink, unlock, validId } from './box.ts';
+import { APPLE_CHIPS } from '../../src/guide/fit.ts';
+import type { Computer } from '../../src/guide/fit.ts';
+import { advice, readBack } from './computer.ts';
 import type { Store } from './store.ts';
 
 export interface Options { /** Where people reach it, without a slash at the end. */ origin: string; /** Signs the links. Any long random text. */ secret: string; store: Store; now?: () => number }
@@ -28,28 +31,62 @@ export const TOOLS = {
     input: z.strictObject({ session: z.string().regex(SESSION, 'Use the session value from ask_private_document.').describe('The session from ask_private_document.') }),
     output: z.strictObject({ status: z.enum(['ready', 'nothing_yet']), lines: z.string().optional(), note: z.string() }),
   },
+  ask_about_computer: {
+    title: 'Ask what computer the user has',
+    description: 'Gives a link to a page that helps the user say what their computer is, so you can suggest AI models that run on it. The page fills in what the browser knows, the user checks it, sees exactly what would be sent, and sends it or not. Use when the user wants to run a local or open model and doesn\'t know their computer\'s memory or chip. If they already told you, skip this and call suggest_models.',
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    input: z.strictObject({}),
+    output: z.strictObject({ link: z.string(), code: z.string().describe('Shown on the page too, so the user can see that the two match.'), session: z.string().describe('Pass this to suggest_models.'), works_for_minutes: z.number(), tell_user: z.string() }),
+  },
+  suggest_models: {
+    title: 'Suggest AI models for a computer',
+    description: 'Suggests two to four open AI models, from several makers, that run on the user\'s own computer, with the reason, download size, expected speed and license of each. Use when the user asks which local or open model their computer can run. Pass the session from ask_about_computer after they say they sent it, or the computer as they described it in the chat. Do not guess the details.',
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    input: z.strictObject({ session: z.string().regex(SESSION, 'Use the session value from ask_about_computer.').optional().describe('The session from ask_about_computer. Leave it out when you pass computer.'),
+      computer: z.strictObject({ system: z.enum(['mac', 'windows', 'other']), memory_gb: z.number().min(1).max(4096).describe('The computer\'s main memory (RAM), not its disk.'),
+        chip: z.enum(APPLE_CHIPS).optional().describe('Macs only.'), card_gb: z.number().min(1).max(1024).optional().describe('Memory of a separate graphics card, if it has one.'), free_gb: z.number().min(0).max(100_000).optional().describe('Free disk space.') }).optional().describe('Only what the user said.') }),
+    output: z.strictObject({ status: z.enum(['ready', 'nothing_yet']), computer: z.string().optional(), suggestions: z.array(z.strictObject({ name: z.string(), title: z.string(), maker: z.string(), download_gb: z.number(), about: z.string(), speed: z.string(), license: z.string(), note: z.string().optional() })).optional(), note: z.string() }),
+  },
 } as const;
 
 const fail = (text: string) => ({ isError: true as const, content: [{ type: 'text' as const, text }] });
 const done = (v: object) => ({ structuredContent: v as Record<string, unknown>, content: [{ type: 'text' as const, text: JSON.stringify(v) }] });
 
-/** The connector with its two tools. */
+/** The connector with its tools. */
 export function connector({ origin, secret, store, now = Date.now }: Options): McpServer {
   const server = new McpServer({ name: 'halfdoor', title: 'Halfdoor', version: '0.1.0', websiteUrl: 'https://halfdoor.app' } as { name: string; version: string });
-  const { ask_private_document: a, get_private_lines: b } = TOOLS;
+  const { ask_private_document: a, get_private_lines: b, ask_about_computer: c, suggest_models: d } = TOOLS;
   server.registerTool('ask_private_document', { title: a.title, description: a.description, annotations: a.annotations, inputSchema: a.input, outputSchema: a.output }, async ({ question, look_for }: { question: string; look_for: string[] }) => {
     const session = await newSession(secret, now()), code = await matchCode(session), link = `${origin}/${toLink(session, question, look_for)}`;
     return done({ link, code, session, works_for_minutes: LINK_MINUTES,
       tell_user: `Open this page: ${link} (it should show the code ${code}). Your document stays in your browser. The first time, the page downloads about 111 MB and keeps it. Check what it picked out, press Send to Claude, then come back here and say it's sent.` });
   });
-  server.registerTool('get_private_lines', { title: b.title, description: b.description, annotations: b.annotations, inputSchema: b.input, outputSchema: b.output }, async ({ session }: { session: string }) => {
+  /** What the person sent, or what to tell Claude when there is nothing. */
+  const collect = async (session: string, ask: string) => {
     const { id } = parts(session), ok = await validId(secret, id, now() - KEEP_MINUTES * 60_000);
-    if (ok === 'bad') return fail('That session is not one this service made. Call ask_private_document for a new link.');
-    if (ok === 'expired') return fail('That link has run out. Call ask_private_document for a new one.');
+    if (ok === 'bad') return fail(`That session is not one this service made. Call ${ask} for a new link.`);
+    if (ok === 'expired') return fail(`That link has run out. Call ${ask} for a new one.`);
     let data;
     try { data = await store.get(id) } catch { return fail('Halfdoor could not reach its storage. Try again in a moment.') }
     if (!data) return done({ status: 'nothing_yet', note: `Nothing is waiting. Either the user has not pressed Send to Claude yet, or more than ${KEEP_MINUTES} minutes have passed since they did. Ask them, and do not keep checking.` });
-    try { return done({ status: 'ready', lines: await unlock(session, data), note: NOTE }) } catch { return fail('The text could not be unlocked with this session. Use the exact session from ask_private_document, or ask the user to send again.') }
+    try { return await unlock(session, data) } catch { return fail(`The text could not be unlocked with this session. Use the exact session from ${ask}, or ask the user to send again.`) }
+  };
+  server.registerTool('get_private_lines', { title: b.title, description: b.description, annotations: b.annotations, inputSchema: b.input, outputSchema: b.output }, async ({ session }: { session: string }) => {
+    const lines = await collect(session, 'ask_private_document');
+    return typeof lines === 'string' ? done({ status: 'ready', lines, note: NOTE }) : lines;
+  });
+  server.registerTool('ask_about_computer', { title: c.title, description: c.description, annotations: c.annotations, inputSchema: c.input, outputSchema: c.output }, async () => {
+    const session = await newSession(secret, now()), code = await matchCode(session), link = `${origin}/computer#${session}`;
+    return done({ link, code, session, works_for_minutes: LINK_MINUTES,
+      tell_user: `Open this page on the computer you want to use: ${link} (it should show the code ${code}). Check what it filled in, add what's missing, and read what would be sent. Press Send to Claude if you're happy with it, then come back here and say it's sent. Or just tell me what computer you have and how much memory.` });
+  });
+  server.registerTool('suggest_models', { title: d.title, description: d.description, annotations: d.annotations, inputSchema: d.input, outputSchema: d.output }, async ({ session, computer }: { session?: string; computer?: Computer }) => {
+    if (!session === !computer) return fail('Pass either session or computer.');
+    if (computer) return done({ status: 'ready', ...advice(computer) });
+    const text = await collect(session!, 'ask_about_computer');
+    if (typeof text !== 'string') return text;
+    const sent = readBack(text);
+    return sent ? done({ status: 'ready', ...advice(sent) }) : fail('That session does not hold details of a computer. Use the session from ask_about_computer.');
   });
   return server;
 }

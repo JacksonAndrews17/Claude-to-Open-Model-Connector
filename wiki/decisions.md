@@ -167,3 +167,7 @@
 | 2027-01-02 | Gmail's website and results from Gmail are left out of it | The text for Google's review says that Halfdoor only reads those messages on this computer |
 | 2027-01-02 | Signing in, forms, sending and buying are not built, and there is no switch for them | A switch that does nothing would mislead |
 | 2027-01-02 | A finished text opens in the person's mail app through a plain mail link, without a receiver | It works with any mail app and needs no permission to a mailbox. The person presses Send. A connected mailbox stays read-only |
+| 2027-01-02 | No model is the default. Halfdoor looks at the computer and suggests two to four, from several makers, and the person picks | Computers and people differ. Before, it was one of three models from one maker, by memory alone |
+| 2027-01-02 | Any model name can be downloaded, not only those on the list. This replaces the short list of 2027-01-01. Names from outside Ollama's library have to be typed by the person | People may use any model they like. Claude, or a file that tricks it, still can't make Ollama fetch from just anywhere |
+| 2027-01-02 | Online, the page sends only the kind of computer, Apple chip, memory, graphics card memory and free space, each from a short list, after the person reads it and presses Send | A model needs no more than that, and exact details can help to recognize a computer |
+| 2027-01-02 | Opened without a link from Claude, the same page makes the suggestions itself and sends nothing | Nobody needs Claude, or the download, to find out what would run |

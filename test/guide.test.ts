@@ -14,7 +14,7 @@ import { applyBlock, planBlock } from '../src/guide/block.ts';
 import { createGuide } from '../src/guide/guide.ts';
 import type { GuideOptions, GuideState } from '../src/guide/guide.ts';
 import type { Installed } from '../src/guide/apps.ts';
-import { createPuller, suggest } from '../src/guide/models.ts';
+import { createPuller } from '../src/guide/models.ts';
 import { LETTERS, removeLetters, writeLetters } from '../src/guide/practice.ts';
 import { starter } from '../src/setup.ts';
 import { call } from './private-helpers.ts';
@@ -87,10 +87,6 @@ test('a settings file that is a link stays one', { skip: process.platform === 'w
 
 /* ---------- the model ---------- */
 
-test('the suggestion fits the memory', () => {
-  assert.deepEqual([7.8, 15.4, 16, 31.7].map(suggest), ['qwen3.5:2b', 'qwen3.5:4b', 'qwen3.5:4b', 'qwen3.5:9b']);
-});
-
 /** Answers /api/pull the way Ollama does. */
 async function ollama(t: TestContext, lines: (object | 'wait')[], status = 200) {
   const asked: unknown[] = [];
@@ -130,7 +126,11 @@ test('a download that fails, stops short or is cancelled is never called finishe
   p.cancel();
   await until(() => !p.busy());
   assert.equal(p.now()!.state, 'cancelled');
-  assert.throws(() => p.start(o.origin, 'anything:cloud', () => {}), /not in the list/);
+  assert.throws(() => p.start(o.origin, 'anything:cloud', () => {}), /isn't a model name/);
+  const big = await ollama(t, [part('a', 9e9, 1e9), 'wait']), q = createPuller();
+  q.start(big.origin, 'some-model', () => assert.fail('not finished'), 9e9);
+  await until(() => !q.busy());
+  assert.equal(q.now()!.state, 'failed'); assert.match(q.now()!.message!, /needs 9\.0 GB/);
 });
 
 /* ---------- practice letters ---------- */
@@ -176,7 +176,7 @@ async function guide(t: TestContext, extra: Partial<GuideOptions> = {}) {
 test('the whole way: model, practice, block', async t => {
   const p = await guide(t);
   let s = await p.state();
-  assert.equal(s.model, undefined); assert.equal(s.offers.find(o => o.suggested)!.name, 'qwen3.5:4b');
+  assert.equal(s.model, undefined); assert.equal(s.offers[0]!.name, 'qwen3.5:4b');
   await assert.rejects(p.core.startJob({ app: 'x' }, { source: 'docs', label: 'l', instruction: 'i', role: 'reader', split: 'per_file' }), /setup_status/);
   assert.equal((await p.post('model', { app: 'LM Studio', name: 'nope' })).status, 400);
   assert.equal((await p.post('model', { app: 'LM Studio', name: 'fake-model' })).status, 200);
@@ -273,9 +273,9 @@ async function chatting(t: TestContext, extra: Partial<GuideOptions> = {}) {
 test('from nothing to a first folder, all in the chat', async t => {
   const p = await chatting(t), c = { app: 'claude' };
   let s = await p.look();
-  assert.deepEqual([s.next, s.app, s.suggested_model!.name, s.suggested_model!.installed], ['get_model', { state: 'open', name: 'LM Studio' }, 'fake-model', true]);
+  assert.deepEqual([s.next, s.app, s.suggested_models!.at(-1)!.name, s.suggested_models!.at(-1)!.installed], ['get_model', { state: 'open', name: 'LM Studio' }, 'fake-model', true]);
   await assert.rejects(p.chat.step({ step: 'practice' }), { code: 'model_offline' });
-  s = await p.chat.step({ step: 'model' });
+  s = await p.chat.step({ step: 'model', model: 'fake-model' });
   assert.deepEqual([s.next, s.model], ['practice', { name: 'fake-model', ready: true }]);
 
   s = await p.chat.step({ step: 'practice' });
@@ -351,11 +351,19 @@ test('the suggested model is downloaded and then used', async t => {
   });
   await new Promise<void>(ok => server.listen(0, '127.0.0.1', ok));
   t.after(() => { server.closeAllConnections(); server.close() });
-  const p = await chatting(t, { apps: [['Ollama', `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`]] });
-  await assert.rejects(p.chat.step({ step: 'model', model: 'evil:latest' }), { code: 'bad_input' });
+  const p = await chatting(t, { apps: [['Ollama', `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`]], hardware: async () => ({ chip: 'm3' }) });
+  for (const model of ['someone/model', 'hf.co/a/b', 'x:cloud']) await assert.rejects(p.chat.step({ step: 'model', model }), { code: 'bad_input' });
+  await assert.rejects(p.chat.step({ step: 'model' }), /no default model/);
   let s = await p.look();
-  assert.deepEqual([s.suggested_model!.name, s.suggested_model!.download_gb], ['qwen3.5:4b', 3.4]);
-  s = await p.chat.step({ step: 'model' });
+  const list = s.suggested_models!, first = list[0]!;
+  assert.ok(list.length >= 2 && list.length <= 4); assert.ok(new Set(list.map(m => m.maker)).size >= 2);
+  assert.deepEqual([first.name, first.download_gb], ['qwen3.5:4b', 4]);
+  assert.match(first.about, /Our test: 33 of 40/); assert.match(first.speed!, /our estimate/); assert.match(first.license!, /Apache 2\.0/);
+  assert.doesNotMatch(JSON.stringify(s), /m3|chip/i, 'the parts themselves are not passed on');
+  // One that isn't on the list: said once, then done.
+  s = await p.chat.step({ step: 'model', model: 'some-model' });
+  assert.equal(s.download, undefined); assert.match(s.say, /^Nothing is downloading yet.*not on Halfdoor's list/);
+  s = await p.chat.step({ step: 'model', model: 'qwen3.5:4b' });
   assert.equal(s.next, 'wait');
   s = await p.chat.status({ wait_seconds: 10 });
   assert.deepEqual([s.download!.state, s.next, s.model?.name], ['done', 'practice', 'qwen3.5:4b']);
@@ -364,7 +372,7 @@ test('the suggested model is downloaded and then used', async t => {
 test('the Halfdoor app is offered once there is one, before the practice, and not after it is installed', async t => {
   let has = false, opened = 0;
   const p = await chatting(t, { halfdoorApp: () => ({ open: () => { opened++ }, installed: () => has }) });
-  let s = await p.chat.step({ step: 'model' });
+  let s = await p.chat.step({ step: 'model', model: 'fake-model' });
   assert.equal(s.halfdoor_app, 'not_installed');
   s = await p.chat.step({ step: 'halfdoor_app' });
   assert.deepEqual([opened, s.next], [1, 'practice']);
@@ -378,7 +386,7 @@ test('the Halfdoor app is offered once there is one, before the practice, and no
 test('in the chat: the small privacy check is offered once, and downloaded only after a yes', async t => {
   let state: 'missing' | 'failed' | 'downloading' | 'ready' = 'missing', started = 0;
   const p = await chatting(t, { privacyCheck: { state: () => state, start: () => { started++; state = 'failed' }, finished: async () => {}, close() {} } });
-  await p.chat.step({ step: 'model' });
+  await p.chat.step({ step: 'model', model: 'fake-model' });
   let s = await p.look();
   assert.equal(s.privacy_check, 'missing'); assert.match(s.say, /87 MB.*step "privacy_check"/s); assert.equal(started, 0);
   s = await p.chat.step({ step: 'privacy_check' });
@@ -388,13 +396,25 @@ test('in the chat: the small privacy check is offered once, and downloaded only 
   assert.match((await p.chat.step({ step: 'privacy_check' })).say, /already on this computer/); assert.equal(started, 1);
 });
 
-test('a computer with room for Standard is not pointed to Light, even when Light is there already', async t => {
+test('a model that is here already is shown beside the better ones', async t => {
   const server = createServer((_req, res) => void res.end(JSON.stringify({ data: [{ id: 'qwen3.5:2b' }], models: [{ name: 'qwen3.5:2b' }] })));
   await new Promise<void>(ok => server.listen(0, '127.0.0.1', ok));
   t.after(() => { server.closeAllConnections(); server.close() });
-  const apps: GuideOptions['apps'] = [['Ollama', `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`]];
-  const big = (await (await chatting(t, { apps })).look()).suggested_model!, small = (await (await chatting(t, { apps, memoryGb: 8 })).look()).suggested_model!;
-  assert.deepEqual([big.name, big.installed], ['qwen3.5:4b', false]);
-  assert.deepEqual([small.name, small.installed], ['qwen3.5:2b', true]);
-  assert.match(small.about, /Check every answer/);
+  const p = await chatting(t, { apps: [['Ollama', `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`]] }), list = (await p.look()).suggested_models!;
+  assert.equal(list[0]!.name, 'qwen3.5:4b');
+  assert.deepEqual(list.filter(m => m.installed).map(m => m.name), ['qwen3.5:2b']);
+  await assert.rejects(p.chat.step({ step: 'model' }), /no default model/);
+});
+
+test('Claude can name a model that is not on the list only while none is in use', async t => {
+  const fake = await startFakeModel({ answer: () => 'x' }); t.after(() => fake.close());
+  const pc = await chatting(t, { apps: [['Ollama', fake.url]] }), try_ = (model: string) => pc.chat.step({ step: 'model', model });
+  assert.match((await try_('tiny-thing:135m')).say, /^Nothing is downloading yet/);
+  await pc.chat.step({ step: 'model', model: 'fake-model' });
+  const before = pc.shown.length;
+  for (let i = 0; i < 2; i++) {
+    const s = await try_('tiny-thing:135m');
+    assert.match(s.say, /still the model in use/); assert.equal(s.download, undefined); assert.equal(s.model!.name, 'fake-model');
+  }
+  assert.deepEqual(pc.shown.slice(before), ['tab:model', 'tab:model']);
 });
