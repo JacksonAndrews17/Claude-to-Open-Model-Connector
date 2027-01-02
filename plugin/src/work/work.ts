@@ -5,7 +5,7 @@
  */
 import { createHash } from 'node:crypto';
 import { codeReads, HELPERS, LwError, MAX_ROUNDS } from '../contract/index.ts';
-import type { Doubt, ErrorCode, Helper, Mark, Mode, PlannedStep, OnlineChoice, ResultsTo, Scores, Step, Work, WorkColumn, WorkDocument, WorkJob, WorkOnline, WorkResult, WorkRow } from '../contract/index.ts';
+import type { Doubt, ErrorCode, Helper, KindScore, Mark, Mode, PlannedStep, OnlineChoice, ResultsTo, Scores, Step, Work, WorkColumn, WorkDocument, WorkJob, WorkOnline, WorkResult, WorkRow } from '../contract/index.ts';
 import type { Shape } from '../core/schema.ts';
 import { locate } from '../private/redact.ts';
 import type { Looked } from '../online/online.ts';
@@ -45,7 +45,8 @@ interface Noted extends Doubt { row?: number; looked?: string; rows?: number }
 export interface Piece {
   id: string; /** Real name. */ rel: string; /** What Claude and the prompts call it. */ label: string;
   outs: Map<string, Out>; doubts: Noted[]; done: boolean; fail?: ErrorCode;
-  /** Values that stand in the file. */ quotes: string[]; edited: Set<number>;
+  /** Values that stand in the file. */ quotes: string[]; edited: Set<number>; /** Rows of earlier steps that the person filled in, by step. */ fixed?: Map<string, Set<number>>;
+  /** What stays when the rest of this file is made again after that. */ kept?: { outs: Map<string, Out>; doubts: Noted[] };
   /** For doing it again: what was wrong, and the answer that was about. */ note?: string; last?: string;
   /** Where the file talks to an AI, with the words that stood there. The model read it without them, unless the person wants it `whole`. */ left_out?: (Place & { was: string })[]; whole?: true; told?: true;
   /** What may be planted, though it may as well be an ordinary request. It stays in. */ unsure?: (Place & { was: string })[]; /** What a step gave without that, where it differs. */ others?: Map<string, Out>; /** Of the text that was looked through. A file can change before a late check. */ looked_at?: string;
@@ -246,7 +247,7 @@ export function createWork(o: WorkParts): Engine {
   async function make(p: Plan, x: Piece, text: string, ask: Ask, { scanned, hint, again }: { scanned?: boolean; hint?: string; again: boolean }) {
     const together = x === p.all, order = orderHere(p, x, text);
     // A second try after a bad answer goes on where the first stopped.
-    if (!again) { x.outs = new Map(); x.doubts = []; x.edited = new Set(); x.quotes = []; delete x.fail; x.done = false; delete x.left_out; delete x.unsure; delete x.others; delete x.others_kind }
+    if (!again) { x.outs = new Map(x.kept?.outs); x.doubts = [...x.kept?.doubts ?? []]; if (!x.kept) delete x.fixed; x.edited = new Set(); x.quotes = []; delete x.fail; x.done = false; delete x.left_out; delete x.unsure; delete x.others; delete x.others_kind }
     if (scanned && !again) x.doubts.push({ step: '', code: 'scanned', why: 'This file was read from a picture, so letters and numbers can be wrong.' });
     await look(p, x, text, ask);
     const read = readable(x, text), short = compared(p, x, text);
@@ -283,7 +284,7 @@ export function createWork(o: WorkParts): Engine {
     }
     if (!together) { const has = standsIn(text); x.quotes = [...new Set([...x.outs.values()].flatMap(v => 'rows' in v ? strings(v.rows) : []))].filter(v => v.trim().length >= 3 && has(v)) }
     x.done = true;
-    delete x.note; delete x.last;
+    delete x.note; delete x.last; delete x.kept;
     p.saved = false;
     stored?.changed(p);
   }
@@ -334,7 +335,13 @@ export function createWork(o: WorkParts): Engine {
   /** These put rows in another order or number, so a doubt about one row counts for all of its file. */
   const shuffled = (p: Plan, over: Step['over']) => p.steps.some(s => s.over === over && makes(s) && (s.code?.do === 'sort_rows' || s.code?.do === 'sum' || (s.code?.do === 'join' && s.code.on)));
   const meant = (d: Noted, step: string, n: number, rows: number, mixed: boolean) => d.row === undefined || (d.looked === step || (d.rows === rows && !mixed) ? d.row === n : true);
-  const tidy = (list: Noted[]): Doubt[] => [...new Map(list.map(({ step, code, why }) => [`${step}|${why}`, { step, code, why }])).values()];
+  const tidy = (list: Noted[]): Doubt[] => [...new Map(list.map(({ step, code, why, by_model }) => [`${step}|${why}`, { step, code, why, ...(by_model && { by_model }) }])).values()];
+  /** A small model doubts much that is right. So its doubt is something to look at, with its reason, and never a verdict. Rules of code are exact, and keep their own words. */
+  const asLook = (p: Plan, d: Noted): Noted => d.code === 'check_failed' && p.steps.some(s => s.id === d.step && !s.code) ? { ...d, by_model: true, why: `Look at this. The reason the check gave: ${d.why}` } : d;
+  function aboutChecks(p: Plan, scores: KindScore[]): string {
+    const t = scores.find(k => k.kind === 'check')?.doubted_right;
+    return !t ? '"Look at this" comes from a check by a model, and its doubt can be mistaken.' : `"Look at this" comes from a check by a model. In our test it also doubted ${t.doubted || 'none'} of ${t.of} right answers, so a doubt is no proof of a mistake.`;
+  }
 
   const inWords = (o: Out) => 'texts' in o ? o.texts.join('\n\n') : o.rows.map(r => Object.entries(r).map(([k, v]) => `${title(k)}: ${v === null || v === '' ? 'not stated' : String(v)}`).join('\n')).join('\n\n') || 'Nothing found.';
   function result(id: string, step?: string): WorkResult {
@@ -349,6 +356,7 @@ export function createWork(o: WorkParts): Engine {
     };
     const apart = together && [...behindStep(p, s.id)].some(id => p.steps.some(y => y.id === id && totals(y))) ? p.all.others_kind : undefined;
     const odd = together ? [...behind('wrong_kind', n => apart && !apart.counted ? `Left out of the total, because the model took ${n} for another kind than the job asks about` : `The model took ${n} behind this for another kind than the job asks about`), ...behind('nothing_found', n => `The model found nothing in ${n} that this is made from`)] : [];
+    const isEdited = (x: Piece, n: number) => s.id === output(p).id ? x.edited.has(n) : !!x.fixed?.get(s.id)?.has(n), look = (list: Noted[]) => tidy(list.map(d => asLook(p, d)));
     for (const x of together ? [p.all] : finished(p)) {
       const made = x.outs.get(s.id), total = count(made);
       for (let n = 0; n < total; n++) {
@@ -360,7 +368,7 @@ export function createWork(o: WorkParts): Engine {
         }
         // A total has no file of its own, so what may not belong in it is named.
         if (!file) doubts.push(...odd.map(d => ({ ...d, step: s.id })));
-        const base = { unit_id: x.id, n, ...(file && { file: file.rel }), doubts: tidy(doubts), ...(x.edited.has(n) && { edited: true as const }), ...(x.others?.has(s.id) && !x.edited.has(n) && { other: inWords(x.others.get(s.id)!) }) };
+        const base = { unit_id: x.id, n, ...(file && { file: file.rel }), doubts: look(doubts), ...(isEdited(x, n) && { edited: true as const }), ...(x.others?.has(s.id) && !isEdited(x, n) && { other: inWords(x.others.get(s.id)!) }) };
         const quotes = file?.quotes ?? [];
         if ('rows' in made!) { const own = new Set(strings(made.rows[n])); rows.push({ ...base, values: made.rows[n]!, quotes: quotes.filter(q => own.has(q)) }) }
         else {
@@ -370,21 +378,28 @@ export function createWork(o: WorkParts): Engine {
       }
     }
     const some = new Set([...rows, ...documents].flatMap(r => r.file ?? []));
+    const empty = together && !rows.some(r => r.file) ? [] : finished(p).filter(x => !some.has(x.rel)).map(x => ({ unit_id: x.id, file: x.rel, ...(x.doubts.length && { doubts: look(x.doubts) }) }));
+    const behindIt = behindStep(p, s.id), aside: NonNullable<WorkResult['aside']> = !odd.length || [...rows, ...documents].some(r => r.file) ? [] : finished(p).flatMap(x => {
+      const d = x.doubts.find(y => y.code === 'wrong_kind' && behindIt.has(y.step)) ?? x.doubts.find(y => y.code === 'nothing_found' && behindIt.has(y.step));
+      return d ? [{ unit_id: x.id, file: x.rel, step: d.step, why: d.code as 'wrong_kind' | 'nothing_found', ...(d.code === 'wrong_kind' && apart && { total: apart.counted ? 'counted' as const : 'left_out' as const }) }] : [];
+    });
+    const byModel = [...rows, ...documents, ...empty].some(r => r.doubts?.some(d => d.by_model));
     return {
-      job_id: p.id, source: p.source, mode: p.mode, title: p.title, model: p.model, columns: columns(p, rows), rows, documents,
+      job_id: p.id, source: p.source, mode: p.mode, title: p.title, model: p.model, columns: columns(p, rows, s), rows, documents,
       failures: [...p.pieces, p.all].flatMap(x => x.fail ? [{ unit_id: x.id, file: x.rel, why: x.fail }] : !x.done && x !== p.all && p.state !== 'running' ? [{ unit_id: x.id, file: x.rel, why: 'cancelled' as const }] : []),
-      empty: together && !rows.some(r => r.file) ? [] : finished(p).filter(x => !some.has(x.rel)).map(x => ({ unit_id: x.id, file: x.rel, ...(x.doubts.length && { doubts: tidy(x.doubts) }) })),
+      empty, ...(aside.length && { aside }), ...(byModel && { about_checks: aboutChecks(p, o.scores.forPerson(p.model)) }),
       ...(apart && { other_kind: { files: apart.ids.map(y => p.pieces.find(x => x.id === y)?.rel ?? y), counted: apart.counted } }),
     };
   }
-  function columns(p: Plan, rows: WorkRow[]): WorkColumn[] {
+  /** Without a row, those the step asks for, so that the person can fill one in. */
+  function columns(p: Plan, rows: WorkRow[], s: Step): WorkColumn[] {
     const known = new Map<string, WorkColumn>();
     for (const shape of p.shapes.values()) for (const [key, f] of Object.entries((shape.one as { properties?: Record<string, { type?: unknown; title?: unknown }> }).properties ?? {})) {
       const type = f?.type === 'number' || f?.type === 'integer' ? 'number' : f?.type === 'boolean' ? 'yes_no' : f?.type === 'string' ? shape.dates?.includes(key) ? 'date' : 'text' : undefined;
       known.set(key, { key, title: typeof f?.title === 'string' ? f.title : title(key), ...(type && { type }) });
     }
-    return [...new Set(rows.flatMap(r => Object.keys(r.values)))].map(key => {
-      const type = rows.every(r => typeof r.values[key] === 'number') ? 'number' as const : rows.every(r => typeof r.values[key] === 'boolean') ? 'yes_no' as const : undefined;
+    return [...new Set(rows.length ? rows.flatMap(r => Object.keys(r.values)) : Object.keys(blankRow(p, s.id)))].map(key => {
+      const type = !rows.length ? undefined : rows.every(r => typeof r.values[key] === 'number') ? 'number' as const : rows.every(r => typeof r.values[key] === 'boolean') ? 'yes_no' as const : undefined;
       return known.get(key) ?? { key, title: title(key), ...(type && { type }) };
     });
   }
@@ -401,8 +416,18 @@ export function createWork(o: WorkParts): Engine {
   const doubtsIn = (pieces: Piece[]) => pieces.reduce((n, x) => n + x.doubts.length + (x.fail ? 1 : 0), 0);
 
   /** The person's setting and the words they refused are theirs to know. */
-  const forClaude = (list: Noted[]) => list.map(d => d.code === 'not_looked_up' ? { ...d, why: 'Something this step was to look up is missing.' } : d);
+  /** One sentence for each doubt, with what a model's doubt is worth, from scores that Claude may know. */
+  function asTold(p: Plan, list: Doubt[]): string[] {
+    const about = list.some(d => d.by_model) ? aboutChecks(p, o.scores.forClaude(p.model)) : '';
+    return list.map(d => d.by_model ? `${d.why} (${about})` : d.why);
+  }
+  const forClaude = (p: Plan, list: Noted[]) => list.map(d => asLook(p, d)).map(d => d.code === 'not_looked_up' ? { ...d, why: 'Something this step was to look up is missing.' } : d);
   const drop = (id: string) => { plans.delete(id); stored?.gone(id); o.web?.forget(id) };
+  const blankRow = (p: Plan, step: string): Row => Object.fromEntries(Object.keys((p.shapes.get(step)?.one as { properties?: object } | undefined)?.properties ?? {}).map(k => [k, null]));
+  /** The person has looked at this row, so what it was doubted for is settled. */
+  function settle(x: Piece, step: string, n: number, row: Row) {
+    x.doubts = x.doubts.filter(d => d.step !== step || !(d.code === 'wrong_kind' || d.row === n || (d.code === 'nothing_found' && !isBlank(row))));
+  }
   const engine: Engine = {
     planned, output, hasAll, hasChecks, make, check, result,
     add(p) {
@@ -416,7 +441,7 @@ export function createWork(o: WorkParts): Engine {
       const made = x.outs.get(s.id)!;
       return 'rows' in made ? { items: made.from ? made.rows.map((r, k) => ({ file: name(p)(made.from![k]!), ...r })) : made.rows } : { text: made.texts.join('\n\n') || 'Nothing found.' };
     },
-    doubts: (p, x) => tidy([...forClaude(x.doubts), ...x === p.all ? p.pieces.flatMap(y => forClaude(y.doubts).map(d => ({ ...d, why: `${name(p)(y.id)}: ${d.why}${d.code === 'wrong_kind' && p.all.others_kind?.ids.includes(y.id) && !p.all.others_kind.counted ? ' It is left out of the total.' : ''}` }))) : []]).map(d => d.why),
+    doubts: (p, x) => asTold(p, tidy([...forClaude(p, x.doubts), ...x === p.all ? p.pieces.flatMap(y => forClaude(p, y.doubts).map(d => ({ ...d, why: `${name(p)(y.id)}: ${d.why}${d.code === 'wrong_kind' && p.all.others_kind?.ids.includes(y.id) && !p.all.others_kind.counted ? ' It is left out of the total.' : ''}` }))) : []])),
     ended(p, status, error) {
       if (p.before && status === 'done' && doubtsIn(p.before.pieces) < p.before.doubts) { p.rounds.better++; if (p.before.by === 'claude') p.rounds.helped++ }
       delete p.before;
@@ -435,13 +460,13 @@ export function createWork(o: WorkParts): Engine {
         p.rounds.count.set(x.rel, (p.rounds.count.get(x.rel) ?? 0) + 1);
         if (by === 'claude') p.rounds.claude.set(x.rel, (p.rounds.claude.get(x.rel) ?? 0) + 1);
         const made = x.outs.get(output(p).id);
-        x.note = said; delete x.looks;
+        x.note = said; delete x.looks; delete x.kept;
         if (made) x.last = ('rows' in made ? JSON.stringify(made.rows) : made.texts.join('\n\n')).slice(0, 4000);
       }
     },
     branch(p, id) {
       // What was looked up stays with the first job. A piece done again looks anew.
-      const copy = ({ looks: _, ...x }: Piece): Piece => ({ ...x, outs: structuredClone(x.outs), doubts: [...x.doubts], edited: new Set(x.edited) });
+      const copy = ({ looks: _, ...x }: Piece): Piece => ({ ...x, outs: structuredClone(x.outs), doubts: [...x.doubts], edited: new Set(x.edited), ...(x.fixed && { fixed: structuredClone(x.fixed) }) });
       return { ...p, id, pieces: p.pieces.map(copy), all: copy(p.all), marks: new Map(), state: 'running', saved: false };
     },
     dropSource(source) { for (const p of plans.values()) if (p.source === source) { o.halt(p); drop(p.id) } },
@@ -520,10 +545,26 @@ export function createWork(o: WorkParts): Engine {
     edit(id, unit, n, change) {
       const p = need(id), x = piece(p, unit), made = x.outs.get(output(p).id);
       idle(p);
-      if (!made || n < 0 || n >= count(made) || ('text' in change) !== ('texts' in made)) throw new LwError('bad_input', 'That answer is not here any more.');
+      // A file that gave nothing gets its first row from the person.
+      const first = made && 'rows' in made && !made.rows.length && n === 0 && x !== p.all;
+      if (!made || n < 0 || (n >= count(made) && !first) || ('text' in change) !== ('texts' in made)) throw new LwError('bad_input', 'That answer is not here any more.');
       if ('texts' in made && 'text' in change) made.texts[n] = change.text;
-      else if ('rows' in made && 'values' in change) made.rows[n] = { ...made.rows[n], ...change.values };
+      else if ('rows' in made && 'values' in change) { made.rows[n] = { ...(first && blankRow(p, output(p).id)), ...made.rows[n], ...change.values }; if (first) settle(x, output(p).id, n, made.rows[n]!) }
       x.edited.add(n); p.saved = false; stored?.changed(p);
+    },
+    async fill(id, step, unit, n, values) {
+      const p = need(id), x = piece(p, unit), s = p.steps.find(y => y.id === step), made = x.outs.get(step), was = p.state, before = { ...x };
+      idle(p);
+      if (x === p.all || !s || s.over !== 'each_file' || !made || !('rows' in made) || n < 0 || n > Math.max(0, made.rows.length - 1) || s.id === output(p).id) throw new LwError('bad_input', 'That answer is not here any more.');
+      const row = { ...(!made.rows.length && blankRow(p, step)), ...made.rows[n], ...values };
+      x.outs = new Map(x.outs).set(step, { ...made, rows: Object.assign([...made.rows], { [n]: row }) });
+      settle(x, step, n, row);
+      if (Object.keys(values).length) { x.fixed = structuredClone(x.fixed ?? new Map()); x.fixed.set(step, (x.fixed.get(step) ?? new Set<number>()).add(n)) }
+      // What this file's other steps made of it is out of date too.
+      const after = new Set(here(p).filter(y => y.over === 'each_file' && y.id !== step && behindStep(p, y.id).has(step)).map(y => y.id)), again = here(p).some(y => makes(y) && after.has(y.id));
+      if (again) { const outs = new Map([...x.outs].filter(([k]) => !after.has(k))); x.kept = { outs, doubts: x.doubts.filter(d => outs.has(d.step)) } }
+      p.saved = false; p.state = 'running';
+      try { await o.launch(p, [again || !hasAll(p) ? x : p.all]) } catch (e) { p.state = was; delete x.kept; delete x.fixed; Object.assign(x, before); throw e }
     },
     mark(id, unit, mark) {
       const p = need(id), was = p.marks.get(piece(p, unit).id), kind = kindOf(p), say = (m: Mark, undo?: true) => { if (kind) o.scores.mark({ model: p.model, kind, mode: p.mode, right: m === 'right', ...(undo && { undo }) }) };

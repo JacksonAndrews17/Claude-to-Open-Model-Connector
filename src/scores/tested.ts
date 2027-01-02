@@ -7,7 +7,7 @@
  */
 import type { WorkKind } from '../contract/index.ts';
 
-export interface Tested { model: string; kind: WorkKind; right: number; of: number; when: string; /** The version of Halfdoor that was tested, because its wording is part of the result. Left out for runs from before there were steps. */ halfdoor?: string; /** The start of the model's fingerprint in Ollama (`ollama list`). Then the line is only about those files, and a model changed under the same name doesn't get it. Give it for every new run. */ digest?: string; /** What it was tried on, for the person. */ on: string }
+export interface Tested { model: string; kind: WorkKind; right: number; of: number; when: string; /** For `check`: right answers it didn't accept. One figure for all answers would hide them. */ doubted_right?: { doubted: number; of: number }; /** And wrong ones it caught. */ caught_wrong?: { caught: number; of: number }; /** The version of Halfdoor that was tested, because its wording is part of the result. Left out for runs from before there were steps. */ halfdoor?: string; /** The start of the model's fingerprint in Ollama (`ollama list`). Then the line is only about those files, and a model changed under the same name doesn't get it. Give it for every new run. */ digest?: string; /** What it was tried on, for the person. */ on: string }
 const CONTRACTS = '40 short invented contracts: which clauses allow ending early';
 /** wiki/stage-0.md, "Speed". The 2B was run twice, and this is the lower of the two. */
 export const TESTED: readonly Tested[] = [

@@ -107,6 +107,7 @@ export function standInWork(): Work {
     },
     async redo(id, units) { const j = job(id); for (const u of units) { if ((j.rounds[u] ?? 0) >= j.most_rounds) throw new LwError('bad_input', 'This was done again as often as it is likely to help.'); j.rounds[u] = (j.rounds[u] ?? 0) + 1 } },
     async countOthers(id, counted) { const r = result(id); if (r.other_kind) r.other_kind.counted = counted },
+    async fill(id, _step, unit, n, values) { const w = result(id).rows.find(x => x.unit_id === unit && x.n === n); if (w) Object.assign(w, { values: { ...w.values, ...values }, edited: true }) },
     edit(id, unit, n, change) {
       const r = result(id);
       if ('text' in change) { const d = r.documents.find(x => x.unit_id === unit && x.n === n); if (d) Object.assign(d, { text: change.text, edited: true }) }

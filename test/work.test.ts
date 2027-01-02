@@ -50,7 +50,7 @@ test('an open job copies, works out, writes and checks', () => using({ model: { 
   assert.deepEqual(j.plan!.map(s => s.helper), ['local', 'code', 'local', 'local', 'code']);
   const r = await finish(m.core, j.job_id);
   assert.equal(r.status, 'done');
-  assert.deepEqual(r.results.map(x => [x.file, x.text, x.doubts]), [['ada.md', 'Dear Ada Quill, thank you.', undefined], ['bo.md', 'Dear Bo Marsh, thank you.', ['It does not fit.']], ['cy.md', 'Dear Cy Dole, thank you.', undefined]]);
+  assert.deepEqual(r.results.map(x => [x.file, x.text, x.doubts]), [['ada.md', 'Dear Ada Quill, thank you.', undefined], ['bo.md', 'Dear Bo Marsh, thank you.', ['Look at this. The reason the check gave: It does not fit. ("Look at this" comes from a check by a model, and its doubt can be mistaken.)']], ['cy.md', 'Dear Cy Dole, thank you.', undefined]]);
   const w = m.core.work.result(j.job_id);
   assert.deepEqual(w.documents.map(d => [d.title, d.file, d.doubts.length]), [['ada', 'ada.md', 0], ['bo', 'bo.md', 1], ['cy', 'cy.md', 0]]);
   assert.deepEqual(m.core.work.result(j.job_id, 'big').rows.map(x => x.values.large), [true, false, true]);

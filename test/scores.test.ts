@@ -286,3 +286,15 @@ test('only the signed-in page can read or run it', async t => {
   assert.equal((await call(page.port, 'POST', '/api/scores-stop', {}, h)).status, 200);
   assert.equal(core.scores.running, false);
 });
+
+test('how often right answers are doubted comes from our own full test only, whatever else the score rests on', async t => {
+  const o = await ollama(t, { name: 'qwen3.5:4b' }), line = { model: 'qwen3.5:4b', kind: 'check' as const, right: 46, of: 72, when: '2027-01-02', on: 'x', digest: 'aa', doubted_right: { doubted: 25, of: 36 } };
+  const m = make(t, o.origin, { name: 'qwen3.5:4b', tested: [line] }), none = make(t, o.origin, { name: 'qwen3.5:4b', tested: [], tasks: TASKS.filter(x => x.kind === 'check') });
+  await m.s.refresh(); await none.s.refresh();
+  for (let i = 0; i < 12; i++) m.s.mark({ model: 'qwen3.5:4b', kind: 'check', mode: 'private', right: true });
+  const person = of(m.s.forPerson('qwen3.5:4b'), 'check');
+  assert.deepEqual([person.basis, person.doubted_right], ['own_files', { doubted: 25, of: 36 }]); KindScore.parse(person);
+  assert.deepEqual(of(m.s.forClaude('qwen3.5:4b'), 'check').doubted_right, { doubted: 25, of: 36 });
+  none.s.start(); await until(() => !none.s.running);
+  const s = of(none.s.forClaude('qwen3.5:4b'), 'check'); assert.deepEqual([s.basis, s.doubted_right], ['short_check', undefined]);
+});

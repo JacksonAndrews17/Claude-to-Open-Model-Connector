@@ -106,7 +106,12 @@ export function createScores(o: ScoresOptions): LocalScores {
   const checkOf = (print: string) => { const c = own(saved.checks, print); return c?.set === SET ? c : undefined };
   const add = (a: Tally | undefined, b: Tally | undefined): Tally | undefined => !a ? b : !b ? a : { right: a.right + b.right, of: a.of + b.of, when: [a.when ?? '', b.when ?? ''].sort()[1]! };
 
-  function score(name: string, kind: WorkKind, person: boolean): KindScore {
+  /** What a doubt is worth comes from our own full test alone. The short check has too few right answers in it to say. */
+  const score = (name: string, kind: WorkKind, person: boolean): KindScore => {
+    const d = kind === 'check' ? testOf(name, kind)?.doubted_right : undefined;
+    return { ...scoreOf(name, kind, person), ...(d && { doubted_right: d }) };
+  };
+  function scoreOf(name: string, kind: WorkKind, person: boolean): KindScore {
     const m = about(name), print = printOf(name), marks = own(saved.marks, print);
     const mine = person ? add(marks?.open[kind], marks?.private[kind]) : marks?.open[kind];
     if (mine && mine.of >= MARKS_NEEDED) return measured(kind, 'own_files', mine);

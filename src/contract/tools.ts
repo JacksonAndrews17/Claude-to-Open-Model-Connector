@@ -37,7 +37,7 @@ export const ResultItem = z.strictObject({
   origin: Origin,
   items: z.array(z.record(z.string(), z.unknown())).optional().describe('With output_schema: everything found in this file. Empty means the worker found nothing.'),
   text: z.string().optional().describe('Without output_schema: the worker\'s answer.'),
-  doubts: z.array(z.string()).optional().describe('Open folders only. Why this answer needs a look.'),
+  doubts: z.array(z.string()).optional().describe('Open folders only. Why this answer needs a look. "Look at this" is a model\'s own check, which also doubts right answers: never call those wrong.'),
 });
 export type ResultItem = z.infer<typeof ResultItem>;
 
