@@ -143,7 +143,8 @@
     if (first) { const wish = first; first = ''; showFirst(wish); }
     if (state.show && state.show !== shownAt) {
       // A button inside Claude asked, and nobody can tell who pressed it. Someone at work in this window keeps their screen.
-      if (shownAt && !(state.show_from_claude && (document.hasFocus() || root.querySelector('.editor')))) { shell.tell('front'); if (state.show_first) showFirst(state.show_first); else if (count) showTab('waiting'); else if (ready && tab !== 'work') jobsPart.open(jobsPart.next().job_id); }
+      const text = state.show_from_claude && root.querySelector('.editor'); // A hidden window comes back with their text as they left it.
+      if (shownAt && !(state.show_from_claude && (inUse() || (text && !document.hidden)))) { shell.tell('front'); if (text) { /* stays there */ } else if (state.show_first) showFirst(state.show_first); else if (count) showTab('waiting'); else if (ready && tab !== 'work') jobsPart.open(jobsPart.next().job_id); }
       shownAt = state.show;
     }
     applyEnabled();

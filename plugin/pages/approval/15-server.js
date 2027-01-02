@@ -38,13 +38,16 @@
     }
   }
 
+  /** A hidden window's page still says it has the keyboard. */
+  const inUse = () => document.hasFocus() && !document.hidden;
+
   async function poll() {
     clearTimeout(pollTimer);
     if (!token) return;
     const gen = generation;
     const seq = ++pollSeq;
     try {
-      const next = await call('GET', '/api/state' + (root.querySelector('.editor') || /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName) ? '?editing=1' : '?') + (document.hasFocus() ? '&focused=1' : ''));
+      const next = await call('GET', '/api/state' + (root.querySelector('.editor') || /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName) ? '?editing=1' : '?') + (inUse() ? '&focused=1' : ''));
       if (gen !== generation || seq !== pollSeq) return;
       connected = true;
       state = next;
