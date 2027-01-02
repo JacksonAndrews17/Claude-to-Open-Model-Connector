@@ -18,6 +18,8 @@ import { pagesText, planLook, WEB } from './look-up.ts';
 import type { LookState } from './look-up.ts';
 import { askedIn, join, without } from './planted.ts';
 import type { Place } from './planted.ts';
+import { gives } from './ask.ts';
+import { isBlank, mayBeEmpty, NOTHING_FOUND } from './rows.ts';
 import { HINT, MAYBE, plantedNote, spot } from './spot.ts';
 import type { Looker } from './spot.ts';
 import type { Stored } from './stored.ts';
@@ -247,6 +249,12 @@ export function createWork(o: WorkParts): Engine {
       if (r.cut) x.doubts.push({ step: s.id, code: 'cut_up', why: 'There was too much to read at once, so it was read in parts.' });
       if (!together && s.uses.includes('file')) x.doubts.push(...note(s, notCopied(s, r.out, [text, ...web?.map(w => w.text) ?? []].join('\n\n'), order), count(r.out)));
     }
+    if (!together) for (const s of here(p)) {
+      const out = x.outs.get(s.id);
+      if (!makes(s) || s.code || !s.shape || !out || !('rows' in out) || x.doubts.some(d => d.step === s.id && d.code === 'nothing_found')) continue;
+      // Silence is never taken for "nothing in it", unless the task itself says that a file may give nothing.
+      if (!out.rows.length ? !x.doubts.some(d => d.step === s.id && d.code === 'wrong_kind') && (gives(s) || (!s.rows && !mayBeEmpty(s.asked))) : s.kind === 'copy' && out.rows.every(isBlank)) x.doubts.push(...note(s, [{ code: 'nothing_found', why: NOTHING_FOUND }], count(out)));
+    }
     if (!together) { const has = standsIn(text); x.quotes = [...new Set([...x.outs.values()].flatMap(v => 'rows' in v ? strings(v.rows) : []))].filter(v => v.trim().length >= 3 && has(v)) }
     x.done = true;
     delete x.note; delete x.last;
@@ -308,7 +316,12 @@ export function createWork(o: WorkParts): Engine {
     if (!s) throw new LwError('bad_input', 'This job has no such step.');
     const together = s.over === 'all_together', rows: WorkRow[] = [], documents: WorkDocument[] = [];
     if (p.state === 'to_start') throw new LwError('bad_input', 'This job has not started yet.');
-    const odd = finished(p).filter(y => y.doubts.some(d => d.code === 'wrong_kind'));
+    /** Files behind a total that a person should know about. */
+    const behind = (code: Doubt['code'], say: (files: string) => string): Doubt[] => {
+      const all = finished(p).filter(y => y.doubts.some(d => d.code === code)), names = all.slice(0, 5).map(y => y.rel).join(', ');
+      return all.length ? [{ step: s.id, code, why: `${say(all.length === 1 ? 'one file' : `${all.length} files`)}: ${names}${all.length > 5 ? ' and more' : ''}.` }] : [];
+    };
+    const odd = together ? [...behind('wrong_kind', n => `The model took ${n} behind this for another kind than the job asks about`), ...behind('nothing_found', n => `The model found nothing in ${n} that this is made from`)] : [];
     for (const x of together ? [p.all] : finished(p)) {
       const made = x.outs.get(s.id), total = count(made);
       for (let n = 0; n < total; n++) {
@@ -319,7 +332,7 @@ export function createWork(o: WorkParts): Engine {
           doubts.push(...file.doubts.filter(d => meant(d, '', nth, mine, shuffled(p, 'each_file') || shuffled(p, 'all_together'))));
         }
         // A total has no file of its own, so what may not belong in it is named.
-        if (together && !file && odd.length) doubts.push({ step: s.id, code: 'wrong_kind', why: `The model took ${odd.length === 1 ? 'one file behind this' : `${odd.length} files behind this`} for another kind than the job asks about: ${odd.slice(0, 5).map(y => y.rel).join(', ')}${odd.length > 5 ? ' and more' : ''}.` });
+        if (!file) doubts.push(...odd.map(d => ({ ...d, step: s.id })));
         const base = { unit_id: x.id, n, ...(file && { file: file.rel }), doubts: tidy(doubts), ...(x.edited.has(n) && { edited: true as const }), ...(x.others?.has(s.id) && !x.edited.has(n) && { other: inWords(x.others.get(s.id)!) }) };
         const quotes = file?.quotes ?? [];
         if ('rows' in made!) { const own = new Set(strings(made.rows[n])); rows.push({ ...base, values: made.rows[n]!, quotes: quotes.filter(q => own.has(q)) }) }
@@ -349,7 +362,7 @@ export function createWork(o: WorkParts): Engine {
   }
   const title = (key: string) => { const s = key.replace(/[_-]+/g, ' ').trim(); return s.charAt(0).toUpperCase() + s.slice(1) };
 
-  const doubtful = (p: Plan) => { try { const r = result(p.id); return [...r.rows, ...r.documents].filter(x => x.doubts.length).length } catch { return 0 } };
+  const doubtful = (p: Plan) => { try { const r = result(p.id); return [...r.rows, ...r.documents, ...r.empty].filter(x => x.doubts?.length).length } catch { return 0 } };
   /** One round by default, a second where the model is good at it, and another each time a round helped. */
   function mostRounds(p: Plan, by: 'person' | 'claude' = 'person'): number {
     const score = (p.seen ? o.scores.forClaude : o.scores.forPerson)(o.model()).find(k => k.kind === kindOf(p));

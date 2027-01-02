@@ -58,7 +58,7 @@ is another page ready now. `failed_units` lists the first 100; `progress.failed`
 
 - **`output_schema` describes one finding.** Each file returns a list of them, which may be
   empty. A file with no matching clause gives `items: []`, so the model is never forced to
-  invent one.
+  invent one. A task that wants one row per file never offers that (see `rows` below).
 - **Calendar dates only.** A text field marked `"format": "date"` drops a finding whose date is only a length of
   time, such as "29 days". The same happens to a field called `date` when the instruction itself says to leave periods
   or durations out. Anything that could be a date is kept. No other `format` is accepted.
@@ -98,6 +98,10 @@ The shapes are in [`work.ts`](../src/contract/work.ts). The engine is in [`src/w
   - **An extra small model** ([`steer.ts`](../src/private/steer.ts)) looks too, if the person added it. It reads every file to the end, beside the main model, and says only whether the file may hold such text. It can't say where, so nothing is left out because of it. The person gets a fixed sentence, unless the other looks already found something. `/api/steer-add` downloads it, `/api/steer-stop` stops that, and `/api/steer-remove` deletes it once it is off. Claude has no tool for any of this.
 - **The file comes before the task.** Each question is: the file, then a fixed line in the model's own name that says it won't follow the file, then the task. In our trials small models kept to that better than to a rule at the start. The engine puts that line there, so no other text can use it.
 - **A copy step says what kind of file it has, if the task or the job's name asks for one** ([`kind.ts`](../src/work/kind.ts)). If the model thinks it is another kind, that is a doubt beside what was copied, and nothing is dropped. In general a doubt never removes what a model made: `empty` and totals carry the doubts of their files too. Tasks that name no kind get no such question.
+- **One row per file, or as many as there are** (`rows`, [`rows.ts`](../src/work/rows.ts)). A small model that may answer with an empty list does so for files that do hold something.
+  - `one`: the form asks for at least one entry, nothing invites an empty answer, and what the file doesn't say is blank or null. `any`: none, one or many. Left out, the words decide: "one row per file" means one, unless the task itself asks for an empty list. One-instruction jobs go by the words too.
+  - A part of a long file may still give nothing. The rows of its parts become one where they don't contradict each other.
+  - A file that gave nothing, or only blanks, is a doubt (`nothing_found`) unless the task allows for it, and the person always sees such files by name. Claude gets this doubt only where it gets doubts at all.
 - **A text can be checked for what was asked** (`letters`). It is written from the task alone. Afterwards the model lists what the task asks for, code looks for each fact, and a text that misses one is written once more. In a private run that Claude can see, it is never written again, because the extra time would tell Claude something.
 - **Checks feed nothing.** No other step can use one, so a check can never change an answer.
 - **Steps for Claude or the person come last.** In a private folder, one for Claude can only mean work from text that was released. Nothing is sent for it.

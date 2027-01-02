@@ -155,7 +155,7 @@ export function createWorkPage(o: { work: Work; saver?: FileSaver; kept?: KeptJo
         if (result && ENDED.has(job.state)) seen.add(id);
         const others = !ENDED.has(job.state) ? [] : job.steps.flatMap(s => {
           const r = s.kind === 'check' || s.id === job.output || (s.who !== 'local' && s.who !== 'code') ? undefined : resultOf(id, s.id), made = r ? [...r.rows, ...r.documents] : [];
-          return made.length ? [{ step: s.id, title: s.title, doubtful: made.filter(x => x.doubts.length).length }] : [];
+          return made.length ? [{ step: s.id, title: s.title, doubtful: [...made, ...r!.empty].filter(x => x.doubts?.length).length }] : [];
         });
         return { job, ...(result && { result, save: saver?.choices(result) ?? [] }), ...(others.length && { others }), ...(step && { step }) };
       })();

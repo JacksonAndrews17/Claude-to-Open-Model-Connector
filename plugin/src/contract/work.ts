@@ -133,6 +133,7 @@ export const Step = z.strictObject({
   uses: z.array(z.union([z.literal('file'), StepId])).min(1).max(MAX_STEPS).default(['file']).describe('What the step gets to read: the file, earlier steps, or both.'),
   instruction: z.string().trim().min(1).max(8_000).optional().describe('For a model. It sees only what `uses` names and this text.'),
   output_schema: z.record(z.string(), z.unknown()).optional().describe('JSON Schema with type "object" for one row, as in start_job. Not for a check, which has its own form.'),
+  rows: z.enum(['one', 'any']).optional().describe('one: each file gives one row, blank where the file does not say. Set it whenever every file should be in the result, because a small model that may answer with nothing does so for files that do hold something. any: none, one or many, such as every payment in a statement. Left out, Halfdoor goes by the words of the instruction.'),
   code: CodeStep.optional().describe('Instead of an instruction, for work that Halfdoor\'s own code does exactly.'),
   look_up: z.literal(true).optional().describe('Set it when the step needs something that is not in the files, such as a current rate or what a term means. It only suggests: nothing goes online unless the person turned that on in Halfdoor. Only for a step with an instruction for each file.'),
 });
@@ -153,6 +154,7 @@ export function stepsProblem(steps: readonly Step[]): string | undefined {
     if (s.code && s.helper && s.helper !== 'code') return say('it has `code`, so its helper can only be code.');
     if (!s.code && !s.instruction) return say('it needs an instruction or `code`.');
     if (s.kind === 'check' && s.output_schema) return say('a check has its own form, so leave output_schema out.');
+    if (s.rows && (!s.output_schema || s.over === 'all_together')) return say('`rows` is for a step with an output_schema that runs for each file.');
     if (s.code && HAS_LABEL.test(JSON.stringify(s.code))) return say('labels such as [amount 2] can\'t be used in code.');
     if (together && s.over === 'each_file') return say('steps for each file come before steps over all of them together.');
     together ||= s.over === 'all_together';
@@ -229,7 +231,7 @@ export type KeptJob = z.infer<typeof KeptJob>;
 // ---------- Inside the background process ----------
 
 /** One reason to look at an answer. `why` is a plain sentence. Person only for a private folder. */
-export interface Doubt { step: string; code: 'check_failed' | 'not_checked' | 'not_in_file' | 'unreadable_value' | 'gap' | 'scanned' | 'cut_up' | 'not_looked_up' | 'planted' | 'wrong_kind' | 'left_out'; why: string }
+export interface Doubt { step: string; code: 'check_failed' | 'not_checked' | 'not_in_file' | 'unreadable_value' | 'gap' | 'scanned' | 'cut_up' | 'not_looked_up' | 'planted' | 'wrong_kind' | 'nothing_found' | 'left_out'; why: string }
 export interface WorkColumn { key: string; title: string; /** From the step's schema, where that says. */ type?: 'text' | 'number' | 'date' | 'yes_no' }
 interface Made {
   /** What came out without a sentence that may be meant to steer an AI. Only where that differs. */ other?: string;
