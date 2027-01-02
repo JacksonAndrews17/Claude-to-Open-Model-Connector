@@ -248,7 +248,7 @@ export interface WorkDocument extends Made { title: string; text: string; gaps: 
 
 /** What a job made. Person only: real names and details are in it, in both modes. In memory until saved. */
 export interface WorkResult {
-  job_id: string; source: string; mode: Mode; title: string; /** The model that read the files. */ model: string;
+  job_id: string; source: string; mode: Mode; title: string; /** The model that read the files. */ model: string; /** Others that did a kind of step. */ team?: Partial<Record<WorkKind, string>>;
   /** One of the two is empty, depending on the step that made the result. */
   columns: WorkColumn[]; rows: WorkRow[]; documents: WorkDocument[];
   /** Files with no answer, and files where nothing was found. Saving must name both. */
@@ -297,6 +297,7 @@ export interface PlannedStep extends Step {
   /** The model's score for this kind of work. Missing for code. */ score?: KindScore;
   /** Who else can do it. */ can: Helper[];
   /** For code: what it does, in a sentence. */ says?: string;
+  /** The model that does it, where that isn't the main one. */ model?: string;
 }
 export interface WorkJob {
   job_id: string; source: string; mode: Mode; title: string; /** How many files, if this is a trial. */ trial?: number; results_to: ResultsTo; /** Claude may see how far it is, as the person had chosen when it began. */ shows_progress?: true;
@@ -309,6 +310,7 @@ export interface WorkJob {
   /** Answers that are only in memory. They are lost if Halfdoor closes. */ unsaved: boolean;
   /** How often each piece was done again, and the most that is worth it here. */ rounds: Record<string, number>; most_rounds: number;
   /** Only for a job with a step that could look something up. */ online?: WorkOnline;
+  /** Where a running job with several models is: its stretch of work, the model that does it, and how many files it has done. */ turn?: { n: number; of: number; model: string; done: number; files: number };
 }
 
 /** Jobs with steps, for Halfdoor's own window (src/work). Claude has no way to any of this. Every method throws LwError with a sentence for the person. */

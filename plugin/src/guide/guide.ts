@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { LwError } from '../contract/index.ts';
+import type { WorkKind } from '../contract/index.ts';
 import type { LocalCore } from '../core/api.ts';
 import { loadConfig } from '../core/config.ts';
 import { createModelClient } from '../core/model.ts';
@@ -18,7 +19,7 @@ import { appShell, browserOnly, openOr } from '../private/window.ts';
 import { modelPlace } from '../private/other-computer.ts';
 import { otherRoutes } from '../private/routes.ts';
 import type { PageModels } from '../private/types.ts';
-import { addPractice, chooseModel, findModels, removeFolder, UNCHOSEN } from '../setup.ts';
+import { addPractice, chooseModel, chooseTeam, findModels, removeFolder, UNCHOSEN } from '../setup.ts';
 import type { Found } from '../setup.ts';
 import { thisComputer } from './apps.ts';
 import type { System } from './apps.ts';
@@ -28,6 +29,9 @@ import { createChat } from './chat.ts';
 import type { Chat, HalfdoorApp, PrivacyCheck } from './chat.ts';
 import { known } from './catalog.ts';
 import type { Computer } from './fit.ts';
+import { judge } from './fit.ts';
+import { worthGetting } from '../scores/team.ts';
+import type { Better } from '../scores/team.ts';
 import { readHardware } from './hardware.ts';
 import type { Parts } from './hardware.ts';
 import { createPuller, removeModel } from './models.ts';
@@ -72,7 +76,7 @@ export interface GuideOptions extends BlockOptions {
   /** For tests: a stand-in for the download of the small private-detail model. */
   privacyCheck?: PrivacyCheck;
 }
-export interface GuideModels { state(): Promise<PageModels>; choose(app: string, name: string): Promise<void>; download(name: string): Promise<void>; cancel(): void; /** Deletes one of the models Halfdoor offers from Ollama. */ remove(name: string): Promise<void> }
+export interface GuideModels { state(): Promise<PageModels>; choose(app: string, name: string): Promise<void>; download(name: string, /** For these kinds of steps only, and the main model stays. */ kinds?: readonly WorkKind[]): Promise<void>; /** Gives kinds of steps to a model that is here, or back to the main one. */ team(kinds: readonly WorkKind[], name?: string): Promise<void>; /** Whether our tests found one on our list clearly better at something, and it fits here. */ worth(main: string): Better[]; cancel(): void; /** Deletes one of the models Halfdoor offers from Ollama. */ remove(name: string): Promise<void> }
 export interface Guide { handle(req: IncomingMessage, res: ServerResponse): boolean; open(): void; /** Keeps Claude Code out of private folders, for the app's Settings screen. */ guard: { plan(): BlockPlan; add(sandbox: boolean): void }; /** The models on this computer, for the app's Settings screen. */ models: GuideModels; /** Setup from the chat. */ chat: Chat; /** A page is up or a download is running, so the helper must not stop. */ busy(): boolean; close(): void }
 
 const Body = {
@@ -127,6 +131,20 @@ export function createGuide(o: GuideOptions): Guide {
     await core.floorStatus(); // Reads the settings again.
   }
 
+  let here: Computer | undefined;
+  async function team(kinds: readonly WorkKind[], name?: string): Promise<void> {
+    const config = loadConfig(home);
+    if (name !== undefined) {
+      if (modelPlace(home, config) !== 'here') throw new LwError('bad_input', 'Several models only work on this computer, and another one is doing the reading now.');
+      const f = (await apps(true)).find(x => x.base_url === config.model.base_url), exact = f && has(f, name);
+      if (!exact) throw new LwError('model_offline', 'That model is not in the app your main model is in. Open the app and try again.');
+      await createModelClient({ ...config, model: { ...config.model, name: exact } }).probe();
+      name = exact;
+    }
+    chooseTeam(home, kinds, name);
+    await core.floorStatus(); // Reads the settings again.
+  }
+
   async function practice(): Promise<GuideState['practice']> {
     const added = loadConfig(home).sources.some(s => s.id === PRACTICE_ID);
     const base: GuideState['practice'] = { path: practiceDir, added, done: practised() };
@@ -154,6 +172,7 @@ export function createGuide(o: GuideOptions): Guide {
     const app = modelPlace(home, { model }) === 'agreed' ? { app: 'your other computer' } : list.find(f => f.base_url === model.base_url && has(f, model.name));
     const bytes = space(), free = bytes === undefined ? undefined : bytes / GB, download = pull.now(), system = platform === 'darwin' ? 'mac' : platform === 'win32' ? 'windows' : 'other', made: Parts = await hardware();
     const computer: Computer = { system, memory_gb: memory, ...made, ...(free !== undefined && { free_gb: free }) };
+    here = computer;
     return {
       platform: system, stopped: core.desk.stopped,
       memory_gb: Math.round(memory), ...(free !== undefined && { free_gb: Math.floor(free) }), apps: list,
@@ -168,10 +187,11 @@ export function createGuide(o: GuideOptions): Guide {
     };
   }
 
-  async function download(wanted: string): Promise<void> {
+  async function download(wanted: string, kinds?: readonly WorkKind[]): Promise<void> {
     const ollama = (await apps(true)).find(f => f.app === 'Ollama');
     if (!ollama) throw new LwError('model_offline', 'Ollama is not open. Open it, then try again.');
-    pull.start(new URL(ollama.base_url).origin, wanted, () => choose('Ollama', wanted).catch(() => { /* it is still offered */ }), space());
+    if (kinds && ollama.base_url !== loadConfig(home).model.base_url) throw new LwError('bad_input', 'Your main model is in another app. Download this one there, then choose it here.');
+    pull.start(new URL(ollama.base_url).origin, wanted, () => (kinds ? team(kinds, wanted) : choose('Ollama', wanted)).catch(() => { /* it is still offered */ }), space());
   }
   let getting: { abort: AbortController; done: Promise<void> } | undefined, checkFailed = false;
   const privacyCheck: PrivacyCheck = o.privacyCheck ?? {
@@ -287,7 +307,7 @@ export function createGuide(o: GuideOptions): Guide {
     open, chat,
     models: {
       async state() { const s = await state(); return { memory_gb: s.memory_gb, ...(s.card_gb && { card_gb: s.card_gb }), apps: s.apps.map(({ app, models }) => ({ app, models })), offers: s.offers, hiding_tested: [...HIDING_TESTED], ...(s.model && { chosen: s.model }), ...(s.download && { download: s.download }) } },
-      choose, download, cancel: () => pull.cancel(),
+      choose, download, team, worth: main => { const c = here; return c && modelPlace(home, loadConfig(home)) === 'here' ? worthGetting(main, m => { const j = judge(m, c); return j.fit !== 'too_large' && j.room }) : [] }, cancel: () => pull.cancel(),
       async remove(name) {
         const ollama = (await apps(true)).find(a => a.app === 'Ollama'), exact = ollama && known(name) && has(ollama, name);
         if (!exact) throw new LwError('model_offline', 'That model could not be found in Ollama.');

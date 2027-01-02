@@ -28,6 +28,21 @@ export interface Model {
    */
   level: number; index?: number;
   good: string; license: License;
+  /** Not in Ollama's library as it is. Halfdoor makes it from one file of a model that is, and nothing else is ever used in its place. */
+  make?: Recipe;
+  /** Only suggested beside another main model, because we haven't measured how well it finds private details. Anyone may still choose it. */
+  second?: true;
+}
+/** `file` is the sha256 of the one file it is made from. `from` is a model in Ollama's library that holds it, or an address on Hugging Face that always gives the same file. */
+export interface Recipe { from: string | { url: string; bytes: number }; file: string; template: string; renderer?: string; parser?: string; parameters: Readonly<Record<string, number | readonly string[]>> }
+/** Is this what Ollama says it has? `modelfile` comes from its /api/show. A model with other settings answers differently, so our figures aren't about it. */
+export function isMade(r: Recipe, modelfile: string): boolean {
+  const text = modelfile.replaceAll('\r\n', '\n') + '\n', end = text.indexOf('\nLICENSE '), body = end < 0 ? text : text.slice(0, end + 1); // A license can hold any words.
+  const block = ['', '"', '"""'].map(q => `\nTEMPLATE ${q}${r.template}${q}\n`).find(b => body.includes(b));
+  if (!block || /^(?:SYSTEM|ADAPTER|MESSAGE) /m.test(text.replace(block, '\n'))) return false;
+  const [from = '', ...rest] = body.replace(block, '\n').split('\n').filter(l => l && !l.startsWith('#'));
+  const want = [...r.renderer ? [`RENDERER ${r.renderer}`] : [], ...r.parser ? [`PARSER ${r.parser}`] : [], ...Object.entries(r.parameters).flatMap(([k, v]) => (typeof v === 'number' ? [v] : v).map(x => `PARAMETER ${k} ${x}`))];
+  return new RegExp(`^FROM .*[\\\\/]sha256[-:]${r.file}"?$`).test(from) && rest.length === want.length && want.every(w => rest.includes(w));
 }
 
 const hf = (id: string) => `https://huggingface.co/${id}`;
@@ -40,9 +55,23 @@ export const MODELS: readonly Model[] = [
   { name: 'qwen3.5:2b', maker: 'Alibaba', title: 'Qwen3.5 2B', gb: 3.1, used: 6, level: 1, good: 'Small. In our test it missed a few more private details than the 4B.', license: apache('Qwen/Qwen3.5-2B') },
   { name: 'nemotron-3-nano:4b', maker: 'NVIDIA', title: 'Nemotron 3 Nano 4B', gb: 2.9, level: 2, good: 'Small and light on memory.', license: { name: 'NVIDIA Nemotron Open Model License', open: false, note: 'NVIDIA\'s own license. Read it before business use.', page: hf('nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16') } },
   { name: 'qwen3.5:4b', maker: 'Alibaba', title: 'Qwen3.5 4B', gb: 4.0, used: 8.4, level: 3, good: 'A good all-rounder for its size.', license: apache('Qwen/Qwen3.5-4B') },
+  {
+    name: 'halfdoor-bolt:e4b', maker: 'NVIDIA', title: 'Nemotron 3.5 Bolt E4B, text only', gb: 7.9, used: 8.4, level: 4, second: true, good: 'Good at reading closely, weighing things up and checking answers. Weaker at writing.',
+    license: { name: 'OpenMDW 1.1', open: true, page: hf('nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB') },
+    // Without its reader for pictures, which didn't fit beside other programs on a Mac with 16 GB. `used`: 7.2 to 7.4 on Linux for another build of the same size, and 1 for the extra privacy check.
+    make: { from: 'nemotron-3.5-bolt:e4b-q4_K_M', file: 'c8af2b8aea10a690a1d9491db744a9446660173cb38fc489612b556615a69612', template: '{{ .Prompt }}', renderer: 'gemma4-nemotron', parser: 'gemma4', parameters: { temperature: 1, top_k: 64, top_p: 0.95 } },
+  },
   { name: 'granite4.2:8b', maker: 'IBM', title: 'Granite 4.2 8B', gb: 5.3, level: 3, good: 'Made for office work: summaries, sorting and pulling facts out of text.', license: apache('ibm-granite/granite-4.2-8b') },
   { name: 'ministral-3:8b', maker: 'Mistral', title: 'Ministral 3 8B', gb: 6.0, level: 4, good: 'A middle size that is made to run on ordinary computers.', license: apache('mistralai/Ministral-3-8B-Instruct-2512') },
   { name: 'qwen3.5:9b', maker: 'Alibaba', title: 'Qwen3.5 9B', gb: 7.6, used: 10, level: 5, good: 'Makes fewer mistakes than the 4B and takes about twice as long.', license: apache('Qwen/Qwen3.5-9B') },
+  {
+    name: 'halfdoor-minicpm5:15b', maker: 'OpenBMB', title: 'MiniCPM5 15B, small version', gb: 7.2, used: 9, part: [2.5, 15], level: 3, second: true, good: 'Good at writing short texts. Much weaker at sorting and weighing things up.', license: apache('openbmb/MiniCPM5-15B-A2.5B'),
+    // `used`: 8.0 on Linux, and 1 for the extra privacy check. The settings are the ones Hugging Face gives Ollama with this file.
+    make: {
+      from: { url: 'https://huggingface.co/mradermacher/MiniCPM5-15B-A2.5B-i1-GGUF/resolve/00d8b761f5d7408a6e45c521991d06b5e863d688/MiniCPM5-15B-A2.5B.i1-Q3_K_M.gguf', bytes: 7_231_010_496 }, file: 'd879990b70fcbf2c6f9eeced4c04943d655f941148a0954e612e4e2705a06ea2',
+      template: '{{ if .System }}<s><|im_start|>system\n{{ .System }}<|im_end|>\n{{ end }}{{ if .Prompt }}<|im_start|>user\n{{ .Prompt }}<|im_end|>\n{{ end }}<|im_start|>assistant\n<think>\n\n</think>\n\n{{ .Response }}<|im_end|>\n', parameters: { stop: ['<s>', '<|im_start|>', '<|im_end|>', '<think>', '<|im_start|>user'] },
+    },
+  },
   { name: 'gemma4:12b', maker: 'Google', title: 'Gemma 4 12B', gb: 8.0, level: 5, good: 'A strong middle size for reading and writing.', license: apache('google/gemma-4-12B-it') },
   { name: 'ministral-3:14b', maker: 'Mistral', title: 'Ministral 3 14B', gb: 9.1, level: 5, good: 'The largest of Mistral\'s models for ordinary computers.', license: apache('mistralai/Ministral-3-14B-Instruct-2512') },
   { name: 'gpt-oss:20b', maker: 'OpenAI', title: 'gpt-oss 20B', gb: 14, part: [3.6, 21], level: 6, good: 'Quick for its size. It thinks before it answers, which adds time.', license: apache('openai/gpt-oss-20b') },
