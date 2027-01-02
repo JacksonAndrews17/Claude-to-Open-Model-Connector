@@ -24,8 +24,8 @@ export function findBrowser(platform: NodeJS.Platform = process.platform, env: N
   return ['google-chrome', 'google-chrome-stable', 'microsoft-edge', 'brave-browser', 'chromium', 'chromium-browser'].map(b => `/usr/bin/${b}`).find(exists);
 }
 
-export interface BrowserDeps { program?: string; /** For tests. */ flags?: string[]; spawn?: typeof spawnProcess }
-export interface OpenBrowser { /** Its own folder. */ folder: string; /** The gate every connection goes through. */ gate: number }
+export interface BrowserDeps { program?: string; /** For tests. */ flags?: string[]; spawn?: typeof spawnProcess; /** How long the first start may take. */ startMs?: number }
+export interface OpenBrowser { /** Its own folder. */ folder: string; /** The gate every connection goes through. */ gate: number; /** Gives up on a start that is still going on. */ signal?: AbortSignal }
 const noBrowser = () => new LwError('bad_input', 'This needs Chrome, Edge or Brave on this computer. Install one of them, then try again.');
 
 function flagsFor(o: OpenBrowser, more: string[]): string[] {
@@ -42,12 +42,14 @@ const ended = (c: ChildProcess) => c.exitCode !== null || c.signalCode !== null 
 /** The browser and its helpers. On some systems what was started is a script that starts the real one. */
 const tell = (c: ChildProcess, signal: NodeJS.Signals) => { try { if (process.platform === 'win32' || !c.pid) c.kill(signal); else process.kill(-c.pid, signal) } catch { /* all gone */ } };
 const left = (c: ChildProcess) => { try { return process.platform !== 'win32' && !!c.pid && process.kill(-c.pid, 0) } catch { return false } };
+/** Waits for something, but not longer than this. No clock runs on afterwards, which would hold Halfdoor open. */
+async function within(ms: number, p: Promise<unknown>) { const off = new AbortController(); try { await Promise.race([p, later(ms, undefined, { signal: off.signal }).catch(() => {})]) } finally { off.abort() } }
 /** Waits until all of it is gone, and then no longer. Something may still be writing to the folder until then. */
 async function end(c: ChildProcess, ms = 5000) {
   const until = Date.now() + ms;
-  await Promise.race([ended(c), later(ms)]);
+  await within(ms, ended(c));
   while (left(c) && Date.now() < until) await later(50);
-  if (left(c) || (c.exitCode === null && c.signalCode === null)) { tell(c, 'SIGKILL'); await Promise.race([ended(c), later(2000)]); await later(100) }
+  if (left(c) || (c.exitCode === null && c.signalCode === null)) { tell(c, 'SIGKILL'); await within(2000, ended(c)); await later(100) }
 }
 const own = process.platform !== 'win32';
 /** As if the person closed it, so that it keeps the sign-in. Only the browser itself is told: ending its helpers first would lose it. */
@@ -85,12 +87,15 @@ export async function openPage(o: OpenBrowser, may: (url: string) => boolean, d:
   const c = (d.spawn ?? spawnProcess)(program, [...flagsFor(o, d.flags ?? []), '--remote-debugging-pipe', 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], detached: own });
   const to = c.stdio[3] as Writable, from = c.stdio[4] as Readable, waits = new Map<number, { ok(v: any): void; no(e: Error): void }>();
   const gone = () => new LwError('cancelled', 'The browser window was closed.');
+  // A first start on a slow computer, or one that checks each new program, can take a minute or more.
+  let starting = true;
+  const startMs = d.startMs ?? 120_000;
   let id = 0, parts: Buffer[] = [], over = false, target = '', session = '', stopped: string[] = [], asked: string[] = [];
   const stop = () => { over = true; for (const w of waits.values()) w.no(gone()); waits.clear() };
   c.on('error', stop).on('exit', stop); to.on('error', stop); from.on('error', stop);
   const send = (method: string, params: object = {}, s = session): Promise<any> => new Promise((ok, no) => {
     if (over) { no(gone()); return }
-    const n = ++id, t = setTimeout(() => { waits.delete(n); no(new LwError('unreadable_file', 'The browser did not answer.')) }, 20_000);
+    const n = ++id, t = setTimeout(() => { waits.delete(n); no(new LwError('unreadable_file', starting ? 'The browser took too long to start. Close some other programs, then try again.' : 'The browser did not answer.')) }, starting ? startMs : 30_000);
     waits.set(n, { ok: v => { clearTimeout(t); ok(v) }, no: e => { clearTimeout(t); no(e) } });
     to.write(JSON.stringify({ id: n, method, params, ...(s && { sessionId: s }) }) + '\0');
   });
@@ -203,7 +208,10 @@ export async function openPage(o: OpenBrowser, may: (url: string) => boolean, d:
     async takeBack() { await hold(); await settle() },
     async close() { if (!over) { quiet(send('Browser.close', {}, '')); await end(c) } },
   };
+  const drop = () => tell(c, 'SIGKILL');
+  o.signal?.addEventListener('abort', drop, { once: true });
   try {
+    o.signal?.throwIfAborted();
     await send('Browser.getVersion', {}, '');
     await send('Browser.setDownloadBehavior', { behavior: 'deny' }, '').catch(() => {});
     await send('Target.setDiscoverTargets', { discover: true }, '');
@@ -211,6 +219,7 @@ export async function openPage(o: OpenBrowser, may: (url: string) => boolean, d:
     // Pages from last time come back with their sign-in. They are closed unread.
     for (const t of (await send('Target.getTargets', {}, '')).targetInfos) if (t.type === 'page' && t.targetId !== target) quiet(send('Target.closeTarget', { targetId: t.targetId }, ''));
     await hold();
-  } catch (e) { tell(c, 'SIGKILL'); throw e }
+    starting = false;
+  } catch (e) { drop(); await end(c); throw e } finally { o.signal?.removeEventListener('abort', drop) }
   return page;
 }
