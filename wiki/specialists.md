@@ -51,7 +51,7 @@ These files have now been seen. They can be used to choose from here on, and the
 
 ## Beside a main model, 2027-01-01
 
-The same 32 files, once, on a Mac with an M-series chip and 16 GB of memory, with qwen3.5:4b in Ollama, at commit `f2ec402`. Its search finished for all 32 files. Nothing was chosen or changed by this result.
+The same 32 files, once, on a Mac, with qwen3.5:4b in Ollama, at commit `f2ec402`. Its search finished for all 32 files. Nothing was chosen or changed by this result.
 
 | | Main details still readable | Health still readable | Ordinary words hidden by mistake | Dates and times hidden by mistake |
 |---|---|---|---|---|
@@ -110,7 +110,7 @@ On the same files with qwen3.5:4b and all checks on, 12 of 372 health details st
 
 **Result without a main model: the health mark was missed again.** 198 of 340 health details stayed readable (58.2%), against 280 (82.4%) with the code before this work. The other marks were met: no ordinary word hidden as health in the files without health, where 37 of 2,722 were before, 16 of 3,490 (0.5%) in the others, and 2 of 72 questions spoiled. Names, addresses and numbers: 37 of 378 readable, as before. What the rules learned from the first set did not carry over, so longer word lists are not the way to the mark.
 
-**Result with qwen3.5:4b: just missed.** One run on a Mac (M3, 16 GB):
+**Result with qwen3.5:4b: just missed.** One run on a Mac:
 
 | What | Mark | Result |
 |---|---|---|
@@ -198,11 +198,11 @@ Mark: 95% of the details in the file right, 95% of the missing ones left blank, 
 | The 4B | 191 of 198 | 75 of 88 | 93.0% | 34 of 48 |
 | NuExtract3, a 4B trained for this (Apache 2.0) | 197 of 198 | 79 of 88 | 96.5% | 39 of 48 |
 
-NuExtract3 just misses. It is the same 4B retrained, 2.8 GB, and would take the main model's place for copying steps, since both don't fit on a 16 GB computer. Asking the 4B about each detail it copied ("is this right?") found 9 of its 20 mistakes and doubted 2 of 191 right ones, for one short extra question a detail.
+NuExtract3 just misses. It is the same 4B retrained, 2.8 GB, and would take the main model's place for copying steps, since few computers have room for both. Asking the 4B about each detail it copied ("is this right?") found 9 of its 20 mistakes and doubted 2 of 191 right ones, for one short extra question a detail.
 
 ### Training
 
-- A 9B main model: not now. [Unsloth's guide](https://unsloth.ai/docs/models/qwen3.5/fine-tune) asks for 22 GB for ordinary training and advises against the 4-bit way, while [Kaggle](https://fastero.com/blog/kaggle-gpu) gives two free cards of 16 GB each, about 30 hours a week. Splitting the work over both was not tried. The 4B alone already peaked at 8 to 11 GB on a 16 GB Mac.
+- A 9B main model: not now. [Unsloth's guide](https://unsloth.ai/docs/models/qwen3.5/fine-tune) asks for 22 GB for ordinary training and advises against the 4-bit way, while [Kaggle](https://fastero.com/blog/kaggle-gpu) gives two free cards of 16 GB each, about 30 hours a week. Splitting the work over both was not tried.
 - NuExtract3 shows what training a 4B for one job brings: 3.5 points here.
 - The planted-text detector is the best candidate. It is small enough for a free card, and it misses many unfamiliar attacks. Training text must come from sources whose license allows it, and not from Claude or from these test files.
 
