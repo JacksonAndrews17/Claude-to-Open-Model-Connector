@@ -1,0 +1,25 @@
+"Edificio Los Naranjos — Calle Cedro Azul 45, Col. San Isidro — control de renta y arreglos 2026 (Dña. Chayo)"
+fecha,depto,quien,concepto,cargo_MXN,pagado_MXN,saldo,nota
+01/10/26,1,Sra. Lupita Barragán,renta oct,6500,6500,0,transfer
+01/10/26,2,Kevin y Dani,renta oct,5800,5800,0,"cash, Dani brought it"
+01/10/26,3,Don Evaristo M.,renta oct,4200,3000,1200,"pensión late again, he had the hip operation, dont charge recargo"
+01/10/26,4,Fam. Ortiz Vela,renta oct,7200,0,7200,"Mr Ortiz lost job at the bottling plant. talk in person NOT by note"
+06/10/26,3,plomero (Beto 55 0000 7812),fuga baño,950,950,0,owner pays
+14/10/26,4,Fam. Ortiz Vela,abono,0,4000,3200,promised rest 30th
+19/10/26,2,vidriero,window kitchen,680,680,0,"Kevin broke it, add 680 to nov rent"
+01/11/26,1,L. Barragán,renta nov,6500,6500,0,
+01/11/26,2,K. Salas / D. Fuentes,renta nov + vidrio,6480,6480,0,
+01/11/26,3,Evaristo Maldonado,renta nov,4200,5400,0,"paid oct rest too. son Rubén sent it from Houston"
+01/11/26,4,Ortiz,renta nov + resto oct,10400,5000,5400,
+09/11/26,azotea,impermeabilizante (Techos Garza),roof,8750,4000,4750,"2nd half when dry. invoice TG-2291"
+15/11/26,1,electricista,boiler spark,1300,1300,0,Lupita nearly got shock!!
+01/12/26,1,Lupita,renta dic,6500,6500,0,"says moving end of Feb to live w/ her daughter, needs deposit back 6500"
+01/12/26,2,Kevin/Dani,renta dic,5800,2900,2900,"they split up. Dani left. Kevin alone, ask if staying"
+01/12/26,3,Don Eva,renta dic,4200,4200,0,
+01/12/26,4,Ortiz Vela,renta dic + atraso,12600,8000,4600,"Sra. Vela working nights at the clinic now. plan: 1150 extra x 4 months from Jan"
+NOTAS,,,,,,,
+,,,,,,,"predial 2027 due 31 Jan, cuenta predial 000-412-77-019, ~3900 with discount"
+,,,,,,,"mi cuenta for transfers CLABE 000180000123456784 a nombre de Rosario Quintero Lara"
+,,,,,,,"rents go up 5% from April, give notice in writing by 1 Feb"
+,,,,,,,"tell Rubén his dad forgets the gas on — called him 20/11, +1 000 555 0162"
+,,,,,,,"my new cel 55 0000 3348, doña Chayo"

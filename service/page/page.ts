@@ -28,7 +28,13 @@ let healthy = false;
 /** The documents as one text, what the small model thought possible in it, and what the person is asked about. Nothing counts as answered until they tap. */
 let whole = '', marks: Mark[] = [], asking: Doubt[] = [];
 const answers = new Map<string, 'hide' | 'keep'>();
-const open = () => asking.filter(d => !answers.has(d.text)).length;
+/**
+ * The person can skip these questions for one document, or turn them off in this browser. Both take one yes on this page.
+ * Nothing in Claude's link can do either.
+ */
+let skipped = false, ask = true;
+try { ask = localStorage.getItem('halfdoor-ask') !== 'off' } catch { /* This browser keeps nothing, so the page asks. */ }
+const unanswered = () => asking.filter(d => !answers.has(d.text)), open = () => skipped ? 0 : unanswered().length;
 let groups = new Set<Group>(['names', 'contact', 'numbers', 'health']), words: string[] = [], shown = new Set<string>();
 
 function notice(message = '') { $('notice').textContent = message; $('notice').hidden = !message; if (message) $('notice').scrollIntoView({ block: 'nearest' }) }
@@ -71,7 +77,7 @@ async function answer(raw: string[]) {
       if (mine !== run) return;
       next.push({ lines, picked: new Set(picked) }); secrets.push(...gather(d), ...more.found); low.push(...more.marks.map(m => ({ ...m, start: m.start + all.length, end: m.end + all.length }))); all += `${d}\n\n`; before += d.length;
     }
-    docs = next; found = secrets; whole = all; marks = low; answers.clear(); healthy = aboutHealth(asks); shown = new Set();
+    docs = next; found = secrets; whole = all; marks = low; answers.clear(); skipped = false; healthy = aboutHealth(asks); shown = new Set();
     $('asked').textContent = question;
     screen('review'); choice(); draw();
   } catch (e) {
@@ -92,14 +98,21 @@ function choice() {
     ...d.lines.map((line, n) => { const b: HTMLButtonElement = make('button', { type: 'button', className: 'line', ariaPressed: String(d.picked.has(n)), onclick: () => { if (!d.picked.delete(n)) d.picked.add(n); b.ariaPressed = String(d.picked.has(n)); draw() } }, line); return b }),
   ]));
 }
+/** All lines are in, so the button takes them out again. */
+const full = () => docs.every(d => d.picked.size === d.lines.length);
+function everyLine() {
+  const all = full();
+  for (const d of docs) d.picked = new Set(all ? [] : d.lines.keys());
+  choice(); draw();
+}
 const chosen = () => docs.map((d, i) => { const t = join(d.lines, [...d.picked].sort((a, b) => a - b)); return docs.length > 1 ? `Document ${i + 1}:\n${t || NOTHING}` : t }).join('\n\n');
 
 // ---------- Checking ----------
 function draw() {
   text = docs.some(d => d.picked.size) ? chosen() : '';
   // Asked about without the answers, so that an answer can still be changed.
-  asking = text ? doubts(pieces(text, { groups, words, shown, found }), whole, marks, groups) : [];
-  list = pieces(text, { groups, words: [...words, ...asking.filter(d => answers.get(d.text) === 'hide').map(d => d.text)], shown, found });
+  asking = text && ask ? doubts(pieces(text, { groups, words, shown, found }), whole, marks, groups) : [];
+  list = pieces(text, { groups, words: [...words, ...[...answers].filter(([, a]) => a === 'hide').map(([w]) => w)], shown, found });
   $('text').replaceChildren(...list.map(p => {
     if (p.key) return make('button', { type: 'button', className: p.hidden ? 'label' : 'seen', title: p.hidden ? `Hidden: ${p.text}. Tap to show it to Claude.` : 'Claude will see this. Tap to hide it.', onclick: () => { if (shown.has(p.key!)) shown.delete(p.key!); else shown.add(p.key!); draw() } }, p.hidden ? p.label! : p.text);
     if (p.maybe) return make('button', { type: 'button', className: 'maybe', title: 'Might be private. Tap to hide it.', onclick: () => hide(p.text) }, p.text);
@@ -108,6 +121,7 @@ function draw() {
   const hidden = new Set(list.filter(p => p.hidden).map(p => p.label)).size, maybe = new Set(list.filter(p => p.maybe).map(p => p.text)).size;
   $('health').hidden = !(healthy && groups.has('health') && list.some(p => p.hidden && p.key && /^\[health /.test(p.label!)));
   questions();
+  button('every').textContent = full() ? 'Take out every line' : 'Add every line';
   $('none').hidden = !!text;
   $('tally').textContent = !text ? '' : `${hidden ? `${count(hidden, 'detail')} hidden. Tap a label to show it.` : 'Nothing is hidden.'}${maybe ? ` Tap an underlined word to hide it.` : ''} Select any words to hide them.`;
   $('groups').replaceChildren(...(Object.keys(GROUPS) as Group[]).map(g => make('label', { className: 'switch' }, make('input', { type: 'checkbox', checked: groups.has(g), onchange: () => { if (groups.has(g)) groups.delete(g); else groups.add(g); draw() } }), GROUPS[g])));
@@ -115,7 +129,7 @@ function draw() {
 }
 /** One row for each doubtful word, with the words around it. Neither button is chosen in advance. */
 function questions() {
-  const sentence = result(pieces(text, { groups, words, shown, found })), left = open(), at = (document.activeElement as HTMLElement | null)?.dataset.ask;
+  const sentence = result(pieces(text, { groups, words, shown, found })), left = open(), rest = unanswered().length, at = (document.activeElement as HTMLElement | null)?.dataset.ask;
   $('doubts').hidden = !asking.length;
   $('doubt-list').replaceChildren(...asking.map(d => {
     const [before, it, after] = inPlace(sentence, d.text), pick = (what: 'hide' | 'keep', words: string) => make('button', { type: 'button', ariaPressed: String(answers.get(d.text) === what), ariaLabel: `${words}: ${d.text}`, onclick: () => { answers.set(d.text, what); draw() } }, words);
@@ -124,9 +138,24 @@ function questions() {
     return row;
   }));
   if (at) document.querySelector<HTMLElement>(`[data-ask="${CSS.escape(at)}"]`)?.focus();
-  $('doubt-left').textContent = left ? `${left} left to answer.` : 'All answered. You can still change them.';
+  $('doubt-left').textContent = left ? `${left} left to answer.` : rest ? `Skipped. Claude will be able to read what you didn't answer. You can still choose.` : 'All answered. You can still change them.';
+  button('skip').hidden = !left;
+  $<HTMLInputElement>('ask').checked = ask;
   button('send').disabled = !text || left > 0;
   button('send').textContent = left ? `Answer ${count(left, 'question')} first` : SEND;
+}
+/** One plain warning, naming the words. After a yes the page doesn't warn again about the same choice. */
+function warn(off: boolean) {
+  const words = off ? [] : unanswered().map(d => d.text);
+  $('skip-title').textContent = off ? 'Stop asking about these words?' : 'Skip these questions?';
+  $('skip-words').textContent = words.length ? `Claude will be able to read: ${words.join(', ')}.` : ''; $('skip-words').hidden = !words.length;
+  button('skip-once').hidden = off;
+  $<HTMLDialogElement>('skipping').showModal();
+}
+function asks(on: boolean) {
+  ask = on; if (on) skipped = false;
+  try { if (on) localStorage.removeItem('halfdoor-ask'); else localStorage.setItem('halfdoor-ask', 'off') } catch { /* Then it lasts until this page is closed. */ }
+  draw();
 }
 function hide(what: string) { const w = what.trim().replace(/\s+/g, ' '); if (w && !words.includes(w)) words.push(w); draw() }
 
@@ -135,7 +164,7 @@ const api = () => `/api/text/${parts(session!).id}`;
 const problem = async (r: Response) => ((await r.json().catch(() => ({}))) as { error?: string }).error ?? "It couldn't be sent. Try again.";
 async function send() {
   const out = result(list);
-  if (open()) return notice('Choose for each word first whether Claude can see it.');
+  if (open()) return notice('Choose for each word first, or skip the questions.');
   if (!out.trim()) return notice('There is nothing to send.');
   if (session && out.length > MAX_CHARS) return notice('That is too long to send. Take out some lines.');
   button('send').disabled = true;
@@ -162,7 +191,7 @@ function fill() {
   $('filled').hidden = !reply.trim(); $('filled-text').textContent = out;
   $('filled-note').textContent = missing.length ? `Not in your answer, so left as they are: ${missing.join(', ')}` : '';
 }
-function reset() { run++; docs = []; text = ''; list = []; found = []; words = []; whole = ''; marks = []; asking = []; answers.clear(); shown = new Set(); box('paste').value = ''; button('use-paste').disabled = true; $('source').replaceChildren(); screen('start') }
+function reset() { run++; docs = []; text = ''; list = []; found = []; words = []; whole = ''; marks = []; asking = []; answers.clear(); skipped = false; shown = new Set(); box('paste').value = ''; button('use-paste').disabled = true; $('source').replaceChildren(); screen('start') }
 
 // ---------- Wiring ----------
 button('choose').onclick = () => $('files').click();
@@ -177,6 +206,13 @@ button('stop').onclick = () => { helper.stop(); reset() };
 button('retry').onclick = () => reset();
 $('add').onsubmit = e => { e.preventDefault(); hide($<HTMLInputElement>('word').value); $<HTMLInputElement>('word').value = '' };
 button('show-health').onclick = () => { groups.delete('health'); draw(); $('text').focus?.() };
+button('every').onclick = everyLine;
+const warning = $<HTMLDialogElement>('skipping');
+button('skip').onclick = () => warn(false);
+button('skip-back').onclick = () => warning.close();
+button('skip-once').onclick = () => { skipped = true; warning.close(); draw() };
+button('skip-off').onclick = () => { warning.close(); asks(false) };
+$<HTMLInputElement>('ask').onchange = e => { const on = (e.target as HTMLInputElement).checked; if (on) asks(true); else { (e.target as HTMLInputElement).checked = true; warn(true) } };
 button('back').onclick = reset;
 button('send').onclick = () => void send();
 button('undo').onclick = () => void undo();
