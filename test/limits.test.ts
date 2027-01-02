@@ -272,6 +272,23 @@ test('what the person does after a job they share stays theirs', () => using({},
   assert.ok(!m.fake.requests.slice(asked).some(q => JSON.stringify(q).includes('Someone Else')), 'and starts from what Claude was told about');
 }));
 
+for (const by of ['Claude', 'the person'] as const) test(`a shared job that ${by} stops early stays as it was for Claude too`, () => using({ files: files(7), model: { answer: worker, delayMs: 15 } }, async m => {
+  follow(m, 'doubts'); level(m, 'auto');
+  const { job_id } = await m.core.startJob(me, ask([COPY, LOOK]));
+  await until(() => m.core.desk.results(job_id).length >= 3);
+  if (by === 'Claude') await m.core.cancelJob(me, { job_id }); else m.core.work.stop(job_id);
+  assert.equal(state(m, job_id), 'stopped');
+  const was = (await check(m, job_id)).results;
+  assert.ok(was.length < 7); assert.deepEqual(was.filter(x => x.doubts).map(x => x.unit_id), ['u2']);
+  m.core.work.edit(job_id, 'u2', 0, { values: { client: 'Someone Else' } });
+  await m.core.work.redo(job_id, ['u2'], 'Look again.');
+  assert.deepEqual((await check(m, job_id)).results, was, 'while the person\'s round runs');
+  await settled(m, job_id);
+  assert.deepEqual((await check(m, job_id)).results, was);
+  m.core.work.discard(job_id);
+  assert.deepEqual((await check(m, job_id)).results, was);
+}));
+
 test('progress is fixed when the first run ends, and Claude can\'t stop what the person starts later', () => using({ model: { answer: worker, delayMs: 40 } }, async m => {
   follow(m, 'progress');
   const { job_id } = await m.core.startJob(me, ask([COPY]));

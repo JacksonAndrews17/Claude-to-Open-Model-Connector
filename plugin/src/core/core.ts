@@ -363,7 +363,11 @@ export async function createCore(o: CoreOptions): Promise<LocalCore> {
     else if (status === 'cancelled') log.append({ type: 'job.cancelled', ...base, actor });
     else { j.error = error ?? 'internal'; log.append({ type: 'job.failed', ...base, actor: server, error_code: j.error }) }
     live.forEach(a => a.abort());
-    if (j.run?.plan && !j.run.settled) work.ended(j.run.plan, status, j.error);
+    if (j.run?.plan && !j.run.settled) {
+      work.ended(j.run.plan, status, j.error);
+      // A job that stops early has a first run too, and what the person does after it is theirs.
+      if (j.doubts) j.then = work.branch(j.run.plan, j.id);
+    }
     delete j.run;
     j.wake.forEach(f => f());
   }
