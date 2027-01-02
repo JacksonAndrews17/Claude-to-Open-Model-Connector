@@ -25,9 +25,16 @@ const ANYONE = new Set(('i me my mine you your yours he him his she her hers it 
   + 'mr mrs ms miss mx dr prof sir madam gp mum mom mummy dad daddy mother father parent parents son daughter brother sister husband wife partner child children baby uncle aunt nan gran grandad '
   + 'client patient tenant landlord customer supplier employee employer manager director owner agent doctor nurse solicitor teacher pupil student witness claimant defendant neighbour neighbor friend colleague team staff '
   + 'office desk firm company bank school hospital clinic surgery ward department reception name address email phone number account lease room front health register civil').split(' '));
+/** Ordinary words that do stand for one person within a family's own texts, so they are hidden wherever they are. */
+const FAMILY = new Set('mum mam mom mummy mama mamma maman dad dada daddy papa baba amma nan nana nani gran granny grandma grandpa grandad'.split(' '));
 const fold = (s: string) => s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
 const wordsOf = (s: string) => fold(s).match(/[\p{L}\p{N}]+/gu) ?? [];
 const NUMBERED = new Set<Kind>(['account', 'id']);
+
+/** One ordinary word in small letters or a short number. Hiding it everywhere would take "the" or "12" out of a whole document. */
+const plain = (value: string) => /^(?:\p{Ll}[\p{L}\p{M}]*|\p{N}{1,4})$/u.test(value) && !FAMILY.has(fold(value)) && (value.length < 4 || /^\p{N}/u.test(value) || COMMON_WORDS.has(fold(value)) || ANYONE.has(fold(value)));
+/** Up to 16 characters on each side of a place, on the same line. */
+const around = (text: string, start: number, end: number): [string, string] => [text.slice(Math.max(0, start - 16), start).replace(/^[^]*\n/u, ''), text.slice(end, end + 16).replace(/\n[^]*$/u, '')];
 
 /** The marks worth hiding, in the form the rest of Halfdoor uses. */
 export function fromMarks(text: string, marks: readonly Mark[]): Secret[] {
@@ -45,7 +52,8 @@ export function fromMarks(text: string, marks: readonly Mark[]): Secret[] {
     if (!usual && m.score < SURE.odd) continue;
     // Only its distinctive words are hidden alone: "Line" in "Harbour Line" is an ordinary word elsewhere.
     const parts = kind === 'name' || kind === 'organisation' ? bodyParts(text, value) : undefined;
-    out.set(`${kind}\0${value}`, { kind, value, ...(parts && { parts }), ...(sure && { sure }) });
+    const at = text.indexOf(value, m.start), near = m.own && kind !== 'health' && plain(value) ? around(text, at, at + value.length) : undefined, key = [kind, value, ...near ?? []].join('\0');
+    out.set(key, { kind, value, ...(parts && { parts }), ...((sure || out.get(key)?.sure) && { sure: true }), ...(near && { near }) });
   }
   return [...out.values()];
 }

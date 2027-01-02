@@ -294,16 +294,30 @@ Measured on `sets/tenth`, `sets/eleventh`, `sets/twelfth` and the desktop's `hea
 | Model | Download | Readable, no help | Readable, after good answers | Hidden, but on no list | Health readable |
 |---|---|---|---|---|---|
 | GLiNER PII Edge, until now | 84 MB | 112 (4.1%) | 65 (2.4%) | 1,331 | 169 of 462 |
-| Light | 21 MB | 50 (1.8%) | 35 (1.3%) | 1,435 | 159 |
-| Standard | 33 MB | 33 (1.2%) | 28 (1.0%) | 1,316 | 176 |
+| Light | 21 MB | 58 (2.1%) | 38 (1.4%) | 1,424 | 160 |
+| Standard | 33 MB | 39 (1.4%) | 29 (1.1%) | 1,305 | 176 |
 
 - **Hidden, but on no list** counts words hidden that the writers of the files did not list. Some are private all the same. It is the best sign of hiding too much, so always give it beside what stays readable.
 - **Health did not improve.** 397 more texts with health in everyday words made no difference (174 readable before and 167 after, which is within chance). What is missed needs understanding: "can't manage steps", "seat at front", "left one whistling".
+- An ordinary word in small letters or a short number is hidden only where the model marked it. Hidden everywhere, one wrong mark took "the" out of a document of 110,000 characters. It costs a little: 33 (1.2%) instead of 39 stayed readable with Standard before this rule, and 50 instead of 58 with Light.
 - Weights are stored in 8 bits, which costs nothing for Standard. For Light only the word list is, because 8 bits for everything let 7 more through. 4 bits ruins both.
+
+### Time and memory
+
+Headless Chrome 159 on a cloud machine with 4 cores and nothing else running, for a page of 3,000 characters, without choosing the lines:
+
+| Level | Chrome, 4 threads | One core | Ready, from files on the same computer |
+|---|---|---|---|
+| Light | 0.4 s | 0.8 s | 1.5 s |
+| Standard | 0.7 s | 1.9 s | 1.0 s, after Light |
+
+Chrome's processes used about 840 MB together after both. Choosing the lines takes about 2 seconds a question and page on the same machine, at every level.
 
 ### Showing guessed names again
 
 The fixed rules hide every capitalised word that could be a name. Our model has read the same words in their place. One setting shows a guessed name again, underlined as "maybe", where the model gives it under 1 in 10. It is `CALM_ON` in `src/details.ts`, and it is **off**, because it loosens a privacy rule.
+
+Measured before the rule about ordinary words above.
 
 | Standard | Readable, no help | After good answers | Hidden, but on no list |
 |---|---|---|---|

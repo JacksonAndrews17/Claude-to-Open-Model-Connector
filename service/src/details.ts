@@ -126,12 +126,23 @@ const oneLine = (d: Secret): Secret[] => d.kind !== 'name' || !d.value.includes(
 /** One capital letter that stands for a person, where it is a word of its own. */
 const letter = (text: string, value: string) => /^\p{Lu}$/u.test(value) ? [...text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}'’&/+-])${value}(?![\\p{L}\\p{N}&/+-])`, 'gu'))].map(m => ({ start: m.index, end: m.index + 1 })) : [];
 
+/** The places of an ordinary word that the model marked, known by what stands around them. */
+function marked(text: string, { value, near: [before, after] = ['', ''] }: Secret): { start: number; end: number }[] {
+  const out = [], whole = before + value + after;
+  for (let at = text.indexOf(whole); at >= 0; at = text.indexOf(whole, at + 1)) {
+    const start = at + before.length, end = start + value.length, edge = (n: number) => n < 0 || n >= text.length || text[n] === '\n';
+    // Less than 16 characters means that the line starts or ends there.
+    if ((before.length === 16 || edge(at - 1)) && (after.length === 16 || edge(at + whole.length))) out.push({ start, end });
+  }
+  return out;
+}
+
 /** Splits text into plain pieces and private details. `text` must come from prepare(). */
 export function pieces(text: string, { groups, words: own, shown, found = [], calm }: Choices): Piece[] {
-  const secrets = new Map<string, Secret>();
+  const secrets = new Map<string, Secret>(), worth = (d: Secret) => !((d.kind === 'name' || d.kind === 'organisation' || d.kind === 'address') && !d.sure && noDetail(d.value)), here = found.filter(s => s.near && worth(s));
   const guess = guessNames(text);
   if (calm) guess.maybe.push(...guess.names.filter(n => calm.has(n.value)).map(n => n.value));
-  for (const s of [...found, ...gather(text, calm)].flatMap(oneLine).filter(d => !((d.kind === 'name' || d.kind === 'organisation' || d.kind === 'address') && !d.sure && noDetail(d.value))).map(d => d.kind === 'name' ? { ...d, value: d.value.replace(/['’]s$/, '') } : d).sort((a, b) => b.value.length - a.value.length)) {
+  for (const s of [...found.filter(s => !s.near), ...gather(text, calm)].flatMap(oneLine).filter(worth).map(d => d.kind === 'name' ? { ...d, value: d.value.replace(/['’]s$/, '') } : d).sort((a, b) => b.value.length - a.value.length)) {
     const key = words(s.value).join(' ');
     // "Anand" and "anand" are one name. Looking for the small letters finds both.
     if (key && (!secrets.has(key) || (/^\p{Lu}/u.test(secrets.get(key)!.value) && /^\p{Ll}/u.test(s.value)))) secrets.set(key, s);
@@ -149,6 +160,7 @@ export function pieces(text: string, { groups, words: own, shown, found = [], ca
     if (group && !groups.has(group)) continue;
     for (const p of s.value.length === 1 ? letter(text, s.value) : locate(text, s)) spans.push({ ...p, kind: shownKind(s), key: home.get(key) ?? key });
   }
+  for (const s of here) if (!GROUP[s.kind] || groups.has(GROUP[s.kind]!)) { const key = words(s.value).join(' '); if (!secrets.has(key)) for (const p of marked(text, s)) spans.push({ ...p, kind: s.kind, key }) }
   for (const e of finder({ dates: groups.has('dates'), amounts: groups.has('amounts'), words: [...own], source: text })(text)) spans.push({ start: e.start, end: e.end, kind: e.kind, key: `${e.kind}:${e.key}` });
   for (const p of loose(text)) if (groups.has(GROUP[p.kind]!)) spans.push({ ...p, key: `${p.kind}:${words(text.slice(p.start, p.end)).join(' ')}` });
   // The person's own words win over a guess. After that the longest wins, as in the desktop version.
