@@ -284,9 +284,9 @@ test('the model is told the fields and what each one means', async () => {
   try {
     const schema = { type: 'object', required: ['quote'], properties: { quote: { type: 'string', description: 'The exact full sentence' } } };
     await finish(x.core, (await x.core.startJob(me, { ...job, output_schema: schema })).job_id);
-    const system = JSON.stringify(x.fake.requests.at(-1)!.messages![0]);
-    assert.match(system, /The exact full sentence/);
+    const asked = JSON.stringify(x.fake.requests.at(-1)!.messages);
+    assert.match(asked, /The exact full sentence/);
     await finish(x.core, (await x.core.startJob(me, job)).job_id);
-    assert.doesNotMatch(JSON.stringify(x.fake.requests.at(-1)!.messages![0]), /JSON Schema/);
+    assert.doesNotMatch(JSON.stringify(x.fake.requests.at(-1)!.messages), /JSON Schema/);
   } finally { await x.close() }
 });

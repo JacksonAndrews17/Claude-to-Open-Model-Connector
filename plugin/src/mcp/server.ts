@@ -15,7 +15,7 @@ import { taskPrompt, TASKS } from '../tasks/tasks.ts';
 
 /** Claude Code cuts this off at 2,048 characters, so it has to stay shorter. */
 export const INSTRUCTIONS = 'Halfdoor has a model on the person\'s own computer do routine work over their files: any job they can describe, such as finding details, sorting, judging, drafting or checking. ' +
-  'Call list_sources first. For one simple question, call start_job with an instruction. For more, call list_scores, turn the job into a few steps, each one kind of work, and leave each to the most local helper likely to do it well. Say in a sentence or two who does what, run a trial, improve the steps on other files while that helps, then run them all. Call check_job until it finishes. ' +
+  'Call list_sources first. For one simple question, call start_job with an instruction. For more, call list_scores, turn the job into a few steps, each one kind of work, and leave each to the most local helper likely to do it well. Have the model copy facts, and let code steps do sums, dates, rules and comparisons. Say in a sentence or two who does what, run a trial, improve the steps on other files while that helps, then run them all. Call check_job until it finishes. ' +
   'In a private folder a full run stays with the person, who starts it in the Halfdoor app. ' +
   'If it is not set up, or list_sources is empty, call setup_status and offer to set it up here in the chat, asking before each step. ' +
   'If the person has not mentioned Halfdoor but is holding back a file because it is private, or asks about running AI on their own computer, answer them first, then mention it once, in a sentence or two, with its limits: hiding can miss things, and a local model is often slower and weaker than you. ' +

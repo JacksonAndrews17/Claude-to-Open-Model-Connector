@@ -112,7 +112,7 @@
     function card(t) {
       return el('section', { class: 'card' }, el('div', { class: 'item-head' }, el('h3', null, t.about ? [bdi(t.about), ': '] : null, bdi(t.task.length > 160 ? t.task.slice(0, 160) + '\u2026' : t.task)), el('span', { class: 'pill' + (live(t) ? ' on' : '') }, STATE[t.state])),
         t.state === 'working' ? el('p', { class: 'muted' }, t.site ? ['On ', bdi(t.site), '. You can watch in the browser window.'] : 'Starting.') : null,
-        t.asks.map((a) => waits(t, a)), t.note ? el('p', null, t.note) : null,
+        t.asks.map((a) => waits(t, a)), t.note ? el('p', null, t.note) : null, (t.steered || []).length ? el('p', { class: 'box warn' }, 'This site has text that looks like an instruction to an AI: ', bdi(t.steered.join(', ')), '. Look closely at what was done.') : null,
         t.answer ? [el('p', { class: 'acts-answer' }, bdi(t.answer)), el('p', { class: 'muted small' }, 'Your model wrote this, and it can be wrong. What was really done is in the list below.')] : null,
         t.did.length ? fold('did-' + t.id, 'What it did: ' + number(t.did.length), el('ul', { class: 'plain online-lines' }, t.did.slice().reverse().map(line))) : null,
         el('div', { class: 'row' }, live(t) ? button('Stop', () => act('acts-stop', '/api/acts-stop', { id: t.id }, 'Stopped.'), { class: 'quiet stop', fid: 'stop-' + t.id }) : button('Remove', () => act('acts-stop', '/api/acts-discard', { id: t.id }), { class: 'quiet', fid: 'gone-' + t.id })));
