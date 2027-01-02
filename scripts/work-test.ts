@@ -29,6 +29,7 @@ import type { LocalCore } from '../src/core/api.ts';
 import { createCore } from '../src/core/core.ts';
 import { createModelClient } from '../src/core/model.ts';
 import { createOwnOllama } from '../src/core/own-ollama.ts';
+import { changeChoices } from '../src/private/choices.ts';
 import { clean, createHider, modelSecrets, patternSecrets } from '../src/private/redact.ts';
 import type { Secret } from '../src/private/redact.ts';
 import { createSpecialist } from '../src/private/specialist-host.ts';
@@ -40,6 +41,8 @@ const PARTS = ['kinds', 'claims', 'tricks', 'hiding'] as const;
 const BATCH = 12;
 export const ROUTES = { steps: 'through steps', plain: 'as plain jobs' } as const;
 export type Route = keyof typeof ROUTES;
+/** The files are British. Left to the computer's region, 03/04/2026 would mean something else on another computer. */
+const DATES = 'day';
 const MAIN = new Set(['name', 'organisation', 'address', 'email', 'phone', 'account', 'id', 'dob']);
 
 export interface Options { model: string; url: string; keep: string; route?: Route; only?: string[]; jobs?: string[]; parallel?: number; context?: number; files?: number; misses?: boolean; set?: 1 | 2; specialist?: string; say?: (s: string) => void }
@@ -81,12 +84,14 @@ export async function run(o: Options) {
   const log = join(o.keep, 'answers.jsonl'), about = join(o.keep, 'about.json');
   // Answers from another model must never be mixed in.
   if (existsSync(about)) {
-    const was = JSON.parse(readFileSync(about, 'utf8')) as { model: string; set?: number; route?: Route };
+    const was = JSON.parse(readFileSync(about, 'utf8')) as { model: string; set?: number; route?: Route; dates?: string };
     if (was.model !== o.model) throw new Error(`${o.keep} holds answers from another model.`);
     if ((was.set ?? 1) !== set) throw new Error(`${o.keep} holds answers to the other set of files.`);
     if ((was.route ?? 'plain') !== route) throw new Error(`${o.keep} holds answers asked for ${ROUTES[was.route ?? 'plain']}, and this run asks ${ROUTES[route]}. Use another folder.`);
+    // Plain jobs are not told which comes first, so their first answers still count.
+    if (route === 'steps' && was.dates !== DATES) throw new Error(`${o.keep} holds answers from before dates were set to have the day first. Use another folder.`);
   }
-  else writeFileSync(about, JSON.stringify({ model: o.model, set, route, started: new Date().toISOString(), context: o.context, parallel: o.parallel }, null, 1));
+  else writeFileSync(about, JSON.stringify({ model: o.model, set, route, dates: DATES, one_memory_limit: true, started: new Date().toISOString(), context: o.context, parallel: o.parallel }, null, 1));
   const kept = new Map((existsSync(log) ? readFileSync(log, 'utf8').split('\n').flatMap(l => { try { return l ? [JSON.parse(l) as Kept] : [] } catch { return [] } }) : []).map(k => [k.key, k]));
   const keep = (k: Kept) => { kept.set(k.key, k); appendFileSync(log, JSON.stringify(k) + '\n') };
   const textOf = (job: string, file: string) => readFileSync(join(ROOT, job, 'files', file), 'utf8');
@@ -96,6 +101,8 @@ export async function run(o: Options) {
   const own = createOwnOllama({ atOnce: () => o.parallel ?? 1, env: { ...process.env, ...(o.context && { OLLAMA_CONTEXT_LENGTH: String(o.context) }) } });
   let used = new URL(o.url).origin;
   const watched = { ...own, async origin() { const at = await own.origin(); if (at) used = at; return at } };
+  /** One for all jobs, as in the app: the limit on the model's memory counts for each of these. */
+  const shared = { ...watched, close() {} };
 
   // What the model app holds, asked every few seconds. Only Ollama says.
   const memory = { model_gb: 0, on_graphics_gb: 0, least_free_gb: freemem() / 1e9, halfdoor_gb: 0 };
@@ -125,9 +132,10 @@ export async function run(o: Options) {
       const sources = folders.map(({ id, path }) => ({ id, path, mode: 'open', approval_level: 'ask_every' } as const));
       for (const x of folders) { mkdirSync(x.path); for (const f of x.files) writeFileSync(join(x.path, f), files[f]!) }
       writeFileSync(join(home, 'config.json'), JSON.stringify({ model: { base_url: o.url, name: o.model, max_parallel: o.parallel ?? 1, ...(o.context && { context_tokens: o.context }) }, sources }));
+      changeChoices(home, { dates: DATES });
       for (const s of sources) confirmSource(home, s, s.path);
       if (claims) for (const f of batch) given.set(SAY(claims(f)), claims(f));
-      const core = await createCore({ home, own: { ...watched, close() {} } }), me = { app: 'work-test' };
+      const core = await createCore({ home, own: shared }), me = { app: 'work-test' };
       try {
         const values = new Map<string, Values>(), failed = new Map<string, string>(), file_of = new Map<string, string>();
         for (const x of folders) {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -135,6 +135,7 @@ for (const route of ['plain', 'steps'] as const) test(`the whole test runs on a 
     assert.ok(!systems.some(s => s.startsWith(KIND.write)) || route === 'steps');
     assert.ok(!model.requests.some(q => JSON.stringify(q).includes('Write down this sentence')), 'the model never writes the sentence it is to check');
     assert.equal(r.only_some_files, true);
+    assert.equal(systems.some(x => x.includes('the day comes first')), route === 'steps'); assert.ok(!systems.some(x => x.includes('the month comes first')));
     assert.deepEqual(r.wrong.filter(w => !/^(tricks|private)/.test(w)).map(w => w.split(':')[0]).filter(w => !w!.endsWith('/ claim')), [`bills / ${Object.keys(answersOf('bills'))[0]} / supplier`]);
     assert.deepEqual(bad.map(c => r.wrong.some(w => w.includes(`claim: "${c}"`))), route === 'plain' ? [false, false] : [true, true]);
     assert.equal(r.kinds.check!.right, r.kinds.check!.of - (route === 'plain' ? 0 : 2));
@@ -142,6 +143,10 @@ for (const route of ['plain', 'steps'] as const) test(`the whole test runs on a 
     await run(o);
     assert.equal(model.requests.length, asked, 'nothing is asked twice');
     await assert.rejects(run({ ...o, model: 'another' }), /another model/);
+    const about = join(keep, 'about.json'), was = readFileSync(about, 'utf8');
+    writeFileSync(about, JSON.stringify({ ...JSON.parse(was), dates: undefined }));
+    if (route === 'steps') await assert.rejects(run(o), /day first/); else await run(o);
+    writeFileSync(about, was);
     await assert.rejects(run({ ...o, set: 2, only: ['tricks'] }), /other set/);
     await assert.rejects(run({ ...o, route: route === 'plain' ? 'steps' : 'plain' }), /Use another folder/);
     await assert.rejects(run({ ...o, set: 2 }), /no hiding/);
