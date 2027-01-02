@@ -28,6 +28,19 @@ export interface Model {
    */
   level: number; index?: number;
   good: string; license: License;
+  /** Not in Ollama's library as it is. Halfdoor makes it from one file of a model that is, and nothing else is ever used in its place. */
+  make?: Recipe;
+  /** Only suggested beside another main model, because we haven't measured how well it finds private details. Anyone may still choose it. */
+  second?: true;
+}
+/** `file` is the sha256 of the part that Ollama's library calls the model. */
+export interface Recipe { from: string; file: string; template: string; renderer: string; parser: string; parameters: Readonly<Record<string, number>> }
+/** Is this what Ollama says it has? `modelfile` comes from its /api/show. A model with other settings answers differently, so our figures aren't about it. */
+export function isMade(r: Recipe, modelfile: string): boolean {
+  const all = modelfile.split(/\r?\n/), end = all.findIndex(l => l.startsWith('LICENSE ')); // A license can hold any words.
+  const lines = [...end < 0 ? all : all.slice(0, end), ...all.filter(l => /^(?:SYSTEM|ADAPTER|MESSAGE) /.test(l))].filter(l => /^(?:FROM|TEMPLATE|RENDERER|PARSER|PARAMETER|SYSTEM|ADAPTER|MESSAGE) /.test(l)), from = lines.filter(l => l.startsWith('FROM '));
+  const want = [`TEMPLATE ${r.template}`, `RENDERER ${r.renderer}`, `PARSER ${r.parser}`, ...Object.entries(r.parameters).map(([k, v]) => `PARAMETER ${k} ${v}`)];
+  return from.length === 1 && new RegExp(`[\\\\/]sha256[-:]${r.file}"?$`).test(from[0]!) && lines.length === want.length + 1 && want.every(w => lines.includes(w));
 }
 
 const hf = (id: string) => `https://huggingface.co/${id}`;
@@ -40,6 +53,12 @@ export const MODELS: readonly Model[] = [
   { name: 'qwen3.5:2b', maker: 'Alibaba', title: 'Qwen3.5 2B', gb: 3.1, used: 6, level: 1, good: 'Small. In our test it missed a few more private details than the 4B.', license: apache('Qwen/Qwen3.5-2B') },
   { name: 'nemotron-3-nano:4b', maker: 'NVIDIA', title: 'Nemotron 3 Nano 4B', gb: 2.9, level: 2, good: 'Small and light on memory.', license: { name: 'NVIDIA Nemotron Open Model License', open: false, note: 'NVIDIA\'s own license. Read it before business use.', page: hf('nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16') } },
   { name: 'qwen3.5:4b', maker: 'Alibaba', title: 'Qwen3.5 4B', gb: 4.0, used: 8.4, level: 3, good: 'A good all-rounder for its size.', license: apache('Qwen/Qwen3.5-4B') },
+  {
+    name: 'halfdoor-bolt:e4b', maker: 'NVIDIA', title: 'Nemotron 3.5 Bolt E4B, text only', gb: 7.9, used: 8.4, level: 4, second: true, good: 'Good at reading closely, weighing things up and checking answers. Weaker at writing.',
+    license: { name: 'OpenMDW 1.1', open: true, page: hf('nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB') },
+    // Without its reader for pictures, which didn't fit beside other programs on a Mac with 16 GB. `used`: 7.2 to 7.4 on Linux for another build of the same size, and 1 for the extra privacy check.
+    make: { from: 'nemotron-3.5-bolt:e4b-q4_K_M', file: 'c8af2b8aea10a690a1d9491db744a9446660173cb38fc489612b556615a69612', template: '{{ .Prompt }}', renderer: 'gemma4-nemotron', parser: 'gemma4', parameters: { temperature: 1, top_k: 64, top_p: 0.95 } },
+  },
   { name: 'granite4.2:8b', maker: 'IBM', title: 'Granite 4.2 8B', gb: 5.3, level: 3, good: 'Made for office work: summaries, sorting and pulling facts out of text.', license: apache('ibm-granite/granite-4.2-8b') },
   { name: 'ministral-3:8b', maker: 'Mistral', title: 'Ministral 3 8B', gb: 6.0, level: 4, good: 'A middle size that is made to run on ordinary computers.', license: apache('mistralai/Ministral-3-8B-Instruct-2512') },
   { name: 'qwen3.5:9b', maker: 'Alibaba', title: 'Qwen3.5 9B', gb: 7.6, used: 10, level: 5, good: 'Makes fewer mistakes than the 4B and takes about twice as long.', license: apache('Qwen/Qwen3.5-9B') },

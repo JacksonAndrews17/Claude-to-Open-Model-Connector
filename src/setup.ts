@@ -7,7 +7,7 @@ import { homedir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { LwError } from './contract/index.ts';
-import type { Config } from './contract/index.ts';
+import type { Config, WorkKind } from './contract/index.ts';
 import { folderProblem, holds, loadConfig, spotter } from './core/config.ts';
 import { readConfirmed } from './core/confirm.ts';
 import { configPath, ensureHome, replaceFile } from './core/home.ts';
@@ -107,7 +107,17 @@ export function chooseModel(home: string, base_url: string, name: string): void 
   // A size written for another model may not fit this one.
   // Choosing one here ends the use of another computer.
   if (/^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])[:/]/.test(base_url)) { delete rest.allow_local_network; if (readAgreed(home).other) writeAgreed(home, { other: undefined }) }
-  save(home, { ...d, model: { ...rest, ...(d.model.name === name && context_tokens !== undefined && { context_tokens }), base_url, name } });
+  // Other models for single kinds of steps are in the same app, and the main one is no second one.
+  const team = d.model.base_url === base_url ? Object.entries((rest.team ?? {}) as Record<string, string>).filter(([, m]) => m !== name) : [];
+  delete rest.team;
+  save(home, { ...d, model: { ...rest, ...(team.length && { team: Object.fromEntries(team) }), ...(d.model.name === name && context_tokens !== undefined && { context_tokens }), base_url, name } });
+}
+
+/** Gives kinds of steps to another model in the same app, or back to the main one. */
+export function chooseTeam(home: string, kinds: readonly WorkKind[], name: string | undefined): void {
+  const d = draft(home)!, { team: had, ...rest } = d.model, team: Record<string, string> = { ...had as object };
+  for (const k of kinds) if (name === undefined || name === d.model.name) delete team[k]; else team[k] = name;
+  save(home, { ...d, model: { ...rest, ...(Object.keys(team).length && { team }) } } as Draft);
 }
 
 export function addPractice(home: string, id: string, path: string): void {

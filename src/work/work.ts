@@ -5,12 +5,12 @@
  */
 import { createHash } from 'node:crypto';
 import { codeReads, HELPERS, LwError, MAX_ROUNDS } from '../contract/index.ts';
-import type { Doubt, ErrorCode, Helper, KindScore, Mark, Mode, PlannedStep, OnlineChoice, ResultsTo, Scores, Step, Work, WorkColumn, WorkDocument, WorkJob, WorkOnline, WorkResult, WorkRow } from '../contract/index.ts';
+import type { Doubt, ErrorCode, Helper, KindScore, Mark, Mode, PlannedStep, OnlineChoice, ResultsTo, Scores, Step, Work, WorkColumn, WorkDocument, WorkJob, WorkKind, WorkOnline, WorkResult, WorkRow } from '../contract/index.ts';
 import type { Shape } from '../core/schema.ts';
 import { locate } from '../private/redact.ts';
 import type { Looked } from '../online/online.ts';
 import { askCheck, askStep, forCheck, notCopied } from './ask.ts';
-import type { Ask, Input, ReadyStep } from './ask.ts';
+import type { Ask, Crew, Input, ReadyStep } from './ask.ts';
 import { gapsIn, rowsOf, runCode } from './code.ts';
 import type { Found, Out, Row } from './code.ts';
 import { sayCode } from './say.ts';
@@ -67,8 +67,14 @@ export interface Plan {
   /** Claude gets answers from it, so its choices rest only on what Claude may know. */ seen: boolean;
   /** Every file it could be about. A trial takes some of them. */ pool: string[];
   pieces: Piece[]; all: Piece; state: WorkJob['state']; error?: ErrorCode; model: string;
+  /** Other models for some kinds of steps, as they were when the work began. */ team?: Team;
+  /** Where a job with several models is. For the person's screen only. */ turn?: { n: number; of: number; model: string; done: number; files: number };
   marks: Map<string, Mark>; saved: boolean; rounds: Rounds; /** Doubts before the last round. */ before?: { pieces: Piece[]; doubts: number; by: 'person' | 'claude' };
 }
+
+export type Team = Partial<Record<WorkKind, string>>;
+/** One stretch of work with one model: these steps, for every file, before another model is opened. */
+export interface Turn { model: string; steps: ReadonlySet<string> }
 
 export const newPiece = (id: string, rel: string, label: string): Piece => ({ id, rel, label, outs: new Map(), doubts: [], done: false, quotes: [], edited: new Set() });
 
@@ -79,7 +85,7 @@ const makes = (s: Step) => s.kind !== 'check';
 const count = (o: Out | undefined) => !o ? 0 : 'rows' in o ? o.rows.length : o.texts.length;
 
 export interface WorkParts {
-  scores: Scores; model: () => string; /** How dates such as 03/04/2026 are usually meant here. */ dates?: () => DateOrder | undefined;
+  scores: Scores; model: () => string; /** The person's choice of other models for some kinds of steps. */ team?: () => Team; /** How dates such as 03/04/2026 are usually meant here. */ dates?: () => DateOrder | undefined;
   /** Puts pieces in the queue, unseen by Claude. Throws if the folder or the model can't be used now. */
   launch(p: Plan, pieces: Piece[]): Promise<void>;
   /** Ends whatever still runs for it. */ halt(p: Plan): void;
@@ -109,8 +115,10 @@ export interface Engine extends Work {
   output(p: Plan): Step;
   /** Something is left to do once every file is read. */ hasAll(p: Plan): boolean;
   /** Something is left to check. */ hasChecks(p: Plan): boolean;
-  make(p: Plan, piece: Piece, text: string, ask: Ask, o: { scanned?: boolean; hint?: string; again: boolean }): Promise<void>;
-  check(p: Plan, piece: Piece, text: string, ask: Ask): Promise<void>;
+  make(p: Plan, piece: Piece, text: string, ask: Ask, o: { scanned?: boolean; hint?: string; again: boolean; /** Only these steps now. The file is done once every step is. */ only?: ReadonlySet<string> }): Promise<void>;
+  check(p: Plan, piece: Piece, text: string, ask: Ask, only?: ReadonlySet<string>): Promise<void>;
+  /** The models that do steps of this job besides the main one: as it began, and as the settings are now. */ used(p: Plan): Team; teamNow(p: Plan): Team;
+  /** The work on single files, a model at a time. Checks come after everything is made. */ turns(p: Plan): { make: Turn[]; check: Turn[] };
   /** What Claude would get of it, before hiding. Nothing for a piece that only feeds a later one. */
   answer(p: Plan, piece: Piece): { items: Row[] } | { text: string } | undefined;
   /** Why an answer needs a look, in words. */
@@ -132,19 +140,39 @@ export function createWork(o: WorkParts): Engine {
   const idle = (p: Plan) => { if (p.state === 'running') throw new LwError('bad_input', 'This job is still running. Wait until it has finished, or stop it first.') };
   const piece = (p: Plan, id: string): Piece => { const x = id === p.all.id ? p.all : p.pieces.find(y => y.id === id); if (!x) throw new LwError('bad_input', 'That answer is not here any more.'); return x };
 
+  /** Fixed once the work begins. A job that may go online keeps to the main model, which also looks for planted text there. */
+  const teamNow = (p: Plan): Team => p.steps.some(s => s.look_up) || asks(p) ? {} : o.team?.() ?? {};
+  const team = (p: Plan): Team => p.state !== 'to_start' ? p.team ?? {} : teamNow(p);
+  const modelOf = (p: Plan, kind: WorkKind | undefined): string => (kind && team(p)[kind]) ?? (p.state === 'to_start' ? o.model() : p.model);
+  function turns(p: Plan): { make: Turn[]; check: Turn[] } {
+    const all = here(p).filter(s => s.over === 'each_file');
+    const order = (left: ReadyStep[]): Turn[] => {
+      const out: { model: string; steps: Set<string> }[] = [], waits = (s: ReadyStep) => left.some(x => [...s.uses, ...s.code ? codeReads(s.code) : []].includes(x.id));
+      while (left.length) {
+        const model = modelOf(p, (left.find(s => !s.code && !waits(s)) ?? left.find(s => !s.code))?.kind), steps = new Set<string>();
+        for (const s of [...left]) if (!waits(s) && (s.code || modelOf(p, s.kind) === model)) { steps.add(s.id); left = left.filter(x => x !== s) }
+        // The contract lets no step wait for a later one, so this never happens.
+        if (!steps.size) { left.forEach(s => steps.add(s.id)); left = [] }
+        out.push({ model, steps });
+      }
+      return out;
+    };
+    return { make: order(all.filter(makes)), check: order(all.filter(s => !makes(s))) };
+  }
+
   function planned(p: Plan, claudeAsks = p.seen): PlannedStep[] {
-    const open = claudeAsks ? o.scores.forClaude(o.model()) : o.scores.forPerson(o.model()), own = o.scores.forPerson(o.model());
+    const has = team(p), main = o.model(), score = (kind: WorkKind, claude: boolean) => (claude ? o.scores.forClaude : o.scores.forPerson)(has[kind] ?? main).find(k => k.kind === kind);
     const used = new Set(p.steps.flatMap(s => [...s.uses, ...s.code ? codeReads(s.code) : []])), several = p.steps.filter(makes).length > 1;
     // Nothing is sent for a step, so Claude can't do one in a job whose results stay here.
     const away: Helper[] = p.results_to === 'person' ? ['person'] : ['claude', 'person'];
     const plan = p.steps.map((s): PlannedStep => {
-      const free = !used.has(s.id) && (!makes(s) || several), score = own.find(k => k.kind === s.kind);
-      const suggested: Helper = s.code ? 'code' : free && open.find(k => k.kind === s.kind)?.suggestion === 'better_elsewhere' ? away[0]! : 'local';
+      const free = !used.has(s.id) && (!makes(s) || several), own = score(s.kind, false), model = has[s.kind];
+      const suggested: Helper = s.code ? 'code' : free && score(s.kind, claudeAsks)?.suggestion === 'better_elsewhere' ? away[0]! : 'local';
       const mine = p.chosen.get(s.id), choice = mine && (claudeAsks && !p.seen && mine.by === 'person' ? undefined : mine);
       const asked = choice?.who ?? (s.helper && { who: s.helper }.who), who = asked === undefined ? suggested : asked === 'claude' && !away.includes('claude') ? 'person' : asked;
       return {
         ...s, who, suggested, chosen_by: choice?.by === 'person' ? 'person' : asked ? 'claude' : 'halfdoor',
-        ...(score && !s.code && { score }), ...(s.code && { says: sayCode(s.code) }), can: s.code ? ['code'] : HELPERS.filter(h => h === 'local' || (free && away.includes(h))),
+        ...(own && !s.code && { score: own }), ...(model && !s.code && { model }), ...(s.code && { says: sayCode(s.code) }), can: s.code ? ['code'] : HELPERS.filter(h => h === 'local' || (free && away.includes(h))),
       };
     });
     // Suggestions alone never leave this computer without a part in the result.
@@ -244,7 +272,7 @@ export function createWork(o: WorkParts): Engine {
     return all.size === 1 ? [...all][0] : undefined;
   }
 
-  async function make(p: Plan, x: Piece, text: string, ask: Ask, { scanned, hint, again }: { scanned?: boolean; hint?: string; again: boolean }) {
+  async function make(p: Plan, x: Piece, text: string, ask: Ask, { scanned, hint, again, only }: { scanned?: boolean; hint?: string; again: boolean; only?: ReadonlySet<string> }) {
     const together = x === p.all, order = orderHere(p, x, text);
     // A second try after a bad answer goes on where the first stopped.
     if (!again) { x.outs = new Map(x.kept?.outs); x.doubts = [...x.kept?.doubts ?? []]; if (!x.kept) delete x.fixed; x.edited = new Set(); x.quotes = []; delete x.fail; x.done = false; delete x.left_out; delete x.unsure; delete x.others; delete x.others_kind }
@@ -252,7 +280,7 @@ export function createWork(o: WorkParts): Engine {
     await look(p, x, text, ask);
     const read = readable(x, text), short = compared(p, x, text);
     for (const s of here(p)) {
-      if (!makes(s) || (s.over === 'all_together') !== together || x.outs.has(s.id)) continue;
+      if (!makes(s) || (s.over === 'all_together') !== together || x.outs.has(s.id) || (only && !only.has(s.id))) continue;
       const outs = together ? gathered(p) : x.outs;
       if (s.code) {
         // A quote counted as a bill makes a wrong total without a word, so it is left out until the person says otherwise.
@@ -264,7 +292,7 @@ export function createWork(o: WorkParts): Engine {
       }
       const said = [x.note, hint].filter(Boolean).join('\n');
       const web = s.look_up && !together ? await lookUp(p, x, s, text, read, lines(p, s, outs), ask) : undefined;
-      const how: Ask = { ...ask, even: even(p), steering: asks(p), letters: o.letters?.() === 'checked', job: p.title, ...(order && NUMBERED.test(text) && { dates: order }) }, input: Input = { ...(web?.length && { web: { system: WEB, text: room => pagesText(web, `${s.asked} ${x.looks!.get(s.id)!.plan!.searches.join(' ')}`, room) } }), ...(s.uses.includes('file') && !together && { text: read }), earlier: lines(p, s, outs), ...(said && { note: said }), ...(x.last && s.id === output(p).id && { last: x.last }) };
+      const how: Ask = { ...ask, ...ask.crew?.get(s.kind), even: even(p), steering: asks(p), letters: o.letters?.() === 'checked', job: p.title, ...(order && NUMBERED.test(text) && { dates: order }) }, input: Input = { ...(web?.length && { web: { system: WEB, text: room => pagesText(web, `${s.asked} ${x.looks!.get(s.id)!.plan!.searches.join(' ')}`, room) } }), ...(s.uses.includes('file') && !together && { text: read }), earlier: lines(p, s, outs), ...(said && { note: said }), ...(x.last && s.id === output(p).id && { last: x.last }) };
       const r = await askStep(s, how, input);
       ask.signal.throwIfAborted();
       x.outs.set(s.id, r.out);
@@ -276,6 +304,8 @@ export function createWork(o: WorkParts): Engine {
       if (r.cut) x.doubts.push({ step: s.id, code: 'cut_up', why: 'There was too much to read at once, so it was read in parts.' });
       if (!together && s.uses.includes('file')) x.doubts.push(...note(s, notCopied(s, r.out, [text, ...web?.map(w => w.text) ?? []].join('\n\n'), order), count(r.out)));
     }
+    // Another model still has steps to do here.
+    if (!together && here(p).some(s => makes(s) && s.over === 'each_file' && !x.outs.has(s.id))) return;
     if (!together) for (const s of here(p)) {
       const out = x.outs.get(s.id);
       if (!makes(s) || s.code || !s.shape || !out || !('rows' in out) || x.doubts.some(d => d.step === s.id && d.code === 'nothing_found')) continue;
@@ -303,22 +333,22 @@ export function createWork(o: WorkParts): Engine {
     return at.done.pages;
   }
 
-  async function check(p: Plan, x: Piece, text: string, ask: Ask) {
+  async function check(p: Plan, x: Piece, text: string, ask: Ask, only?: ReadonlySet<string>) {
     const order = orderHere(p, x, text), together = x === p.all;
     if (!together) await look(p, x, text, ask);
     const how: Ask = { ...ask, ...(order && NUMBERED.test(text) && { dates: order }) }, short = compared(p, x, text);
     const ask2 = async (s: ReadyStep, outs: ReadonlyMap<string, Out>): Promise<Found[]> => {
-      const file = s.uses.includes('file') && !together, earlier = lines(p, s, outs, together, together ? undefined : forCheck), one = (t: string) => askCheck(s, how, { ...(file && { text: t }), earlier }, together);
+      const file = s.uses.includes('file') && !together, earlier = lines(p, s, outs, together, together ? undefined : forCheck), one = (t: string) => askCheck(s, { ...how, ...ask.crew?.get(s.kind) }, { ...(file && { text: t }), earlier }, together);
       const a = await one(readable(x, text)), failed = (f: Found[]) => f.some(d => d.code === 'check_failed');
       // A shortened file can't show that something is missing, so that is said with it.
       if (file && failed(a) && x.left_out?.length && !x.whole && !x.told) a.push({ code: 'planted', why: 'This check read the file without the marked text. Look there too.' });
       const b = file && short !== undefined ? await one(short) : undefined;
       return b && failed(a) !== failed(b) ? [...failed(a) ? a : b, { code: 'planted', why: 'This check comes out another way without a sentence in the file that may be meant to steer an AI.' }] : a;
     };
-    const checks = new Set(p.steps.filter(s => !makes(s)).map(s => s.id));
+    const checks = new Set(p.steps.filter(s => !makes(s) && (!only || only.has(s.id))).map(s => s.id));
     for (const y of together ? [x, ...p.pieces] : [x]) y.doubts = y.doubts.filter(d => !checks.has(d.step) || (together && y !== x && p.steps.find(s => s.id === d.step)?.over === 'each_file'));
     for (const s of here(p)) {
-      if (makes(s) || (s.over === 'all_together') !== together) continue;
+      if (makes(s) || (s.over === 'all_together') !== together || (only && !only.has(s.id))) continue;
       const outs = together ? gathered(p) : x.outs, looked = lookedAt(s);
       const found = s.code ? runCode(s.code, outs, text, true, name(p), order).found : await ask2(s, outs);
       ask.signal.throwIfAborted();
@@ -385,9 +415,9 @@ export function createWork(o: WorkParts): Engine {
     });
     const byModel = [...rows, ...documents, ...empty].some(r => r.doubts?.some(d => d.by_model));
     return {
-      job_id: p.id, source: p.source, mode: p.mode, title: p.title, model: p.model, columns: columns(p, rows, s), rows, documents,
+      job_id: p.id, source: p.source, mode: p.mode, title: p.title, model: p.model, ...(Object.keys(used(p)).length && { team: used(p) }), columns: columns(p, rows, s), rows, documents,
       failures: [...p.pieces, p.all].flatMap(x => x.fail ? [{ unit_id: x.id, file: x.rel, why: x.fail }] : !x.done && x !== p.all && p.state !== 'running' ? [{ unit_id: x.id, file: x.rel, why: 'cancelled' as const }] : []),
-      empty, ...(aside.length && { aside }), ...(byModel && { about_checks: aboutChecks(p, o.scores.forPerson(p.model)) }),
+      empty, ...(aside.length && { aside }), ...(byModel && { about_checks: aboutChecks(p, o.scores.forPerson(modelOf(p, 'check'))) }),
       ...(apart && { other_kind: { files: apart.ids.map(y => p.pieces.find(x => x.id === y)?.rel ?? y), counted: apart.counted } }),
     };
   }
@@ -403,12 +433,14 @@ export function createWork(o: WorkParts): Engine {
       return known.get(key) ?? { key, title: title(key), ...(type && { type }) };
     });
   }
+  /** Only those that did a step here. */
+  const used = (p: Plan): Team => Object.fromEntries(Object.entries(team(p)).filter(([k]) => here(p).some(s => !s.code && s.kind === k)));
   const title = (key: string) => { const s = key.replace(/[_-]+/g, ' ').trim(); return s.charAt(0).toUpperCase() + s.slice(1) };
 
   const doubtful = (p: Plan) => { try { const r = result(p.id); return [...r.rows, ...r.documents, ...r.empty].filter(x => x.doubts?.length).length } catch { return 0 } };
   /** One round by default, a second where the model is good at it, and another each time a round helped. */
   function mostRounds(p: Plan, by: 'person' | 'claude' = 'person'): number {
-    const score = (p.seen ? o.scores.forClaude : o.scores.forPerson)(o.model()).find(k => k.kind === kindOf(p));
+    const score = (p.seen ? o.scores.forClaude : o.scores.forPerson)(modelOf(p, kindOf(p))).find(k => k.kind === kindOf(p));
     return Math.min(MAX_ROUNDS, 1 + Number(score?.suggestion === 'good') + (by === 'claude' ? p.rounds.helped : p.rounds.better));
   }
   /** The kind of work the model did last on the way to the result. */
@@ -418,7 +450,7 @@ export function createWork(o: WorkParts): Engine {
   /** The person's setting and the words they refused are theirs to know. */
   /** One sentence for each doubt, with what a model's doubt is worth, from scores that Claude may know. */
   function asTold(p: Plan, list: Doubt[]): string[] {
-    const about = list.some(d => d.by_model) ? aboutChecks(p, o.scores.forClaude(p.model)) : '';
+    const about = list.some(d => d.by_model) ? aboutChecks(p, o.scores.forClaude(modelOf(p, 'check'))) : '';
     return list.map(d => d.by_model ? `${d.why} (${about})` : d.why);
   }
   const forClaude = (p: Plan, list: Noted[]) => list.map(d => asLook(p, d)).map(d => d.code === 'not_looked_up' ? { ...d, why: 'Something this step was to look up is missing.' } : d);
@@ -429,7 +461,7 @@ export function createWork(o: WorkParts): Engine {
     x.doubts = x.doubts.filter(d => d.step !== step || !(d.code === 'wrong_kind' || d.row === n || (d.code === 'nothing_found' && !isBlank(row))));
   }
   const engine: Engine = {
-    planned, output, hasAll, hasChecks, make, check, result,
+    planned, used, teamNow, turns, output, hasAll, hasChecks, make, check, result,
     add(p) {
       plans.set(p.id, p); stored?.changed(p);
       for (const old of plans.values()) if (plans.size > MOST_KEPT && old.state !== 'running' && old.state !== 'to_start' && (old.saved || old.seen || !finished(old).length)) drop(old.id);
@@ -481,7 +513,7 @@ export function createWork(o: WorkParts): Engine {
       try { out = output(p).id } catch { /* the person gave every step away, and can still change that */ }
       const online = p.steps.some(s => s.look_up) ? o.web?.view(p) : undefined;
       return {
-        job_id: p.id, source: p.source, mode: p.mode, title: p.title, ...(p.trial !== undefined && { trial: p.trial }), results_to: p.results_to, ...(p.shows && { shows_progress: true as const }), state: p.state, steps, output: out,
+        job_id: p.id, source: p.source, mode: p.mode, title: p.title, ...(p.trial !== undefined && { trial: p.trial }), results_to: p.results_to, ...(p.shows && { shows_progress: true as const }), ...(p.turn && p.state === 'running' && { turn: { ...p.turn } }), state: p.state, steps, output: out,
         files: p.pieces.length, all_files: p.pool.length, done: finished(p).length, failed: p.pieces.filter(x => x.fail).length, doubtful: p.state === 'to_start' ? 0 : doubtful(p),
         marked: Object.fromEntries(p.marks), unsaved: !p.saved && finished(p).length > 0, rounds: Object.fromEntries([...p.pieces, p.all].flatMap(x => p.rounds.count.has(x.rel) ? [[x.id, p.rounds.count.get(x.rel)!]] : [])), most_rounds: mostRoundsSafe(p),
         ...(p.error && { error: p.error }), ...(online && { online }),
@@ -511,14 +543,15 @@ export function createWork(o: WorkParts): Engine {
       try { await o.launch(p, p.pieces) } catch (e) { if (p.state === 'running') p.state = 'to_start'; throw e }
     },
     async runAgain(id, files) {
-      const p = need(id), { trial: _, error: _e, before: _b, shows: _s, counted: _c, ...rest } = p, { pool } = p;
+      const p = need(id), { trial: _, error: _e, before: _b, team: _t, turn: _n, shows: _s, counted: _c, ...rest } = p, { pool } = p;
       const picked = files === 'all' ? pool : o.pick(p.source, pool, files), next: Plan = {
-        ...rest, id: o.newId(), ...(files !== 'all' && { trial: picked.length }), results_to: 'person', seen: false, chosen: new Map(p.chosen), state: 'running', saved: false,
+        ...rest, id: o.newId(), ...(files !== 'all' && { trial: picked.length }), results_to: 'person', seen: false, chosen: new Map(p.chosen), state: 'to_start', saved: false,
         pieces: picked.map((rel, k) => newPiece(`u${k + 1}`, rel, rel)), all: newPiece(`u${picked.length + 1}`, ALL_FILES, ALL_FILES), marks: new Map(), rounds: { count: new Map(), better: 0, claude: new Map(), helped: 0 },
       };
       output(next);
       o.web?.copy(p.id, next.id);
       engine.add(next);
+      next.state = 'running';
       try { await o.launch(next, next.pieces) } catch (e) { drop(next.id); throw e }
       return next.id;
     },
@@ -567,7 +600,7 @@ export function createWork(o: WorkParts): Engine {
       try { await o.launch(p, [again || !hasAll(p) ? x : p.all]) } catch (e) { p.state = was; delete x.kept; delete x.fixed; Object.assign(x, before); throw e }
     },
     mark(id, unit, mark) {
-      const p = need(id), was = p.marks.get(piece(p, unit).id), kind = kindOf(p), say = (m: Mark, undo?: true) => { if (kind) o.scores.mark({ model: p.model, kind, mode: p.mode, right: m === 'right', ...(undo && { undo }) }) };
+      const p = need(id), was = p.marks.get(piece(p, unit).id), kind = kindOf(p), say = (m: Mark, undo?: true) => { if (kind) o.scores.mark({ model: modelOf(p, kind), kind, mode: p.mode, right: m === 'right', ...(undo && { undo }) }) };
       if (was === mark) return;
       if (was) say(was, true);
       say(mark); p.marks.set(unit, mark); stored?.changed(p);

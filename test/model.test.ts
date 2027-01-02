@@ -129,7 +129,7 @@ test('Ollama remote models and failed checks are refused', async () => {
 
 test('Ollama local and not-installed models', async () => {
   const good = await serve(ollama({ body: { remote_host: '', details: {} } }));
-  assert.deepEqual(await good.client.probe(), { context_tokens: 4096 });
+  assert.deepEqual(await good.client.probe(), { context_tokens: 4096, installed: true });
   assert.equal((await ask(good.client)).text, 'ok');
   assert.deepEqual(good.seen.find(r => r.path === '/api/show')!.body, { model: 'tiny' });
   const missing = await serve(ollama({ status: 404, body: { error: "model 'tiny' not found" } }));

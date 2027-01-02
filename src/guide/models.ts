@@ -1,5 +1,7 @@
 /** Step 1 of setup: which model suits this computer, and downloading it with Ollama. Ollama does the downloading, not Halfdoor. */
 import { LwError } from '../contract/index.ts';
+import { isMade, known } from './catalog.ts';
+import type { Recipe } from './catalog.ts';
 import { canDownload } from './fit.ts';
 
 export async function removeModel(origin: string, name: string): Promise<void> {
@@ -16,9 +18,31 @@ const SPARE = 2e9;
 export function createPuller(): Puller {
   let d: Download | undefined, abort: AbortController | undefined;
 
+  /** Makes the model from one file of what was just downloaded. Ollama checked that file against its sha256, and knows it by that alone. */
+  async function make(name: string, r: Recipe, origin: string, signal: AbortSignal): Promise<void> {
+    const post = async (path: string, body: object) => { const res = await fetch(origin + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), redirect: 'error', signal }); return res.ok ? await res.json() as Record<string, unknown> : undefined };
+    const { from, file, ...settings } = r, source = await post('/api/show', { model: from });
+    const made = await post('/api/create', { model: name, files: { 'model.gguf': `sha256:${file}` }, ...settings, ...(source?.license !== undefined && { license: source.license }), stream: false });
+    const got = made && !made.error ? await post('/api/show', { model: name }) : undefined;
+    if (typeof got?.modelfile === 'string' && isMade(r, got.modelfile)) return;
+    if (got) await removeModel(origin, name).catch(() => { /* it is refused below either way */ });
+    throw new LwError('model_error', 'Ollama could not set this model up. Its maker may have changed the files since we tested it, or Ollama needs an update. Nothing was changed in Halfdoor.');
+  }
+  const has = async (origin: string, name: string, signal: AbortSignal) => { const res = await fetch(`${origin}/api/tags`, { redirect: 'error', signal }), b = await res.json() as { models?: { name?: unknown }[] }; return !!b.models?.some(m => m.name === name) };
+
   async function run(mine: Download, origin: string, signal: AbortSignal, free?: number): Promise<void> {
+    const r = known(mine.name)?.make;
+    if (!r) return fetchModel(mine, mine.name, origin, signal, free);
+    const had = await has(origin, r.from, signal);
+    await fetchModel(mine, r.from, origin, signal, free);
+    try { await make(mine.name, r, origin, signal) }
+    // The parts it doesn't need go again. The file it shares with the new one stays.
+    finally { if (!had) await removeModel(origin, r.from).catch(() => { /* it only takes up space */ }) }
+  }
+
+  async function fetchModel(mine: Download, name: string, origin: string, signal: AbortSignal, free?: number): Promise<void> {
     const res = await fetch(`${origin}/api/pull`, {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: mine.name, stream: true }), redirect: 'error', signal,
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: name, stream: true }), redirect: 'error', signal,
     });
     if (!res.ok || !res.body) throw new LwError('model_error', 'Ollama would not start the download. Open Ollama, check that it is up to date, and try again.');
     // A model comes in several pieces, each with its own size.

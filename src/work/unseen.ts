@@ -8,11 +8,13 @@ import { LwError } from '../contract/index.ts';
 import type { ErrorCode } from '../contract/index.ts';
 import type { ModelClient } from '../core/api.ts';
 import { Paused } from '../online/online.ts';
-import type { Engine, Piece, Plan } from './work.ts';
+import type { Crew } from './ask.ts';
+import type { Engine, Piece, Plan, Turn } from './work.ts';
 
-export interface UnseenRun { root: string; model: ModelClient; modelName: string; context: number; wishes: string; length?: string }
+export interface UnseenRun { root: string; model: ModelClient; modelName: string; context: number; wishes: string; length?: string; crew?: Crew }
 export interface UnseenJob { plan: Plan; pieces: Piece[]; run: UnseenRun; /** Everything is made already. */ checks?: true;
   /** Only the answers from single files are made here. The job goes on where Claude can follow it, and gets a code if the model can't be reached. Not called when it is stopped. */ then?(error?: ErrorCode): void;
+  /** With `then`: the checks on single files are done here too. */ checked?: true;
   /** What each file said when its answer was made. */ said?(x: Piece, from: Said): void }
 export interface Said { text: string; scanned?: boolean }
 interface Going extends UnseenJob {
@@ -20,6 +22,7 @@ interface Going extends UnseenJob {
   /** How answers were before this, for when doing them again comes to nothing. */ before: Map<Piece, Piece>;
   /** Files that wait for the person's yes to a look at the web, and those that had it. They keep what is done so far. */ parked: Set<Piece>; resumed: Set<Piece>;
   /** What a file said when its work began. It can change while it waits, and every step and check has to see the same. */ texts: Map<Piece, Said>;
+  /** With several models, each does its steps for every file before the next one is opened. Nothing with one model. */ turns?: (Turn & { checks: boolean })[]; at: number; did: number;
   /** The model app went away. */ since?: number; /** The person was told that it needs their choice. */ told?: boolean; waiting?: NodeJS.Timeout;
 }
 
@@ -44,7 +47,7 @@ export function createUnseen(o: {
 
   function end(g: Going, status: 'done' | 'failed' | 'cancelled', error?: ErrorCode) {
     if (!going.delete(g)) return;
-    clearTimeout(g.waiting);
+    clearTimeout(g.waiting); delete g.plan.turn;
     for (const a of g.running.values()) a.abort();
     // Where Claude can follow the job, a failure is a failure. An earlier answer was made from what the file said then.
     if (!g.then) restore(g);
@@ -59,8 +62,14 @@ export function createUnseen(o: {
       if (failed) x.doubts.push({ step: '', code: 'not_checked', why: 'Doing this again did not work, so this is the earlier answer.' });
     }
   }
+  const say = (g: Going) => { if (g.turns) g.plan.turn = { n: g.at + 1, of: g.turns.length, model: g.turns[g.at]!.model, done: g.did, files: g.pieces.filter(x => x !== g.plan.all && (!x.fail || !g.at)).length } };
   function step(g: Going) {
     if (!going.has(g) || g.queue.length || g.running.size || g.parked.size) return;
+    if (g.turns && g.at < g.turns.length - 1) {
+      const left = g.pieces.filter(x => x !== g.plan.all && !x.fail);
+      if (left.length) { g.at++; g.did = 0; g.tried.clear(); g.queue.push(...left); say(g); return }
+    }
+    delete g.plan.turn;
     if (g.then) { end(g, 'done'); return }
     restore(g);
     const { plan } = g, some = plan.pieces.some(x => x.done && !x.fail);
@@ -79,6 +88,14 @@ export function createUnseen(o: {
       const { text, scanned } = g.texts.get(x) ?? now;
       if (!all && !g.texts.has(x)) { g.texts.set(x, now); g.said?.(x, now) }
       const ask = { ...r, signal: abort.signal };
+      const turn = all ? undefined : g.turns?.[g.at];
+      if (turn) {
+        if (turn.checks) await work.check(p, x, text, ask, turn.steps);
+        else await work.make(p, x, text, ask, { ...(scanned && { scanned }), ...(hint && { hint }), again: g.at > 0 || hint !== undefined || resumed, only: turn.steps });
+        if (live()) { g.did++; say(g) }
+        delete g.since; delete g.told;
+        return;
+      }
       if (!g.checks || (all && work.output(p).over !== 'all_together')) await work.make(p, x, text, ask, { ...(scanned && { scanned }), ...(hint && { hint }), again: hint !== undefined || resumed });
       if (live() && !g.then) await work.check(p, x, text, ask);
       g.texts.delete(x);
@@ -108,13 +125,16 @@ export function createUnseen(o: {
   }
 
   return {
-    add({ plan, pieces, run, checks, then, said }) {
-      const work = o.work(), files = pieces.filter(x => x !== plan.all), g: Going = {
+    add({ plan, pieces, run, checks, then, said, checked }) {
+      const work = o.work(), files = pieces.filter(x => x !== plan.all), t = run.crew?.size ? work.turns(plan) : undefined;
+      const turns = t && [...checks ? [] : t.make.map(x => ({ ...x, checks: false })), ...then && !checked ? [] : t.check.map(x => ({ ...x, checks: true }))];
+      const g: Going = {
+        at: 0, did: 0, ...(turns?.length && { turns }),
         plan, pieces, run, ...(checks && { checks }), ...(then && { then }), ...(said && { said }), texts: new Map(), queue: files, running: new Map(), tried: new Map(), parked: new Set(), resumed: new Set(), all: !then && work.hasAll(plan),
         before: new Map([...pieces, plan.all].filter(x => x.done && !x.fail && !checks).map(x => [x, { ...x, outs: new Map(x.outs), doubts: [...x.doubts], edited: new Set(x.edited) }])),
       };
       if (!checks) plan.model = run.modelName;
-      going.add(g); step(g); o.onFree();
+      say(g); going.add(g); step(g); o.onFree();
     },
     halt(p) { for (const g of going) if (g.plan === p) end(g, 'cancelled'); o.onFree() },
     stop() { for (const g of going) end(g, 'cancelled') },

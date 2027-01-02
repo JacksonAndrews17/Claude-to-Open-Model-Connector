@@ -55,10 +55,11 @@ export interface PageScores {
 export interface LocalScores extends Scores {
   mark(m: { model: string; kind: WorkKind; mode: Mode; right: boolean; /** Takes the same mark back. */ undo?: true }): void;
   /** Asks the model app about the model in use. Never throws, and takes three seconds at most. */
-  refresh(): Promise<void>;
-  page(): PageScores | undefined;
+  refresh(/** Also these, in the same model app. */ also?: readonly string[]): Promise<void>;
+  page(/** Another model than the main one. */ name?: string): PageScores | undefined;
+  /** The model that is being checked now. */ readonly checking: string | undefined;
   /** Starts the short check. Only the person does, or Halfdoor by itself for a changed model they had checked before. */
-  start(): void;
+  start(/** Another model than the main one. */ name?: string): void;
   stop(): void;
   /** Drops every mark the person made. */ forget(): void;
   readonly running: boolean;
@@ -68,14 +69,14 @@ export interface LocalScores extends Scores {
 export interface ScoresOptions {
   home: string; now?: () => Date;
   /** The model in the settings, or nothing when none is chosen. */
-  use(): { model: ModelClient; name: string; origin: string } | undefined;
+  use(/** Another model in the same app. */ name?: string): { model: ModelClient; name: string; origin: string } | undefined;
   /** A job or the chat needs the model now. They go first. */
   needed(): boolean;
   stopped(): boolean;
   /** For tests. */ tasks?: readonly Task[]; tested?: readonly Tested[]; pauseMs?: number;
 }
 
-interface Run { name: string; print: string; abort: AbortController; done: number; of: number; kind: WorkKind; waiting: boolean; /** Spent on tasks, without waiting. */ ms: number; kinds: PerKind; state: 'running' | 'stopped' | 'failed'; why?: string }
+interface Run { name: string; /** Not the main model. */ other: boolean; print: string; abort: AbortController; done: number; of: number; kind: WorkKind; waiting: boolean; /** Spent on tasks, without waiting. */ ms: number; kinds: PerKind; state: 'running' | 'stopped' | 'failed'; why?: string }
 const FRESH_MS = 10_000;
 /** So many failures in a row mean the model app has a problem, and say nothing about the model. */
 const TOO_MANY = 3;
@@ -125,10 +126,10 @@ export function createScores(o: ScoresOptions): LocalScores {
   }
   const testOf = (name: string, kind: WorkKind) => {
     const f = about(name)?.facts;
-    return f?.app === 'ollama' ? tested.find(t => t.model === name.replace(/:latest$/, '') && t.kind === kind && f.print.startsWith(`ollama:${t.digest ?? ''}`)) : undefined;
+    return f?.app === 'ollama' ? tested.find(t => t.model === name.replace(/:latest$/, '') && t.kind === kind && f.print.startsWith(`ollama:${t.digest ?? ''}`) && (!t.made || f.made === true)) : undefined;
   };
 
-  async function look(u: { name: string; origin: string }): Promise<void> {
+  async function look(u: { name: string; origin: string }, main = true): Promise<void> {
     const f = await readFacts(u.origin, u.name);
     if (!f || closed) return;
     const before = own(saved.models, u.name);
@@ -142,7 +143,7 @@ export function createScores(o: ScoresOptions): LocalScores {
     }
     const m = own(saved.models, u.name)!;
     // The person agreed to this when they ran the first one.
-    if (m.was_checked && !m.leave && run?.state !== 'running' && !o.stopped()) { try { start() } catch { /* they can still press the button */ } }
+    if (main && m.was_checked && !m.leave && run?.state !== 'running' && !o.stopped()) { try { start() } catch { /* they can still press the button */ } }
   }
 
   /** Waits while real work needs the model. */
@@ -150,7 +151,7 @@ export function createScores(o: ScoresOptions): LocalScores {
     while (o.needed() && !r.abort.signal.aborted) { r.waiting = true; await new Promise(ok => { setTimeout(ok, pauseMs) }) }
     r.waiting = false;
     if (r.abort.signal.aborted || o.stopped()) throw new LwError('cancelled', 'The check was stopped.');
-    if (o.use()?.name !== r.name) throw new LwError('cancelled', 'Another model was chosen.');
+    if (r.other ? !o.use(r.name) : o.use()?.name !== r.name) throw new LwError('cancelled', 'Another model was chosen.');
   }
 
   async function one(t: Task, model: ModelClient, context: number, signal: AbortSignal): Promise<boolean> {
@@ -217,19 +218,20 @@ export function createScores(o: ScoresOptions): LocalScores {
     if (!Object.keys(r.kinds).length && m) save();
   }
 
-  function start(): void {
-    const u = o.use();
+  function start(name?: string): void {
+    const main = o.use(), u = name === undefined ? main : o.use(name);
     if (!u) throw new LwError('model_offline', 'No model is chosen yet. Choose one first.');
     if (o.stopped()) throw new LwError('floor_stopped', 'Everything is stopped. Press Start again first.');
     if (run?.state === 'running') throw new LwError('bad_input', 'The check is already running.');
     const m = about(u.name);
     if (!m) throw new LwError('model_offline', 'The model app is not answering, or it doesn\u2019t have this model. Open it, then try again.');
-    const r: Run = run = { name: u.name, print: m.facts.print, abort: new AbortController(), done: 0, of: tasks.length, kind: 'copy', waiting: false, ms: 0, kinds: {}, state: 'running' };
+    const r: Run = run = { name: u.name, other: u.name !== main?.name, print: m.facts.print, abort: new AbortController(), done: 0, of: tasks.length, kind: 'copy', waiting: false, ms: 0, kinds: {}, state: 'running' };
     void go(r, u.model);
   }
 
   return {
     get running() { return run?.state === 'running' },
+    get checking() { return run?.state === 'running' ? run.name : undefined },
     forPerson: name => WORK_KINDS.map(k => score(name, k, true)),
     forClaude: name => WORK_KINDS.map(k => score(name, k, false)),
     mark({ model, kind, mode, right, undo }) {
@@ -240,15 +242,16 @@ export function createScores(o: ScoresOptions): LocalScores {
       } else m[mode][kind] = { right: (t?.right ?? 0) + Number(right), of: (t?.of ?? 0) + 1, when: today() };
       save();
     },
-    async refresh() {
+    async refresh(also = []) {
       const u = o.use();
       if (!u || closed) return;
+      for (const name of also) { const x = name !== u.name && !closed && o.use(name); if (x) await look(x, false).catch(() => { console.error('the model\u2019s facts could not be kept') }) }
       const key = `${u.origin} ${u.name}`;
       if (asked?.key !== key || Date.now() - asked.at > FRESH_MS) asked = { key, at: Date.now(), done: look(u).catch(() => { console.error('the model\u2019s facts could not be kept') }) };
       await asked.done;
     },
-    page() {
-      const u = o.use();
+    page(wanted) {
+      const u = o.use(wanted);
       if (!u) return undefined;
       const { name } = u, m = about(name), print = printOf(name), c = checkOf(print), marks = own(saved.marks, print), r = run?.name === name ? run : undefined;
       const notes: PageScores['notes'] = {}, scores = this.forPerson(name);

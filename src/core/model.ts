@@ -23,14 +23,21 @@ const cloud = (why: string) => new LwError('cloud_model_refused', why);
  */
 const KEPT_TEXT = 0.15;
 interface Room { asking: number; /** The size just after it was opened. */ first?: number; full: boolean; waiting: (() => void)[] }
-/** One for each copy of Ollama, because jobs, the chat and the check of private details all use the same one. */
-const rooms = new WeakMap<OwnOllama, Room>();
+/** One for each model in each copy of Ollama, because jobs, the chat and the check of private details all use the same one. */
+const rooms = new WeakMap<OwnOllama, Map<string, Room>>();
 
 // Messages never include a reply body, which can echo file text.
 /** `before` runs after the model app has answered and before any text is sent. It throws to stop that. */
 /** `own` is for a model on this computer: Halfdoor's own Ollama, used for models whose text an ordinary one saves. */
 export interface Own { ollama: OwnOllama; /** The person has seen the warning and said yes. */ allowed: () => boolean; /** Whether the ordinary one is all there is. */ told: (saves: boolean) => void }
-export function createModelClient(config: Config, before?: () => Promise<void>, own?: Own): ModelClient {
+/**
+ * Which model was asked last, shared by all clients of one Halfdoor. A small computer has room for one at a time, and the model app
+ * may judge that too kindly, so the last one is closed before another is asked, unless both are small for this computer.
+ */
+export interface Seat { last?: { name: string; leave(next: number | undefined): Promise<void> } }
+/** The share of all memory that two open models may take together. */
+const BOTH = 0.5;
+export function createModelClient(config: Config, before?: () => Promise<void>, own?: Own, seat: Seat = {}): ModelClient {
   const { name, timeout_seconds } = config.model;
   const url = checkModelUrl(config.model);
   const base = url.href.replace(/\/+$/, '');
@@ -131,10 +138,26 @@ export function createModelClient(config: Config, before?: () => Promise<void>, 
     } catch (e) { if (signal.aborted) throw e /* else there is only less room */ }
   }
 
+  /** Closes this model for another one of `next` bytes. Ollama finishes its answers first. Other apps close a model by themselves. */
+  async function leave(at: string, next: number | undefined): Promise<void> {
+    try {
+      const mine = asList(asObject((await request(`${at}/api/ps`)).json)?.models).find(m => [name, `${name}:latest`].includes(String(m.name)));
+      if (!mine || (next !== undefined && typeof mine.size === 'number' && mine.size + next <= BOTH * totalmem())) return;
+      await request(`${at}/api/generate`, { model: mine.name, keep_alive: 0 });
+    } catch { /* there is only less room */ }
+  }
+  async function takeSeat(at: { origin: string; ollama: boolean }): Promise<void> {
+    const was = seat.last;
+    seat.last = { name, leave: next => at.ollama ? leave(at.origin, next) : Promise.resolve() };
+    if (!was || was.name === name) return;
+    const size = at.ollama ? await request(`${at.origin}/api/tags`).then(r => asList(asObject(r.json)?.models).find(m => [name, `${name}:latest`].includes(String(m.name)))?.size, () => undefined) : undefined;
+    await was.leave(typeof size === 'number' ? size : undefined);
+  }
+
   /** Waits while the model is being closed. Gives back what to do once the answer is there. */
   async function enter(ollama: OwnOllama, mine: string, signal: AbortSignal): Promise<() => Promise<void>> {
-    const room = rooms.get(ollama) ?? { asking: 0, full: false, waiting: [] };
-    rooms.set(ollama, room);
+    const all = rooms.get(ollama) ?? new Map<string, Room>(), room: Room = all.get(name) ?? { asking: 0, full: false, waiting: [] };
+    rooms.set(ollama, all.set(name, room));
     while (room.full) await new Promise<void>((ok, no) => {
       room.waiting.push(ok);
       signal.addEventListener('abort', () => no(new LwError('cancelled', 'The request was cancelled.')), { once: true });
@@ -162,10 +185,11 @@ export function createModelClient(config: Config, before?: () => Promise<void>, 
       const at = await place(signal);
       if (!at.installed) throw broken();
       await before?.();
-      const leave = own && at.origin !== origin ? await enter(own.ollama, at.origin, signal) : undefined;
+      await takeSeat(at);
+      const free = own && at.origin !== origin ? await enter(own.ollama, at.origin, signal) : undefined;
       let res: Awaited<ReturnType<typeof request>>;
       try {
-        if (leave) await makeRoom(at.origin, signal);
+        if (free) await makeRoom(at.origin, signal);
         res = await request(`${at.base}/chat/completions`, {
           model: name,
           messages: [{ role: 'system', content: system }, ...turns, { role: 'user', content: user }],
@@ -175,7 +199,7 @@ export function createModelClient(config: Config, before?: () => Promise<void>, 
           ...(schema && { response_format: { type: 'json_schema', json_schema: { name: 'result', strict: true, schema } } }),
           reasoning_effort: 'none',
         }, signal);
-      } finally { void leave?.() }
+      } finally { void free?.() }
       const choice = asList(asObject(res.json)?.choices)[0];
       const content = asObject(choice?.message)?.content;
       if (res.status !== 200 || typeof content !== 'string') throw broken();
@@ -188,7 +212,7 @@ export function createModelClient(config: Config, before?: () => Promise<void>, 
       const at = await place();
       // Else a job would wait for this model, find it there again, and never end.
       await before?.();
-      return { context_tokens: config.model.context_tokens ?? await contextTokens(at.origin, at.ollama) };
+      return { context_tokens: config.model.context_tokens ?? await contextTokens(at.origin, at.ollama), installed: at.installed };
     },
   };
 }
